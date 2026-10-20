@@ -23,14 +23,17 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
+@_spi(SmithyReadWrite) import struct SmithyReadWrite.ReadingClosureBox
+@_spi(SmithyReadWrite) import struct SmithyReadWrite.WritingClosureBox
+@_spi(SmithyTimestamps) import struct SmithyTimestamps.TimestampFormatter
 
 /// Access is denied.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -39,22 +42,21 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// There is a conflict.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         /// Identifier of the resource affected.
         public internal(set) var resourceId: Swift.String? = nil
@@ -67,16 +69,15 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         resourceId: Swift.String? = nil,
         resourceType: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.resourceId = resourceId
         self.properties.resourceType = resourceType
@@ -84,9 +85,9 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
 }
 
 /// There is an internal server error.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         /// Advice to clients on when the call can be safely retried.
         public internal(set) var retryAfterSeconds: Swift.Int = 0
@@ -97,24 +98,23 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         retryAfterSeconds: Swift.Int = 0
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.retryAfterSeconds = retryAfterSeconds
     }
 }
 
 /// The resource cannot be found.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         /// Hypothetical identifier of the resource affected.
         public internal(set) var resourceId: Swift.String? = nil
@@ -127,16 +127,15 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         resourceId: Swift.String? = nil,
         resourceType: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.resourceId = resourceId
         self.properties.resourceType = resourceType
@@ -144,9 +143,9 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
 }
 
 /// There is a throttling error.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         /// The originating quota.
         public internal(set) var quotaCode: Swift.String? = nil
@@ -161,17 +160,16 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         quotaCode: Swift.String? = nil,
         retryAfterSeconds: Swift.Int = 0,
         serviceCode: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.quotaCode = quotaCode
         self.properties.retryAfterSeconds = retryAfterSeconds
@@ -193,8 +191,7 @@ extension WorkSpacesWebClientTypes {
         public init(
             message: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.message = message
             self.name = name
         }
@@ -237,9 +234,9 @@ extension WorkSpacesWebClientTypes {
 }
 
 /// There is a validation error.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The field that caused the error.
         public internal(set) var fieldList: [WorkSpacesWebClientTypes.ValidationExceptionField]? = nil
         public internal(set) var message: Swift.String? = nil
@@ -252,16 +249,15 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         fieldList: [WorkSpacesWebClientTypes.ValidationExceptionField]? = nil,
         message: Swift.String? = nil,
         reason: WorkSpacesWebClientTypes.ValidationExceptionReason? = nil
-    )
-    {
+    ) {
         self.properties.fieldList = fieldList
         self.properties.message = message
         self.properties.reason = reason
@@ -279,8 +275,7 @@ public struct AssociateBrowserSettingsInput: Swift.Sendable {
     public init(
         browserSettingsArn: Swift.String? = nil,
         portalArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.browserSettingsArn = browserSettingsArn
         self.portalArn = portalArn
     }
@@ -297,9 +292,42 @@ public struct AssociateBrowserSettingsOutput: Swift.Sendable {
     public init(
         browserSettingsArn: Swift.String? = nil,
         portalArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.browserSettingsArn = browserSettingsArn
+        self.portalArn = portalArn
+    }
+}
+
+public struct AssociateDataProtectionSettingsInput: Swift.Sendable {
+    /// The ARN of the data protection settings.
+    /// This member is required.
+    public var dataProtectionSettingsArn: Swift.String?
+    /// The ARN of the web portal.
+    /// This member is required.
+    public var portalArn: Swift.String?
+
+    public init(
+        dataProtectionSettingsArn: Swift.String? = nil,
+        portalArn: Swift.String? = nil
+    ) {
+        self.dataProtectionSettingsArn = dataProtectionSettingsArn
+        self.portalArn = portalArn
+    }
+}
+
+public struct AssociateDataProtectionSettingsOutput: Swift.Sendable {
+    /// The ARN of the data protection settings resource.
+    /// This member is required.
+    public var dataProtectionSettingsArn: Swift.String?
+    /// The ARN of the web portal.
+    /// This member is required.
+    public var portalArn: Swift.String?
+
+    public init(
+        dataProtectionSettingsArn: Swift.String? = nil,
+        portalArn: Swift.String? = nil
+    ) {
+        self.dataProtectionSettingsArn = dataProtectionSettingsArn
         self.portalArn = portalArn
     }
 }
@@ -315,8 +343,7 @@ public struct AssociateIpAccessSettingsInput: Swift.Sendable {
     public init(
         ipAccessSettingsArn: Swift.String? = nil,
         portalArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.ipAccessSettingsArn = ipAccessSettingsArn
         self.portalArn = portalArn
     }
@@ -333,8 +360,7 @@ public struct AssociateIpAccessSettingsOutput: Swift.Sendable {
     public init(
         ipAccessSettingsArn: Swift.String? = nil,
         portalArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.ipAccessSettingsArn = ipAccessSettingsArn
         self.portalArn = portalArn
     }
@@ -351,8 +377,7 @@ public struct AssociateNetworkSettingsInput: Swift.Sendable {
     public init(
         networkSettingsArn: Swift.String? = nil,
         portalArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.networkSettingsArn = networkSettingsArn
         self.portalArn = portalArn
     }
@@ -369,10 +394,43 @@ public struct AssociateNetworkSettingsOutput: Swift.Sendable {
     public init(
         networkSettingsArn: Swift.String? = nil,
         portalArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.networkSettingsArn = networkSettingsArn
         self.portalArn = portalArn
+    }
+}
+
+public struct AssociateSessionLoggerInput: Swift.Sendable {
+    /// The ARN of the portal to associate to the session logger ARN.
+    /// This member is required.
+    public var portalArn: Swift.String?
+    /// The ARN of the session logger to associate to the portal ARN.
+    /// This member is required.
+    public var sessionLoggerArn: Swift.String?
+
+    public init(
+        portalArn: Swift.String? = nil,
+        sessionLoggerArn: Swift.String? = nil
+    ) {
+        self.portalArn = portalArn
+        self.sessionLoggerArn = sessionLoggerArn
+    }
+}
+
+public struct AssociateSessionLoggerOutput: Swift.Sendable {
+    /// The ARN of the portal.
+    /// This member is required.
+    public var portalArn: Swift.String?
+    /// The ARN of the session logger.
+    /// This member is required.
+    public var sessionLoggerArn: Swift.String?
+
+    public init(
+        portalArn: Swift.String? = nil,
+        sessionLoggerArn: Swift.String? = nil
+    ) {
+        self.portalArn = portalArn
+        self.sessionLoggerArn = sessionLoggerArn
     }
 }
 
@@ -387,8 +445,7 @@ public struct AssociateTrustStoreInput: Swift.Sendable {
     public init(
         portalArn: Swift.String? = nil,
         trustStoreArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.portalArn = portalArn
         self.trustStoreArn = trustStoreArn
     }
@@ -405,8 +462,7 @@ public struct AssociateTrustStoreOutput: Swift.Sendable {
     public init(
         portalArn: Swift.String? = nil,
         trustStoreArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.portalArn = portalArn
         self.trustStoreArn = trustStoreArn
     }
@@ -423,8 +479,7 @@ public struct AssociateUserAccessLoggingSettingsInput: Swift.Sendable {
     public init(
         portalArn: Swift.String? = nil,
         userAccessLoggingSettingsArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.portalArn = portalArn
         self.userAccessLoggingSettingsArn = userAccessLoggingSettingsArn
     }
@@ -441,8 +496,7 @@ public struct AssociateUserAccessLoggingSettingsOutput: Swift.Sendable {
     public init(
         portalArn: Swift.String? = nil,
         userAccessLoggingSettingsArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.portalArn = portalArn
         self.userAccessLoggingSettingsArn = userAccessLoggingSettingsArn
     }
@@ -459,8 +513,7 @@ public struct AssociateUserSettingsInput: Swift.Sendable {
     public init(
         portalArn: Swift.String? = nil,
         userSettingsArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.portalArn = portalArn
         self.userSettingsArn = userSettingsArn
     }
@@ -477,8 +530,7 @@ public struct AssociateUserSettingsOutput: Swift.Sendable {
     public init(
         portalArn: Swift.String? = nil,
         userSettingsArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.portalArn = portalArn
         self.userSettingsArn = userSettingsArn
     }
@@ -514,9 +566,9 @@ extension WorkSpacesWebClientTypes {
 }
 
 /// The service quota has been exceeded.
-public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         /// The originating quota.
         public internal(set) var quotaCode: Swift.String? = nil
@@ -533,9 +585,9 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
@@ -543,8 +595,7 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
         resourceId: Swift.String? = nil,
         resourceType: Swift.String? = nil,
         serviceCode: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.quotaCode = quotaCode
         self.properties.resourceId = resourceId
@@ -567,8 +618,7 @@ extension WorkSpacesWebClientTypes {
         public init(
             key: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.key = key
             self.value = value
         }
@@ -581,11 +631,142 @@ extension WorkSpacesWebClientTypes.Tag: Swift.CustomDebugStringConvertible {
     }
 }
 
+extension WorkSpacesWebClientTypes {
+
+    public enum Category: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case chat
+        case criminalActivity
+        case cults
+        case downloadSites
+        case gambling
+        case games
+        case generativeAi
+        case hacking
+        case hateAndIntolerance
+        case illegalDrug
+        case illegalSoftware
+        case imageSharing
+        case instantMessaging
+        case nudity
+        case parkedDomains
+        case peerToPeer
+        case pornography
+        case professionalNetwork
+        case schoolCheating
+        case selfHarm
+        case sexEducation
+        case socialNetworking
+        case streamingMediaAndDownloads
+        case tasteless
+        case violence
+        case weapons
+        case webBasedEmail
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [Category] {
+            return [
+                .chat,
+                .criminalActivity,
+                .cults,
+                .downloadSites,
+                .gambling,
+                .games,
+                .generativeAi,
+                .hacking,
+                .hateAndIntolerance,
+                .illegalDrug,
+                .illegalSoftware,
+                .imageSharing,
+                .instantMessaging,
+                .nudity,
+                .parkedDomains,
+                .peerToPeer,
+                .pornography,
+                .professionalNetwork,
+                .schoolCheating,
+                .selfHarm,
+                .sexEducation,
+                .socialNetworking,
+                .streamingMediaAndDownloads,
+                .tasteless,
+                .violence,
+                .weapons,
+                .webBasedEmail
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .chat: return "Chat"
+            case .criminalActivity: return "CriminalActivity"
+            case .cults: return "Cults"
+            case .downloadSites: return "DownloadSites"
+            case .gambling: return "Gambling"
+            case .games: return "Games"
+            case .generativeAi: return "GenerativeAI"
+            case .hacking: return "Hacking"
+            case .hateAndIntolerance: return "HateAndIntolerance"
+            case .illegalDrug: return "IllegalDrug"
+            case .illegalSoftware: return "IllegalSoftware"
+            case .imageSharing: return "ImageSharing"
+            case .instantMessaging: return "InstantMessaging"
+            case .nudity: return "Nudity"
+            case .parkedDomains: return "ParkedDomains"
+            case .peerToPeer: return "PeerToPeer"
+            case .pornography: return "Pornography"
+            case .professionalNetwork: return "ProfessionalNetwork"
+            case .schoolCheating: return "SchoolCheating"
+            case .selfHarm: return "SelfHarm"
+            case .sexEducation: return "SexEducation"
+            case .socialNetworking: return "SocialNetworking"
+            case .streamingMediaAndDownloads: return "StreamingMediaAndDownloads"
+            case .tasteless: return "Tasteless"
+            case .violence: return "Violence"
+            case .weapons: return "Weapons"
+            case .webBasedEmail: return "WebBasedEmail"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension WorkSpacesWebClientTypes {
+
+    /// The policy that specifies which URLs end users are allowed to access or which URLs or domain categories they are restricted from accessing for enhanced security.
+    public struct WebContentFilteringPolicy: Swift.Sendable {
+        /// URLs and domains that are always accessible to end users.
+        public var allowedUrls: [Swift.String]?
+        /// Categories of websites that are blocked on the end user’s browsers.
+        public var blockedCategories: [WorkSpacesWebClientTypes.Category]?
+        /// URLs and domains that end users cannot access.
+        public var blockedUrls: [Swift.String]?
+
+        public init(
+            allowedUrls: [Swift.String]? = nil,
+            blockedCategories: [WorkSpacesWebClientTypes.Category]? = nil,
+            blockedUrls: [Swift.String]? = nil
+        ) {
+            self.allowedUrls = allowedUrls
+            self.blockedCategories = blockedCategories
+            self.blockedUrls = blockedUrls
+        }
+    }
+}
+
+extension WorkSpacesWebClientTypes.WebContentFilteringPolicy: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "WebContentFilteringPolicy(blockedCategories: \(Swift.String(describing: blockedCategories)), allowedUrls: \"CONTENT_REDACTED\", blockedUrls: \"CONTENT_REDACTED\")"}
+}
+
 public struct CreateBrowserSettingsInput: Swift.Sendable {
     /// Additional encryption context of the browser settings.
     public var additionalEncryptionContext: [Swift.String: Swift.String]?
     /// A JSON string containing Chrome Enterprise policies that will be applied to all streaming sessions.
-    /// This member is required.
     public var browserPolicy: Swift.String?
     /// A unique, case-sensitive identifier that you provide to ensure the idempotency of the request. Idempotency ensures that an API request completes only once. With an idempotent request, if the original request completes successfully, subsequent retries with the same client token returns the result from the original successful request. If you do not specify a client token, one is automatically generated by the Amazon Web Services SDK.
     public var clientToken: Swift.String?
@@ -593,26 +774,29 @@ public struct CreateBrowserSettingsInput: Swift.Sendable {
     public var customerManagedKey: Swift.String?
     /// The tags to add to the browser settings resource. A tag is a key-value pair.
     public var tags: [WorkSpacesWebClientTypes.Tag]?
+    /// The policy that specifies which URLs end users are allowed to access or which URLs or domain categories they are restricted from accessing for enhanced security.
+    public var webContentFilteringPolicy: WorkSpacesWebClientTypes.WebContentFilteringPolicy?
 
     public init(
         additionalEncryptionContext: [Swift.String: Swift.String]? = nil,
         browserPolicy: Swift.String? = nil,
         clientToken: Swift.String? = nil,
         customerManagedKey: Swift.String? = nil,
-        tags: [WorkSpacesWebClientTypes.Tag]? = nil
-    )
-    {
+        tags: [WorkSpacesWebClientTypes.Tag]? = nil,
+        webContentFilteringPolicy: WorkSpacesWebClientTypes.WebContentFilteringPolicy? = nil
+    ) {
         self.additionalEncryptionContext = additionalEncryptionContext
         self.browserPolicy = browserPolicy
         self.clientToken = clientToken
         self.customerManagedKey = customerManagedKey
         self.tags = tags
+        self.webContentFilteringPolicy = webContentFilteringPolicy
     }
 }
 
 extension CreateBrowserSettingsInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "CreateBrowserSettingsInput(additionalEncryptionContext: \(Swift.String(describing: additionalEncryptionContext)), clientToken: \(Swift.String(describing: clientToken)), customerManagedKey: \(Swift.String(describing: customerManagedKey)), browserPolicy: \"CONTENT_REDACTED\", tags: \"CONTENT_REDACTED\")"}
+        "CreateBrowserSettingsInput(additionalEncryptionContext: \(Swift.String(describing: additionalEncryptionContext)), clientToken: \(Swift.String(describing: clientToken)), customerManagedKey: \(Swift.String(describing: customerManagedKey)), webContentFilteringPolicy: \(Swift.String(describing: webContentFilteringPolicy)), browserPolicy: \"CONTENT_REDACTED\", tags: \"CONTENT_REDACTED\")"}
 }
 
 public struct CreateBrowserSettingsOutput: Swift.Sendable {
@@ -622,8 +806,7 @@ public struct CreateBrowserSettingsOutput: Swift.Sendable {
 
     public init(
         browserSettingsArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.browserSettingsArn = browserSettingsArn
     }
 }
@@ -635,8 +818,7 @@ public struct DeleteBrowserSettingsInput: Swift.Sendable {
 
     public init(
         browserSettingsArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.browserSettingsArn = browserSettingsArn
     }
 }
@@ -653,8 +835,7 @@ public struct GetBrowserSettingsInput: Swift.Sendable {
 
     public init(
         browserSettingsArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.browserSettingsArn = browserSettingsArn
     }
 }
@@ -674,27 +855,30 @@ extension WorkSpacesWebClientTypes {
         public var browserSettingsArn: Swift.String?
         /// The customer managed key used to encrypt sensitive information in the browser settings.
         public var customerManagedKey: Swift.String?
+        /// The policy that specifies which URLs end users are allowed to access or which URLs or domain categories they are restricted from accessing for enhanced security.
+        public var webContentFilteringPolicy: WorkSpacesWebClientTypes.WebContentFilteringPolicy?
 
         public init(
             additionalEncryptionContext: [Swift.String: Swift.String]? = nil,
             associatedPortalArns: [Swift.String]? = nil,
             browserPolicy: Swift.String? = nil,
             browserSettingsArn: Swift.String? = nil,
-            customerManagedKey: Swift.String? = nil
-        )
-        {
+            customerManagedKey: Swift.String? = nil,
+            webContentFilteringPolicy: WorkSpacesWebClientTypes.WebContentFilteringPolicy? = nil
+        ) {
             self.additionalEncryptionContext = additionalEncryptionContext
             self.associatedPortalArns = associatedPortalArns
             self.browserPolicy = browserPolicy
             self.browserSettingsArn = browserSettingsArn
             self.customerManagedKey = customerManagedKey
+            self.webContentFilteringPolicy = webContentFilteringPolicy
         }
     }
 }
 
 extension WorkSpacesWebClientTypes.BrowserSettings: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "BrowserSettings(additionalEncryptionContext: \(Swift.String(describing: additionalEncryptionContext)), associatedPortalArns: \(Swift.String(describing: associatedPortalArns)), browserSettingsArn: \(Swift.String(describing: browserSettingsArn)), customerManagedKey: \(Swift.String(describing: customerManagedKey)), browserPolicy: \"CONTENT_REDACTED\")"}
+        "BrowserSettings(additionalEncryptionContext: \(Swift.String(describing: additionalEncryptionContext)), associatedPortalArns: \(Swift.String(describing: associatedPortalArns)), browserSettingsArn: \(Swift.String(describing: browserSettingsArn)), customerManagedKey: \(Swift.String(describing: customerManagedKey)), webContentFilteringPolicy: \(Swift.String(describing: webContentFilteringPolicy)), browserPolicy: \"CONTENT_REDACTED\")"}
 }
 
 public struct GetBrowserSettingsOutput: Swift.Sendable {
@@ -703,8 +887,7 @@ public struct GetBrowserSettingsOutput: Swift.Sendable {
 
     public init(
         browserSettings: WorkSpacesWebClientTypes.BrowserSettings? = nil
-    )
-    {
+    ) {
         self.browserSettings = browserSettings
     }
 }
@@ -718,8 +901,7 @@ public struct ListBrowserSettingsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -735,8 +917,7 @@ extension WorkSpacesWebClientTypes {
 
         public init(
             browserSettingsArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.browserSettingsArn = browserSettingsArn
         }
     }
@@ -751,8 +932,7 @@ public struct ListBrowserSettingsOutput: Swift.Sendable {
     public init(
         browserSettings: [WorkSpacesWebClientTypes.BrowserSettingsSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.browserSettings = browserSettings
         self.nextToken = nextToken
     }
@@ -766,22 +946,25 @@ public struct UpdateBrowserSettingsInput: Swift.Sendable {
     public var browserSettingsArn: Swift.String?
     /// A unique, case-sensitive identifier that you provide to ensure the idempotency of the request. Idempotency ensures that an API request completes only once. With an idempotent request, if the original request completes successfully, subsequent retries with the same client token return the result from the original successful request. If you do not specify a client token, one is automatically generated by the Amazon Web Services SDK.
     public var clientToken: Swift.String?
+    /// The policy that specifies which URLs end users are allowed to access or which URLs or domain categories they are restricted from accessing for enhanced security.
+    public var webContentFilteringPolicy: WorkSpacesWebClientTypes.WebContentFilteringPolicy?
 
     public init(
         browserPolicy: Swift.String? = nil,
         browserSettingsArn: Swift.String? = nil,
-        clientToken: Swift.String? = nil
-    )
-    {
+        clientToken: Swift.String? = nil,
+        webContentFilteringPolicy: WorkSpacesWebClientTypes.WebContentFilteringPolicy? = nil
+    ) {
         self.browserPolicy = browserPolicy
         self.browserSettingsArn = browserSettingsArn
         self.clientToken = clientToken
+        self.webContentFilteringPolicy = webContentFilteringPolicy
     }
 }
 
 extension UpdateBrowserSettingsInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "UpdateBrowserSettingsInput(browserSettingsArn: \(Swift.String(describing: browserSettingsArn)), clientToken: \(Swift.String(describing: clientToken)), browserPolicy: \"CONTENT_REDACTED\")"}
+        "UpdateBrowserSettingsInput(browserSettingsArn: \(Swift.String(describing: browserSettingsArn)), clientToken: \(Swift.String(describing: clientToken)), webContentFilteringPolicy: \(Swift.String(describing: webContentFilteringPolicy)), browserPolicy: \"CONTENT_REDACTED\")"}
 }
 
 public struct UpdateBrowserSettingsOutput: Swift.Sendable {
@@ -791,9 +974,416 @@ public struct UpdateBrowserSettingsOutput: Swift.Sendable {
 
     public init(
         browserSettings: WorkSpacesWebClientTypes.BrowserSettings? = nil
-    )
-    {
+    ) {
         self.browserSettings = browserSettings
+    }
+}
+
+extension WorkSpacesWebClientTypes {
+
+    /// The pattern configuration for redacting custom data types in session.
+    public struct CustomPattern: Swift.Sendable {
+        /// The keyword regex for the customer pattern. After there is a match to the pattern regex, the keyword regex is used to search within the proximity of the match. If there is a keyword match, then the match is confirmed. If no keyword regex is provided, the pattern regex match will automatically be confirmed. The format must follow JavaScript regex format. The pattern must be enclosed between slashes, and can have flags behind the second slash. For example, “/ab+c/gi”
+        public var keywordRegex: Swift.String?
+        /// The pattern description for the customer pattern.
+        public var patternDescription: Swift.String?
+        /// The pattern name for the custom pattern.
+        /// This member is required.
+        public var patternName: Swift.String?
+        /// The pattern regex for the customer pattern. The format must follow JavaScript regex format. The pattern must be enclosed between slashes, and can have flags behind the second slash. For example: “/ab+c/gi”.
+        /// This member is required.
+        public var patternRegex: Swift.String?
+
+        public init(
+            keywordRegex: Swift.String? = nil,
+            patternDescription: Swift.String? = nil,
+            patternName: Swift.String? = nil,
+            patternRegex: Swift.String? = nil
+        ) {
+            self.keywordRegex = keywordRegex
+            self.patternDescription = patternDescription
+            self.patternName = patternName
+            self.patternRegex = patternRegex
+        }
+    }
+}
+
+extension WorkSpacesWebClientTypes.CustomPattern: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CustomPattern(keywordRegex: \"CONTENT_REDACTED\", patternDescription: \"CONTENT_REDACTED\", patternName: \"CONTENT_REDACTED\", patternRegex: \"CONTENT_REDACTED\")"}
+}
+
+extension WorkSpacesWebClientTypes {
+
+    public enum RedactionPlaceHolderType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case customText
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RedactionPlaceHolderType] {
+            return [
+                .customText
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .customText: return "CustomText"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension WorkSpacesWebClientTypes {
+
+    /// The redaction placeholder that will replace the redacted text in session.
+    public struct RedactionPlaceHolder: Swift.Sendable {
+        /// The redaction placeholder text that will replace the redacted text in session for the custom text redaction placeholder type.
+        public var redactionPlaceHolderText: Swift.String?
+        /// The redaction placeholder type that will replace the redacted text in session.
+        /// This member is required.
+        public var redactionPlaceHolderType: WorkSpacesWebClientTypes.RedactionPlaceHolderType?
+
+        public init(
+            redactionPlaceHolderText: Swift.String? = nil,
+            redactionPlaceHolderType: WorkSpacesWebClientTypes.RedactionPlaceHolderType? = nil
+        ) {
+            self.redactionPlaceHolderText = redactionPlaceHolderText
+            self.redactionPlaceHolderType = redactionPlaceHolderType
+        }
+    }
+}
+
+extension WorkSpacesWebClientTypes.RedactionPlaceHolder: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RedactionPlaceHolder(redactionPlaceHolderType: \(Swift.String(describing: redactionPlaceHolderType)), redactionPlaceHolderText: \"CONTENT_REDACTED\")"}
+}
+
+extension WorkSpacesWebClientTypes {
+
+    /// The set of patterns that determine the data types redacted in session.
+    public struct InlineRedactionPattern: Swift.Sendable {
+        /// The built-in pattern from the list of preconfigured patterns. Either a customPattern or builtInPatternId is required.
+        public var builtInPatternId: Swift.String?
+        /// The confidence level for inline redaction pattern. This indicates the certainty of data type matches in the redaction process. Confidence level 3 means high confidence, and requires a formatted text pattern match in order for content to be redacted. Confidence level 2 means medium confidence, and redaction considers both formatted and unformatted text, and adds keyword associate to the logic. Confidence level 1 means low confidence, and redaction is enforced for both formatted pattern + unformatted pattern without keyword. This overrides the global confidence level.
+        public var confidenceLevel: Swift.Int?
+        /// >The configuration for a custom pattern. Either a customPattern or builtInPatternId is required.
+        public var customPattern: WorkSpacesWebClientTypes.CustomPattern?
+        /// The enforced URL configuration for the inline redaction pattern. This will override the global enforced URL configuration.
+        public var enforcedUrls: [Swift.String]?
+        /// The exempt URL configuration for the inline redaction pattern. This will override the global exempt URL configuration for the inline redaction pattern.
+        public var exemptUrls: [Swift.String]?
+        /// The redaction placeholder that will replace the redacted text in session for the inline redaction pattern.
+        /// This member is required.
+        public var redactionPlaceHolder: WorkSpacesWebClientTypes.RedactionPlaceHolder?
+
+        public init(
+            builtInPatternId: Swift.String? = nil,
+            confidenceLevel: Swift.Int? = nil,
+            customPattern: WorkSpacesWebClientTypes.CustomPattern? = nil,
+            enforcedUrls: [Swift.String]? = nil,
+            exemptUrls: [Swift.String]? = nil,
+            redactionPlaceHolder: WorkSpacesWebClientTypes.RedactionPlaceHolder? = nil
+        ) {
+            self.builtInPatternId = builtInPatternId
+            self.confidenceLevel = confidenceLevel
+            self.customPattern = customPattern
+            self.enforcedUrls = enforcedUrls
+            self.exemptUrls = exemptUrls
+            self.redactionPlaceHolder = redactionPlaceHolder
+        }
+    }
+}
+
+extension WorkSpacesWebClientTypes.InlineRedactionPattern: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "InlineRedactionPattern(confidenceLevel: \(Swift.String(describing: confidenceLevel)), customPattern: \(Swift.String(describing: customPattern)), redactionPlaceHolder: \(Swift.String(describing: redactionPlaceHolder)), builtInPatternId: \"CONTENT_REDACTED\", enforcedUrls: \"CONTENT_REDACTED\", exemptUrls: \"CONTENT_REDACTED\")"}
+}
+
+extension WorkSpacesWebClientTypes {
+
+    /// The configuration for in-session inline redaction.
+    public struct InlineRedactionConfiguration: Swift.Sendable {
+        /// The global confidence level for the inline redaction configuration. This indicates the certainty of data type matches in the redaction process. Confidence level 3 means high confidence, and requires a formatted text pattern match in order for content to be redacted. Confidence level 2 means medium confidence, and redaction considers both formatted and unformatted text, and adds keyword associate to the logic. Confidence level 1 means low confidence, and redaction is enforced for both formatted pattern + unformatted pattern without keyword. This is applied to patterns that do not have a pattern-level confidence level. Defaults to confidence level 2.
+        public var globalConfidenceLevel: Swift.Int?
+        /// The global enforced URL configuration for the inline redaction configuration. This is applied to patterns that do not have a pattern-level enforced URL list.
+        public var globalEnforcedUrls: [Swift.String]?
+        /// The global exempt URL configuration for the inline redaction configuration. This is applied to patterns that do not have a pattern-level exempt URL list.
+        public var globalExemptUrls: [Swift.String]?
+        /// The inline redaction patterns to be enabled for the inline redaction configuration.
+        /// This member is required.
+        public var inlineRedactionPatterns: [WorkSpacesWebClientTypes.InlineRedactionPattern]?
+
+        public init(
+            globalConfidenceLevel: Swift.Int? = nil,
+            globalEnforcedUrls: [Swift.String]? = nil,
+            globalExemptUrls: [Swift.String]? = nil,
+            inlineRedactionPatterns: [WorkSpacesWebClientTypes.InlineRedactionPattern]? = nil
+        ) {
+            self.globalConfidenceLevel = globalConfidenceLevel
+            self.globalEnforcedUrls = globalEnforcedUrls
+            self.globalExemptUrls = globalExemptUrls
+            self.inlineRedactionPatterns = inlineRedactionPatterns
+        }
+    }
+}
+
+extension WorkSpacesWebClientTypes.InlineRedactionConfiguration: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "InlineRedactionConfiguration(globalConfidenceLevel: \(Swift.String(describing: globalConfidenceLevel)), inlineRedactionPatterns: \(Swift.String(describing: inlineRedactionPatterns)), globalEnforcedUrls: \"CONTENT_REDACTED\", globalExemptUrls: \"CONTENT_REDACTED\")"}
+}
+
+public struct CreateDataProtectionSettingsInput: Swift.Sendable {
+    /// Additional encryption context of the data protection settings.
+    public var additionalEncryptionContext: [Swift.String: Swift.String]?
+    /// A unique, case-sensitive identifier that you provide to ensure the idempotency of the request. Idempotency ensures that an API request completes only once. With an idempotent request, if the original request completes successfully, subsequent retries with the same client token returns the result from the original successful request. If you do not specify a client token, one is automatically generated by the Amazon Web Services SDK.
+    public var clientToken: Swift.String?
+    /// The custom managed key of the data protection settings.
+    public var customerManagedKey: Swift.String?
+    /// The description of the data protection settings.
+    public var description: Swift.String?
+    /// The display name of the data protection settings.
+    public var displayName: Swift.String?
+    /// The inline redaction configuration of the data protection settings that will be applied to all sessions.
+    public var inlineRedactionConfiguration: WorkSpacesWebClientTypes.InlineRedactionConfiguration?
+    /// The tags to add to the data protection settings resource. A tag is a key-value pair.
+    public var tags: [WorkSpacesWebClientTypes.Tag]?
+
+    public init(
+        additionalEncryptionContext: [Swift.String: Swift.String]? = nil,
+        clientToken: Swift.String? = nil,
+        customerManagedKey: Swift.String? = nil,
+        description: Swift.String? = nil,
+        displayName: Swift.String? = nil,
+        inlineRedactionConfiguration: WorkSpacesWebClientTypes.InlineRedactionConfiguration? = nil,
+        tags: [WorkSpacesWebClientTypes.Tag]? = nil
+    ) {
+        self.additionalEncryptionContext = additionalEncryptionContext
+        self.clientToken = clientToken
+        self.customerManagedKey = customerManagedKey
+        self.description = description
+        self.displayName = displayName
+        self.inlineRedactionConfiguration = inlineRedactionConfiguration
+        self.tags = tags
+    }
+}
+
+extension CreateDataProtectionSettingsInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CreateDataProtectionSettingsInput(additionalEncryptionContext: \(Swift.String(describing: additionalEncryptionContext)), clientToken: \(Swift.String(describing: clientToken)), customerManagedKey: \(Swift.String(describing: customerManagedKey)), inlineRedactionConfiguration: \(Swift.String(describing: inlineRedactionConfiguration)), description: \"CONTENT_REDACTED\", displayName: \"CONTENT_REDACTED\", tags: \"CONTENT_REDACTED\")"}
+}
+
+public struct CreateDataProtectionSettingsOutput: Swift.Sendable {
+    /// The ARN of the data protection settings resource.
+    /// This member is required.
+    public var dataProtectionSettingsArn: Swift.String?
+
+    public init(
+        dataProtectionSettingsArn: Swift.String? = nil
+    ) {
+        self.dataProtectionSettingsArn = dataProtectionSettingsArn
+    }
+}
+
+public struct DeleteDataProtectionSettingsInput: Swift.Sendable {
+    /// The ARN of the data protection settings.
+    /// This member is required.
+    public var dataProtectionSettingsArn: Swift.String?
+
+    public init(
+        dataProtectionSettingsArn: Swift.String? = nil
+    ) {
+        self.dataProtectionSettingsArn = dataProtectionSettingsArn
+    }
+}
+
+public struct DeleteDataProtectionSettingsOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct GetDataProtectionSettingsInput: Swift.Sendable {
+    /// The ARN of the data protection settings.
+    /// This member is required.
+    public var dataProtectionSettingsArn: Swift.String?
+
+    public init(
+        dataProtectionSettingsArn: Swift.String? = nil
+    ) {
+        self.dataProtectionSettingsArn = dataProtectionSettingsArn
+    }
+}
+
+extension WorkSpacesWebClientTypes {
+
+    /// The data protection settings resource that can be associated with a web portal.
+    public struct DataProtectionSettings: Swift.Sendable {
+        /// The additional encryption context of the data protection settings.
+        public var additionalEncryptionContext: [Swift.String: Swift.String]?
+        /// A list of web portal ARNs that this data protection settings resource is associated with.
+        public var associatedPortalArns: [Swift.String]?
+        /// The creation date timestamp of the data protection settings.
+        public var creationDate: Foundation.Date?
+        /// The customer managed key used to encrypt sensitive information in the data protection settings.
+        public var customerManagedKey: Swift.String?
+        /// The ARN of the data protection settings resource.
+        /// This member is required.
+        public var dataProtectionSettingsArn: Swift.String?
+        /// The description of the data protection settings.
+        public var description: Swift.String?
+        /// The display name of the data protection settings.
+        public var displayName: Swift.String?
+        /// The inline redaction configuration for the data protection settings.
+        public var inlineRedactionConfiguration: WorkSpacesWebClientTypes.InlineRedactionConfiguration?
+
+        public init(
+            additionalEncryptionContext: [Swift.String: Swift.String]? = nil,
+            associatedPortalArns: [Swift.String]? = nil,
+            creationDate: Foundation.Date? = nil,
+            customerManagedKey: Swift.String? = nil,
+            dataProtectionSettingsArn: Swift.String? = nil,
+            description: Swift.String? = nil,
+            displayName: Swift.String? = nil,
+            inlineRedactionConfiguration: WorkSpacesWebClientTypes.InlineRedactionConfiguration? = nil
+        ) {
+            self.additionalEncryptionContext = additionalEncryptionContext
+            self.associatedPortalArns = associatedPortalArns
+            self.creationDate = creationDate
+            self.customerManagedKey = customerManagedKey
+            self.dataProtectionSettingsArn = dataProtectionSettingsArn
+            self.description = description
+            self.displayName = displayName
+            self.inlineRedactionConfiguration = inlineRedactionConfiguration
+        }
+    }
+}
+
+extension WorkSpacesWebClientTypes.DataProtectionSettings: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "DataProtectionSettings(additionalEncryptionContext: \(Swift.String(describing: additionalEncryptionContext)), associatedPortalArns: \(Swift.String(describing: associatedPortalArns)), creationDate: \(Swift.String(describing: creationDate)), customerManagedKey: \(Swift.String(describing: customerManagedKey)), dataProtectionSettingsArn: \(Swift.String(describing: dataProtectionSettingsArn)), inlineRedactionConfiguration: \(Swift.String(describing: inlineRedactionConfiguration)), description: \"CONTENT_REDACTED\", displayName: \"CONTENT_REDACTED\")"}
+}
+
+public struct GetDataProtectionSettingsOutput: Swift.Sendable {
+    /// The data protection settings.
+    public var dataProtectionSettings: WorkSpacesWebClientTypes.DataProtectionSettings?
+
+    public init(
+        dataProtectionSettings: WorkSpacesWebClientTypes.DataProtectionSettings? = nil
+    ) {
+        self.dataProtectionSettings = dataProtectionSettings
+    }
+}
+
+public struct ListDataProtectionSettingsInput: Swift.Sendable {
+    /// The maximum number of results to be included in the next page.
+    public var maxResults: Swift.Int?
+    /// The pagination token used to retrieve the next page of results for this operation.
+    public var nextToken: Swift.String?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension WorkSpacesWebClientTypes {
+
+    /// The summary of the data protection settings.
+    public struct DataProtectionSettingsSummary: Swift.Sendable {
+        /// The creation date timestamp of the data protection settings.
+        public var creationDate: Foundation.Date?
+        /// The ARN of the data protection settings.
+        /// This member is required.
+        public var dataProtectionSettingsArn: Swift.String?
+        /// The description of the data protection settings.
+        public var description: Swift.String?
+        /// The display name of the data protection settings.
+        public var displayName: Swift.String?
+
+        public init(
+            creationDate: Foundation.Date? = nil,
+            dataProtectionSettingsArn: Swift.String? = nil,
+            description: Swift.String? = nil,
+            displayName: Swift.String? = nil
+        ) {
+            self.creationDate = creationDate
+            self.dataProtectionSettingsArn = dataProtectionSettingsArn
+            self.description = description
+            self.displayName = displayName
+        }
+    }
+}
+
+extension WorkSpacesWebClientTypes.DataProtectionSettingsSummary: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "DataProtectionSettingsSummary(creationDate: \(Swift.String(describing: creationDate)), dataProtectionSettingsArn: \(Swift.String(describing: dataProtectionSettingsArn)), description: \"CONTENT_REDACTED\", displayName: \"CONTENT_REDACTED\")"}
+}
+
+public struct ListDataProtectionSettingsOutput: Swift.Sendable {
+    /// The data protection settings.
+    public var dataProtectionSettings: [WorkSpacesWebClientTypes.DataProtectionSettingsSummary]?
+    /// The pagination token used to retrieve the next page of results for this operation.
+    public var nextToken: Swift.String?
+
+    public init(
+        dataProtectionSettings: [WorkSpacesWebClientTypes.DataProtectionSettingsSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.dataProtectionSettings = dataProtectionSettings
+        self.nextToken = nextToken
+    }
+}
+
+public struct UpdateDataProtectionSettingsInput: Swift.Sendable {
+    /// A unique, case-sensitive identifier that you provide to ensure the idempotency of the request. Idempotency ensures that an API request completes only once. With an idempotent request, if the original request completes successfully, subsequent retries with the same client token return the result from the original successful request. If you do not specify a client token, one is automatically generated by the Amazon Web Services SDK.
+    public var clientToken: Swift.String?
+    /// The ARN of the data protection settings.
+    /// This member is required.
+    public var dataProtectionSettingsArn: Swift.String?
+    /// The description of the data protection settings.
+    public var description: Swift.String?
+    /// The display name of the data protection settings.
+    public var displayName: Swift.String?
+    /// The inline redaction configuration of the data protection settings that will be applied to all sessions.
+    public var inlineRedactionConfiguration: WorkSpacesWebClientTypes.InlineRedactionConfiguration?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        dataProtectionSettingsArn: Swift.String? = nil,
+        description: Swift.String? = nil,
+        displayName: Swift.String? = nil,
+        inlineRedactionConfiguration: WorkSpacesWebClientTypes.InlineRedactionConfiguration? = nil
+    ) {
+        self.clientToken = clientToken
+        self.dataProtectionSettingsArn = dataProtectionSettingsArn
+        self.description = description
+        self.displayName = displayName
+        self.inlineRedactionConfiguration = inlineRedactionConfiguration
+    }
+}
+
+extension UpdateDataProtectionSettingsInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "UpdateDataProtectionSettingsInput(clientToken: \(Swift.String(describing: clientToken)), dataProtectionSettingsArn: \(Swift.String(describing: dataProtectionSettingsArn)), inlineRedactionConfiguration: \(Swift.String(describing: inlineRedactionConfiguration)), description: \"CONTENT_REDACTED\", displayName: \"CONTENT_REDACTED\")"}
+}
+
+public struct UpdateDataProtectionSettingsOutput: Swift.Sendable {
+    /// The data protection settings.
+    /// This member is required.
+    public var dataProtectionSettings: WorkSpacesWebClientTypes.DataProtectionSettings?
+
+    public init(
+        dataProtectionSettings: WorkSpacesWebClientTypes.DataProtectionSettings? = nil
+    ) {
+        self.dataProtectionSettings = dataProtectionSettings
     }
 }
 
@@ -808,8 +1398,7 @@ public struct ExpireSessionInput: Swift.Sendable {
     public init(
         portalId: Swift.String? = nil,
         sessionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.portalId = portalId
         self.sessionId = sessionId
     }
@@ -831,8 +1420,7 @@ public struct GetSessionInput: Swift.Sendable {
     public init(
         portalId: Swift.String? = nil,
         sessionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.portalId = portalId
         self.sessionId = sessionId
     }
@@ -894,8 +1482,7 @@ extension WorkSpacesWebClientTypes {
             startTime: Foundation.Date? = nil,
             status: WorkSpacesWebClientTypes.SessionStatus? = nil,
             username: Swift.String? = nil
-        )
-        {
+        ) {
             self.clientIpAddresses = clientIpAddresses
             self.endTime = endTime
             self.portalArn = portalArn
@@ -918,8 +1505,7 @@ public struct GetSessionOutput: Swift.Sendable {
 
     public init(
         session: WorkSpacesWebClientTypes.Session? = nil
-    )
-    {
+    ) {
         self.session = session
     }
 }
@@ -1064,8 +1650,7 @@ public struct CreateIdentityProviderInput: Swift.Sendable {
         identityProviderType: WorkSpacesWebClientTypes.IdentityProviderType? = nil,
         portalArn: Swift.String? = nil,
         tags: [WorkSpacesWebClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.identityProviderDetails = identityProviderDetails
         self.identityProviderName = identityProviderName
@@ -1087,8 +1672,7 @@ public struct CreateIdentityProviderOutput: Swift.Sendable {
 
     public init(
         identityProviderArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.identityProviderArn = identityProviderArn
     }
 }
@@ -1100,8 +1684,7 @@ public struct DeleteIdentityProviderInput: Swift.Sendable {
 
     public init(
         identityProviderArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.identityProviderArn = identityProviderArn
     }
 }
@@ -1118,8 +1701,7 @@ public struct GetIdentityProviderInput: Swift.Sendable {
 
     public init(
         identityProviderArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.identityProviderArn = identityProviderArn
     }
 }
@@ -1217,8 +1799,7 @@ extension WorkSpacesWebClientTypes {
             identityProviderDetails: [Swift.String: Swift.String]? = nil,
             identityProviderName: Swift.String? = nil,
             identityProviderType: WorkSpacesWebClientTypes.IdentityProviderType? = nil
-        )
-        {
+        ) {
             self.identityProviderArn = identityProviderArn
             self.identityProviderDetails = identityProviderDetails
             self.identityProviderName = identityProviderName
@@ -1238,8 +1819,7 @@ public struct GetIdentityProviderOutput: Swift.Sendable {
 
     public init(
         identityProvider: WorkSpacesWebClientTypes.IdentityProvider? = nil
-    )
-    {
+    ) {
         self.identityProvider = identityProvider
     }
 }
@@ -1257,8 +1837,7 @@ public struct ListIdentityProvidersInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         portalArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.portalArn = portalArn
@@ -1281,8 +1860,7 @@ extension WorkSpacesWebClientTypes {
             identityProviderArn: Swift.String? = nil,
             identityProviderName: Swift.String? = nil,
             identityProviderType: WorkSpacesWebClientTypes.IdentityProviderType? = nil
-        )
-        {
+        ) {
             self.identityProviderArn = identityProviderArn
             self.identityProviderName = identityProviderName
             self.identityProviderType = identityProviderType
@@ -1304,8 +1882,7 @@ public struct ListIdentityProvidersOutput: Swift.Sendable {
     public init(
         identityProviders: [WorkSpacesWebClientTypes.IdentityProviderSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.identityProviders = identityProviders
         self.nextToken = nextToken
     }
@@ -1404,8 +1981,7 @@ public struct UpdateIdentityProviderInput: Swift.Sendable {
         identityProviderDetails: [Swift.String: Swift.String]? = nil,
         identityProviderName: Swift.String? = nil,
         identityProviderType: WorkSpacesWebClientTypes.IdentityProviderType? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.identityProviderArn = identityProviderArn
         self.identityProviderDetails = identityProviderDetails
@@ -1426,8 +2002,7 @@ public struct UpdateIdentityProviderOutput: Swift.Sendable {
 
     public init(
         identityProvider: WorkSpacesWebClientTypes.IdentityProvider? = nil
-    )
-    {
+    ) {
         self.identityProvider = identityProvider
     }
 }
@@ -1445,8 +2020,7 @@ extension WorkSpacesWebClientTypes {
         public init(
             description: Swift.String? = nil,
             ipRange: Swift.String? = nil
-        )
-        {
+        ) {
             self.description = description
             self.ipRange = ipRange
         }
@@ -1483,8 +2057,7 @@ public struct CreateIpAccessSettingsInput: Swift.Sendable {
         displayName: Swift.String? = nil,
         ipRules: [WorkSpacesWebClientTypes.IpRule]? = nil,
         tags: [WorkSpacesWebClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.additionalEncryptionContext = additionalEncryptionContext
         self.clientToken = clientToken
         self.customerManagedKey = customerManagedKey
@@ -1507,8 +2080,7 @@ public struct CreateIpAccessSettingsOutput: Swift.Sendable {
 
     public init(
         ipAccessSettingsArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.ipAccessSettingsArn = ipAccessSettingsArn
     }
 }
@@ -1520,8 +2092,7 @@ public struct DeleteIpAccessSettingsInput: Swift.Sendable {
 
     public init(
         ipAccessSettingsArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.ipAccessSettingsArn = ipAccessSettingsArn
     }
 }
@@ -1538,8 +2109,7 @@ public struct GetIpAccessSettingsInput: Swift.Sendable {
 
     public init(
         ipAccessSettingsArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.ipAccessSettingsArn = ipAccessSettingsArn
     }
 }
@@ -1575,8 +2145,7 @@ extension WorkSpacesWebClientTypes {
             displayName: Swift.String? = nil,
             ipAccessSettingsArn: Swift.String? = nil,
             ipRules: [WorkSpacesWebClientTypes.IpRule]? = nil
-        )
-        {
+        ) {
             self.additionalEncryptionContext = additionalEncryptionContext
             self.associatedPortalArns = associatedPortalArns
             self.creationDate = creationDate
@@ -1600,8 +2169,7 @@ public struct GetIpAccessSettingsOutput: Swift.Sendable {
 
     public init(
         ipAccessSettings: WorkSpacesWebClientTypes.IpAccessSettings? = nil
-    )
-    {
+    ) {
         self.ipAccessSettings = ipAccessSettings
     }
 }
@@ -1615,8 +2183,7 @@ public struct ListIpAccessSettingsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -1641,8 +2208,7 @@ extension WorkSpacesWebClientTypes {
             description: Swift.String? = nil,
             displayName: Swift.String? = nil,
             ipAccessSettingsArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.creationDate = creationDate
             self.description = description
             self.displayName = displayName
@@ -1665,8 +2231,7 @@ public struct ListIpAccessSettingsOutput: Swift.Sendable {
     public init(
         ipAccessSettings: [WorkSpacesWebClientTypes.IpAccessSettingsSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.ipAccessSettings = ipAccessSettings
         self.nextToken = nextToken
     }
@@ -1691,8 +2256,7 @@ public struct UpdateIpAccessSettingsInput: Swift.Sendable {
         displayName: Swift.String? = nil,
         ipAccessSettingsArn: Swift.String? = nil,
         ipRules: [WorkSpacesWebClientTypes.IpRule]? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.description = description
         self.displayName = displayName
@@ -1713,8 +2277,7 @@ public struct UpdateIpAccessSettingsOutput: Swift.Sendable {
 
     public init(
         ipAccessSettings: WorkSpacesWebClientTypes.IpAccessSettings? = nil
-    )
-    {
+    ) {
         self.ipAccessSettings = ipAccessSettings
     }
 }
@@ -1773,8 +2336,7 @@ public struct ListSessionsInput: Swift.Sendable {
         sortBy: WorkSpacesWebClientTypes.SessionSortBy? = nil,
         status: WorkSpacesWebClientTypes.SessionStatus? = nil,
         username: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.portalId = portalId
@@ -1814,8 +2376,7 @@ extension WorkSpacesWebClientTypes {
             startTime: Foundation.Date? = nil,
             status: WorkSpacesWebClientTypes.SessionStatus? = nil,
             username: Swift.String? = nil
-        )
-        {
+        ) {
             self.endTime = endTime
             self.portalArn = portalArn
             self.sessionId = sessionId
@@ -1841,8 +2402,7 @@ public struct ListSessionsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         sessions: [WorkSpacesWebClientTypes.SessionSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.sessions = sessions
     }
@@ -1855,8 +2415,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -1867,8 +2426,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [WorkSpacesWebClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -1899,8 +2457,7 @@ public struct CreateNetworkSettingsInput: Swift.Sendable {
         subnetIds: [Swift.String]? = nil,
         tags: [WorkSpacesWebClientTypes.Tag]? = nil,
         vpcId: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.securityGroupIds = securityGroupIds
         self.subnetIds = subnetIds
@@ -1921,8 +2478,7 @@ public struct CreateNetworkSettingsOutput: Swift.Sendable {
 
     public init(
         networkSettingsArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.networkSettingsArn = networkSettingsArn
     }
 }
@@ -1934,8 +2490,7 @@ public struct DeleteNetworkSettingsInput: Swift.Sendable {
 
     public init(
         networkSettingsArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.networkSettingsArn = networkSettingsArn
     }
 }
@@ -1952,8 +2507,7 @@ public struct GetNetworkSettingsInput: Swift.Sendable {
 
     public init(
         networkSettingsArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.networkSettingsArn = networkSettingsArn
     }
 }
@@ -1980,8 +2534,7 @@ extension WorkSpacesWebClientTypes {
             securityGroupIds: [Swift.String]? = nil,
             subnetIds: [Swift.String]? = nil,
             vpcId: Swift.String? = nil
-        )
-        {
+        ) {
             self.associatedPortalArns = associatedPortalArns
             self.networkSettingsArn = networkSettingsArn
             self.securityGroupIds = securityGroupIds
@@ -1997,8 +2550,7 @@ public struct GetNetworkSettingsOutput: Swift.Sendable {
 
     public init(
         networkSettings: WorkSpacesWebClientTypes.NetworkSettings? = nil
-    )
-    {
+    ) {
         self.networkSettings = networkSettings
     }
 }
@@ -2012,8 +2564,7 @@ public struct ListNetworkSettingsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -2032,8 +2583,7 @@ extension WorkSpacesWebClientTypes {
         public init(
             networkSettingsArn: Swift.String? = nil,
             vpcId: Swift.String? = nil
-        )
-        {
+        ) {
             self.networkSettingsArn = networkSettingsArn
             self.vpcId = vpcId
         }
@@ -2049,8 +2599,7 @@ public struct ListNetworkSettingsOutput: Swift.Sendable {
     public init(
         networkSettings: [WorkSpacesWebClientTypes.NetworkSettingsSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.networkSettings = networkSettings
         self.nextToken = nextToken
     }
@@ -2075,8 +2624,7 @@ public struct UpdateNetworkSettingsInput: Swift.Sendable {
         securityGroupIds: [Swift.String]? = nil,
         subnetIds: [Swift.String]? = nil,
         vpcId: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.networkSettingsArn = networkSettingsArn
         self.securityGroupIds = securityGroupIds
@@ -2092,8 +2640,7 @@ public struct UpdateNetworkSettingsOutput: Swift.Sendable {
 
     public init(
         networkSettings: WorkSpacesWebClientTypes.NetworkSettings? = nil
-    )
-    {
+    ) {
         self.networkSettings = networkSettings
     }
 }
@@ -2171,6 +2718,8 @@ public struct CreatePortalInput: Swift.Sendable {
     public var instanceType: WorkSpacesWebClientTypes.InstanceType?
     /// The maximum number of concurrent sessions for the portal.
     public var maxConcurrentSessions: Swift.Int?
+    /// The custom domain of the web portal that users access in order to start streaming sessions.
+    public var portalCustomDomain: Swift.String?
     /// The tags to add to the web portal. A tag is a key-value pair.
     public var tags: [WorkSpacesWebClientTypes.Tag]?
 
@@ -2182,9 +2731,9 @@ public struct CreatePortalInput: Swift.Sendable {
         displayName: Swift.String? = nil,
         instanceType: WorkSpacesWebClientTypes.InstanceType? = nil,
         maxConcurrentSessions: Swift.Int? = nil,
+        portalCustomDomain: Swift.String? = nil,
         tags: [WorkSpacesWebClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.additionalEncryptionContext = additionalEncryptionContext
         self.authenticationType = authenticationType
         self.clientToken = clientToken
@@ -2192,13 +2741,14 @@ public struct CreatePortalInput: Swift.Sendable {
         self.displayName = displayName
         self.instanceType = instanceType
         self.maxConcurrentSessions = maxConcurrentSessions
+        self.portalCustomDomain = portalCustomDomain
         self.tags = tags
     }
 }
 
 extension CreatePortalInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "CreatePortalInput(additionalEncryptionContext: \(Swift.String(describing: additionalEncryptionContext)), authenticationType: \(Swift.String(describing: authenticationType)), clientToken: \(Swift.String(describing: clientToken)), customerManagedKey: \(Swift.String(describing: customerManagedKey)), instanceType: \(Swift.String(describing: instanceType)), maxConcurrentSessions: \(Swift.String(describing: maxConcurrentSessions)), displayName: \"CONTENT_REDACTED\", tags: \"CONTENT_REDACTED\")"}
+        "CreatePortalInput(additionalEncryptionContext: \(Swift.String(describing: additionalEncryptionContext)), authenticationType: \(Swift.String(describing: authenticationType)), clientToken: \(Swift.String(describing: clientToken)), customerManagedKey: \(Swift.String(describing: customerManagedKey)), instanceType: \(Swift.String(describing: instanceType)), maxConcurrentSessions: \(Swift.String(describing: maxConcurrentSessions)), portalCustomDomain: \(Swift.String(describing: portalCustomDomain)), displayName: \"CONTENT_REDACTED\", tags: \"CONTENT_REDACTED\")"}
 }
 
 public struct CreatePortalOutput: Swift.Sendable {
@@ -2212,8 +2762,7 @@ public struct CreatePortalOutput: Swift.Sendable {
     public init(
         portalArn: Swift.String? = nil,
         portalEndpoint: Swift.String? = nil
-    )
-    {
+    ) {
         self.portalArn = portalArn
         self.portalEndpoint = portalEndpoint
     }
@@ -2226,8 +2775,7 @@ public struct DeletePortalInput: Swift.Sendable {
 
     public init(
         portalArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.portalArn = portalArn
     }
 }
@@ -2244,13 +2792,29 @@ public struct DisassociateBrowserSettingsInput: Swift.Sendable {
 
     public init(
         portalArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.portalArn = portalArn
     }
 }
 
 public struct DisassociateBrowserSettingsOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct DisassociateDataProtectionSettingsInput: Swift.Sendable {
+    /// The ARN of the web portal.
+    /// This member is required.
+    public var portalArn: Swift.String?
+
+    public init(
+        portalArn: Swift.String? = nil
+    ) {
+        self.portalArn = portalArn
+    }
+}
+
+public struct DisassociateDataProtectionSettingsOutput: Swift.Sendable {
 
     public init() { }
 }
@@ -2262,8 +2826,7 @@ public struct DisassociateIpAccessSettingsInput: Swift.Sendable {
 
     public init(
         portalArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.portalArn = portalArn
     }
 }
@@ -2280,13 +2843,29 @@ public struct DisassociateNetworkSettingsInput: Swift.Sendable {
 
     public init(
         portalArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.portalArn = portalArn
     }
 }
 
 public struct DisassociateNetworkSettingsOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct DisassociateSessionLoggerInput: Swift.Sendable {
+    /// The ARN of the portal to disassociate from the a session logger.
+    /// This member is required.
+    public var portalArn: Swift.String?
+
+    public init(
+        portalArn: Swift.String? = nil
+    ) {
+        self.portalArn = portalArn
+    }
+}
+
+public struct DisassociateSessionLoggerOutput: Swift.Sendable {
 
     public init() { }
 }
@@ -2298,8 +2877,7 @@ public struct DisassociateTrustStoreInput: Swift.Sendable {
 
     public init(
         portalArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.portalArn = portalArn
     }
 }
@@ -2316,8 +2894,7 @@ public struct DisassociateUserAccessLoggingSettingsInput: Swift.Sendable {
 
     public init(
         portalArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.portalArn = portalArn
     }
 }
@@ -2334,8 +2911,7 @@ public struct DisassociateUserSettingsInput: Swift.Sendable {
 
     public init(
         portalArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.portalArn = portalArn
     }
 }
@@ -2352,8 +2928,7 @@ public struct GetPortalInput: Swift.Sendable {
 
     public init(
         portalArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.portalArn = portalArn
     }
 }
@@ -2432,6 +3007,8 @@ extension WorkSpacesWebClientTypes {
         public var creationDate: Foundation.Date?
         /// The customer managed key used to encrypt sensitive information in the portal.
         public var customerManagedKey: Swift.String?
+        /// The ARN of the data protection settings.
+        public var dataProtectionSettingsArn: Swift.String?
         /// The name of the web portal.
         public var displayName: Swift.String?
         /// The type and resources of the underlying instance.
@@ -2445,12 +3022,16 @@ extension WorkSpacesWebClientTypes {
         /// The ARN of the web portal.
         /// This member is required.
         public var portalArn: Swift.String?
+        /// The custom domain of the web portal that users access in order to start streaming sessions.
+        public var portalCustomDomain: Swift.String?
         /// The endpoint URL of the web portal that users access in order to start streaming sessions.
         public var portalEndpoint: Swift.String?
         /// The status of the web portal.
         public var portalStatus: WorkSpacesWebClientTypes.PortalStatus?
         /// The renderer that is used in streaming sessions.
         public var rendererType: WorkSpacesWebClientTypes.RendererType?
+        /// The ARN of the session logger that is assocaited with the portal.
+        public var sessionLoggerArn: Swift.String?
         /// A message that explains why the web portal is in its current status.
         public var statusReason: Swift.String?
         /// The ARN of the trust store that is associated with the web portal.
@@ -2467,36 +3048,41 @@ extension WorkSpacesWebClientTypes {
             browserType: WorkSpacesWebClientTypes.BrowserType? = nil,
             creationDate: Foundation.Date? = nil,
             customerManagedKey: Swift.String? = nil,
+            dataProtectionSettingsArn: Swift.String? = nil,
             displayName: Swift.String? = nil,
             instanceType: WorkSpacesWebClientTypes.InstanceType? = nil,
             ipAccessSettingsArn: Swift.String? = nil,
             maxConcurrentSessions: Swift.Int? = nil,
             networkSettingsArn: Swift.String? = nil,
             portalArn: Swift.String? = nil,
+            portalCustomDomain: Swift.String? = nil,
             portalEndpoint: Swift.String? = nil,
             portalStatus: WorkSpacesWebClientTypes.PortalStatus? = nil,
             rendererType: WorkSpacesWebClientTypes.RendererType? = nil,
+            sessionLoggerArn: Swift.String? = nil,
             statusReason: Swift.String? = nil,
             trustStoreArn: Swift.String? = nil,
             userAccessLoggingSettingsArn: Swift.String? = nil,
             userSettingsArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.additionalEncryptionContext = additionalEncryptionContext
             self.authenticationType = authenticationType
             self.browserSettingsArn = browserSettingsArn
             self.browserType = browserType
             self.creationDate = creationDate
             self.customerManagedKey = customerManagedKey
+            self.dataProtectionSettingsArn = dataProtectionSettingsArn
             self.displayName = displayName
             self.instanceType = instanceType
             self.ipAccessSettingsArn = ipAccessSettingsArn
             self.maxConcurrentSessions = maxConcurrentSessions
             self.networkSettingsArn = networkSettingsArn
             self.portalArn = portalArn
+            self.portalCustomDomain = portalCustomDomain
             self.portalEndpoint = portalEndpoint
             self.portalStatus = portalStatus
             self.rendererType = rendererType
+            self.sessionLoggerArn = sessionLoggerArn
             self.statusReason = statusReason
             self.trustStoreArn = trustStoreArn
             self.userAccessLoggingSettingsArn = userAccessLoggingSettingsArn
@@ -2507,7 +3093,7 @@ extension WorkSpacesWebClientTypes {
 
 extension WorkSpacesWebClientTypes.Portal: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "Portal(additionalEncryptionContext: \(Swift.String(describing: additionalEncryptionContext)), authenticationType: \(Swift.String(describing: authenticationType)), browserSettingsArn: \(Swift.String(describing: browserSettingsArn)), browserType: \(Swift.String(describing: browserType)), creationDate: \(Swift.String(describing: creationDate)), customerManagedKey: \(Swift.String(describing: customerManagedKey)), instanceType: \(Swift.String(describing: instanceType)), ipAccessSettingsArn: \(Swift.String(describing: ipAccessSettingsArn)), maxConcurrentSessions: \(Swift.String(describing: maxConcurrentSessions)), networkSettingsArn: \(Swift.String(describing: networkSettingsArn)), portalArn: \(Swift.String(describing: portalArn)), portalEndpoint: \(Swift.String(describing: portalEndpoint)), portalStatus: \(Swift.String(describing: portalStatus)), rendererType: \(Swift.String(describing: rendererType)), statusReason: \(Swift.String(describing: statusReason)), trustStoreArn: \(Swift.String(describing: trustStoreArn)), userAccessLoggingSettingsArn: \(Swift.String(describing: userAccessLoggingSettingsArn)), userSettingsArn: \(Swift.String(describing: userSettingsArn)), displayName: \"CONTENT_REDACTED\")"}
+        "Portal(additionalEncryptionContext: \(Swift.String(describing: additionalEncryptionContext)), authenticationType: \(Swift.String(describing: authenticationType)), browserSettingsArn: \(Swift.String(describing: browserSettingsArn)), browserType: \(Swift.String(describing: browserType)), creationDate: \(Swift.String(describing: creationDate)), customerManagedKey: \(Swift.String(describing: customerManagedKey)), dataProtectionSettingsArn: \(Swift.String(describing: dataProtectionSettingsArn)), instanceType: \(Swift.String(describing: instanceType)), ipAccessSettingsArn: \(Swift.String(describing: ipAccessSettingsArn)), maxConcurrentSessions: \(Swift.String(describing: maxConcurrentSessions)), networkSettingsArn: \(Swift.String(describing: networkSettingsArn)), portalArn: \(Swift.String(describing: portalArn)), portalCustomDomain: \(Swift.String(describing: portalCustomDomain)), portalEndpoint: \(Swift.String(describing: portalEndpoint)), portalStatus: \(Swift.String(describing: portalStatus)), rendererType: \(Swift.String(describing: rendererType)), sessionLoggerArn: \(Swift.String(describing: sessionLoggerArn)), statusReason: \(Swift.String(describing: statusReason)), trustStoreArn: \(Swift.String(describing: trustStoreArn)), userAccessLoggingSettingsArn: \(Swift.String(describing: userAccessLoggingSettingsArn)), userSettingsArn: \(Swift.String(describing: userSettingsArn)), displayName: \"CONTENT_REDACTED\")"}
 }
 
 public struct GetPortalOutput: Swift.Sendable {
@@ -2516,8 +3102,7 @@ public struct GetPortalOutput: Swift.Sendable {
 
     public init(
         portal: WorkSpacesWebClientTypes.Portal? = nil
-    )
-    {
+    ) {
         self.portal = portal
     }
 }
@@ -2529,8 +3114,7 @@ public struct GetPortalServiceProviderMetadataInput: Swift.Sendable {
 
     public init(
         portalArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.portalArn = portalArn
     }
 }
@@ -2545,8 +3129,7 @@ public struct GetPortalServiceProviderMetadataOutput: Swift.Sendable {
     public init(
         portalArn: Swift.String? = nil,
         serviceProviderSamlMetadata: Swift.String? = nil
-    )
-    {
+    ) {
         self.portalArn = portalArn
         self.serviceProviderSamlMetadata = serviceProviderSamlMetadata
     }
@@ -2561,8 +3144,7 @@ public struct ListPortalsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -2580,6 +3162,8 @@ extension WorkSpacesWebClientTypes {
         public var browserType: WorkSpacesWebClientTypes.BrowserType?
         /// The creation date of the web portal.
         public var creationDate: Foundation.Date?
+        /// The ARN of the data protection settings.
+        public var dataProtectionSettingsArn: Swift.String?
         /// The name of the web portal.
         public var displayName: Swift.String?
         /// The type and resources of the underlying instance.
@@ -2593,12 +3177,16 @@ extension WorkSpacesWebClientTypes {
         /// The ARN of the web portal.
         /// This member is required.
         public var portalArn: Swift.String?
+        /// The custom domain of the web portal that users access in order to start streaming sessions.
+        public var portalCustomDomain: Swift.String?
         /// The endpoint URL of the web portal that users access in order to start streaming sessions.
         public var portalEndpoint: Swift.String?
         /// The status of the web portal.
         public var portalStatus: WorkSpacesWebClientTypes.PortalStatus?
         /// The renderer that is used in streaming sessions.
         public var rendererType: WorkSpacesWebClientTypes.RendererType?
+        /// The ARN of the session logger that is assocaited with the portal.
+        public var sessionLoggerArn: Swift.String?
         /// The ARN of the trust that is associated with this web portal.
         public var trustStoreArn: Swift.String?
         /// The ARN of the user access logging settings that is associated with the web portal.
@@ -2611,33 +3199,38 @@ extension WorkSpacesWebClientTypes {
             browserSettingsArn: Swift.String? = nil,
             browserType: WorkSpacesWebClientTypes.BrowserType? = nil,
             creationDate: Foundation.Date? = nil,
+            dataProtectionSettingsArn: Swift.String? = nil,
             displayName: Swift.String? = nil,
             instanceType: WorkSpacesWebClientTypes.InstanceType? = nil,
             ipAccessSettingsArn: Swift.String? = nil,
             maxConcurrentSessions: Swift.Int? = nil,
             networkSettingsArn: Swift.String? = nil,
             portalArn: Swift.String? = nil,
+            portalCustomDomain: Swift.String? = nil,
             portalEndpoint: Swift.String? = nil,
             portalStatus: WorkSpacesWebClientTypes.PortalStatus? = nil,
             rendererType: WorkSpacesWebClientTypes.RendererType? = nil,
+            sessionLoggerArn: Swift.String? = nil,
             trustStoreArn: Swift.String? = nil,
             userAccessLoggingSettingsArn: Swift.String? = nil,
             userSettingsArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.authenticationType = authenticationType
             self.browserSettingsArn = browserSettingsArn
             self.browserType = browserType
             self.creationDate = creationDate
+            self.dataProtectionSettingsArn = dataProtectionSettingsArn
             self.displayName = displayName
             self.instanceType = instanceType
             self.ipAccessSettingsArn = ipAccessSettingsArn
             self.maxConcurrentSessions = maxConcurrentSessions
             self.networkSettingsArn = networkSettingsArn
             self.portalArn = portalArn
+            self.portalCustomDomain = portalCustomDomain
             self.portalEndpoint = portalEndpoint
             self.portalStatus = portalStatus
             self.rendererType = rendererType
+            self.sessionLoggerArn = sessionLoggerArn
             self.trustStoreArn = trustStoreArn
             self.userAccessLoggingSettingsArn = userAccessLoggingSettingsArn
             self.userSettingsArn = userSettingsArn
@@ -2647,7 +3240,7 @@ extension WorkSpacesWebClientTypes {
 
 extension WorkSpacesWebClientTypes.PortalSummary: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "PortalSummary(authenticationType: \(Swift.String(describing: authenticationType)), browserSettingsArn: \(Swift.String(describing: browserSettingsArn)), browserType: \(Swift.String(describing: browserType)), creationDate: \(Swift.String(describing: creationDate)), instanceType: \(Swift.String(describing: instanceType)), ipAccessSettingsArn: \(Swift.String(describing: ipAccessSettingsArn)), maxConcurrentSessions: \(Swift.String(describing: maxConcurrentSessions)), networkSettingsArn: \(Swift.String(describing: networkSettingsArn)), portalArn: \(Swift.String(describing: portalArn)), portalEndpoint: \(Swift.String(describing: portalEndpoint)), portalStatus: \(Swift.String(describing: portalStatus)), rendererType: \(Swift.String(describing: rendererType)), trustStoreArn: \(Swift.String(describing: trustStoreArn)), userAccessLoggingSettingsArn: \(Swift.String(describing: userAccessLoggingSettingsArn)), userSettingsArn: \(Swift.String(describing: userSettingsArn)), displayName: \"CONTENT_REDACTED\")"}
+        "PortalSummary(authenticationType: \(Swift.String(describing: authenticationType)), browserSettingsArn: \(Swift.String(describing: browserSettingsArn)), browserType: \(Swift.String(describing: browserType)), creationDate: \(Swift.String(describing: creationDate)), dataProtectionSettingsArn: \(Swift.String(describing: dataProtectionSettingsArn)), instanceType: \(Swift.String(describing: instanceType)), ipAccessSettingsArn: \(Swift.String(describing: ipAccessSettingsArn)), maxConcurrentSessions: \(Swift.String(describing: maxConcurrentSessions)), networkSettingsArn: \(Swift.String(describing: networkSettingsArn)), portalArn: \(Swift.String(describing: portalArn)), portalCustomDomain: \(Swift.String(describing: portalCustomDomain)), portalEndpoint: \(Swift.String(describing: portalEndpoint)), portalStatus: \(Swift.String(describing: portalStatus)), rendererType: \(Swift.String(describing: rendererType)), sessionLoggerArn: \(Swift.String(describing: sessionLoggerArn)), trustStoreArn: \(Swift.String(describing: trustStoreArn)), userAccessLoggingSettingsArn: \(Swift.String(describing: userAccessLoggingSettingsArn)), userSettingsArn: \(Swift.String(describing: userSettingsArn)), displayName: \"CONTENT_REDACTED\")"}
 }
 
 public struct ListPortalsOutput: Swift.Sendable {
@@ -2659,8 +3252,7 @@ public struct ListPortalsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         portals: [WorkSpacesWebClientTypes.PortalSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.portals = portals
     }
@@ -2678,26 +3270,29 @@ public struct UpdatePortalInput: Swift.Sendable {
     /// The ARN of the web portal.
     /// This member is required.
     public var portalArn: Swift.String?
+    /// The custom domain of the web portal that users access in order to start streaming sessions.
+    public var portalCustomDomain: Swift.String?
 
     public init(
         authenticationType: WorkSpacesWebClientTypes.AuthenticationType? = nil,
         displayName: Swift.String? = nil,
         instanceType: WorkSpacesWebClientTypes.InstanceType? = nil,
         maxConcurrentSessions: Swift.Int? = nil,
-        portalArn: Swift.String? = nil
-    )
-    {
+        portalArn: Swift.String? = nil,
+        portalCustomDomain: Swift.String? = nil
+    ) {
         self.authenticationType = authenticationType
         self.displayName = displayName
         self.instanceType = instanceType
         self.maxConcurrentSessions = maxConcurrentSessions
         self.portalArn = portalArn
+        self.portalCustomDomain = portalCustomDomain
     }
 }
 
 extension UpdatePortalInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "UpdatePortalInput(authenticationType: \(Swift.String(describing: authenticationType)), instanceType: \(Swift.String(describing: instanceType)), maxConcurrentSessions: \(Swift.String(describing: maxConcurrentSessions)), portalArn: \(Swift.String(describing: portalArn)), displayName: \"CONTENT_REDACTED\")"}
+        "UpdatePortalInput(authenticationType: \(Swift.String(describing: authenticationType)), instanceType: \(Swift.String(describing: instanceType)), maxConcurrentSessions: \(Swift.String(describing: maxConcurrentSessions)), portalArn: \(Swift.String(describing: portalArn)), portalCustomDomain: \(Swift.String(describing: portalCustomDomain)), displayName: \"CONTENT_REDACTED\")"}
 }
 
 public struct UpdatePortalOutput: Swift.Sendable {
@@ -2706,16 +3301,468 @@ public struct UpdatePortalOutput: Swift.Sendable {
 
     public init(
         portal: WorkSpacesWebClientTypes.Portal? = nil
-    )
-    {
+    ) {
         self.portal = portal
     }
 }
 
-/// There are too many tags.
-public struct TooManyTagsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+extension WorkSpacesWebClientTypes {
 
-    public struct Properties {
+    public struct Unit: Swift.Sendable {
+
+        public init() { }
+    }
+}
+
+extension WorkSpacesWebClientTypes {
+
+    public enum Event: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case contentCopyFromWebsite
+        case contentPasteToWebsite
+        case contentTransferFromLocalToRemoteClipboard
+        case fileDownloadFromSecureBrowserToRemoteDisk
+        case fileTransferFromLocalToRemoteDisk
+        case fileTransferFromRemoteToLocalDisk
+        case fileUploadFromRemoteDiskToSecureBrowser
+        case printJobSubmit
+        case sessionConnect
+        case sessionDisconnect
+        case sessionEnd
+        case sessionStart
+        case tabClose
+        case tabOpen
+        case urlBlockByContentFilter
+        case urlLoad
+        case websiteInteract
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [Event] {
+            return [
+                .contentCopyFromWebsite,
+                .contentPasteToWebsite,
+                .contentTransferFromLocalToRemoteClipboard,
+                .fileDownloadFromSecureBrowserToRemoteDisk,
+                .fileTransferFromLocalToRemoteDisk,
+                .fileTransferFromRemoteToLocalDisk,
+                .fileUploadFromRemoteDiskToSecureBrowser,
+                .printJobSubmit,
+                .sessionConnect,
+                .sessionDisconnect,
+                .sessionEnd,
+                .sessionStart,
+                .tabClose,
+                .tabOpen,
+                .urlBlockByContentFilter,
+                .urlLoad,
+                .websiteInteract
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .contentCopyFromWebsite: return "ContentCopyFromWebsite"
+            case .contentPasteToWebsite: return "ContentPasteToWebsite"
+            case .contentTransferFromLocalToRemoteClipboard: return "ContentTransferFromLocalToRemoteClipboard"
+            case .fileDownloadFromSecureBrowserToRemoteDisk: return "FileDownloadFromSecureBrowserToRemoteDisk"
+            case .fileTransferFromLocalToRemoteDisk: return "FileTransferFromLocalToRemoteDisk"
+            case .fileTransferFromRemoteToLocalDisk: return "FileTransferFromRemoteToLocalDisk"
+            case .fileUploadFromRemoteDiskToSecureBrowser: return "FileUploadFromRemoteDiskToSecureBrowser"
+            case .printJobSubmit: return "PrintJobSubmit"
+            case .sessionConnect: return "SessionConnect"
+            case .sessionDisconnect: return "SessionDisconnect"
+            case .sessionEnd: return "SessionEnd"
+            case .sessionStart: return "SessionStart"
+            case .tabClose: return "TabClose"
+            case .tabOpen: return "TabOpen"
+            case .urlBlockByContentFilter: return "UrlBlockByContentFilter"
+            case .urlLoad: return "UrlLoad"
+            case .websiteInteract: return "WebsiteInteract"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension WorkSpacesWebClientTypes {
+
+    /// The filter that specifies the events to monitor.
+    public enum EventFilter: Swift.Sendable {
+        /// The filter that monitors all of the available events, including any new events emitted in the future.
+        case all(WorkSpacesWebClientTypes.Unit)
+        /// The filter that monitors only the listed set of events. New events are not auto-monitored.
+        case include([WorkSpacesWebClientTypes.Event])
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension WorkSpacesWebClientTypes {
+
+    public enum FolderStructure: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case flat
+        case nestedByDate
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [FolderStructure] {
+            return [
+                .flat,
+                .nestedByDate
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .flat: return "Flat"
+            case .nestedByDate: return "NestedByDate"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension WorkSpacesWebClientTypes {
+
+    public enum LogFileFormat: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case json
+        case jsonLines
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [LogFileFormat] {
+            return [
+                .json,
+                .jsonLines
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .json: return "Json"
+            case .jsonLines: return "JSONLines"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension WorkSpacesWebClientTypes {
+
+    /// The S3 log configuration.
+    public struct S3LogConfiguration: Swift.Sendable {
+        /// The S3 bucket name where logs are delivered.
+        /// This member is required.
+        public var bucket: Swift.String?
+        /// The expected bucket owner of the target S3 bucket. The caller must have permissions to write to the target bucket.
+        public var bucketOwner: Swift.String?
+        /// The folder structure that defines the organizational structure for log files in S3.
+        /// This member is required.
+        public var folderStructure: WorkSpacesWebClientTypes.FolderStructure?
+        /// The S3 path prefix that determines where log files are stored.
+        public var keyPrefix: Swift.String?
+        /// The format of the LogFile that is written to S3.
+        /// This member is required.
+        public var logFileFormat: WorkSpacesWebClientTypes.LogFileFormat?
+
+        public init(
+            bucket: Swift.String? = nil,
+            bucketOwner: Swift.String? = nil,
+            folderStructure: WorkSpacesWebClientTypes.FolderStructure? = nil,
+            keyPrefix: Swift.String? = nil,
+            logFileFormat: WorkSpacesWebClientTypes.LogFileFormat? = nil
+        ) {
+            self.bucket = bucket
+            self.bucketOwner = bucketOwner
+            self.folderStructure = folderStructure
+            self.keyPrefix = keyPrefix
+            self.logFileFormat = logFileFormat
+        }
+    }
+}
+
+extension WorkSpacesWebClientTypes.S3LogConfiguration: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "S3LogConfiguration(bucketOwner: \(Swift.String(describing: bucketOwner)), folderStructure: \(Swift.String(describing: folderStructure)), logFileFormat: \(Swift.String(describing: logFileFormat)), bucket: \"CONTENT_REDACTED\", keyPrefix: \"CONTENT_REDACTED\")"}
+}
+
+extension WorkSpacesWebClientTypes {
+
+    /// The configuration of the log.
+    public struct LogConfiguration: Swift.Sendable {
+        /// The configuration for delivering the logs to S3.
+        public var s3: WorkSpacesWebClientTypes.S3LogConfiguration?
+
+        public init(
+            s3: WorkSpacesWebClientTypes.S3LogConfiguration? = nil
+        ) {
+            self.s3 = s3
+        }
+    }
+}
+
+public struct CreateSessionLoggerInput: Swift.Sendable {
+    /// The additional encryption context of the session logger.
+    public var additionalEncryptionContext: [Swift.String: Swift.String]?
+    /// A unique, case-sensitive identifier that you provide to ensure the idempotency of the request. Idempotency ensures that an API request completes only once. With an idempotent request, if the original request completes successfully, subsequent retries with the same client token returns the result from the original successful request. If you do not specify a client token, one is automatically generated by the AWS SDK.
+    public var clientToken: Swift.String?
+    /// The custom managed key of the session logger.
+    public var customerManagedKey: Swift.String?
+    /// The human-readable display name for the session logger resource.
+    public var displayName: Swift.String?
+    /// The filter that specifies the events to monitor.
+    /// This member is required.
+    public var eventFilter: WorkSpacesWebClientTypes.EventFilter?
+    /// The configuration that specifies where logs are delivered.
+    /// This member is required.
+    public var logConfiguration: WorkSpacesWebClientTypes.LogConfiguration?
+    /// The tags to add to the session logger.
+    public var tags: [WorkSpacesWebClientTypes.Tag]?
+
+    public init(
+        additionalEncryptionContext: [Swift.String: Swift.String]? = nil,
+        clientToken: Swift.String? = nil,
+        customerManagedKey: Swift.String? = nil,
+        displayName: Swift.String? = nil,
+        eventFilter: WorkSpacesWebClientTypes.EventFilter? = nil,
+        logConfiguration: WorkSpacesWebClientTypes.LogConfiguration? = nil,
+        tags: [WorkSpacesWebClientTypes.Tag]? = nil
+    ) {
+        self.additionalEncryptionContext = additionalEncryptionContext
+        self.clientToken = clientToken
+        self.customerManagedKey = customerManagedKey
+        self.displayName = displayName
+        self.eventFilter = eventFilter
+        self.logConfiguration = logConfiguration
+        self.tags = tags
+    }
+}
+
+extension CreateSessionLoggerInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CreateSessionLoggerInput(additionalEncryptionContext: \(Swift.String(describing: additionalEncryptionContext)), clientToken: \(Swift.String(describing: clientToken)), customerManagedKey: \(Swift.String(describing: customerManagedKey)), eventFilter: \(Swift.String(describing: eventFilter)), logConfiguration: \(Swift.String(describing: logConfiguration)), displayName: \"CONTENT_REDACTED\", tags: \"CONTENT_REDACTED\")"}
+}
+
+public struct CreateSessionLoggerOutput: Swift.Sendable {
+    /// The ARN of the session logger.
+    /// This member is required.
+    public var sessionLoggerArn: Swift.String?
+
+    public init(
+        sessionLoggerArn: Swift.String? = nil
+    ) {
+        self.sessionLoggerArn = sessionLoggerArn
+    }
+}
+
+public struct DeleteSessionLoggerInput: Swift.Sendable {
+    /// The ARN of the session logger.
+    /// This member is required.
+    public var sessionLoggerArn: Swift.String?
+
+    public init(
+        sessionLoggerArn: Swift.String? = nil
+    ) {
+        self.sessionLoggerArn = sessionLoggerArn
+    }
+}
+
+public struct DeleteSessionLoggerOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct GetSessionLoggerInput: Swift.Sendable {
+    /// The ARN of the session logger.
+    /// This member is required.
+    public var sessionLoggerArn: Swift.String?
+
+    public init(
+        sessionLoggerArn: Swift.String? = nil
+    ) {
+        self.sessionLoggerArn = sessionLoggerArn
+    }
+}
+
+extension WorkSpacesWebClientTypes {
+
+    /// The session logger resource.
+    public struct SessionLogger: Swift.Sendable {
+        /// The additional encryption context of the session logger.
+        public var additionalEncryptionContext: [Swift.String: Swift.String]?
+        /// The associated portal ARN.
+        public var associatedPortalArns: [Swift.String]?
+        /// The date the session logger resource was created.
+        public var creationDate: Foundation.Date?
+        /// The custom managed key of the session logger.
+        public var customerManagedKey: Swift.String?
+        /// The human-readable display name.
+        public var displayName: Swift.String?
+        /// The filter that specifies which events to monitor.
+        public var eventFilter: WorkSpacesWebClientTypes.EventFilter?
+        /// The configuration that specifies where logs are fowarded.
+        public var logConfiguration: WorkSpacesWebClientTypes.LogConfiguration?
+        /// The ARN of the session logger resource.
+        /// This member is required.
+        public var sessionLoggerArn: Swift.String?
+
+        public init(
+            additionalEncryptionContext: [Swift.String: Swift.String]? = nil,
+            associatedPortalArns: [Swift.String]? = nil,
+            creationDate: Foundation.Date? = nil,
+            customerManagedKey: Swift.String? = nil,
+            displayName: Swift.String? = nil,
+            eventFilter: WorkSpacesWebClientTypes.EventFilter? = nil,
+            logConfiguration: WorkSpacesWebClientTypes.LogConfiguration? = nil,
+            sessionLoggerArn: Swift.String? = nil
+        ) {
+            self.additionalEncryptionContext = additionalEncryptionContext
+            self.associatedPortalArns = associatedPortalArns
+            self.creationDate = creationDate
+            self.customerManagedKey = customerManagedKey
+            self.displayName = displayName
+            self.eventFilter = eventFilter
+            self.logConfiguration = logConfiguration
+            self.sessionLoggerArn = sessionLoggerArn
+        }
+    }
+}
+
+extension WorkSpacesWebClientTypes.SessionLogger: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "SessionLogger(additionalEncryptionContext: \(Swift.String(describing: additionalEncryptionContext)), associatedPortalArns: \(Swift.String(describing: associatedPortalArns)), creationDate: \(Swift.String(describing: creationDate)), customerManagedKey: \(Swift.String(describing: customerManagedKey)), eventFilter: \(Swift.String(describing: eventFilter)), logConfiguration: \(Swift.String(describing: logConfiguration)), sessionLoggerArn: \(Swift.String(describing: sessionLoggerArn)), displayName: \"CONTENT_REDACTED\")"}
+}
+
+public struct GetSessionLoggerOutput: Swift.Sendable {
+    /// The session logger details.
+    public var sessionLogger: WorkSpacesWebClientTypes.SessionLogger?
+
+    public init(
+        sessionLogger: WorkSpacesWebClientTypes.SessionLogger? = nil
+    ) {
+        self.sessionLogger = sessionLogger
+    }
+}
+
+public struct ListSessionLoggersInput: Swift.Sendable {
+    /// The maximum number of results to be included in the next page.
+    public var maxResults: Swift.Int?
+    /// The pagination token used to retrieve the next page of results for this operation.
+    public var nextToken: Swift.String?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension WorkSpacesWebClientTypes {
+
+    /// The summary of the session logger resource.
+    public struct SessionLoggerSummary: Swift.Sendable {
+        /// The date the session logger resource was created.
+        public var creationDate: Foundation.Date?
+        /// The human-readable display name.
+        public var displayName: Swift.String?
+        /// The configuration that specifies where the logs are fowarded.
+        public var logConfiguration: WorkSpacesWebClientTypes.LogConfiguration?
+        /// The ARN of the session logger resource.
+        /// This member is required.
+        public var sessionLoggerArn: Swift.String?
+
+        public init(
+            creationDate: Foundation.Date? = nil,
+            displayName: Swift.String? = nil,
+            logConfiguration: WorkSpacesWebClientTypes.LogConfiguration? = nil,
+            sessionLoggerArn: Swift.String? = nil
+        ) {
+            self.creationDate = creationDate
+            self.displayName = displayName
+            self.logConfiguration = logConfiguration
+            self.sessionLoggerArn = sessionLoggerArn
+        }
+    }
+}
+
+extension WorkSpacesWebClientTypes.SessionLoggerSummary: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "SessionLoggerSummary(creationDate: \(Swift.String(describing: creationDate)), logConfiguration: \(Swift.String(describing: logConfiguration)), sessionLoggerArn: \(Swift.String(describing: sessionLoggerArn)), displayName: \"CONTENT_REDACTED\")"}
+}
+
+public struct ListSessionLoggersOutput: Swift.Sendable {
+    /// The pagination token used to retrieve the next page of results for this operation.
+    public var nextToken: Swift.String?
+    /// The list of session loggers, including summaries of their details.
+    public var sessionLoggers: [WorkSpacesWebClientTypes.SessionLoggerSummary]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        sessionLoggers: [WorkSpacesWebClientTypes.SessionLoggerSummary]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.sessionLoggers = sessionLoggers
+    }
+}
+
+public struct UpdateSessionLoggerInput: Swift.Sendable {
+    /// The updated display name.
+    public var displayName: Swift.String?
+    /// The updated eventFilter.
+    public var eventFilter: WorkSpacesWebClientTypes.EventFilter?
+    /// The updated logConfiguration.
+    public var logConfiguration: WorkSpacesWebClientTypes.LogConfiguration?
+    /// The ARN of the session logger to update.
+    /// This member is required.
+    public var sessionLoggerArn: Swift.String?
+
+    public init(
+        displayName: Swift.String? = nil,
+        eventFilter: WorkSpacesWebClientTypes.EventFilter? = nil,
+        logConfiguration: WorkSpacesWebClientTypes.LogConfiguration? = nil,
+        sessionLoggerArn: Swift.String? = nil
+    ) {
+        self.displayName = displayName
+        self.eventFilter = eventFilter
+        self.logConfiguration = logConfiguration
+        self.sessionLoggerArn = sessionLoggerArn
+    }
+}
+
+extension UpdateSessionLoggerInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "UpdateSessionLoggerInput(eventFilter: \(Swift.String(describing: eventFilter)), logConfiguration: \(Swift.String(describing: logConfiguration)), sessionLoggerArn: \(Swift.String(describing: sessionLoggerArn)), displayName: \"CONTENT_REDACTED\")"}
+}
+
+public struct UpdateSessionLoggerOutput: Swift.Sendable {
+    /// The updated details of the session logger.
+    /// This member is required.
+    public var sessionLogger: WorkSpacesWebClientTypes.SessionLogger?
+
+    public init(
+        sessionLogger: WorkSpacesWebClientTypes.SessionLogger? = nil
+    ) {
+        self.sessionLogger = sessionLogger
+    }
+}
+
+/// There are too many tags.
+public struct TooManyTagsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         /// Name of the resource affected.
         public internal(set) var resourceName: Swift.String? = nil
@@ -2726,15 +3773,14 @@ public struct TooManyTagsException: ClientRuntime.ModeledError, AWSClientRuntime
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         resourceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.resourceName = resourceName
     }
@@ -2754,8 +3800,7 @@ public struct TagResourceInput: Swift.Sendable {
         clientToken: Swift.String? = nil,
         resourceArn: Swift.String? = nil,
         tags: [WorkSpacesWebClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.resourceArn = resourceArn
         self.tags = tags
@@ -2793,8 +3838,7 @@ extension WorkSpacesWebClientTypes {
             notValidBefore: Foundation.Date? = nil,
             subject: Swift.String? = nil,
             thumbprint: Swift.String? = nil
-        )
-        {
+        ) {
             self.issuer = issuer
             self.notValidAfter = notValidAfter
             self.notValidBefore = notValidBefore
@@ -2817,8 +3861,7 @@ public struct CreateTrustStoreInput: Swift.Sendable {
         certificateList: [Foundation.Data]? = nil,
         clientToken: Swift.String? = nil,
         tags: [WorkSpacesWebClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.certificateList = certificateList
         self.clientToken = clientToken
         self.tags = tags
@@ -2837,8 +3880,7 @@ public struct CreateTrustStoreOutput: Swift.Sendable {
 
     public init(
         trustStoreArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.trustStoreArn = trustStoreArn
     }
 }
@@ -2850,8 +3892,7 @@ public struct DeleteTrustStoreInput: Swift.Sendable {
 
     public init(
         trustStoreArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.trustStoreArn = trustStoreArn
     }
 }
@@ -2868,8 +3909,7 @@ public struct GetTrustStoreInput: Swift.Sendable {
 
     public init(
         trustStoreArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.trustStoreArn = trustStoreArn
     }
 }
@@ -2887,8 +3927,7 @@ extension WorkSpacesWebClientTypes {
         public init(
             associatedPortalArns: [Swift.String]? = nil,
             trustStoreArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.associatedPortalArns = associatedPortalArns
             self.trustStoreArn = trustStoreArn
         }
@@ -2901,8 +3940,7 @@ public struct GetTrustStoreOutput: Swift.Sendable {
 
     public init(
         trustStore: WorkSpacesWebClientTypes.TrustStore? = nil
-    )
-    {
+    ) {
         self.trustStore = trustStore
     }
 }
@@ -2918,8 +3956,7 @@ public struct GetTrustStoreCertificateInput: Swift.Sendable {
     public init(
         thumbprint: Swift.String? = nil,
         trustStoreArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.thumbprint = thumbprint
         self.trustStoreArn = trustStoreArn
     }
@@ -2949,8 +3986,7 @@ extension WorkSpacesWebClientTypes {
             notValidBefore: Foundation.Date? = nil,
             subject: Swift.String? = nil,
             thumbprint: Swift.String? = nil
-        )
-        {
+        ) {
             self.body = body
             self.issuer = issuer
             self.notValidAfter = notValidAfter
@@ -2971,8 +4007,7 @@ public struct GetTrustStoreCertificateOutput: Swift.Sendable {
     public init(
         certificate: WorkSpacesWebClientTypes.Certificate? = nil,
         trustStoreArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.certificate = certificate
         self.trustStoreArn = trustStoreArn
     }
@@ -2991,8 +4026,7 @@ public struct ListTrustStoreCertificatesInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         trustStoreArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.trustStoreArn = trustStoreArn
@@ -3012,8 +4046,7 @@ public struct ListTrustStoreCertificatesOutput: Swift.Sendable {
         certificateList: [WorkSpacesWebClientTypes.CertificateSummary]? = nil,
         nextToken: Swift.String? = nil,
         trustStoreArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.certificateList = certificateList
         self.nextToken = nextToken
         self.trustStoreArn = trustStoreArn
@@ -3029,8 +4062,7 @@ public struct ListTrustStoresInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -3045,8 +4077,7 @@ extension WorkSpacesWebClientTypes {
 
         public init(
             trustStoreArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.trustStoreArn = trustStoreArn
         }
     }
@@ -3061,8 +4092,7 @@ public struct ListTrustStoresOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         trustStores: [WorkSpacesWebClientTypes.TrustStoreSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.trustStores = trustStores
     }
@@ -3084,8 +4114,7 @@ public struct UpdateTrustStoreInput: Swift.Sendable {
         certificatesToDelete: [Swift.String]? = nil,
         clientToken: Swift.String? = nil,
         trustStoreArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.certificatesToAdd = certificatesToAdd
         self.certificatesToDelete = certificatesToDelete
         self.clientToken = clientToken
@@ -3100,8 +4129,7 @@ public struct UpdateTrustStoreOutput: Swift.Sendable {
 
     public init(
         trustStoreArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.trustStoreArn = trustStoreArn
     }
 }
@@ -3117,8 +4145,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -3147,8 +4174,7 @@ public struct CreateUserAccessLoggingSettingsInput: Swift.Sendable {
         clientToken: Swift.String? = nil,
         kinesisStreamArn: Swift.String? = nil,
         tags: [WorkSpacesWebClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.kinesisStreamArn = kinesisStreamArn
         self.tags = tags
@@ -3167,8 +4193,7 @@ public struct CreateUserAccessLoggingSettingsOutput: Swift.Sendable {
 
     public init(
         userAccessLoggingSettingsArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.userAccessLoggingSettingsArn = userAccessLoggingSettingsArn
     }
 }
@@ -3180,8 +4205,7 @@ public struct DeleteUserAccessLoggingSettingsInput: Swift.Sendable {
 
     public init(
         userAccessLoggingSettingsArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.userAccessLoggingSettingsArn = userAccessLoggingSettingsArn
     }
 }
@@ -3198,8 +4222,7 @@ public struct GetUserAccessLoggingSettingsInput: Swift.Sendable {
 
     public init(
         userAccessLoggingSettingsArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.userAccessLoggingSettingsArn = userAccessLoggingSettingsArn
     }
 }
@@ -3220,8 +4243,7 @@ extension WorkSpacesWebClientTypes {
             associatedPortalArns: [Swift.String]? = nil,
             kinesisStreamArn: Swift.String? = nil,
             userAccessLoggingSettingsArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.associatedPortalArns = associatedPortalArns
             self.kinesisStreamArn = kinesisStreamArn
             self.userAccessLoggingSettingsArn = userAccessLoggingSettingsArn
@@ -3235,8 +4257,7 @@ public struct GetUserAccessLoggingSettingsOutput: Swift.Sendable {
 
     public init(
         userAccessLoggingSettings: WorkSpacesWebClientTypes.UserAccessLoggingSettings? = nil
-    )
-    {
+    ) {
         self.userAccessLoggingSettings = userAccessLoggingSettings
     }
 }
@@ -3250,8 +4271,7 @@ public struct ListUserAccessLoggingSettingsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -3270,8 +4290,7 @@ extension WorkSpacesWebClientTypes {
         public init(
             kinesisStreamArn: Swift.String? = nil,
             userAccessLoggingSettingsArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.kinesisStreamArn = kinesisStreamArn
             self.userAccessLoggingSettingsArn = userAccessLoggingSettingsArn
         }
@@ -3287,8 +4306,7 @@ public struct ListUserAccessLoggingSettingsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         userAccessLoggingSettings: [WorkSpacesWebClientTypes.UserAccessLoggingSettingsSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.userAccessLoggingSettings = userAccessLoggingSettings
     }
@@ -3307,8 +4325,7 @@ public struct UpdateUserAccessLoggingSettingsInput: Swift.Sendable {
         clientToken: Swift.String? = nil,
         kinesisStreamArn: Swift.String? = nil,
         userAccessLoggingSettingsArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.kinesisStreamArn = kinesisStreamArn
         self.userAccessLoggingSettingsArn = userAccessLoggingSettingsArn
@@ -3322,10 +4339,241 @@ public struct UpdateUserAccessLoggingSettingsOutput: Swift.Sendable {
 
     public init(
         userAccessLoggingSettings: WorkSpacesWebClientTypes.UserAccessLoggingSettings? = nil
-    )
-    {
+    ) {
         self.userAccessLoggingSettings = userAccessLoggingSettings
     }
+}
+
+extension WorkSpacesWebClientTypes {
+
+    public enum ColorTheme: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case dark
+        case light
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ColorTheme] {
+            return [
+                .dark,
+                .light
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .dark: return "Dark"
+            case .light: return "Light"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension WorkSpacesWebClientTypes {
+
+    public enum MimeType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case ico
+        case jpeg
+        case png
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [MimeType] {
+            return [
+                .ico,
+                .jpeg,
+                .png
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .ico: return "image/x-icon"
+            case .jpeg: return "image/jpeg"
+            case .png: return "image/png"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension WorkSpacesWebClientTypes {
+
+    /// Metadata information about an uploaded image file.
+    public struct ImageMetadata: Swift.Sendable {
+        /// The file extension of the image.
+        /// This member is required.
+        public var fileExtension: Swift.String?
+        /// The timestamp when the image was last uploaded.
+        /// This member is required.
+        public var lastUploadTimestamp: Foundation.Date?
+        /// The MIME type of the image.
+        /// This member is required.
+        public var mimeType: WorkSpacesWebClientTypes.MimeType?
+
+        public init(
+            fileExtension: Swift.String? = nil,
+            lastUploadTimestamp: Foundation.Date? = nil,
+            mimeType: WorkSpacesWebClientTypes.MimeType? = nil
+        ) {
+            self.fileExtension = fileExtension
+            self.lastUploadTimestamp = lastUploadTimestamp
+            self.mimeType = mimeType
+        }
+    }
+}
+
+extension WorkSpacesWebClientTypes {
+
+    public enum Locale: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case br
+        case cn
+        case de
+        case en
+        case es
+        case fr
+        case id
+        case it
+        case jp
+        case kr
+        case tw
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [Locale] {
+            return [
+                .br,
+                .cn,
+                .de,
+                .en,
+                .es,
+                .fr,
+                .id,
+                .it,
+                .jp,
+                .kr,
+                .tw
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .br: return "pt-BR"
+            case .cn: return "zh-CN"
+            case .de: return "de-DE"
+            case .en: return "en-US"
+            case .es: return "es-ES"
+            case .fr: return "fr-FR"
+            case .id: return "id-ID"
+            case .it: return "it-IT"
+            case .jp: return "ja-JP"
+            case .kr: return "ko-KR"
+            case .tw: return "zh-TW"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension WorkSpacesWebClientTypes {
+
+    /// Localized text strings for a specific language that customize the web portal.
+    public struct LocalizedBrandingStrings: Swift.Sendable {
+        /// The text displayed in the browser tab title.
+        /// This member is required.
+        public var browserTabTitle: Swift.String?
+        /// The text displayed on the contact button. This field is optional and defaults to "Contact us".
+        public var contactButtonText: Swift.String?
+        /// A contact link URL. The URL must start with https:// or mailto:. If not provided, the contact button will be hidden from the web portal screen.
+        public var contactLink: Swift.String?
+        /// The text displayed during session loading. This field is optional and defaults to "Loading your session".
+        public var loadingText: Swift.String?
+        /// The text displayed on the login button. This field is optional and defaults to "Sign In".
+        public var loginButtonText: Swift.String?
+        /// The description text for the login section. This field is optional and defaults to "Sign in to your session".
+        public var loginDescription: Swift.String?
+        /// The title text for the login section. This field is optional and defaults to "Sign In".
+        public var loginTitle: Swift.String?
+        /// The welcome text displayed on the sign-in page.
+        /// This member is required.
+        public var welcomeText: Swift.String?
+
+        public init(
+            browserTabTitle: Swift.String? = nil,
+            contactButtonText: Swift.String? = nil,
+            contactLink: Swift.String? = nil,
+            loadingText: Swift.String? = nil,
+            loginButtonText: Swift.String? = nil,
+            loginDescription: Swift.String? = nil,
+            loginTitle: Swift.String? = nil,
+            welcomeText: Swift.String? = nil
+        ) {
+            self.browserTabTitle = browserTabTitle
+            self.contactButtonText = contactButtonText
+            self.contactLink = contactLink
+            self.loadingText = loadingText
+            self.loginButtonText = loginButtonText
+            self.loginDescription = loginDescription
+            self.loginTitle = loginTitle
+            self.welcomeText = welcomeText
+        }
+    }
+}
+
+extension WorkSpacesWebClientTypes {
+
+    /// The branding configuration output including custom images metadata, localized strings, color theme, and terms of service.
+    public struct BrandingConfiguration: Swift.Sendable {
+        /// The color theme for components on the web portal.
+        /// This member is required.
+        public var colorTheme: WorkSpacesWebClientTypes.ColorTheme?
+        /// Metadata for the favicon image file, including the MIME type, file extension, and upload timestamp.
+        /// This member is required.
+        public var favicon: WorkSpacesWebClientTypes.ImageMetadata?
+        /// A map of localized text strings for different languages, allowing the portal to display content in the user's preferred language.
+        /// This member is required.
+        public var localizedStrings: [Swift.String: WorkSpacesWebClientTypes.LocalizedBrandingStrings]?
+        /// Metadata for the logo image file, including the MIME type, file extension, and upload timestamp.
+        /// This member is required.
+        public var logo: WorkSpacesWebClientTypes.ImageMetadata?
+        /// The terms of service text in Markdown format that users must accept before accessing the portal.
+        public var termsOfService: Swift.String?
+        /// Metadata for the wallpaper image file, including the MIME type, file extension, and upload timestamp.
+        public var wallpaper: WorkSpacesWebClientTypes.ImageMetadata?
+
+        public init(
+            colorTheme: WorkSpacesWebClientTypes.ColorTheme? = nil,
+            favicon: WorkSpacesWebClientTypes.ImageMetadata? = nil,
+            localizedStrings: [Swift.String: WorkSpacesWebClientTypes.LocalizedBrandingStrings]? = nil,
+            logo: WorkSpacesWebClientTypes.ImageMetadata? = nil,
+            termsOfService: Swift.String? = nil,
+            wallpaper: WorkSpacesWebClientTypes.ImageMetadata? = nil
+        ) {
+            self.colorTheme = colorTheme
+            self.favicon = favicon
+            self.localizedStrings = localizedStrings
+            self.logo = logo
+            self.termsOfService = termsOfService
+            self.wallpaper = wallpaper
+        }
+    }
+}
+
+extension WorkSpacesWebClientTypes.BrandingConfiguration: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "BrandingConfiguration(colorTheme: \(Swift.String(describing: colorTheme)), favicon: \(Swift.String(describing: favicon)), localizedStrings: \(Swift.String(describing: localizedStrings)), logo: \(Swift.String(describing: logo)), wallpaper: \(Swift.String(describing: wallpaper)), termsOfService: \"CONTENT_REDACTED\")"}
 }
 
 extension WorkSpacesWebClientTypes {
@@ -3344,8 +4592,7 @@ extension WorkSpacesWebClientTypes {
             domain: Swift.String? = nil,
             name: Swift.String? = nil,
             path: Swift.String? = nil
-        )
-        {
+        ) {
             self.domain = domain
             self.name = name
             self.path = path
@@ -3371,8 +4618,7 @@ extension WorkSpacesWebClientTypes {
         public init(
             allowlist: [WorkSpacesWebClientTypes.CookieSpecification]? = nil,
             blocklist: [WorkSpacesWebClientTypes.CookieSpecification]? = nil
-        )
-        {
+        ) {
             self.allowlist = allowlist
             self.blocklist = blocklist
         }
@@ -3383,6 +4629,74 @@ extension WorkSpacesWebClientTypes.CookieSynchronizationConfiguration: Swift.Cus
     public var debugDescription: Swift.String {
         "CONTENT_REDACTED"
     }
+}
+
+extension WorkSpacesWebClientTypes {
+
+    /// The input for an icon image (logo or favicon). Provide either a binary image file or an S3 URI pointing to the image file. Maximum 100 KB in JPEG, PNG, or ICO format.
+    public enum IconImageInput: Swift.Sendable {
+        /// The image provided as a binary image file.
+        case blob(Foundation.Data)
+        /// The S3 URI pointing to the image file. The URI must use the format s3://bucket-name/key-name. You must have read access to the S3 object.
+        case s3uri(Swift.String)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension WorkSpacesWebClientTypes {
+
+    /// The input for a wallpaper image. Provide the image as either a binary image file or an S3 URI. Maximum 5 MB in JPEG or PNG format.
+    public enum WallpaperImageInput: Swift.Sendable {
+        /// The image provided as a binary image file.
+        case blob(Foundation.Data)
+        /// The S3 URI pointing to the image file. The URI must use the format s3://bucket-name/key-name. You must have read access to the S3 object.
+        case s3uri(Swift.String)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension WorkSpacesWebClientTypes {
+
+    /// The input configuration for creating branding settings.
+    public struct BrandingConfigurationCreateInput: Swift.Sendable {
+        /// The color theme for components on the web portal. Choose Light if you upload a dark wallpaper, or Dark for a light wallpaper.
+        /// This member is required.
+        public var colorTheme: WorkSpacesWebClientTypes.ColorTheme?
+        /// The favicon image for the portal. Provide either a binary image file or an S3 URI pointing to the image file. Maximum 100 KB in JPEG, PNG, or ICO format.
+        /// This member is required.
+        public var favicon: WorkSpacesWebClientTypes.IconImageInput?
+        /// A map of localized text strings for different supported languages. Each locale must provide the required fields browserTabTitle and welcomeText.
+        /// This member is required.
+        public var localizedStrings: [Swift.String: WorkSpacesWebClientTypes.LocalizedBrandingStrings]?
+        /// The logo image for the portal. Provide either a binary image file or an S3 URI pointing to the image file. Maximum 100 KB in JPEG, PNG, or ICO format.
+        /// This member is required.
+        public var logo: WorkSpacesWebClientTypes.IconImageInput?
+        /// The terms of service text in Markdown format. Users will be presented with the terms of service after successfully signing in.
+        public var termsOfService: Swift.String?
+        /// The wallpaper image for the portal. Provide either a binary image file or an S3 URI pointing to the image file. Maximum 5 MB in JPEG or PNG format. If not provided, a default wallpaper will be used as the background image.
+        public var wallpaper: WorkSpacesWebClientTypes.WallpaperImageInput?
+
+        public init(
+            colorTheme: WorkSpacesWebClientTypes.ColorTheme? = nil,
+            favicon: WorkSpacesWebClientTypes.IconImageInput? = nil,
+            localizedStrings: [Swift.String: WorkSpacesWebClientTypes.LocalizedBrandingStrings]? = nil,
+            logo: WorkSpacesWebClientTypes.IconImageInput? = nil,
+            termsOfService: Swift.String? = nil,
+            wallpaper: WorkSpacesWebClientTypes.WallpaperImageInput? = nil
+        ) {
+            self.colorTheme = colorTheme
+            self.favicon = favicon
+            self.localizedStrings = localizedStrings
+            self.logo = logo
+            self.termsOfService = termsOfService
+            self.wallpaper = wallpaper
+        }
+    }
+}
+
+extension WorkSpacesWebClientTypes.BrandingConfigurationCreateInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "BrandingConfigurationCreateInput(colorTheme: \(Swift.String(describing: colorTheme)), favicon: \(Swift.String(describing: favicon)), localizedStrings: \(Swift.String(describing: localizedStrings)), logo: \(Swift.String(describing: logo)), wallpaper: \(Swift.String(describing: wallpaper)), termsOfService: \"CONTENT_REDACTED\")"}
 }
 
 extension WorkSpacesWebClientTypes {
@@ -3414,9 +4728,181 @@ extension WorkSpacesWebClientTypes {
     }
 }
 
+extension WorkSpacesWebClientTypes {
+
+    public enum ToolbarItem: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case dualMonitor
+        case fullScreen
+        case microphone
+        case webcam
+        case windows
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ToolbarItem] {
+            return [
+                .dualMonitor,
+                .fullScreen,
+                .microphone,
+                .webcam,
+                .windows
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .dualMonitor: return "DualMonitor"
+            case .fullScreen: return "FullScreen"
+            case .microphone: return "Microphone"
+            case .webcam: return "Webcam"
+            case .windows: return "Windows"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension WorkSpacesWebClientTypes {
+
+    public enum MaxDisplayResolution: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case resolution1080p
+        case resolution1440p
+        case resolution1440pUltraWide
+        case resolution600p
+        case resolution720p
+        case resolution768p
+        case resolutionDci4k
+        case resolutionUhd4k
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [MaxDisplayResolution] {
+            return [
+                .resolution1080p,
+                .resolution1440p,
+                .resolution1440pUltraWide,
+                .resolution600p,
+                .resolution720p,
+                .resolution768p,
+                .resolutionDci4k,
+                .resolutionUhd4k
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .resolution1080p: return "size1920X1080"
+            case .resolution1440p: return "size2560X1440"
+            case .resolution1440pUltraWide: return "size3440X1440"
+            case .resolution600p: return "size800X600"
+            case .resolution720p: return "size1280X720"
+            case .resolution768p: return "size1024X768"
+            case .resolutionDci4k: return "size4096X2160"
+            case .resolutionUhd4k: return "size3840X2160"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension WorkSpacesWebClientTypes {
+
+    public enum ToolbarType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case docked
+        case floating
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ToolbarType] {
+            return [
+                .docked,
+                .floating
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .docked: return "Docked"
+            case .floating: return "Floating"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension WorkSpacesWebClientTypes {
+
+    public enum VisualMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case dark
+        case light
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [VisualMode] {
+            return [
+                .dark,
+                .light
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .dark: return "Dark"
+            case .light: return "Light"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension WorkSpacesWebClientTypes {
+
+    /// The configuration of the toolbar. This allows administrators to select the toolbar type and visual mode, set maximum display resolution for sessions, and choose which items are visible to end users during their sessions. If administrators do not modify these settings, end users retain control over their toolbar preferences.
+    public struct ToolbarConfiguration: Swift.Sendable {
+        /// The list of toolbar items to be hidden.
+        public var hiddenToolbarItems: [WorkSpacesWebClientTypes.ToolbarItem]?
+        /// The maximum display resolution that is allowed for the session.
+        public var maxDisplayResolution: WorkSpacesWebClientTypes.MaxDisplayResolution?
+        /// The type of toolbar displayed during the session.
+        public var toolbarType: WorkSpacesWebClientTypes.ToolbarType?
+        /// The visual mode of the toolbar.
+        public var visualMode: WorkSpacesWebClientTypes.VisualMode?
+
+        public init(
+            hiddenToolbarItems: [WorkSpacesWebClientTypes.ToolbarItem]? = nil,
+            maxDisplayResolution: WorkSpacesWebClientTypes.MaxDisplayResolution? = nil,
+            toolbarType: WorkSpacesWebClientTypes.ToolbarType? = nil,
+            visualMode: WorkSpacesWebClientTypes.VisualMode? = nil
+        ) {
+            self.hiddenToolbarItems = hiddenToolbarItems
+            self.maxDisplayResolution = maxDisplayResolution
+            self.toolbarType = toolbarType
+            self.visualMode = visualMode
+        }
+    }
+}
+
 public struct CreateUserSettingsInput: Swift.Sendable {
     /// The additional encryption context of the user settings.
     public var additionalEncryptionContext: [Swift.String: Swift.String]?
+    /// The branding configuration input that customizes the appearance of the web portal for end users. This includes a custom logo, favicon, localized strings, color theme, and optionally a wallpaper and terms of service.
+    public var brandingConfigurationInput: WorkSpacesWebClientTypes.BrandingConfigurationCreateInput?
     /// A unique, case-sensitive identifier that you provide to ensure the idempotency of the request. Idempotency ensures that an API request completes only once. With an idempotent request, if the original request completes successfully, subsequent retries with the same client token returns the result from the original successful request. If you do not specify a client token, one is automatically generated by the Amazon Web Services SDK.
     public var clientToken: Swift.String?
     /// The configuration that specifies which cookies should be synchronized from the end user's local browser to the remote browser.
@@ -3443,12 +4929,17 @@ public struct CreateUserSettingsInput: Swift.Sendable {
     public var printAllowed: WorkSpacesWebClientTypes.EnabledType?
     /// The tags to add to the user settings resource. A tag is a key-value pair.
     public var tags: [WorkSpacesWebClientTypes.Tag]?
+    /// The configuration of the toolbar. This allows administrators to select the toolbar type and visual mode, set maximum display resolution for sessions, and choose which items are visible to end users during their sessions. If administrators do not modify these settings, end users retain control over their toolbar preferences.
+    public var toolbarConfiguration: WorkSpacesWebClientTypes.ToolbarConfiguration?
     /// Specifies whether the user can upload files from the local device to the streaming session.
     /// This member is required.
     public var uploadAllowed: WorkSpacesWebClientTypes.EnabledType?
+    /// Specifies whether the user can use WebAuthn redirection for passwordless login to websites within the streaming session.
+    public var webAuthnAllowed: WorkSpacesWebClientTypes.EnabledType?
 
     public init(
         additionalEncryptionContext: [Swift.String: Swift.String]? = nil,
+        brandingConfigurationInput: WorkSpacesWebClientTypes.BrandingConfigurationCreateInput? = nil,
         clientToken: Swift.String? = nil,
         cookieSynchronizationConfiguration: WorkSpacesWebClientTypes.CookieSynchronizationConfiguration? = nil,
         copyAllowed: WorkSpacesWebClientTypes.EnabledType? = nil,
@@ -3460,10 +4951,12 @@ public struct CreateUserSettingsInput: Swift.Sendable {
         pasteAllowed: WorkSpacesWebClientTypes.EnabledType? = nil,
         printAllowed: WorkSpacesWebClientTypes.EnabledType? = nil,
         tags: [WorkSpacesWebClientTypes.Tag]? = nil,
-        uploadAllowed: WorkSpacesWebClientTypes.EnabledType? = nil
-    )
-    {
+        toolbarConfiguration: WorkSpacesWebClientTypes.ToolbarConfiguration? = nil,
+        uploadAllowed: WorkSpacesWebClientTypes.EnabledType? = nil,
+        webAuthnAllowed: WorkSpacesWebClientTypes.EnabledType? = nil
+    ) {
         self.additionalEncryptionContext = additionalEncryptionContext
+        self.brandingConfigurationInput = brandingConfigurationInput
         self.clientToken = clientToken
         self.cookieSynchronizationConfiguration = cookieSynchronizationConfiguration
         self.copyAllowed = copyAllowed
@@ -3475,13 +4968,15 @@ public struct CreateUserSettingsInput: Swift.Sendable {
         self.pasteAllowed = pasteAllowed
         self.printAllowed = printAllowed
         self.tags = tags
+        self.toolbarConfiguration = toolbarConfiguration
         self.uploadAllowed = uploadAllowed
+        self.webAuthnAllowed = webAuthnAllowed
     }
 }
 
 extension CreateUserSettingsInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "CreateUserSettingsInput(additionalEncryptionContext: \(Swift.String(describing: additionalEncryptionContext)), clientToken: \(Swift.String(describing: clientToken)), copyAllowed: \(Swift.String(describing: copyAllowed)), customerManagedKey: \(Swift.String(describing: customerManagedKey)), deepLinkAllowed: \(Swift.String(describing: deepLinkAllowed)), disconnectTimeoutInMinutes: \(Swift.String(describing: disconnectTimeoutInMinutes)), downloadAllowed: \(Swift.String(describing: downloadAllowed)), idleDisconnectTimeoutInMinutes: \(Swift.String(describing: idleDisconnectTimeoutInMinutes)), pasteAllowed: \(Swift.String(describing: pasteAllowed)), printAllowed: \(Swift.String(describing: printAllowed)), uploadAllowed: \(Swift.String(describing: uploadAllowed)), cookieSynchronizationConfiguration: \"CONTENT_REDACTED\", tags: \"CONTENT_REDACTED\")"}
+        "CreateUserSettingsInput(additionalEncryptionContext: \(Swift.String(describing: additionalEncryptionContext)), brandingConfigurationInput: \(Swift.String(describing: brandingConfigurationInput)), clientToken: \(Swift.String(describing: clientToken)), copyAllowed: \(Swift.String(describing: copyAllowed)), customerManagedKey: \(Swift.String(describing: customerManagedKey)), deepLinkAllowed: \(Swift.String(describing: deepLinkAllowed)), disconnectTimeoutInMinutes: \(Swift.String(describing: disconnectTimeoutInMinutes)), downloadAllowed: \(Swift.String(describing: downloadAllowed)), idleDisconnectTimeoutInMinutes: \(Swift.String(describing: idleDisconnectTimeoutInMinutes)), pasteAllowed: \(Swift.String(describing: pasteAllowed)), printAllowed: \(Swift.String(describing: printAllowed)), toolbarConfiguration: \(Swift.String(describing: toolbarConfiguration)), uploadAllowed: \(Swift.String(describing: uploadAllowed)), webAuthnAllowed: \(Swift.String(describing: webAuthnAllowed)), cookieSynchronizationConfiguration: \"CONTENT_REDACTED\", tags: \"CONTENT_REDACTED\")"}
 }
 
 public struct CreateUserSettingsOutput: Swift.Sendable {
@@ -3491,8 +4986,7 @@ public struct CreateUserSettingsOutput: Swift.Sendable {
 
     public init(
         userSettingsArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.userSettingsArn = userSettingsArn
     }
 }
@@ -3504,8 +4998,7 @@ public struct DeleteUserSettingsInput: Swift.Sendable {
 
     public init(
         userSettingsArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.userSettingsArn = userSettingsArn
     }
 }
@@ -3522,8 +5015,7 @@ public struct GetUserSettingsInput: Swift.Sendable {
 
     public init(
         userSettingsArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.userSettingsArn = userSettingsArn
     }
 }
@@ -3536,6 +5028,8 @@ extension WorkSpacesWebClientTypes {
         public var additionalEncryptionContext: [Swift.String: Swift.String]?
         /// A list of web portal ARNs that this user settings is associated with.
         public var associatedPortalArns: [Swift.String]?
+        /// The branding configuration output that customizes the appearance of the web portal for end users.
+        public var brandingConfiguration: WorkSpacesWebClientTypes.BrandingConfiguration?
         /// The configuration that specifies which cookies should be synchronized from the end user's local browser to the remote browser.
         public var cookieSynchronizationConfiguration: WorkSpacesWebClientTypes.CookieSynchronizationConfiguration?
         /// Specifies whether the user can copy text from the streaming session to the local device.
@@ -3554,15 +5048,20 @@ extension WorkSpacesWebClientTypes {
         public var pasteAllowed: WorkSpacesWebClientTypes.EnabledType?
         /// Specifies whether the user can print to the local device.
         public var printAllowed: WorkSpacesWebClientTypes.EnabledType?
+        /// The configuration of the toolbar. This allows administrators to select the toolbar type and visual mode, set maximum display resolution for sessions, and choose which items are visible to end users during their sessions. If administrators do not modify these settings, end users retain control over their toolbar preferences.
+        public var toolbarConfiguration: WorkSpacesWebClientTypes.ToolbarConfiguration?
         /// Specifies whether the user can upload files from the local device to the streaming session.
         public var uploadAllowed: WorkSpacesWebClientTypes.EnabledType?
         /// The ARN of the user settings.
         /// This member is required.
         public var userSettingsArn: Swift.String?
+        /// Specifies whether the user can use WebAuthn redirection for passwordless login to websites within the streaming session.
+        public var webAuthnAllowed: WorkSpacesWebClientTypes.EnabledType?
 
         public init(
             additionalEncryptionContext: [Swift.String: Swift.String]? = nil,
             associatedPortalArns: [Swift.String]? = nil,
+            brandingConfiguration: WorkSpacesWebClientTypes.BrandingConfiguration? = nil,
             cookieSynchronizationConfiguration: WorkSpacesWebClientTypes.CookieSynchronizationConfiguration? = nil,
             copyAllowed: WorkSpacesWebClientTypes.EnabledType? = nil,
             customerManagedKey: Swift.String? = nil,
@@ -3572,12 +5071,14 @@ extension WorkSpacesWebClientTypes {
             idleDisconnectTimeoutInMinutes: Swift.Int? = nil,
             pasteAllowed: WorkSpacesWebClientTypes.EnabledType? = nil,
             printAllowed: WorkSpacesWebClientTypes.EnabledType? = nil,
+            toolbarConfiguration: WorkSpacesWebClientTypes.ToolbarConfiguration? = nil,
             uploadAllowed: WorkSpacesWebClientTypes.EnabledType? = nil,
-            userSettingsArn: Swift.String? = nil
-        )
-        {
+            userSettingsArn: Swift.String? = nil,
+            webAuthnAllowed: WorkSpacesWebClientTypes.EnabledType? = nil
+        ) {
             self.additionalEncryptionContext = additionalEncryptionContext
             self.associatedPortalArns = associatedPortalArns
+            self.brandingConfiguration = brandingConfiguration
             self.cookieSynchronizationConfiguration = cookieSynchronizationConfiguration
             self.copyAllowed = copyAllowed
             self.customerManagedKey = customerManagedKey
@@ -3587,15 +5088,17 @@ extension WorkSpacesWebClientTypes {
             self.idleDisconnectTimeoutInMinutes = idleDisconnectTimeoutInMinutes
             self.pasteAllowed = pasteAllowed
             self.printAllowed = printAllowed
+            self.toolbarConfiguration = toolbarConfiguration
             self.uploadAllowed = uploadAllowed
             self.userSettingsArn = userSettingsArn
+            self.webAuthnAllowed = webAuthnAllowed
         }
     }
 }
 
 extension WorkSpacesWebClientTypes.UserSettings: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "UserSettings(additionalEncryptionContext: \(Swift.String(describing: additionalEncryptionContext)), associatedPortalArns: \(Swift.String(describing: associatedPortalArns)), copyAllowed: \(Swift.String(describing: copyAllowed)), customerManagedKey: \(Swift.String(describing: customerManagedKey)), deepLinkAllowed: \(Swift.String(describing: deepLinkAllowed)), disconnectTimeoutInMinutes: \(Swift.String(describing: disconnectTimeoutInMinutes)), downloadAllowed: \(Swift.String(describing: downloadAllowed)), idleDisconnectTimeoutInMinutes: \(Swift.String(describing: idleDisconnectTimeoutInMinutes)), pasteAllowed: \(Swift.String(describing: pasteAllowed)), printAllowed: \(Swift.String(describing: printAllowed)), uploadAllowed: \(Swift.String(describing: uploadAllowed)), userSettingsArn: \(Swift.String(describing: userSettingsArn)), cookieSynchronizationConfiguration: \"CONTENT_REDACTED\")"}
+        "UserSettings(additionalEncryptionContext: \(Swift.String(describing: additionalEncryptionContext)), associatedPortalArns: \(Swift.String(describing: associatedPortalArns)), brandingConfiguration: \(Swift.String(describing: brandingConfiguration)), copyAllowed: \(Swift.String(describing: copyAllowed)), customerManagedKey: \(Swift.String(describing: customerManagedKey)), deepLinkAllowed: \(Swift.String(describing: deepLinkAllowed)), disconnectTimeoutInMinutes: \(Swift.String(describing: disconnectTimeoutInMinutes)), downloadAllowed: \(Swift.String(describing: downloadAllowed)), idleDisconnectTimeoutInMinutes: \(Swift.String(describing: idleDisconnectTimeoutInMinutes)), pasteAllowed: \(Swift.String(describing: pasteAllowed)), printAllowed: \(Swift.String(describing: printAllowed)), toolbarConfiguration: \(Swift.String(describing: toolbarConfiguration)), uploadAllowed: \(Swift.String(describing: uploadAllowed)), userSettingsArn: \(Swift.String(describing: userSettingsArn)), webAuthnAllowed: \(Swift.String(describing: webAuthnAllowed)), cookieSynchronizationConfiguration: \"CONTENT_REDACTED\")"}
 }
 
 public struct GetUserSettingsOutput: Swift.Sendable {
@@ -3604,8 +5107,7 @@ public struct GetUserSettingsOutput: Swift.Sendable {
 
     public init(
         userSettings: WorkSpacesWebClientTypes.UserSettings? = nil
-    )
-    {
+    ) {
         self.userSettings = userSettings
     }
 }
@@ -3619,8 +5121,7 @@ public struct ListUserSettingsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -3630,6 +5131,8 @@ extension WorkSpacesWebClientTypes {
 
     /// The summary of user settings.
     public struct UserSettingsSummary: Swift.Sendable {
+        /// The branding configuration output that customizes the appearance of the web portal for end users.
+        public var brandingConfiguration: WorkSpacesWebClientTypes.BrandingConfiguration?
         /// The configuration that specifies which cookies should be synchronized from the end user's local browser to the remote browser.
         public var cookieSynchronizationConfiguration: WorkSpacesWebClientTypes.CookieSynchronizationConfiguration?
         /// Specifies whether the user can copy text from the streaming session to the local device.
@@ -3646,13 +5149,18 @@ extension WorkSpacesWebClientTypes {
         public var pasteAllowed: WorkSpacesWebClientTypes.EnabledType?
         /// Specifies whether the user can print to the local device.
         public var printAllowed: WorkSpacesWebClientTypes.EnabledType?
+        /// The configuration of the toolbar. This allows administrators to select the toolbar type and visual mode, set maximum display resolution for sessions, and choose which items are visible to end users during their sessions. If administrators do not modify these settings, end users retain control over their toolbar preferences.
+        public var toolbarConfiguration: WorkSpacesWebClientTypes.ToolbarConfiguration?
         /// Specifies whether the user can upload files from the local device to the streaming session.
         public var uploadAllowed: WorkSpacesWebClientTypes.EnabledType?
         /// The ARN of the user settings.
         /// This member is required.
         public var userSettingsArn: Swift.String?
+        /// Specifies whether the user can use WebAuthn redirection for passwordless login to websites within the streaming session.
+        public var webAuthnAllowed: WorkSpacesWebClientTypes.EnabledType?
 
         public init(
+            brandingConfiguration: WorkSpacesWebClientTypes.BrandingConfiguration? = nil,
             cookieSynchronizationConfiguration: WorkSpacesWebClientTypes.CookieSynchronizationConfiguration? = nil,
             copyAllowed: WorkSpacesWebClientTypes.EnabledType? = nil,
             deepLinkAllowed: WorkSpacesWebClientTypes.EnabledType? = nil,
@@ -3661,10 +5169,12 @@ extension WorkSpacesWebClientTypes {
             idleDisconnectTimeoutInMinutes: Swift.Int? = nil,
             pasteAllowed: WorkSpacesWebClientTypes.EnabledType? = nil,
             printAllowed: WorkSpacesWebClientTypes.EnabledType? = nil,
+            toolbarConfiguration: WorkSpacesWebClientTypes.ToolbarConfiguration? = nil,
             uploadAllowed: WorkSpacesWebClientTypes.EnabledType? = nil,
-            userSettingsArn: Swift.String? = nil
-        )
-        {
+            userSettingsArn: Swift.String? = nil,
+            webAuthnAllowed: WorkSpacesWebClientTypes.EnabledType? = nil
+        ) {
+            self.brandingConfiguration = brandingConfiguration
             self.cookieSynchronizationConfiguration = cookieSynchronizationConfiguration
             self.copyAllowed = copyAllowed
             self.deepLinkAllowed = deepLinkAllowed
@@ -3673,15 +5183,17 @@ extension WorkSpacesWebClientTypes {
             self.idleDisconnectTimeoutInMinutes = idleDisconnectTimeoutInMinutes
             self.pasteAllowed = pasteAllowed
             self.printAllowed = printAllowed
+            self.toolbarConfiguration = toolbarConfiguration
             self.uploadAllowed = uploadAllowed
             self.userSettingsArn = userSettingsArn
+            self.webAuthnAllowed = webAuthnAllowed
         }
     }
 }
 
 extension WorkSpacesWebClientTypes.UserSettingsSummary: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "UserSettingsSummary(copyAllowed: \(Swift.String(describing: copyAllowed)), deepLinkAllowed: \(Swift.String(describing: deepLinkAllowed)), disconnectTimeoutInMinutes: \(Swift.String(describing: disconnectTimeoutInMinutes)), downloadAllowed: \(Swift.String(describing: downloadAllowed)), idleDisconnectTimeoutInMinutes: \(Swift.String(describing: idleDisconnectTimeoutInMinutes)), pasteAllowed: \(Swift.String(describing: pasteAllowed)), printAllowed: \(Swift.String(describing: printAllowed)), uploadAllowed: \(Swift.String(describing: uploadAllowed)), userSettingsArn: \(Swift.String(describing: userSettingsArn)), cookieSynchronizationConfiguration: \"CONTENT_REDACTED\")"}
+        "UserSettingsSummary(brandingConfiguration: \(Swift.String(describing: brandingConfiguration)), copyAllowed: \(Swift.String(describing: copyAllowed)), deepLinkAllowed: \(Swift.String(describing: deepLinkAllowed)), disconnectTimeoutInMinutes: \(Swift.String(describing: disconnectTimeoutInMinutes)), downloadAllowed: \(Swift.String(describing: downloadAllowed)), idleDisconnectTimeoutInMinutes: \(Swift.String(describing: idleDisconnectTimeoutInMinutes)), pasteAllowed: \(Swift.String(describing: pasteAllowed)), printAllowed: \(Swift.String(describing: printAllowed)), toolbarConfiguration: \(Swift.String(describing: toolbarConfiguration)), uploadAllowed: \(Swift.String(describing: uploadAllowed)), userSettingsArn: \(Swift.String(describing: userSettingsArn)), webAuthnAllowed: \(Swift.String(describing: webAuthnAllowed)), cookieSynchronizationConfiguration: \"CONTENT_REDACTED\")"}
 }
 
 public struct ListUserSettingsOutput: Swift.Sendable {
@@ -3693,14 +5205,55 @@ public struct ListUserSettingsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         userSettings: [WorkSpacesWebClientTypes.UserSettingsSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.userSettings = userSettings
     }
 }
 
+extension WorkSpacesWebClientTypes {
+
+    /// The input configuration for updating branding settings. All fields are optional when updating existing branding.
+    public struct BrandingConfigurationUpdateInput: Swift.Sendable {
+        /// The color theme for components on the web portal. Choose Light if you upload a dark wallpaper, or Dark for a light wallpaper.
+        public var colorTheme: WorkSpacesWebClientTypes.ColorTheme?
+        /// The favicon image for the portal. Provide either a binary image file or an S3 URI pointing to the image file. Maximum 100 KB in JPEG, PNG, or ICO format.
+        public var favicon: WorkSpacesWebClientTypes.IconImageInput?
+        /// A map of localized text strings for different supported languages. Each locale must provide the required fields browserTabTitle and welcomeText.
+        public var localizedStrings: [Swift.String: WorkSpacesWebClientTypes.LocalizedBrandingStrings]?
+        /// The logo image for the portal. Provide either a binary image file or an S3 URI pointing to the image file. Maximum 100 KB in JPEG, PNG, or ICO format.
+        public var logo: WorkSpacesWebClientTypes.IconImageInput?
+        /// The terms of service text in Markdown format. To remove existing terms of service, provide an empty string.
+        public var termsOfService: Swift.String?
+        /// The wallpaper image for the portal. Provide either a binary image file or an S3 URI pointing to the image file. Maximum 5 MB in JPEG or PNG format.
+        public var wallpaper: WorkSpacesWebClientTypes.WallpaperImageInput?
+
+        public init(
+            colorTheme: WorkSpacesWebClientTypes.ColorTheme? = nil,
+            favicon: WorkSpacesWebClientTypes.IconImageInput? = nil,
+            localizedStrings: [Swift.String: WorkSpacesWebClientTypes.LocalizedBrandingStrings]? = nil,
+            logo: WorkSpacesWebClientTypes.IconImageInput? = nil,
+            termsOfService: Swift.String? = nil,
+            wallpaper: WorkSpacesWebClientTypes.WallpaperImageInput? = nil
+        ) {
+            self.colorTheme = colorTheme
+            self.favicon = favicon
+            self.localizedStrings = localizedStrings
+            self.logo = logo
+            self.termsOfService = termsOfService
+            self.wallpaper = wallpaper
+        }
+    }
+}
+
+extension WorkSpacesWebClientTypes.BrandingConfigurationUpdateInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "BrandingConfigurationUpdateInput(colorTheme: \(Swift.String(describing: colorTheme)), favicon: \(Swift.String(describing: favicon)), localizedStrings: \(Swift.String(describing: localizedStrings)), logo: \(Swift.String(describing: logo)), wallpaper: \(Swift.String(describing: wallpaper)), termsOfService: \"CONTENT_REDACTED\")"}
+}
+
 public struct UpdateUserSettingsInput: Swift.Sendable {
+    /// The branding configuration that customizes the appearance of the web portal for end users. When updating user settings without an existing branding configuration, all fields (logo, favicon, localized strings, and color theme) are required except for wallpaper and terms of service. When updating user settings with an existing branding configuration, all fields are optional.
+    public var brandingConfigurationInput: WorkSpacesWebClientTypes.BrandingConfigurationUpdateInput?
     /// A unique, case-sensitive identifier that you provide to ensure the idempotency of the request. Idempotency ensures that an API request completes only once. With an idempotent request, if the original request completes successfully, subsequent retries with the same client token return the result from the original successful request. If you do not specify a client token, one is automatically generated by the Amazon Web Services SDK.
     public var clientToken: Swift.String?
     /// The configuration that specifies which cookies should be synchronized from the end user's local browser to the remote browser. If the allowlist and blocklist are empty, the configuration becomes null.
@@ -3719,13 +5272,18 @@ public struct UpdateUserSettingsInput: Swift.Sendable {
     public var pasteAllowed: WorkSpacesWebClientTypes.EnabledType?
     /// Specifies whether the user can print to the local device.
     public var printAllowed: WorkSpacesWebClientTypes.EnabledType?
+    /// The configuration of the toolbar. This allows administrators to select the toolbar type and visual mode, set maximum display resolution for sessions, and choose which items are visible to end users during their sessions. If administrators do not modify these settings, end users retain control over their toolbar preferences.
+    public var toolbarConfiguration: WorkSpacesWebClientTypes.ToolbarConfiguration?
     /// Specifies whether the user can upload files from the local device to the streaming session.
     public var uploadAllowed: WorkSpacesWebClientTypes.EnabledType?
     /// The ARN of the user settings.
     /// This member is required.
     public var userSettingsArn: Swift.String?
+    /// Specifies whether the user can use WebAuthn redirection for passwordless login to websites within the streaming session.
+    public var webAuthnAllowed: WorkSpacesWebClientTypes.EnabledType?
 
     public init(
+        brandingConfigurationInput: WorkSpacesWebClientTypes.BrandingConfigurationUpdateInput? = nil,
         clientToken: Swift.String? = nil,
         cookieSynchronizationConfiguration: WorkSpacesWebClientTypes.CookieSynchronizationConfiguration? = nil,
         copyAllowed: WorkSpacesWebClientTypes.EnabledType? = nil,
@@ -3735,10 +5293,12 @@ public struct UpdateUserSettingsInput: Swift.Sendable {
         idleDisconnectTimeoutInMinutes: Swift.Int? = nil,
         pasteAllowed: WorkSpacesWebClientTypes.EnabledType? = nil,
         printAllowed: WorkSpacesWebClientTypes.EnabledType? = nil,
+        toolbarConfiguration: WorkSpacesWebClientTypes.ToolbarConfiguration? = nil,
         uploadAllowed: WorkSpacesWebClientTypes.EnabledType? = nil,
-        userSettingsArn: Swift.String? = nil
-    )
-    {
+        userSettingsArn: Swift.String? = nil,
+        webAuthnAllowed: WorkSpacesWebClientTypes.EnabledType? = nil
+    ) {
+        self.brandingConfigurationInput = brandingConfigurationInput
         self.clientToken = clientToken
         self.cookieSynchronizationConfiguration = cookieSynchronizationConfiguration
         self.copyAllowed = copyAllowed
@@ -3748,14 +5308,16 @@ public struct UpdateUserSettingsInput: Swift.Sendable {
         self.idleDisconnectTimeoutInMinutes = idleDisconnectTimeoutInMinutes
         self.pasteAllowed = pasteAllowed
         self.printAllowed = printAllowed
+        self.toolbarConfiguration = toolbarConfiguration
         self.uploadAllowed = uploadAllowed
         self.userSettingsArn = userSettingsArn
+        self.webAuthnAllowed = webAuthnAllowed
     }
 }
 
 extension UpdateUserSettingsInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "UpdateUserSettingsInput(clientToken: \(Swift.String(describing: clientToken)), copyAllowed: \(Swift.String(describing: copyAllowed)), deepLinkAllowed: \(Swift.String(describing: deepLinkAllowed)), disconnectTimeoutInMinutes: \(Swift.String(describing: disconnectTimeoutInMinutes)), downloadAllowed: \(Swift.String(describing: downloadAllowed)), idleDisconnectTimeoutInMinutes: \(Swift.String(describing: idleDisconnectTimeoutInMinutes)), pasteAllowed: \(Swift.String(describing: pasteAllowed)), printAllowed: \(Swift.String(describing: printAllowed)), uploadAllowed: \(Swift.String(describing: uploadAllowed)), userSettingsArn: \(Swift.String(describing: userSettingsArn)), cookieSynchronizationConfiguration: \"CONTENT_REDACTED\")"}
+        "UpdateUserSettingsInput(brandingConfigurationInput: \(Swift.String(describing: brandingConfigurationInput)), clientToken: \(Swift.String(describing: clientToken)), copyAllowed: \(Swift.String(describing: copyAllowed)), deepLinkAllowed: \(Swift.String(describing: deepLinkAllowed)), disconnectTimeoutInMinutes: \(Swift.String(describing: disconnectTimeoutInMinutes)), downloadAllowed: \(Swift.String(describing: downloadAllowed)), idleDisconnectTimeoutInMinutes: \(Swift.String(describing: idleDisconnectTimeoutInMinutes)), pasteAllowed: \(Swift.String(describing: pasteAllowed)), printAllowed: \(Swift.String(describing: printAllowed)), toolbarConfiguration: \(Swift.String(describing: toolbarConfiguration)), uploadAllowed: \(Swift.String(describing: uploadAllowed)), userSettingsArn: \(Swift.String(describing: userSettingsArn)), webAuthnAllowed: \(Swift.String(describing: webAuthnAllowed)), cookieSynchronizationConfiguration: \"CONTENT_REDACTED\")"}
 }
 
 public struct UpdateUserSettingsOutput: Swift.Sendable {
@@ -3765,8 +5327,7 @@ public struct UpdateUserSettingsOutput: Swift.Sendable {
 
     public init(
         userSettings: WorkSpacesWebClientTypes.UserSettings? = nil
-    )
-    {
+    ) {
         self.userSettings = userSettings
     }
 }
@@ -3791,6 +5352,30 @@ extension AssociateBrowserSettingsInput {
         }
         let browserSettingsArnQueryItem = Smithy.URIQueryItem(name: "browserSettingsArn".urlPercentEncoding(), value: Swift.String(browserSettingsArn).urlPercentEncoding())
         items.append(browserSettingsArnQueryItem)
+        return items
+    }
+}
+
+extension AssociateDataProtectionSettingsInput {
+
+    static func urlPathProvider(_ value: AssociateDataProtectionSettingsInput) -> Swift.String? {
+        guard let portalArn = value.portalArn else {
+            return nil
+        }
+        return "/portals/\(portalArn.urlPercentEncoding(encodeForwardSlash: false))/dataProtectionSettings"
+    }
+}
+
+extension AssociateDataProtectionSettingsInput {
+
+    static func queryItemProvider(_ value: AssociateDataProtectionSettingsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        guard let dataProtectionSettingsArn = value.dataProtectionSettingsArn else {
+            let message = "Creating a URL Query Item failed. dataProtectionSettingsArn is required and must not be nil."
+            throw Smithy.ClientError.unknownError(message)
+        }
+        let dataProtectionSettingsArnQueryItem = Smithy.URIQueryItem(name: "dataProtectionSettingsArn".urlPercentEncoding(), value: Swift.String(dataProtectionSettingsArn).urlPercentEncoding())
+        items.append(dataProtectionSettingsArnQueryItem)
         return items
     }
 }
@@ -3839,6 +5424,30 @@ extension AssociateNetworkSettingsInput {
         }
         let networkSettingsArnQueryItem = Smithy.URIQueryItem(name: "networkSettingsArn".urlPercentEncoding(), value: Swift.String(networkSettingsArn).urlPercentEncoding())
         items.append(networkSettingsArnQueryItem)
+        return items
+    }
+}
+
+extension AssociateSessionLoggerInput {
+
+    static func urlPathProvider(_ value: AssociateSessionLoggerInput) -> Swift.String? {
+        guard let portalArn = value.portalArn else {
+            return nil
+        }
+        return "/portals/\(portalArn.urlPercentEncoding(encodeForwardSlash: false))/sessionLogger"
+    }
+}
+
+extension AssociateSessionLoggerInput {
+
+    static func queryItemProvider(_ value: AssociateSessionLoggerInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        guard let sessionLoggerArn = value.sessionLoggerArn else {
+            let message = "Creating a URL Query Item failed. sessionLoggerArn is required and must not be nil."
+            throw Smithy.ClientError.unknownError(message)
+        }
+        let sessionLoggerArnQueryItem = Smithy.URIQueryItem(name: "sessionLoggerArn".urlPercentEncoding(), value: Swift.String(sessionLoggerArn).urlPercentEncoding())
+        items.append(sessionLoggerArnQueryItem)
         return items
     }
 }
@@ -3922,6 +5531,13 @@ extension CreateBrowserSettingsInput {
     }
 }
 
+extension CreateDataProtectionSettingsInput {
+
+    static func urlPathProvider(_ value: CreateDataProtectionSettingsInput) -> Swift.String? {
+        return "/dataProtectionSettings"
+    }
+}
+
 extension CreateIdentityProviderInput {
 
     static func urlPathProvider(_ value: CreateIdentityProviderInput) -> Swift.String? {
@@ -3947,6 +5563,13 @@ extension CreatePortalInput {
 
     static func urlPathProvider(_ value: CreatePortalInput) -> Swift.String? {
         return "/portals"
+    }
+}
+
+extension CreateSessionLoggerInput {
+
+    static func urlPathProvider(_ value: CreateSessionLoggerInput) -> Swift.String? {
+        return "/sessionLoggers"
     }
 }
 
@@ -3978,6 +5601,16 @@ extension DeleteBrowserSettingsInput {
             return nil
         }
         return "/browserSettings/\(browserSettingsArn.urlPercentEncoding(encodeForwardSlash: false))"
+    }
+}
+
+extension DeleteDataProtectionSettingsInput {
+
+    static func urlPathProvider(_ value: DeleteDataProtectionSettingsInput) -> Swift.String? {
+        guard let dataProtectionSettingsArn = value.dataProtectionSettingsArn else {
+            return nil
+        }
+        return "/dataProtectionSettings/\(dataProtectionSettingsArn.urlPercentEncoding(encodeForwardSlash: false))"
     }
 }
 
@@ -4021,6 +5654,16 @@ extension DeletePortalInput {
     }
 }
 
+extension DeleteSessionLoggerInput {
+
+    static func urlPathProvider(_ value: DeleteSessionLoggerInput) -> Swift.String? {
+        guard let sessionLoggerArn = value.sessionLoggerArn else {
+            return nil
+        }
+        return "/sessionLoggers/\(sessionLoggerArn.urlPercentEncoding(encodeForwardSlash: false))"
+    }
+}
+
 extension DeleteTrustStoreInput {
 
     static func urlPathProvider(_ value: DeleteTrustStoreInput) -> Swift.String? {
@@ -4061,6 +5704,16 @@ extension DisassociateBrowserSettingsInput {
     }
 }
 
+extension DisassociateDataProtectionSettingsInput {
+
+    static func urlPathProvider(_ value: DisassociateDataProtectionSettingsInput) -> Swift.String? {
+        guard let portalArn = value.portalArn else {
+            return nil
+        }
+        return "/portals/\(portalArn.urlPercentEncoding(encodeForwardSlash: false))/dataProtectionSettings"
+    }
+}
+
 extension DisassociateIpAccessSettingsInput {
 
     static func urlPathProvider(_ value: DisassociateIpAccessSettingsInput) -> Swift.String? {
@@ -4078,6 +5731,16 @@ extension DisassociateNetworkSettingsInput {
             return nil
         }
         return "/portals/\(portalArn.urlPercentEncoding(encodeForwardSlash: false))/networkSettings"
+    }
+}
+
+extension DisassociateSessionLoggerInput {
+
+    static func urlPathProvider(_ value: DisassociateSessionLoggerInput) -> Swift.String? {
+        guard let portalArn = value.portalArn else {
+            return nil
+        }
+        return "/portals/\(portalArn.urlPercentEncoding(encodeForwardSlash: false))/sessionLogger"
     }
 }
 
@@ -4131,6 +5794,16 @@ extension GetBrowserSettingsInput {
             return nil
         }
         return "/browserSettings/\(browserSettingsArn.urlPercentEncoding(encodeForwardSlash: false))"
+    }
+}
+
+extension GetDataProtectionSettingsInput {
+
+    static func urlPathProvider(_ value: GetDataProtectionSettingsInput) -> Swift.String? {
+        guard let dataProtectionSettingsArn = value.dataProtectionSettingsArn else {
+            return nil
+        }
+        return "/dataProtectionSettings/\(dataProtectionSettingsArn.urlPercentEncoding(encodeForwardSlash: false))"
     }
 }
 
@@ -4194,6 +5867,16 @@ extension GetSessionInput {
             return nil
         }
         return "/portals/\(portalId.urlPercentEncoding())/sessions/\(sessionId.urlPercentEncoding())"
+    }
+}
+
+extension GetSessionLoggerInput {
+
+    static func urlPathProvider(_ value: GetSessionLoggerInput) -> Swift.String? {
+        guard let sessionLoggerArn = value.sessionLoggerArn else {
+            return nil
+        }
+        return "/sessionLoggers/\(sessionLoggerArn.urlPercentEncoding(encodeForwardSlash: false))"
     }
 }
 
@@ -4261,6 +5944,29 @@ extension ListBrowserSettingsInput {
 extension ListBrowserSettingsInput {
 
     static func queryItemProvider(_ value: ListBrowserSettingsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListDataProtectionSettingsInput {
+
+    static func urlPathProvider(_ value: ListDataProtectionSettingsInput) -> Swift.String? {
+        return "/dataProtectionSettings"
+    }
+}
+
+extension ListDataProtectionSettingsInput {
+
+    static func queryItemProvider(_ value: ListDataProtectionSettingsInput) throws -> [Smithy.URIQueryItem] {
         var items = [Smithy.URIQueryItem]()
         if let nextToken = value.nextToken {
             let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
@@ -4356,6 +6062,29 @@ extension ListPortalsInput {
 extension ListPortalsInput {
 
     static func queryItemProvider(_ value: ListPortalsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListSessionLoggersInput {
+
+    static func urlPathProvider(_ value: ListSessionLoggersInput) -> Swift.String? {
+        return "/sessionLoggers"
+    }
+}
+
+extension ListSessionLoggersInput {
+
+    static func queryItemProvider(_ value: ListSessionLoggersInput) throws -> [Smithy.URIQueryItem] {
         var items = [Smithy.URIQueryItem]()
         if let nextToken = value.nextToken {
             let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
@@ -4562,6 +6291,16 @@ extension UpdateBrowserSettingsInput {
     }
 }
 
+extension UpdateDataProtectionSettingsInput {
+
+    static func urlPathProvider(_ value: UpdateDataProtectionSettingsInput) -> Swift.String? {
+        guard let dataProtectionSettingsArn = value.dataProtectionSettingsArn else {
+            return nil
+        }
+        return "/dataProtectionSettings/\(dataProtectionSettingsArn.urlPercentEncoding(encodeForwardSlash: false))"
+    }
+}
+
 extension UpdateIdentityProviderInput {
 
     static func urlPathProvider(_ value: UpdateIdentityProviderInput) -> Swift.String? {
@@ -4599,6 +6338,16 @@ extension UpdatePortalInput {
             return nil
         }
         return "/portals/\(portalArn.urlPercentEncoding(encodeForwardSlash: false))"
+    }
+}
+
+extension UpdateSessionLoggerInput {
+
+    static func urlPathProvider(_ value: UpdateSessionLoggerInput) -> Swift.String? {
+        guard let sessionLoggerArn = value.sessionLoggerArn else {
+            return nil
+        }
+        return "/sessionLoggers/\(sessionLoggerArn.urlPercentEncoding(encodeForwardSlash: false))"
     }
 }
 
@@ -4640,6 +6389,21 @@ extension CreateBrowserSettingsInput {
         try writer["browserPolicy"].write(value.browserPolicy)
         try writer["clientToken"].write(value.clientToken)
         try writer["customerManagedKey"].write(value.customerManagedKey)
+        try writer["tags"].writeList(value.tags, memberWritingClosure: WorkSpacesWebClientTypes.Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["webContentFilteringPolicy"].write(value.webContentFilteringPolicy, with: WorkSpacesWebClientTypes.WebContentFilteringPolicy.write(value:to:))
+    }
+}
+
+extension CreateDataProtectionSettingsInput {
+
+    static func write(value: CreateDataProtectionSettingsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["additionalEncryptionContext"].writeMap(value.additionalEncryptionContext, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["clientToken"].write(value.clientToken)
+        try writer["customerManagedKey"].write(value.customerManagedKey)
+        try writer["description"].write(value.description)
+        try writer["displayName"].write(value.displayName)
+        try writer["inlineRedactionConfiguration"].write(value.inlineRedactionConfiguration, with: WorkSpacesWebClientTypes.InlineRedactionConfiguration.write(value:to:))
         try writer["tags"].writeList(value.tags, memberWritingClosure: WorkSpacesWebClientTypes.Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
@@ -4694,6 +6458,21 @@ extension CreatePortalInput {
         try writer["displayName"].write(value.displayName)
         try writer["instanceType"].write(value.instanceType)
         try writer["maxConcurrentSessions"].write(value.maxConcurrentSessions)
+        try writer["portalCustomDomain"].write(value.portalCustomDomain)
+        try writer["tags"].writeList(value.tags, memberWritingClosure: WorkSpacesWebClientTypes.Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension CreateSessionLoggerInput {
+
+    static func write(value: CreateSessionLoggerInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["additionalEncryptionContext"].writeMap(value.additionalEncryptionContext, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["clientToken"].write(value.clientToken)
+        try writer["customerManagedKey"].write(value.customerManagedKey)
+        try writer["displayName"].write(value.displayName)
+        try writer["eventFilter"].write(value.eventFilter, with: WorkSpacesWebClientTypes.EventFilter.write(value:to:))
+        try writer["logConfiguration"].write(value.logConfiguration, with: WorkSpacesWebClientTypes.LogConfiguration.write(value:to:))
         try writer["tags"].writeList(value.tags, memberWritingClosure: WorkSpacesWebClientTypes.Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
@@ -4723,6 +6502,7 @@ extension CreateUserSettingsInput {
     static func write(value: CreateUserSettingsInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["additionalEncryptionContext"].writeMap(value.additionalEncryptionContext, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["brandingConfigurationInput"].write(value.brandingConfigurationInput, with: WorkSpacesWebClientTypes.BrandingConfigurationCreateInput.write(value:to:))
         try writer["clientToken"].write(value.clientToken)
         try writer["cookieSynchronizationConfiguration"].write(value.cookieSynchronizationConfiguration, with: WorkSpacesWebClientTypes.CookieSynchronizationConfiguration.write(value:to:))
         try writer["copyAllowed"].write(value.copyAllowed)
@@ -4734,7 +6514,9 @@ extension CreateUserSettingsInput {
         try writer["pasteAllowed"].write(value.pasteAllowed)
         try writer["printAllowed"].write(value.printAllowed)
         try writer["tags"].writeList(value.tags, memberWritingClosure: WorkSpacesWebClientTypes.Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["toolbarConfiguration"].write(value.toolbarConfiguration, with: WorkSpacesWebClientTypes.ToolbarConfiguration.write(value:to:))
         try writer["uploadAllowed"].write(value.uploadAllowed)
+        try writer["webAuthnAllowed"].write(value.webAuthnAllowed)
     }
 }
 
@@ -4753,6 +6535,18 @@ extension UpdateBrowserSettingsInput {
         guard let value else { return }
         try writer["browserPolicy"].write(value.browserPolicy)
         try writer["clientToken"].write(value.clientToken)
+        try writer["webContentFilteringPolicy"].write(value.webContentFilteringPolicy, with: WorkSpacesWebClientTypes.WebContentFilteringPolicy.write(value:to:))
+    }
+}
+
+extension UpdateDataProtectionSettingsInput {
+
+    static func write(value: UpdateDataProtectionSettingsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["clientToken"].write(value.clientToken)
+        try writer["description"].write(value.description)
+        try writer["displayName"].write(value.displayName)
+        try writer["inlineRedactionConfiguration"].write(value.inlineRedactionConfiguration, with: WorkSpacesWebClientTypes.InlineRedactionConfiguration.write(value:to:))
     }
 }
 
@@ -4797,6 +6591,17 @@ extension UpdatePortalInput {
         try writer["displayName"].write(value.displayName)
         try writer["instanceType"].write(value.instanceType)
         try writer["maxConcurrentSessions"].write(value.maxConcurrentSessions)
+        try writer["portalCustomDomain"].write(value.portalCustomDomain)
+    }
+}
+
+extension UpdateSessionLoggerInput {
+
+    static func write(value: UpdateSessionLoggerInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["displayName"].write(value.displayName)
+        try writer["eventFilter"].write(value.eventFilter, with: WorkSpacesWebClientTypes.EventFilter.write(value:to:))
+        try writer["logConfiguration"].write(value.logConfiguration, with: WorkSpacesWebClientTypes.LogConfiguration.write(value:to:))
     }
 }
 
@@ -4823,6 +6628,7 @@ extension UpdateUserSettingsInput {
 
     static func write(value: UpdateUserSettingsInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["brandingConfigurationInput"].write(value.brandingConfigurationInput, with: WorkSpacesWebClientTypes.BrandingConfigurationUpdateInput.write(value:to:))
         try writer["clientToken"].write(value.clientToken)
         try writer["cookieSynchronizationConfiguration"].write(value.cookieSynchronizationConfiguration, with: WorkSpacesWebClientTypes.CookieSynchronizationConfiguration.write(value:to:))
         try writer["copyAllowed"].write(value.copyAllowed)
@@ -4832,7 +6638,9 @@ extension UpdateUserSettingsInput {
         try writer["idleDisconnectTimeoutInMinutes"].write(value.idleDisconnectTimeoutInMinutes)
         try writer["pasteAllowed"].write(value.pasteAllowed)
         try writer["printAllowed"].write(value.printAllowed)
+        try writer["toolbarConfiguration"].write(value.toolbarConfiguration, with: WorkSpacesWebClientTypes.ToolbarConfiguration.write(value:to:))
         try writer["uploadAllowed"].write(value.uploadAllowed)
+        try writer["webAuthnAllowed"].write(value.webAuthnAllowed)
     }
 }
 
@@ -4844,6 +6652,19 @@ extension AssociateBrowserSettingsOutput {
         let reader = responseReader
         var value = AssociateBrowserSettingsOutput()
         value.browserSettingsArn = try reader["browserSettingsArn"].readIfPresent() ?? ""
+        value.portalArn = try reader["portalArn"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension AssociateDataProtectionSettingsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> AssociateDataProtectionSettingsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = AssociateDataProtectionSettingsOutput()
+        value.dataProtectionSettingsArn = try reader["dataProtectionSettingsArn"].readIfPresent() ?? ""
         value.portalArn = try reader["portalArn"].readIfPresent() ?? ""
         return value
     }
@@ -4871,6 +6692,19 @@ extension AssociateNetworkSettingsOutput {
         var value = AssociateNetworkSettingsOutput()
         value.networkSettingsArn = try reader["networkSettingsArn"].readIfPresent() ?? ""
         value.portalArn = try reader["portalArn"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension AssociateSessionLoggerOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> AssociateSessionLoggerOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = AssociateSessionLoggerOutput()
+        value.portalArn = try reader["portalArn"].readIfPresent() ?? ""
+        value.sessionLoggerArn = try reader["sessionLoggerArn"].readIfPresent() ?? ""
         return value
     }
 }
@@ -4926,6 +6760,18 @@ extension CreateBrowserSettingsOutput {
     }
 }
 
+extension CreateDataProtectionSettingsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateDataProtectionSettingsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateDataProtectionSettingsOutput()
+        value.dataProtectionSettingsArn = try reader["dataProtectionSettingsArn"].readIfPresent() ?? ""
+        return value
+    }
+}
+
 extension CreateIdentityProviderOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateIdentityProviderOutput {
@@ -4975,6 +6821,18 @@ extension CreatePortalOutput {
     }
 }
 
+extension CreateSessionLoggerOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateSessionLoggerOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateSessionLoggerOutput()
+        value.sessionLoggerArn = try reader["sessionLoggerArn"].readIfPresent() ?? ""
+        return value
+    }
+}
+
 extension CreateTrustStoreOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateTrustStoreOutput {
@@ -5018,6 +6876,13 @@ extension DeleteBrowserSettingsOutput {
     }
 }
 
+extension DeleteDataProtectionSettingsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteDataProtectionSettingsOutput {
+        return DeleteDataProtectionSettingsOutput()
+    }
+}
+
 extension DeleteIdentityProviderOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteIdentityProviderOutput {
@@ -5043,6 +6908,13 @@ extension DeletePortalOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeletePortalOutput {
         return DeletePortalOutput()
+    }
+}
+
+extension DeleteSessionLoggerOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteSessionLoggerOutput {
+        return DeleteSessionLoggerOutput()
     }
 }
 
@@ -5074,6 +6946,13 @@ extension DisassociateBrowserSettingsOutput {
     }
 }
 
+extension DisassociateDataProtectionSettingsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DisassociateDataProtectionSettingsOutput {
+        return DisassociateDataProtectionSettingsOutput()
+    }
+}
+
 extension DisassociateIpAccessSettingsOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DisassociateIpAccessSettingsOutput {
@@ -5085,6 +6964,13 @@ extension DisassociateNetworkSettingsOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DisassociateNetworkSettingsOutput {
         return DisassociateNetworkSettingsOutput()
+    }
+}
+
+extension DisassociateSessionLoggerOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DisassociateSessionLoggerOutput {
+        return DisassociateSessionLoggerOutput()
     }
 }
 
@@ -5124,6 +7010,18 @@ extension GetBrowserSettingsOutput {
         let reader = responseReader
         var value = GetBrowserSettingsOutput()
         value.browserSettings = try reader["browserSettings"].readIfPresent(with: WorkSpacesWebClientTypes.BrowserSettings.read(from:))
+        return value
+    }
+}
+
+extension GetDataProtectionSettingsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetDataProtectionSettingsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetDataProtectionSettingsOutput()
+        value.dataProtectionSettings = try reader["dataProtectionSettings"].readIfPresent(with: WorkSpacesWebClientTypes.DataProtectionSettings.read(from:))
         return value
     }
 }
@@ -5201,6 +7099,18 @@ extension GetSessionOutput {
     }
 }
 
+extension GetSessionLoggerOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetSessionLoggerOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetSessionLoggerOutput()
+        value.sessionLogger = try reader["sessionLogger"].readIfPresent(with: WorkSpacesWebClientTypes.SessionLogger.read(from:))
+        return value
+    }
+}
+
 extension GetTrustStoreOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetTrustStoreOutput {
@@ -5263,6 +7173,19 @@ extension ListBrowserSettingsOutput {
     }
 }
 
+extension ListDataProtectionSettingsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListDataProtectionSettingsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListDataProtectionSettingsOutput()
+        value.dataProtectionSettings = try reader["dataProtectionSettings"].readListIfPresent(memberReadingClosure: WorkSpacesWebClientTypes.DataProtectionSettingsSummary.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        return value
+    }
+}
+
 extension ListIdentityProvidersOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListIdentityProvidersOutput {
@@ -5311,6 +7234,19 @@ extension ListPortalsOutput {
         var value = ListPortalsOutput()
         value.nextToken = try reader["nextToken"].readIfPresent()
         value.portals = try reader["portals"].readListIfPresent(memberReadingClosure: WorkSpacesWebClientTypes.PortalSummary.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension ListSessionLoggersOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListSessionLoggersOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListSessionLoggersOutput()
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        value.sessionLoggers = try reader["sessionLoggers"].readListIfPresent(memberReadingClosure: WorkSpacesWebClientTypes.SessionLoggerSummary.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -5419,6 +7355,18 @@ extension UpdateBrowserSettingsOutput {
     }
 }
 
+extension UpdateDataProtectionSettingsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateDataProtectionSettingsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UpdateDataProtectionSettingsOutput()
+        value.dataProtectionSettings = try reader["dataProtectionSettings"].readIfPresent(with: WorkSpacesWebClientTypes.DataProtectionSettings.read(from:))
+        return value
+    }
+}
+
 extension UpdateIdentityProviderOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateIdentityProviderOutput {
@@ -5467,6 +7415,18 @@ extension UpdatePortalOutput {
     }
 }
 
+extension UpdateSessionLoggerOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateSessionLoggerOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UpdateSessionLoggerOutput()
+        value.sessionLogger = try reader["sessionLogger"].readIfPresent(with: WorkSpacesWebClientTypes.SessionLogger.read(from:))
+        return value
+    }
+}
+
 extension UpdateTrustStoreOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateTrustStoreOutput {
@@ -5508,7 +7468,26 @@ enum AssociateBrowserSettingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum AssociateDataProtectionSettingsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5527,7 +7506,7 @@ enum AssociateIpAccessSettingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5546,7 +7525,26 @@ enum AssociateNetworkSettingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum AssociateSessionLoggerOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5565,7 +7563,7 @@ enum AssociateTrustStoreOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5584,7 +7582,7 @@ enum AssociateUserAccessLoggingSettingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5603,7 +7601,7 @@ enum AssociateUserSettingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5622,7 +7620,27 @@ enum CreateBrowserSettingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateDataProtectionSettingsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5642,7 +7660,7 @@ enum CreateIdentityProviderOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5662,7 +7680,7 @@ enum CreateIpAccessSettingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5681,7 +7699,7 @@ enum CreateNetworkSettingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5700,7 +7718,7 @@ enum CreatePortalOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5715,12 +7733,31 @@ enum CreatePortalOutputError {
     }
 }
 
+enum CreateSessionLoggerOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum CreateTrustStoreOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5739,7 +7776,7 @@ enum CreateUserAccessLoggingSettingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5758,12 +7795,13 @@ enum CreateUserSettingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
@@ -5777,7 +7815,25 @@ enum DeleteBrowserSettingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteDataProtectionSettingsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5795,7 +7851,7 @@ enum DeleteIdentityProviderOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5813,7 +7869,7 @@ enum DeleteIpAccessSettingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5831,7 +7887,7 @@ enum DeleteNetworkSettingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5849,7 +7905,25 @@ enum DeletePortalOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteSessionLoggerOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5867,7 +7941,7 @@ enum DeleteTrustStoreOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5885,7 +7959,7 @@ enum DeleteUserAccessLoggingSettingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5903,7 +7977,7 @@ enum DeleteUserSettingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5921,7 +7995,26 @@ enum DisassociateBrowserSettingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DisassociateDataProtectionSettingsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5940,7 +8033,7 @@ enum DisassociateIpAccessSettingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5959,11 +8052,29 @@ enum DisassociateNetworkSettingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DisassociateSessionLoggerOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
@@ -5978,7 +8089,7 @@ enum DisassociateTrustStoreOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5997,7 +8108,7 @@ enum DisassociateUserAccessLoggingSettingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6016,7 +8127,7 @@ enum DisassociateUserSettingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6035,7 +8146,7 @@ enum ExpireSessionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6053,7 +8164,25 @@ enum GetBrowserSettingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetDataProtectionSettingsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6071,7 +8200,7 @@ enum GetIdentityProviderOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6089,7 +8218,7 @@ enum GetIpAccessSettingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6107,7 +8236,7 @@ enum GetNetworkSettingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6125,7 +8254,7 @@ enum GetPortalOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6143,7 +8272,7 @@ enum GetPortalServiceProviderMetadataOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6161,7 +8290,25 @@ enum GetSessionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetSessionLoggerOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6179,7 +8326,7 @@ enum GetTrustStoreOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6197,7 +8344,7 @@ enum GetTrustStoreCertificateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6215,7 +8362,7 @@ enum GetUserAccessLoggingSettingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6233,7 +8380,7 @@ enum GetUserSettingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6251,7 +8398,24 @@ enum ListBrowserSettingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListDataProtectionSettingsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6268,7 +8432,7 @@ enum ListIdentityProvidersOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6285,7 +8449,7 @@ enum ListIpAccessSettingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6302,7 +8466,7 @@ enum ListNetworkSettingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6319,7 +8483,24 @@ enum ListPortalsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListSessionLoggersOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6336,7 +8517,7 @@ enum ListSessionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6354,7 +8535,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6372,7 +8553,7 @@ enum ListTrustStoreCertificatesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6390,7 +8571,7 @@ enum ListTrustStoresOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6407,7 +8588,7 @@ enum ListUserAccessLoggingSettingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6424,7 +8605,7 @@ enum ListUserSettingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6441,7 +8622,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6460,7 +8641,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6478,7 +8659,25 @@ enum UpdateBrowserSettingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum UpdateDataProtectionSettingsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6496,7 +8695,7 @@ enum UpdateIdentityProviderOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6514,7 +8713,7 @@ enum UpdateIpAccessSettingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6532,7 +8731,7 @@ enum UpdateNetworkSettingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6550,7 +8749,7 @@ enum UpdatePortalOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6565,12 +8764,30 @@ enum UpdatePortalOutputError {
     }
 }
 
+enum UpdateSessionLoggerOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum UpdateTrustStoreOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6589,7 +8806,7 @@ enum UpdateUserAccessLoggingSettingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6607,7 +8824,7 @@ enum UpdateUserSettingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6620,9 +8837,22 @@ enum UpdateUserSettingsOutputError {
     }
 }
 
+extension AccessDeniedException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
+        let reader = baseError.errorBodyReader
+        var value = AccessDeniedException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
         let reader = baseError.errorBodyReader
         var value = ConflictException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -6635,26 +8865,15 @@ extension ConflictException {
     }
 }
 
-extension ValidationException {
+extension InternalServerException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
         let reader = baseError.errorBodyReader
-        var value = ValidationException()
-        value.properties.fieldList = try reader["fieldList"].readListIfPresent(memberReadingClosure: WorkSpacesWebClientTypes.ValidationExceptionField.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.properties.message = try reader["message"].readIfPresent()
-        value.properties.reason = try reader["reason"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension AccessDeniedException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
-        let reader = baseError.errorBodyReader
-        var value = AccessDeniedException()
+        let httpResponse = baseError.httpResponse
+        var value = InternalServerException()
+        if let retryAfterSecondsHeaderValue = httpResponse.headers.value(for: "Retry-After") {
+            value.properties.retryAfterSeconds = Swift.Int(retryAfterSecondsHeaderValue) ?? 0
+        }
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -6665,7 +8884,7 @@ extension AccessDeniedException {
 
 extension ResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
         var value = ResourceNotFoundException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -6680,7 +8899,7 @@ extension ResourceNotFoundException {
 
 extension ThrottlingException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
         let reader = baseError.errorBodyReader
         let httpResponse = baseError.httpResponse
         var value = ThrottlingException()
@@ -6697,16 +8916,14 @@ extension ThrottlingException {
     }
 }
 
-extension InternalServerException {
+extension ValidationException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
         let reader = baseError.errorBodyReader
-        let httpResponse = baseError.httpResponse
-        var value = InternalServerException()
-        if let retryAfterSecondsHeaderValue = httpResponse.headers.value(for: "Retry-After") {
-            value.properties.retryAfterSeconds = Swift.Int(retryAfterSecondsHeaderValue) ?? 0
-        }
+        var value = ValidationException()
+        value.properties.fieldList = try reader["fieldList"].readListIfPresent(memberReadingClosure: WorkSpacesWebClientTypes.ValidationExceptionField.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.properties.message = try reader["message"].readIfPresent()
+        value.properties.reason = try reader["reason"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
@@ -6716,7 +8933,7 @@ extension InternalServerException {
 
 extension ServiceQuotaExceededException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
         let reader = baseError.errorBodyReader
         var value = ServiceQuotaExceededException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -6733,7 +8950,7 @@ extension ServiceQuotaExceededException {
 
 extension TooManyTagsException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> TooManyTagsException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> TooManyTagsException {
         let reader = baseError.errorBodyReader
         var value = TooManyTagsException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -6742,6 +8959,47 @@ extension TooManyTagsException {
         value.requestID = baseError.requestID
         value.message = baseError.message
         return value
+    }
+}
+
+extension WorkSpacesWebClientTypes.BrandingConfiguration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WorkSpacesWebClientTypes.BrandingConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WorkSpacesWebClientTypes.BrandingConfiguration()
+        value.logo = try reader["logo"].readIfPresent(with: WorkSpacesWebClientTypes.ImageMetadata.read(from:))
+        value.wallpaper = try reader["wallpaper"].readIfPresent(with: WorkSpacesWebClientTypes.ImageMetadata.read(from:))
+        value.favicon = try reader["favicon"].readIfPresent(with: WorkSpacesWebClientTypes.ImageMetadata.read(from:))
+        value.localizedStrings = try reader["localizedStrings"].readMapIfPresent(valueReadingClosure: WorkSpacesWebClientTypes.LocalizedBrandingStrings.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
+        value.colorTheme = try reader["colorTheme"].readIfPresent() ?? .sdkUnknown("")
+        value.termsOfService = try reader["termsOfService"].readIfPresent()
+        return value
+    }
+}
+
+extension WorkSpacesWebClientTypes.BrandingConfigurationCreateInput {
+
+    static func write(value: WorkSpacesWebClientTypes.BrandingConfigurationCreateInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["colorTheme"].write(value.colorTheme)
+        try writer["favicon"].write(value.favicon, with: WorkSpacesWebClientTypes.IconImageInput.write(value:to:))
+        try writer["localizedStrings"].writeMap(value.localizedStrings, valueWritingClosure: WorkSpacesWebClientTypes.LocalizedBrandingStrings.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["logo"].write(value.logo, with: WorkSpacesWebClientTypes.IconImageInput.write(value:to:))
+        try writer["termsOfService"].write(value.termsOfService)
+        try writer["wallpaper"].write(value.wallpaper, with: WorkSpacesWebClientTypes.WallpaperImageInput.write(value:to:))
+    }
+}
+
+extension WorkSpacesWebClientTypes.BrandingConfigurationUpdateInput {
+
+    static func write(value: WorkSpacesWebClientTypes.BrandingConfigurationUpdateInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["colorTheme"].write(value.colorTheme)
+        try writer["favicon"].write(value.favicon, with: WorkSpacesWebClientTypes.IconImageInput.write(value:to:))
+        try writer["localizedStrings"].writeMap(value.localizedStrings, valueWritingClosure: WorkSpacesWebClientTypes.LocalizedBrandingStrings.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["logo"].write(value.logo, with: WorkSpacesWebClientTypes.IconImageInput.write(value:to:))
+        try writer["termsOfService"].write(value.termsOfService)
+        try writer["wallpaper"].write(value.wallpaper, with: WorkSpacesWebClientTypes.WallpaperImageInput.write(value:to:))
     }
 }
 
@@ -6755,122 +9013,17 @@ extension WorkSpacesWebClientTypes.BrowserSettings {
         value.browserPolicy = try reader["browserPolicy"].readIfPresent()
         value.customerManagedKey = try reader["customerManagedKey"].readIfPresent()
         value.additionalEncryptionContext = try reader["additionalEncryptionContext"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.webContentFilteringPolicy = try reader["webContentFilteringPolicy"].readIfPresent(with: WorkSpacesWebClientTypes.WebContentFilteringPolicy.read(from:))
         return value
     }
 }
 
-extension WorkSpacesWebClientTypes.IdentityProvider {
+extension WorkSpacesWebClientTypes.BrowserSettingsSummary {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> WorkSpacesWebClientTypes.IdentityProvider {
+    static func read(from reader: SmithyJSON.Reader) throws -> WorkSpacesWebClientTypes.BrowserSettingsSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WorkSpacesWebClientTypes.IdentityProvider()
-        value.identityProviderArn = try reader["identityProviderArn"].readIfPresent() ?? ""
-        value.identityProviderName = try reader["identityProviderName"].readIfPresent()
-        value.identityProviderType = try reader["identityProviderType"].readIfPresent()
-        value.identityProviderDetails = try reader["identityProviderDetails"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension WorkSpacesWebClientTypes.IpAccessSettings {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> WorkSpacesWebClientTypes.IpAccessSettings {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WorkSpacesWebClientTypes.IpAccessSettings()
-        value.ipAccessSettingsArn = try reader["ipAccessSettingsArn"].readIfPresent() ?? ""
-        value.associatedPortalArns = try reader["associatedPortalArns"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.ipRules = try reader["ipRules"].readListIfPresent(memberReadingClosure: WorkSpacesWebClientTypes.IpRule.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.displayName = try reader["displayName"].readIfPresent()
-        value.description = try reader["description"].readIfPresent()
-        value.creationDate = try reader["creationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.customerManagedKey = try reader["customerManagedKey"].readIfPresent()
-        value.additionalEncryptionContext = try reader["additionalEncryptionContext"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension WorkSpacesWebClientTypes.IpRule {
-
-    static func write(value: WorkSpacesWebClientTypes.IpRule?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["description"].write(value.description)
-        try writer["ipRange"].write(value.ipRange)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> WorkSpacesWebClientTypes.IpRule {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WorkSpacesWebClientTypes.IpRule()
-        value.ipRange = try reader["ipRange"].readIfPresent() ?? ""
-        value.description = try reader["description"].readIfPresent()
-        return value
-    }
-}
-
-extension WorkSpacesWebClientTypes.NetworkSettings {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> WorkSpacesWebClientTypes.NetworkSettings {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WorkSpacesWebClientTypes.NetworkSettings()
-        value.networkSettingsArn = try reader["networkSettingsArn"].readIfPresent() ?? ""
-        value.associatedPortalArns = try reader["associatedPortalArns"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.vpcId = try reader["vpcId"].readIfPresent()
-        value.subnetIds = try reader["subnetIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.securityGroupIds = try reader["securityGroupIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension WorkSpacesWebClientTypes.Portal {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> WorkSpacesWebClientTypes.Portal {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WorkSpacesWebClientTypes.Portal()
-        value.portalArn = try reader["portalArn"].readIfPresent() ?? ""
-        value.rendererType = try reader["rendererType"].readIfPresent()
-        value.browserType = try reader["browserType"].readIfPresent()
-        value.portalStatus = try reader["portalStatus"].readIfPresent()
-        value.portalEndpoint = try reader["portalEndpoint"].readIfPresent()
-        value.displayName = try reader["displayName"].readIfPresent()
-        value.creationDate = try reader["creationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.browserSettingsArn = try reader["browserSettingsArn"].readIfPresent()
-        value.userSettingsArn = try reader["userSettingsArn"].readIfPresent()
-        value.networkSettingsArn = try reader["networkSettingsArn"].readIfPresent()
-        value.trustStoreArn = try reader["trustStoreArn"].readIfPresent()
-        value.statusReason = try reader["statusReason"].readIfPresent()
-        value.userAccessLoggingSettingsArn = try reader["userAccessLoggingSettingsArn"].readIfPresent()
-        value.authenticationType = try reader["authenticationType"].readIfPresent()
-        value.ipAccessSettingsArn = try reader["ipAccessSettingsArn"].readIfPresent()
-        value.customerManagedKey = try reader["customerManagedKey"].readIfPresent()
-        value.additionalEncryptionContext = try reader["additionalEncryptionContext"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.instanceType = try reader["instanceType"].readIfPresent()
-        value.maxConcurrentSessions = try reader["maxConcurrentSessions"].readIfPresent()
-        return value
-    }
-}
-
-extension WorkSpacesWebClientTypes.Session {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> WorkSpacesWebClientTypes.Session {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WorkSpacesWebClientTypes.Session()
-        value.portalArn = try reader["portalArn"].readIfPresent()
-        value.sessionId = try reader["sessionId"].readIfPresent()
-        value.username = try reader["username"].readIfPresent()
-        value.clientIpAddresses = try reader["clientIpAddresses"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.status = try reader["status"].readIfPresent()
-        value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.endTime = try reader["endTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        return value
-    }
-}
-
-extension WorkSpacesWebClientTypes.TrustStore {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> WorkSpacesWebClientTypes.TrustStore {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WorkSpacesWebClientTypes.TrustStore()
-        value.associatedPortalArns = try reader["associatedPortalArns"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.trustStoreArn = try reader["trustStoreArn"].readIfPresent() ?? ""
+        var value = WorkSpacesWebClientTypes.BrowserSettingsSummary()
+        value.browserSettingsArn = try reader["browserSettingsArn"].readIfPresent() ?? ""
         return value
     }
 }
@@ -6890,53 +9043,16 @@ extension WorkSpacesWebClientTypes.Certificate {
     }
 }
 
-extension WorkSpacesWebClientTypes.UserAccessLoggingSettings {
+extension WorkSpacesWebClientTypes.CertificateSummary {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> WorkSpacesWebClientTypes.UserAccessLoggingSettings {
+    static func read(from reader: SmithyJSON.Reader) throws -> WorkSpacesWebClientTypes.CertificateSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WorkSpacesWebClientTypes.UserAccessLoggingSettings()
-        value.userAccessLoggingSettingsArn = try reader["userAccessLoggingSettingsArn"].readIfPresent() ?? ""
-        value.associatedPortalArns = try reader["associatedPortalArns"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.kinesisStreamArn = try reader["kinesisStreamArn"].readIfPresent()
-        return value
-    }
-}
-
-extension WorkSpacesWebClientTypes.UserSettings {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> WorkSpacesWebClientTypes.UserSettings {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WorkSpacesWebClientTypes.UserSettings()
-        value.userSettingsArn = try reader["userSettingsArn"].readIfPresent() ?? ""
-        value.associatedPortalArns = try reader["associatedPortalArns"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.copyAllowed = try reader["copyAllowed"].readIfPresent()
-        value.pasteAllowed = try reader["pasteAllowed"].readIfPresent()
-        value.downloadAllowed = try reader["downloadAllowed"].readIfPresent()
-        value.uploadAllowed = try reader["uploadAllowed"].readIfPresent()
-        value.printAllowed = try reader["printAllowed"].readIfPresent()
-        value.disconnectTimeoutInMinutes = try reader["disconnectTimeoutInMinutes"].readIfPresent()
-        value.idleDisconnectTimeoutInMinutes = try reader["idleDisconnectTimeoutInMinutes"].readIfPresent()
-        value.cookieSynchronizationConfiguration = try reader["cookieSynchronizationConfiguration"].readIfPresent(with: WorkSpacesWebClientTypes.CookieSynchronizationConfiguration.read(from:))
-        value.customerManagedKey = try reader["customerManagedKey"].readIfPresent()
-        value.additionalEncryptionContext = try reader["additionalEncryptionContext"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.deepLinkAllowed = try reader["deepLinkAllowed"].readIfPresent()
-        return value
-    }
-}
-
-extension WorkSpacesWebClientTypes.CookieSynchronizationConfiguration {
-
-    static func write(value: WorkSpacesWebClientTypes.CookieSynchronizationConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["allowlist"].writeList(value.allowlist, memberWritingClosure: WorkSpacesWebClientTypes.CookieSpecification.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["blocklist"].writeList(value.blocklist, memberWritingClosure: WorkSpacesWebClientTypes.CookieSpecification.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> WorkSpacesWebClientTypes.CookieSynchronizationConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WorkSpacesWebClientTypes.CookieSynchronizationConfiguration()
-        value.allowlist = try reader["allowlist"].readListIfPresent(memberReadingClosure: WorkSpacesWebClientTypes.CookieSpecification.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.blocklist = try reader["blocklist"].readListIfPresent(memberReadingClosure: WorkSpacesWebClientTypes.CookieSpecification.read(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = WorkSpacesWebClientTypes.CertificateSummary()
+        value.thumbprint = try reader["thumbprint"].readIfPresent()
+        value.subject = try reader["subject"].readIfPresent()
+        value.issuer = try reader["issuer"].readIfPresent()
+        value.notValidBefore = try reader["notValidBefore"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.notValidAfter = try reader["notValidAfter"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         return value
     }
 }
@@ -6960,12 +9076,126 @@ extension WorkSpacesWebClientTypes.CookieSpecification {
     }
 }
 
-extension WorkSpacesWebClientTypes.BrowserSettingsSummary {
+extension WorkSpacesWebClientTypes.CookieSynchronizationConfiguration {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> WorkSpacesWebClientTypes.BrowserSettingsSummary {
+    static func write(value: WorkSpacesWebClientTypes.CookieSynchronizationConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["allowlist"].writeList(value.allowlist, memberWritingClosure: WorkSpacesWebClientTypes.CookieSpecification.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["blocklist"].writeList(value.blocklist, memberWritingClosure: WorkSpacesWebClientTypes.CookieSpecification.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WorkSpacesWebClientTypes.CookieSynchronizationConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WorkSpacesWebClientTypes.BrowserSettingsSummary()
-        value.browserSettingsArn = try reader["browserSettingsArn"].readIfPresent() ?? ""
+        var value = WorkSpacesWebClientTypes.CookieSynchronizationConfiguration()
+        value.allowlist = try reader["allowlist"].readListIfPresent(memberReadingClosure: WorkSpacesWebClientTypes.CookieSpecification.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.blocklist = try reader["blocklist"].readListIfPresent(memberReadingClosure: WorkSpacesWebClientTypes.CookieSpecification.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension WorkSpacesWebClientTypes.CustomPattern {
+
+    static func write(value: WorkSpacesWebClientTypes.CustomPattern?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["keywordRegex"].write(value.keywordRegex)
+        try writer["patternDescription"].write(value.patternDescription)
+        try writer["patternName"].write(value.patternName)
+        try writer["patternRegex"].write(value.patternRegex)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WorkSpacesWebClientTypes.CustomPattern {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WorkSpacesWebClientTypes.CustomPattern()
+        value.patternName = try reader["patternName"].readIfPresent() ?? ""
+        value.patternRegex = try reader["patternRegex"].readIfPresent() ?? ""
+        value.patternDescription = try reader["patternDescription"].readIfPresent()
+        value.keywordRegex = try reader["keywordRegex"].readIfPresent()
+        return value
+    }
+}
+
+extension WorkSpacesWebClientTypes.DataProtectionSettings {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WorkSpacesWebClientTypes.DataProtectionSettings {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WorkSpacesWebClientTypes.DataProtectionSettings()
+        value.dataProtectionSettingsArn = try reader["dataProtectionSettingsArn"].readIfPresent() ?? ""
+        value.inlineRedactionConfiguration = try reader["inlineRedactionConfiguration"].readIfPresent(with: WorkSpacesWebClientTypes.InlineRedactionConfiguration.read(from:))
+        value.associatedPortalArns = try reader["associatedPortalArns"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.displayName = try reader["displayName"].readIfPresent()
+        value.description = try reader["description"].readIfPresent()
+        value.creationDate = try reader["creationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.customerManagedKey = try reader["customerManagedKey"].readIfPresent()
+        value.additionalEncryptionContext = try reader["additionalEncryptionContext"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension WorkSpacesWebClientTypes.DataProtectionSettingsSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WorkSpacesWebClientTypes.DataProtectionSettingsSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WorkSpacesWebClientTypes.DataProtectionSettingsSummary()
+        value.dataProtectionSettingsArn = try reader["dataProtectionSettingsArn"].readIfPresent() ?? ""
+        value.displayName = try reader["displayName"].readIfPresent()
+        value.description = try reader["description"].readIfPresent()
+        value.creationDate = try reader["creationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension WorkSpacesWebClientTypes.EventFilter {
+
+    static func write(value: WorkSpacesWebClientTypes.EventFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .all(all):
+                try writer["all"].write(all, with: WorkSpacesWebClientTypes.Unit.write(value:to:))
+            case let .include(include):
+                try writer["include"].writeList(include, memberWritingClosure: SmithyReadWrite.WritingClosureBox<WorkSpacesWebClientTypes.Event>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WorkSpacesWebClientTypes.EventFilter {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "all":
+                return .all(try reader["all"].read(with: WorkSpacesWebClientTypes.Unit.read(from:)))
+            case "include":
+                return .include(try reader["include"].readList(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<WorkSpacesWebClientTypes.Event>().read(from:), memberNodeInfo: "member", isFlattened: false))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension WorkSpacesWebClientTypes.IconImageInput {
+
+    static func write(value: WorkSpacesWebClientTypes.IconImageInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .blob(blob):
+                try writer["blob"].write(blob)
+            case let .s3uri(s3uri):
+                try writer["s3Uri"].write(s3uri)
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension WorkSpacesWebClientTypes.IdentityProvider {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WorkSpacesWebClientTypes.IdentityProvider {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WorkSpacesWebClientTypes.IdentityProvider()
+        value.identityProviderArn = try reader["identityProviderArn"].readIfPresent() ?? ""
+        value.identityProviderName = try reader["identityProviderName"].readIfPresent()
+        value.identityProviderType = try reader["identityProviderType"].readIfPresent()
+        value.identityProviderDetails = try reader["identityProviderDetails"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
 }
@@ -6978,6 +9208,81 @@ extension WorkSpacesWebClientTypes.IdentityProviderSummary {
         value.identityProviderArn = try reader["identityProviderArn"].readIfPresent() ?? ""
         value.identityProviderName = try reader["identityProviderName"].readIfPresent()
         value.identityProviderType = try reader["identityProviderType"].readIfPresent()
+        return value
+    }
+}
+
+extension WorkSpacesWebClientTypes.ImageMetadata {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WorkSpacesWebClientTypes.ImageMetadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WorkSpacesWebClientTypes.ImageMetadata()
+        value.mimeType = try reader["mimeType"].readIfPresent() ?? .sdkUnknown("")
+        value.fileExtension = try reader["fileExtension"].readIfPresent() ?? ""
+        value.lastUploadTimestamp = try reader["lastUploadTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        return value
+    }
+}
+
+extension WorkSpacesWebClientTypes.InlineRedactionConfiguration {
+
+    static func write(value: WorkSpacesWebClientTypes.InlineRedactionConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["globalConfidenceLevel"].write(value.globalConfidenceLevel)
+        try writer["globalEnforcedUrls"].writeList(value.globalEnforcedUrls, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["globalExemptUrls"].writeList(value.globalExemptUrls, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["inlineRedactionPatterns"].writeList(value.inlineRedactionPatterns, memberWritingClosure: WorkSpacesWebClientTypes.InlineRedactionPattern.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WorkSpacesWebClientTypes.InlineRedactionConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WorkSpacesWebClientTypes.InlineRedactionConfiguration()
+        value.inlineRedactionPatterns = try reader["inlineRedactionPatterns"].readListIfPresent(memberReadingClosure: WorkSpacesWebClientTypes.InlineRedactionPattern.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.globalEnforcedUrls = try reader["globalEnforcedUrls"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.globalExemptUrls = try reader["globalExemptUrls"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.globalConfidenceLevel = try reader["globalConfidenceLevel"].readIfPresent()
+        return value
+    }
+}
+
+extension WorkSpacesWebClientTypes.InlineRedactionPattern {
+
+    static func write(value: WorkSpacesWebClientTypes.InlineRedactionPattern?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["builtInPatternId"].write(value.builtInPatternId)
+        try writer["confidenceLevel"].write(value.confidenceLevel)
+        try writer["customPattern"].write(value.customPattern, with: WorkSpacesWebClientTypes.CustomPattern.write(value:to:))
+        try writer["enforcedUrls"].writeList(value.enforcedUrls, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["exemptUrls"].writeList(value.exemptUrls, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["redactionPlaceHolder"].write(value.redactionPlaceHolder, with: WorkSpacesWebClientTypes.RedactionPlaceHolder.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WorkSpacesWebClientTypes.InlineRedactionPattern {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WorkSpacesWebClientTypes.InlineRedactionPattern()
+        value.builtInPatternId = try reader["builtInPatternId"].readIfPresent()
+        value.customPattern = try reader["customPattern"].readIfPresent(with: WorkSpacesWebClientTypes.CustomPattern.read(from:))
+        value.redactionPlaceHolder = try reader["redactionPlaceHolder"].readIfPresent(with: WorkSpacesWebClientTypes.RedactionPlaceHolder.read(from:))
+        value.enforcedUrls = try reader["enforcedUrls"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.exemptUrls = try reader["exemptUrls"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.confidenceLevel = try reader["confidenceLevel"].readIfPresent()
+        return value
+    }
+}
+
+extension WorkSpacesWebClientTypes.IpAccessSettings {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WorkSpacesWebClientTypes.IpAccessSettings {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WorkSpacesWebClientTypes.IpAccessSettings()
+        value.ipAccessSettingsArn = try reader["ipAccessSettingsArn"].readIfPresent() ?? ""
+        value.associatedPortalArns = try reader["associatedPortalArns"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.ipRules = try reader["ipRules"].readListIfPresent(memberReadingClosure: WorkSpacesWebClientTypes.IpRule.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.displayName = try reader["displayName"].readIfPresent()
+        value.description = try reader["description"].readIfPresent()
+        value.creationDate = try reader["creationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.customerManagedKey = try reader["customerManagedKey"].readIfPresent()
+        value.additionalEncryptionContext = try reader["additionalEncryptionContext"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
 }
@@ -6995,6 +9300,81 @@ extension WorkSpacesWebClientTypes.IpAccessSettingsSummary {
     }
 }
 
+extension WorkSpacesWebClientTypes.IpRule {
+
+    static func write(value: WorkSpacesWebClientTypes.IpRule?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["description"].write(value.description)
+        try writer["ipRange"].write(value.ipRange)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WorkSpacesWebClientTypes.IpRule {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WorkSpacesWebClientTypes.IpRule()
+        value.ipRange = try reader["ipRange"].readIfPresent() ?? ""
+        value.description = try reader["description"].readIfPresent()
+        return value
+    }
+}
+
+extension WorkSpacesWebClientTypes.LocalizedBrandingStrings {
+
+    static func write(value: WorkSpacesWebClientTypes.LocalizedBrandingStrings?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["browserTabTitle"].write(value.browserTabTitle)
+        try writer["contactButtonText"].write(value.contactButtonText)
+        try writer["contactLink"].write(value.contactLink)
+        try writer["loadingText"].write(value.loadingText)
+        try writer["loginButtonText"].write(value.loginButtonText)
+        try writer["loginDescription"].write(value.loginDescription)
+        try writer["loginTitle"].write(value.loginTitle)
+        try writer["welcomeText"].write(value.welcomeText)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WorkSpacesWebClientTypes.LocalizedBrandingStrings {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WorkSpacesWebClientTypes.LocalizedBrandingStrings()
+        value.browserTabTitle = try reader["browserTabTitle"].readIfPresent() ?? ""
+        value.welcomeText = try reader["welcomeText"].readIfPresent() ?? ""
+        value.loginTitle = try reader["loginTitle"].readIfPresent()
+        value.loginDescription = try reader["loginDescription"].readIfPresent()
+        value.loginButtonText = try reader["loginButtonText"].readIfPresent()
+        value.contactLink = try reader["contactLink"].readIfPresent()
+        value.contactButtonText = try reader["contactButtonText"].readIfPresent()
+        value.loadingText = try reader["loadingText"].readIfPresent()
+        return value
+    }
+}
+
+extension WorkSpacesWebClientTypes.LogConfiguration {
+
+    static func write(value: WorkSpacesWebClientTypes.LogConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["s3"].write(value.s3, with: WorkSpacesWebClientTypes.S3LogConfiguration.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WorkSpacesWebClientTypes.LogConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WorkSpacesWebClientTypes.LogConfiguration()
+        value.s3 = try reader["s3"].readIfPresent(with: WorkSpacesWebClientTypes.S3LogConfiguration.read(from:))
+        return value
+    }
+}
+
+extension WorkSpacesWebClientTypes.NetworkSettings {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WorkSpacesWebClientTypes.NetworkSettings {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WorkSpacesWebClientTypes.NetworkSettings()
+        value.networkSettingsArn = try reader["networkSettingsArn"].readIfPresent() ?? ""
+        value.associatedPortalArns = try reader["associatedPortalArns"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.vpcId = try reader["vpcId"].readIfPresent()
+        value.subnetIds = try reader["subnetIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.securityGroupIds = try reader["securityGroupIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
 extension WorkSpacesWebClientTypes.NetworkSettingsSummary {
 
     static func read(from reader: SmithyJSON.Reader) throws -> WorkSpacesWebClientTypes.NetworkSettingsSummary {
@@ -7002,6 +9382,37 @@ extension WorkSpacesWebClientTypes.NetworkSettingsSummary {
         var value = WorkSpacesWebClientTypes.NetworkSettingsSummary()
         value.networkSettingsArn = try reader["networkSettingsArn"].readIfPresent() ?? ""
         value.vpcId = try reader["vpcId"].readIfPresent()
+        return value
+    }
+}
+
+extension WorkSpacesWebClientTypes.Portal {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WorkSpacesWebClientTypes.Portal {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WorkSpacesWebClientTypes.Portal()
+        value.portalArn = try reader["portalArn"].readIfPresent() ?? ""
+        value.rendererType = try reader["rendererType"].readIfPresent()
+        value.browserType = try reader["browserType"].readIfPresent()
+        value.portalStatus = try reader["portalStatus"].readIfPresent()
+        value.portalEndpoint = try reader["portalEndpoint"].readIfPresent()
+        value.displayName = try reader["displayName"].readIfPresent()
+        value.creationDate = try reader["creationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.browserSettingsArn = try reader["browserSettingsArn"].readIfPresent()
+        value.dataProtectionSettingsArn = try reader["dataProtectionSettingsArn"].readIfPresent()
+        value.userSettingsArn = try reader["userSettingsArn"].readIfPresent()
+        value.networkSettingsArn = try reader["networkSettingsArn"].readIfPresent()
+        value.sessionLoggerArn = try reader["sessionLoggerArn"].readIfPresent()
+        value.trustStoreArn = try reader["trustStoreArn"].readIfPresent()
+        value.statusReason = try reader["statusReason"].readIfPresent()
+        value.userAccessLoggingSettingsArn = try reader["userAccessLoggingSettingsArn"].readIfPresent()
+        value.authenticationType = try reader["authenticationType"].readIfPresent()
+        value.ipAccessSettingsArn = try reader["ipAccessSettingsArn"].readIfPresent()
+        value.customerManagedKey = try reader["customerManagedKey"].readIfPresent()
+        value.additionalEncryptionContext = try reader["additionalEncryptionContext"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.instanceType = try reader["instanceType"].readIfPresent()
+        value.maxConcurrentSessions = try reader["maxConcurrentSessions"].readIfPresent()
+        value.portalCustomDomain = try reader["portalCustomDomain"].readIfPresent()
         return value
     }
 }
@@ -7019,14 +9430,103 @@ extension WorkSpacesWebClientTypes.PortalSummary {
         value.displayName = try reader["displayName"].readIfPresent()
         value.creationDate = try reader["creationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.browserSettingsArn = try reader["browserSettingsArn"].readIfPresent()
+        value.dataProtectionSettingsArn = try reader["dataProtectionSettingsArn"].readIfPresent()
         value.userSettingsArn = try reader["userSettingsArn"].readIfPresent()
         value.networkSettingsArn = try reader["networkSettingsArn"].readIfPresent()
+        value.sessionLoggerArn = try reader["sessionLoggerArn"].readIfPresent()
         value.trustStoreArn = try reader["trustStoreArn"].readIfPresent()
         value.userAccessLoggingSettingsArn = try reader["userAccessLoggingSettingsArn"].readIfPresent()
         value.authenticationType = try reader["authenticationType"].readIfPresent()
         value.ipAccessSettingsArn = try reader["ipAccessSettingsArn"].readIfPresent()
         value.instanceType = try reader["instanceType"].readIfPresent()
         value.maxConcurrentSessions = try reader["maxConcurrentSessions"].readIfPresent()
+        value.portalCustomDomain = try reader["portalCustomDomain"].readIfPresent()
+        return value
+    }
+}
+
+extension WorkSpacesWebClientTypes.RedactionPlaceHolder {
+
+    static func write(value: WorkSpacesWebClientTypes.RedactionPlaceHolder?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["redactionPlaceHolderText"].write(value.redactionPlaceHolderText)
+        try writer["redactionPlaceHolderType"].write(value.redactionPlaceHolderType)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WorkSpacesWebClientTypes.RedactionPlaceHolder {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WorkSpacesWebClientTypes.RedactionPlaceHolder()
+        value.redactionPlaceHolderType = try reader["redactionPlaceHolderType"].readIfPresent() ?? .sdkUnknown("")
+        value.redactionPlaceHolderText = try reader["redactionPlaceHolderText"].readIfPresent()
+        return value
+    }
+}
+
+extension WorkSpacesWebClientTypes.S3LogConfiguration {
+
+    static func write(value: WorkSpacesWebClientTypes.S3LogConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["bucket"].write(value.bucket)
+        try writer["bucketOwner"].write(value.bucketOwner)
+        try writer["folderStructure"].write(value.folderStructure)
+        try writer["keyPrefix"].write(value.keyPrefix)
+        try writer["logFileFormat"].write(value.logFileFormat)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WorkSpacesWebClientTypes.S3LogConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WorkSpacesWebClientTypes.S3LogConfiguration()
+        value.bucket = try reader["bucket"].readIfPresent() ?? ""
+        value.keyPrefix = try reader["keyPrefix"].readIfPresent()
+        value.bucketOwner = try reader["bucketOwner"].readIfPresent()
+        value.logFileFormat = try reader["logFileFormat"].readIfPresent() ?? .sdkUnknown("")
+        value.folderStructure = try reader["folderStructure"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension WorkSpacesWebClientTypes.Session {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WorkSpacesWebClientTypes.Session {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WorkSpacesWebClientTypes.Session()
+        value.portalArn = try reader["portalArn"].readIfPresent()
+        value.sessionId = try reader["sessionId"].readIfPresent()
+        value.username = try reader["username"].readIfPresent()
+        value.clientIpAddresses = try reader["clientIpAddresses"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.status = try reader["status"].readIfPresent()
+        value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.endTime = try reader["endTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension WorkSpacesWebClientTypes.SessionLogger {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WorkSpacesWebClientTypes.SessionLogger {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WorkSpacesWebClientTypes.SessionLogger()
+        value.sessionLoggerArn = try reader["sessionLoggerArn"].readIfPresent() ?? ""
+        value.eventFilter = try reader["eventFilter"].readIfPresent(with: WorkSpacesWebClientTypes.EventFilter.read(from:))
+        value.logConfiguration = try reader["logConfiguration"].readIfPresent(with: WorkSpacesWebClientTypes.LogConfiguration.read(from:))
+        value.customerManagedKey = try reader["customerManagedKey"].readIfPresent()
+        value.additionalEncryptionContext = try reader["additionalEncryptionContext"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.associatedPortalArns = try reader["associatedPortalArns"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.displayName = try reader["displayName"].readIfPresent()
+        value.creationDate = try reader["creationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension WorkSpacesWebClientTypes.SessionLoggerSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WorkSpacesWebClientTypes.SessionLoggerSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WorkSpacesWebClientTypes.SessionLoggerSummary()
+        value.sessionLoggerArn = try reader["sessionLoggerArn"].readIfPresent() ?? ""
+        value.logConfiguration = try reader["logConfiguration"].readIfPresent(with: WorkSpacesWebClientTypes.LogConfiguration.read(from:))
+        value.displayName = try reader["displayName"].readIfPresent()
+        value.creationDate = try reader["creationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         return value
     }
 }
@@ -7063,16 +9563,34 @@ extension WorkSpacesWebClientTypes.Tag {
     }
 }
 
-extension WorkSpacesWebClientTypes.CertificateSummary {
+extension WorkSpacesWebClientTypes.ToolbarConfiguration {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> WorkSpacesWebClientTypes.CertificateSummary {
+    static func write(value: WorkSpacesWebClientTypes.ToolbarConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["hiddenToolbarItems"].writeList(value.hiddenToolbarItems, memberWritingClosure: SmithyReadWrite.WritingClosureBox<WorkSpacesWebClientTypes.ToolbarItem>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["maxDisplayResolution"].write(value.maxDisplayResolution)
+        try writer["toolbarType"].write(value.toolbarType)
+        try writer["visualMode"].write(value.visualMode)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WorkSpacesWebClientTypes.ToolbarConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WorkSpacesWebClientTypes.CertificateSummary()
-        value.thumbprint = try reader["thumbprint"].readIfPresent()
-        value.subject = try reader["subject"].readIfPresent()
-        value.issuer = try reader["issuer"].readIfPresent()
-        value.notValidBefore = try reader["notValidBefore"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.notValidAfter = try reader["notValidAfter"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        var value = WorkSpacesWebClientTypes.ToolbarConfiguration()
+        value.toolbarType = try reader["toolbarType"].readIfPresent()
+        value.visualMode = try reader["visualMode"].readIfPresent()
+        value.hiddenToolbarItems = try reader["hiddenToolbarItems"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<WorkSpacesWebClientTypes.ToolbarItem>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.maxDisplayResolution = try reader["maxDisplayResolution"].readIfPresent()
+        return value
+    }
+}
+
+extension WorkSpacesWebClientTypes.TrustStore {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WorkSpacesWebClientTypes.TrustStore {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WorkSpacesWebClientTypes.TrustStore()
+        value.associatedPortalArns = try reader["associatedPortalArns"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.trustStoreArn = try reader["trustStoreArn"].readIfPresent() ?? ""
         return value
     }
 }
@@ -7087,6 +9605,18 @@ extension WorkSpacesWebClientTypes.TrustStoreSummary {
     }
 }
 
+extension WorkSpacesWebClientTypes.UserAccessLoggingSettings {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WorkSpacesWebClientTypes.UserAccessLoggingSettings {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WorkSpacesWebClientTypes.UserAccessLoggingSettings()
+        value.userAccessLoggingSettingsArn = try reader["userAccessLoggingSettingsArn"].readIfPresent() ?? ""
+        value.associatedPortalArns = try reader["associatedPortalArns"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.kinesisStreamArn = try reader["kinesisStreamArn"].readIfPresent()
+        return value
+    }
+}
+
 extension WorkSpacesWebClientTypes.UserAccessLoggingSettingsSummary {
 
     static func read(from reader: SmithyJSON.Reader) throws -> WorkSpacesWebClientTypes.UserAccessLoggingSettingsSummary {
@@ -7094,6 +9624,31 @@ extension WorkSpacesWebClientTypes.UserAccessLoggingSettingsSummary {
         var value = WorkSpacesWebClientTypes.UserAccessLoggingSettingsSummary()
         value.userAccessLoggingSettingsArn = try reader["userAccessLoggingSettingsArn"].readIfPresent() ?? ""
         value.kinesisStreamArn = try reader["kinesisStreamArn"].readIfPresent()
+        return value
+    }
+}
+
+extension WorkSpacesWebClientTypes.UserSettings {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WorkSpacesWebClientTypes.UserSettings {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WorkSpacesWebClientTypes.UserSettings()
+        value.userSettingsArn = try reader["userSettingsArn"].readIfPresent() ?? ""
+        value.associatedPortalArns = try reader["associatedPortalArns"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.copyAllowed = try reader["copyAllowed"].readIfPresent()
+        value.pasteAllowed = try reader["pasteAllowed"].readIfPresent()
+        value.downloadAllowed = try reader["downloadAllowed"].readIfPresent()
+        value.uploadAllowed = try reader["uploadAllowed"].readIfPresent()
+        value.printAllowed = try reader["printAllowed"].readIfPresent()
+        value.disconnectTimeoutInMinutes = try reader["disconnectTimeoutInMinutes"].readIfPresent()
+        value.idleDisconnectTimeoutInMinutes = try reader["idleDisconnectTimeoutInMinutes"].readIfPresent()
+        value.cookieSynchronizationConfiguration = try reader["cookieSynchronizationConfiguration"].readIfPresent(with: WorkSpacesWebClientTypes.CookieSynchronizationConfiguration.read(from:))
+        value.customerManagedKey = try reader["customerManagedKey"].readIfPresent()
+        value.additionalEncryptionContext = try reader["additionalEncryptionContext"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.deepLinkAllowed = try reader["deepLinkAllowed"].readIfPresent()
+        value.toolbarConfiguration = try reader["toolbarConfiguration"].readIfPresent(with: WorkSpacesWebClientTypes.ToolbarConfiguration.read(from:))
+        value.brandingConfiguration = try reader["brandingConfiguration"].readIfPresent(with: WorkSpacesWebClientTypes.BrandingConfiguration.read(from:))
+        value.webAuthnAllowed = try reader["webAuthnAllowed"].readIfPresent()
         return value
     }
 }
@@ -7113,6 +9668,9 @@ extension WorkSpacesWebClientTypes.UserSettingsSummary {
         value.idleDisconnectTimeoutInMinutes = try reader["idleDisconnectTimeoutInMinutes"].readIfPresent()
         value.cookieSynchronizationConfiguration = try reader["cookieSynchronizationConfiguration"].readIfPresent(with: WorkSpacesWebClientTypes.CookieSynchronizationConfiguration.read(from:))
         value.deepLinkAllowed = try reader["deepLinkAllowed"].readIfPresent()
+        value.toolbarConfiguration = try reader["toolbarConfiguration"].readIfPresent(with: WorkSpacesWebClientTypes.ToolbarConfiguration.read(from:))
+        value.brandingConfiguration = try reader["brandingConfiguration"].readIfPresent(with: WorkSpacesWebClientTypes.BrandingConfiguration.read(from:))
+        value.webAuthnAllowed = try reader["webAuthnAllowed"].readIfPresent()
         return value
     }
 }
@@ -7125,6 +9683,53 @@ extension WorkSpacesWebClientTypes.ValidationExceptionField {
         value.name = try reader["name"].readIfPresent() ?? ""
         value.message = try reader["message"].readIfPresent() ?? ""
         return value
+    }
+}
+
+extension WorkSpacesWebClientTypes.WallpaperImageInput {
+
+    static func write(value: WorkSpacesWebClientTypes.WallpaperImageInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .blob(blob):
+                try writer["blob"].write(blob)
+            case let .s3uri(s3uri):
+                try writer["s3Uri"].write(s3uri)
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension WorkSpacesWebClientTypes.WebContentFilteringPolicy {
+
+    static func write(value: WorkSpacesWebClientTypes.WebContentFilteringPolicy?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["allowedUrls"].writeList(value.allowedUrls, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["blockedCategories"].writeList(value.blockedCategories, memberWritingClosure: SmithyReadWrite.WritingClosureBox<WorkSpacesWebClientTypes.Category>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["blockedUrls"].writeList(value.blockedUrls, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WorkSpacesWebClientTypes.WebContentFilteringPolicy {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WorkSpacesWebClientTypes.WebContentFilteringPolicy()
+        value.blockedCategories = try reader["blockedCategories"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<WorkSpacesWebClientTypes.Category>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.allowedUrls = try reader["allowedUrls"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.blockedUrls = try reader["blockedUrls"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension WorkSpacesWebClientTypes.Unit {
+
+    static func write(value: WorkSpacesWebClientTypes.Unit?, to writer: SmithyJSON.Writer) throws {
+        guard value != nil else { return }
+        _ = writer[""]  // create an empty structure
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WorkSpacesWebClientTypes.Unit {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        return WorkSpacesWebClientTypes.Unit()
     }
 }
 

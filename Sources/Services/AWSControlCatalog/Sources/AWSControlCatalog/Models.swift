@@ -15,21 +15,23 @@ import class SmithyHTTPAPI.HTTPResponse
 import enum ClientRuntime.ErrorFault
 import enum SmithyReadWrite.ReaderError
 @_spi(SmithyReadWrite) import enum SmithyReadWrite.ReadingClosures
+@_spi(SmithyReadWrite) import enum SmithyReadWrite.WritingClosures
 @_spi(SmithyTimestamps) import enum SmithyTimestamps.TimestampFormat
 import protocol AWSClientRuntime.AWSServiceError
 import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
+@_spi(SmithyReadWrite) import struct SmithyReadWrite.WritingClosureBox
 @_spi(SmithyTimestamps) import struct SmithyTimestamps.TimestampFormatter
 
 /// You do not have sufficient access to perform this action.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -38,14 +40,13 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -62,8 +63,7 @@ extension ControlCatalogClientTypes {
         public init(
             arn: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.name = name
         }
@@ -82,8 +82,7 @@ extension ControlCatalogClientTypes {
         public init(
             arn: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.name = name
         }
@@ -99,8 +98,7 @@ extension ControlCatalogClientTypes {
 
         public init(
             arn: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
         }
     }
@@ -110,22 +108,37 @@ extension ControlCatalogClientTypes {
 
     /// An optional filter that narrows the results to a specific objective.
     public struct CommonControlFilter: Swift.Sendable {
-        /// The objective that's used as filter criteria. You can use this parameter to specify one objective ARN at a time. Passing multiple ARNs in the CommonControlFilter isn’t currently supported.
+        /// The objective that's used as filter criteria. You can use this parameter to specify one objective ARN at a time. Passing multiple ARNs in the CommonControlFilter isn’t supported.
         public var objectives: [ControlCatalogClientTypes.ObjectiveResourceFilter]?
 
         public init(
             objectives: [ControlCatalogClientTypes.ObjectiveResourceFilter]? = nil
-        )
-        {
+        ) {
             self.objectives = objectives
         }
     }
 }
 
-/// An internal service error occurred during the processing of your request. Try again later.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+extension ControlCatalogClientTypes {
 
-    public struct Properties {
+    /// A structure that contains details about a common control mapping. In particular, it returns the Amazon Resource Name (ARN) of the common control.
+    public struct CommonControlMappingDetails: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) that identifies the common control in the mapping.
+        /// This member is required.
+        public var commonControlArn: Swift.String?
+
+        public init(
+            commonControlArn: Swift.String? = nil
+        ) {
+            self.commonControlArn = commonControlArn
+        }
+    }
+}
+
+/// An internal service error occurred during the processing of your request. Try again later.
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -134,22 +147,21 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The request was denied due to request throttling.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -158,22 +170,21 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { true }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The request has invalid or missing parameters.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -182,20 +193,19 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 public struct ListCommonControlsInput: Swift.Sendable {
-    /// An optional filter that narrows the results to a specific objective. This filter allows you to specify one objective ARN at a time. Passing multiple ARNs in the CommonControlFilter isn’t currently supported.
+    /// An optional filter that narrows the results to a specific objective. This filter allows you to specify one objective ARN at a time. Passing multiple ARNs in the CommonControlFilter isn’t supported.
     public var commonControlFilter: ControlCatalogClientTypes.CommonControlFilter?
     /// The maximum number of results on a page or for an API request call.
     public var maxResults: Swift.Int?
@@ -206,8 +216,7 @@ public struct ListCommonControlsInput: Swift.Sendable {
         commonControlFilter: ControlCatalogClientTypes.CommonControlFilter? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.commonControlFilter = commonControlFilter
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -248,8 +257,7 @@ extension ControlCatalogClientTypes {
             lastUpdateTime: Foundation.Date? = nil,
             name: Swift.String? = nil,
             objective: ControlCatalogClientTypes.AssociatedObjectiveSummary? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.createTime = createTime
             self.description = description
@@ -271,8 +279,7 @@ public struct ListCommonControlsOutput: Swift.Sendable {
     public init(
         commonControls: [ControlCatalogClientTypes.CommonControlSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.commonControls = commonControls
         self.nextToken = nextToken
     }
@@ -311,9 +318,9 @@ extension ControlCatalogClientTypes {
 }
 
 /// The requested resource does not exist.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -322,14 +329,13 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -341,8 +347,7 @@ public struct GetControlInput: Swift.Sendable {
 
     public init(
         controlArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.controlArn = controlArn
     }
 }
@@ -359,16 +364,19 @@ extension ControlCatalogClientTypes {
     /// * SERVICE-PROVIDER::SERVICE-NAME::RESOURCE-NAME::RESOURCE-TYPE-DESCRIPTION
     ///
     ///
-    /// For example, AWS::Organizations::Policy::SERVICE_CONTROL_POLICY or AWS::CloudFormation::Type::HOOK have the format with four segments. Although the format is similar, the values for the Type field do not match any Amazon Web Services CloudFormation values, and we do not use CloudFormation to implement these controls.
+    /// For example, AWS::Organizations::Policy::SERVICE_CONTROL_POLICY or AWS::CloudFormation::Type::HOOK have the format with four segments. Although the format is similar, the values for the Type field do not match any Amazon Web Services CloudFormation values.
     public struct ImplementationDetails: Swift.Sendable {
+        /// A service-specific identifier for the control, assigned by the service that implemented the control. For example, this identifier could be an Amazon Web Services Config Rule ID or a Security Hub Control ID.
+        public var identifier: Swift.String?
         /// A string that describes a control's implementation type.
         /// This member is required.
         public var type: Swift.String?
 
         public init(
+            identifier: Swift.String? = nil,
             type: Swift.String? = nil
-        )
-        {
+        ) {
+            self.identifier = identifier
             self.type = type
         }
     }
@@ -376,25 +384,91 @@ extension ControlCatalogClientTypes {
 
 extension ControlCatalogClientTypes {
 
-    /// Four types of control parameters are supported.
+    public enum ParameterRequirementSummary: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case `none`
+        case `optional`
+        case `required`
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ParameterRequirementSummary] {
+            return [
+                .none,
+                .optional,
+                .required
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .none: return "NONE"
+            case .optional: return "OPTIONAL"
+            case .required: return "REQUIRED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ControlCatalogClientTypes {
+
+    public enum ControlParameterRequirement: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case `optional`
+        case `required`
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ControlParameterRequirement] {
+            return [
+                .optional,
+                .required
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .optional: return "OPTIONAL"
+            case .required: return "REQUIRED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ControlCatalogClientTypes {
+
+    /// Five types of control parameters are supported.
     ///
     /// * AllowedRegions: List of Amazon Web Services Regions exempted from the control. Each string is expected to be an Amazon Web Services Region code. This parameter is mandatory for the OU Region deny control, CT.MULTISERVICE.PV.1. Example: ["us-east-1","us-west-2"]
     ///
     /// * ExemptedActions: List of Amazon Web Services IAM actions exempted from the control. Each string is expected to be an IAM action. Example: ["logs:DescribeLogGroups","logs:StartQuery","logs:GetQueryResults"]
     ///
-    /// * ExemptedPrincipalArns: List of Amazon Web Services IAM principal ARNs exempted from the control. Each string is expected to be an IAM principal that follows the pattern ^arn:(aws|aws-us-gov):(iam|sts)::.+:.+$ Example: ["arn:aws:iam::*:role/ReadOnly","arn:aws:sts::*:assumed-role/ReadOnly/*"]
+    /// * ExemptedPrincipalArns: List of Amazon Web Services IAM principal ARNs exempted from the control. Each string is expected to be an IAM principal that follows the format arn:partition:service::account:resource Example: ["arn:aws:iam::*:role/ReadOnly","arn:aws:sts::*:assumed-role/ReadOnly/*"]
     ///
     /// * ExemptedResourceArns: List of resource ARNs exempted from the control. Each string is expected to be a resource ARN. Example: ["arn:aws:s3:::my-bucket-name"]
+    ///
+    /// * ExemptAssumeRoot: A parameter that lets you choose whether to exempt requests made with AssumeRoot from this control, for this OU. For member accounts, the AssumeRoot property is included in requests initiated by IAM centralized root access. This parameter applies only to the AWS-GR_RESTRICT_ROOT_USER control. If you add the parameter when enabling the control, the AssumeRoot exemption is allowed. If you omit the parameter, the AssumeRoot exception is not permitted. The parameter does not accept False as a value. Example: Enabling the control and allowing AssumeRoot{ "controlIdentifier": "arn:aws:controlcatalog:::control/5kvme4m5d2b4d7if2fs5yg2ui", "parameters": [ { "key": "ExemptAssumeRoot", "value": true } ], "targetIdentifier": "arn:aws:organizations::8633900XXXXX:ou/o-6jmn81636m/ou-qsah-jtiihcla" }
     public struct ControlParameter: Swift.Sendable {
         /// The parameter name. This name is the parameter key when you call [EnableControl](https://docs.aws.amazon.com/controltower/latest/APIReference/API_EnableControl.html) or [UpdateEnabledControl](https://docs.aws.amazon.com/controltower/latest/APIReference/API_UpdateEnabledControl.html).
         /// This member is required.
         public var name: Swift.String?
+        /// Indicates whether the parameter is required or optional when you enable the control.
+        public var requirement: ControlCatalogClientTypes.ControlParameterRequirement?
 
         public init(
-            name: Swift.String? = nil
-        )
-        {
+            name: Swift.String? = nil,
+            requirement: ControlCatalogClientTypes.ControlParameterRequirement? = nil
+        ) {
             self.name = name
+            self.requirement = requirement
         }
     }
 }
@@ -430,7 +504,7 @@ extension ControlCatalogClientTypes {
 
 extension ControlCatalogClientTypes {
 
-    /// Returns information about the control, including the scope of the control, if enabled, and the Regions in which the control currently is available for deployment. For more information about scope, see [Global services](https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/global-services.html). If you are applying controls through an Amazon Web Services Control Tower landing zone environment, remember that the values returned in the RegionConfiguration API operation are not related to the governed Regions in your landing zone. For example, if you are governing Regions A,B,and C while the control is available in Regions A, B, C, and D, you'd see a response with DeployableRegions of A, B, C, and D for a control with REGIONAL scope, even though you may not intend to deploy the control in Region D, because you do not govern it through your landing zone.
+    /// Returns information about the control, including the scope of the control, if enabled, and the Regions in which the control is available for deployment. For more information about scope, see [Global services](https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/global-services.html). If you are applying controls through an Amazon Web Services Control Tower landing zone environment, remember that the values returned in the RegionConfiguration API operation are not related to the governed Regions in your landing zone. For example, if you are governing Regions A,B,and C while the control is available in Regions A, B, C, and D, you'd see a response with DeployableRegions of A, B, C, and D for a control with REGIONAL scope, even though you may not intend to deploy the control in Region D, because you do not govern it through your landing zone.
     public struct RegionConfiguration: Swift.Sendable {
         /// Regions in which the control is available to be deployed.
         public var deployableRegions: [Swift.String]?
@@ -441,66 +515,164 @@ extension ControlCatalogClientTypes {
         public init(
             deployableRegions: [Swift.String]? = nil,
             scope: ControlCatalogClientTypes.ControlScope? = nil
-        )
-        {
+        ) {
             self.deployableRegions = deployableRegions
             self.scope = scope
         }
     }
 }
 
+extension ControlCatalogClientTypes {
+
+    public enum ControlSeverity: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case critical
+        case high
+        case low
+        case medium
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ControlSeverity] {
+            return [
+                .critical,
+                .high,
+                .low,
+                .medium
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .critical: return "CRITICAL"
+            case .high: return "HIGH"
+            case .low: return "LOW"
+            case .medium: return "MEDIUM"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
 public struct GetControlOutput: Swift.Sendable {
+    /// A list of alternative identifiers for the control. These are human-readable designators, such as SH.S3.1. Several aliases can refer to the same control across different Amazon Web Services services or compliance frameworks.
+    public var aliases: [Swift.String]?
     /// The Amazon Resource Name (ARN) of the control.
     /// This member is required.
     public var arn: Swift.String?
     /// A term that identifies the control's functional behavior. One of Preventive, Detective, Proactive
     /// This member is required.
     public var behavior: ControlCatalogClientTypes.ControlBehavior?
+    /// A timestamp that notes the time when the control was released (start of its life) as a governance capability in Amazon Web Services.
+    public var createTime: Foundation.Date?
     /// A description of what the control does.
     /// This member is required.
     public var description: Swift.String?
+    /// A list of providers whose resources are governed by this control. For example, a value of AWS indicates that the control governs Amazon Web Services resources.
+    public var governedProviders: [Swift.String]?
+    /// A list of resource types that are governed by this control. This information helps you understand which controls can govern certain types of resources, and conversely, which resources are affected when the control is implemented. For Amazon Web Services controls, the resources are represented as CloudFormation resource types. For non-Amazon Web Services controls, the resources are represented in a provider-specific format. If GovernedResources cannot be represented by available resource types, it’s returned as an empty list.
+    public var governedResources: [Swift.String]?
     /// Returns information about the control, as an ImplementationDetails object that shows the underlying implementation type for a control.
     public var implementation: ControlCatalogClientTypes.ImplementationDetails?
     /// The display name of the control.
     /// This member is required.
     public var name: Swift.String?
+    /// A summary that indicates whether the control requires parameters, accepts optional parameters, or does not support parameters. Use this field to determine whether you need to supply parameter values when you enable the control.
+    public var parameterRequirementSummary: ControlCatalogClientTypes.ParameterRequirementSummary?
     /// Returns an array of ControlParameter objects that specify the parameters a control supports. An empty list is returned for controls that don’t support parameters.
     public var parameters: [ControlCatalogClientTypes.ControlParameter]?
-    /// Returns information about the control, including the scope of the control, if enabled, and the Regions in which the control currently is available for deployment. For more information about scope, see [Global services](https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/global-services.html). If you are applying controls through an Amazon Web Services Control Tower landing zone environment, remember that the values returned in the RegionConfiguration API operation are not related to the governed Regions in your landing zone. For example, if you are governing Regions A,B,and C while the control is available in Regions A, B, C, and D, you'd see a response with DeployableRegions of A, B, C, and D for a control with REGIONAL scope, even though you may not intend to deploy the control in Region D, because you do not govern it through your landing zone.
+    /// Returns information about the control, including the scope of the control, if enabled, and the Regions in which the control is available for deployment. For more information about scope, see [Global services](https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/global-services.html). If you are applying controls through an Amazon Web Services Control Tower landing zone environment, remember that the values returned in the RegionConfiguration API operation are not related to the governed Regions in your landing zone. For example, if you are governing Regions A,B,and C while the control is available in Regions A, B, C, and D, you'd see a response with DeployableRegions of A, B, C, and D for a control with REGIONAL scope, even though you may not intend to deploy the control in Region D, because you do not govern it through your landing zone.
     /// This member is required.
     public var regionConfiguration: ControlCatalogClientTypes.RegionConfiguration?
+    /// An enumerated type, with the following possible values:
+    public var severity: ControlCatalogClientTypes.ControlSeverity?
 
     public init(
+        aliases: [Swift.String]? = nil,
         arn: Swift.String? = nil,
         behavior: ControlCatalogClientTypes.ControlBehavior? = nil,
+        createTime: Foundation.Date? = nil,
         description: Swift.String? = nil,
+        governedProviders: [Swift.String]? = nil,
+        governedResources: [Swift.String]? = nil,
         implementation: ControlCatalogClientTypes.ImplementationDetails? = nil,
         name: Swift.String? = nil,
+        parameterRequirementSummary: ControlCatalogClientTypes.ParameterRequirementSummary? = nil,
         parameters: [ControlCatalogClientTypes.ControlParameter]? = nil,
-        regionConfiguration: ControlCatalogClientTypes.RegionConfiguration? = nil
-    )
-    {
+        regionConfiguration: ControlCatalogClientTypes.RegionConfiguration? = nil,
+        severity: ControlCatalogClientTypes.ControlSeverity? = nil
+    ) {
+        self.aliases = aliases
         self.arn = arn
         self.behavior = behavior
+        self.createTime = createTime
         self.description = description
+        self.governedProviders = governedProviders
+        self.governedResources = governedResources
         self.implementation = implementation
         self.name = name
+        self.parameterRequirementSummary = parameterRequirementSummary
         self.parameters = parameters
         self.regionConfiguration = regionConfiguration
+        self.severity = severity
+    }
+}
+
+extension ControlCatalogClientTypes {
+
+    /// A structure that defines filtering criteria for control implementations. You can use this filter to find controls that are implemented by specific Amazon Web Services services or with specific service identifiers.
+    public struct ImplementationFilter: Swift.Sendable {
+        /// A list of service-specific identifiers that can serve as filters. For example, you can filter for controls with specific Amazon Web Services Config Rule IDs or Security Hub Control IDs.
+        public var identifiers: [Swift.String]?
+        /// A list of implementation types that can serve as filters. For example, you can filter for controls implemented as Amazon Web Services Config Rules by specifying AWS::Config::ConfigRule as a type.
+        public var types: [Swift.String]?
+
+        public init(
+            identifiers: [Swift.String]? = nil,
+            types: [Swift.String]? = nil
+        ) {
+            self.identifiers = identifiers
+            self.types = types
+        }
+    }
+}
+
+extension ControlCatalogClientTypes {
+
+    /// A structure that defines filtering criteria for the ListControls operation. You can use this filter to narrow down the list of controls based on their implementation details.
+    public struct ControlFilter: Swift.Sendable {
+        /// A filter that narrows the results to controls that govern a specific provider's resources.
+        public var governedProviders: [Swift.String]?
+        /// A filter that narrows the results to controls with specific implementation types or identifiers. This field allows you to find controls that are implemented by specific Amazon Web Services services or with specific service identifiers.
+        public var implementations: ControlCatalogClientTypes.ImplementationFilter?
+
+        public init(
+            governedProviders: [Swift.String]? = nil,
+            implementations: ControlCatalogClientTypes.ImplementationFilter? = nil
+        ) {
+            self.governedProviders = governedProviders
+            self.implementations = implementations
+        }
     }
 }
 
 public struct ListControlsInput: Swift.Sendable {
+    /// An optional filter that narrows the results to controls with specific implementation types or identifiers. If you don't provide a filter, the operation returns all available controls.
+    public var filter: ControlCatalogClientTypes.ControlFilter?
     /// The maximum number of results on a page or for an API request call.
     public var maxResults: Swift.Int?
     /// The pagination token that's used to fetch the next set of results.
     public var nextToken: Swift.String?
 
     public init(
+        filter: ControlCatalogClientTypes.ControlFilter? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
+        self.filter = filter
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -508,27 +680,78 @@ public struct ListControlsInput: Swift.Sendable {
 
 extension ControlCatalogClientTypes {
 
+    /// A summary of how the control is implemented, including the Amazon Web Services service that enforces the control and its service-specific identifier. For example, the value of this field could indicate that the control is implemented as an Amazon Web Services Config Rule or an Amazon Web Services Security Hub control.
+    public struct ImplementationSummary: Swift.Sendable {
+        /// The identifier originally assigned by the Amazon Web Services service that implements the control. For example, CODEPIPELINE_DEPLOYMENT_COUNT_CHECK.
+        public var identifier: Swift.String?
+        /// A string that represents the Amazon Web Services service that implements this control. For example, a value of AWS::Config::ConfigRule indicates that the control is implemented by Amazon Web Services Config, and AWS::SecurityHub::SecurityControl indicates implementation by Amazon Web Services Security Hub.
+        /// This member is required.
+        public var type: Swift.String?
+
+        public init(
+            identifier: Swift.String? = nil,
+            type: Swift.String? = nil
+        ) {
+            self.identifier = identifier
+            self.type = type
+        }
+    }
+}
+
+extension ControlCatalogClientTypes {
+
     /// Overview of information about a control.
     public struct ControlSummary: Swift.Sendable {
+        /// A list of alternative identifiers for the control. These are human-readable designators, such as SH.S3.1. Several aliases can refer to the same control across different Amazon Web Services services or compliance frameworks.
+        public var aliases: [Swift.String]?
         /// The Amazon Resource Name (ARN) of the control.
         /// This member is required.
         public var arn: Swift.String?
+        /// An enumerated type, with the following possible values:
+        public var behavior: ControlCatalogClientTypes.ControlBehavior?
+        /// A timestamp that notes the time when the control was released (start of its life) as a governance capability in Amazon Web Services.
+        public var createTime: Foundation.Date?
         /// A description of the control, as it may appear in the console. Describes the functionality of the control.
         /// This member is required.
         public var description: Swift.String?
+        /// A list of providers whose resources are governed by this control. For example, a value of AWS indicates that the control governs Amazon Web Services resources.
+        public var governedProviders: [Swift.String]?
+        /// A list of resource types that are governed by this control. This information helps you understand which controls can govern certain types of resources, and conversely, which resources are affected when the control is implemented. For Amazon Web Services controls, the resources are represented as CloudFormation resource types. For non-Amazon Web Services controls, the resources are represented in a provider-specific format. If GovernedResources cannot be represented by available resource types, it’s returned as an empty list.
+        public var governedResources: [Swift.String]?
+        /// An object of type ImplementationSummary that describes how the control is implemented.
+        public var implementation: ControlCatalogClientTypes.ImplementationSummary?
         /// The display name of the control.
         /// This member is required.
         public var name: Swift.String?
+        /// A summary that indicates whether the control requires parameters, accepts optional parameters, or does not support parameters. Use this field to determine whether you need to supply parameter values when you enable the control.
+        public var parameterRequirementSummary: ControlCatalogClientTypes.ParameterRequirementSummary?
+        /// An enumerated type, with the following possible values:
+        public var severity: ControlCatalogClientTypes.ControlSeverity?
 
         public init(
+            aliases: [Swift.String]? = nil,
             arn: Swift.String? = nil,
+            behavior: ControlCatalogClientTypes.ControlBehavior? = nil,
+            createTime: Foundation.Date? = nil,
             description: Swift.String? = nil,
-            name: Swift.String? = nil
-        )
-        {
+            governedProviders: [Swift.String]? = nil,
+            governedResources: [Swift.String]? = nil,
+            implementation: ControlCatalogClientTypes.ImplementationSummary? = nil,
+            name: Swift.String? = nil,
+            parameterRequirementSummary: ControlCatalogClientTypes.ParameterRequirementSummary? = nil,
+            severity: ControlCatalogClientTypes.ControlSeverity? = nil
+        ) {
+            self.aliases = aliases
             self.arn = arn
+            self.behavior = behavior
+            self.createTime = createTime
             self.description = description
+            self.governedProviders = governedProviders
+            self.governedResources = governedResources
+            self.implementation = implementation
             self.name = name
+            self.parameterRequirementSummary = parameterRequirementSummary
+            self.severity = severity
         }
     }
 }
@@ -543,8 +766,7 @@ public struct ListControlsOutput: Swift.Sendable {
     public init(
         controls: [ControlCatalogClientTypes.ControlSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.controls = controls
         self.nextToken = nextToken
     }
@@ -559,8 +781,7 @@ public struct ListDomainsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -592,8 +813,7 @@ extension ControlCatalogClientTypes {
             description: Swift.String? = nil,
             lastUpdateTime: Foundation.Date? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.createTime = createTime
             self.description = description
@@ -613,9 +833,211 @@ public struct ListDomainsOutput: Swift.Sendable {
     public init(
         domains: [ControlCatalogClientTypes.DomainSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.domains = domains
+        self.nextToken = nextToken
+    }
+}
+
+extension ControlCatalogClientTypes {
+
+    public enum MappingType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case commonControl
+        case framework
+        case relatedControl
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [MappingType] {
+            return [
+                .commonControl,
+                .framework,
+                .relatedControl
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .commonControl: return "COMMON_CONTROL"
+            case .framework: return "FRAMEWORK"
+            case .relatedControl: return "RELATED_CONTROL"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ControlCatalogClientTypes {
+
+    /// A structure that defines filtering criteria for the ListControlMappings operation. You can use this filter to narrow down the list of control mappings based on control ARNs, common control ARNs, or mapping types.
+    public struct ControlMappingFilter: Swift.Sendable {
+        /// A list of common control ARNs to filter the mappings. When specified, only mappings associated with these common controls are returned.
+        public var commonControlArns: [Swift.String]?
+        /// A list of control ARNs to filter the mappings. When specified, only mappings associated with these controls are returned.
+        public var controlArns: [Swift.String]?
+        /// A list of mapping types to filter the mappings. When specified, only mappings of these types are returned.
+        public var mappingTypes: [ControlCatalogClientTypes.MappingType]?
+
+        public init(
+            commonControlArns: [Swift.String]? = nil,
+            controlArns: [Swift.String]? = nil,
+            mappingTypes: [ControlCatalogClientTypes.MappingType]? = nil
+        ) {
+            self.commonControlArns = commonControlArns
+            self.controlArns = controlArns
+            self.mappingTypes = mappingTypes
+        }
+    }
+}
+
+public struct ListControlMappingsInput: Swift.Sendable {
+    /// An optional filter that narrows the results to specific control mappings based on control ARNs, common control ARNs, or mapping types.
+    public var filter: ControlCatalogClientTypes.ControlMappingFilter?
+    /// The maximum number of results on a page or for an API request call.
+    public var maxResults: Swift.Int?
+    /// The pagination token that's used to fetch the next set of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        filter: ControlCatalogClientTypes.ControlMappingFilter? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.filter = filter
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension ControlCatalogClientTypes {
+
+    /// A structure that contains details about a framework mapping, including the framework name and specific item within the framework that the control maps to.
+    public struct FrameworkMappingDetails: Swift.Sendable {
+        /// The specific item or requirement within the framework that the control maps to.
+        /// This member is required.
+        public var item: Swift.String?
+        /// The name of the compliance framework that the control maps to.
+        /// This member is required.
+        public var name: Swift.String?
+
+        public init(
+            item: Swift.String? = nil,
+            name: Swift.String? = nil
+        ) {
+            self.item = item
+            self.name = name
+        }
+    }
+}
+
+extension ControlCatalogClientTypes {
+
+    public enum ControlRelationType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case alternative
+        case complementary
+        case mutuallyExclusive
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ControlRelationType] {
+            return [
+                .alternative,
+                .complementary,
+                .mutuallyExclusive
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .alternative: return "ALTERNATIVE"
+            case .complementary: return "COMPLEMENTARY"
+            case .mutuallyExclusive: return "MUTUALLY_EXCLUSIVE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ControlCatalogClientTypes {
+
+    /// A structure that describes a control's relationship status with other controls.
+    public struct RelatedControlMappingDetails: Swift.Sendable {
+        /// The unique identifier of a control.
+        public var controlArn: Swift.String?
+        /// Returns an enumerated value that represents the relationship between two or more controls.
+        /// This member is required.
+        public var relationType: ControlCatalogClientTypes.ControlRelationType?
+
+        public init(
+            controlArn: Swift.String? = nil,
+            relationType: ControlCatalogClientTypes.ControlRelationType? = nil
+        ) {
+            self.controlArn = controlArn
+            self.relationType = relationType
+        }
+    }
+}
+
+extension ControlCatalogClientTypes {
+
+    /// A structure that contains the details of a mapping relationship, which can be either to a framework or to a common control.
+    public enum Mapping: Swift.Sendable {
+        /// The framework mapping details when the mapping type relates to a compliance framework.
+        case framework(ControlCatalogClientTypes.FrameworkMappingDetails)
+        /// The common control mapping details when the mapping type relates to a common control.
+        case commoncontrol(ControlCatalogClientTypes.CommonControlMappingDetails)
+        /// Returns information about controls that are related to the specified control.
+        case relatedcontrol(ControlCatalogClientTypes.RelatedControlMappingDetails)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension ControlCatalogClientTypes {
+
+    /// A structure that contains information about a control mapping, including the control ARN, mapping type, and mapping details.
+    public struct ControlMapping: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) that identifies the control in the mapping.
+        /// This member is required.
+        public var controlArn: Swift.String?
+        /// The details of the mapping relationship, for example, containing framework, common control, or related control information.
+        /// This member is required.
+        public var mapping: ControlCatalogClientTypes.Mapping?
+        /// The type of mapping relationship between the control and other entities.
+        /// This member is required.
+        public var mappingType: ControlCatalogClientTypes.MappingType?
+
+        public init(
+            controlArn: Swift.String? = nil,
+            mapping: ControlCatalogClientTypes.Mapping? = nil,
+            mappingType: ControlCatalogClientTypes.MappingType? = nil
+        ) {
+            self.controlArn = controlArn
+            self.mapping = mapping
+            self.mappingType = mappingType
+        }
+    }
+}
+
+public struct ListControlMappingsOutput: Swift.Sendable {
+    /// The list of control mappings that the ListControlMappings API returns.
+    /// This member is required.
+    public var controlMappings: [ControlCatalogClientTypes.ControlMapping]?
+    /// The pagination token that's used to fetch the next set of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        controlMappings: [ControlCatalogClientTypes.ControlMapping]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.controlMappings = controlMappings
         self.nextToken = nextToken
     }
 }
@@ -629,8 +1051,7 @@ extension ControlCatalogClientTypes {
 
         public init(
             arn: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
         }
     }
@@ -640,13 +1061,12 @@ extension ControlCatalogClientTypes {
 
     /// An optional filter that narrows the list of objectives to a specific domain.
     public struct ObjectiveFilter: Swift.Sendable {
-        /// The domain that's used as filter criteria. You can use this parameter to specify one domain ARN at a time. Passing multiple ARNs in the ObjectiveFilter isn’t currently supported.
+        /// The domain that's used as filter criteria. You can use this parameter to specify one domain ARN at a time. Passing multiple ARNs in the ObjectiveFilter isn’t supported.
         public var domains: [ControlCatalogClientTypes.DomainResourceFilter]?
 
         public init(
             domains: [ControlCatalogClientTypes.DomainResourceFilter]? = nil
-        )
-        {
+        ) {
             self.domains = domains
         }
     }
@@ -657,15 +1077,14 @@ public struct ListObjectivesInput: Swift.Sendable {
     public var maxResults: Swift.Int?
     /// The pagination token that's used to fetch the next set of results.
     public var nextToken: Swift.String?
-    /// An optional filter that narrows the results to a specific domain. This filter allows you to specify one domain ARN at a time. Passing multiple ARNs in the ObjectiveFilter isn’t currently supported.
+    /// An optional filter that narrows the results to a specific domain. This filter allows you to specify one domain ARN at a time. Passing multiple ARNs in the ObjectiveFilter isn’t supported.
     public var objectiveFilter: ControlCatalogClientTypes.ObjectiveFilter?
 
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         objectiveFilter: ControlCatalogClientTypes.ObjectiveFilter? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.objectiveFilter = objectiveFilter
@@ -702,8 +1121,7 @@ extension ControlCatalogClientTypes {
             domain: ControlCatalogClientTypes.AssociatedDomainSummary? = nil,
             lastUpdateTime: Foundation.Date? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.createTime = createTime
             self.description = description
@@ -724,8 +1142,7 @@ public struct ListObjectivesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         objectives: [ControlCatalogClientTypes.ObjectiveSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.objectives = objectives
     }
@@ -748,6 +1165,29 @@ extension ListCommonControlsInput {
 extension ListCommonControlsInput {
 
     static func queryItemProvider(_ value: ListCommonControlsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListControlMappingsInput {
+
+    static func urlPathProvider(_ value: ListControlMappingsInput) -> Swift.String? {
+        return "/list-control-mappings"
+    }
+}
+
+extension ListControlMappingsInput {
+
+    static func queryItemProvider(_ value: ListControlMappingsInput) throws -> [Smithy.URIQueryItem] {
         var items = [Smithy.URIQueryItem]()
         if let nextToken = value.nextToken {
             let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
@@ -846,6 +1286,22 @@ extension ListCommonControlsInput {
     }
 }
 
+extension ListControlMappingsInput {
+
+    static func write(value: ListControlMappingsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Filter"].write(value.filter, with: ControlCatalogClientTypes.ControlMappingFilter.write(value:to:))
+    }
+}
+
+extension ListControlsInput {
+
+    static func write(value: ListControlsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Filter"].write(value.filter, with: ControlCatalogClientTypes.ControlFilter.write(value:to:))
+    }
+}
+
 extension ListObjectivesInput {
 
     static func write(value: ListObjectivesInput?, to writer: SmithyJSON.Writer) throws {
@@ -861,13 +1317,19 @@ extension GetControlOutput {
         let responseReader = try SmithyJSON.Reader.from(data: data)
         let reader = responseReader
         var value = GetControlOutput()
+        value.aliases = try reader["Aliases"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         value.arn = try reader["Arn"].readIfPresent() ?? ""
         value.behavior = try reader["Behavior"].readIfPresent() ?? .sdkUnknown("")
+        value.createTime = try reader["CreateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.description = try reader["Description"].readIfPresent() ?? ""
+        value.governedProviders = try reader["GovernedProviders"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.governedResources = try reader["GovernedResources"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         value.implementation = try reader["Implementation"].readIfPresent(with: ControlCatalogClientTypes.ImplementationDetails.read(from:))
         value.name = try reader["Name"].readIfPresent() ?? ""
+        value.parameterRequirementSummary = try reader["ParameterRequirementSummary"].readIfPresent()
         value.parameters = try reader["Parameters"].readListIfPresent(memberReadingClosure: ControlCatalogClientTypes.ControlParameter.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.regionConfiguration = try reader["RegionConfiguration"].readIfPresent(with: ControlCatalogClientTypes.RegionConfiguration.read(from:))
+        value.severity = try reader["Severity"].readIfPresent()
         return value
     }
 }
@@ -880,6 +1342,19 @@ extension ListCommonControlsOutput {
         let reader = responseReader
         var value = ListCommonControlsOutput()
         value.commonControls = try reader["CommonControls"].readListIfPresent(memberReadingClosure: ControlCatalogClientTypes.CommonControlSummary.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ListControlMappingsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListControlMappingsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListControlMappingsOutput()
+        value.controlMappings = try reader["ControlMappings"].readListIfPresent(memberReadingClosure: ControlCatalogClientTypes.ControlMapping.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         value.nextToken = try reader["NextToken"].readIfPresent()
         return value
     }
@@ -929,7 +1404,7 @@ enum GetControlOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -947,7 +1422,24 @@ enum ListCommonControlsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListControlMappingsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -964,7 +1456,7 @@ enum ListControlsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -981,7 +1473,7 @@ enum ListDomainsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -998,7 +1490,7 @@ enum ListObjectivesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -1010,48 +1502,9 @@ enum ListObjectivesOutputError {
     }
 }
 
-extension ResourceNotFoundException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
-        let reader = baseError.errorBodyReader
-        var value = ResourceNotFoundException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ThrottlingException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
-        let reader = baseError.errorBodyReader
-        var value = ThrottlingException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ValidationException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
-        let reader = baseError.errorBodyReader
-        var value = ValidationException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension AccessDeniedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
         let reader = baseError.errorBodyReader
         var value = AccessDeniedException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -1064,7 +1517,7 @@ extension AccessDeniedException {
 
 extension InternalServerException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
         let reader = baseError.errorBodyReader
         var value = InternalServerException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -1075,33 +1528,81 @@ extension InternalServerException {
     }
 }
 
-extension ControlCatalogClientTypes.RegionConfiguration {
+extension ResourceNotFoundException {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ControlCatalogClientTypes.RegionConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ControlCatalogClientTypes.RegionConfiguration()
-        value.scope = try reader["Scope"].readIfPresent() ?? .sdkUnknown("")
-        value.deployableRegions = try reader["DeployableRegions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+        let reader = baseError.errorBodyReader
+        var value = ResourceNotFoundException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
         return value
     }
 }
 
-extension ControlCatalogClientTypes.ImplementationDetails {
+extension ThrottlingException {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ControlCatalogClientTypes.ImplementationDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ControlCatalogClientTypes.ImplementationDetails()
-        value.type = try reader["Type"].readIfPresent() ?? ""
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
+        let reader = baseError.errorBodyReader
+        var value = ThrottlingException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
         return value
     }
 }
 
-extension ControlCatalogClientTypes.ControlParameter {
+extension ValidationException {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ControlCatalogClientTypes.ControlParameter {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
+        let reader = baseError.errorBodyReader
+        var value = ValidationException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ControlCatalogClientTypes.AssociatedDomainSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ControlCatalogClientTypes.AssociatedDomainSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ControlCatalogClientTypes.ControlParameter()
-        value.name = try reader["Name"].readIfPresent() ?? ""
+        var value = ControlCatalogClientTypes.AssociatedDomainSummary()
+        value.arn = try reader["Arn"].readIfPresent()
+        value.name = try reader["Name"].readIfPresent()
+        return value
+    }
+}
+
+extension ControlCatalogClientTypes.AssociatedObjectiveSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ControlCatalogClientTypes.AssociatedObjectiveSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ControlCatalogClientTypes.AssociatedObjectiveSummary()
+        value.arn = try reader["Arn"].readIfPresent()
+        value.name = try reader["Name"].readIfPresent()
+        return value
+    }
+}
+
+extension ControlCatalogClientTypes.CommonControlFilter {
+
+    static func write(value: ControlCatalogClientTypes.CommonControlFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Objectives"].writeList(value.objectives, memberWritingClosure: ControlCatalogClientTypes.ObjectiveResourceFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension ControlCatalogClientTypes.CommonControlMappingDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ControlCatalogClientTypes.CommonControlMappingDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ControlCatalogClientTypes.CommonControlMappingDetails()
+        value.commonControlArn = try reader["CommonControlArn"].readIfPresent() ?? ""
         return value
     }
 }
@@ -1122,24 +1623,44 @@ extension ControlCatalogClientTypes.CommonControlSummary {
     }
 }
 
-extension ControlCatalogClientTypes.AssociatedObjectiveSummary {
+extension ControlCatalogClientTypes.ControlFilter {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ControlCatalogClientTypes.AssociatedObjectiveSummary {
+    static func write(value: ControlCatalogClientTypes.ControlFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["GovernedProviders"].writeList(value.governedProviders, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Implementations"].write(value.implementations, with: ControlCatalogClientTypes.ImplementationFilter.write(value:to:))
+    }
+}
+
+extension ControlCatalogClientTypes.ControlMapping {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ControlCatalogClientTypes.ControlMapping {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ControlCatalogClientTypes.AssociatedObjectiveSummary()
-        value.arn = try reader["Arn"].readIfPresent()
-        value.name = try reader["Name"].readIfPresent()
+        var value = ControlCatalogClientTypes.ControlMapping()
+        value.controlArn = try reader["ControlArn"].readIfPresent() ?? ""
+        value.mappingType = try reader["MappingType"].readIfPresent() ?? .sdkUnknown("")
+        value.mapping = try reader["Mapping"].readIfPresent(with: ControlCatalogClientTypes.Mapping.read(from:))
         return value
     }
 }
 
-extension ControlCatalogClientTypes.AssociatedDomainSummary {
+extension ControlCatalogClientTypes.ControlMappingFilter {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ControlCatalogClientTypes.AssociatedDomainSummary {
+    static func write(value: ControlCatalogClientTypes.ControlMappingFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CommonControlArns"].writeList(value.commonControlArns, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["ControlArns"].writeList(value.controlArns, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["MappingTypes"].writeList(value.mappingTypes, memberWritingClosure: SmithyReadWrite.WritingClosureBox<ControlCatalogClientTypes.MappingType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension ControlCatalogClientTypes.ControlParameter {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ControlCatalogClientTypes.ControlParameter {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ControlCatalogClientTypes.AssociatedDomainSummary()
-        value.arn = try reader["Arn"].readIfPresent()
-        value.name = try reader["Name"].readIfPresent()
+        var value = ControlCatalogClientTypes.ControlParameter()
+        value.name = try reader["Name"].readIfPresent() ?? ""
+        value.requirement = try reader["Requirement"].readIfPresent()
         return value
     }
 }
@@ -1150,9 +1671,25 @@ extension ControlCatalogClientTypes.ControlSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         var value = ControlCatalogClientTypes.ControlSummary()
         value.arn = try reader["Arn"].readIfPresent() ?? ""
+        value.aliases = try reader["Aliases"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         value.name = try reader["Name"].readIfPresent() ?? ""
         value.description = try reader["Description"].readIfPresent() ?? ""
+        value.behavior = try reader["Behavior"].readIfPresent()
+        value.severity = try reader["Severity"].readIfPresent()
+        value.parameterRequirementSummary = try reader["ParameterRequirementSummary"].readIfPresent()
+        value.implementation = try reader["Implementation"].readIfPresent(with: ControlCatalogClientTypes.ImplementationSummary.read(from:))
+        value.createTime = try reader["CreateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.governedResources = try reader["GovernedResources"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.governedProviders = try reader["GovernedProviders"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         return value
+    }
+}
+
+extension ControlCatalogClientTypes.DomainResourceFilter {
+
+    static func write(value: ControlCatalogClientTypes.DomainResourceFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Arn"].write(value.arn)
     }
 }
 
@@ -1167,6 +1704,82 @@ extension ControlCatalogClientTypes.DomainSummary {
         value.createTime = try reader["CreateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.lastUpdateTime = try reader["LastUpdateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         return value
+    }
+}
+
+extension ControlCatalogClientTypes.FrameworkMappingDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ControlCatalogClientTypes.FrameworkMappingDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ControlCatalogClientTypes.FrameworkMappingDetails()
+        value.name = try reader["Name"].readIfPresent() ?? ""
+        value.item = try reader["Item"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension ControlCatalogClientTypes.ImplementationDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ControlCatalogClientTypes.ImplementationDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ControlCatalogClientTypes.ImplementationDetails()
+        value.type = try reader["Type"].readIfPresent() ?? ""
+        value.identifier = try reader["Identifier"].readIfPresent()
+        return value
+    }
+}
+
+extension ControlCatalogClientTypes.ImplementationFilter {
+
+    static func write(value: ControlCatalogClientTypes.ImplementationFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Identifiers"].writeList(value.identifiers, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Types"].writeList(value.types, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension ControlCatalogClientTypes.ImplementationSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ControlCatalogClientTypes.ImplementationSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ControlCatalogClientTypes.ImplementationSummary()
+        value.type = try reader["Type"].readIfPresent() ?? ""
+        value.identifier = try reader["Identifier"].readIfPresent()
+        return value
+    }
+}
+
+extension ControlCatalogClientTypes.Mapping {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ControlCatalogClientTypes.Mapping {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "Framework":
+                return .framework(try reader["Framework"].read(with: ControlCatalogClientTypes.FrameworkMappingDetails.read(from:)))
+            case "CommonControl":
+                return .commoncontrol(try reader["CommonControl"].read(with: ControlCatalogClientTypes.CommonControlMappingDetails.read(from:)))
+            case "RelatedControl":
+                return .relatedcontrol(try reader["RelatedControl"].read(with: ControlCatalogClientTypes.RelatedControlMappingDetails.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension ControlCatalogClientTypes.ObjectiveFilter {
+
+    static func write(value: ControlCatalogClientTypes.ObjectiveFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Domains"].writeList(value.domains, memberWritingClosure: ControlCatalogClientTypes.DomainResourceFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension ControlCatalogClientTypes.ObjectiveResourceFilter {
+
+    static func write(value: ControlCatalogClientTypes.ObjectiveResourceFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Arn"].write(value.arn)
     }
 }
 
@@ -1185,35 +1798,25 @@ extension ControlCatalogClientTypes.ObjectiveSummary {
     }
 }
 
-extension ControlCatalogClientTypes.CommonControlFilter {
+extension ControlCatalogClientTypes.RegionConfiguration {
 
-    static func write(value: ControlCatalogClientTypes.CommonControlFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Objectives"].writeList(value.objectives, memberWritingClosure: ControlCatalogClientTypes.ObjectiveResourceFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    static func read(from reader: SmithyJSON.Reader) throws -> ControlCatalogClientTypes.RegionConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ControlCatalogClientTypes.RegionConfiguration()
+        value.scope = try reader["Scope"].readIfPresent() ?? .sdkUnknown("")
+        value.deployableRegions = try reader["DeployableRegions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
     }
 }
 
-extension ControlCatalogClientTypes.ObjectiveResourceFilter {
+extension ControlCatalogClientTypes.RelatedControlMappingDetails {
 
-    static func write(value: ControlCatalogClientTypes.ObjectiveResourceFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Arn"].write(value.arn)
-    }
-}
-
-extension ControlCatalogClientTypes.ObjectiveFilter {
-
-    static func write(value: ControlCatalogClientTypes.ObjectiveFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Domains"].writeList(value.domains, memberWritingClosure: ControlCatalogClientTypes.DomainResourceFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension ControlCatalogClientTypes.DomainResourceFilter {
-
-    static func write(value: ControlCatalogClientTypes.DomainResourceFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Arn"].write(value.arn)
+    static func read(from reader: SmithyJSON.Reader) throws -> ControlCatalogClientTypes.RelatedControlMappingDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ControlCatalogClientTypes.RelatedControlMappingDetails()
+        value.controlArn = try reader["ControlArn"].readIfPresent()
+        value.relationType = try reader["RelationType"].readIfPresent() ?? .sdkUnknown("")
+        return value
     }
 }
 

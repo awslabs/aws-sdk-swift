@@ -21,15 +21,15 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.WritingClosureBox
 @_spi(SmithyTimestamps) import struct SmithyTimestamps.TimestampFormatter
 
 /// The Amazon Web Services account doesn’t have access to this resource.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The container for the exception message.
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
@@ -40,14 +40,13 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -62,8 +61,7 @@ extension ManagedBlockchainQueryClientTypes {
 
         public init(
             transactionEventToAddress: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.transactionEventToAddress = transactionEventToAddress
         }
     }
@@ -122,8 +120,7 @@ extension ManagedBlockchainQueryClientTypes {
         public init(
             contractAddress: Swift.String? = nil,
             network: ManagedBlockchainQueryClientTypes.QueryNetwork? = nil
-        )
-        {
+        ) {
             self.contractAddress = contractAddress
             self.network = network
         }
@@ -180,8 +177,7 @@ extension ManagedBlockchainQueryClientTypes {
             contractIdentifier: ManagedBlockchainQueryClientTypes.ContractIdentifier? = nil,
             deployerAddress: Swift.String? = nil,
             tokenStandard: ManagedBlockchainQueryClientTypes.QueryTokenStandard? = nil
-        )
-        {
+        ) {
             self.contractIdentifier = contractIdentifier
             self.deployerAddress = deployerAddress
             self.tokenStandard = tokenStandard
@@ -190,9 +186,9 @@ extension ManagedBlockchainQueryClientTypes {
 }
 
 /// The request processing has failed because of an internal error in the service.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The container for the exception message.
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
@@ -205,15 +201,14 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         retryAfterSeconds: Swift.Int? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.retryAfterSeconds = retryAfterSeconds
     }
@@ -246,9 +241,9 @@ extension ManagedBlockchainQueryClientTypes {
 }
 
 /// The resource was not found.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The container for the exception message.
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
@@ -265,16 +260,15 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         resourceId: Swift.String? = nil,
         resourceType: ManagedBlockchainQueryClientTypes.ResourceType? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.resourceId = resourceId
         self.properties.resourceType = resourceType
@@ -282,9 +276,9 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
 }
 
 /// The service quota has been exceeded for this resource.
-public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The container for the exception message.
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
@@ -307,9 +301,9 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
@@ -317,8 +311,7 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
         resourceId: Swift.String? = nil,
         resourceType: ManagedBlockchainQueryClientTypes.ResourceType? = nil,
         serviceCode: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.quotaCode = quotaCode
         self.properties.resourceId = resourceId
@@ -328,9 +321,9 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
 }
 
 /// The request or operation couldn't be performed because a service is throttling requests. The most common source of throttling errors is when you create resources that exceed your service limit for this resource type. Request a limit increase or delete unused resources, if possible.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The container for the exception message.
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
@@ -349,17 +342,16 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { true }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         quotaCode: Swift.String? = nil,
         retryAfterSeconds: Swift.Int? = nil,
         serviceCode: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.quotaCode = quotaCode
         self.properties.retryAfterSeconds = retryAfterSeconds
@@ -381,8 +373,7 @@ extension ManagedBlockchainQueryClientTypes {
         public init(
             message: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.message = message
             self.name = name
         }
@@ -425,9 +416,9 @@ extension ManagedBlockchainQueryClientTypes {
 }
 
 /// The resource passed is invalid.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The container for the fieldList of the exception.
         public internal(set) var fieldList: [ManagedBlockchainQueryClientTypes.ValidationExceptionField]? = nil
         /// The container for the exception message.
@@ -443,16 +434,15 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         fieldList: [ManagedBlockchainQueryClientTypes.ValidationExceptionField]? = nil,
         message: Swift.String? = nil,
         reason: ManagedBlockchainQueryClientTypes.ValidationExceptionReason? = nil
-    )
-    {
+    ) {
         self.properties.fieldList = fieldList
         self.properties.message = message
         self.properties.reason = reason
@@ -468,8 +458,7 @@ extension ManagedBlockchainQueryClientTypes {
 
         public init(
             time: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.time = time
         }
     }
@@ -485,8 +474,7 @@ extension ManagedBlockchainQueryClientTypes {
 
         public init(
             address: Swift.String? = nil
-        )
-        {
+        ) {
             self.address = address
         }
     }
@@ -508,8 +496,7 @@ extension ManagedBlockchainQueryClientTypes {
             contractAddress: Swift.String? = nil,
             network: ManagedBlockchainQueryClientTypes.QueryNetwork? = nil,
             tokenId: Swift.String? = nil
-        )
-        {
+        ) {
             self.contractAddress = contractAddress
             self.network = network
             self.tokenId = tokenId
@@ -534,8 +521,7 @@ extension ManagedBlockchainQueryClientTypes {
             atBlockchainInstant: ManagedBlockchainQueryClientTypes.BlockchainInstant? = nil,
             ownerIdentifier: ManagedBlockchainQueryClientTypes.OwnerIdentifier? = nil,
             tokenIdentifier: ManagedBlockchainQueryClientTypes.TokenIdentifier? = nil
-        )
-        {
+        ) {
             self.atBlockchainInstant = atBlockchainInstant
             self.ownerIdentifier = ownerIdentifier
             self.tokenIdentifier = tokenIdentifier
@@ -549,8 +535,7 @@ public struct BatchGetTokenBalanceInput: Swift.Sendable {
 
     public init(
         getTokenBalanceInputs: [ManagedBlockchainQueryClientTypes.BatchGetTokenBalanceInputItem]? = nil
-    )
-    {
+    ) {
         self.getTokenBalanceInputs = getTokenBalanceInputs
     }
 }
@@ -613,8 +598,7 @@ extension ManagedBlockchainQueryClientTypes {
             errorType: ManagedBlockchainQueryClientTypes.ErrorType? = nil,
             ownerIdentifier: ManagedBlockchainQueryClientTypes.OwnerIdentifier? = nil,
             tokenIdentifier: ManagedBlockchainQueryClientTypes.TokenIdentifier? = nil
-        )
-        {
+        ) {
             self.atBlockchainInstant = atBlockchainInstant
             self.errorCode = errorCode
             self.errorMessage = errorMessage
@@ -648,8 +632,7 @@ extension ManagedBlockchainQueryClientTypes {
             lastUpdatedTime: ManagedBlockchainQueryClientTypes.BlockchainInstant? = nil,
             ownerIdentifier: ManagedBlockchainQueryClientTypes.OwnerIdentifier? = nil,
             tokenIdentifier: ManagedBlockchainQueryClientTypes.TokenIdentifier? = nil
-        )
-        {
+        ) {
             self.atBlockchainInstant = atBlockchainInstant
             self.balance = balance
             self.lastUpdatedTime = lastUpdatedTime
@@ -670,8 +653,7 @@ public struct BatchGetTokenBalanceOutput: Swift.Sendable {
     public init(
         errors: [ManagedBlockchainQueryClientTypes.BatchGetTokenBalanceErrorItem]? = nil,
         tokenBalances: [ManagedBlockchainQueryClientTypes.BatchGetTokenBalanceOutputItem]? = nil
-    )
-    {
+    ) {
         self.errors = errors
         self.tokenBalances = tokenBalances
     }
@@ -716,8 +698,7 @@ extension ManagedBlockchainQueryClientTypes {
 
         public init(
             include: [ManagedBlockchainQueryClientTypes.ConfirmationStatus]? = nil
-        )
-        {
+        ) {
             self.include = include
         }
     }
@@ -741,8 +722,7 @@ extension ManagedBlockchainQueryClientTypes {
             deployerAddress: Swift.String? = nil,
             network: ManagedBlockchainQueryClientTypes.QueryNetwork? = nil,
             tokenStandard: ManagedBlockchainQueryClientTypes.QueryTokenStandard? = nil
-        )
-        {
+        ) {
             self.deployerAddress = deployerAddress
             self.network = network
             self.tokenStandard = tokenStandard
@@ -765,8 +745,7 @@ extension ManagedBlockchainQueryClientTypes {
             decimals: Swift.Int? = nil,
             name: Swift.String? = nil,
             symbol: Swift.String? = nil
-        )
-        {
+        ) {
             self.decimals = decimals
             self.name = name
             self.symbol = symbol
@@ -810,8 +789,7 @@ public struct GetAssetContractInput: Swift.Sendable {
 
     public init(
         contractIdentifier: ManagedBlockchainQueryClientTypes.ContractIdentifier? = nil
-    )
-    {
+    ) {
         self.contractIdentifier = contractIdentifier
     }
 }
@@ -834,8 +812,7 @@ public struct GetAssetContractOutput: Swift.Sendable {
         deployerAddress: Swift.String? = nil,
         metadata: ManagedBlockchainQueryClientTypes.ContractMetadata? = nil,
         tokenStandard: ManagedBlockchainQueryClientTypes.QueryTokenStandard? = nil
-    )
-    {
+    ) {
         self.contractIdentifier = contractIdentifier
         self.deployerAddress = deployerAddress
         self.metadata = metadata
@@ -857,8 +834,7 @@ public struct GetTokenBalanceInput: Swift.Sendable {
         atBlockchainInstant: ManagedBlockchainQueryClientTypes.BlockchainInstant? = nil,
         ownerIdentifier: ManagedBlockchainQueryClientTypes.OwnerIdentifier? = nil,
         tokenIdentifier: ManagedBlockchainQueryClientTypes.TokenIdentifier? = nil
-    )
-    {
+    ) {
         self.atBlockchainInstant = atBlockchainInstant
         self.ownerIdentifier = ownerIdentifier
         self.tokenIdentifier = tokenIdentifier
@@ -885,8 +861,7 @@ public struct GetTokenBalanceOutput: Swift.Sendable {
         lastUpdatedTime: ManagedBlockchainQueryClientTypes.BlockchainInstant? = nil,
         ownerIdentifier: ManagedBlockchainQueryClientTypes.OwnerIdentifier? = nil,
         tokenIdentifier: ManagedBlockchainQueryClientTypes.TokenIdentifier? = nil
-    )
-    {
+    ) {
         self.atBlockchainInstant = atBlockchainInstant
         self.balance = balance
         self.lastUpdatedTime = lastUpdatedTime
@@ -908,8 +883,7 @@ public struct GetTransactionInput: Swift.Sendable {
         network: ManagedBlockchainQueryClientTypes.QueryNetwork? = nil,
         transactionHash: Swift.String? = nil,
         transactionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.network = network
         self.transactionHash = transactionHash
         self.transactionId = transactionId
@@ -992,8 +966,7 @@ extension ManagedBlockchainQueryClientTypes {
             transactionId: Swift.String? = nil,
             transactionIndex: Swift.Int? = nil,
             transactionTimestamp: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.blockHash = blockHash
             self.blockNumber = blockNumber
             self.confirmationStatus = confirmationStatus
@@ -1025,8 +998,7 @@ public struct GetTransactionOutput: Swift.Sendable {
 
     public init(
         transaction: ManagedBlockchainQueryClientTypes.Transaction? = nil
-    )
-    {
+    ) {
         self.transaction = transaction
     }
 }
@@ -1044,8 +1016,7 @@ public struct ListAssetContractsInput: Swift.Sendable {
         contractFilter: ManagedBlockchainQueryClientTypes.ContractFilter? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.contractFilter = contractFilter
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -1062,8 +1033,7 @@ public struct ListAssetContractsOutput: Swift.Sendable {
     public init(
         contracts: [ManagedBlockchainQueryClientTypes.AssetContract]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.contracts = contracts
         self.nextToken = nextToken
     }
@@ -1139,8 +1109,7 @@ extension ManagedBlockchainQueryClientTypes {
         public init(
             sortBy: ManagedBlockchainQueryClientTypes.ListFilteredTransactionEventsSortBy? = nil,
             sortOrder: ManagedBlockchainQueryClientTypes.SortOrder? = nil
-        )
-        {
+        ) {
             self.sortBy = sortBy
             self.sortOrder = sortOrder
         }
@@ -1159,8 +1128,7 @@ extension ManagedBlockchainQueryClientTypes {
         public init(
             from: ManagedBlockchainQueryClientTypes.BlockchainInstant? = nil,
             to: ManagedBlockchainQueryClientTypes.BlockchainInstant? = nil
-        )
-        {
+        ) {
             self.from = from
             self.to = to
         }
@@ -1177,8 +1145,7 @@ extension ManagedBlockchainQueryClientTypes {
 
         public init(
             voutSpent: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.voutSpent = voutSpent
         }
     }
@@ -1213,8 +1180,7 @@ public struct ListFilteredTransactionEventsInput: Swift.Sendable {
         sort: ManagedBlockchainQueryClientTypes.ListFilteredTransactionEventsSort? = nil,
         timeFilter: ManagedBlockchainQueryClientTypes.TimeFilter? = nil,
         voutFilter: ManagedBlockchainQueryClientTypes.VoutFilter? = nil
-    )
-    {
+    ) {
         self.addressIdentifierFilter = addressIdentifierFilter
         self.confirmationStatusFilter = confirmationStatusFilter
         self.maxResults = maxResults
@@ -1350,8 +1316,7 @@ extension ManagedBlockchainQueryClientTypes {
             value: Swift.String? = nil,
             voutIndex: Swift.Int? = nil,
             voutSpent: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.blockchainInstant = blockchainInstant
             self.confirmationStatus = confirmationStatus
             self.contractAddress = contractAddress
@@ -1382,8 +1347,7 @@ public struct ListFilteredTransactionEventsOutput: Swift.Sendable {
     public init(
         events: [ManagedBlockchainQueryClientTypes.TransactionEvent]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.events = events
         self.nextToken = nextToken
     }
@@ -1399,8 +1363,7 @@ extension ManagedBlockchainQueryClientTypes {
 
         public init(
             address: Swift.String? = nil
-        )
-        {
+        ) {
             self.address = address
         }
     }
@@ -1422,8 +1385,7 @@ extension ManagedBlockchainQueryClientTypes {
             contractAddress: Swift.String? = nil,
             network: ManagedBlockchainQueryClientTypes.QueryNetwork? = nil,
             tokenId: Swift.String? = nil
-        )
-        {
+        ) {
             self.contractAddress = contractAddress
             self.network = network
             self.tokenId = tokenId
@@ -1447,8 +1409,7 @@ public struct ListTokenBalancesInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         ownerFilter: ManagedBlockchainQueryClientTypes.OwnerFilter? = nil,
         tokenFilter: ManagedBlockchainQueryClientTypes.TokenFilter? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.ownerFilter = ownerFilter
@@ -1479,8 +1440,7 @@ extension ManagedBlockchainQueryClientTypes {
             lastUpdatedTime: ManagedBlockchainQueryClientTypes.BlockchainInstant? = nil,
             ownerIdentifier: ManagedBlockchainQueryClientTypes.OwnerIdentifier? = nil,
             tokenIdentifier: ManagedBlockchainQueryClientTypes.TokenIdentifier? = nil
-        )
-        {
+        ) {
             self.atBlockchainInstant = atBlockchainInstant
             self.balance = balance
             self.lastUpdatedTime = lastUpdatedTime
@@ -1500,8 +1460,7 @@ public struct ListTokenBalancesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         tokenBalances: [ManagedBlockchainQueryClientTypes.TokenBalance]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.tokenBalances = tokenBalances
     }
@@ -1526,8 +1485,7 @@ public struct ListTransactionEventsInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         transactionHash: Swift.String? = nil,
         transactionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.network = network
         self.nextToken = nextToken
@@ -1546,8 +1504,7 @@ public struct ListTransactionEventsOutput: Swift.Sendable {
     public init(
         events: [ManagedBlockchainQueryClientTypes.TransactionEvent]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.events = events
         self.nextToken = nextToken
     }
@@ -1592,8 +1549,7 @@ extension ManagedBlockchainQueryClientTypes {
         public init(
             sortBy: ManagedBlockchainQueryClientTypes.ListTransactionsSortBy? = nil,
             sortOrder: ManagedBlockchainQueryClientTypes.SortOrder? = nil
-        )
-        {
+        ) {
             self.sortBy = sortBy
             self.sortOrder = sortOrder
         }
@@ -1629,8 +1585,7 @@ public struct ListTransactionsInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         sort: ManagedBlockchainQueryClientTypes.ListTransactionsSort? = nil,
         toBlockchainInstant: ManagedBlockchainQueryClientTypes.BlockchainInstant? = nil
-    )
-    {
+    ) {
         self.address = address
         self.confirmationStatusFilter = confirmationStatusFilter
         self.fromBlockchainInstant = fromBlockchainInstant
@@ -1666,8 +1621,7 @@ extension ManagedBlockchainQueryClientTypes {
             transactionHash: Swift.String? = nil,
             transactionId: Swift.String? = nil,
             transactionTimestamp: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.confirmationStatus = confirmationStatus
             self.network = network
             self.transactionHash = transactionHash
@@ -1687,8 +1641,7 @@ public struct ListTransactionsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         transactions: [ManagedBlockchainQueryClientTypes.TransactionOutputItem]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.transactions = transactions
     }
@@ -1982,7 +1935,7 @@ enum BatchGetTokenBalanceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2001,7 +1954,7 @@ enum GetAssetContractOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2020,7 +1973,7 @@ enum GetTokenBalanceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2039,7 +1992,7 @@ enum GetTransactionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2058,7 +2011,7 @@ enum ListAssetContractsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2076,7 +2029,7 @@ enum ListFilteredTransactionEventsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2094,7 +2047,7 @@ enum ListTokenBalancesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2112,7 +2065,7 @@ enum ListTransactionEventsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2130,7 +2083,7 @@ enum ListTransactionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2143,9 +2096,39 @@ enum ListTransactionsOutputError {
     }
 }
 
+extension AccessDeniedException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
+        let reader = baseError.errorBodyReader
+        var value = AccessDeniedException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension InternalServerException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
+        let reader = baseError.errorBodyReader
+        let httpResponse = baseError.httpResponse
+        var value = InternalServerException()
+        if let retryAfterSecondsHeaderValue = httpResponse.headers.value(for: "Retry-After") {
+            value.properties.retryAfterSeconds = Swift.Int(retryAfterSecondsHeaderValue) ?? 0
+        }
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
         var value = ResourceNotFoundException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -2158,12 +2141,16 @@ extension ResourceNotFoundException {
     }
 }
 
-extension AccessDeniedException {
+extension ServiceQuotaExceededException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
         let reader = baseError.errorBodyReader
-        var value = AccessDeniedException()
+        var value = ServiceQuotaExceededException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.properties.quotaCode = try reader["quotaCode"].readIfPresent() ?? ""
+        value.properties.resourceId = try reader["resourceId"].readIfPresent() ?? ""
+        value.properties.resourceType = try reader["resourceType"].readIfPresent() ?? .sdkUnknown("")
+        value.properties.serviceCode = try reader["serviceCode"].readIfPresent() ?? ""
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
@@ -2173,7 +2160,7 @@ extension AccessDeniedException {
 
 extension ThrottlingException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
         let reader = baseError.errorBodyReader
         let httpResponse = baseError.httpResponse
         var value = ThrottlingException()
@@ -2192,7 +2179,7 @@ extension ThrottlingException {
 
 extension ValidationException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
         let reader = baseError.errorBodyReader
         var value = ValidationException()
         value.properties.fieldList = try reader["fieldList"].readListIfPresent(memberReadingClosure: ManagedBlockchainQueryClientTypes.ValidationExceptionField.read(from:), memberNodeInfo: "member", isFlattened: false)
@@ -2205,37 +2192,48 @@ extension ValidationException {
     }
 }
 
-extension InternalServerException {
+extension ManagedBlockchainQueryClientTypes.AddressIdentifierFilter {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
-        let reader = baseError.errorBodyReader
-        let httpResponse = baseError.httpResponse
-        var value = InternalServerException()
-        if let retryAfterSecondsHeaderValue = httpResponse.headers.value(for: "Retry-After") {
-            value.properties.retryAfterSeconds = Swift.Int(retryAfterSecondsHeaderValue) ?? 0
-        }
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
+    static func write(value: ManagedBlockchainQueryClientTypes.AddressIdentifierFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["transactionEventToAddress"].writeList(value.transactionEventToAddress, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension ManagedBlockchainQueryClientTypes.AssetContract {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ManagedBlockchainQueryClientTypes.AssetContract {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ManagedBlockchainQueryClientTypes.AssetContract()
+        value.contractIdentifier = try reader["contractIdentifier"].readIfPresent(with: ManagedBlockchainQueryClientTypes.ContractIdentifier.read(from:))
+        value.tokenStandard = try reader["tokenStandard"].readIfPresent() ?? .sdkUnknown("")
+        value.deployerAddress = try reader["deployerAddress"].readIfPresent() ?? ""
         return value
     }
 }
 
-extension ServiceQuotaExceededException {
+extension ManagedBlockchainQueryClientTypes.BatchGetTokenBalanceErrorItem {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
-        let reader = baseError.errorBodyReader
-        var value = ServiceQuotaExceededException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.properties.quotaCode = try reader["quotaCode"].readIfPresent() ?? ""
-        value.properties.resourceId = try reader["resourceId"].readIfPresent() ?? ""
-        value.properties.resourceType = try reader["resourceType"].readIfPresent() ?? .sdkUnknown("")
-        value.properties.serviceCode = try reader["serviceCode"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
+    static func read(from reader: SmithyJSON.Reader) throws -> ManagedBlockchainQueryClientTypes.BatchGetTokenBalanceErrorItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ManagedBlockchainQueryClientTypes.BatchGetTokenBalanceErrorItem()
+        value.tokenIdentifier = try reader["tokenIdentifier"].readIfPresent(with: ManagedBlockchainQueryClientTypes.TokenIdentifier.read(from:))
+        value.ownerIdentifier = try reader["ownerIdentifier"].readIfPresent(with: ManagedBlockchainQueryClientTypes.OwnerIdentifier.read(from:))
+        value.atBlockchainInstant = try reader["atBlockchainInstant"].readIfPresent(with: ManagedBlockchainQueryClientTypes.BlockchainInstant.read(from:))
+        value.errorCode = try reader["errorCode"].readIfPresent() ?? ""
+        value.errorMessage = try reader["errorMessage"].readIfPresent() ?? ""
+        value.errorType = try reader["errorType"].readIfPresent() ?? .sdkUnknown("")
         return value
+    }
+}
+
+extension ManagedBlockchainQueryClientTypes.BatchGetTokenBalanceInputItem {
+
+    static func write(value: ManagedBlockchainQueryClientTypes.BatchGetTokenBalanceInputItem?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["atBlockchainInstant"].write(value.atBlockchainInstant, with: ManagedBlockchainQueryClientTypes.BlockchainInstant.write(value:to:))
+        try writer["ownerIdentifier"].write(value.ownerIdentifier, with: ManagedBlockchainQueryClientTypes.OwnerIdentifier.write(value:to:))
+        try writer["tokenIdentifier"].write(value.tokenIdentifier, with: ManagedBlockchainQueryClientTypes.TokenIdentifier.write(value:to:))
     }
 }
 
@@ -2268,52 +2266,21 @@ extension ManagedBlockchainQueryClientTypes.BlockchainInstant {
     }
 }
 
-extension ManagedBlockchainQueryClientTypes.TokenIdentifier {
+extension ManagedBlockchainQueryClientTypes.ConfirmationStatusFilter {
 
-    static func write(value: ManagedBlockchainQueryClientTypes.TokenIdentifier?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: ManagedBlockchainQueryClientTypes.ConfirmationStatusFilter?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["contractAddress"].write(value.contractAddress)
+        try writer["include"].writeList(value.include, memberWritingClosure: SmithyReadWrite.WritingClosureBox<ManagedBlockchainQueryClientTypes.ConfirmationStatus>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension ManagedBlockchainQueryClientTypes.ContractFilter {
+
+    static func write(value: ManagedBlockchainQueryClientTypes.ContractFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["deployerAddress"].write(value.deployerAddress)
         try writer["network"].write(value.network)
-        try writer["tokenId"].write(value.tokenId)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ManagedBlockchainQueryClientTypes.TokenIdentifier {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ManagedBlockchainQueryClientTypes.TokenIdentifier()
-        value.network = try reader["network"].readIfPresent() ?? .sdkUnknown("")
-        value.contractAddress = try reader["contractAddress"].readIfPresent()
-        value.tokenId = try reader["tokenId"].readIfPresent()
-        return value
-    }
-}
-
-extension ManagedBlockchainQueryClientTypes.OwnerIdentifier {
-
-    static func write(value: ManagedBlockchainQueryClientTypes.OwnerIdentifier?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["address"].write(value.address)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ManagedBlockchainQueryClientTypes.OwnerIdentifier {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ManagedBlockchainQueryClientTypes.OwnerIdentifier()
-        value.address = try reader["address"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension ManagedBlockchainQueryClientTypes.BatchGetTokenBalanceErrorItem {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ManagedBlockchainQueryClientTypes.BatchGetTokenBalanceErrorItem {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ManagedBlockchainQueryClientTypes.BatchGetTokenBalanceErrorItem()
-        value.tokenIdentifier = try reader["tokenIdentifier"].readIfPresent(with: ManagedBlockchainQueryClientTypes.TokenIdentifier.read(from:))
-        value.ownerIdentifier = try reader["ownerIdentifier"].readIfPresent(with: ManagedBlockchainQueryClientTypes.OwnerIdentifier.read(from:))
-        value.atBlockchainInstant = try reader["atBlockchainInstant"].readIfPresent(with: ManagedBlockchainQueryClientTypes.BlockchainInstant.read(from:))
-        value.errorCode = try reader["errorCode"].readIfPresent() ?? ""
-        value.errorMessage = try reader["errorMessage"].readIfPresent() ?? ""
-        value.errorType = try reader["errorType"].readIfPresent() ?? .sdkUnknown("")
-        return value
+        try writer["tokenStandard"].write(value.tokenStandard)
     }
 }
 
@@ -2342,6 +2309,99 @@ extension ManagedBlockchainQueryClientTypes.ContractMetadata {
         value.name = try reader["name"].readIfPresent()
         value.symbol = try reader["symbol"].readIfPresent()
         value.decimals = try reader["decimals"].readIfPresent()
+        return value
+    }
+}
+
+extension ManagedBlockchainQueryClientTypes.ListFilteredTransactionEventsSort {
+
+    static func write(value: ManagedBlockchainQueryClientTypes.ListFilteredTransactionEventsSort?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["sortBy"].write(value.sortBy)
+        try writer["sortOrder"].write(value.sortOrder)
+    }
+}
+
+extension ManagedBlockchainQueryClientTypes.ListTransactionsSort {
+
+    static func write(value: ManagedBlockchainQueryClientTypes.ListTransactionsSort?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["sortBy"].write(value.sortBy)
+        try writer["sortOrder"].write(value.sortOrder)
+    }
+}
+
+extension ManagedBlockchainQueryClientTypes.OwnerFilter {
+
+    static func write(value: ManagedBlockchainQueryClientTypes.OwnerFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["address"].write(value.address)
+    }
+}
+
+extension ManagedBlockchainQueryClientTypes.OwnerIdentifier {
+
+    static func write(value: ManagedBlockchainQueryClientTypes.OwnerIdentifier?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["address"].write(value.address)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ManagedBlockchainQueryClientTypes.OwnerIdentifier {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ManagedBlockchainQueryClientTypes.OwnerIdentifier()
+        value.address = try reader["address"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension ManagedBlockchainQueryClientTypes.TimeFilter {
+
+    static func write(value: ManagedBlockchainQueryClientTypes.TimeFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["from"].write(value.from, with: ManagedBlockchainQueryClientTypes.BlockchainInstant.write(value:to:))
+        try writer["to"].write(value.to, with: ManagedBlockchainQueryClientTypes.BlockchainInstant.write(value:to:))
+    }
+}
+
+extension ManagedBlockchainQueryClientTypes.TokenBalance {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ManagedBlockchainQueryClientTypes.TokenBalance {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ManagedBlockchainQueryClientTypes.TokenBalance()
+        value.ownerIdentifier = try reader["ownerIdentifier"].readIfPresent(with: ManagedBlockchainQueryClientTypes.OwnerIdentifier.read(from:))
+        value.tokenIdentifier = try reader["tokenIdentifier"].readIfPresent(with: ManagedBlockchainQueryClientTypes.TokenIdentifier.read(from:))
+        value.balance = try reader["balance"].readIfPresent() ?? ""
+        value.atBlockchainInstant = try reader["atBlockchainInstant"].readIfPresent(with: ManagedBlockchainQueryClientTypes.BlockchainInstant.read(from:))
+        value.lastUpdatedTime = try reader["lastUpdatedTime"].readIfPresent(with: ManagedBlockchainQueryClientTypes.BlockchainInstant.read(from:))
+        return value
+    }
+}
+
+extension ManagedBlockchainQueryClientTypes.TokenFilter {
+
+    static func write(value: ManagedBlockchainQueryClientTypes.TokenFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["contractAddress"].write(value.contractAddress)
+        try writer["network"].write(value.network)
+        try writer["tokenId"].write(value.tokenId)
+    }
+}
+
+extension ManagedBlockchainQueryClientTypes.TokenIdentifier {
+
+    static func write(value: ManagedBlockchainQueryClientTypes.TokenIdentifier?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["contractAddress"].write(value.contractAddress)
+        try writer["network"].write(value.network)
+        try writer["tokenId"].write(value.tokenId)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ManagedBlockchainQueryClientTypes.TokenIdentifier {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ManagedBlockchainQueryClientTypes.TokenIdentifier()
+        value.network = try reader["network"].readIfPresent() ?? .sdkUnknown("")
+        value.contractAddress = try reader["contractAddress"].readIfPresent()
+        value.tokenId = try reader["tokenId"].readIfPresent()
         return value
     }
 }
@@ -2375,18 +2435,6 @@ extension ManagedBlockchainQueryClientTypes.Transaction {
     }
 }
 
-extension ManagedBlockchainQueryClientTypes.AssetContract {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ManagedBlockchainQueryClientTypes.AssetContract {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ManagedBlockchainQueryClientTypes.AssetContract()
-        value.contractIdentifier = try reader["contractIdentifier"].readIfPresent(with: ManagedBlockchainQueryClientTypes.ContractIdentifier.read(from:))
-        value.tokenStandard = try reader["tokenStandard"].readIfPresent() ?? .sdkUnknown("")
-        value.deployerAddress = try reader["deployerAddress"].readIfPresent() ?? ""
-        return value
-    }
-}
-
 extension ManagedBlockchainQueryClientTypes.TransactionEvent {
 
     static func read(from reader: SmithyJSON.Reader) throws -> ManagedBlockchainQueryClientTypes.TransactionEvent {
@@ -2408,20 +2456,6 @@ extension ManagedBlockchainQueryClientTypes.TransactionEvent {
         value.spentVoutIndex = try reader["spentVoutIndex"].readIfPresent()
         value.blockchainInstant = try reader["blockchainInstant"].readIfPresent(with: ManagedBlockchainQueryClientTypes.BlockchainInstant.read(from:))
         value.confirmationStatus = try reader["confirmationStatus"].readIfPresent()
-        return value
-    }
-}
-
-extension ManagedBlockchainQueryClientTypes.TokenBalance {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ManagedBlockchainQueryClientTypes.TokenBalance {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ManagedBlockchainQueryClientTypes.TokenBalance()
-        value.ownerIdentifier = try reader["ownerIdentifier"].readIfPresent(with: ManagedBlockchainQueryClientTypes.OwnerIdentifier.read(from:))
-        value.tokenIdentifier = try reader["tokenIdentifier"].readIfPresent(with: ManagedBlockchainQueryClientTypes.TokenIdentifier.read(from:))
-        value.balance = try reader["balance"].readIfPresent() ?? ""
-        value.atBlockchainInstant = try reader["atBlockchainInstant"].readIfPresent(with: ManagedBlockchainQueryClientTypes.BlockchainInstant.read(from:))
-        value.lastUpdatedTime = try reader["lastUpdatedTime"].readIfPresent(with: ManagedBlockchainQueryClientTypes.BlockchainInstant.read(from:))
         return value
     }
 }
@@ -2451,92 +2485,11 @@ extension ManagedBlockchainQueryClientTypes.ValidationExceptionField {
     }
 }
 
-extension ManagedBlockchainQueryClientTypes.BatchGetTokenBalanceInputItem {
-
-    static func write(value: ManagedBlockchainQueryClientTypes.BatchGetTokenBalanceInputItem?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["atBlockchainInstant"].write(value.atBlockchainInstant, with: ManagedBlockchainQueryClientTypes.BlockchainInstant.write(value:to:))
-        try writer["ownerIdentifier"].write(value.ownerIdentifier, with: ManagedBlockchainQueryClientTypes.OwnerIdentifier.write(value:to:))
-        try writer["tokenIdentifier"].write(value.tokenIdentifier, with: ManagedBlockchainQueryClientTypes.TokenIdentifier.write(value:to:))
-    }
-}
-
-extension ManagedBlockchainQueryClientTypes.ContractFilter {
-
-    static func write(value: ManagedBlockchainQueryClientTypes.ContractFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["deployerAddress"].write(value.deployerAddress)
-        try writer["network"].write(value.network)
-        try writer["tokenStandard"].write(value.tokenStandard)
-    }
-}
-
-extension ManagedBlockchainQueryClientTypes.AddressIdentifierFilter {
-
-    static func write(value: ManagedBlockchainQueryClientTypes.AddressIdentifierFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["transactionEventToAddress"].writeList(value.transactionEventToAddress, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension ManagedBlockchainQueryClientTypes.TimeFilter {
-
-    static func write(value: ManagedBlockchainQueryClientTypes.TimeFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["from"].write(value.from, with: ManagedBlockchainQueryClientTypes.BlockchainInstant.write(value:to:))
-        try writer["to"].write(value.to, with: ManagedBlockchainQueryClientTypes.BlockchainInstant.write(value:to:))
-    }
-}
-
 extension ManagedBlockchainQueryClientTypes.VoutFilter {
 
     static func write(value: ManagedBlockchainQueryClientTypes.VoutFilter?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["voutSpent"].write(value.voutSpent)
-    }
-}
-
-extension ManagedBlockchainQueryClientTypes.ConfirmationStatusFilter {
-
-    static func write(value: ManagedBlockchainQueryClientTypes.ConfirmationStatusFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["include"].writeList(value.include, memberWritingClosure: SmithyReadWrite.WritingClosureBox<ManagedBlockchainQueryClientTypes.ConfirmationStatus>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension ManagedBlockchainQueryClientTypes.ListFilteredTransactionEventsSort {
-
-    static func write(value: ManagedBlockchainQueryClientTypes.ListFilteredTransactionEventsSort?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["sortBy"].write(value.sortBy)
-        try writer["sortOrder"].write(value.sortOrder)
-    }
-}
-
-extension ManagedBlockchainQueryClientTypes.OwnerFilter {
-
-    static func write(value: ManagedBlockchainQueryClientTypes.OwnerFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["address"].write(value.address)
-    }
-}
-
-extension ManagedBlockchainQueryClientTypes.TokenFilter {
-
-    static func write(value: ManagedBlockchainQueryClientTypes.TokenFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["contractAddress"].write(value.contractAddress)
-        try writer["network"].write(value.network)
-        try writer["tokenId"].write(value.tokenId)
-    }
-}
-
-extension ManagedBlockchainQueryClientTypes.ListTransactionsSort {
-
-    static func write(value: ManagedBlockchainQueryClientTypes.ListTransactionsSort?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["sortBy"].write(value.sortBy)
-        try writer["sortOrder"].write(value.sortOrder)
     }
 }
 

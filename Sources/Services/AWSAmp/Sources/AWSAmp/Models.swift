@@ -23,8 +23,8 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 @_spi(SmithyTimestamps) import struct SmithyTimestamps.TimestampFormatter
 
@@ -34,12 +34,32 @@ public struct DeleteAlertManagerDefinitionOutput: Swift.Sendable {
     public init() { }
 }
 
+public struct DeleteAnomalyDetectorOutput: Swift.Sendable {
+
+    public init() { }
+}
+
 public struct DeleteLoggingConfigurationOutput: Swift.Sendable {
 
     public init() { }
 }
 
+public struct DeleteQueryLoggingConfigurationOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct DeleteResourcePolicyOutput: Swift.Sendable {
+
+    public init() { }
+}
+
 public struct DeleteRuleGroupsNamespaceOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct DeleteScraperLoggingConfigurationOutput: Swift.Sendable {
 
     public init() { }
 }
@@ -55,9 +75,9 @@ public struct UpdateWorkspaceAliasOutput: Swift.Sendable {
 }
 
 /// You do not have sufficient access to perform this action.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// Description of the error.
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
@@ -68,22 +88,21 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The request would cause an inconsistent state.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// Description of the error.
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
@@ -100,16 +119,15 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         resourceId: Swift.String? = nil,
         resourceType: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.resourceId = resourceId
         self.properties.resourceType = resourceType
@@ -117,9 +135,9 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
 }
 
 /// An unexpected error occurred during the processing of the request.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// Description of the error.
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
@@ -132,24 +150,23 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         retryAfterSeconds: Swift.Int? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.retryAfterSeconds = retryAfterSeconds
     }
 }
 
 /// The request references a resources that doesn't exist.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// Description of the error.
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
@@ -166,16 +183,15 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         resourceId: Swift.String? = nil,
         resourceType: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.resourceId = resourceId
         self.properties.resourceType = resourceType
@@ -183,9 +199,9 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
 }
 
 /// Completing the request would cause a service quota to be exceeded.
-public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// Description of the error.
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
@@ -208,9 +224,9 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
@@ -218,8 +234,7 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
         resourceId: Swift.String? = nil,
         resourceType: Swift.String? = nil,
         serviceCode: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.quotaCode = quotaCode
         self.properties.resourceId = resourceId
@@ -229,9 +244,9 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
 }
 
 /// The request was denied due to request throttling.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// Description of the error.
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
@@ -248,17 +263,16 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         quotaCode: Swift.String? = nil,
         retryAfterSeconds: Swift.Int? = nil,
         serviceCode: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.quotaCode = quotaCode
         self.properties.retryAfterSeconds = retryAfterSeconds
@@ -280,8 +294,7 @@ extension AmpClientTypes {
         public init(
             message: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.message = message
             self.name = name
         }
@@ -325,9 +338,9 @@ extension AmpClientTypes {
 }
 
 /// The input fails to satisfy the constraints specified by an Amazon Web Services service.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The field that caused the error, if applicable.
         public internal(set) var fieldList: [AmpClientTypes.ValidationExceptionField]? = nil
         /// Description of the error.
@@ -343,16 +356,15 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         fieldList: [AmpClientTypes.ValidationExceptionField]? = nil,
         message: Swift.String? = nil,
         reason: AmpClientTypes.ValidationExceptionReason? = nil
-    )
-    {
+    ) {
         self.properties.fieldList = fieldList
         self.properties.message = message
         self.properties.reason = reason
@@ -374,8 +386,7 @@ public struct CreateAlertManagerDefinitionInput: Swift.Sendable {
         clientToken: Swift.String? = nil,
         data: Foundation.Data? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.data = data
         self.workspaceId = workspaceId
@@ -443,8 +454,7 @@ extension AmpClientTypes {
         public init(
             statusCode: AmpClientTypes.AlertManagerDefinitionStatusCode? = nil,
             statusReason: Swift.String? = nil
-        )
-        {
+        ) {
             self.statusCode = statusCode
             self.statusReason = statusReason
         }
@@ -459,8 +469,7 @@ public struct CreateAlertManagerDefinitionOutput: Swift.Sendable {
 
     public init(
         status: AmpClientTypes.AlertManagerDefinitionStatus? = nil
-    )
-    {
+    ) {
         self.status = status
     }
 }
@@ -476,8 +485,7 @@ public struct DeleteAlertManagerDefinitionInput: Swift.Sendable {
     public init(
         clientToken: Swift.String? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.workspaceId = workspaceId
     }
@@ -491,8 +499,7 @@ public struct DescribeAlertManagerDefinitionInput: Swift.Sendable {
 
     public init(
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.workspaceId = workspaceId
     }
 }
@@ -519,8 +526,7 @@ extension AmpClientTypes {
             data: Foundation.Data? = nil,
             modifiedAt: Foundation.Date? = nil,
             status: AmpClientTypes.AlertManagerDefinitionStatus? = nil
-        )
-        {
+        ) {
             self.createdAt = createdAt
             self.data = data
             self.modifiedAt = modifiedAt
@@ -537,8 +543,7 @@ public struct DescribeAlertManagerDefinitionOutput: Swift.Sendable {
 
     public init(
         alertManagerDefinition: AmpClientTypes.AlertManagerDefinitionDescription? = nil
-    )
-    {
+    ) {
         self.alertManagerDefinition = alertManagerDefinition
     }
 }
@@ -558,8 +563,7 @@ public struct PutAlertManagerDefinitionInput: Swift.Sendable {
         clientToken: Swift.String? = nil,
         data: Foundation.Data? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.data = data
         self.workspaceId = workspaceId
@@ -574,8 +578,7 @@ public struct PutAlertManagerDefinitionOutput: Swift.Sendable {
 
     public init(
         status: AmpClientTypes.AlertManagerDefinitionStatus? = nil
-    )
-    {
+    ) {
         self.status = status
     }
 }
@@ -594,8 +597,7 @@ public struct GetDefaultScraperConfigurationOutput: Swift.Sendable {
 
     public init(
         configuration: Foundation.Data? = nil
-    )
-    {
+    ) {
         self.configuration = configuration
     }
 }
@@ -607,8 +609,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -619,8 +620,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -635,9 +635,24 @@ extension AmpClientTypes {
 
         public init(
             workspaceArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.workspaceArn = workspaceArn
+        }
+    }
+}
+
+extension AmpClientTypes {
+
+    /// The configuration identifies the CloudWatch dataset used as a scraper destination.
+    public struct CloudWatchConfiguration: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the CloudWatch dataset. To use the default dataset, specify arn:aws:cloudwatch:<region>:<account-id>:dataset/default.
+        /// This member is required.
+        public var datasetArn: Swift.String?
+
+        public init(
+            datasetArn: Swift.String? = nil
+        ) {
+            self.datasetArn = datasetArn
         }
     }
 }
@@ -648,7 +663,54 @@ extension AmpClientTypes {
     public enum Destination: Swift.Sendable {
         /// The Amazon Managed Service for Prometheus workspace to send metrics to.
         case ampconfiguration(AmpClientTypes.AmpConfiguration)
+        /// The CloudWatch dataset to send metrics to.
+        case cloudwatchconfiguration(AmpClientTypes.CloudWatchConfiguration)
         case sdkUnknown(Swift.String)
+    }
+}
+
+extension AmpClientTypes {
+
+    /// The configuration for exporting metrics to an Amazon OpenSearch Service domain.
+    public struct OpenSearchExporterConfiguration: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the Amazon OpenSearch Service domain.
+        /// This member is required.
+        public var domainArn: Swift.String?
+
+        public init(
+            domainArn: Swift.String? = nil
+        ) {
+            self.domainArn = domainArn
+        }
+    }
+}
+
+extension AmpClientTypes {
+
+    /// Contains the configuration for an exporter managed by the scraper.
+    public enum ExporterConfiguration: Swift.Sendable {
+        /// The configuration that the scraper uses to export metrics to an Amazon OpenSearch Service domain.
+        case opensearchconfiguration(AmpClientTypes.OpenSearchExporterConfiguration)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension AmpClientTypes {
+
+    /// Use this structure to enable cross-account access, so that you can use a target account to access Prometheus metrics from source accounts.
+    public struct RoleConfiguration: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the role used in the source account to enable cross-account scraping. For information about the contents of this policy, see [Cross-account setup](https://docs.aws.amazon.com/prometheus/latest/userguide/AMP-collector-how-to.html#cross-account-remote-write).
+        public var sourceRoleArn: Swift.String?
+        /// The Amazon Resource Name (ARN) of the role used in the target account to enable cross-account scraping. For information about the contents of this policy, see [Cross-account setup](https://docs.aws.amazon.com/prometheus/latest/userguide/AMP-collector-how-to.html#cross-account-remote-write).
+        public var targetRoleArn: Swift.String?
+
+        public init(
+            sourceRoleArn: Swift.String? = nil,
+            targetRoleArn: Swift.String? = nil
+        ) {
+            self.sourceRoleArn = sourceRoleArn
+            self.targetRoleArn = targetRoleArn
+        }
     }
 }
 
@@ -679,9 +741,29 @@ extension AmpClientTypes {
             clusterArn: Swift.String? = nil,
             securityGroupIds: [Swift.String]? = nil,
             subnetIds: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.clusterArn = clusterArn
+            self.securityGroupIds = securityGroupIds
+            self.subnetIds = subnetIds
+        }
+    }
+}
+
+extension AmpClientTypes {
+
+    /// The Amazon VPC configuration that specifies the network settings for a Prometheus collector to securely connect to Amazon MSK clusters. This configuration includes the security groups and subnets that control network access and placement for the collector.
+    public struct VpcConfiguration: Swift.Sendable {
+        /// The security group IDs that control network access for the Prometheus collector. These security groups must allow the collector to communicate with your Amazon MSK cluster on the required ports.
+        /// This member is required.
+        public var securityGroupIds: [Swift.String]?
+        /// The subnet IDs where the Prometheus collector will be deployed. The subnets must be in the same Amazon VPC as your Amazon MSK cluster and have network connectivity to the cluster.
+        /// This member is required.
+        public var subnetIds: [Swift.String]?
+
+        public init(
+            securityGroupIds: [Swift.String]? = nil,
+            subnetIds: [Swift.String]? = nil
+        ) {
             self.securityGroupIds = securityGroupIds
             self.subnetIds = subnetIds
         }
@@ -694,6 +776,8 @@ extension AmpClientTypes {
     public enum Source: Swift.Sendable {
         /// The Amazon EKS cluster from which a scraper collects metrics.
         case eksconfiguration(AmpClientTypes.EksConfiguration)
+        /// The Amazon VPC configuration for the Prometheus collector when connecting to Amazon MSK clusters. This configuration enables secure, private network connectivity between the collector and your Amazon MSK cluster within your Amazon VPC.
+        case vpcconfiguration(AmpClientTypes.VpcConfiguration)
         case sdkUnknown(Swift.String)
     }
 }
@@ -704,13 +788,17 @@ public struct CreateScraperInput: Swift.Sendable {
     public var alias: Swift.String?
     /// (Optional) A unique, case-sensitive identifier that you can provide to ensure the idempotency of the request.
     public var clientToken: Swift.String?
-    /// The Amazon Managed Service for Prometheus workspace to send metrics to.
+    /// The destination where the scraper sends the collected metrics. Valid destinations are Amazon Managed Service for Prometheus workspaces and CloudWatch datasets.
     /// This member is required.
     public var destination: AmpClientTypes.Destination?
+    /// The exporter configurations for the scraper. You can configure at most one Amazon OpenSearch Service domain. If you don't specify a value, the scraper is created without an exporter configuration.
+    public var exporters: [AmpClientTypes.ExporterConfiguration]?
+    /// Use this structure to enable cross-account access, so that you can use a target account to access Prometheus metrics from source accounts.
+    public var roleConfiguration: AmpClientTypes.RoleConfiguration?
     /// The configuration file to use in the new scraper. For more information, see [Scraper configuration](https://docs.aws.amazon.com/prometheus/latest/userguide/AMP-collector-how-to.html#AMP-collector-configuration) in the Amazon Managed Service for Prometheus User Guide.
     /// This member is required.
     public var scrapeConfiguration: AmpClientTypes.ScrapeConfiguration?
-    /// The Amazon EKS cluster from which the scraper will collect metrics.
+    /// The Amazon EKS or Amazon Web Services cluster from which the scraper will collect metrics.
     /// This member is required.
     public var source: AmpClientTypes.Source?
     /// (Optional) The list of tag keys and values to associate with the scraper.
@@ -720,14 +808,17 @@ public struct CreateScraperInput: Swift.Sendable {
         alias: Swift.String? = nil,
         clientToken: Swift.String? = nil,
         destination: AmpClientTypes.Destination? = nil,
+        exporters: [AmpClientTypes.ExporterConfiguration]? = nil,
+        roleConfiguration: AmpClientTypes.RoleConfiguration? = nil,
         scrapeConfiguration: AmpClientTypes.ScrapeConfiguration? = nil,
         source: AmpClientTypes.Source? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.alias = alias
         self.clientToken = clientToken
         self.destination = destination
+        self.exporters = exporters
+        self.roleConfiguration = roleConfiguration
         self.scrapeConfiguration = scrapeConfiguration
         self.source = source
         self.tags = tags
@@ -796,8 +887,7 @@ extension AmpClientTypes {
 
         public init(
             statusCode: AmpClientTypes.ScraperStatusCode? = nil
-        )
-        {
+        ) {
             self.statusCode = statusCode
         }
     }
@@ -822,8 +912,7 @@ public struct CreateScraperOutput: Swift.Sendable {
         scraperId: Swift.String? = nil,
         status: AmpClientTypes.ScraperStatus? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.scraperId = scraperId
         self.status = status
@@ -842,8 +931,7 @@ public struct DeleteScraperInput: Swift.Sendable {
     public init(
         clientToken: Swift.String? = nil,
         scraperId: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.scraperId = scraperId
     }
@@ -861,8 +949,7 @@ public struct DeleteScraperOutput: Swift.Sendable {
     public init(
         scraperId: Swift.String? = nil,
         status: AmpClientTypes.ScraperStatus? = nil
-    )
-    {
+    ) {
         self.scraperId = scraperId
         self.status = status
     }
@@ -876,8 +963,7 @@ public struct DescribeScraperInput: Swift.Sendable {
 
     public init(
         scraperId: Swift.String? = nil
-    )
-    {
+    ) {
         self.scraperId = scraperId
     }
 }
@@ -894,15 +980,19 @@ extension AmpClientTypes {
         /// The date and time that the scraper was created.
         /// This member is required.
         public var createdAt: Foundation.Date?
-        /// The Amazon Managed Service for Prometheus workspace the scraper sends metrics to.
+        /// The destination where the scraper sends metrics. Valid destinations are Amazon Managed Service for Prometheus workspaces and CloudWatch datasets.
         /// This member is required.
         public var destination: AmpClientTypes.Destination?
+        /// The exporter configurations for the scraper, if configured. The list contains at most one configuration for an Amazon OpenSearch Service domain.
+        public var exporters: [AmpClientTypes.ExporterConfiguration]?
         /// The date and time that the scraper was last modified.
         /// This member is required.
         public var lastModifiedAt: Foundation.Date?
         /// The Amazon Resource Name (ARN) of the IAM role that provides permissions for the scraper to discover and collect metrics on your behalf. For example, arn:aws:iam::123456789012:role/service-role/AmazonGrafanaServiceRole-12example.
         /// This member is required.
         public var roleArn: Swift.String?
+        /// This structure displays information about the IAM roles used for cross-account scraping configuration.
+        public var roleConfiguration: AmpClientTypes.RoleConfiguration?
         /// The configuration in use by the scraper.
         /// This member is required.
         public var scrapeConfiguration: AmpClientTypes.ScrapeConfiguration?
@@ -925,22 +1015,25 @@ extension AmpClientTypes {
             arn: Swift.String? = nil,
             createdAt: Foundation.Date? = nil,
             destination: AmpClientTypes.Destination? = nil,
+            exporters: [AmpClientTypes.ExporterConfiguration]? = nil,
             lastModifiedAt: Foundation.Date? = nil,
             roleArn: Swift.String? = nil,
+            roleConfiguration: AmpClientTypes.RoleConfiguration? = nil,
             scrapeConfiguration: AmpClientTypes.ScrapeConfiguration? = nil,
             scraperId: Swift.String? = nil,
             source: AmpClientTypes.Source? = nil,
             status: AmpClientTypes.ScraperStatus? = nil,
             statusReason: Swift.String? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.alias = alias
             self.arn = arn
             self.createdAt = createdAt
             self.destination = destination
+            self.exporters = exporters
             self.lastModifiedAt = lastModifiedAt
             self.roleArn = roleArn
+            self.roleConfiguration = roleConfiguration
             self.scrapeConfiguration = scrapeConfiguration
             self.scraperId = scraperId
             self.source = source
@@ -959,8 +1052,7 @@ public struct DescribeScraperOutput: Swift.Sendable {
 
     public init(
         scraper: AmpClientTypes.ScraperDescription? = nil
-    )
-    {
+    ) {
         self.scraper = scraper
     }
 }
@@ -978,8 +1070,7 @@ public struct ListScrapersInput: Swift.Sendable {
         filters: [Swift.String: [Swift.String]]? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.filters = filters
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -998,15 +1089,19 @@ extension AmpClientTypes {
         /// The date and time that the scraper was created.
         /// This member is required.
         public var createdAt: Foundation.Date?
-        /// The Amazon Managed Service for Prometheus workspace the scraper sends metrics to.
+        /// The destination where the scraper sends metrics. Valid destinations are Amazon Managed Service for Prometheus workspaces and CloudWatch datasets.
         /// This member is required.
         public var destination: AmpClientTypes.Destination?
+        /// The exporter configurations for the scraper, if configured. The list contains at most one configuration for an Amazon OpenSearch Service domain.
+        public var exporters: [AmpClientTypes.ExporterConfiguration]?
         /// The date and time that the scraper was last modified.
         /// This member is required.
         public var lastModifiedAt: Foundation.Date?
         /// The Amazon Resource Name (ARN) of the IAM role that provides permissions for the scraper to discover and collect metrics on your behalf.
         /// This member is required.
         public var roleArn: Swift.String?
+        /// This structure displays information about the IAM roles used for cross-account scraping configuration.
+        public var roleConfiguration: AmpClientTypes.RoleConfiguration?
         /// The ID of the scraper.
         /// This member is required.
         public var scraperId: Swift.String?
@@ -1026,21 +1121,24 @@ extension AmpClientTypes {
             arn: Swift.String? = nil,
             createdAt: Foundation.Date? = nil,
             destination: AmpClientTypes.Destination? = nil,
+            exporters: [AmpClientTypes.ExporterConfiguration]? = nil,
             lastModifiedAt: Foundation.Date? = nil,
             roleArn: Swift.String? = nil,
+            roleConfiguration: AmpClientTypes.RoleConfiguration? = nil,
             scraperId: Swift.String? = nil,
             source: AmpClientTypes.Source? = nil,
             status: AmpClientTypes.ScraperStatus? = nil,
             statusReason: Swift.String? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.alias = alias
             self.arn = arn
             self.createdAt = createdAt
             self.destination = destination
+            self.exporters = exporters
             self.lastModifiedAt = lastModifiedAt
             self.roleArn = roleArn
+            self.roleConfiguration = roleConfiguration
             self.scraperId = scraperId
             self.source = source
             self.status = status
@@ -1061,10 +1159,265 @@ public struct ListScrapersOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         scrapers: [AmpClientTypes.ScraperSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.scrapers = scrapers
+    }
+}
+
+public struct DeleteScraperLoggingConfigurationInput: Swift.Sendable {
+    /// A unique, case-sensitive identifier that you provide to ensure the request is processed exactly once.
+    public var clientToken: Swift.String?
+    /// The ID of the scraper whose logging configuration will be deleted.
+    /// This member is required.
+    public var scraperId: Swift.String?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        scraperId: Swift.String? = nil
+    ) {
+        self.clientToken = clientToken
+        self.scraperId = scraperId
+    }
+}
+
+public struct DescribeScraperLoggingConfigurationInput: Swift.Sendable {
+    /// The ID of the scraper whose logging configuration will be described.
+    /// This member is required.
+    public var scraperId: Swift.String?
+
+    public init(
+        scraperId: Swift.String? = nil
+    ) {
+        self.scraperId = scraperId
+    }
+}
+
+extension AmpClientTypes {
+
+    /// Configuration details for logging to CloudWatch Logs.
+    public struct CloudWatchLogDestination: Swift.Sendable {
+        /// The ARN of the CloudWatch log group to which the vended log data will be published. This log group must exist prior to calling this operation.
+        /// This member is required.
+        public var logGroupArn: Swift.String?
+
+        public init(
+            logGroupArn: Swift.String? = nil
+        ) {
+            self.logGroupArn = logGroupArn
+        }
+    }
+}
+
+extension AmpClientTypes {
+
+    /// The destination where scraper logs are sent.
+    public enum ScraperLoggingDestination: Swift.Sendable {
+        /// The CloudWatch Logs configuration for the scraper logging destination.
+        case cloudwatchlogs(AmpClientTypes.CloudWatchLogDestination)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension AmpClientTypes {
+
+    /// Configuration settings for a scraper component.
+    public struct ComponentConfig: Swift.Sendable {
+        /// Configuration options for the scraper component.
+        public var options: [Swift.String: Swift.String]?
+
+        public init(
+            options: [Swift.String: Swift.String]? = nil
+        ) {
+            self.options = options
+        }
+    }
+}
+
+extension AmpClientTypes {
+
+    public enum ScraperComponentType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Scraper collector component
+        case collector
+        /// Scraper exporter component
+        case exporter
+        /// Scraper service discoverer component
+        case serviceDiscovery
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ScraperComponentType] {
+            return [
+                .collector,
+                .exporter,
+                .serviceDiscovery
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .collector: return "COLLECTOR"
+            case .exporter: return "EXPORTER"
+            case .serviceDiscovery: return "SERVICE_DISCOVERY"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension AmpClientTypes {
+
+    /// A component of a Amazon Managed Service for Prometheus scraper that can be configured for logging.
+    public struct ScraperComponent: Swift.Sendable {
+        /// The configuration settings for the scraper component.
+        public var config: AmpClientTypes.ComponentConfig?
+        /// The type of the scraper component.
+        /// This member is required.
+        public var type: AmpClientTypes.ScraperComponentType?
+
+        public init(
+            config: AmpClientTypes.ComponentConfig? = nil,
+            type: AmpClientTypes.ScraperComponentType? = nil
+        ) {
+            self.config = config
+            self.type = type
+        }
+    }
+}
+
+extension AmpClientTypes {
+
+    public enum ScraperLoggingConfigurationStatusCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Scraper logging configuration is active.
+        case active
+        /// Scraper logging configuration is being created.
+        case creating
+        /// Scraper logging configuration creation failed.
+        case creationFailed
+        /// Scraper logging configuration is being deleted.
+        case deleting
+        /// Scraper logging configuration update failed.
+        case updateFailed
+        /// Scraper logging configuration is being updated.
+        case updating
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ScraperLoggingConfigurationStatusCode] {
+            return [
+                .active,
+                .creating,
+                .creationFailed,
+                .deleting,
+                .updateFailed,
+                .updating
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "ACTIVE"
+            case .creating: return "CREATING"
+            case .creationFailed: return "CREATION_FAILED"
+            case .deleting: return "DELETING"
+            case .updateFailed: return "UPDATE_FAILED"
+            case .updating: return "UPDATING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension AmpClientTypes {
+
+    /// The status of a scraper logging configuration.
+    public struct ScraperLoggingConfigurationStatus: Swift.Sendable {
+        /// The status code of the scraper logging configuration.
+        /// This member is required.
+        public var statusCode: AmpClientTypes.ScraperLoggingConfigurationStatusCode?
+        /// The reason for the current status of the scraper logging configuration.
+        public var statusReason: Swift.String?
+
+        public init(
+            statusCode: AmpClientTypes.ScraperLoggingConfigurationStatusCode? = nil,
+            statusReason: Swift.String? = nil
+        ) {
+            self.statusCode = statusCode
+            self.statusReason = statusReason
+        }
+    }
+}
+
+public struct DescribeScraperLoggingConfigurationOutput: Swift.Sendable {
+    /// The destination where scraper logs are sent.
+    /// This member is required.
+    public var loggingDestination: AmpClientTypes.ScraperLoggingDestination?
+    /// The date and time when the logging configuration was last modified.
+    /// This member is required.
+    public var modifiedAt: Foundation.Date?
+    /// The list of scraper components configured for logging.
+    /// This member is required.
+    public var scraperComponents: [AmpClientTypes.ScraperComponent]?
+    /// The ID of the scraper.
+    /// This member is required.
+    public var scraperId: Swift.String?
+    /// The status of the scraper logging configuration.
+    /// This member is required.
+    public var status: AmpClientTypes.ScraperLoggingConfigurationStatus?
+
+    public init(
+        loggingDestination: AmpClientTypes.ScraperLoggingDestination? = nil,
+        modifiedAt: Foundation.Date? = nil,
+        scraperComponents: [AmpClientTypes.ScraperComponent]? = nil,
+        scraperId: Swift.String? = nil,
+        status: AmpClientTypes.ScraperLoggingConfigurationStatus? = nil
+    ) {
+        self.loggingDestination = loggingDestination
+        self.modifiedAt = modifiedAt
+        self.scraperComponents = scraperComponents
+        self.scraperId = scraperId
+        self.status = status
+    }
+}
+
+public struct UpdateScraperLoggingConfigurationInput: Swift.Sendable {
+    /// The destination where scraper logs will be sent.
+    /// This member is required.
+    public var loggingDestination: AmpClientTypes.ScraperLoggingDestination?
+    /// The list of scraper components to configure for logging.
+    public var scraperComponents: [AmpClientTypes.ScraperComponent]?
+    /// The ID of the scraper whose logging configuration will be updated.
+    /// This member is required.
+    public var scraperId: Swift.String?
+
+    public init(
+        loggingDestination: AmpClientTypes.ScraperLoggingDestination? = nil,
+        scraperComponents: [AmpClientTypes.ScraperComponent]? = nil,
+        scraperId: Swift.String? = nil
+    ) {
+        self.loggingDestination = loggingDestination
+        self.scraperComponents = scraperComponents
+        self.scraperId = scraperId
+    }
+}
+
+public struct UpdateScraperLoggingConfigurationOutput: Swift.Sendable {
+    /// The status of the updated scraper logging configuration.
+    /// This member is required.
+    public var status: AmpClientTypes.ScraperLoggingConfigurationStatus?
+
+    public init(
+        status: AmpClientTypes.ScraperLoggingConfigurationStatus? = nil
+    ) {
+        self.status = status
     }
 }
 
@@ -1073,8 +1426,12 @@ public struct UpdateScraperInput: Swift.Sendable {
     public var alias: Swift.String?
     /// A unique identifier that you can provide to ensure the idempotency of the request. Case-sensitive.
     public var clientToken: Swift.String?
-    /// The new Amazon Managed Service for Prometheus workspace to send metrics to.
+    /// The new destination where the scraper sends metrics. Valid destinations are Amazon Managed Service for Prometheus workspaces and CloudWatch datasets.
     public var destination: AmpClientTypes.Destination?
+    /// The exporter configurations for the scraper. You can configure at most one Amazon OpenSearch Service domain. If you don't specify a value, the existing exporter configuration remains unchanged.
+    public var exporters: [AmpClientTypes.ExporterConfiguration]?
+    /// Use this structure to enable cross-account access, so that you can use a target account to access Prometheus metrics from source accounts.
+    public var roleConfiguration: AmpClientTypes.RoleConfiguration?
     /// Contains the base-64 encoded YAML configuration for the scraper. For more information about configuring a scraper, see [Using an Amazon Web Services managed collector](https://docs.aws.amazon.com/prometheus/latest/userguide/AMP-collector-how-to.html) in the Amazon Managed Service for Prometheus User Guide.
     public var scrapeConfiguration: AmpClientTypes.ScrapeConfiguration?
     /// The ID of the scraper to update.
@@ -1085,13 +1442,16 @@ public struct UpdateScraperInput: Swift.Sendable {
         alias: Swift.String? = nil,
         clientToken: Swift.String? = nil,
         destination: AmpClientTypes.Destination? = nil,
+        exporters: [AmpClientTypes.ExporterConfiguration]? = nil,
+        roleConfiguration: AmpClientTypes.RoleConfiguration? = nil,
         scrapeConfiguration: AmpClientTypes.ScrapeConfiguration? = nil,
         scraperId: Swift.String? = nil
-    )
-    {
+    ) {
         self.alias = alias
         self.clientToken = clientToken
         self.destination = destination
+        self.exporters = exporters
+        self.roleConfiguration = roleConfiguration
         self.scrapeConfiguration = scrapeConfiguration
         self.scraperId = scraperId
     }
@@ -1115,8 +1475,7 @@ public struct UpdateScraperOutput: Swift.Sendable {
         scraperId: Swift.String? = nil,
         status: AmpClientTypes.ScraperStatus? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.scraperId = scraperId
         self.status = status
@@ -1135,8 +1494,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -1158,8 +1516,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -1168,6 +1525,464 @@ public struct UntagResourceInput: Swift.Sendable {
 public struct UntagResourceOutput: Swift.Sendable {
 
     public init() { }
+}
+
+extension AmpClientTypes {
+
+    /// Configuration for threshold settings that determine when values near expected values should be ignored during anomaly detection.
+    public enum IgnoreNearExpected: Swift.Sendable {
+        /// The absolute amount by which values can differ from expected values before being considered anomalous.
+        case amount(Swift.Double)
+        /// The ratio by which values can differ from expected values before being considered anomalous.
+        case ratio(Swift.Double)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension AmpClientTypes {
+
+    /// Configuration for the Random Cut Forest algorithm used for anomaly detection in time-series data.
+    public struct RandomCutForestConfiguration: Swift.Sendable {
+        /// Configuration for ignoring values that are near expected values from above during anomaly detection.
+        public var ignoreNearExpectedFromAbove: AmpClientTypes.IgnoreNearExpected?
+        /// Configuration for ignoring values that are near expected values from below during anomaly detection.
+        public var ignoreNearExpectedFromBelow: AmpClientTypes.IgnoreNearExpected?
+        /// The Prometheus query used to retrieve the time-series data for anomaly detection. Random Cut Forest queries must be wrapped by a supported PromQL aggregation operator. For more information, see [Aggregation operators](https://prometheus.io/docs/prometheus/latest/querying/operators/#aggregation-operators) on the Prometheus docs website. Supported PromQL aggregation operators: avg, count, group, max, min, quantile, stddev, stdvar, and sum.
+        /// This member is required.
+        public var query: Swift.String?
+        /// The number of data points sampled from the input stream for the Random Cut Forest algorithm. The default number is 256 consecutive data points.
+        public var sampleSize: Swift.Int?
+        /// The number of consecutive data points used to create a shingle for the Random Cut Forest algorithm. The default number is 8 consecutive data points.
+        public var shingleSize: Swift.Int?
+
+        public init(
+            ignoreNearExpectedFromAbove: AmpClientTypes.IgnoreNearExpected? = nil,
+            ignoreNearExpectedFromBelow: AmpClientTypes.IgnoreNearExpected? = nil,
+            query: Swift.String? = nil,
+            sampleSize: Swift.Int? = 256,
+            shingleSize: Swift.Int? = 8
+        ) {
+            self.ignoreNearExpectedFromAbove = ignoreNearExpectedFromAbove
+            self.ignoreNearExpectedFromBelow = ignoreNearExpectedFromBelow
+            self.query = query
+            self.sampleSize = sampleSize
+            self.shingleSize = shingleSize
+        }
+    }
+}
+
+extension AmpClientTypes {
+
+    /// The configuration for the anomaly detection algorithm.
+    public enum AnomalyDetectorConfiguration: Swift.Sendable {
+        /// The Random Cut Forest algorithm configuration for anomaly detection.
+        case randomcutforest(AmpClientTypes.RandomCutForestConfiguration)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension AmpClientTypes {
+
+    /// Specifies the action to take when data is missing during anomaly detection evaluation.
+    public enum AnomalyDetectorMissingDataAction: Swift.Sendable {
+        /// Marks missing data points as anomalies.
+        case markasanomaly(Swift.Bool)
+        /// Skips evaluation when data is missing.
+        case skip(Swift.Bool)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+public struct CreateAnomalyDetectorInput: Swift.Sendable {
+    /// A user-friendly name for the anomaly detector.
+    /// This member is required.
+    public var alias: Swift.String?
+    /// A unique, case-sensitive identifier that you provide to ensure the idempotency of the request.
+    public var clientToken: Swift.String?
+    /// The algorithm configuration for the anomaly detector.
+    /// This member is required.
+    public var configuration: AmpClientTypes.AnomalyDetectorConfiguration?
+    /// The frequency, in seconds, at which the anomaly detector evaluates metrics. The default value is 60 seconds.
+    public var evaluationIntervalInSeconds: Swift.Int?
+    /// The Amazon Managed Service for Prometheus metric labels to associate with the anomaly detector.
+    public var labels: [Swift.String: Swift.String]?
+    /// Specifies the action to take when data is missing during evaluation.
+    public var missingDataAction: AmpClientTypes.AnomalyDetectorMissingDataAction?
+    /// The metadata to apply to the anomaly detector to assist with categorization and organization.
+    public var tags: [Swift.String: Swift.String]?
+    /// The identifier of the workspace where the anomaly detector will be created.
+    /// This member is required.
+    public var workspaceId: Swift.String?
+
+    public init(
+        alias: Swift.String? = nil,
+        clientToken: Swift.String? = nil,
+        configuration: AmpClientTypes.AnomalyDetectorConfiguration? = nil,
+        evaluationIntervalInSeconds: Swift.Int? = nil,
+        labels: [Swift.String: Swift.String]? = nil,
+        missingDataAction: AmpClientTypes.AnomalyDetectorMissingDataAction? = nil,
+        tags: [Swift.String: Swift.String]? = nil,
+        workspaceId: Swift.String? = nil
+    ) {
+        self.alias = alias
+        self.clientToken = clientToken
+        self.configuration = configuration
+        self.evaluationIntervalInSeconds = evaluationIntervalInSeconds
+        self.labels = labels
+        self.missingDataAction = missingDataAction
+        self.tags = tags
+        self.workspaceId = workspaceId
+    }
+}
+
+extension AmpClientTypes {
+
+    public enum AnomalyDetectorStatusCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case active
+        case creating
+        case creationFailed
+        case deleting
+        case deletionFailed
+        case updateFailed
+        case updating
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AnomalyDetectorStatusCode] {
+            return [
+                .active,
+                .creating,
+                .creationFailed,
+                .deleting,
+                .deletionFailed,
+                .updateFailed,
+                .updating
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "ACTIVE"
+            case .creating: return "CREATING"
+            case .creationFailed: return "CREATION_FAILED"
+            case .deleting: return "DELETING"
+            case .deletionFailed: return "DELETION_FAILED"
+            case .updateFailed: return "UPDATE_FAILED"
+            case .updating: return "UPDATING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension AmpClientTypes {
+
+    /// The status information of an anomaly detector.
+    public struct AnomalyDetectorStatus: Swift.Sendable {
+        /// The status code of the anomaly detector.
+        /// This member is required.
+        public var statusCode: AmpClientTypes.AnomalyDetectorStatusCode?
+        /// A description of the current status of the anomaly detector.
+        public var statusReason: Swift.String?
+
+        public init(
+            statusCode: AmpClientTypes.AnomalyDetectorStatusCode? = nil,
+            statusReason: Swift.String? = nil
+        ) {
+            self.statusCode = statusCode
+            self.statusReason = statusReason
+        }
+    }
+}
+
+public struct CreateAnomalyDetectorOutput: Swift.Sendable {
+    /// The unique identifier of the created anomaly detector.
+    /// This member is required.
+    public var anomalyDetectorId: Swift.String?
+    /// The Amazon Resource Name (ARN) of the created anomaly detector.
+    /// This member is required.
+    public var arn: Swift.String?
+    /// The status information of the created anomaly detector.
+    /// This member is required.
+    public var status: AmpClientTypes.AnomalyDetectorStatus?
+    /// The tags applied to the created anomaly detector.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        anomalyDetectorId: Swift.String? = nil,
+        arn: Swift.String? = nil,
+        status: AmpClientTypes.AnomalyDetectorStatus? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.anomalyDetectorId = anomalyDetectorId
+        self.arn = arn
+        self.status = status
+        self.tags = tags
+    }
+}
+
+public struct DeleteAnomalyDetectorInput: Swift.Sendable {
+    /// The identifier of the anomaly detector to delete.
+    /// This member is required.
+    public var anomalyDetectorId: Swift.String?
+    /// A unique, case-sensitive identifier that you provide to ensure the idempotency of the request.
+    public var clientToken: Swift.String?
+    /// The identifier of the workspace containing the anomaly detector to delete.
+    /// This member is required.
+    public var workspaceId: Swift.String?
+
+    public init(
+        anomalyDetectorId: Swift.String? = nil,
+        clientToken: Swift.String? = nil,
+        workspaceId: Swift.String? = nil
+    ) {
+        self.anomalyDetectorId = anomalyDetectorId
+        self.clientToken = clientToken
+        self.workspaceId = workspaceId
+    }
+}
+
+public struct DescribeAnomalyDetectorInput: Swift.Sendable {
+    /// The identifier of the anomaly detector to describe.
+    /// This member is required.
+    public var anomalyDetectorId: Swift.String?
+    /// The identifier of the workspace containing the anomaly detector.
+    /// This member is required.
+    public var workspaceId: Swift.String?
+
+    public init(
+        anomalyDetectorId: Swift.String? = nil,
+        workspaceId: Swift.String? = nil
+    ) {
+        self.anomalyDetectorId = anomalyDetectorId
+        self.workspaceId = workspaceId
+    }
+}
+
+extension AmpClientTypes {
+
+    /// Detailed information about an anomaly detector.
+    public struct AnomalyDetectorDescription: Swift.Sendable {
+        /// The user-friendly name of the anomaly detector.
+        /// This member is required.
+        public var alias: Swift.String?
+        /// The unique identifier of the anomaly detector.
+        /// This member is required.
+        public var anomalyDetectorId: Swift.String?
+        /// The Amazon Resource Name (ARN) of the anomaly detector.
+        /// This member is required.
+        public var arn: Swift.String?
+        /// The algorithm configuration of the anomaly detector.
+        public var configuration: AmpClientTypes.AnomalyDetectorConfiguration?
+        /// The timestamp when the anomaly detector was created.
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// The frequency, in seconds, at which the anomaly detector evaluates metrics.
+        public var evaluationIntervalInSeconds: Swift.Int?
+        /// The Amazon Managed Service for Prometheus metric labels associated with the anomaly detector.
+        public var labels: [Swift.String: Swift.String]?
+        /// The action taken when data is missing during evaluation.
+        public var missingDataAction: AmpClientTypes.AnomalyDetectorMissingDataAction?
+        /// The timestamp when the anomaly detector was last modified.
+        /// This member is required.
+        public var modifiedAt: Foundation.Date?
+        /// The current status of the anomaly detector.
+        /// This member is required.
+        public var status: AmpClientTypes.AnomalyDetectorStatus?
+        /// The tags applied to the anomaly detector.
+        public var tags: [Swift.String: Swift.String]?
+
+        public init(
+            alias: Swift.String? = nil,
+            anomalyDetectorId: Swift.String? = nil,
+            arn: Swift.String? = nil,
+            configuration: AmpClientTypes.AnomalyDetectorConfiguration? = nil,
+            createdAt: Foundation.Date? = nil,
+            evaluationIntervalInSeconds: Swift.Int? = nil,
+            labels: [Swift.String: Swift.String]? = nil,
+            missingDataAction: AmpClientTypes.AnomalyDetectorMissingDataAction? = nil,
+            modifiedAt: Foundation.Date? = nil,
+            status: AmpClientTypes.AnomalyDetectorStatus? = nil,
+            tags: [Swift.String: Swift.String]? = nil
+        ) {
+            self.alias = alias
+            self.anomalyDetectorId = anomalyDetectorId
+            self.arn = arn
+            self.configuration = configuration
+            self.createdAt = createdAt
+            self.evaluationIntervalInSeconds = evaluationIntervalInSeconds
+            self.labels = labels
+            self.missingDataAction = missingDataAction
+            self.modifiedAt = modifiedAt
+            self.status = status
+            self.tags = tags
+        }
+    }
+}
+
+public struct DescribeAnomalyDetectorOutput: Swift.Sendable {
+    /// The detailed information about the anomaly detector.
+    /// This member is required.
+    public var anomalyDetector: AmpClientTypes.AnomalyDetectorDescription?
+
+    public init(
+        anomalyDetector: AmpClientTypes.AnomalyDetectorDescription? = nil
+    ) {
+        self.anomalyDetector = anomalyDetector
+    }
+}
+
+public struct ListAnomalyDetectorsInput: Swift.Sendable {
+    /// Filters the results to anomaly detectors with the specified alias.
+    public var alias: Swift.String?
+    /// The maximum number of results to return in a single call. Valid range is 1 to 1000.
+    public var maxResults: Swift.Int?
+    /// The pagination token to continue retrieving results.
+    public var nextToken: Swift.String?
+    /// The identifier of the workspace containing the anomaly detectors to list.
+    /// This member is required.
+    public var workspaceId: Swift.String?
+
+    public init(
+        alias: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        workspaceId: Swift.String? = nil
+    ) {
+        self.alias = alias
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.workspaceId = workspaceId
+    }
+}
+
+extension AmpClientTypes {
+
+    /// Summary information about an anomaly detector for list operations.
+    public struct AnomalyDetectorSummary: Swift.Sendable {
+        /// The user-friendly name of the anomaly detector.
+        /// This member is required.
+        public var alias: Swift.String?
+        /// The unique identifier of the anomaly detector.
+        /// This member is required.
+        public var anomalyDetectorId: Swift.String?
+        /// The Amazon Resource Name (ARN) of the anomaly detector.
+        /// This member is required.
+        public var arn: Swift.String?
+        /// The timestamp when the anomaly detector was created.
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// The timestamp when the anomaly detector was last modified.
+        /// This member is required.
+        public var modifiedAt: Foundation.Date?
+        /// The current status of the anomaly detector.
+        /// This member is required.
+        public var status: AmpClientTypes.AnomalyDetectorStatus?
+        /// The tags applied to the anomaly detector.
+        public var tags: [Swift.String: Swift.String]?
+
+        public init(
+            alias: Swift.String? = nil,
+            anomalyDetectorId: Swift.String? = nil,
+            arn: Swift.String? = nil,
+            createdAt: Foundation.Date? = nil,
+            modifiedAt: Foundation.Date? = nil,
+            status: AmpClientTypes.AnomalyDetectorStatus? = nil,
+            tags: [Swift.String: Swift.String]? = nil
+        ) {
+            self.alias = alias
+            self.anomalyDetectorId = anomalyDetectorId
+            self.arn = arn
+            self.createdAt = createdAt
+            self.modifiedAt = modifiedAt
+            self.status = status
+            self.tags = tags
+        }
+    }
+}
+
+public struct ListAnomalyDetectorsOutput: Swift.Sendable {
+    /// The list of anomaly detectors in the workspace.
+    /// This member is required.
+    public var anomalyDetectors: [AmpClientTypes.AnomalyDetectorSummary]?
+    /// The pagination token to retrieve the next set of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        anomalyDetectors: [AmpClientTypes.AnomalyDetectorSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.anomalyDetectors = anomalyDetectors
+        self.nextToken = nextToken
+    }
+}
+
+public struct PutAnomalyDetectorInput: Swift.Sendable {
+    /// The identifier of the anomaly detector to update.
+    /// This member is required.
+    public var anomalyDetectorId: Swift.String?
+    /// A unique, case-sensitive identifier that you provide to ensure the idempotency of the request.
+    public var clientToken: Swift.String?
+    /// The algorithm configuration for the anomaly detector.
+    /// This member is required.
+    public var configuration: AmpClientTypes.AnomalyDetectorConfiguration?
+    /// The frequency, in seconds, at which the anomaly detector evaluates metrics.
+    public var evaluationIntervalInSeconds: Swift.Int?
+    /// The Amazon Managed Service for Prometheus metric labels to associate with the anomaly detector.
+    public var labels: [Swift.String: Swift.String]?
+    /// Specifies the action to take when data is missing during evaluation.
+    public var missingDataAction: AmpClientTypes.AnomalyDetectorMissingDataAction?
+    /// The identifier of the workspace containing the anomaly detector to update.
+    /// This member is required.
+    public var workspaceId: Swift.String?
+
+    public init(
+        anomalyDetectorId: Swift.String? = nil,
+        clientToken: Swift.String? = nil,
+        configuration: AmpClientTypes.AnomalyDetectorConfiguration? = nil,
+        evaluationIntervalInSeconds: Swift.Int? = nil,
+        labels: [Swift.String: Swift.String]? = nil,
+        missingDataAction: AmpClientTypes.AnomalyDetectorMissingDataAction? = nil,
+        workspaceId: Swift.String? = nil
+    ) {
+        self.anomalyDetectorId = anomalyDetectorId
+        self.clientToken = clientToken
+        self.configuration = configuration
+        self.evaluationIntervalInSeconds = evaluationIntervalInSeconds
+        self.labels = labels
+        self.missingDataAction = missingDataAction
+        self.workspaceId = workspaceId
+    }
+}
+
+public struct PutAnomalyDetectorOutput: Swift.Sendable {
+    /// The unique identifier of the updated anomaly detector.
+    /// This member is required.
+    public var anomalyDetectorId: Swift.String?
+    /// The Amazon Resource Name (ARN) of the updated anomaly detector.
+    /// This member is required.
+    public var arn: Swift.String?
+    /// The status information of the updated anomaly detector.
+    /// This member is required.
+    public var status: AmpClientTypes.AnomalyDetectorStatus?
+    /// The tags applied to the updated anomaly detector.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        anomalyDetectorId: Swift.String? = nil,
+        arn: Swift.String? = nil,
+        status: AmpClientTypes.AnomalyDetectorStatus? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.anomalyDetectorId = anomalyDetectorId
+        self.arn = arn
+        self.status = status
+        self.tags = tags
+    }
 }
 
 /// Represents the input of a CreateWorkspace operation.
@@ -1186,8 +2001,7 @@ public struct CreateWorkspaceInput: Swift.Sendable {
         clientToken: Swift.String? = nil,
         kmsKeyArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.alias = alias
         self.clientToken = clientToken
         self.kmsKeyArn = kmsKeyArn
@@ -1249,8 +2063,7 @@ extension AmpClientTypes {
 
         public init(
             statusCode: AmpClientTypes.WorkspaceStatusCode? = nil
-        )
-        {
+        ) {
             self.statusCode = statusCode
         }
     }
@@ -1278,8 +2091,7 @@ public struct CreateWorkspaceOutput: Swift.Sendable {
         status: AmpClientTypes.WorkspaceStatus? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.kmsKeyArn = kmsKeyArn
         self.status = status
@@ -1299,8 +2111,7 @@ public struct DeleteWorkspaceInput: Swift.Sendable {
     public init(
         clientToken: Swift.String? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.workspaceId = workspaceId
     }
@@ -1314,8 +2125,7 @@ public struct DescribeWorkspaceInput: Swift.Sendable {
 
     public init(
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.workspaceId = workspaceId
     }
 }
@@ -1354,8 +2164,7 @@ extension AmpClientTypes {
             status: AmpClientTypes.WorkspaceStatus? = nil,
             tags: [Swift.String: Swift.String]? = nil,
             workspaceId: Swift.String? = nil
-        )
-        {
+        ) {
             self.alias = alias
             self.arn = arn
             self.createdAt = createdAt
@@ -1376,8 +2185,7 @@ public struct DescribeWorkspaceOutput: Swift.Sendable {
 
     public init(
         workspace: AmpClientTypes.WorkspaceDescription? = nil
-    )
-    {
+    ) {
         self.workspace = workspace
     }
 }
@@ -1395,8 +2203,7 @@ public struct ListWorkspacesInput: Swift.Sendable {
         alias: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.alias = alias
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -1434,8 +2241,7 @@ extension AmpClientTypes {
             status: AmpClientTypes.WorkspaceStatus? = nil,
             tags: [Swift.String: Swift.String]? = nil,
             workspaceId: Swift.String? = nil
-        )
-        {
+        ) {
             self.alias = alias
             self.arn = arn
             self.createdAt = createdAt
@@ -1458,8 +2264,7 @@ public struct ListWorkspacesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         workspaces: [AmpClientTypes.WorkspaceSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.workspaces = workspaces
     }
@@ -1480,8 +2285,7 @@ public struct CreateLoggingConfigurationInput: Swift.Sendable {
         clientToken: Swift.String? = nil,
         logGroupArn: Swift.String? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.logGroupArn = logGroupArn
         self.workspaceId = workspaceId
@@ -1540,7 +2344,7 @@ extension AmpClientTypes {
 
     /// The status of the logging configuration.
     public struct LoggingConfigurationStatus: Swift.Sendable {
-        /// The current status of the logging configuration.
+        /// The current status of the current rules and alerting logging configuration. These logging configurations are only for rules and alerting logs.
         /// This member is required.
         public var statusCode: AmpClientTypes.LoggingConfigurationStatusCode?
         /// If failed, the reason for the failure.
@@ -1549,8 +2353,7 @@ extension AmpClientTypes {
         public init(
             statusCode: AmpClientTypes.LoggingConfigurationStatusCode? = nil,
             statusReason: Swift.String? = nil
-        )
-        {
+        ) {
             self.statusCode = statusCode
             self.statusReason = statusReason
         }
@@ -1565,8 +2368,7 @@ public struct CreateLoggingConfigurationOutput: Swift.Sendable {
 
     public init(
         status: AmpClientTypes.LoggingConfigurationStatus? = nil
-    )
-    {
+    ) {
         self.status = status
     }
 }
@@ -1582,8 +2384,7 @@ public struct DeleteLoggingConfigurationInput: Swift.Sendable {
     public init(
         clientToken: Swift.String? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.workspaceId = workspaceId
     }
@@ -1597,15 +2398,14 @@ public struct DescribeLoggingConfigurationInput: Swift.Sendable {
 
     public init(
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.workspaceId = workspaceId
     }
 }
 
 extension AmpClientTypes {
 
-    /// Contains information about the logging configuration for the workspace.
+    /// Contains information about the current rules and alerting logging configuration for the workspace. These logging configurations are only for rules and alerting logs.
     public struct LoggingConfigurationMetadata: Swift.Sendable {
         /// The date and time that the logging configuration was created.
         /// This member is required.
@@ -1629,8 +2429,7 @@ extension AmpClientTypes {
             modifiedAt: Foundation.Date? = nil,
             status: AmpClientTypes.LoggingConfigurationStatus? = nil,
             workspace: Swift.String? = nil
-        )
-        {
+        ) {
             self.createdAt = createdAt
             self.logGroupArn = logGroupArn
             self.modifiedAt = modifiedAt
@@ -1648,8 +2447,7 @@ public struct DescribeLoggingConfigurationOutput: Swift.Sendable {
 
     public init(
         loggingConfiguration: AmpClientTypes.LoggingConfigurationMetadata? = nil
-    )
-    {
+    ) {
         self.loggingConfiguration = loggingConfiguration
     }
 }
@@ -1669,8 +2467,7 @@ public struct UpdateLoggingConfigurationInput: Swift.Sendable {
         clientToken: Swift.String? = nil,
         logGroupArn: Swift.String? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.logGroupArn = logGroupArn
         self.workspaceId = workspaceId
@@ -1685,8 +2482,253 @@ public struct UpdateLoggingConfigurationOutput: Swift.Sendable {
 
     public init(
         status: AmpClientTypes.LoggingConfigurationStatus? = nil
-    )
-    {
+    ) {
+        self.status = status
+    }
+}
+
+extension AmpClientTypes {
+
+    /// Filtering criteria that determine which queries are logged.
+    public struct LoggingFilter: Swift.Sendable {
+        /// The Query Samples Processed (QSP) threshold above which queries will be logged. Queries processing more samples than this threshold will be captured in logs.
+        /// This member is required.
+        public var qspThreshold: Swift.Int?
+
+        public init(
+            qspThreshold: Swift.Int? = nil
+        ) {
+            self.qspThreshold = qspThreshold
+        }
+    }
+}
+
+extension AmpClientTypes {
+
+    /// Defines a destination and its associated filtering criteria for query logging.
+    public struct LoggingDestination: Swift.Sendable {
+        /// Configuration details for logging to CloudWatch Logs.
+        /// This member is required.
+        public var cloudWatchLogs: AmpClientTypes.CloudWatchLogDestination?
+        /// Filtering criteria that determine which queries are logged.
+        /// This member is required.
+        public var filters: AmpClientTypes.LoggingFilter?
+
+        public init(
+            cloudWatchLogs: AmpClientTypes.CloudWatchLogDestination? = nil,
+            filters: AmpClientTypes.LoggingFilter? = nil
+        ) {
+            self.cloudWatchLogs = cloudWatchLogs
+            self.filters = filters
+        }
+    }
+}
+
+public struct CreateQueryLoggingConfigurationInput: Swift.Sendable {
+    /// (Optional) A unique, case-sensitive identifier that you can provide to ensure the idempotency of the request.
+    public var clientToken: Swift.String?
+    /// The destinations where query logs will be sent. Only CloudWatch Logs destination is supported. The list must contain exactly one element.
+    /// This member is required.
+    public var destinations: [AmpClientTypes.LoggingDestination]?
+    /// The ID of the workspace for which to create the query logging configuration.
+    /// This member is required.
+    public var workspaceId: Swift.String?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        destinations: [AmpClientTypes.LoggingDestination]? = nil,
+        workspaceId: Swift.String? = nil
+    ) {
+        self.clientToken = clientToken
+        self.destinations = destinations
+        self.workspaceId = workspaceId
+    }
+}
+
+extension AmpClientTypes {
+
+    public enum QueryLoggingConfigurationStatusCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Query logging configuration is active.
+        case active
+        /// Query logging configuration is being created.
+        case creating
+        /// Query logging configuration creation failed.
+        case creationFailed
+        /// Query logging configuration is being deleted.
+        case deleting
+        /// Query logging configuration update failed.
+        case updateFailed
+        /// Query logging configuration is being updated.
+        case updating
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [QueryLoggingConfigurationStatusCode] {
+            return [
+                .active,
+                .creating,
+                .creationFailed,
+                .deleting,
+                .updateFailed,
+                .updating
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "ACTIVE"
+            case .creating: return "CREATING"
+            case .creationFailed: return "CREATION_FAILED"
+            case .deleting: return "DELETING"
+            case .updateFailed: return "UPDATE_FAILED"
+            case .updating: return "UPDATING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension AmpClientTypes {
+
+    /// The status information for a query logging configuration.
+    public struct QueryLoggingConfigurationStatus: Swift.Sendable {
+        /// The current status of the query logging configuration.
+        /// This member is required.
+        public var statusCode: AmpClientTypes.QueryLoggingConfigurationStatusCode?
+        /// If there is a failure, the reason for the failure.
+        public var statusReason: Swift.String?
+
+        public init(
+            statusCode: AmpClientTypes.QueryLoggingConfigurationStatusCode? = nil,
+            statusReason: Swift.String? = nil
+        ) {
+            self.statusCode = statusCode
+            self.statusReason = statusReason
+        }
+    }
+}
+
+public struct CreateQueryLoggingConfigurationOutput: Swift.Sendable {
+    /// The current status of the query logging configuration.
+    /// This member is required.
+    public var status: AmpClientTypes.QueryLoggingConfigurationStatus?
+
+    public init(
+        status: AmpClientTypes.QueryLoggingConfigurationStatus? = nil
+    ) {
+        self.status = status
+    }
+}
+
+public struct DeleteQueryLoggingConfigurationInput: Swift.Sendable {
+    /// (Optional) A unique, case-sensitive identifier that you can provide to ensure the idempotency of the request.
+    public var clientToken: Swift.String?
+    /// The ID of the workspace from which to delete the query logging configuration.
+    /// This member is required.
+    public var workspaceId: Swift.String?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        workspaceId: Swift.String? = nil
+    ) {
+        self.clientToken = clientToken
+        self.workspaceId = workspaceId
+    }
+}
+
+public struct DescribeQueryLoggingConfigurationInput: Swift.Sendable {
+    /// The ID of the workspace for which to retrieve the query logging configuration.
+    /// This member is required.
+    public var workspaceId: Swift.String?
+
+    public init(
+        workspaceId: Swift.String? = nil
+    ) {
+        self.workspaceId = workspaceId
+    }
+}
+
+extension AmpClientTypes {
+
+    /// The metadata for a query logging configuration.
+    public struct QueryLoggingConfigurationMetadata: Swift.Sendable {
+        /// The date and time when the query logging configuration was created.
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// The configured destinations for the query logging configuration.
+        /// This member is required.
+        public var destinations: [AmpClientTypes.LoggingDestination]?
+        /// The date and time when the query logging configuration was last modified.
+        /// This member is required.
+        public var modifiedAt: Foundation.Date?
+        /// The current status of the query logging configuration.
+        /// This member is required.
+        public var status: AmpClientTypes.QueryLoggingConfigurationStatus?
+        /// The ID of the workspace associated with this query logging configuration.
+        /// This member is required.
+        public var workspace: Swift.String?
+
+        public init(
+            createdAt: Foundation.Date? = nil,
+            destinations: [AmpClientTypes.LoggingDestination]? = nil,
+            modifiedAt: Foundation.Date? = nil,
+            status: AmpClientTypes.QueryLoggingConfigurationStatus? = nil,
+            workspace: Swift.String? = nil
+        ) {
+            self.createdAt = createdAt
+            self.destinations = destinations
+            self.modifiedAt = modifiedAt
+            self.status = status
+            self.workspace = workspace
+        }
+    }
+}
+
+public struct DescribeQueryLoggingConfigurationOutput: Swift.Sendable {
+    /// The detailed information about the query logging configuration for the specified workspace.
+    /// This member is required.
+    public var queryLoggingConfiguration: AmpClientTypes.QueryLoggingConfigurationMetadata?
+
+    public init(
+        queryLoggingConfiguration: AmpClientTypes.QueryLoggingConfigurationMetadata? = nil
+    ) {
+        self.queryLoggingConfiguration = queryLoggingConfiguration
+    }
+}
+
+public struct UpdateQueryLoggingConfigurationInput: Swift.Sendable {
+    /// (Optional) A unique, case-sensitive identifier that you can provide to ensure the idempotency of the request.
+    public var clientToken: Swift.String?
+    /// The destinations where query logs will be sent. Only CloudWatch Logs destination is supported. The list must contain exactly one element.
+    /// This member is required.
+    public var destinations: [AmpClientTypes.LoggingDestination]?
+    /// The ID of the workspace for which to update the query logging configuration.
+    /// This member is required.
+    public var workspaceId: Swift.String?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        destinations: [AmpClientTypes.LoggingDestination]? = nil,
+        workspaceId: Swift.String? = nil
+    ) {
+        self.clientToken = clientToken
+        self.destinations = destinations
+        self.workspaceId = workspaceId
+    }
+}
+
+public struct UpdateQueryLoggingConfigurationOutput: Swift.Sendable {
+    /// The current status of the query logging configuration.
+    /// This member is required.
+    public var status: AmpClientTypes.QueryLoggingConfigurationStatus?
+
+    public init(
+        status: AmpClientTypes.QueryLoggingConfigurationStatus? = nil
+    ) {
         self.status = status
     }
 }
@@ -1713,8 +2755,7 @@ public struct CreateRuleGroupsNamespaceInput: Swift.Sendable {
         name: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.data = data
         self.name = name
@@ -1784,8 +2825,7 @@ extension AmpClientTypes {
         public init(
             statusCode: AmpClientTypes.RuleGroupsNamespaceStatusCode? = nil,
             statusReason: Swift.String? = nil
-        )
-        {
+        ) {
             self.statusCode = statusCode
             self.statusReason = statusReason
         }
@@ -1811,8 +2851,7 @@ public struct CreateRuleGroupsNamespaceOutput: Swift.Sendable {
         name: Swift.String? = nil,
         status: AmpClientTypes.RuleGroupsNamespaceStatus? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.name = name
         self.status = status
@@ -1835,8 +2874,7 @@ public struct DeleteRuleGroupsNamespaceInput: Swift.Sendable {
         clientToken: Swift.String? = nil,
         name: Swift.String? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.name = name
         self.workspaceId = workspaceId
@@ -1855,8 +2893,7 @@ public struct DescribeRuleGroupsNamespaceInput: Swift.Sendable {
     public init(
         name: Swift.String? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
         self.workspaceId = workspaceId
     }
@@ -1895,8 +2932,7 @@ extension AmpClientTypes {
             name: Swift.String? = nil,
             status: AmpClientTypes.RuleGroupsNamespaceStatus? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.createdAt = createdAt
             self.data = data
@@ -1916,8 +2952,7 @@ public struct DescribeRuleGroupsNamespaceOutput: Swift.Sendable {
 
     public init(
         ruleGroupsNamespace: AmpClientTypes.RuleGroupsNamespaceDescription? = nil
-    )
-    {
+    ) {
         self.ruleGroupsNamespace = ruleGroupsNamespace
     }
 }
@@ -1939,8 +2974,7 @@ public struct ListRuleGroupsNamespacesInput: Swift.Sendable {
         name: Swift.String? = nil,
         nextToken: Swift.String? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.name = name
         self.nextToken = nextToken
@@ -1977,8 +3011,7 @@ extension AmpClientTypes {
             name: Swift.String? = nil,
             status: AmpClientTypes.RuleGroupsNamespaceStatus? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.createdAt = createdAt
             self.modifiedAt = modifiedAt
@@ -2000,8 +3033,7 @@ public struct ListRuleGroupsNamespacesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         ruleGroupsNamespaces: [AmpClientTypes.RuleGroupsNamespaceSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.ruleGroupsNamespaces = ruleGroupsNamespaces
     }
@@ -2026,8 +3058,7 @@ public struct PutRuleGroupsNamespaceInput: Swift.Sendable {
         data: Foundation.Data? = nil,
         name: Swift.String? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.data = data
         self.name = name
@@ -2054,8 +3085,7 @@ public struct PutRuleGroupsNamespaceOutput: Swift.Sendable {
         name: Swift.String? = nil,
         status: AmpClientTypes.RuleGroupsNamespaceStatus? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.name = name
         self.status = status
@@ -2077,11 +3107,336 @@ public struct UpdateWorkspaceAliasInput: Swift.Sendable {
         alias: Swift.String? = nil,
         clientToken: Swift.String? = nil,
         workspaceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.alias = alias
         self.clientToken = clientToken
         self.workspaceId = workspaceId
+    }
+}
+
+public struct DescribeWorkspaceConfigurationInput: Swift.Sendable {
+    /// The ID of the workspace that you want to retrieve information for. To find the IDs of your workspaces, use the [ListWorkspaces](https://docs.aws.amazon.com/prometheus/latest/APIReference/API_ListWorkspaces.htm) operation.
+    /// This member is required.
+    public var workspaceId: Swift.String?
+
+    public init(
+        workspaceId: Swift.String? = nil
+    ) {
+        self.workspaceId = workspaceId
+    }
+}
+
+extension AmpClientTypes {
+
+    /// This structure contains the information about the limits that apply to time series that match one label set.
+    public struct LimitsPerLabelSetEntry: Swift.Sendable {
+        /// The maximum number of active series that can be ingested that match this label set. Setting this to 0 causes no label set limit to be enforced, but it does cause Amazon Managed Service for Prometheus to vend label set metrics to CloudWatch
+        public var maxSeries: Swift.Int?
+
+        public init(
+            maxSeries: Swift.Int? = nil
+        ) {
+            self.maxSeries = maxSeries
+        }
+    }
+}
+
+extension AmpClientTypes {
+
+    /// This structure defines one label set used to enforce active time series limits for the workspace, and defines the limit for that label set. A label set is a unique combination of label-value pairs. Use them to control time series limits and to monitor usage by specific label groups. Example label sets might be team:finance or env:prod
+    public struct LimitsPerLabelSet: Swift.Sendable {
+        /// This defines one label set that will have an enforced active time series limit. Label values accept ASCII characters and must contain at least one character that isn't whitespace. ASCII control characters are not accepted. If the label name is metric name label __name__, then the metric part of the name must conform to the following pattern: [a-zA-Z_:][a-zA-Z0-9_:]*
+        /// This member is required.
+        public var labelSet: [Swift.String: Swift.String]?
+        /// This structure contains the information about the limits that apply to time series that match this label set.
+        /// This member is required.
+        public var limits: AmpClientTypes.LimitsPerLabelSetEntry?
+
+        public init(
+            labelSet: [Swift.String: Swift.String]? = nil,
+            limits: AmpClientTypes.LimitsPerLabelSetEntry? = nil
+        ) {
+            self.labelSet = labelSet
+            self.limits = limits
+        }
+    }
+}
+
+extension AmpClientTypes {
+
+    public enum WorkspaceConfigurationStatusCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Workspace configuration has been updated. Update is disallowed until workspace configuration is ACTIVE and workspace status is ACTIVE.
+        case active
+        /// Workspace configuration update failed.
+        case updateFailed
+        /// Workspace configuration is being updated. Update is disallowed until workspace configuration is ACTIVE and workspace status is ACTIVE.
+        case updating
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [WorkspaceConfigurationStatusCode] {
+            return [
+                .active,
+                .updateFailed,
+                .updating
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "ACTIVE"
+            case .updateFailed: return "UPDATE_FAILED"
+            case .updating: return "UPDATING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension AmpClientTypes {
+
+    /// This structure displays the current status of the workspace configuration, and might also contain a reason for that status.
+    public struct WorkspaceConfigurationStatus: Swift.Sendable {
+        /// The current status of the workspace configuration.
+        /// This member is required.
+        public var statusCode: AmpClientTypes.WorkspaceConfigurationStatusCode?
+        /// The reason for the current status, if a reason is available.
+        public var statusReason: Swift.String?
+
+        public init(
+            statusCode: AmpClientTypes.WorkspaceConfigurationStatusCode? = nil,
+            statusReason: Swift.String? = nil
+        ) {
+            self.statusCode = statusCode
+            self.statusReason = statusReason
+        }
+    }
+}
+
+extension AmpClientTypes {
+
+    /// This structure contains the description of the workspace configuration.
+    public struct WorkspaceConfigurationDescription: Swift.Sendable {
+        /// This is an array of structures, where each structure displays one label sets for the workspace and the limits for that label set.
+        public var limitsPerLabelSet: [AmpClientTypes.LimitsPerLabelSet]?
+        /// This field displays the out of order time window in seconds for accepting out of order samples.
+        public var outOfOrderTimeWindowInSeconds: Swift.Int?
+        /// This field displays how many days that metrics are retained in the workspace.
+        public var retentionPeriodInDays: Swift.Int?
+        /// This field displays the duration in seconds that rule evaluation queries are offset into the past.
+        public var ruleQueryOffsetInSeconds: Swift.Int?
+        /// This structure displays the current status of the workspace configuration, and might also contain a reason for that status.
+        /// This member is required.
+        public var status: AmpClientTypes.WorkspaceConfigurationStatus?
+
+        public init(
+            limitsPerLabelSet: [AmpClientTypes.LimitsPerLabelSet]? = nil,
+            outOfOrderTimeWindowInSeconds: Swift.Int? = nil,
+            retentionPeriodInDays: Swift.Int? = nil,
+            ruleQueryOffsetInSeconds: Swift.Int? = nil,
+            status: AmpClientTypes.WorkspaceConfigurationStatus? = nil
+        ) {
+            self.limitsPerLabelSet = limitsPerLabelSet
+            self.outOfOrderTimeWindowInSeconds = outOfOrderTimeWindowInSeconds
+            self.retentionPeriodInDays = retentionPeriodInDays
+            self.ruleQueryOffsetInSeconds = ruleQueryOffsetInSeconds
+            self.status = status
+        }
+    }
+}
+
+public struct DescribeWorkspaceConfigurationOutput: Swift.Sendable {
+    /// This structure contains the information about the workspace configuration.
+    /// This member is required.
+    public var workspaceConfiguration: AmpClientTypes.WorkspaceConfigurationDescription?
+
+    public init(
+        workspaceConfiguration: AmpClientTypes.WorkspaceConfigurationDescription? = nil
+    ) {
+        self.workspaceConfiguration = workspaceConfiguration
+    }
+}
+
+public struct UpdateWorkspaceConfigurationInput: Swift.Sendable {
+    /// You can include a token in your operation to make it an idempotent opeartion.
+    public var clientToken: Swift.String?
+    /// This is an array of structures, where each structure defines a label set for the workspace, and defines the active time series limit for each of those label sets. Each label name in a label set must be unique.
+    public var limitsPerLabelSet: [AmpClientTypes.LimitsPerLabelSet]?
+    /// Specifies the time window in seconds for accepting out of order samples. Out of order samples older than this window are rejected.
+    public var outOfOrderTimeWindowInSeconds: Swift.Int?
+    /// Specifies how many days that metrics will be retained in the workspace.
+    public var retentionPeriodInDays: Swift.Int?
+    /// Specifies the duration in seconds to offset rule evaluation queries into the past. This allows ingested samples to be available before rule evaluation.
+    public var ruleQueryOffsetInSeconds: Swift.Int?
+    /// The ID of the workspace that you want to update. To find the IDs of your workspaces, use the [ListWorkspaces](https://docs.aws.amazon.com/prometheus/latest/APIReference/API_ListWorkspaces.htm) operation.
+    /// This member is required.
+    public var workspaceId: Swift.String?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        limitsPerLabelSet: [AmpClientTypes.LimitsPerLabelSet]? = nil,
+        outOfOrderTimeWindowInSeconds: Swift.Int? = nil,
+        retentionPeriodInDays: Swift.Int? = nil,
+        ruleQueryOffsetInSeconds: Swift.Int? = nil,
+        workspaceId: Swift.String? = nil
+    ) {
+        self.clientToken = clientToken
+        self.limitsPerLabelSet = limitsPerLabelSet
+        self.outOfOrderTimeWindowInSeconds = outOfOrderTimeWindowInSeconds
+        self.retentionPeriodInDays = retentionPeriodInDays
+        self.ruleQueryOffsetInSeconds = ruleQueryOffsetInSeconds
+        self.workspaceId = workspaceId
+    }
+}
+
+public struct UpdateWorkspaceConfigurationOutput: Swift.Sendable {
+    /// The status of the workspace configuration.
+    /// This member is required.
+    public var status: AmpClientTypes.WorkspaceConfigurationStatus?
+
+    public init(
+        status: AmpClientTypes.WorkspaceConfigurationStatus? = nil
+    ) {
+        self.status = status
+    }
+}
+
+public struct DeleteResourcePolicyInput: Swift.Sendable {
+    /// A unique, case-sensitive identifier that you provide to ensure the request is safe to retry (idempotent).
+    public var clientToken: Swift.String?
+    /// The revision ID of the policy to delete. Use this parameter to ensure that you are deleting the correct version of the policy.
+    public var revisionId: Swift.String?
+    /// The ID of the workspace from which to delete the resource-based policy.
+    /// This member is required.
+    public var workspaceId: Swift.String?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        revisionId: Swift.String? = nil,
+        workspaceId: Swift.String? = nil
+    ) {
+        self.clientToken = clientToken
+        self.revisionId = revisionId
+        self.workspaceId = workspaceId
+    }
+}
+
+public struct DescribeResourcePolicyInput: Swift.Sendable {
+    /// The ID of the workspace to describe the resource-based policy for.
+    /// This member is required.
+    public var workspaceId: Swift.String?
+
+    public init(
+        workspaceId: Swift.String? = nil
+    ) {
+        self.workspaceId = workspaceId
+    }
+}
+
+extension AmpClientTypes {
+
+    public enum WorkspacePolicyStatusCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Resource-based Policy has been created/updated. Update/Deletion is disallowed until Resource-based Policy is ACTIVE and Workspace is ACTIVE.
+        case active
+        /// Resource-based Policy is being created. Update/Deletion is disallowed until Resource-based Policy is ACTIVE and Workspace is ACTIVE.
+        case creating
+        /// Resource-based Policy is being deleting. Update/Deletion is disallowed until Resource-based Policy is ACTIVE and Workspace is ACTIVE.
+        case deleting
+        /// Resource-based Policy is being updated. Update/Deletion is disallowed until Resource-based Policy is ACTIVE and Workspace is ACTIVE.
+        case updating
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [WorkspacePolicyStatusCode] {
+            return [
+                .active,
+                .creating,
+                .deleting,
+                .updating
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "ACTIVE"
+            case .creating: return "CREATING"
+            case .deleting: return "DELETING"
+            case .updating: return "UPDATING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct DescribeResourcePolicyOutput: Swift.Sendable {
+    /// The JSON policy document for the resource-based policy attached to the workspace.
+    /// This member is required.
+    public var policyDocument: Swift.String?
+    /// The current status of the resource-based policy.
+    /// This member is required.
+    public var policyStatus: AmpClientTypes.WorkspacePolicyStatusCode?
+    /// The revision ID of the current resource-based policy.
+    /// This member is required.
+    public var revisionId: Swift.String?
+
+    public init(
+        policyDocument: Swift.String? = nil,
+        policyStatus: AmpClientTypes.WorkspacePolicyStatusCode? = nil,
+        revisionId: Swift.String? = nil
+    ) {
+        self.policyDocument = policyDocument
+        self.policyStatus = policyStatus
+        self.revisionId = revisionId
+    }
+}
+
+public struct PutResourcePolicyInput: Swift.Sendable {
+    /// A unique, case-sensitive identifier that you provide to ensure the request is safe to retry (idempotent).
+    public var clientToken: Swift.String?
+    /// The JSON policy document to use as the resource-based policy. This policy defines the permissions that other AWS accounts or services have to access your workspace.
+    /// This member is required.
+    public var policyDocument: Swift.String?
+    /// The revision ID of the policy to update. Use this parameter to ensure that you are updating the correct version of the policy. If you don't specify a revision ID, the policy is updated regardless of its current revision. For the first PUT request on a workspace that doesn't have an existing resource policy, you can specify NO_POLICY as the revision ID.
+    public var revisionId: Swift.String?
+    /// The ID of the workspace to attach the resource-based policy to.
+    /// This member is required.
+    public var workspaceId: Swift.String?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        policyDocument: Swift.String? = nil,
+        revisionId: Swift.String? = nil,
+        workspaceId: Swift.String? = nil
+    ) {
+        self.clientToken = clientToken
+        self.policyDocument = policyDocument
+        self.revisionId = revisionId
+        self.workspaceId = workspaceId
+    }
+}
+
+public struct PutResourcePolicyOutput: Swift.Sendable {
+    /// The current status of the resource-based policy.
+    /// This member is required.
+    public var policyStatus: AmpClientTypes.WorkspacePolicyStatusCode?
+    /// The revision ID of the newly created or updated resource-based policy.
+    /// This member is required.
+    public var revisionId: Swift.String?
+
+    public init(
+        policyStatus: AmpClientTypes.WorkspacePolicyStatusCode? = nil,
+        revisionId: Swift.String? = nil
+    ) {
+        self.policyStatus = policyStatus
+        self.revisionId = revisionId
     }
 }
 
@@ -2095,6 +3450,16 @@ extension CreateAlertManagerDefinitionInput {
     }
 }
 
+extension CreateAnomalyDetectorInput {
+
+    static func urlPathProvider(_ value: CreateAnomalyDetectorInput) -> Swift.String? {
+        guard let workspaceId = value.workspaceId else {
+            return nil
+        }
+        return "/workspaces/\(workspaceId.urlPercentEncoding())/anomalydetectors"
+    }
+}
+
 extension CreateLoggingConfigurationInput {
 
     static func urlPathProvider(_ value: CreateLoggingConfigurationInput) -> Swift.String? {
@@ -2102,6 +3467,16 @@ extension CreateLoggingConfigurationInput {
             return nil
         }
         return "/workspaces/\(workspaceId.urlPercentEncoding())/logging"
+    }
+}
+
+extension CreateQueryLoggingConfigurationInput {
+
+    static func urlPathProvider(_ value: CreateQueryLoggingConfigurationInput) -> Swift.String? {
+        guard let workspaceId = value.workspaceId else {
+            return nil
+        }
+        return "/workspaces/\(workspaceId.urlPercentEncoding())/logging/query"
     }
 }
 
@@ -2151,6 +3526,31 @@ extension DeleteAlertManagerDefinitionInput {
     }
 }
 
+extension DeleteAnomalyDetectorInput {
+
+    static func urlPathProvider(_ value: DeleteAnomalyDetectorInput) -> Swift.String? {
+        guard let workspaceId = value.workspaceId else {
+            return nil
+        }
+        guard let anomalyDetectorId = value.anomalyDetectorId else {
+            return nil
+        }
+        return "/workspaces/\(workspaceId.urlPercentEncoding())/anomalydetectors/\(anomalyDetectorId.urlPercentEncoding())"
+    }
+}
+
+extension DeleteAnomalyDetectorInput {
+
+    static func queryItemProvider(_ value: DeleteAnomalyDetectorInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let clientToken = value.clientToken {
+            let clientTokenQueryItem = Smithy.URIQueryItem(name: "clientToken".urlPercentEncoding(), value: Swift.String(clientToken).urlPercentEncoding())
+            items.append(clientTokenQueryItem)
+        }
+        return items
+    }
+}
+
 extension DeleteLoggingConfigurationInput {
 
     static func urlPathProvider(_ value: DeleteLoggingConfigurationInput) -> Swift.String? {
@@ -2165,6 +3565,54 @@ extension DeleteLoggingConfigurationInput {
 
     static func queryItemProvider(_ value: DeleteLoggingConfigurationInput) throws -> [Smithy.URIQueryItem] {
         var items = [Smithy.URIQueryItem]()
+        if let clientToken = value.clientToken {
+            let clientTokenQueryItem = Smithy.URIQueryItem(name: "clientToken".urlPercentEncoding(), value: Swift.String(clientToken).urlPercentEncoding())
+            items.append(clientTokenQueryItem)
+        }
+        return items
+    }
+}
+
+extension DeleteQueryLoggingConfigurationInput {
+
+    static func urlPathProvider(_ value: DeleteQueryLoggingConfigurationInput) -> Swift.String? {
+        guard let workspaceId = value.workspaceId else {
+            return nil
+        }
+        return "/workspaces/\(workspaceId.urlPercentEncoding())/logging/query"
+    }
+}
+
+extension DeleteQueryLoggingConfigurationInput {
+
+    static func queryItemProvider(_ value: DeleteQueryLoggingConfigurationInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let clientToken = value.clientToken {
+            let clientTokenQueryItem = Smithy.URIQueryItem(name: "clientToken".urlPercentEncoding(), value: Swift.String(clientToken).urlPercentEncoding())
+            items.append(clientTokenQueryItem)
+        }
+        return items
+    }
+}
+
+extension DeleteResourcePolicyInput {
+
+    static func urlPathProvider(_ value: DeleteResourcePolicyInput) -> Swift.String? {
+        guard let workspaceId = value.workspaceId else {
+            return nil
+        }
+        return "/workspaces/\(workspaceId.urlPercentEncoding())/policy"
+    }
+}
+
+extension DeleteResourcePolicyInput {
+
+    static func queryItemProvider(_ value: DeleteResourcePolicyInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let revisionId = value.revisionId {
+            let revisionIdQueryItem = Smithy.URIQueryItem(name: "revisionId".urlPercentEncoding(), value: Swift.String(revisionId).urlPercentEncoding())
+            items.append(revisionIdQueryItem)
+        }
         if let clientToken = value.clientToken {
             let clientTokenQueryItem = Smithy.URIQueryItem(name: "clientToken".urlPercentEncoding(), value: Swift.String(clientToken).urlPercentEncoding())
             items.append(clientTokenQueryItem)
@@ -2220,6 +3668,28 @@ extension DeleteScraperInput {
     }
 }
 
+extension DeleteScraperLoggingConfigurationInput {
+
+    static func urlPathProvider(_ value: DeleteScraperLoggingConfigurationInput) -> Swift.String? {
+        guard let scraperId = value.scraperId else {
+            return nil
+        }
+        return "/scrapers/\(scraperId.urlPercentEncoding())/logging-configuration"
+    }
+}
+
+extension DeleteScraperLoggingConfigurationInput {
+
+    static func queryItemProvider(_ value: DeleteScraperLoggingConfigurationInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let clientToken = value.clientToken {
+            let clientTokenQueryItem = Smithy.URIQueryItem(name: "clientToken".urlPercentEncoding(), value: Swift.String(clientToken).urlPercentEncoding())
+            items.append(clientTokenQueryItem)
+        }
+        return items
+    }
+}
+
 extension DeleteWorkspaceInput {
 
     static func urlPathProvider(_ value: DeleteWorkspaceInput) -> Swift.String? {
@@ -2252,6 +3722,19 @@ extension DescribeAlertManagerDefinitionInput {
     }
 }
 
+extension DescribeAnomalyDetectorInput {
+
+    static func urlPathProvider(_ value: DescribeAnomalyDetectorInput) -> Swift.String? {
+        guard let workspaceId = value.workspaceId else {
+            return nil
+        }
+        guard let anomalyDetectorId = value.anomalyDetectorId else {
+            return nil
+        }
+        return "/workspaces/\(workspaceId.urlPercentEncoding())/anomalydetectors/\(anomalyDetectorId.urlPercentEncoding())"
+    }
+}
+
 extension DescribeLoggingConfigurationInput {
 
     static func urlPathProvider(_ value: DescribeLoggingConfigurationInput) -> Swift.String? {
@@ -2259,6 +3742,26 @@ extension DescribeLoggingConfigurationInput {
             return nil
         }
         return "/workspaces/\(workspaceId.urlPercentEncoding())/logging"
+    }
+}
+
+extension DescribeQueryLoggingConfigurationInput {
+
+    static func urlPathProvider(_ value: DescribeQueryLoggingConfigurationInput) -> Swift.String? {
+        guard let workspaceId = value.workspaceId else {
+            return nil
+        }
+        return "/workspaces/\(workspaceId.urlPercentEncoding())/logging/query"
+    }
+}
+
+extension DescribeResourcePolicyInput {
+
+    static func urlPathProvider(_ value: DescribeResourcePolicyInput) -> Swift.String? {
+        guard let workspaceId = value.workspaceId else {
+            return nil
+        }
+        return "/workspaces/\(workspaceId.urlPercentEncoding())/policy"
     }
 }
 
@@ -2285,6 +3788,16 @@ extension DescribeScraperInput {
     }
 }
 
+extension DescribeScraperLoggingConfigurationInput {
+
+    static func urlPathProvider(_ value: DescribeScraperLoggingConfigurationInput) -> Swift.String? {
+        guard let scraperId = value.scraperId else {
+            return nil
+        }
+        return "/scrapers/\(scraperId.urlPercentEncoding())/logging-configuration"
+    }
+}
+
 extension DescribeWorkspaceInput {
 
     static func urlPathProvider(_ value: DescribeWorkspaceInput) -> Swift.String? {
@@ -2295,10 +3808,50 @@ extension DescribeWorkspaceInput {
     }
 }
 
+extension DescribeWorkspaceConfigurationInput {
+
+    static func urlPathProvider(_ value: DescribeWorkspaceConfigurationInput) -> Swift.String? {
+        guard let workspaceId = value.workspaceId else {
+            return nil
+        }
+        return "/workspaces/\(workspaceId.urlPercentEncoding())/configuration"
+    }
+}
+
 extension GetDefaultScraperConfigurationInput {
 
     static func urlPathProvider(_ value: GetDefaultScraperConfigurationInput) -> Swift.String? {
         return "/scraperconfiguration"
+    }
+}
+
+extension ListAnomalyDetectorsInput {
+
+    static func urlPathProvider(_ value: ListAnomalyDetectorsInput) -> Swift.String? {
+        guard let workspaceId = value.workspaceId else {
+            return nil
+        }
+        return "/workspaces/\(workspaceId.urlPercentEncoding())/anomalydetectors"
+    }
+}
+
+extension ListAnomalyDetectorsInput {
+
+    static func queryItemProvider(_ value: ListAnomalyDetectorsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let alias = value.alias {
+            let aliasQueryItem = Smithy.URIQueryItem(name: "alias".urlPercentEncoding(), value: Swift.String(alias).urlPercentEncoding())
+            items.append(aliasQueryItem)
+        }
+        return items
     }
 }
 
@@ -2413,6 +3966,29 @@ extension PutAlertManagerDefinitionInput {
     }
 }
 
+extension PutAnomalyDetectorInput {
+
+    static func urlPathProvider(_ value: PutAnomalyDetectorInput) -> Swift.String? {
+        guard let workspaceId = value.workspaceId else {
+            return nil
+        }
+        guard let anomalyDetectorId = value.anomalyDetectorId else {
+            return nil
+        }
+        return "/workspaces/\(workspaceId.urlPercentEncoding())/anomalydetectors/\(anomalyDetectorId.urlPercentEncoding())"
+    }
+}
+
+extension PutResourcePolicyInput {
+
+    static func urlPathProvider(_ value: PutResourcePolicyInput) -> Swift.String? {
+        guard let workspaceId = value.workspaceId else {
+            return nil
+        }
+        return "/workspaces/\(workspaceId.urlPercentEncoding())/policy"
+    }
+}
+
 extension PutRuleGroupsNamespaceInput {
 
     static func urlPathProvider(_ value: PutRuleGroupsNamespaceInput) -> Swift.String? {
@@ -2472,6 +4048,16 @@ extension UpdateLoggingConfigurationInput {
     }
 }
 
+extension UpdateQueryLoggingConfigurationInput {
+
+    static func urlPathProvider(_ value: UpdateQueryLoggingConfigurationInput) -> Swift.String? {
+        guard let workspaceId = value.workspaceId else {
+            return nil
+        }
+        return "/workspaces/\(workspaceId.urlPercentEncoding())/logging/query"
+    }
+}
+
 extension UpdateScraperInput {
 
     static func urlPathProvider(_ value: UpdateScraperInput) -> Swift.String? {
@@ -2479,6 +4065,16 @@ extension UpdateScraperInput {
             return nil
         }
         return "/scrapers/\(scraperId.urlPercentEncoding())"
+    }
+}
+
+extension UpdateScraperLoggingConfigurationInput {
+
+    static func urlPathProvider(_ value: UpdateScraperLoggingConfigurationInput) -> Swift.String? {
+        guard let scraperId = value.scraperId else {
+            return nil
+        }
+        return "/scrapers/\(scraperId.urlPercentEncoding())/logging-configuration"
     }
 }
 
@@ -2492,6 +4088,16 @@ extension UpdateWorkspaceAliasInput {
     }
 }
 
+extension UpdateWorkspaceConfigurationInput {
+
+    static func urlPathProvider(_ value: UpdateWorkspaceConfigurationInput) -> Swift.String? {
+        guard let workspaceId = value.workspaceId else {
+            return nil
+        }
+        return "/workspaces/\(workspaceId.urlPercentEncoding())/configuration"
+    }
+}
+
 extension CreateAlertManagerDefinitionInput {
 
     static func write(value: CreateAlertManagerDefinitionInput?, to writer: SmithyJSON.Writer) throws {
@@ -2501,12 +4107,35 @@ extension CreateAlertManagerDefinitionInput {
     }
 }
 
+extension CreateAnomalyDetectorInput {
+
+    static func write(value: CreateAnomalyDetectorInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["alias"].write(value.alias)
+        try writer["clientToken"].write(value.clientToken)
+        try writer["configuration"].write(value.configuration, with: AmpClientTypes.AnomalyDetectorConfiguration.write(value:to:))
+        try writer["evaluationIntervalInSeconds"].write(value.evaluationIntervalInSeconds)
+        try writer["labels"].writeMap(value.labels, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["missingDataAction"].write(value.missingDataAction, with: AmpClientTypes.AnomalyDetectorMissingDataAction.write(value:to:))
+        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
 extension CreateLoggingConfigurationInput {
 
     static func write(value: CreateLoggingConfigurationInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["clientToken"].write(value.clientToken)
         try writer["logGroupArn"].write(value.logGroupArn)
+    }
+}
+
+extension CreateQueryLoggingConfigurationInput {
+
+    static func write(value: CreateQueryLoggingConfigurationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["clientToken"].write(value.clientToken)
+        try writer["destinations"].writeList(value.destinations, memberWritingClosure: AmpClientTypes.LoggingDestination.write(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
 
@@ -2528,6 +4157,8 @@ extension CreateScraperInput {
         try writer["alias"].write(value.alias)
         try writer["clientToken"].write(value.clientToken)
         try writer["destination"].write(value.destination, with: AmpClientTypes.Destination.write(value:to:))
+        try writer["exporters"].writeList(value.exporters, memberWritingClosure: AmpClientTypes.ExporterConfiguration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["roleConfiguration"].write(value.roleConfiguration, with: AmpClientTypes.RoleConfiguration.write(value:to:))
         try writer["scrapeConfiguration"].write(value.scrapeConfiguration, with: AmpClientTypes.ScrapeConfiguration.write(value:to:))
         try writer["source"].write(value.source, with: AmpClientTypes.Source.write(value:to:))
         try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
@@ -2551,6 +4182,28 @@ extension PutAlertManagerDefinitionInput {
         guard let value else { return }
         try writer["clientToken"].write(value.clientToken)
         try writer["data"].write(value.data)
+    }
+}
+
+extension PutAnomalyDetectorInput {
+
+    static func write(value: PutAnomalyDetectorInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["clientToken"].write(value.clientToken)
+        try writer["configuration"].write(value.configuration, with: AmpClientTypes.AnomalyDetectorConfiguration.write(value:to:))
+        try writer["evaluationIntervalInSeconds"].write(value.evaluationIntervalInSeconds)
+        try writer["labels"].writeMap(value.labels, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["missingDataAction"].write(value.missingDataAction, with: AmpClientTypes.AnomalyDetectorMissingDataAction.write(value:to:))
+    }
+}
+
+extension PutResourcePolicyInput {
+
+    static func write(value: PutResourcePolicyInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["clientToken"].write(value.clientToken)
+        try writer["policyDocument"].write(value.policyDocument)
+        try writer["revisionId"].write(value.revisionId)
     }
 }
 
@@ -2580,6 +4233,15 @@ extension UpdateLoggingConfigurationInput {
     }
 }
 
+extension UpdateQueryLoggingConfigurationInput {
+
+    static func write(value: UpdateQueryLoggingConfigurationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["clientToken"].write(value.clientToken)
+        try writer["destinations"].writeList(value.destinations, memberWritingClosure: AmpClientTypes.LoggingDestination.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
 extension UpdateScraperInput {
 
     static func write(value: UpdateScraperInput?, to writer: SmithyJSON.Writer) throws {
@@ -2587,7 +4249,18 @@ extension UpdateScraperInput {
         try writer["alias"].write(value.alias)
         try writer["clientToken"].write(value.clientToken)
         try writer["destination"].write(value.destination, with: AmpClientTypes.Destination.write(value:to:))
+        try writer["exporters"].writeList(value.exporters, memberWritingClosure: AmpClientTypes.ExporterConfiguration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["roleConfiguration"].write(value.roleConfiguration, with: AmpClientTypes.RoleConfiguration.write(value:to:))
         try writer["scrapeConfiguration"].write(value.scrapeConfiguration, with: AmpClientTypes.ScrapeConfiguration.write(value:to:))
+    }
+}
+
+extension UpdateScraperLoggingConfigurationInput {
+
+    static func write(value: UpdateScraperLoggingConfigurationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["loggingDestination"].write(value.loggingDestination, with: AmpClientTypes.ScraperLoggingDestination.write(value:to:))
+        try writer["scraperComponents"].writeList(value.scraperComponents, memberWritingClosure: AmpClientTypes.ScraperComponent.write(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
 
@@ -2597,6 +4270,18 @@ extension UpdateWorkspaceAliasInput {
         guard let value else { return }
         try writer["alias"].write(value.alias)
         try writer["clientToken"].write(value.clientToken)
+    }
+}
+
+extension UpdateWorkspaceConfigurationInput {
+
+    static func write(value: UpdateWorkspaceConfigurationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["clientToken"].write(value.clientToken)
+        try writer["limitsPerLabelSet"].writeList(value.limitsPerLabelSet, memberWritingClosure: AmpClientTypes.LimitsPerLabelSet.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["outOfOrderTimeWindowInSeconds"].write(value.outOfOrderTimeWindowInSeconds)
+        try writer["retentionPeriodInDays"].write(value.retentionPeriodInDays)
+        try writer["ruleQueryOffsetInSeconds"].write(value.ruleQueryOffsetInSeconds)
     }
 }
 
@@ -2612,6 +4297,21 @@ extension CreateAlertManagerDefinitionOutput {
     }
 }
 
+extension CreateAnomalyDetectorOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateAnomalyDetectorOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateAnomalyDetectorOutput()
+        value.anomalyDetectorId = try reader["anomalyDetectorId"].readIfPresent() ?? ""
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.status = try reader["status"].readIfPresent(with: AmpClientTypes.AnomalyDetectorStatus.read(from:))
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
 extension CreateLoggingConfigurationOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateLoggingConfigurationOutput {
@@ -2620,6 +4320,18 @@ extension CreateLoggingConfigurationOutput {
         let reader = responseReader
         var value = CreateLoggingConfigurationOutput()
         value.status = try reader["status"].readIfPresent(with: AmpClientTypes.LoggingConfigurationStatus.read(from:))
+        return value
+    }
+}
+
+extension CreateQueryLoggingConfigurationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateQueryLoggingConfigurationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateQueryLoggingConfigurationOutput()
+        value.status = try reader["status"].readIfPresent(with: AmpClientTypes.QueryLoggingConfigurationStatus.read(from:))
         return value
     }
 }
@@ -2677,10 +4389,31 @@ extension DeleteAlertManagerDefinitionOutput {
     }
 }
 
+extension DeleteAnomalyDetectorOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteAnomalyDetectorOutput {
+        return DeleteAnomalyDetectorOutput()
+    }
+}
+
 extension DeleteLoggingConfigurationOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteLoggingConfigurationOutput {
         return DeleteLoggingConfigurationOutput()
+    }
+}
+
+extension DeleteQueryLoggingConfigurationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteQueryLoggingConfigurationOutput {
+        return DeleteQueryLoggingConfigurationOutput()
+    }
+}
+
+extension DeleteResourcePolicyOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteResourcePolicyOutput {
+        return DeleteResourcePolicyOutput()
     }
 }
 
@@ -2704,6 +4437,13 @@ extension DeleteScraperOutput {
     }
 }
 
+extension DeleteScraperLoggingConfigurationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteScraperLoggingConfigurationOutput {
+        return DeleteScraperLoggingConfigurationOutput()
+    }
+}
+
 extension DeleteWorkspaceOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteWorkspaceOutput {
@@ -2723,6 +4463,18 @@ extension DescribeAlertManagerDefinitionOutput {
     }
 }
 
+extension DescribeAnomalyDetectorOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DescribeAnomalyDetectorOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = DescribeAnomalyDetectorOutput()
+        value.anomalyDetector = try reader["anomalyDetector"].readIfPresent(with: AmpClientTypes.AnomalyDetectorDescription.read(from:))
+        return value
+    }
+}
+
 extension DescribeLoggingConfigurationOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DescribeLoggingConfigurationOutput {
@@ -2731,6 +4483,32 @@ extension DescribeLoggingConfigurationOutput {
         let reader = responseReader
         var value = DescribeLoggingConfigurationOutput()
         value.loggingConfiguration = try reader["loggingConfiguration"].readIfPresent(with: AmpClientTypes.LoggingConfigurationMetadata.read(from:))
+        return value
+    }
+}
+
+extension DescribeQueryLoggingConfigurationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DescribeQueryLoggingConfigurationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = DescribeQueryLoggingConfigurationOutput()
+        value.queryLoggingConfiguration = try reader["queryLoggingConfiguration"].readIfPresent(with: AmpClientTypes.QueryLoggingConfigurationMetadata.read(from:))
+        return value
+    }
+}
+
+extension DescribeResourcePolicyOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DescribeResourcePolicyOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = DescribeResourcePolicyOutput()
+        value.policyDocument = try reader["policyDocument"].readIfPresent() ?? ""
+        value.policyStatus = try reader["policyStatus"].readIfPresent() ?? .sdkUnknown("")
+        value.revisionId = try reader["revisionId"].readIfPresent() ?? ""
         return value
     }
 }
@@ -2759,6 +4537,22 @@ extension DescribeScraperOutput {
     }
 }
 
+extension DescribeScraperLoggingConfigurationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DescribeScraperLoggingConfigurationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = DescribeScraperLoggingConfigurationOutput()
+        value.loggingDestination = try reader["loggingDestination"].readIfPresent(with: AmpClientTypes.ScraperLoggingDestination.read(from:))
+        value.modifiedAt = try reader["modifiedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.scraperComponents = try reader["scraperComponents"].readListIfPresent(memberReadingClosure: AmpClientTypes.ScraperComponent.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.scraperId = try reader["scraperId"].readIfPresent() ?? ""
+        value.status = try reader["status"].readIfPresent(with: AmpClientTypes.ScraperLoggingConfigurationStatus.read(from:))
+        return value
+    }
+}
+
 extension DescribeWorkspaceOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DescribeWorkspaceOutput {
@@ -2771,6 +4565,18 @@ extension DescribeWorkspaceOutput {
     }
 }
 
+extension DescribeWorkspaceConfigurationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DescribeWorkspaceConfigurationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = DescribeWorkspaceConfigurationOutput()
+        value.workspaceConfiguration = try reader["workspaceConfiguration"].readIfPresent(with: AmpClientTypes.WorkspaceConfigurationDescription.read(from:))
+        return value
+    }
+}
+
 extension GetDefaultScraperConfigurationOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetDefaultScraperConfigurationOutput {
@@ -2778,7 +4584,20 @@ extension GetDefaultScraperConfigurationOutput {
         let responseReader = try SmithyJSON.Reader.from(data: data)
         let reader = responseReader
         var value = GetDefaultScraperConfigurationOutput()
-        value.configuration = try reader["configuration"].readIfPresent() ?? Foundation.Data("".utf8)
+        value.configuration = try reader["configuration"].readIfPresent() ?? Foundation.Data(base64Encoded: "")
+        return value
+    }
+}
+
+extension ListAnomalyDetectorsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListAnomalyDetectorsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListAnomalyDetectorsOutput()
+        value.anomalyDetectors = try reader["anomalyDetectors"].readListIfPresent(memberReadingClosure: AmpClientTypes.AnomalyDetectorSummary.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.nextToken = try reader["nextToken"].readIfPresent()
         return value
     }
 }
@@ -2846,6 +4665,34 @@ extension PutAlertManagerDefinitionOutput {
     }
 }
 
+extension PutAnomalyDetectorOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> PutAnomalyDetectorOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = PutAnomalyDetectorOutput()
+        value.anomalyDetectorId = try reader["anomalyDetectorId"].readIfPresent() ?? ""
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.status = try reader["status"].readIfPresent(with: AmpClientTypes.AnomalyDetectorStatus.read(from:))
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension PutResourcePolicyOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> PutResourcePolicyOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = PutResourcePolicyOutput()
+        value.policyStatus = try reader["policyStatus"].readIfPresent() ?? .sdkUnknown("")
+        value.revisionId = try reader["revisionId"].readIfPresent() ?? ""
+        return value
+    }
+}
+
 extension PutRuleGroupsNamespaceOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> PutRuleGroupsNamespaceOutput {
@@ -2887,6 +4734,18 @@ extension UpdateLoggingConfigurationOutput {
     }
 }
 
+extension UpdateQueryLoggingConfigurationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateQueryLoggingConfigurationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UpdateQueryLoggingConfigurationOutput()
+        value.status = try reader["status"].readIfPresent(with: AmpClientTypes.QueryLoggingConfigurationStatus.read(from:))
+        return value
+    }
+}
+
 extension UpdateScraperOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateScraperOutput {
@@ -2902,10 +4761,34 @@ extension UpdateScraperOutput {
     }
 }
 
+extension UpdateScraperLoggingConfigurationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateScraperLoggingConfigurationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UpdateScraperLoggingConfigurationOutput()
+        value.status = try reader["status"].readIfPresent(with: AmpClientTypes.ScraperLoggingConfigurationStatus.read(from:))
+        return value
+    }
+}
+
 extension UpdateWorkspaceAliasOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateWorkspaceAliasOutput {
         return UpdateWorkspaceAliasOutput()
+    }
+}
+
+extension UpdateWorkspaceConfigurationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateWorkspaceConfigurationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UpdateWorkspaceConfigurationOutput()
+        value.status = try reader["status"].readIfPresent(with: AmpClientTypes.WorkspaceConfigurationStatus.read(from:))
+        return value
     }
 }
 
@@ -2914,7 +4797,7 @@ enum CreateAlertManagerDefinitionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2929,12 +4812,48 @@ enum CreateAlertManagerDefinitionOutputError {
     }
 }
 
+enum CreateAnomalyDetectorOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum CreateLoggingConfigurationOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateQueryLoggingConfigurationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2951,7 +4870,7 @@ enum CreateRuleGroupsNamespaceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2971,7 +4890,7 @@ enum CreateScraperOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2991,7 +4910,7 @@ enum CreateWorkspaceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3010,7 +4929,26 @@ enum DeleteAlertManagerDefinitionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteAnomalyDetectorOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3029,7 +4967,7 @@ enum DeleteLoggingConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3042,12 +4980,49 @@ enum DeleteLoggingConfigurationOutputError {
     }
 }
 
+enum DeleteQueryLoggingConfigurationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteResourcePolicyOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum DeleteRuleGroupsNamespaceOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3066,7 +5041,7 @@ enum DeleteScraperOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3080,12 +5055,30 @@ enum DeleteScraperOutputError {
     }
 }
 
+enum DeleteScraperLoggingConfigurationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum DeleteWorkspaceOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3104,7 +5097,25 @@ enum DescribeAlertManagerDefinitionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DescribeAnomalyDetectorOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3122,7 +5133,7 @@ enum DescribeLoggingConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3134,12 +5145,47 @@ enum DescribeLoggingConfigurationOutputError {
     }
 }
 
+enum DescribeQueryLoggingConfigurationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DescribeResourcePolicyOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum DescribeRuleGroupsNamespaceOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3157,7 +5203,7 @@ enum DescribeScraperOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3170,12 +5216,47 @@ enum DescribeScraperOutputError {
     }
 }
 
+enum DescribeScraperLoggingConfigurationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum DescribeWorkspaceOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DescribeWorkspaceConfigurationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3193,7 +5274,7 @@ enum GetDefaultScraperConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3204,12 +5285,30 @@ enum GetDefaultScraperConfigurationOutputError {
     }
 }
 
+enum ListAnomalyDetectorsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum ListRuleGroupsNamespacesOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3227,7 +5326,7 @@ enum ListScrapersOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3244,7 +5343,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3262,7 +5361,7 @@ enum ListWorkspacesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3279,7 +5378,7 @@ enum PutAlertManagerDefinitionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3294,12 +5393,50 @@ enum PutAlertManagerDefinitionOutputError {
     }
 }
 
+enum PutAnomalyDetectorOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum PutResourcePolicyOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum PutRuleGroupsNamespaceOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3319,7 +5456,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3337,7 +5474,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3355,7 +5492,25 @@ enum UpdateLoggingConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum UpdateQueryLoggingConfigurationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3373,7 +5528,7 @@ enum UpdateScraperOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3382,6 +5537,24 @@ enum UpdateScraperOutputError {
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum UpdateScraperLoggingConfigurationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -3393,7 +5566,7 @@ enum UpdateWorkspaceAliasOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3408,9 +5581,42 @@ enum UpdateWorkspaceAliasOutputError {
     }
 }
 
+enum UpdateWorkspaceConfigurationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+extension AccessDeniedException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
+        let reader = baseError.errorBodyReader
+        var value = AccessDeniedException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
         let reader = baseError.errorBodyReader
         var value = ConflictException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -3423,24 +5629,9 @@ extension ConflictException {
     }
 }
 
-extension ResourceNotFoundException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
-        let reader = baseError.errorBodyReader
-        var value = ResourceNotFoundException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.properties.resourceId = try reader["resourceId"].readIfPresent() ?? ""
-        value.properties.resourceType = try reader["resourceType"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension InternalServerException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
         let reader = baseError.errorBodyReader
         let httpResponse = baseError.httpResponse
         var value = InternalServerException()
@@ -3455,14 +5646,31 @@ extension InternalServerException {
     }
 }
 
-extension ValidationException {
+extension ResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
-        var value = ValidationException()
-        value.properties.fieldList = try reader["fieldList"].readListIfPresent(memberReadingClosure: AmpClientTypes.ValidationExceptionField.read(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = ResourceNotFoundException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.properties.reason = try reader["reason"].readIfPresent() ?? .sdkUnknown("")
+        value.properties.resourceId = try reader["resourceId"].readIfPresent() ?? ""
+        value.properties.resourceType = try reader["resourceType"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ServiceQuotaExceededException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
+        let reader = baseError.errorBodyReader
+        var value = ServiceQuotaExceededException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.properties.quotaCode = try reader["quotaCode"].readIfPresent() ?? ""
+        value.properties.resourceId = try reader["resourceId"].readIfPresent() ?? ""
+        value.properties.resourceType = try reader["resourceType"].readIfPresent() ?? ""
+        value.properties.serviceCode = try reader["serviceCode"].readIfPresent() ?? ""
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
@@ -3472,7 +5680,7 @@ extension ValidationException {
 
 extension ThrottlingException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
         let reader = baseError.errorBodyReader
         let httpResponse = baseError.httpResponse
         var value = ThrottlingException()
@@ -3489,12 +5697,14 @@ extension ThrottlingException {
     }
 }
 
-extension AccessDeniedException {
+extension ValidationException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
         let reader = baseError.errorBodyReader
-        var value = AccessDeniedException()
+        var value = ValidationException()
+        value.properties.fieldList = try reader["fieldList"].readListIfPresent(memberReadingClosure: AmpClientTypes.ValidationExceptionField.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.properties.reason = try reader["reason"].readIfPresent() ?? .sdkUnknown("")
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
@@ -3502,19 +5712,15 @@ extension AccessDeniedException {
     }
 }
 
-extension ServiceQuotaExceededException {
+extension AmpClientTypes.AlertManagerDefinitionDescription {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
-        let reader = baseError.errorBodyReader
-        var value = ServiceQuotaExceededException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.properties.quotaCode = try reader["quotaCode"].readIfPresent() ?? ""
-        value.properties.resourceId = try reader["resourceId"].readIfPresent() ?? ""
-        value.properties.resourceType = try reader["resourceType"].readIfPresent() ?? ""
-        value.properties.serviceCode = try reader["serviceCode"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
+    static func read(from reader: SmithyJSON.Reader) throws -> AmpClientTypes.AlertManagerDefinitionDescription {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AmpClientTypes.AlertManagerDefinitionDescription()
+        value.status = try reader["status"].readIfPresent(with: AmpClientTypes.AlertManagerDefinitionStatus.read(from:))
+        value.data = try reader["data"].readIfPresent() ?? Foundation.Data(base64Encoded: "")
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.modifiedAt = try reader["modifiedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         return value
     }
 }
@@ -3527,136 +5733,6 @@ extension AmpClientTypes.AlertManagerDefinitionStatus {
         value.statusCode = try reader["statusCode"].readIfPresent() ?? .sdkUnknown("")
         value.statusReason = try reader["statusReason"].readIfPresent()
         return value
-    }
-}
-
-extension AmpClientTypes.LoggingConfigurationStatus {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AmpClientTypes.LoggingConfigurationStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AmpClientTypes.LoggingConfigurationStatus()
-        value.statusCode = try reader["statusCode"].readIfPresent() ?? .sdkUnknown("")
-        value.statusReason = try reader["statusReason"].readIfPresent()
-        return value
-    }
-}
-
-extension AmpClientTypes.RuleGroupsNamespaceStatus {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AmpClientTypes.RuleGroupsNamespaceStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AmpClientTypes.RuleGroupsNamespaceStatus()
-        value.statusCode = try reader["statusCode"].readIfPresent() ?? .sdkUnknown("")
-        value.statusReason = try reader["statusReason"].readIfPresent()
-        return value
-    }
-}
-
-extension AmpClientTypes.ScraperStatus {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AmpClientTypes.ScraperStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AmpClientTypes.ScraperStatus()
-        value.statusCode = try reader["statusCode"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension AmpClientTypes.WorkspaceStatus {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AmpClientTypes.WorkspaceStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AmpClientTypes.WorkspaceStatus()
-        value.statusCode = try reader["statusCode"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension AmpClientTypes.AlertManagerDefinitionDescription {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AmpClientTypes.AlertManagerDefinitionDescription {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AmpClientTypes.AlertManagerDefinitionDescription()
-        value.status = try reader["status"].readIfPresent(with: AmpClientTypes.AlertManagerDefinitionStatus.read(from:))
-        value.data = try reader["data"].readIfPresent() ?? Foundation.Data("".utf8)
-        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.modifiedAt = try reader["modifiedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        return value
-    }
-}
-
-extension AmpClientTypes.LoggingConfigurationMetadata {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AmpClientTypes.LoggingConfigurationMetadata {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AmpClientTypes.LoggingConfigurationMetadata()
-        value.status = try reader["status"].readIfPresent(with: AmpClientTypes.LoggingConfigurationStatus.read(from:))
-        value.workspace = try reader["workspace"].readIfPresent() ?? ""
-        value.logGroupArn = try reader["logGroupArn"].readIfPresent() ?? ""
-        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.modifiedAt = try reader["modifiedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        return value
-    }
-}
-
-extension AmpClientTypes.RuleGroupsNamespaceDescription {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AmpClientTypes.RuleGroupsNamespaceDescription {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AmpClientTypes.RuleGroupsNamespaceDescription()
-        value.arn = try reader["arn"].readIfPresent() ?? ""
-        value.name = try reader["name"].readIfPresent() ?? ""
-        value.status = try reader["status"].readIfPresent(with: AmpClientTypes.RuleGroupsNamespaceStatus.read(from:))
-        value.data = try reader["data"].readIfPresent() ?? Foundation.Data("".utf8)
-        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.modifiedAt = try reader["modifiedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension AmpClientTypes.ScraperDescription {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AmpClientTypes.ScraperDescription {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AmpClientTypes.ScraperDescription()
-        value.alias = try reader["alias"].readIfPresent()
-        value.scraperId = try reader["scraperId"].readIfPresent() ?? ""
-        value.arn = try reader["arn"].readIfPresent() ?? ""
-        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
-        value.status = try reader["status"].readIfPresent(with: AmpClientTypes.ScraperStatus.read(from:))
-        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.lastModifiedAt = try reader["lastModifiedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.statusReason = try reader["statusReason"].readIfPresent()
-        value.scrapeConfiguration = try reader["scrapeConfiguration"].readIfPresent(with: AmpClientTypes.ScrapeConfiguration.read(from:))
-        value.source = try reader["source"].readIfPresent(with: AmpClientTypes.Source.read(from:))
-        value.destination = try reader["destination"].readIfPresent(with: AmpClientTypes.Destination.read(from:))
-        return value
-    }
-}
-
-extension AmpClientTypes.Destination {
-
-    static func write(value: AmpClientTypes.Destination?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        switch value {
-            case let .ampconfiguration(ampconfiguration):
-                try writer["ampConfiguration"].write(ampconfiguration, with: AmpClientTypes.AmpConfiguration.write(value:to:))
-            case let .sdkUnknown(sdkUnknown):
-                try writer["sdkUnknown"].write(sdkUnknown)
-        }
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AmpClientTypes.Destination {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
-        switch name {
-            case "ampConfiguration":
-                return .ampconfiguration(try reader["ampConfiguration"].read(with: AmpClientTypes.AmpConfiguration.read(from:)))
-            default:
-                return .sdkUnknown(name ?? "")
-        }
     }
 }
 
@@ -3675,24 +5751,172 @@ extension AmpClientTypes.AmpConfiguration {
     }
 }
 
-extension AmpClientTypes.Source {
+extension AmpClientTypes.AnomalyDetectorConfiguration {
 
-    static func write(value: AmpClientTypes.Source?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: AmpClientTypes.AnomalyDetectorConfiguration?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         switch value {
-            case let .eksconfiguration(eksconfiguration):
-                try writer["eksConfiguration"].write(eksconfiguration, with: AmpClientTypes.EksConfiguration.write(value:to:))
+            case let .randomcutforest(randomcutforest):
+                try writer["randomCutForest"].write(randomcutforest, with: AmpClientTypes.RandomCutForestConfiguration.write(value:to:))
             case let .sdkUnknown(sdkUnknown):
                 try writer["sdkUnknown"].write(sdkUnknown)
         }
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> AmpClientTypes.Source {
+    static func read(from reader: SmithyJSON.Reader) throws -> AmpClientTypes.AnomalyDetectorConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
         switch name {
-            case "eksConfiguration":
-                return .eksconfiguration(try reader["eksConfiguration"].read(with: AmpClientTypes.EksConfiguration.read(from:)))
+            case "randomCutForest":
+                return .randomcutforest(try reader["randomCutForest"].read(with: AmpClientTypes.RandomCutForestConfiguration.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension AmpClientTypes.AnomalyDetectorDescription {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AmpClientTypes.AnomalyDetectorDescription {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AmpClientTypes.AnomalyDetectorDescription()
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.anomalyDetectorId = try reader["anomalyDetectorId"].readIfPresent() ?? ""
+        value.alias = try reader["alias"].readIfPresent() ?? ""
+        value.evaluationIntervalInSeconds = try reader["evaluationIntervalInSeconds"].readIfPresent()
+        value.missingDataAction = try reader["missingDataAction"].readIfPresent(with: AmpClientTypes.AnomalyDetectorMissingDataAction.read(from:))
+        value.configuration = try reader["configuration"].readIfPresent(with: AmpClientTypes.AnomalyDetectorConfiguration.read(from:))
+        value.labels = try reader["labels"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.status = try reader["status"].readIfPresent(with: AmpClientTypes.AnomalyDetectorStatus.read(from:))
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.modifiedAt = try reader["modifiedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension AmpClientTypes.AnomalyDetectorMissingDataAction {
+
+    static func write(value: AmpClientTypes.AnomalyDetectorMissingDataAction?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .markasanomaly(markasanomaly):
+                try writer["markAsAnomaly"].write(markasanomaly)
+            case let .skip(skip):
+                try writer["skip"].write(skip)
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AmpClientTypes.AnomalyDetectorMissingDataAction {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "markAsAnomaly":
+                return .markasanomaly(try reader["markAsAnomaly"].read())
+            case "skip":
+                return .skip(try reader["skip"].read())
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension AmpClientTypes.AnomalyDetectorStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AmpClientTypes.AnomalyDetectorStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AmpClientTypes.AnomalyDetectorStatus()
+        value.statusCode = try reader["statusCode"].readIfPresent() ?? .sdkUnknown("")
+        value.statusReason = try reader["statusReason"].readIfPresent()
+        return value
+    }
+}
+
+extension AmpClientTypes.AnomalyDetectorSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AmpClientTypes.AnomalyDetectorSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AmpClientTypes.AnomalyDetectorSummary()
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.anomalyDetectorId = try reader["anomalyDetectorId"].readIfPresent() ?? ""
+        value.alias = try reader["alias"].readIfPresent() ?? ""
+        value.status = try reader["status"].readIfPresent(with: AmpClientTypes.AnomalyDetectorStatus.read(from:))
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.modifiedAt = try reader["modifiedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension AmpClientTypes.CloudWatchConfiguration {
+
+    static func write(value: AmpClientTypes.CloudWatchConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["datasetArn"].write(value.datasetArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AmpClientTypes.CloudWatchConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AmpClientTypes.CloudWatchConfiguration()
+        value.datasetArn = try reader["datasetArn"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension AmpClientTypes.CloudWatchLogDestination {
+
+    static func write(value: AmpClientTypes.CloudWatchLogDestination?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["logGroupArn"].write(value.logGroupArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AmpClientTypes.CloudWatchLogDestination {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AmpClientTypes.CloudWatchLogDestination()
+        value.logGroupArn = try reader["logGroupArn"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension AmpClientTypes.ComponentConfig {
+
+    static func write(value: AmpClientTypes.ComponentConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["options"].writeMap(value.options, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AmpClientTypes.ComponentConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AmpClientTypes.ComponentConfig()
+        value.options = try reader["options"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension AmpClientTypes.Destination {
+
+    static func write(value: AmpClientTypes.Destination?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .ampconfiguration(ampconfiguration):
+                try writer["ampConfiguration"].write(ampconfiguration, with: AmpClientTypes.AmpConfiguration.write(value:to:))
+            case let .cloudwatchconfiguration(cloudwatchconfiguration):
+                try writer["cloudWatchConfiguration"].write(cloudwatchconfiguration, with: AmpClientTypes.CloudWatchConfiguration.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AmpClientTypes.Destination {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "ampConfiguration":
+                return .ampconfiguration(try reader["ampConfiguration"].read(with: AmpClientTypes.AmpConfiguration.read(from:)))
+            case "cloudWatchConfiguration":
+                return .cloudwatchconfiguration(try reader["cloudWatchConfiguration"].read(with: AmpClientTypes.CloudWatchConfiguration.read(from:)))
             default:
                 return .sdkUnknown(name ?? "")
         }
@@ -3714,6 +5938,269 @@ extension AmpClientTypes.EksConfiguration {
         value.clusterArn = try reader["clusterArn"].readIfPresent() ?? ""
         value.securityGroupIds = try reader["securityGroupIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         value.subnetIds = try reader["subnetIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension AmpClientTypes.ExporterConfiguration {
+
+    static func write(value: AmpClientTypes.ExporterConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .opensearchconfiguration(opensearchconfiguration):
+                try writer["openSearchConfiguration"].write(opensearchconfiguration, with: AmpClientTypes.OpenSearchExporterConfiguration.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AmpClientTypes.ExporterConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "openSearchConfiguration":
+                return .opensearchconfiguration(try reader["openSearchConfiguration"].read(with: AmpClientTypes.OpenSearchExporterConfiguration.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension AmpClientTypes.IgnoreNearExpected {
+
+    static func write(value: AmpClientTypes.IgnoreNearExpected?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .amount(amount):
+                try writer["amount"].write(amount)
+            case let .ratio(ratio):
+                try writer["ratio"].write(ratio)
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AmpClientTypes.IgnoreNearExpected {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "amount":
+                return .amount(try reader["amount"].read())
+            case "ratio":
+                return .ratio(try reader["ratio"].read())
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension AmpClientTypes.LimitsPerLabelSet {
+
+    static func write(value: AmpClientTypes.LimitsPerLabelSet?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["labelSet"].writeMap(value.labelSet, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["limits"].write(value.limits, with: AmpClientTypes.LimitsPerLabelSetEntry.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AmpClientTypes.LimitsPerLabelSet {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AmpClientTypes.LimitsPerLabelSet()
+        value.limits = try reader["limits"].readIfPresent(with: AmpClientTypes.LimitsPerLabelSetEntry.read(from:))
+        value.labelSet = try reader["labelSet"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
+        return value
+    }
+}
+
+extension AmpClientTypes.LimitsPerLabelSetEntry {
+
+    static func write(value: AmpClientTypes.LimitsPerLabelSetEntry?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["maxSeries"].write(value.maxSeries)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AmpClientTypes.LimitsPerLabelSetEntry {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AmpClientTypes.LimitsPerLabelSetEntry()
+        value.maxSeries = try reader["maxSeries"].readIfPresent()
+        return value
+    }
+}
+
+extension AmpClientTypes.LoggingConfigurationMetadata {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AmpClientTypes.LoggingConfigurationMetadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AmpClientTypes.LoggingConfigurationMetadata()
+        value.status = try reader["status"].readIfPresent(with: AmpClientTypes.LoggingConfigurationStatus.read(from:))
+        value.workspace = try reader["workspace"].readIfPresent() ?? ""
+        value.logGroupArn = try reader["logGroupArn"].readIfPresent() ?? ""
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.modifiedAt = try reader["modifiedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        return value
+    }
+}
+
+extension AmpClientTypes.LoggingConfigurationStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AmpClientTypes.LoggingConfigurationStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AmpClientTypes.LoggingConfigurationStatus()
+        value.statusCode = try reader["statusCode"].readIfPresent() ?? .sdkUnknown("")
+        value.statusReason = try reader["statusReason"].readIfPresent()
+        return value
+    }
+}
+
+extension AmpClientTypes.LoggingDestination {
+
+    static func write(value: AmpClientTypes.LoggingDestination?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["cloudWatchLogs"].write(value.cloudWatchLogs, with: AmpClientTypes.CloudWatchLogDestination.write(value:to:))
+        try writer["filters"].write(value.filters, with: AmpClientTypes.LoggingFilter.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AmpClientTypes.LoggingDestination {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AmpClientTypes.LoggingDestination()
+        value.cloudWatchLogs = try reader["cloudWatchLogs"].readIfPresent(with: AmpClientTypes.CloudWatchLogDestination.read(from:))
+        value.filters = try reader["filters"].readIfPresent(with: AmpClientTypes.LoggingFilter.read(from:))
+        return value
+    }
+}
+
+extension AmpClientTypes.LoggingFilter {
+
+    static func write(value: AmpClientTypes.LoggingFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["qspThreshold"].write(value.qspThreshold)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AmpClientTypes.LoggingFilter {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AmpClientTypes.LoggingFilter()
+        value.qspThreshold = try reader["qspThreshold"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension AmpClientTypes.OpenSearchExporterConfiguration {
+
+    static func write(value: AmpClientTypes.OpenSearchExporterConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["domainArn"].write(value.domainArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AmpClientTypes.OpenSearchExporterConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AmpClientTypes.OpenSearchExporterConfiguration()
+        value.domainArn = try reader["domainArn"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension AmpClientTypes.QueryLoggingConfigurationMetadata {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AmpClientTypes.QueryLoggingConfigurationMetadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AmpClientTypes.QueryLoggingConfigurationMetadata()
+        value.status = try reader["status"].readIfPresent(with: AmpClientTypes.QueryLoggingConfigurationStatus.read(from:))
+        value.workspace = try reader["workspace"].readIfPresent() ?? ""
+        value.destinations = try reader["destinations"].readListIfPresent(memberReadingClosure: AmpClientTypes.LoggingDestination.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.modifiedAt = try reader["modifiedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        return value
+    }
+}
+
+extension AmpClientTypes.QueryLoggingConfigurationStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AmpClientTypes.QueryLoggingConfigurationStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AmpClientTypes.QueryLoggingConfigurationStatus()
+        value.statusCode = try reader["statusCode"].readIfPresent() ?? .sdkUnknown("")
+        value.statusReason = try reader["statusReason"].readIfPresent()
+        return value
+    }
+}
+
+extension AmpClientTypes.RandomCutForestConfiguration {
+
+    static func write(value: AmpClientTypes.RandomCutForestConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ignoreNearExpectedFromAbove"].write(value.ignoreNearExpectedFromAbove, with: AmpClientTypes.IgnoreNearExpected.write(value:to:))
+        try writer["ignoreNearExpectedFromBelow"].write(value.ignoreNearExpectedFromBelow, with: AmpClientTypes.IgnoreNearExpected.write(value:to:))
+        try writer["query"].write(value.query)
+        try writer["sampleSize"].write(value.sampleSize)
+        try writer["shingleSize"].write(value.shingleSize)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AmpClientTypes.RandomCutForestConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AmpClientTypes.RandomCutForestConfiguration()
+        value.query = try reader["query"].readIfPresent() ?? ""
+        value.shingleSize = try reader["shingleSize"].readIfPresent() ?? 8
+        value.sampleSize = try reader["sampleSize"].readIfPresent() ?? 256
+        value.ignoreNearExpectedFromAbove = try reader["ignoreNearExpectedFromAbove"].readIfPresent(with: AmpClientTypes.IgnoreNearExpected.read(from:))
+        value.ignoreNearExpectedFromBelow = try reader["ignoreNearExpectedFromBelow"].readIfPresent(with: AmpClientTypes.IgnoreNearExpected.read(from:))
+        return value
+    }
+}
+
+extension AmpClientTypes.RoleConfiguration {
+
+    static func write(value: AmpClientTypes.RoleConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["sourceRoleArn"].write(value.sourceRoleArn)
+        try writer["targetRoleArn"].write(value.targetRoleArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AmpClientTypes.RoleConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AmpClientTypes.RoleConfiguration()
+        value.sourceRoleArn = try reader["sourceRoleArn"].readIfPresent()
+        value.targetRoleArn = try reader["targetRoleArn"].readIfPresent()
+        return value
+    }
+}
+
+extension AmpClientTypes.RuleGroupsNamespaceDescription {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AmpClientTypes.RuleGroupsNamespaceDescription {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AmpClientTypes.RuleGroupsNamespaceDescription()
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.status = try reader["status"].readIfPresent(with: AmpClientTypes.RuleGroupsNamespaceStatus.read(from:))
+        value.data = try reader["data"].readIfPresent() ?? Foundation.Data(base64Encoded: "")
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.modifiedAt = try reader["modifiedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension AmpClientTypes.RuleGroupsNamespaceStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AmpClientTypes.RuleGroupsNamespaceStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AmpClientTypes.RuleGroupsNamespaceStatus()
+        value.statusCode = try reader["statusCode"].readIfPresent() ?? .sdkUnknown("")
+        value.statusReason = try reader["statusReason"].readIfPresent()
+        return value
+    }
+}
+
+extension AmpClientTypes.RuleGroupsNamespaceSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AmpClientTypes.RuleGroupsNamespaceSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AmpClientTypes.RuleGroupsNamespaceSummary()
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.status = try reader["status"].readIfPresent(with: AmpClientTypes.RuleGroupsNamespaceStatus.read(from:))
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.modifiedAt = try reader["modifiedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
 }
@@ -3742,34 +6229,87 @@ extension AmpClientTypes.ScrapeConfiguration {
     }
 }
 
-extension AmpClientTypes.WorkspaceDescription {
+extension AmpClientTypes.ScraperComponent {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> AmpClientTypes.WorkspaceDescription {
+    static func write(value: AmpClientTypes.ScraperComponent?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["config"].write(value.config, with: AmpClientTypes.ComponentConfig.write(value:to:))
+        try writer["type"].write(value.type)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AmpClientTypes.ScraperComponent {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AmpClientTypes.WorkspaceDescription()
-        value.workspaceId = try reader["workspaceId"].readIfPresent() ?? ""
-        value.alias = try reader["alias"].readIfPresent()
-        value.arn = try reader["arn"].readIfPresent() ?? ""
-        value.status = try reader["status"].readIfPresent(with: AmpClientTypes.WorkspaceStatus.read(from:))
-        value.prometheusEndpoint = try reader["prometheusEndpoint"].readIfPresent()
-        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.kmsKeyArn = try reader["kmsKeyArn"].readIfPresent()
+        var value = AmpClientTypes.ScraperComponent()
+        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
+        value.config = try reader["config"].readIfPresent(with: AmpClientTypes.ComponentConfig.read(from:))
         return value
     }
 }
 
-extension AmpClientTypes.RuleGroupsNamespaceSummary {
+extension AmpClientTypes.ScraperDescription {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> AmpClientTypes.RuleGroupsNamespaceSummary {
+    static func read(from reader: SmithyJSON.Reader) throws -> AmpClientTypes.ScraperDescription {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AmpClientTypes.RuleGroupsNamespaceSummary()
+        var value = AmpClientTypes.ScraperDescription()
+        value.alias = try reader["alias"].readIfPresent()
+        value.scraperId = try reader["scraperId"].readIfPresent() ?? ""
         value.arn = try reader["arn"].readIfPresent() ?? ""
-        value.name = try reader["name"].readIfPresent() ?? ""
-        value.status = try reader["status"].readIfPresent(with: AmpClientTypes.RuleGroupsNamespaceStatus.read(from:))
+        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
+        value.status = try reader["status"].readIfPresent(with: AmpClientTypes.ScraperStatus.read(from:))
         value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.modifiedAt = try reader["modifiedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.lastModifiedAt = try reader["lastModifiedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.statusReason = try reader["statusReason"].readIfPresent()
+        value.scrapeConfiguration = try reader["scrapeConfiguration"].readIfPresent(with: AmpClientTypes.ScrapeConfiguration.read(from:))
+        value.source = try reader["source"].readIfPresent(with: AmpClientTypes.Source.read(from:))
+        value.destination = try reader["destination"].readIfPresent(with: AmpClientTypes.Destination.read(from:))
+        value.roleConfiguration = try reader["roleConfiguration"].readIfPresent(with: AmpClientTypes.RoleConfiguration.read(from:))
+        value.exporters = try reader["exporters"].readListIfPresent(memberReadingClosure: AmpClientTypes.ExporterConfiguration.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension AmpClientTypes.ScraperLoggingConfigurationStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AmpClientTypes.ScraperLoggingConfigurationStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AmpClientTypes.ScraperLoggingConfigurationStatus()
+        value.statusCode = try reader["statusCode"].readIfPresent() ?? .sdkUnknown("")
+        value.statusReason = try reader["statusReason"].readIfPresent()
+        return value
+    }
+}
+
+extension AmpClientTypes.ScraperLoggingDestination {
+
+    static func write(value: AmpClientTypes.ScraperLoggingDestination?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .cloudwatchlogs(cloudwatchlogs):
+                try writer["cloudWatchLogs"].write(cloudwatchlogs, with: AmpClientTypes.CloudWatchLogDestination.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AmpClientTypes.ScraperLoggingDestination {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "cloudWatchLogs":
+                return .cloudwatchlogs(try reader["cloudWatchLogs"].read(with: AmpClientTypes.CloudWatchLogDestination.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension AmpClientTypes.ScraperStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AmpClientTypes.ScraperStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AmpClientTypes.ScraperStatus()
+        value.statusCode = try reader["statusCode"].readIfPresent() ?? .sdkUnknown("")
         return value
     }
 }
@@ -3790,6 +6330,116 @@ extension AmpClientTypes.ScraperSummary {
         value.statusReason = try reader["statusReason"].readIfPresent()
         value.source = try reader["source"].readIfPresent(with: AmpClientTypes.Source.read(from:))
         value.destination = try reader["destination"].readIfPresent(with: AmpClientTypes.Destination.read(from:))
+        value.roleConfiguration = try reader["roleConfiguration"].readIfPresent(with: AmpClientTypes.RoleConfiguration.read(from:))
+        value.exporters = try reader["exporters"].readListIfPresent(memberReadingClosure: AmpClientTypes.ExporterConfiguration.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension AmpClientTypes.Source {
+
+    static func write(value: AmpClientTypes.Source?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .eksconfiguration(eksconfiguration):
+                try writer["eksConfiguration"].write(eksconfiguration, with: AmpClientTypes.EksConfiguration.write(value:to:))
+            case let .vpcconfiguration(vpcconfiguration):
+                try writer["vpcConfiguration"].write(vpcconfiguration, with: AmpClientTypes.VpcConfiguration.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AmpClientTypes.Source {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "eksConfiguration":
+                return .eksconfiguration(try reader["eksConfiguration"].read(with: AmpClientTypes.EksConfiguration.read(from:)))
+            case "vpcConfiguration":
+                return .vpcconfiguration(try reader["vpcConfiguration"].read(with: AmpClientTypes.VpcConfiguration.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension AmpClientTypes.ValidationExceptionField {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AmpClientTypes.ValidationExceptionField {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AmpClientTypes.ValidationExceptionField()
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.message = try reader["message"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension AmpClientTypes.VpcConfiguration {
+
+    static func write(value: AmpClientTypes.VpcConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["securityGroupIds"].writeList(value.securityGroupIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["subnetIds"].writeList(value.subnetIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AmpClientTypes.VpcConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AmpClientTypes.VpcConfiguration()
+        value.securityGroupIds = try reader["securityGroupIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.subnetIds = try reader["subnetIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension AmpClientTypes.WorkspaceConfigurationDescription {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AmpClientTypes.WorkspaceConfigurationDescription {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AmpClientTypes.WorkspaceConfigurationDescription()
+        value.status = try reader["status"].readIfPresent(with: AmpClientTypes.WorkspaceConfigurationStatus.read(from:))
+        value.limitsPerLabelSet = try reader["limitsPerLabelSet"].readListIfPresent(memberReadingClosure: AmpClientTypes.LimitsPerLabelSet.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.retentionPeriodInDays = try reader["retentionPeriodInDays"].readIfPresent()
+        value.outOfOrderTimeWindowInSeconds = try reader["outOfOrderTimeWindowInSeconds"].readIfPresent()
+        value.ruleQueryOffsetInSeconds = try reader["ruleQueryOffsetInSeconds"].readIfPresent()
+        return value
+    }
+}
+
+extension AmpClientTypes.WorkspaceConfigurationStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AmpClientTypes.WorkspaceConfigurationStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AmpClientTypes.WorkspaceConfigurationStatus()
+        value.statusCode = try reader["statusCode"].readIfPresent() ?? .sdkUnknown("")
+        value.statusReason = try reader["statusReason"].readIfPresent()
+        return value
+    }
+}
+
+extension AmpClientTypes.WorkspaceDescription {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AmpClientTypes.WorkspaceDescription {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AmpClientTypes.WorkspaceDescription()
+        value.workspaceId = try reader["workspaceId"].readIfPresent() ?? ""
+        value.alias = try reader["alias"].readIfPresent()
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.status = try reader["status"].readIfPresent(with: AmpClientTypes.WorkspaceStatus.read(from:))
+        value.prometheusEndpoint = try reader["prometheusEndpoint"].readIfPresent()
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.kmsKeyArn = try reader["kmsKeyArn"].readIfPresent()
+        return value
+    }
+}
+
+extension AmpClientTypes.WorkspaceStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AmpClientTypes.WorkspaceStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AmpClientTypes.WorkspaceStatus()
+        value.statusCode = try reader["statusCode"].readIfPresent() ?? .sdkUnknown("")
         return value
     }
 }
@@ -3806,17 +6456,6 @@ extension AmpClientTypes.WorkspaceSummary {
         value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.kmsKeyArn = try reader["kmsKeyArn"].readIfPresent()
-        return value
-    }
-}
-
-extension AmpClientTypes.ValidationExceptionField {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AmpClientTypes.ValidationExceptionField {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AmpClientTypes.ValidationExceptionField()
-        value.name = try reader["name"].readIfPresent() ?? ""
-        value.message = try reader["message"].readIfPresent() ?? ""
         return value
     }
 }

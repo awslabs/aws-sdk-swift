@@ -23,15 +23,15 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 @_spi(SmithyTimestamps) import struct SmithyTimestamps.TimestampFormatter
 
 /// You do not have sufficient access to perform this action.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The identifier for the error.
         /// This member is required.
         public internal(set) var errorCode: Swift.String? = nil
@@ -49,17 +49,16 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         errorCode: Swift.String? = nil,
         message: Swift.String? = nil,
         resourceId: Swift.String? = nil,
         resourceType: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.errorCode = errorCode
         self.properties.message = message
         self.properties.resourceId = resourceId
@@ -88,8 +87,7 @@ extension CodeGuruSecurityClientTypes {
             info: Swift.Double? = nil,
             low: Swift.Double? = nil,
             medium: Swift.Double? = nil
-        )
-        {
+        ) {
             self.critical = critical
             self.high = high
             self.info = info
@@ -120,8 +118,7 @@ extension CodeGuruSecurityClientTypes {
             meanTimeToClose: CodeGuruSecurityClientTypes.FindingMetricsValuePerSeverity? = nil,
             newFindings: CodeGuruSecurityClientTypes.FindingMetricsValuePerSeverity? = nil,
             openFindings: CodeGuruSecurityClientTypes.FindingMetricsValuePerSeverity? = nil
-        )
-        {
+        ) {
             self.closedFindings = closedFindings
             self.date = date
             self.meanTimeToClose = meanTimeToClose
@@ -161,9 +158,9 @@ extension CodeGuruSecurityClientTypes {
 }
 
 /// The server encountered an internal error and is unable to complete the request.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The internal error encountered by the server.
         public internal(set) var error: Swift.String? = nil
         /// Description of the error.
@@ -175,24 +172,23 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         error: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.error = error
         self.properties.message = message
     }
 }
 
 /// The request was denied due to request throttling.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The identifier for the error.
         /// This member is required.
         public internal(set) var errorCode: Swift.String? = nil
@@ -210,17 +206,16 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { true }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         errorCode: Swift.String? = nil,
         message: Swift.String? = nil,
         quotaCode: Swift.String? = nil,
         serviceCode: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.errorCode = errorCode
         self.properties.message = message
         self.properties.quotaCode = quotaCode
@@ -242,8 +237,7 @@ extension CodeGuruSecurityClientTypes {
         public init(
             message: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.message = message
             self.name = name
         }
@@ -289,9 +283,9 @@ extension CodeGuruSecurityClientTypes {
 }
 
 /// The input fails to satisfy the specified constraints.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The identifier for the error.
         /// This member is required.
         public internal(set) var errorCode: Swift.String? = nil
@@ -310,17 +304,16 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         errorCode: Swift.String? = nil,
         fieldList: [CodeGuruSecurityClientTypes.ValidationExceptionField]? = nil,
         message: Swift.String? = nil,
         reason: CodeGuruSecurityClientTypes.ValidationExceptionReason? = nil
-    )
-    {
+    ) {
         self.properties.errorCode = errorCode
         self.properties.fieldList = fieldList
         self.properties.message = message
@@ -342,8 +335,7 @@ extension CodeGuruSecurityClientTypes {
         public init(
             findingId: Swift.String? = nil,
             scanName: Swift.String? = nil
-        )
-        {
+        ) {
             self.findingId = findingId
             self.scanName = scanName
         }
@@ -357,8 +349,7 @@ public struct BatchGetFindingsInput: Swift.Sendable {
 
     public init(
         findingIdentifiers: [CodeGuruSecurityClientTypes.FindingIdentifier]? = nil
-    )
-    {
+    ) {
         self.findingIdentifiers = findingIdentifiers
     }
 }
@@ -423,8 +414,7 @@ extension CodeGuruSecurityClientTypes {
             findingId: Swift.String? = nil,
             message: Swift.String? = nil,
             scanName: Swift.String? = nil
-        )
-        {
+        ) {
             self.errorCode = errorCode
             self.findingId = findingId
             self.message = message
@@ -445,8 +435,7 @@ extension CodeGuruSecurityClientTypes {
         public init(
             text: Swift.String? = nil,
             url: Swift.String? = nil
-        )
-        {
+        ) {
             self.text = text
             self.url = url
         }
@@ -465,8 +454,7 @@ extension CodeGuruSecurityClientTypes {
         public init(
             code: Swift.String? = nil,
             description: Swift.String? = nil
-        )
-        {
+        ) {
             self.code = code
             self.description = description
         }
@@ -485,8 +473,7 @@ extension CodeGuruSecurityClientTypes {
         public init(
             recommendation: CodeGuruSecurityClientTypes.Recommendation? = nil,
             suggestedFixes: [CodeGuruSecurityClientTypes.SuggestedFix]? = nil
-        )
-        {
+        ) {
             self.recommendation = recommendation
             self.suggestedFixes = suggestedFixes
         }
@@ -505,8 +492,7 @@ extension CodeGuruSecurityClientTypes {
         public init(
             id: Swift.String? = nil,
             subResourceId: Swift.String? = nil
-        )
-        {
+        ) {
             self.id = id
             self.subResourceId = subResourceId
         }
@@ -595,8 +581,7 @@ extension CodeGuruSecurityClientTypes {
         public init(
             content: Swift.String? = nil,
             number: Swift.Int? = nil
-        )
-        {
+        ) {
             self.content = content
             self.number = number
         }
@@ -624,8 +609,7 @@ extension CodeGuruSecurityClientTypes {
             name: Swift.String? = nil,
             path: Swift.String? = nil,
             startLine: Swift.Int? = nil
-        )
-        {
+        ) {
             self.codeSnippet = codeSnippet
             self.endLine = endLine
             self.name = name
@@ -657,8 +641,7 @@ extension CodeGuruSecurityClientTypes {
             itemCount: Swift.Int? = nil,
             referenceUrls: [Swift.String]? = nil,
             relatedVulnerabilities: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.filePath = filePath
             self.id = id
             self.itemCount = itemCount
@@ -722,8 +705,7 @@ extension CodeGuruSecurityClientTypes {
             type: Swift.String? = nil,
             updatedAt: Foundation.Date? = nil,
             vulnerability: CodeGuruSecurityClientTypes.Vulnerability? = nil
-        )
-        {
+        ) {
             self.createdAt = createdAt
             self.description = description
             self.detectorId = detectorId
@@ -755,17 +737,16 @@ public struct BatchGetFindingsOutput: Swift.Sendable {
     public init(
         failedFindings: [CodeGuruSecurityClientTypes.BatchGetFindingsError]? = nil,
         findings: [CodeGuruSecurityClientTypes.Finding]? = nil
-    )
-    {
+    ) {
         self.failedFindings = failedFindings
         self.findings = findings
     }
 }
 
 /// The requested operation would cause a conflict with the current state of a service resource associated with the request. Resolve the conflict before retrying this request.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The identifier for the error.
         /// This member is required.
         public internal(set) var errorCode: Swift.String? = nil
@@ -785,17 +766,16 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         errorCode: Swift.String? = nil,
         message: Swift.String? = nil,
         resourceId: Swift.String? = nil,
         resourceType: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.errorCode = errorCode
         self.properties.message = message
         self.properties.resourceId = resourceId
@@ -804,9 +784,9 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
 }
 
 /// The resource specified in the request was not found.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The identifier for the error.
         /// This member is required.
         public internal(set) var errorCode: Swift.String? = nil
@@ -826,17 +806,16 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         errorCode: Swift.String? = nil,
         message: Swift.String? = nil,
         resourceId: Swift.String? = nil,
         resourceType: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.errorCode = errorCode
         self.properties.message = message
         self.properties.resourceId = resourceId
@@ -910,8 +889,7 @@ public struct CreateScanInput: Swift.Sendable {
         scanName: Swift.String? = nil,
         scanType: CodeGuruSecurityClientTypes.ScanType? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.analysisType = analysisType
         self.clientToken = clientToken
         self.resourceId = resourceId
@@ -975,8 +953,7 @@ public struct CreateScanOutput: Swift.Sendable {
         scanName: Swift.String? = nil,
         scanNameArn: Swift.String? = nil,
         scanState: CodeGuruSecurityClientTypes.ScanState? = nil
-    )
-    {
+    ) {
         self.resourceId = resourceId
         self.runId = runId
         self.scanName = scanName
@@ -992,8 +969,7 @@ public struct CreateUploadUrlInput: Swift.Sendable {
 
     public init(
         scanName: Swift.String? = nil
-    )
-    {
+    ) {
         self.scanName = scanName
     }
 }
@@ -1013,8 +989,7 @@ public struct CreateUploadUrlOutput: Swift.Sendable {
         codeArtifactId: Swift.String? = nil,
         requestHeaders: [Swift.String: Swift.String]? = nil,
         s3Url: Swift.String? = nil
-    )
-    {
+    ) {
         self.codeArtifactId = codeArtifactId
         self.requestHeaders = requestHeaders
         self.s3Url = s3Url
@@ -1040,8 +1015,7 @@ extension CodeGuruSecurityClientTypes {
 
         public init(
             kmsKeyArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.kmsKeyArn = kmsKeyArn
         }
     }
@@ -1054,8 +1028,7 @@ public struct GetAccountConfigurationOutput: Swift.Sendable {
 
     public init(
         encryptionConfig: CodeGuruSecurityClientTypes.EncryptionConfig? = nil
-    )
-    {
+    ) {
         self.encryptionConfig = encryptionConfig
     }
 }
@@ -1076,8 +1049,7 @@ public struct GetFindingsInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         scanName: Swift.String? = nil,
         status: CodeGuruSecurityClientTypes.Status? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.scanName = scanName
@@ -1094,8 +1066,7 @@ public struct GetFindingsOutput: Swift.Sendable {
     public init(
         findings: [CodeGuruSecurityClientTypes.Finding]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.findings = findings
         self.nextToken = nextToken
     }
@@ -1108,8 +1079,7 @@ public struct GetMetricsSummaryInput: Swift.Sendable {
 
     public init(
         date: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.date = date
     }
 }
@@ -1126,8 +1096,7 @@ extension CodeGuruSecurityClientTypes {
         public init(
             categoryName: Swift.String? = nil,
             findingNumber: Swift.Int? = nil
-        )
-        {
+        ) {
             self.categoryName = categoryName
             self.findingNumber = findingNumber
         }
@@ -1146,8 +1115,7 @@ extension CodeGuruSecurityClientTypes {
         public init(
             findingNumber: Swift.Int? = nil,
             scanName: Swift.String? = nil
-        )
-        {
+        ) {
             self.findingNumber = findingNumber
             self.scanName = scanName
         }
@@ -1175,8 +1143,7 @@ extension CodeGuruSecurityClientTypes {
             openFindings: CodeGuruSecurityClientTypes.FindingMetricsValuePerSeverity? = nil,
             scansWithMostOpenCriticalFindings: [CodeGuruSecurityClientTypes.ScanNameWithFindingNum]? = nil,
             scansWithMostOpenFindings: [CodeGuruSecurityClientTypes.ScanNameWithFindingNum]? = nil
-        )
-        {
+        ) {
             self.categoriesWithMostFindings = categoriesWithMostFindings
             self.date = date
             self.openFindings = openFindings
@@ -1192,8 +1159,7 @@ public struct GetMetricsSummaryOutput: Swift.Sendable {
 
     public init(
         metricsSummary: CodeGuruSecurityClientTypes.MetricsSummary? = nil
-    )
-    {
+    ) {
         self.metricsSummary = metricsSummary
     }
 }
@@ -1208,8 +1174,7 @@ public struct GetScanInput: Swift.Sendable {
     public init(
         runId: Swift.String? = nil,
         scanName: Swift.String? = nil
-    )
-    {
+    ) {
         self.runId = runId
         self.scanName = scanName
     }
@@ -1250,8 +1215,7 @@ public struct GetScanOutput: Swift.Sendable {
         scanNameArn: Swift.String? = nil,
         scanState: CodeGuruSecurityClientTypes.ScanState? = nil,
         updatedAt: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.analysisType = analysisType
         self.createdAt = createdAt
         self.errorMessage = errorMessage
@@ -1281,8 +1245,7 @@ public struct ListFindingsMetricsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         startDate: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.endDate = endDate
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -1299,8 +1262,7 @@ public struct ListFindingsMetricsOutput: Swift.Sendable {
     public init(
         findingsMetrics: [CodeGuruSecurityClientTypes.AccountFindingsMetric]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.findingsMetrics = findingsMetrics
         self.nextToken = nextToken
     }
@@ -1315,8 +1277,7 @@ public struct ListScansInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -1350,8 +1311,7 @@ extension CodeGuruSecurityClientTypes {
             scanNameArn: Swift.String? = nil,
             scanState: CodeGuruSecurityClientTypes.ScanState? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.createdAt = createdAt
             self.runId = runId
             self.scanName = scanName
@@ -1371,8 +1331,7 @@ public struct ListScansOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         summaries: [CodeGuruSecurityClientTypes.ScanSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.summaries = summaries
     }
@@ -1385,8 +1344,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -1401,8 +1359,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -1422,8 +1379,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -1445,8 +1401,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -1464,8 +1419,7 @@ public struct UpdateAccountConfigurationInput: Swift.Sendable {
 
     public init(
         encryptionConfig: CodeGuruSecurityClientTypes.EncryptionConfig? = nil
-    )
-    {
+    ) {
         self.encryptionConfig = encryptionConfig
     }
 }
@@ -1477,8 +1431,7 @@ public struct UpdateAccountConfigurationOutput: Swift.Sendable {
 
     public init(
         encryptionConfig: CodeGuruSecurityClientTypes.EncryptionConfig? = nil
-    )
-    {
+    ) {
         self.encryptionConfig = encryptionConfig
     }
 }
@@ -1909,7 +1862,7 @@ enum BatchGetFindingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -1926,7 +1879,7 @@ enum CreateScanOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -1945,7 +1898,7 @@ enum CreateUploadUrlOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -1962,7 +1915,7 @@ enum GetAccountConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -1979,7 +1932,7 @@ enum GetFindingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -1998,7 +1951,7 @@ enum GetMetricsSummaryOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2015,7 +1968,7 @@ enum GetScanOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2033,7 +1986,7 @@ enum ListFindingsMetricsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2050,7 +2003,7 @@ enum ListScansOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2067,7 +2020,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2086,7 +2039,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2105,7 +2058,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2124,7 +2077,7 @@ enum UpdateAccountConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2137,39 +2090,9 @@ enum UpdateAccountConfigurationOutputError {
     }
 }
 
-extension ValidationException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
-        let reader = baseError.errorBodyReader
-        var value = ValidationException()
-        value.properties.errorCode = try reader["errorCode"].readIfPresent() ?? ""
-        value.properties.fieldList = try reader["fieldList"].readListIfPresent(memberReadingClosure: CodeGuruSecurityClientTypes.ValidationExceptionField.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.properties.reason = try reader["reason"].readIfPresent() ?? .sdkUnknown("")
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension InternalServerException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
-        let reader = baseError.errorBodyReader
-        var value = InternalServerException()
-        value.properties.error = try reader["error"].readIfPresent()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension AccessDeniedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
         let reader = baseError.errorBodyReader
         var value = AccessDeniedException()
         value.properties.errorCode = try reader["errorCode"].readIfPresent() ?? ""
@@ -2183,9 +2106,23 @@ extension AccessDeniedException {
     }
 }
 
+extension InternalServerException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
+        let reader = baseError.errorBodyReader
+        var value = InternalServerException()
+        value.properties.error = try reader["error"].readIfPresent()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ThrottlingException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
         let reader = baseError.errorBodyReader
         var value = ThrottlingException()
         value.properties.errorCode = try reader["errorCode"].readIfPresent() ?? ""
@@ -2199,9 +2136,25 @@ extension ThrottlingException {
     }
 }
 
+extension ValidationException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
+        let reader = baseError.errorBodyReader
+        var value = ValidationException()
+        value.properties.errorCode = try reader["errorCode"].readIfPresent() ?? ""
+        value.properties.fieldList = try reader["fieldList"].readListIfPresent(memberReadingClosure: CodeGuruSecurityClientTypes.ValidationExceptionField.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.properties.reason = try reader["reason"].readIfPresent() ?? .sdkUnknown("")
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
         let reader = baseError.errorBodyReader
         var value = ConflictException()
         value.properties.errorCode = try reader["errorCode"].readIfPresent() ?? ""
@@ -2217,7 +2170,7 @@ extension ConflictException {
 
 extension ResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
         var value = ResourceNotFoundException()
         value.properties.errorCode = try reader["errorCode"].readIfPresent() ?? ""
@@ -2227,6 +2180,84 @@ extension ResourceNotFoundException {
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
+        return value
+    }
+}
+
+extension CodeGuruSecurityClientTypes.AccountFindingsMetric {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CodeGuruSecurityClientTypes.AccountFindingsMetric {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CodeGuruSecurityClientTypes.AccountFindingsMetric()
+        value.date = try reader["date"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.newFindings = try reader["newFindings"].readIfPresent(with: CodeGuruSecurityClientTypes.FindingMetricsValuePerSeverity.read(from:))
+        value.closedFindings = try reader["closedFindings"].readIfPresent(with: CodeGuruSecurityClientTypes.FindingMetricsValuePerSeverity.read(from:))
+        value.openFindings = try reader["openFindings"].readIfPresent(with: CodeGuruSecurityClientTypes.FindingMetricsValuePerSeverity.read(from:))
+        value.meanTimeToClose = try reader["meanTimeToClose"].readIfPresent(with: CodeGuruSecurityClientTypes.FindingMetricsValuePerSeverity.read(from:))
+        return value
+    }
+}
+
+extension CodeGuruSecurityClientTypes.BatchGetFindingsError {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CodeGuruSecurityClientTypes.BatchGetFindingsError {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CodeGuruSecurityClientTypes.BatchGetFindingsError()
+        value.scanName = try reader["scanName"].readIfPresent() ?? ""
+        value.findingId = try reader["findingId"].readIfPresent() ?? ""
+        value.errorCode = try reader["errorCode"].readIfPresent() ?? .sdkUnknown("")
+        value.message = try reader["message"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension CodeGuruSecurityClientTypes.CategoryWithFindingNum {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CodeGuruSecurityClientTypes.CategoryWithFindingNum {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CodeGuruSecurityClientTypes.CategoryWithFindingNum()
+        value.categoryName = try reader["categoryName"].readIfPresent()
+        value.findingNumber = try reader["findingNumber"].readIfPresent()
+        return value
+    }
+}
+
+extension CodeGuruSecurityClientTypes.CodeLine {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CodeGuruSecurityClientTypes.CodeLine {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CodeGuruSecurityClientTypes.CodeLine()
+        value.number = try reader["number"].readIfPresent()
+        value.content = try reader["content"].readIfPresent()
+        return value
+    }
+}
+
+extension CodeGuruSecurityClientTypes.EncryptionConfig {
+
+    static func write(value: CodeGuruSecurityClientTypes.EncryptionConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["kmsKeyArn"].write(value.kmsKeyArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CodeGuruSecurityClientTypes.EncryptionConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CodeGuruSecurityClientTypes.EncryptionConfig()
+        value.kmsKeyArn = try reader["kmsKeyArn"].readIfPresent()
+        return value
+    }
+}
+
+extension CodeGuruSecurityClientTypes.FilePath {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CodeGuruSecurityClientTypes.FilePath {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CodeGuruSecurityClientTypes.FilePath()
+        value.name = try reader["name"].readIfPresent()
+        value.path = try reader["path"].readIfPresent()
+        value.startLine = try reader["startLine"].readIfPresent()
+        value.endLine = try reader["endLine"].readIfPresent()
+        value.codeSnippet = try reader["codeSnippet"].readListIfPresent(memberReadingClosure: CodeGuruSecurityClientTypes.CodeLine.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -2256,24 +2287,39 @@ extension CodeGuruSecurityClientTypes.Finding {
     }
 }
 
-extension CodeGuruSecurityClientTypes.Remediation {
+extension CodeGuruSecurityClientTypes.FindingIdentifier {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> CodeGuruSecurityClientTypes.Remediation {
+    static func write(value: CodeGuruSecurityClientTypes.FindingIdentifier?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["findingId"].write(value.findingId)
+        try writer["scanName"].write(value.scanName)
+    }
+}
+
+extension CodeGuruSecurityClientTypes.FindingMetricsValuePerSeverity {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CodeGuruSecurityClientTypes.FindingMetricsValuePerSeverity {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CodeGuruSecurityClientTypes.Remediation()
-        value.recommendation = try reader["recommendation"].readIfPresent(with: CodeGuruSecurityClientTypes.Recommendation.read(from:))
-        value.suggestedFixes = try reader["suggestedFixes"].readListIfPresent(memberReadingClosure: CodeGuruSecurityClientTypes.SuggestedFix.read(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = CodeGuruSecurityClientTypes.FindingMetricsValuePerSeverity()
+        value.info = try reader["info"].readIfPresent()
+        value.low = try reader["low"].readIfPresent()
+        value.medium = try reader["medium"].readIfPresent()
+        value.high = try reader["high"].readIfPresent()
+        value.critical = try reader["critical"].readIfPresent()
         return value
     }
 }
 
-extension CodeGuruSecurityClientTypes.SuggestedFix {
+extension CodeGuruSecurityClientTypes.MetricsSummary {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> CodeGuruSecurityClientTypes.SuggestedFix {
+    static func read(from reader: SmithyJSON.Reader) throws -> CodeGuruSecurityClientTypes.MetricsSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CodeGuruSecurityClientTypes.SuggestedFix()
-        value.description = try reader["description"].readIfPresent()
-        value.code = try reader["code"].readIfPresent()
+        var value = CodeGuruSecurityClientTypes.MetricsSummary()
+        value.date = try reader["date"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.openFindings = try reader["openFindings"].readIfPresent(with: CodeGuruSecurityClientTypes.FindingMetricsValuePerSeverity.read(from:))
+        value.categoriesWithMostFindings = try reader["categoriesWithMostFindings"].readListIfPresent(memberReadingClosure: CodeGuruSecurityClientTypes.CategoryWithFindingNum.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.scansWithMostOpenFindings = try reader["scansWithMostOpenFindings"].readListIfPresent(memberReadingClosure: CodeGuruSecurityClientTypes.ScanNameWithFindingNum.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.scansWithMostOpenCriticalFindings = try reader["scansWithMostOpenCriticalFindings"].readListIfPresent(memberReadingClosure: CodeGuruSecurityClientTypes.ScanNameWithFindingNum.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -2289,41 +2335,13 @@ extension CodeGuruSecurityClientTypes.Recommendation {
     }
 }
 
-extension CodeGuruSecurityClientTypes.Vulnerability {
+extension CodeGuruSecurityClientTypes.Remediation {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> CodeGuruSecurityClientTypes.Vulnerability {
+    static func read(from reader: SmithyJSON.Reader) throws -> CodeGuruSecurityClientTypes.Remediation {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CodeGuruSecurityClientTypes.Vulnerability()
-        value.referenceUrls = try reader["referenceUrls"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.relatedVulnerabilities = try reader["relatedVulnerabilities"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.id = try reader["id"].readIfPresent()
-        value.filePath = try reader["filePath"].readIfPresent(with: CodeGuruSecurityClientTypes.FilePath.read(from:))
-        value.itemCount = try reader["itemCount"].readIfPresent()
-        return value
-    }
-}
-
-extension CodeGuruSecurityClientTypes.FilePath {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CodeGuruSecurityClientTypes.FilePath {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CodeGuruSecurityClientTypes.FilePath()
-        value.name = try reader["name"].readIfPresent()
-        value.path = try reader["path"].readIfPresent()
-        value.startLine = try reader["startLine"].readIfPresent()
-        value.endLine = try reader["endLine"].readIfPresent()
-        value.codeSnippet = try reader["codeSnippet"].readListIfPresent(memberReadingClosure: CodeGuruSecurityClientTypes.CodeLine.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension CodeGuruSecurityClientTypes.CodeLine {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CodeGuruSecurityClientTypes.CodeLine {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CodeGuruSecurityClientTypes.CodeLine()
-        value.number = try reader["number"].readIfPresent()
-        value.content = try reader["content"].readIfPresent()
+        var value = CodeGuruSecurityClientTypes.Remediation()
+        value.recommendation = try reader["recommendation"].readIfPresent(with: CodeGuruSecurityClientTypes.Recommendation.read(from:))
+        value.suggestedFixes = try reader["suggestedFixes"].readListIfPresent(memberReadingClosure: CodeGuruSecurityClientTypes.SuggestedFix.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -2335,19 +2353,6 @@ extension CodeGuruSecurityClientTypes.Resource {
         var value = CodeGuruSecurityClientTypes.Resource()
         value.id = try reader["id"].readIfPresent()
         value.subResourceId = try reader["subResourceId"].readIfPresent()
-        return value
-    }
-}
-
-extension CodeGuruSecurityClientTypes.BatchGetFindingsError {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CodeGuruSecurityClientTypes.BatchGetFindingsError {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CodeGuruSecurityClientTypes.BatchGetFindingsError()
-        value.scanName = try reader["scanName"].readIfPresent() ?? ""
-        value.findingId = try reader["findingId"].readIfPresent() ?? ""
-        value.errorCode = try reader["errorCode"].readIfPresent() ?? .sdkUnknown("")
-        value.message = try reader["message"].readIfPresent() ?? ""
         return value
     }
 }
@@ -2376,35 +2381,6 @@ extension CodeGuruSecurityClientTypes.ResourceId {
     }
 }
 
-extension CodeGuruSecurityClientTypes.EncryptionConfig {
-
-    static func write(value: CodeGuruSecurityClientTypes.EncryptionConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["kmsKeyArn"].write(value.kmsKeyArn)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CodeGuruSecurityClientTypes.EncryptionConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CodeGuruSecurityClientTypes.EncryptionConfig()
-        value.kmsKeyArn = try reader["kmsKeyArn"].readIfPresent()
-        return value
-    }
-}
-
-extension CodeGuruSecurityClientTypes.MetricsSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CodeGuruSecurityClientTypes.MetricsSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CodeGuruSecurityClientTypes.MetricsSummary()
-        value.date = try reader["date"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.openFindings = try reader["openFindings"].readIfPresent(with: CodeGuruSecurityClientTypes.FindingMetricsValuePerSeverity.read(from:))
-        value.categoriesWithMostFindings = try reader["categoriesWithMostFindings"].readListIfPresent(memberReadingClosure: CodeGuruSecurityClientTypes.CategoryWithFindingNum.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.scansWithMostOpenFindings = try reader["scansWithMostOpenFindings"].readListIfPresent(memberReadingClosure: CodeGuruSecurityClientTypes.ScanNameWithFindingNum.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.scansWithMostOpenCriticalFindings = try reader["scansWithMostOpenCriticalFindings"].readListIfPresent(memberReadingClosure: CodeGuruSecurityClientTypes.ScanNameWithFindingNum.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
 extension CodeGuruSecurityClientTypes.ScanNameWithFindingNum {
 
     static func read(from reader: SmithyJSON.Reader) throws -> CodeGuruSecurityClientTypes.ScanNameWithFindingNum {
@@ -2412,45 +2388,6 @@ extension CodeGuruSecurityClientTypes.ScanNameWithFindingNum {
         var value = CodeGuruSecurityClientTypes.ScanNameWithFindingNum()
         value.scanName = try reader["scanName"].readIfPresent()
         value.findingNumber = try reader["findingNumber"].readIfPresent()
-        return value
-    }
-}
-
-extension CodeGuruSecurityClientTypes.CategoryWithFindingNum {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CodeGuruSecurityClientTypes.CategoryWithFindingNum {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CodeGuruSecurityClientTypes.CategoryWithFindingNum()
-        value.categoryName = try reader["categoryName"].readIfPresent()
-        value.findingNumber = try reader["findingNumber"].readIfPresent()
-        return value
-    }
-}
-
-extension CodeGuruSecurityClientTypes.FindingMetricsValuePerSeverity {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CodeGuruSecurityClientTypes.FindingMetricsValuePerSeverity {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CodeGuruSecurityClientTypes.FindingMetricsValuePerSeverity()
-        value.info = try reader["info"].readIfPresent()
-        value.low = try reader["low"].readIfPresent()
-        value.medium = try reader["medium"].readIfPresent()
-        value.high = try reader["high"].readIfPresent()
-        value.critical = try reader["critical"].readIfPresent()
-        return value
-    }
-}
-
-extension CodeGuruSecurityClientTypes.AccountFindingsMetric {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CodeGuruSecurityClientTypes.AccountFindingsMetric {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CodeGuruSecurityClientTypes.AccountFindingsMetric()
-        value.date = try reader["date"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.newFindings = try reader["newFindings"].readIfPresent(with: CodeGuruSecurityClientTypes.FindingMetricsValuePerSeverity.read(from:))
-        value.closedFindings = try reader["closedFindings"].readIfPresent(with: CodeGuruSecurityClientTypes.FindingMetricsValuePerSeverity.read(from:))
-        value.openFindings = try reader["openFindings"].readIfPresent(with: CodeGuruSecurityClientTypes.FindingMetricsValuePerSeverity.read(from:))
-        value.meanTimeToClose = try reader["meanTimeToClose"].readIfPresent(with: CodeGuruSecurityClientTypes.FindingMetricsValuePerSeverity.read(from:))
         return value
     }
 }
@@ -2470,6 +2407,17 @@ extension CodeGuruSecurityClientTypes.ScanSummary {
     }
 }
 
+extension CodeGuruSecurityClientTypes.SuggestedFix {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CodeGuruSecurityClientTypes.SuggestedFix {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CodeGuruSecurityClientTypes.SuggestedFix()
+        value.description = try reader["description"].readIfPresent()
+        value.code = try reader["code"].readIfPresent()
+        return value
+    }
+}
+
 extension CodeGuruSecurityClientTypes.ValidationExceptionField {
 
     static func read(from reader: SmithyJSON.Reader) throws -> CodeGuruSecurityClientTypes.ValidationExceptionField {
@@ -2481,12 +2429,17 @@ extension CodeGuruSecurityClientTypes.ValidationExceptionField {
     }
 }
 
-extension CodeGuruSecurityClientTypes.FindingIdentifier {
+extension CodeGuruSecurityClientTypes.Vulnerability {
 
-    static func write(value: CodeGuruSecurityClientTypes.FindingIdentifier?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["findingId"].write(value.findingId)
-        try writer["scanName"].write(value.scanName)
+    static func read(from reader: SmithyJSON.Reader) throws -> CodeGuruSecurityClientTypes.Vulnerability {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CodeGuruSecurityClientTypes.Vulnerability()
+        value.referenceUrls = try reader["referenceUrls"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.relatedVulnerabilities = try reader["relatedVulnerabilities"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.id = try reader["id"].readIfPresent()
+        value.filePath = try reader["filePath"].readIfPresent(with: CodeGuruSecurityClientTypes.FilePath.read(from:))
+        value.itemCount = try reader["itemCount"].readIfPresent()
+        return value
     }
 }
 

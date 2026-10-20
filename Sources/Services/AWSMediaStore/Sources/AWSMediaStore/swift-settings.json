@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.mediastore#MediaStore_20170901",
+    "modelPath": "codegen/sdk-codegen/aws-models/mediastore.json"
+}

@@ -23,14 +23,14 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 
 /// Access to the specified resource was denied.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -39,14 +39,13 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -61,8 +60,7 @@ extension DataBrewClientTypes {
 
         public init(
             statistics: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.statistics = statistics
         }
     }
@@ -98,9 +96,9 @@ extension DataBrewClientTypes {
 }
 
 /// Updating or deleting a resource can cause an inconsistent state.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -109,22 +107,21 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// One or more resources can't be found.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -133,22 +130,21 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The input parameters for this request failed validation.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -157,14 +153,13 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -180,8 +175,7 @@ public struct BatchDeleteRecipeVersionInput: Swift.Sendable {
     public init(
         name: Swift.String? = nil,
         recipeVersions: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.name = name
         self.recipeVersions = recipeVersions
     }
@@ -202,8 +196,7 @@ extension DataBrewClientTypes {
             errorCode: Swift.String? = nil,
             errorMessage: Swift.String? = nil,
             recipeVersion: Swift.String? = nil
-        )
-        {
+        ) {
             self.errorCode = errorCode
             self.errorMessage = errorMessage
             self.recipeVersion = recipeVersion
@@ -221,17 +214,16 @@ public struct BatchDeleteRecipeVersionOutput: Swift.Sendable {
     public init(
         errors: [DataBrewClientTypes.RecipeVersionErrorDetail]? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.errors = errors
         self.name = name
     }
 }
 
 /// A service quota is exceeded.
-public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -240,14 +232,13 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -302,8 +293,7 @@ extension DataBrewClientTypes {
         public init(
             delimiter: Swift.String? = nil,
             headerRow: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.delimiter = delimiter
             self.headerRow = headerRow
         }
@@ -325,8 +315,7 @@ extension DataBrewClientTypes {
             headerRow: Swift.Bool? = nil,
             sheetIndexes: [Swift.Int]? = nil,
             sheetNames: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.headerRow = headerRow
             self.sheetIndexes = sheetIndexes
             self.sheetNames = sheetNames
@@ -343,8 +332,7 @@ extension DataBrewClientTypes {
 
         public init(
             multiLine: Swift.Bool = false
-        )
-        {
+        ) {
             self.multiLine = multiLine
         }
     }
@@ -365,8 +353,7 @@ extension DataBrewClientTypes {
             csv: DataBrewClientTypes.CsvOptions? = nil,
             excel: DataBrewClientTypes.ExcelOptions? = nil,
             json: DataBrewClientTypes.JsonOptions? = nil
-        )
-        {
+        ) {
             self.csv = csv
             self.excel = excel
             self.json = json
@@ -390,8 +377,7 @@ extension DataBrewClientTypes {
             bucket: Swift.String? = nil,
             bucketOwner: Swift.String? = nil,
             key: Swift.String? = nil
-        )
-        {
+        ) {
             self.bucket = bucket
             self.bucketOwner = bucketOwner
             self.key = key
@@ -418,8 +404,7 @@ extension DataBrewClientTypes {
             glueConnectionName: Swift.String? = nil,
             queryString: Swift.String? = nil,
             tempDirectory: DataBrewClientTypes.S3Location? = nil
-        )
-        {
+        ) {
             self.databaseTableName = databaseTableName
             self.glueConnectionName = glueConnectionName
             self.queryString = queryString
@@ -448,8 +433,7 @@ extension DataBrewClientTypes {
             databaseName: Swift.String? = nil,
             tableName: Swift.String? = nil,
             tempDirectory: DataBrewClientTypes.S3Location? = nil
-        )
-        {
+        ) {
             self.catalogId = catalogId
             self.databaseName = databaseName
             self.tableName = tableName
@@ -467,8 +451,7 @@ extension DataBrewClientTypes {
 
         public init(
             sourceArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.sourceArn = sourceArn
         }
     }
@@ -492,8 +475,7 @@ extension DataBrewClientTypes {
             databaseInputDefinition: DataBrewClientTypes.DatabaseInputDefinition? = nil,
             metadata: DataBrewClientTypes.Metadata? = nil,
             s3InputDefinition: DataBrewClientTypes.S3Location? = nil
-        )
-        {
+        ) {
             self.dataCatalogInputDefinition = dataCatalogInputDefinition
             self.databaseInputDefinition = databaseInputDefinition
             self.metadata = metadata
@@ -573,8 +555,7 @@ extension DataBrewClientTypes {
             maxFiles: Swift.Int? = nil,
             order: DataBrewClientTypes.Order? = nil,
             orderedBy: DataBrewClientTypes.OrderedBy? = nil
-        )
-        {
+        ) {
             self.maxFiles = maxFiles
             self.order = order
             self.orderedBy = orderedBy
@@ -596,8 +577,7 @@ extension DataBrewClientTypes {
         public init(
             expression: Swift.String? = nil,
             valuesMap: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.expression = expression
             self.valuesMap = valuesMap
         }
@@ -620,8 +600,7 @@ extension DataBrewClientTypes {
             format: Swift.String? = nil,
             localeCode: Swift.String? = nil,
             timezoneOffset: Swift.String? = nil
-        )
-        {
+        ) {
             self.format = format
             self.localeCode = localeCode
             self.timezoneOffset = timezoneOffset
@@ -684,8 +663,7 @@ extension DataBrewClientTypes {
             filter: DataBrewClientTypes.FilterExpression? = nil,
             name: Swift.String? = nil,
             type: DataBrewClientTypes.ParameterType? = nil
-        )
-        {
+        ) {
             self.createColumn = createColumn
             self.datetimeOptions = datetimeOptions
             self.filter = filter
@@ -710,8 +688,7 @@ extension DataBrewClientTypes {
             filesLimit: DataBrewClientTypes.FilesLimit? = nil,
             lastModifiedDateCondition: DataBrewClientTypes.FilterExpression? = nil,
             parameters: [Swift.String: DataBrewClientTypes.DatasetParameter]? = nil
-        )
-        {
+        ) {
             self.filesLimit = filesLimit
             self.lastModifiedDateCondition = lastModifiedDateCondition
             self.parameters = parameters
@@ -742,8 +719,7 @@ public struct CreateDatasetInput: Swift.Sendable {
         name: Swift.String? = nil,
         pathOptions: DataBrewClientTypes.PathOptions? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.format = format
         self.formatOptions = formatOptions
         self.input = input
@@ -760,8 +736,7 @@ public struct CreateDatasetOutput: Swift.Sendable {
 
     public init(
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
     }
 }
@@ -778,8 +753,7 @@ extension DataBrewClientTypes {
         public init(
             name: Swift.String? = nil,
             regex: Swift.String? = nil
-        )
-        {
+        ) {
             self.name = name
             self.regex = regex
         }
@@ -800,8 +774,7 @@ extension DataBrewClientTypes {
         public init(
             parameters: [Swift.String: Swift.String]? = nil,
             statistic: Swift.String? = nil
-        )
-        {
+        ) {
             self.parameters = parameters
             self.statistic = statistic
         }
@@ -820,8 +793,7 @@ extension DataBrewClientTypes {
         public init(
             includedStatistics: [Swift.String]? = nil,
             overrides: [DataBrewClientTypes.StatisticOverride]? = nil
-        )
-        {
+        ) {
             self.includedStatistics = includedStatistics
             self.overrides = overrides
         }
@@ -841,8 +813,7 @@ extension DataBrewClientTypes {
         public init(
             selectors: [DataBrewClientTypes.ColumnSelector]? = nil,
             statistics: DataBrewClientTypes.StatisticsConfiguration? = nil
-        )
-        {
+        ) {
             self.selectors = selectors
             self.statistics = statistics
         }
@@ -903,8 +874,7 @@ extension DataBrewClientTypes {
         public init(
             allowedStatistics: [DataBrewClientTypes.AllowedStatistics]? = nil,
             entityTypes: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.allowedStatistics = allowedStatistics
             self.entityTypes = entityTypes
         }
@@ -929,8 +899,7 @@ extension DataBrewClientTypes {
             datasetStatisticsConfiguration: DataBrewClientTypes.StatisticsConfiguration? = nil,
             entityDetectorConfiguration: DataBrewClientTypes.EntityDetectorConfiguration? = nil,
             profileColumns: [DataBrewClientTypes.ColumnSelector]? = nil
-        )
-        {
+        ) {
             self.columnStatisticsConfigurations = columnStatisticsConfigurations
             self.datasetStatisticsConfiguration = datasetStatisticsConfiguration
             self.entityDetectorConfiguration = entityDetectorConfiguration
@@ -1013,8 +982,7 @@ extension DataBrewClientTypes {
         public init(
             mode: DataBrewClientTypes.SampleMode? = nil,
             size: Swift.Int? = nil
-        )
-        {
+        ) {
             self.mode = mode
             self.size = size
         }
@@ -1089,8 +1057,7 @@ extension DataBrewClientTypes {
         public init(
             rulesetArn: Swift.String? = nil,
             validationMode: DataBrewClientTypes.ValidationMode? = nil
-        )
-        {
+        ) {
             self.rulesetArn = rulesetArn
             self.validationMode = validationMode
         }
@@ -1150,8 +1117,7 @@ public struct CreateProfileJobInput: Swift.Sendable {
         tags: [Swift.String: Swift.String]? = nil,
         timeout: Swift.Int? = 0,
         validationConfigurations: [DataBrewClientTypes.ValidationConfiguration]? = nil
-    )
-    {
+    ) {
         self.configuration = configuration
         self.datasetName = datasetName
         self.encryptionKeyArn = encryptionKeyArn
@@ -1176,16 +1142,15 @@ public struct CreateProfileJobOutput: Swift.Sendable {
 
     public init(
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
     }
 }
 
 /// An internal service failure occurred.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1194,14 +1159,13 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -1251,8 +1215,7 @@ extension DataBrewClientTypes {
         public init(
             size: Swift.Int? = nil,
             type: DataBrewClientTypes.SampleType? = nil
-        )
-        {
+        ) {
             self.size = size
             self.type = type
         }
@@ -1284,8 +1247,7 @@ public struct CreateProjectInput: Swift.Sendable {
         roleArn: Swift.String? = nil,
         sample: DataBrewClientTypes.Sample? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.datasetName = datasetName
         self.name = name
         self.recipeName = recipeName
@@ -1302,8 +1264,7 @@ public struct CreateProjectOutput: Swift.Sendable {
 
     public init(
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
     }
 }
@@ -1321,8 +1282,7 @@ extension DataBrewClientTypes {
         public init(
             operation: Swift.String? = nil,
             parameters: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.operation = operation
             self.parameters = parameters
         }
@@ -1346,8 +1306,7 @@ extension DataBrewClientTypes {
             condition: Swift.String? = nil,
             targetColumn: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.condition = condition
             self.targetColumn = targetColumn
             self.value = value
@@ -1368,8 +1327,7 @@ extension DataBrewClientTypes {
         public init(
             action: DataBrewClientTypes.RecipeAction? = nil,
             conditionExpressions: [DataBrewClientTypes.ConditionExpression]? = nil
-        )
-        {
+        ) {
             self.action = action
             self.conditionExpressions = conditionExpressions
         }
@@ -1393,8 +1351,7 @@ public struct CreateRecipeInput: Swift.Sendable {
         name: Swift.String? = nil,
         steps: [DataBrewClientTypes.RecipeStep]? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.description = description
         self.name = name
         self.steps = steps
@@ -1409,8 +1366,7 @@ public struct CreateRecipeOutput: Swift.Sendable {
 
     public init(
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
     }
 }
@@ -1428,8 +1384,7 @@ extension DataBrewClientTypes {
         public init(
             tableName: Swift.String? = nil,
             tempDirectory: DataBrewClientTypes.S3Location? = nil
-        )
-        {
+        ) {
             self.tableName = tableName
             self.tempDirectory = tempDirectory
         }
@@ -1479,8 +1434,7 @@ extension DataBrewClientTypes {
             databaseOptions: DataBrewClientTypes.DatabaseTableOutputOptions? = nil,
             databaseOutputMode: DataBrewClientTypes.DatabaseOutputMode? = nil,
             glueConnectionName: Swift.String? = nil
-        )
-        {
+        ) {
             self.databaseOptions = databaseOptions
             self.databaseOutputMode = databaseOutputMode
             self.glueConnectionName = glueConnectionName
@@ -1498,8 +1452,7 @@ extension DataBrewClientTypes {
 
         public init(
             location: DataBrewClientTypes.S3Location? = nil
-        )
-        {
+        ) {
             self.location = location
         }
     }
@@ -1531,8 +1484,7 @@ extension DataBrewClientTypes {
             overwrite: Swift.Bool = false,
             s3Options: DataBrewClientTypes.S3TableOutputOptions? = nil,
             tableName: Swift.String? = nil
-        )
-        {
+        ) {
             self.catalogId = catalogId
             self.databaseName = databaseName
             self.databaseOptions = databaseOptions
@@ -1649,8 +1601,7 @@ extension DataBrewClientTypes {
 
         public init(
             delimiter: Swift.String? = nil
-        )
-        {
+        ) {
             self.delimiter = delimiter
         }
     }
@@ -1665,8 +1616,7 @@ extension DataBrewClientTypes {
 
         public init(
             csv: DataBrewClientTypes.CsvOutputOptions? = nil
-        )
-        {
+        ) {
             self.csv = csv
         }
     }
@@ -1700,8 +1650,7 @@ extension DataBrewClientTypes {
             maxOutputFiles: Swift.Int? = nil,
             overwrite: Swift.Bool = false,
             partitionColumns: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.compressionFormat = compressionFormat
             self.format = format
             self.formatOptions = formatOptions
@@ -1726,8 +1675,7 @@ extension DataBrewClientTypes {
         public init(
             name: Swift.String? = nil,
             recipeVersion: Swift.String? = nil
-        )
-        {
+        ) {
             self.name = name
             self.recipeVersion = recipeVersion
         }
@@ -1788,8 +1736,7 @@ public struct CreateRecipeJobInput: Swift.Sendable {
         roleArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         timeout: Swift.Int? = 0
-    )
-    {
+    ) {
         self.dataCatalogOutputs = dataCatalogOutputs
         self.databaseOutputs = databaseOutputs
         self.datasetName = datasetName
@@ -1815,8 +1762,7 @@ public struct CreateRecipeJobOutput: Swift.Sendable {
 
     public init(
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
     }
 }
@@ -1901,8 +1847,7 @@ extension DataBrewClientTypes {
             type: DataBrewClientTypes.ThresholdType? = nil,
             unit: DataBrewClientTypes.ThresholdUnit? = nil,
             value: Swift.Double = 0.0
-        )
-        {
+        ) {
             self.type = type
             self.unit = unit
             self.value = value
@@ -1936,8 +1881,7 @@ extension DataBrewClientTypes {
             name: Swift.String? = nil,
             substitutionMap: [Swift.String: Swift.String]? = nil,
             threshold: DataBrewClientTypes.Threshold? = nil
-        )
-        {
+        ) {
             self.checkExpression = checkExpression
             self.columnSelectors = columnSelectors
             self.disabled = disabled
@@ -1969,8 +1913,7 @@ public struct CreateRulesetInput: Swift.Sendable {
         rules: [DataBrewClientTypes.Rule]? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         targetArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.description = description
         self.name = name
         self.rules = rules
@@ -1986,8 +1929,7 @@ public struct CreateRulesetOutput: Swift.Sendable {
 
     public init(
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
     }
 }
@@ -2009,8 +1951,7 @@ public struct CreateScheduleInput: Swift.Sendable {
         jobNames: [Swift.String]? = nil,
         name: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.cronExpression = cronExpression
         self.jobNames = jobNames
         self.name = name
@@ -2025,8 +1966,7 @@ public struct CreateScheduleOutput: Swift.Sendable {
 
     public init(
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
     }
 }
@@ -2038,8 +1978,7 @@ public struct DeleteDatasetInput: Swift.Sendable {
 
     public init(
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
     }
 }
@@ -2051,8 +1990,7 @@ public struct DeleteDatasetOutput: Swift.Sendable {
 
     public init(
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
     }
 }
@@ -2064,8 +2002,7 @@ public struct DeleteJobInput: Swift.Sendable {
 
     public init(
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
     }
 }
@@ -2077,8 +2014,7 @@ public struct DeleteJobOutput: Swift.Sendable {
 
     public init(
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
     }
 }
@@ -2090,8 +2026,7 @@ public struct DeleteProjectInput: Swift.Sendable {
 
     public init(
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
     }
 }
@@ -2103,8 +2038,7 @@ public struct DeleteProjectOutput: Swift.Sendable {
 
     public init(
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
     }
 }
@@ -2120,8 +2054,7 @@ public struct DeleteRecipeVersionInput: Swift.Sendable {
     public init(
         name: Swift.String? = nil,
         recipeVersion: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
         self.recipeVersion = recipeVersion
     }
@@ -2138,8 +2071,7 @@ public struct DeleteRecipeVersionOutput: Swift.Sendable {
     public init(
         name: Swift.String? = nil,
         recipeVersion: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
         self.recipeVersion = recipeVersion
     }
@@ -2152,8 +2084,7 @@ public struct DeleteRulesetInput: Swift.Sendable {
 
     public init(
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
     }
 }
@@ -2165,8 +2096,7 @@ public struct DeleteRulesetOutput: Swift.Sendable {
 
     public init(
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
     }
 }
@@ -2178,8 +2108,7 @@ public struct DeleteScheduleInput: Swift.Sendable {
 
     public init(
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
     }
 }
@@ -2191,8 +2120,7 @@ public struct DeleteScheduleOutput: Swift.Sendable {
 
     public init(
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
     }
 }
@@ -2204,8 +2132,7 @@ public struct DescribeDatasetInput: Swift.Sendable {
 
     public init(
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
     }
 }
@@ -2283,8 +2210,7 @@ public struct DescribeDatasetOutput: Swift.Sendable {
         resourceArn: Swift.String? = nil,
         source: DataBrewClientTypes.Source? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.createDate = createDate
         self.createdBy = createdBy
         self.format = format
@@ -2307,8 +2233,7 @@ public struct DescribeJobInput: Swift.Sendable {
 
     public init(
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
     }
 }
@@ -2426,8 +2351,7 @@ public struct DescribeJobOutput: Swift.Sendable {
         timeout: Swift.Int = 0,
         type: DataBrewClientTypes.JobType? = nil,
         validationConfigurations: [DataBrewClientTypes.ValidationConfiguration]? = nil
-    )
-    {
+    ) {
         self.createDate = createDate
         self.createdBy = createdBy
         self.dataCatalogOutputs = dataCatalogOutputs
@@ -2466,8 +2390,7 @@ public struct DescribeJobRunInput: Swift.Sendable {
     public init(
         name: Swift.String? = nil,
         runId: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
         self.runId = runId
     }
@@ -2578,8 +2501,7 @@ public struct DescribeJobRunOutput: Swift.Sendable {
         startedOn: Foundation.Date? = nil,
         state: DataBrewClientTypes.JobRunState? = nil,
         validationConfigurations: [DataBrewClientTypes.ValidationConfiguration]? = nil
-    )
-    {
+    ) {
         self.attempt = attempt
         self.completedOn = completedOn
         self.dataCatalogOutputs = dataCatalogOutputs
@@ -2609,8 +2531,7 @@ public struct DescribeProjectInput: Swift.Sendable {
 
     public init(
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
     }
 }
@@ -2720,8 +2641,7 @@ public struct DescribeProjectOutput: Swift.Sendable {
         sample: DataBrewClientTypes.Sample? = nil,
         sessionStatus: DataBrewClientTypes.SessionStatus? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.createDate = createDate
         self.createdBy = createdBy
         self.datasetName = datasetName
@@ -2749,8 +2669,7 @@ public struct DescribeRecipeInput: Swift.Sendable {
     public init(
         name: Swift.String? = nil,
         recipeVersion: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
         self.recipeVersion = recipeVersion
     }
@@ -2799,8 +2718,7 @@ public struct DescribeRecipeOutput: Swift.Sendable {
         resourceArn: Swift.String? = nil,
         steps: [DataBrewClientTypes.RecipeStep]? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.createDate = createDate
         self.createdBy = createdBy
         self.description = description
@@ -2824,8 +2742,7 @@ public struct DescribeRulesetInput: Swift.Sendable {
 
     public init(
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
     }
 }
@@ -2864,8 +2781,7 @@ public struct DescribeRulesetOutput: Swift.Sendable {
         rules: [DataBrewClientTypes.Rule]? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         targetArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.createDate = createDate
         self.createdBy = createdBy
         self.description = description
@@ -2886,8 +2802,7 @@ public struct DescribeScheduleInput: Swift.Sendable {
 
     public init(
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
     }
 }
@@ -2923,8 +2838,7 @@ public struct DescribeScheduleOutput: Swift.Sendable {
         name: Swift.String? = nil,
         resourceArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.createDate = createDate
         self.createdBy = createdBy
         self.cronExpression = cronExpression
@@ -2946,8 +2860,7 @@ public struct ListDatasetsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -3000,8 +2913,7 @@ extension DataBrewClientTypes {
             resourceArn: Swift.String? = nil,
             source: DataBrewClientTypes.Source? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.createDate = createDate
             self.createdBy = createdBy
@@ -3029,8 +2941,7 @@ public struct ListDatasetsOutput: Swift.Sendable {
     public init(
         datasets: [DataBrewClientTypes.Dataset]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.datasets = datasets
         self.nextToken = nextToken
     }
@@ -3049,8 +2960,7 @@ public struct ListJobRunsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         name: Swift.String? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.name = name
         self.nextToken = nextToken
@@ -3117,8 +3027,7 @@ extension DataBrewClientTypes {
             startedOn: Foundation.Date? = nil,
             state: DataBrewClientTypes.JobRunState? = nil,
             validationConfigurations: [DataBrewClientTypes.ValidationConfiguration]? = nil
-        )
-        {
+        ) {
             self.attempt = attempt
             self.completedOn = completedOn
             self.dataCatalogOutputs = dataCatalogOutputs
@@ -3151,8 +3060,7 @@ public struct ListJobRunsOutput: Swift.Sendable {
     public init(
         jobRuns: [DataBrewClientTypes.JobRun]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.jobRuns = jobRuns
         self.nextToken = nextToken
     }
@@ -3173,8 +3081,7 @@ public struct ListJobsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         projectName: Swift.String? = nil
-    )
-    {
+    ) {
         self.datasetName = datasetName
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -3269,8 +3176,7 @@ extension DataBrewClientTypes {
             timeout: Swift.Int = 0,
             type: DataBrewClientTypes.JobType? = nil,
             validationConfigurations: [DataBrewClientTypes.ValidationConfiguration]? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.createDate = createDate
             self.createdBy = createdBy
@@ -3309,8 +3215,7 @@ public struct ListJobsOutput: Swift.Sendable {
     public init(
         jobs: [DataBrewClientTypes.Job]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.jobs = jobs
         self.nextToken = nextToken
     }
@@ -3325,8 +3230,7 @@ public struct ListProjectsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -3382,8 +3286,7 @@ extension DataBrewClientTypes {
             roleArn: Swift.String? = nil,
             sample: DataBrewClientTypes.Sample? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.createDate = createDate
             self.createdBy = createdBy
@@ -3412,8 +3315,7 @@ public struct ListProjectsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         projects: [DataBrewClientTypes.Project]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.projects = projects
     }
@@ -3431,8 +3333,7 @@ public struct ListRecipesInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         recipeVersion: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.recipeVersion = recipeVersion
@@ -3491,8 +3392,7 @@ extension DataBrewClientTypes {
             resourceArn: Swift.String? = nil,
             steps: [DataBrewClientTypes.RecipeStep]? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.createDate = createDate
             self.createdBy = createdBy
             self.description = description
@@ -3520,8 +3420,7 @@ public struct ListRecipesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         recipes: [DataBrewClientTypes.Recipe]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.recipes = recipes
     }
@@ -3540,8 +3439,7 @@ public struct ListRecipeVersionsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         name: Swift.String? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.name = name
         self.nextToken = nextToken
@@ -3558,8 +3456,7 @@ public struct ListRecipeVersionsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         recipes: [DataBrewClientTypes.Recipe]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.recipes = recipes
     }
@@ -3577,8 +3474,7 @@ public struct ListRulesetsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         targetArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.targetArn = targetArn
@@ -3626,8 +3522,7 @@ extension DataBrewClientTypes {
             ruleCount: Swift.Int = 0,
             tags: [Swift.String: Swift.String]? = nil,
             targetArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.createDate = createDate
             self.createdBy = createdBy
@@ -3653,8 +3548,7 @@ public struct ListRulesetsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         rulesets: [DataBrewClientTypes.RulesetItem]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.rulesets = rulesets
     }
@@ -3672,8 +3566,7 @@ public struct ListSchedulesInput: Swift.Sendable {
         jobName: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.jobName = jobName
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -3717,8 +3610,7 @@ extension DataBrewClientTypes {
             name: Swift.String? = nil,
             resourceArn: Swift.String? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.createDate = createDate
             self.createdBy = createdBy
@@ -3743,8 +3635,7 @@ public struct ListSchedulesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         schedules: [DataBrewClientTypes.Schedule]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.schedules = schedules
     }
@@ -3757,8 +3648,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -3769,8 +3659,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -3785,8 +3674,7 @@ public struct PublishRecipeInput: Swift.Sendable {
     public init(
         description: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.description = description
         self.name = name
     }
@@ -3799,8 +3687,7 @@ public struct PublishRecipeOutput: Swift.Sendable {
 
     public init(
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
     }
 }
@@ -3830,8 +3717,7 @@ extension DataBrewClientTypes {
             rowRange: Swift.Int? = nil,
             startColumnIndex: Swift.Int? = nil,
             startRowIndex: Swift.Int? = nil
-        )
-        {
+        ) {
             self.analytics = analytics
             self.columnRange = columnRange
             self.hiddenColumns = hiddenColumns
@@ -3864,8 +3750,7 @@ public struct SendProjectSessionActionInput: Swift.Sendable {
         recipeStep: DataBrewClientTypes.RecipeStep? = nil,
         stepIndex: Swift.Int? = nil,
         viewFrame: DataBrewClientTypes.ViewFrame? = nil
-    )
-    {
+    ) {
         self.clientSessionId = clientSessionId
         self.name = name
         self.preview = preview
@@ -3893,8 +3778,7 @@ public struct SendProjectSessionActionOutput: Swift.Sendable {
         actionId: Swift.Int? = nil,
         name: Swift.String? = nil,
         result: Swift.String? = nil
-    )
-    {
+    ) {
         self.actionId = actionId
         self.name = name
         self.result = result
@@ -3908,8 +3792,7 @@ public struct StartJobRunInput: Swift.Sendable {
 
     public init(
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
     }
 }
@@ -3921,8 +3804,7 @@ public struct StartJobRunOutput: Swift.Sendable {
 
     public init(
         runId: Swift.String? = nil
-    )
-    {
+    ) {
         self.runId = runId
     }
 }
@@ -3937,8 +3819,7 @@ public struct StartProjectSessionInput: Swift.Sendable {
     public init(
         assumeControl: Swift.Bool? = false,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.assumeControl = assumeControl
         self.name = name
     }
@@ -3954,8 +3835,7 @@ public struct StartProjectSessionOutput: Swift.Sendable {
     public init(
         clientSessionId: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientSessionId = clientSessionId
         self.name = name
     }
@@ -3977,8 +3857,7 @@ public struct StopJobRunInput: Swift.Sendable {
     public init(
         name: Swift.String? = nil,
         runId: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
         self.runId = runId
     }
@@ -3991,8 +3870,7 @@ public struct StopJobRunOutput: Swift.Sendable {
 
     public init(
         runId: Swift.String? = nil
-    )
-    {
+    ) {
         self.runId = runId
     }
 }
@@ -4008,8 +3886,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -4031,8 +3908,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -4063,8 +3939,7 @@ public struct UpdateDatasetInput: Swift.Sendable {
         input: DataBrewClientTypes.Input? = nil,
         name: Swift.String? = nil,
         pathOptions: DataBrewClientTypes.PathOptions? = nil
-    )
-    {
+    ) {
         self.format = format
         self.formatOptions = formatOptions
         self.input = input
@@ -4080,8 +3955,7 @@ public struct UpdateDatasetOutput: Swift.Sendable {
 
     public init(
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
     }
 }
@@ -4132,8 +4006,7 @@ public struct UpdateProfileJobInput: Swift.Sendable {
         roleArn: Swift.String? = nil,
         timeout: Swift.Int? = 0,
         validationConfigurations: [DataBrewClientTypes.ValidationConfiguration]? = nil
-    )
-    {
+    ) {
         self.configuration = configuration
         self.encryptionKeyArn = encryptionKeyArn
         self.encryptionMode = encryptionMode
@@ -4156,8 +4029,7 @@ public struct UpdateProfileJobOutput: Swift.Sendable {
 
     public init(
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
     }
 }
@@ -4176,8 +4048,7 @@ public struct UpdateProjectInput: Swift.Sendable {
         name: Swift.String? = nil,
         roleArn: Swift.String? = nil,
         sample: DataBrewClientTypes.Sample? = nil
-    )
-    {
+    ) {
         self.name = name
         self.roleArn = roleArn
         self.sample = sample
@@ -4194,8 +4065,7 @@ public struct UpdateProjectOutput: Swift.Sendable {
     public init(
         lastModifiedDate: Foundation.Date? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.lastModifiedDate = lastModifiedDate
         self.name = name
     }
@@ -4214,8 +4084,7 @@ public struct UpdateRecipeInput: Swift.Sendable {
         description: Swift.String? = nil,
         name: Swift.String? = nil,
         steps: [DataBrewClientTypes.RecipeStep]? = nil
-    )
-    {
+    ) {
         self.description = description
         self.name = name
         self.steps = steps
@@ -4229,8 +4098,7 @@ public struct UpdateRecipeOutput: Swift.Sendable {
 
     public init(
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
     }
 }
@@ -4277,8 +4145,7 @@ public struct UpdateRecipeJobInput: Swift.Sendable {
         outputs: [DataBrewClientTypes.Output]? = nil,
         roleArn: Swift.String? = nil,
         timeout: Swift.Int? = 0
-    )
-    {
+    ) {
         self.dataCatalogOutputs = dataCatalogOutputs
         self.databaseOutputs = databaseOutputs
         self.encryptionKeyArn = encryptionKeyArn
@@ -4300,8 +4167,7 @@ public struct UpdateRecipeJobOutput: Swift.Sendable {
 
     public init(
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
     }
 }
@@ -4320,8 +4186,7 @@ public struct UpdateRulesetInput: Swift.Sendable {
         description: Swift.String? = nil,
         name: Swift.String? = nil,
         rules: [DataBrewClientTypes.Rule]? = nil
-    )
-    {
+    ) {
         self.description = description
         self.name = name
         self.rules = rules
@@ -4335,8 +4200,7 @@ public struct UpdateRulesetOutput: Swift.Sendable {
 
     public init(
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
     }
 }
@@ -4355,8 +4219,7 @@ public struct UpdateScheduleInput: Swift.Sendable {
         cronExpression: Swift.String? = nil,
         jobNames: [Swift.String]? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.cronExpression = cronExpression
         self.jobNames = jobNames
         self.name = name
@@ -4370,8 +4233,7 @@ public struct UpdateScheduleOutput: Swift.Sendable {
 
     public init(
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
     }
 }
@@ -5825,7 +5687,7 @@ enum BatchDeleteRecipeVersionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -5841,7 +5703,7 @@ enum CreateDatasetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5858,7 +5720,7 @@ enum CreateProfileJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5876,7 +5738,7 @@ enum CreateProjectOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -5893,7 +5755,7 @@ enum CreateRecipeOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -5909,7 +5771,7 @@ enum CreateRecipeJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5927,7 +5789,7 @@ enum CreateRulesetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -5943,7 +5805,7 @@ enum CreateScheduleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -5959,7 +5821,7 @@ enum DeleteDatasetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -5975,7 +5837,7 @@ enum DeleteJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -5991,7 +5853,7 @@ enum DeleteProjectOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -6007,7 +5869,7 @@ enum DeleteRecipeVersionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -6023,7 +5885,7 @@ enum DeleteRulesetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -6039,7 +5901,7 @@ enum DeleteScheduleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -6054,7 +5916,7 @@ enum DescribeDatasetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -6069,7 +5931,7 @@ enum DescribeJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -6084,7 +5946,7 @@ enum DescribeJobRunOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -6099,7 +5961,7 @@ enum DescribeProjectOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -6114,7 +5976,7 @@ enum DescribeRecipeOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -6129,7 +5991,7 @@ enum DescribeRulesetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -6144,7 +6006,7 @@ enum DescribeScheduleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -6159,7 +6021,7 @@ enum ListDatasetsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
@@ -6173,7 +6035,7 @@ enum ListJobRunsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -6188,7 +6050,7 @@ enum ListJobsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
@@ -6202,7 +6064,7 @@ enum ListProjectsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
@@ -6216,7 +6078,7 @@ enum ListRecipesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
@@ -6230,7 +6092,7 @@ enum ListRecipeVersionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
@@ -6244,7 +6106,7 @@ enum ListRulesetsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -6259,7 +6121,7 @@ enum ListSchedulesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
@@ -6273,7 +6135,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -6289,7 +6151,7 @@ enum PublishRecipeOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -6305,7 +6167,7 @@ enum SendProjectSessionActionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -6321,7 +6183,7 @@ enum StartJobRunOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -6338,7 +6200,7 @@ enum StartProjectSessionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -6355,7 +6217,7 @@ enum StopJobRunOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -6370,7 +6232,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -6386,7 +6248,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -6402,7 +6264,7 @@ enum UpdateDatasetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6418,7 +6280,7 @@ enum UpdateProfileJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6434,7 +6296,7 @@ enum UpdateProjectOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -6449,7 +6311,7 @@ enum UpdateRecipeOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -6464,7 +6326,7 @@ enum UpdateRecipeJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6480,7 +6342,7 @@ enum UpdateRulesetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -6495,7 +6357,7 @@ enum UpdateScheduleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -6508,7 +6370,7 @@ enum UpdateScheduleOutputError {
 
 extension ConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
         let reader = baseError.errorBodyReader
         var value = ConflictException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -6521,7 +6383,7 @@ extension ConflictException {
 
 extension ResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
         var value = ResourceNotFoundException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -6534,7 +6396,7 @@ extension ResourceNotFoundException {
 
 extension ValidationException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
         let reader = baseError.errorBodyReader
         var value = ValidationException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -6545,22 +6407,9 @@ extension ValidationException {
     }
 }
 
-extension ServiceQuotaExceededException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
-        let reader = baseError.errorBodyReader
-        var value = ServiceQuotaExceededException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension AccessDeniedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
         let reader = baseError.errorBodyReader
         var value = AccessDeniedException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -6571,9 +6420,22 @@ extension AccessDeniedException {
     }
 }
 
+extension ServiceQuotaExceededException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
+        let reader = baseError.errorBodyReader
+        var value = ServiceQuotaExceededException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension InternalServerException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
         let reader = baseError.errorBodyReader
         var value = InternalServerException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -6584,33 +6446,70 @@ extension InternalServerException {
     }
 }
 
-extension DataBrewClientTypes.RecipeVersionErrorDetail {
+extension DataBrewClientTypes.AllowedStatistics {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.RecipeVersionErrorDetail {
+    static func write(value: DataBrewClientTypes.AllowedStatistics?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Statistics"].writeList(value.statistics, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.AllowedStatistics {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DataBrewClientTypes.RecipeVersionErrorDetail()
-        value.errorCode = try reader["ErrorCode"].readIfPresent()
-        value.errorMessage = try reader["ErrorMessage"].readIfPresent()
-        value.recipeVersion = try reader["RecipeVersion"].readIfPresent()
+        var value = DataBrewClientTypes.AllowedStatistics()
+        value.statistics = try reader["Statistics"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         return value
     }
 }
 
-extension DataBrewClientTypes.FormatOptions {
+extension DataBrewClientTypes.ColumnSelector {
 
-    static func write(value: DataBrewClientTypes.FormatOptions?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: DataBrewClientTypes.ColumnSelector?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["Csv"].write(value.csv, with: DataBrewClientTypes.CsvOptions.write(value:to:))
-        try writer["Excel"].write(value.excel, with: DataBrewClientTypes.ExcelOptions.write(value:to:))
-        try writer["Json"].write(value.json, with: DataBrewClientTypes.JsonOptions.write(value:to:))
+        try writer["Name"].write(value.name)
+        try writer["Regex"].write(value.regex)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.FormatOptions {
+    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.ColumnSelector {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DataBrewClientTypes.FormatOptions()
-        value.json = try reader["Json"].readIfPresent(with: DataBrewClientTypes.JsonOptions.read(from:))
-        value.excel = try reader["Excel"].readIfPresent(with: DataBrewClientTypes.ExcelOptions.read(from:))
-        value.csv = try reader["Csv"].readIfPresent(with: DataBrewClientTypes.CsvOptions.read(from:))
+        var value = DataBrewClientTypes.ColumnSelector()
+        value.regex = try reader["Regex"].readIfPresent()
+        value.name = try reader["Name"].readIfPresent()
+        return value
+    }
+}
+
+extension DataBrewClientTypes.ColumnStatisticsConfiguration {
+
+    static func write(value: DataBrewClientTypes.ColumnStatisticsConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Selectors"].writeList(value.selectors, memberWritingClosure: DataBrewClientTypes.ColumnSelector.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Statistics"].write(value.statistics, with: DataBrewClientTypes.StatisticsConfiguration.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.ColumnStatisticsConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DataBrewClientTypes.ColumnStatisticsConfiguration()
+        value.selectors = try reader["Selectors"].readListIfPresent(memberReadingClosure: DataBrewClientTypes.ColumnSelector.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.statistics = try reader["Statistics"].readIfPresent(with: DataBrewClientTypes.StatisticsConfiguration.read(from:))
+        return value
+    }
+}
+
+extension DataBrewClientTypes.ConditionExpression {
+
+    static func write(value: DataBrewClientTypes.ConditionExpression?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Condition"].write(value.condition)
+        try writer["TargetColumn"].write(value.targetColumn)
+        try writer["Value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.ConditionExpression {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DataBrewClientTypes.ConditionExpression()
+        value.condition = try reader["Condition"].readIfPresent() ?? ""
+        value.value = try reader["Value"].readIfPresent()
+        value.targetColumn = try reader["TargetColumn"].readIfPresent() ?? ""
         return value
     }
 }
@@ -6632,72 +6531,17 @@ extension DataBrewClientTypes.CsvOptions {
     }
 }
 
-extension DataBrewClientTypes.ExcelOptions {
+extension DataBrewClientTypes.CsvOutputOptions {
 
-    static func write(value: DataBrewClientTypes.ExcelOptions?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: DataBrewClientTypes.CsvOutputOptions?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["HeaderRow"].write(value.headerRow)
-        try writer["SheetIndexes"].writeList(value.sheetIndexes, memberWritingClosure: SmithyReadWrite.WritingClosures.writeInt(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["SheetNames"].writeList(value.sheetNames, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Delimiter"].write(value.delimiter)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.ExcelOptions {
+    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.CsvOutputOptions {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DataBrewClientTypes.ExcelOptions()
-        value.sheetNames = try reader["SheetNames"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.sheetIndexes = try reader["SheetIndexes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), memberNodeInfo: "member", isFlattened: false)
-        value.headerRow = try reader["HeaderRow"].readIfPresent()
-        return value
-    }
-}
-
-extension DataBrewClientTypes.JsonOptions {
-
-    static func write(value: DataBrewClientTypes.JsonOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["MultiLine"].write(value.multiLine)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.JsonOptions {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DataBrewClientTypes.JsonOptions()
-        value.multiLine = try reader["MultiLine"].readIfPresent() ?? false
-        return value
-    }
-}
-
-extension DataBrewClientTypes.Input {
-
-    static func write(value: DataBrewClientTypes.Input?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["DataCatalogInputDefinition"].write(value.dataCatalogInputDefinition, with: DataBrewClientTypes.DataCatalogInputDefinition.write(value:to:))
-        try writer["DatabaseInputDefinition"].write(value.databaseInputDefinition, with: DataBrewClientTypes.DatabaseInputDefinition.write(value:to:))
-        try writer["Metadata"].write(value.metadata, with: DataBrewClientTypes.Metadata.write(value:to:))
-        try writer["S3InputDefinition"].write(value.s3InputDefinition, with: DataBrewClientTypes.S3Location.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.Input {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DataBrewClientTypes.Input()
-        value.s3InputDefinition = try reader["S3InputDefinition"].readIfPresent(with: DataBrewClientTypes.S3Location.read(from:))
-        value.dataCatalogInputDefinition = try reader["DataCatalogInputDefinition"].readIfPresent(with: DataBrewClientTypes.DataCatalogInputDefinition.read(from:))
-        value.databaseInputDefinition = try reader["DatabaseInputDefinition"].readIfPresent(with: DataBrewClientTypes.DatabaseInputDefinition.read(from:))
-        value.metadata = try reader["Metadata"].readIfPresent(with: DataBrewClientTypes.Metadata.read(from:))
-        return value
-    }
-}
-
-extension DataBrewClientTypes.Metadata {
-
-    static func write(value: DataBrewClientTypes.Metadata?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["SourceArn"].write(value.sourceArn)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.Metadata {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DataBrewClientTypes.Metadata()
-        value.sourceArn = try reader["SourceArn"].readIfPresent()
+        var value = DataBrewClientTypes.CsvOutputOptions()
+        value.delimiter = try reader["Delimiter"].readIfPresent()
         return value
     }
 }
@@ -6723,21 +6567,38 @@ extension DataBrewClientTypes.DatabaseInputDefinition {
     }
 }
 
-extension DataBrewClientTypes.S3Location {
+extension DataBrewClientTypes.DatabaseOutput {
 
-    static func write(value: DataBrewClientTypes.S3Location?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: DataBrewClientTypes.DatabaseOutput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["Bucket"].write(value.bucket)
-        try writer["BucketOwner"].write(value.bucketOwner)
-        try writer["Key"].write(value.key)
+        try writer["DatabaseOptions"].write(value.databaseOptions, with: DataBrewClientTypes.DatabaseTableOutputOptions.write(value:to:))
+        try writer["DatabaseOutputMode"].write(value.databaseOutputMode)
+        try writer["GlueConnectionName"].write(value.glueConnectionName)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.S3Location {
+    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.DatabaseOutput {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DataBrewClientTypes.S3Location()
-        value.bucket = try reader["Bucket"].readIfPresent() ?? ""
-        value.key = try reader["Key"].readIfPresent()
-        value.bucketOwner = try reader["BucketOwner"].readIfPresent()
+        var value = DataBrewClientTypes.DatabaseOutput()
+        value.glueConnectionName = try reader["GlueConnectionName"].readIfPresent() ?? ""
+        value.databaseOptions = try reader["DatabaseOptions"].readIfPresent(with: DataBrewClientTypes.DatabaseTableOutputOptions.read(from:))
+        value.databaseOutputMode = try reader["DatabaseOutputMode"].readIfPresent()
+        return value
+    }
+}
+
+extension DataBrewClientTypes.DatabaseTableOutputOptions {
+
+    static func write(value: DataBrewClientTypes.DatabaseTableOutputOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["TableName"].write(value.tableName)
+        try writer["TempDirectory"].write(value.tempDirectory, with: DataBrewClientTypes.S3Location.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.DatabaseTableOutputOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DataBrewClientTypes.DatabaseTableOutputOptions()
+        value.tempDirectory = try reader["TempDirectory"].readIfPresent(with: DataBrewClientTypes.S3Location.read(from:))
+        value.tableName = try reader["TableName"].readIfPresent() ?? ""
         return value
     }
 }
@@ -6763,21 +6624,49 @@ extension DataBrewClientTypes.DataCatalogInputDefinition {
     }
 }
 
-extension DataBrewClientTypes.PathOptions {
+extension DataBrewClientTypes.DataCatalogOutput {
 
-    static func write(value: DataBrewClientTypes.PathOptions?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: DataBrewClientTypes.DataCatalogOutput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["FilesLimit"].write(value.filesLimit, with: DataBrewClientTypes.FilesLimit.write(value:to:))
-        try writer["LastModifiedDateCondition"].write(value.lastModifiedDateCondition, with: DataBrewClientTypes.FilterExpression.write(value:to:))
-        try writer["Parameters"].writeMap(value.parameters, valueWritingClosure: DataBrewClientTypes.DatasetParameter.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["CatalogId"].write(value.catalogId)
+        try writer["DatabaseName"].write(value.databaseName)
+        try writer["DatabaseOptions"].write(value.databaseOptions, with: DataBrewClientTypes.DatabaseTableOutputOptions.write(value:to:))
+        try writer["Overwrite"].write(value.overwrite)
+        try writer["S3Options"].write(value.s3Options, with: DataBrewClientTypes.S3TableOutputOptions.write(value:to:))
+        try writer["TableName"].write(value.tableName)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.PathOptions {
+    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.DataCatalogOutput {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DataBrewClientTypes.PathOptions()
-        value.lastModifiedDateCondition = try reader["LastModifiedDateCondition"].readIfPresent(with: DataBrewClientTypes.FilterExpression.read(from:))
-        value.filesLimit = try reader["FilesLimit"].readIfPresent(with: DataBrewClientTypes.FilesLimit.read(from:))
-        value.parameters = try reader["Parameters"].readMapIfPresent(valueReadingClosure: DataBrewClientTypes.DatasetParameter.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        var value = DataBrewClientTypes.DataCatalogOutput()
+        value.catalogId = try reader["CatalogId"].readIfPresent()
+        value.databaseName = try reader["DatabaseName"].readIfPresent() ?? ""
+        value.tableName = try reader["TableName"].readIfPresent() ?? ""
+        value.s3Options = try reader["S3Options"].readIfPresent(with: DataBrewClientTypes.S3TableOutputOptions.read(from:))
+        value.databaseOptions = try reader["DatabaseOptions"].readIfPresent(with: DataBrewClientTypes.DatabaseTableOutputOptions.read(from:))
+        value.overwrite = try reader["Overwrite"].readIfPresent() ?? false
+        return value
+    }
+}
+
+extension DataBrewClientTypes.Dataset {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.Dataset {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DataBrewClientTypes.Dataset()
+        value.accountId = try reader["AccountId"].readIfPresent()
+        value.createdBy = try reader["CreatedBy"].readIfPresent()
+        value.createDate = try reader["CreateDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.name = try reader["Name"].readIfPresent() ?? ""
+        value.format = try reader["Format"].readIfPresent()
+        value.formatOptions = try reader["FormatOptions"].readIfPresent(with: DataBrewClientTypes.FormatOptions.read(from:))
+        value.input = try reader["Input"].readIfPresent(with: DataBrewClientTypes.Input.read(from:))
+        value.lastModifiedDate = try reader["LastModifiedDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastModifiedBy = try reader["LastModifiedBy"].readIfPresent()
+        value.source = try reader["Source"].readIfPresent()
+        value.pathOptions = try reader["PathOptions"].readIfPresent(with: DataBrewClientTypes.PathOptions.read(from:))
+        value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.resourceArn = try reader["ResourceArn"].readIfPresent()
         return value
     }
 }
@@ -6805,23 +6694,6 @@ extension DataBrewClientTypes.DatasetParameter {
     }
 }
 
-extension DataBrewClientTypes.FilterExpression {
-
-    static func write(value: DataBrewClientTypes.FilterExpression?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Expression"].write(value.expression)
-        try writer["ValuesMap"].writeMap(value.valuesMap, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.FilterExpression {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DataBrewClientTypes.FilterExpression()
-        value.expression = try reader["Expression"].readIfPresent() ?? ""
-        value.valuesMap = try reader["ValuesMap"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
-        return value
-    }
-}
-
 extension DataBrewClientTypes.DatetimeOptions {
 
     static func write(value: DataBrewClientTypes.DatetimeOptions?, to writer: SmithyJSON.Writer) throws {
@@ -6841,6 +6713,42 @@ extension DataBrewClientTypes.DatetimeOptions {
     }
 }
 
+extension DataBrewClientTypes.EntityDetectorConfiguration {
+
+    static func write(value: DataBrewClientTypes.EntityDetectorConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AllowedStatistics"].writeList(value.allowedStatistics, memberWritingClosure: DataBrewClientTypes.AllowedStatistics.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["EntityTypes"].writeList(value.entityTypes, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.EntityDetectorConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DataBrewClientTypes.EntityDetectorConfiguration()
+        value.entityTypes = try reader["EntityTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.allowedStatistics = try reader["AllowedStatistics"].readListIfPresent(memberReadingClosure: DataBrewClientTypes.AllowedStatistics.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension DataBrewClientTypes.ExcelOptions {
+
+    static func write(value: DataBrewClientTypes.ExcelOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["HeaderRow"].write(value.headerRow)
+        try writer["SheetIndexes"].writeList(value.sheetIndexes, memberWritingClosure: SmithyReadWrite.WritingClosures.writeInt(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["SheetNames"].writeList(value.sheetNames, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.ExcelOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DataBrewClientTypes.ExcelOptions()
+        value.sheetNames = try reader["SheetNames"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.sheetIndexes = try reader["SheetIndexes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), memberNodeInfo: "member", isFlattened: false)
+        value.headerRow = try reader["HeaderRow"].readIfPresent()
+        return value
+    }
+}
+
 extension DataBrewClientTypes.FilesLimit {
 
     static func write(value: DataBrewClientTypes.FilesLimit?, to writer: SmithyJSON.Writer) throws {
@@ -6856,6 +6764,170 @@ extension DataBrewClientTypes.FilesLimit {
         value.maxFiles = try reader["MaxFiles"].readIfPresent() ?? 0
         value.orderedBy = try reader["OrderedBy"].readIfPresent()
         value.order = try reader["Order"].readIfPresent()
+        return value
+    }
+}
+
+extension DataBrewClientTypes.FilterExpression {
+
+    static func write(value: DataBrewClientTypes.FilterExpression?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Expression"].write(value.expression)
+        try writer["ValuesMap"].writeMap(value.valuesMap, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.FilterExpression {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DataBrewClientTypes.FilterExpression()
+        value.expression = try reader["Expression"].readIfPresent() ?? ""
+        value.valuesMap = try reader["ValuesMap"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
+        return value
+    }
+}
+
+extension DataBrewClientTypes.FormatOptions {
+
+    static func write(value: DataBrewClientTypes.FormatOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Csv"].write(value.csv, with: DataBrewClientTypes.CsvOptions.write(value:to:))
+        try writer["Excel"].write(value.excel, with: DataBrewClientTypes.ExcelOptions.write(value:to:))
+        try writer["Json"].write(value.json, with: DataBrewClientTypes.JsonOptions.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.FormatOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DataBrewClientTypes.FormatOptions()
+        value.json = try reader["Json"].readIfPresent(with: DataBrewClientTypes.JsonOptions.read(from:))
+        value.excel = try reader["Excel"].readIfPresent(with: DataBrewClientTypes.ExcelOptions.read(from:))
+        value.csv = try reader["Csv"].readIfPresent(with: DataBrewClientTypes.CsvOptions.read(from:))
+        return value
+    }
+}
+
+extension DataBrewClientTypes.Input {
+
+    static func write(value: DataBrewClientTypes.Input?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DataCatalogInputDefinition"].write(value.dataCatalogInputDefinition, with: DataBrewClientTypes.DataCatalogInputDefinition.write(value:to:))
+        try writer["DatabaseInputDefinition"].write(value.databaseInputDefinition, with: DataBrewClientTypes.DatabaseInputDefinition.write(value:to:))
+        try writer["Metadata"].write(value.metadata, with: DataBrewClientTypes.Metadata.write(value:to:))
+        try writer["S3InputDefinition"].write(value.s3InputDefinition, with: DataBrewClientTypes.S3Location.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.Input {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DataBrewClientTypes.Input()
+        value.s3InputDefinition = try reader["S3InputDefinition"].readIfPresent(with: DataBrewClientTypes.S3Location.read(from:))
+        value.dataCatalogInputDefinition = try reader["DataCatalogInputDefinition"].readIfPresent(with: DataBrewClientTypes.DataCatalogInputDefinition.read(from:))
+        value.databaseInputDefinition = try reader["DatabaseInputDefinition"].readIfPresent(with: DataBrewClientTypes.DatabaseInputDefinition.read(from:))
+        value.metadata = try reader["Metadata"].readIfPresent(with: DataBrewClientTypes.Metadata.read(from:))
+        return value
+    }
+}
+
+extension DataBrewClientTypes.Job {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.Job {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DataBrewClientTypes.Job()
+        value.accountId = try reader["AccountId"].readIfPresent()
+        value.createdBy = try reader["CreatedBy"].readIfPresent()
+        value.createDate = try reader["CreateDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.datasetName = try reader["DatasetName"].readIfPresent()
+        value.encryptionKeyArn = try reader["EncryptionKeyArn"].readIfPresent()
+        value.encryptionMode = try reader["EncryptionMode"].readIfPresent()
+        value.name = try reader["Name"].readIfPresent() ?? ""
+        value.type = try reader["Type"].readIfPresent()
+        value.lastModifiedBy = try reader["LastModifiedBy"].readIfPresent()
+        value.lastModifiedDate = try reader["LastModifiedDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.logSubscription = try reader["LogSubscription"].readIfPresent()
+        value.maxCapacity = try reader["MaxCapacity"].readIfPresent() ?? 0
+        value.maxRetries = try reader["MaxRetries"].readIfPresent() ?? 0
+        value.outputs = try reader["Outputs"].readListIfPresent(memberReadingClosure: DataBrewClientTypes.Output.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.dataCatalogOutputs = try reader["DataCatalogOutputs"].readListIfPresent(memberReadingClosure: DataBrewClientTypes.DataCatalogOutput.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.databaseOutputs = try reader["DatabaseOutputs"].readListIfPresent(memberReadingClosure: DataBrewClientTypes.DatabaseOutput.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.projectName = try reader["ProjectName"].readIfPresent()
+        value.recipeReference = try reader["RecipeReference"].readIfPresent(with: DataBrewClientTypes.RecipeReference.read(from:))
+        value.resourceArn = try reader["ResourceArn"].readIfPresent()
+        value.roleArn = try reader["RoleArn"].readIfPresent()
+        value.timeout = try reader["Timeout"].readIfPresent() ?? 0
+        value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.jobSample = try reader["JobSample"].readIfPresent(with: DataBrewClientTypes.JobSample.read(from:))
+        value.validationConfigurations = try reader["ValidationConfigurations"].readListIfPresent(memberReadingClosure: DataBrewClientTypes.ValidationConfiguration.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension DataBrewClientTypes.JobRun {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.JobRun {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DataBrewClientTypes.JobRun()
+        value.attempt = try reader["Attempt"].readIfPresent() ?? 0
+        value.completedOn = try reader["CompletedOn"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.datasetName = try reader["DatasetName"].readIfPresent()
+        value.errorMessage = try reader["ErrorMessage"].readIfPresent()
+        value.executionTime = try reader["ExecutionTime"].readIfPresent() ?? 0
+        value.jobName = try reader["JobName"].readIfPresent()
+        value.runId = try reader["RunId"].readIfPresent()
+        value.state = try reader["State"].readIfPresent()
+        value.logSubscription = try reader["LogSubscription"].readIfPresent()
+        value.logGroupName = try reader["LogGroupName"].readIfPresent()
+        value.outputs = try reader["Outputs"].readListIfPresent(memberReadingClosure: DataBrewClientTypes.Output.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.dataCatalogOutputs = try reader["DataCatalogOutputs"].readListIfPresent(memberReadingClosure: DataBrewClientTypes.DataCatalogOutput.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.databaseOutputs = try reader["DatabaseOutputs"].readListIfPresent(memberReadingClosure: DataBrewClientTypes.DatabaseOutput.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.recipeReference = try reader["RecipeReference"].readIfPresent(with: DataBrewClientTypes.RecipeReference.read(from:))
+        value.startedBy = try reader["StartedBy"].readIfPresent()
+        value.startedOn = try reader["StartedOn"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.jobSample = try reader["JobSample"].readIfPresent(with: DataBrewClientTypes.JobSample.read(from:))
+        value.validationConfigurations = try reader["ValidationConfigurations"].readListIfPresent(memberReadingClosure: DataBrewClientTypes.ValidationConfiguration.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension DataBrewClientTypes.JobSample {
+
+    static func write(value: DataBrewClientTypes.JobSample?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Mode"].write(value.mode)
+        try writer["Size"].write(value.size)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.JobSample {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DataBrewClientTypes.JobSample()
+        value.mode = try reader["Mode"].readIfPresent()
+        value.size = try reader["Size"].readIfPresent()
+        return value
+    }
+}
+
+extension DataBrewClientTypes.JsonOptions {
+
+    static func write(value: DataBrewClientTypes.JsonOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["MultiLine"].write(value.multiLine)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.JsonOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DataBrewClientTypes.JsonOptions()
+        value.multiLine = try reader["MultiLine"].readIfPresent() ?? false
+        return value
+    }
+}
+
+extension DataBrewClientTypes.Metadata {
+
+    static func write(value: DataBrewClientTypes.Metadata?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["SourceArn"].write(value.sourceArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.Metadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DataBrewClientTypes.Metadata()
+        value.sourceArn = try reader["SourceArn"].readIfPresent()
         return value
     }
 }
@@ -6902,93 +6974,21 @@ extension DataBrewClientTypes.OutputFormatOptions {
     }
 }
 
-extension DataBrewClientTypes.CsvOutputOptions {
+extension DataBrewClientTypes.PathOptions {
 
-    static func write(value: DataBrewClientTypes.CsvOutputOptions?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: DataBrewClientTypes.PathOptions?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["Delimiter"].write(value.delimiter)
+        try writer["FilesLimit"].write(value.filesLimit, with: DataBrewClientTypes.FilesLimit.write(value:to:))
+        try writer["LastModifiedDateCondition"].write(value.lastModifiedDateCondition, with: DataBrewClientTypes.FilterExpression.write(value:to:))
+        try writer["Parameters"].writeMap(value.parameters, valueWritingClosure: DataBrewClientTypes.DatasetParameter.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.CsvOutputOptions {
+    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.PathOptions {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DataBrewClientTypes.CsvOutputOptions()
-        value.delimiter = try reader["Delimiter"].readIfPresent()
-        return value
-    }
-}
-
-extension DataBrewClientTypes.DataCatalogOutput {
-
-    static func write(value: DataBrewClientTypes.DataCatalogOutput?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["CatalogId"].write(value.catalogId)
-        try writer["DatabaseName"].write(value.databaseName)
-        try writer["DatabaseOptions"].write(value.databaseOptions, with: DataBrewClientTypes.DatabaseTableOutputOptions.write(value:to:))
-        try writer["Overwrite"].write(value.overwrite)
-        try writer["S3Options"].write(value.s3Options, with: DataBrewClientTypes.S3TableOutputOptions.write(value:to:))
-        try writer["TableName"].write(value.tableName)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.DataCatalogOutput {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DataBrewClientTypes.DataCatalogOutput()
-        value.catalogId = try reader["CatalogId"].readIfPresent()
-        value.databaseName = try reader["DatabaseName"].readIfPresent() ?? ""
-        value.tableName = try reader["TableName"].readIfPresent() ?? ""
-        value.s3Options = try reader["S3Options"].readIfPresent(with: DataBrewClientTypes.S3TableOutputOptions.read(from:))
-        value.databaseOptions = try reader["DatabaseOptions"].readIfPresent(with: DataBrewClientTypes.DatabaseTableOutputOptions.read(from:))
-        value.overwrite = try reader["Overwrite"].readIfPresent() ?? false
-        return value
-    }
-}
-
-extension DataBrewClientTypes.DatabaseTableOutputOptions {
-
-    static func write(value: DataBrewClientTypes.DatabaseTableOutputOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["TableName"].write(value.tableName)
-        try writer["TempDirectory"].write(value.tempDirectory, with: DataBrewClientTypes.S3Location.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.DatabaseTableOutputOptions {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DataBrewClientTypes.DatabaseTableOutputOptions()
-        value.tempDirectory = try reader["TempDirectory"].readIfPresent(with: DataBrewClientTypes.S3Location.read(from:))
-        value.tableName = try reader["TableName"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension DataBrewClientTypes.S3TableOutputOptions {
-
-    static func write(value: DataBrewClientTypes.S3TableOutputOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Location"].write(value.location, with: DataBrewClientTypes.S3Location.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.S3TableOutputOptions {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DataBrewClientTypes.S3TableOutputOptions()
-        value.location = try reader["Location"].readIfPresent(with: DataBrewClientTypes.S3Location.read(from:))
-        return value
-    }
-}
-
-extension DataBrewClientTypes.DatabaseOutput {
-
-    static func write(value: DataBrewClientTypes.DatabaseOutput?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["DatabaseOptions"].write(value.databaseOptions, with: DataBrewClientTypes.DatabaseTableOutputOptions.write(value:to:))
-        try writer["DatabaseOutputMode"].write(value.databaseOutputMode)
-        try writer["GlueConnectionName"].write(value.glueConnectionName)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.DatabaseOutput {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DataBrewClientTypes.DatabaseOutput()
-        value.glueConnectionName = try reader["GlueConnectionName"].readIfPresent() ?? ""
-        value.databaseOptions = try reader["DatabaseOptions"].readIfPresent(with: DataBrewClientTypes.DatabaseTableOutputOptions.read(from:))
-        value.databaseOutputMode = try reader["DatabaseOutputMode"].readIfPresent()
+        var value = DataBrewClientTypes.PathOptions()
+        value.lastModifiedDateCondition = try reader["LastModifiedDateCondition"].readIfPresent(with: DataBrewClientTypes.FilterExpression.read(from:))
+        value.filesLimit = try reader["FilesLimit"].readIfPresent(with: DataBrewClientTypes.FilesLimit.read(from:))
+        value.parameters = try reader["Parameters"].readMapIfPresent(valueReadingClosure: DataBrewClientTypes.DatasetParameter.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
 }
@@ -7010,353 +7010,6 @@ extension DataBrewClientTypes.ProfileConfiguration {
         value.profileColumns = try reader["ProfileColumns"].readListIfPresent(memberReadingClosure: DataBrewClientTypes.ColumnSelector.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.columnStatisticsConfigurations = try reader["ColumnStatisticsConfigurations"].readListIfPresent(memberReadingClosure: DataBrewClientTypes.ColumnStatisticsConfiguration.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.entityDetectorConfiguration = try reader["EntityDetectorConfiguration"].readIfPresent(with: DataBrewClientTypes.EntityDetectorConfiguration.read(from:))
-        return value
-    }
-}
-
-extension DataBrewClientTypes.EntityDetectorConfiguration {
-
-    static func write(value: DataBrewClientTypes.EntityDetectorConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AllowedStatistics"].writeList(value.allowedStatistics, memberWritingClosure: DataBrewClientTypes.AllowedStatistics.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["EntityTypes"].writeList(value.entityTypes, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.EntityDetectorConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DataBrewClientTypes.EntityDetectorConfiguration()
-        value.entityTypes = try reader["EntityTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.allowedStatistics = try reader["AllowedStatistics"].readListIfPresent(memberReadingClosure: DataBrewClientTypes.AllowedStatistics.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension DataBrewClientTypes.AllowedStatistics {
-
-    static func write(value: DataBrewClientTypes.AllowedStatistics?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Statistics"].writeList(value.statistics, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.AllowedStatistics {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DataBrewClientTypes.AllowedStatistics()
-        value.statistics = try reader["Statistics"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        return value
-    }
-}
-
-extension DataBrewClientTypes.ColumnStatisticsConfiguration {
-
-    static func write(value: DataBrewClientTypes.ColumnStatisticsConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Selectors"].writeList(value.selectors, memberWritingClosure: DataBrewClientTypes.ColumnSelector.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["Statistics"].write(value.statistics, with: DataBrewClientTypes.StatisticsConfiguration.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.ColumnStatisticsConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DataBrewClientTypes.ColumnStatisticsConfiguration()
-        value.selectors = try reader["Selectors"].readListIfPresent(memberReadingClosure: DataBrewClientTypes.ColumnSelector.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.statistics = try reader["Statistics"].readIfPresent(with: DataBrewClientTypes.StatisticsConfiguration.read(from:))
-        return value
-    }
-}
-
-extension DataBrewClientTypes.StatisticsConfiguration {
-
-    static func write(value: DataBrewClientTypes.StatisticsConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["IncludedStatistics"].writeList(value.includedStatistics, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["Overrides"].writeList(value.overrides, memberWritingClosure: DataBrewClientTypes.StatisticOverride.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.StatisticsConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DataBrewClientTypes.StatisticsConfiguration()
-        value.includedStatistics = try reader["IncludedStatistics"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.overrides = try reader["Overrides"].readListIfPresent(memberReadingClosure: DataBrewClientTypes.StatisticOverride.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension DataBrewClientTypes.StatisticOverride {
-
-    static func write(value: DataBrewClientTypes.StatisticOverride?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Parameters"].writeMap(value.parameters, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["Statistic"].write(value.statistic)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.StatisticOverride {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DataBrewClientTypes.StatisticOverride()
-        value.statistic = try reader["Statistic"].readIfPresent() ?? ""
-        value.parameters = try reader["Parameters"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
-        return value
-    }
-}
-
-extension DataBrewClientTypes.ColumnSelector {
-
-    static func write(value: DataBrewClientTypes.ColumnSelector?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Name"].write(value.name)
-        try writer["Regex"].write(value.regex)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.ColumnSelector {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DataBrewClientTypes.ColumnSelector()
-        value.regex = try reader["Regex"].readIfPresent()
-        value.name = try reader["Name"].readIfPresent()
-        return value
-    }
-}
-
-extension DataBrewClientTypes.ValidationConfiguration {
-
-    static func write(value: DataBrewClientTypes.ValidationConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["RulesetArn"].write(value.rulesetArn)
-        try writer["ValidationMode"].write(value.validationMode)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.ValidationConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DataBrewClientTypes.ValidationConfiguration()
-        value.rulesetArn = try reader["RulesetArn"].readIfPresent() ?? ""
-        value.validationMode = try reader["ValidationMode"].readIfPresent()
-        return value
-    }
-}
-
-extension DataBrewClientTypes.RecipeReference {
-
-    static func write(value: DataBrewClientTypes.RecipeReference?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Name"].write(value.name)
-        try writer["RecipeVersion"].write(value.recipeVersion)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.RecipeReference {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DataBrewClientTypes.RecipeReference()
-        value.name = try reader["Name"].readIfPresent() ?? ""
-        value.recipeVersion = try reader["RecipeVersion"].readIfPresent()
-        return value
-    }
-}
-
-extension DataBrewClientTypes.JobSample {
-
-    static func write(value: DataBrewClientTypes.JobSample?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Mode"].write(value.mode)
-        try writer["Size"].write(value.size)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.JobSample {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DataBrewClientTypes.JobSample()
-        value.mode = try reader["Mode"].readIfPresent()
-        value.size = try reader["Size"].readIfPresent()
-        return value
-    }
-}
-
-extension DataBrewClientTypes.Sample {
-
-    static func write(value: DataBrewClientTypes.Sample?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Size"].write(value.size)
-        try writer["Type"].write(value.type)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.Sample {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DataBrewClientTypes.Sample()
-        value.size = try reader["Size"].readIfPresent()
-        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension DataBrewClientTypes.RecipeStep {
-
-    static func write(value: DataBrewClientTypes.RecipeStep?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Action"].write(value.action, with: DataBrewClientTypes.RecipeAction.write(value:to:))
-        try writer["ConditionExpressions"].writeList(value.conditionExpressions, memberWritingClosure: DataBrewClientTypes.ConditionExpression.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.RecipeStep {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DataBrewClientTypes.RecipeStep()
-        value.action = try reader["Action"].readIfPresent(with: DataBrewClientTypes.RecipeAction.read(from:))
-        value.conditionExpressions = try reader["ConditionExpressions"].readListIfPresent(memberReadingClosure: DataBrewClientTypes.ConditionExpression.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension DataBrewClientTypes.ConditionExpression {
-
-    static func write(value: DataBrewClientTypes.ConditionExpression?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Condition"].write(value.condition)
-        try writer["TargetColumn"].write(value.targetColumn)
-        try writer["Value"].write(value.value)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.ConditionExpression {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DataBrewClientTypes.ConditionExpression()
-        value.condition = try reader["Condition"].readIfPresent() ?? ""
-        value.value = try reader["Value"].readIfPresent()
-        value.targetColumn = try reader["TargetColumn"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension DataBrewClientTypes.RecipeAction {
-
-    static func write(value: DataBrewClientTypes.RecipeAction?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Operation"].write(value.operation)
-        try writer["Parameters"].writeMap(value.parameters, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.RecipeAction {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DataBrewClientTypes.RecipeAction()
-        value.operation = try reader["Operation"].readIfPresent() ?? ""
-        value.parameters = try reader["Parameters"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension DataBrewClientTypes.Rule {
-
-    static func write(value: DataBrewClientTypes.Rule?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["CheckExpression"].write(value.checkExpression)
-        try writer["ColumnSelectors"].writeList(value.columnSelectors, memberWritingClosure: DataBrewClientTypes.ColumnSelector.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["Disabled"].write(value.disabled)
-        try writer["Name"].write(value.name)
-        try writer["SubstitutionMap"].writeMap(value.substitutionMap, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["Threshold"].write(value.threshold, with: DataBrewClientTypes.Threshold.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.Rule {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DataBrewClientTypes.Rule()
-        value.name = try reader["Name"].readIfPresent() ?? ""
-        value.disabled = try reader["Disabled"].readIfPresent() ?? false
-        value.checkExpression = try reader["CheckExpression"].readIfPresent() ?? ""
-        value.substitutionMap = try reader["SubstitutionMap"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.threshold = try reader["Threshold"].readIfPresent(with: DataBrewClientTypes.Threshold.read(from:))
-        value.columnSelectors = try reader["ColumnSelectors"].readListIfPresent(memberReadingClosure: DataBrewClientTypes.ColumnSelector.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension DataBrewClientTypes.Threshold {
-
-    static func write(value: DataBrewClientTypes.Threshold?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Type"].write(value.type)
-        try writer["Unit"].write(value.unit)
-        try writer["Value"].write(value.value)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.Threshold {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DataBrewClientTypes.Threshold()
-        value.value = try reader["Value"].readIfPresent() ?? 0
-        value.type = try reader["Type"].readIfPresent()
-        value.unit = try reader["Unit"].readIfPresent()
-        return value
-    }
-}
-
-extension DataBrewClientTypes.Dataset {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.Dataset {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DataBrewClientTypes.Dataset()
-        value.accountId = try reader["AccountId"].readIfPresent()
-        value.createdBy = try reader["CreatedBy"].readIfPresent()
-        value.createDate = try reader["CreateDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.name = try reader["Name"].readIfPresent() ?? ""
-        value.format = try reader["Format"].readIfPresent()
-        value.formatOptions = try reader["FormatOptions"].readIfPresent(with: DataBrewClientTypes.FormatOptions.read(from:))
-        value.input = try reader["Input"].readIfPresent(with: DataBrewClientTypes.Input.read(from:))
-        value.lastModifiedDate = try reader["LastModifiedDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lastModifiedBy = try reader["LastModifiedBy"].readIfPresent()
-        value.source = try reader["Source"].readIfPresent()
-        value.pathOptions = try reader["PathOptions"].readIfPresent(with: DataBrewClientTypes.PathOptions.read(from:))
-        value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.resourceArn = try reader["ResourceArn"].readIfPresent()
-        return value
-    }
-}
-
-extension DataBrewClientTypes.JobRun {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.JobRun {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DataBrewClientTypes.JobRun()
-        value.attempt = try reader["Attempt"].readIfPresent() ?? 0
-        value.completedOn = try reader["CompletedOn"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.datasetName = try reader["DatasetName"].readIfPresent()
-        value.errorMessage = try reader["ErrorMessage"].readIfPresent()
-        value.executionTime = try reader["ExecutionTime"].readIfPresent() ?? 0
-        value.jobName = try reader["JobName"].readIfPresent()
-        value.runId = try reader["RunId"].readIfPresent()
-        value.state = try reader["State"].readIfPresent()
-        value.logSubscription = try reader["LogSubscription"].readIfPresent()
-        value.logGroupName = try reader["LogGroupName"].readIfPresent()
-        value.outputs = try reader["Outputs"].readListIfPresent(memberReadingClosure: DataBrewClientTypes.Output.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.dataCatalogOutputs = try reader["DataCatalogOutputs"].readListIfPresent(memberReadingClosure: DataBrewClientTypes.DataCatalogOutput.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.databaseOutputs = try reader["DatabaseOutputs"].readListIfPresent(memberReadingClosure: DataBrewClientTypes.DatabaseOutput.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.recipeReference = try reader["RecipeReference"].readIfPresent(with: DataBrewClientTypes.RecipeReference.read(from:))
-        value.startedBy = try reader["StartedBy"].readIfPresent()
-        value.startedOn = try reader["StartedOn"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.jobSample = try reader["JobSample"].readIfPresent(with: DataBrewClientTypes.JobSample.read(from:))
-        value.validationConfigurations = try reader["ValidationConfigurations"].readListIfPresent(memberReadingClosure: DataBrewClientTypes.ValidationConfiguration.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension DataBrewClientTypes.Job {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.Job {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DataBrewClientTypes.Job()
-        value.accountId = try reader["AccountId"].readIfPresent()
-        value.createdBy = try reader["CreatedBy"].readIfPresent()
-        value.createDate = try reader["CreateDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.datasetName = try reader["DatasetName"].readIfPresent()
-        value.encryptionKeyArn = try reader["EncryptionKeyArn"].readIfPresent()
-        value.encryptionMode = try reader["EncryptionMode"].readIfPresent()
-        value.name = try reader["Name"].readIfPresent() ?? ""
-        value.type = try reader["Type"].readIfPresent()
-        value.lastModifiedBy = try reader["LastModifiedBy"].readIfPresent()
-        value.lastModifiedDate = try reader["LastModifiedDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.logSubscription = try reader["LogSubscription"].readIfPresent()
-        value.maxCapacity = try reader["MaxCapacity"].readIfPresent() ?? 0
-        value.maxRetries = try reader["MaxRetries"].readIfPresent() ?? 0
-        value.outputs = try reader["Outputs"].readListIfPresent(memberReadingClosure: DataBrewClientTypes.Output.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.dataCatalogOutputs = try reader["DataCatalogOutputs"].readListIfPresent(memberReadingClosure: DataBrewClientTypes.DataCatalogOutput.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.databaseOutputs = try reader["DatabaseOutputs"].readListIfPresent(memberReadingClosure: DataBrewClientTypes.DatabaseOutput.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.projectName = try reader["ProjectName"].readIfPresent()
-        value.recipeReference = try reader["RecipeReference"].readIfPresent(with: DataBrewClientTypes.RecipeReference.read(from:))
-        value.resourceArn = try reader["ResourceArn"].readIfPresent()
-        value.roleArn = try reader["RoleArn"].readIfPresent()
-        value.timeout = try reader["Timeout"].readIfPresent() ?? 0
-        value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.jobSample = try reader["JobSample"].readIfPresent(with: DataBrewClientTypes.JobSample.read(from:))
-        value.validationConfigurations = try reader["ValidationConfigurations"].readListIfPresent(memberReadingClosure: DataBrewClientTypes.ValidationConfiguration.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -7406,6 +7059,94 @@ extension DataBrewClientTypes.Recipe {
     }
 }
 
+extension DataBrewClientTypes.RecipeAction {
+
+    static func write(value: DataBrewClientTypes.RecipeAction?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Operation"].write(value.operation)
+        try writer["Parameters"].writeMap(value.parameters, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.RecipeAction {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DataBrewClientTypes.RecipeAction()
+        value.operation = try reader["Operation"].readIfPresent() ?? ""
+        value.parameters = try reader["Parameters"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension DataBrewClientTypes.RecipeReference {
+
+    static func write(value: DataBrewClientTypes.RecipeReference?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Name"].write(value.name)
+        try writer["RecipeVersion"].write(value.recipeVersion)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.RecipeReference {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DataBrewClientTypes.RecipeReference()
+        value.name = try reader["Name"].readIfPresent() ?? ""
+        value.recipeVersion = try reader["RecipeVersion"].readIfPresent()
+        return value
+    }
+}
+
+extension DataBrewClientTypes.RecipeStep {
+
+    static func write(value: DataBrewClientTypes.RecipeStep?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Action"].write(value.action, with: DataBrewClientTypes.RecipeAction.write(value:to:))
+        try writer["ConditionExpressions"].writeList(value.conditionExpressions, memberWritingClosure: DataBrewClientTypes.ConditionExpression.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.RecipeStep {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DataBrewClientTypes.RecipeStep()
+        value.action = try reader["Action"].readIfPresent(with: DataBrewClientTypes.RecipeAction.read(from:))
+        value.conditionExpressions = try reader["ConditionExpressions"].readListIfPresent(memberReadingClosure: DataBrewClientTypes.ConditionExpression.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension DataBrewClientTypes.RecipeVersionErrorDetail {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.RecipeVersionErrorDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DataBrewClientTypes.RecipeVersionErrorDetail()
+        value.errorCode = try reader["ErrorCode"].readIfPresent()
+        value.errorMessage = try reader["ErrorMessage"].readIfPresent()
+        value.recipeVersion = try reader["RecipeVersion"].readIfPresent()
+        return value
+    }
+}
+
+extension DataBrewClientTypes.Rule {
+
+    static func write(value: DataBrewClientTypes.Rule?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CheckExpression"].write(value.checkExpression)
+        try writer["ColumnSelectors"].writeList(value.columnSelectors, memberWritingClosure: DataBrewClientTypes.ColumnSelector.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Disabled"].write(value.disabled)
+        try writer["Name"].write(value.name)
+        try writer["SubstitutionMap"].writeMap(value.substitutionMap, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["Threshold"].write(value.threshold, with: DataBrewClientTypes.Threshold.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.Rule {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DataBrewClientTypes.Rule()
+        value.name = try reader["Name"].readIfPresent() ?? ""
+        value.disabled = try reader["Disabled"].readIfPresent() ?? false
+        value.checkExpression = try reader["CheckExpression"].readIfPresent() ?? ""
+        value.substitutionMap = try reader["SubstitutionMap"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.threshold = try reader["Threshold"].readIfPresent(with: DataBrewClientTypes.Threshold.read(from:))
+        value.columnSelectors = try reader["ColumnSelectors"].readListIfPresent(memberReadingClosure: DataBrewClientTypes.ColumnSelector.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
 extension DataBrewClientTypes.RulesetItem {
 
     static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.RulesetItem {
@@ -7426,6 +7167,57 @@ extension DataBrewClientTypes.RulesetItem {
     }
 }
 
+extension DataBrewClientTypes.S3Location {
+
+    static func write(value: DataBrewClientTypes.S3Location?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Bucket"].write(value.bucket)
+        try writer["BucketOwner"].write(value.bucketOwner)
+        try writer["Key"].write(value.key)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.S3Location {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DataBrewClientTypes.S3Location()
+        value.bucket = try reader["Bucket"].readIfPresent() ?? ""
+        value.key = try reader["Key"].readIfPresent()
+        value.bucketOwner = try reader["BucketOwner"].readIfPresent()
+        return value
+    }
+}
+
+extension DataBrewClientTypes.S3TableOutputOptions {
+
+    static func write(value: DataBrewClientTypes.S3TableOutputOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Location"].write(value.location, with: DataBrewClientTypes.S3Location.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.S3TableOutputOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DataBrewClientTypes.S3TableOutputOptions()
+        value.location = try reader["Location"].readIfPresent(with: DataBrewClientTypes.S3Location.read(from:))
+        return value
+    }
+}
+
+extension DataBrewClientTypes.Sample {
+
+    static func write(value: DataBrewClientTypes.Sample?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Size"].write(value.size)
+        try writer["Type"].write(value.type)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.Sample {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DataBrewClientTypes.Sample()
+        value.size = try reader["Size"].readIfPresent()
+        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
 extension DataBrewClientTypes.Schedule {
 
     static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.Schedule {
@@ -7441,6 +7233,76 @@ extension DataBrewClientTypes.Schedule {
         value.cronExpression = try reader["CronExpression"].readIfPresent()
         value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.name = try reader["Name"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension DataBrewClientTypes.StatisticOverride {
+
+    static func write(value: DataBrewClientTypes.StatisticOverride?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Parameters"].writeMap(value.parameters, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["Statistic"].write(value.statistic)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.StatisticOverride {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DataBrewClientTypes.StatisticOverride()
+        value.statistic = try reader["Statistic"].readIfPresent() ?? ""
+        value.parameters = try reader["Parameters"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
+        return value
+    }
+}
+
+extension DataBrewClientTypes.StatisticsConfiguration {
+
+    static func write(value: DataBrewClientTypes.StatisticsConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["IncludedStatistics"].writeList(value.includedStatistics, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Overrides"].writeList(value.overrides, memberWritingClosure: DataBrewClientTypes.StatisticOverride.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.StatisticsConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DataBrewClientTypes.StatisticsConfiguration()
+        value.includedStatistics = try reader["IncludedStatistics"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.overrides = try reader["Overrides"].readListIfPresent(memberReadingClosure: DataBrewClientTypes.StatisticOverride.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension DataBrewClientTypes.Threshold {
+
+    static func write(value: DataBrewClientTypes.Threshold?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Type"].write(value.type)
+        try writer["Unit"].write(value.unit)
+        try writer["Value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.Threshold {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DataBrewClientTypes.Threshold()
+        value.value = try reader["Value"].readIfPresent() ?? 0
+        value.type = try reader["Type"].readIfPresent()
+        value.unit = try reader["Unit"].readIfPresent()
+        return value
+    }
+}
+
+extension DataBrewClientTypes.ValidationConfiguration {
+
+    static func write(value: DataBrewClientTypes.ValidationConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["RulesetArn"].write(value.rulesetArn)
+        try writer["ValidationMode"].write(value.validationMode)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DataBrewClientTypes.ValidationConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DataBrewClientTypes.ValidationConfiguration()
+        value.rulesetArn = try reader["RulesetArn"].readIfPresent() ?? ""
+        value.validationMode = try reader["ValidationMode"].readIfPresent()
         return value
     }
 }

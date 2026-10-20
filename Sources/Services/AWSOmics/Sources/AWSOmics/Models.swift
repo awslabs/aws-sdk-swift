@@ -26,8 +26,8 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.Document
 import struct Smithy.URIQueryItem
 import struct SmithyHTTPAPI.Header
@@ -38,6 +38,21 @@ import struct SmithyHTTPAPI.Headers
 
 
 public struct CancelRunOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct DeleteBatchOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct DeleteConfigurationOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct DeleteRunCacheOutput: Swift.Sendable {
 
     public init() { }
 }
@@ -57,6 +72,16 @@ public struct DeleteWorkflowOutput: Swift.Sendable {
     public init() { }
 }
 
+public struct DeleteWorkflowVersionOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct UpdateRunCacheOutput: Swift.Sendable {
+
+    public init() { }
+}
+
 public struct UpdateRunGroupOutput: Swift.Sendable {
 
     public init() { }
@@ -67,10 +92,15 @@ public struct UpdateWorkflowOutput: Swift.Sendable {
     public init() { }
 }
 
-/// You do not have sufficient access to perform this action.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct UpdateWorkflowVersionOutput: Swift.Sendable {
 
-    public struct Properties {
+    public init() { }
+}
+
+/// You do not have sufficient access to perform this action.
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -80,22 +110,21 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// An unexpected error occurred. Try the request again.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -105,22 +134,21 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The operation is not supported by Amazon Omics, or the API does not exist.
-public struct NotSupportedOperationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct NotSupportedOperationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -130,22 +158,21 @@ public struct NotSupportedOperationException: ClientRuntime.ModeledError, AWSCli
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The request timed out.
-public struct RequestTimeoutException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct RequestTimeoutException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -155,22 +182,21 @@ public struct RequestTimeoutException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The target resource was not found in the current Region.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -180,22 +206,21 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The request exceeds a service quota.
-public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -205,22 +230,21 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The request was denied due to request throttling.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -230,22 +254,21 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { true }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
-/// The input fails to satisfy the constraints specified by an AWS service.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+/// The input fails to satisfy the constraints specified by an Amazon Web Services service.
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -255,14 +278,13 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -278,8 +300,7 @@ public struct AbortMultipartReadSetUploadInput: Swift.Sendable {
     public init(
         sequenceStoreId: Swift.String? = nil,
         uploadId: Swift.String? = nil
-    )
-    {
+    ) {
         self.sequenceStoreId = sequenceStoreId
         self.uploadId = uploadId
     }
@@ -317,9 +338,9 @@ extension OmicsClientTypes {
 }
 
 /// The request cannot be applied to the target resource in its current state.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -329,14 +350,13 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -348,8 +368,7 @@ public struct AcceptShareInput: Swift.Sendable {
 
     public init(
         shareId: Swift.String? = nil
-    )
-    {
+    ) {
         self.shareId = shareId
     }
 }
@@ -407,8 +426,7 @@ public struct AcceptShareOutput: Swift.Sendable {
 
     public init(
         status: OmicsClientTypes.ShareStatus? = nil
-    )
-    {
+    ) {
         self.status = status
     }
 }
@@ -472,8 +490,7 @@ extension OmicsClientTypes {
             createdAfter: Foundation.Date? = nil,
             createdBefore: Foundation.Date? = nil,
             status: OmicsClientTypes.ReadSetActivationJobStatus? = nil
-        )
-        {
+        ) {
             self.createdAfter = createdAfter
             self.createdBefore = createdBefore
             self.status = status
@@ -506,8 +523,7 @@ extension OmicsClientTypes {
             id: Swift.String? = nil,
             sequenceStoreId: Swift.String? = nil,
             status: OmicsClientTypes.ReadSetActivationJobStatus? = nil
-        )
-        {
+        ) {
             self.completionTime = completionTime
             self.creationTime = creationTime
             self.id = id
@@ -569,8 +585,7 @@ extension OmicsClientTypes {
             readSetId: Swift.String? = nil,
             status: OmicsClientTypes.ReadSetActivationJobItemStatus? = nil,
             statusMessage: Swift.String? = nil
-        )
-        {
+        ) {
             self.readSetId = readSetId
             self.status = status
             self.statusMessage = statusMessage
@@ -639,8 +654,7 @@ extension OmicsClientTypes {
         public init(
             jobStatus: OmicsClientTypes.JobStatus? = nil,
             source: Swift.String? = nil
-        )
-        {
+        ) {
             self.jobStatus = jobStatus
             self.source = source
         }
@@ -657,8 +671,7 @@ extension OmicsClientTypes {
 
         public init(
             source: Swift.String? = nil
-        )
-        {
+        ) {
             self.source = source
         }
     }
@@ -671,8 +684,7 @@ public struct CancelAnnotationImportJobInput: Swift.Sendable {
 
     public init(
         jobId: Swift.String? = nil
-    )
-    {
+    ) {
         self.jobId = jobId
     }
 }
@@ -689,8 +701,7 @@ public struct GetAnnotationImportJobInput: Swift.Sendable {
 
     public init(
         jobId: Swift.String? = nil
-    )
-    {
+    ) {
         self.jobId = jobId
     }
 }
@@ -728,8 +739,7 @@ extension OmicsClientTypes {
             quote: Swift.String? = nil,
             quoteAll: Swift.Bool = false,
             sep: Swift.String? = nil
-        )
-        {
+        ) {
             self.comment = comment
             self.encoding = encoding
             self.escape = escape
@@ -752,8 +762,7 @@ extension OmicsClientTypes {
 
         public init(
             readOptions: OmicsClientTypes.ReadOptions? = nil
-        )
-        {
+        ) {
             self.readOptions = readOptions
         }
     }
@@ -771,8 +780,7 @@ extension OmicsClientTypes {
         public init(
             ignoreFilterField: Swift.Bool? = nil,
             ignoreQualField: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.ignoreFilterField = ignoreFilterField
             self.ignoreQualField = ignoreQualField
         }
@@ -845,8 +853,7 @@ public struct GetAnnotationImportJobOutput: Swift.Sendable {
         statusMessage: Swift.String? = nil,
         updateTime: Foundation.Date? = nil,
         versionName: Swift.String? = nil
-    )
-    {
+    ) {
         self.annotationFields = annotationFields
         self.completionTime = completionTime
         self.creationTime = creationTime
@@ -875,8 +882,7 @@ extension OmicsClientTypes {
         public init(
             status: OmicsClientTypes.JobStatus? = nil,
             storeName: Swift.String? = nil
-        )
-        {
+        ) {
             self.status = status
             self.storeName = storeName
         }
@@ -898,8 +904,7 @@ public struct ListAnnotationImportJobsInput: Swift.Sendable {
         ids: [Swift.String]? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.filter = filter
         self.ids = ids
         self.maxResults = maxResults
@@ -950,8 +955,7 @@ extension OmicsClientTypes {
             status: OmicsClientTypes.JobStatus? = nil,
             updateTime: Foundation.Date? = nil,
             versionName: Swift.String? = nil
-        )
-        {
+        ) {
             self.annotationFields = annotationFields
             self.completionTime = completionTime
             self.creationTime = creationTime
@@ -975,8 +979,7 @@ public struct ListAnnotationImportJobsOutput: Swift.Sendable {
     public init(
         annotationImportJobs: [OmicsClientTypes.AnnotationImportJobItem]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.annotationImportJobs = annotationImportJobs
         self.nextToken = nextToken
     }
@@ -1009,8 +1012,7 @@ public struct StartAnnotationImportJobInput: Swift.Sendable {
         roleArn: Swift.String? = nil,
         runLeftNormalization: Swift.Bool? = false,
         versionName: Swift.String? = nil
-    )
-    {
+    ) {
         self.annotationFields = annotationFields
         self.destinationName = destinationName
         self.formatOptions = formatOptions
@@ -1028,8 +1030,7 @@ public struct StartAnnotationImportJobOutput: Swift.Sendable {
 
     public init(
         jobId: Swift.String? = nil
-    )
-    {
+    ) {
         self.jobId = jobId
     }
 }
@@ -1084,8 +1085,7 @@ extension OmicsClientTypes {
         public init(
             keyArn: Swift.String? = nil,
             type: OmicsClientTypes.EncryptionType? = nil
-        )
-        {
+        ) {
             self.keyArn = keyArn
             self.type = type
         }
@@ -1281,8 +1281,7 @@ extension OmicsClientTypes {
             annotationType: OmicsClientTypes.AnnotationType? = nil,
             formatToHeader: [Swift.String: Swift.String]? = nil,
             schema: [[Swift.String: OmicsClientTypes.SchemaValueType]]? = nil
-        )
-        {
+        ) {
             self.annotationType = annotationType
             self.formatToHeader = formatToHeader
             self.schema = schema
@@ -1328,8 +1327,7 @@ public struct CreateAnnotationStoreInput: Swift.Sendable {
         storeOptions: OmicsClientTypes.StoreOptions? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         versionName: Swift.String? = nil
-    )
-    {
+    ) {
         self.description = description
         self.name = name
         self.reference = reference
@@ -1416,8 +1414,7 @@ public struct CreateAnnotationStoreOutput: Swift.Sendable {
         storeFormat: OmicsClientTypes.StoreFormat? = nil,
         storeOptions: OmicsClientTypes.StoreOptions? = nil,
         versionName: Swift.String? = nil
-    )
-    {
+    ) {
         self.creationTime = creationTime
         self.id = id
         self.name = name
@@ -1439,8 +1436,7 @@ public struct DeleteAnnotationStoreInput: Swift.Sendable {
     public init(
         force: Swift.Bool? = false,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.force = force
         self.name = name
     }
@@ -1453,8 +1449,7 @@ public struct DeleteAnnotationStoreOutput: Swift.Sendable {
 
     public init(
         status: OmicsClientTypes.StoreStatus? = nil
-    )
-    {
+    ) {
         self.status = status
     }
 }
@@ -1466,8 +1461,7 @@ public struct GetAnnotationStoreInput: Swift.Sendable {
 
     public init(
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
     }
 }
@@ -1533,8 +1527,7 @@ public struct GetAnnotationStoreOutput: Swift.Sendable {
         storeSizeBytes: Swift.Int? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         updateTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.creationTime = creationTime
         self.description = description
         self.id = id
@@ -1562,8 +1555,7 @@ extension OmicsClientTypes {
 
         public init(
             status: OmicsClientTypes.StoreStatus? = nil
-        )
-        {
+        ) {
             self.status = status
         }
     }
@@ -1584,8 +1576,7 @@ public struct ListAnnotationStoresInput: Swift.Sendable {
         ids: [Swift.String]? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.filter = filter
         self.ids = ids
         self.maxResults = maxResults
@@ -1647,8 +1638,7 @@ extension OmicsClientTypes {
             storeFormat: OmicsClientTypes.StoreFormat? = nil,
             storeSizeBytes: Swift.Int? = nil,
             updateTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.creationTime = creationTime
             self.description = description
             self.id = id
@@ -1674,8 +1664,7 @@ public struct ListAnnotationStoresOutput: Swift.Sendable {
     public init(
         annotationStores: [OmicsClientTypes.AnnotationStoreItem]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.annotationStores = annotationStores
         self.nextToken = nextToken
     }
@@ -1691,8 +1680,7 @@ public struct UpdateAnnotationStoreInput: Swift.Sendable {
     public init(
         description: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.description = description
         self.name = name
     }
@@ -1735,8 +1723,7 @@ public struct UpdateAnnotationStoreOutput: Swift.Sendable {
         storeFormat: OmicsClientTypes.StoreFormat? = nil,
         storeOptions: OmicsClientTypes.StoreOptions? = nil,
         updateTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.creationTime = creationTime
         self.description = description
         self.id = id
@@ -1764,8 +1751,7 @@ extension OmicsClientTypes {
             annotationType: OmicsClientTypes.AnnotationType? = nil,
             formatToHeader: [Swift.String: Swift.String]? = nil,
             schema: [[Swift.String: OmicsClientTypes.SchemaValueType]]? = nil
-        )
-        {
+        ) {
             self.annotationType = annotationType
             self.formatToHeader = formatToHeader
             self.schema = schema
@@ -1803,8 +1789,7 @@ public struct CreateAnnotationStoreVersionInput: Swift.Sendable {
         tags: [Swift.String: Swift.String]? = nil,
         versionName: Swift.String? = nil,
         versionOptions: OmicsClientTypes.VersionOptions? = nil
-    )
-    {
+    ) {
         self.description = description
         self.name = name
         self.tags = tags
@@ -1886,8 +1871,7 @@ public struct CreateAnnotationStoreVersionOutput: Swift.Sendable {
         storeId: Swift.String? = nil,
         versionName: Swift.String? = nil,
         versionOptions: OmicsClientTypes.VersionOptions? = nil
-    )
-    {
+    ) {
         self.creationTime = creationTime
         self.id = id
         self.name = name
@@ -1912,8 +1896,7 @@ public struct DeleteAnnotationStoreVersionsInput: Swift.Sendable {
         force: Swift.Bool? = false,
         name: Swift.String? = nil,
         versions: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.force = force
         self.name = name
         self.versions = versions
@@ -1934,8 +1917,7 @@ extension OmicsClientTypes {
         public init(
             message: Swift.String? = nil,
             versionName: Swift.String? = nil
-        )
-        {
+        ) {
             self.message = message
             self.versionName = versionName
         }
@@ -1948,8 +1930,7 @@ public struct DeleteAnnotationStoreVersionsOutput: Swift.Sendable {
 
     public init(
         errors: [OmicsClientTypes.VersionDeleteError]? = nil
-    )
-    {
+    ) {
         self.errors = errors
     }
 }
@@ -1965,8 +1946,7 @@ public struct GetAnnotationStoreVersionInput: Swift.Sendable {
     public init(
         name: Swift.String? = nil,
         versionName: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
         self.versionName = versionName
     }
@@ -2026,8 +2006,7 @@ public struct GetAnnotationStoreVersionOutput: Swift.Sendable {
         versionName: Swift.String? = nil,
         versionOptions: OmicsClientTypes.VersionOptions? = nil,
         versionSizeBytes: Swift.Int? = nil
-    )
-    {
+    ) {
         self.creationTime = creationTime
         self.description = description
         self.id = id
@@ -2053,8 +2032,7 @@ extension OmicsClientTypes {
 
         public init(
             status: OmicsClientTypes.VersionStatus? = nil
-        )
-        {
+        ) {
             self.status = status
         }
     }
@@ -2076,8 +2054,7 @@ public struct ListAnnotationStoreVersionsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         name: Swift.String? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.filter = filter
         self.maxResults = maxResults
         self.name = name
@@ -2135,8 +2112,7 @@ extension OmicsClientTypes {
             versionArn: Swift.String? = nil,
             versionName: Swift.String? = nil,
             versionSizeBytes: Swift.Int? = nil
-        )
-        {
+        ) {
             self.creationTime = creationTime
             self.description = description
             self.id = id
@@ -2161,8 +2137,7 @@ public struct ListAnnotationStoreVersionsOutput: Swift.Sendable {
     public init(
         annotationStoreVersions: [OmicsClientTypes.AnnotationStoreVersionItem]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.annotationStoreVersions = annotationStoreVersions
         self.nextToken = nextToken
     }
@@ -2182,8 +2157,7 @@ public struct UpdateAnnotationStoreVersionInput: Swift.Sendable {
         description: Swift.String? = nil,
         name: Swift.String? = nil,
         versionName: Swift.String? = nil
-    )
-    {
+    ) {
         self.description = description
         self.name = name
         self.versionName = versionName
@@ -2225,8 +2199,7 @@ public struct UpdateAnnotationStoreVersionOutput: Swift.Sendable {
         storeId: Swift.String? = nil,
         updateTime: Foundation.Date? = nil,
         versionName: Swift.String? = nil
-    )
-    {
+    ) {
         self.creationTime = creationTime
         self.description = description
         self.id = id
@@ -2249,8 +2222,7 @@ public struct BatchDeleteReadSetInput: Swift.Sendable {
     public init(
         ids: [Swift.String]? = nil,
         sequenceStoreId: Swift.String? = nil
-    )
-    {
+    ) {
         self.ids = ids
         self.sequenceStoreId = sequenceStoreId
     }
@@ -2274,8 +2246,7 @@ extension OmicsClientTypes {
             code: Swift.String? = nil,
             id: Swift.String? = nil,
             message: Swift.String? = nil
-        )
-        {
+        ) {
             self.code = code
             self.id = id
             self.message = message
@@ -2289,9 +2260,184 @@ public struct BatchDeleteReadSetOutput: Swift.Sendable {
 
     public init(
         errors: [OmicsClientTypes.ReadSetBatchError]? = nil
-    )
-    {
+    ) {
         self.errors = errors
+    }
+}
+
+extension OmicsClientTypes {
+
+    public enum BatchStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case cancelled
+        case creating
+        case failed
+        case inprogress
+        case pending
+        case processed
+        case runsDeleted
+        case runsDeleteFailed
+        case runsDeleting
+        case stopping
+        case submitting
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [BatchStatus] {
+            return [
+                .cancelled,
+                .creating,
+                .failed,
+                .inprogress,
+                .pending,
+                .processed,
+                .runsDeleted,
+                .runsDeleteFailed,
+                .runsDeleting,
+                .stopping,
+                .submitting
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .cancelled: return "CANCELLED"
+            case .creating: return "CREATING"
+            case .failed: return "FAILED"
+            case .inprogress: return "INPROGRESS"
+            case .pending: return "PENDING"
+            case .processed: return "PROCESSED"
+            case .runsDeleted: return "RUNS_DELETED"
+            case .runsDeleteFailed: return "RUNS_DELETE_FAILED"
+            case .runsDeleting: return "RUNS_DELETING"
+            case .stopping: return "STOPPING"
+            case .submitting: return "SUBMITTING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension OmicsClientTypes {
+
+    /// A summary of a batch returned by ListBatch.
+    public struct BatchListItem: Swift.Sendable {
+        /// The timestamp when the batch was created.
+        public var createdAt: Foundation.Date?
+        /// The batch identifier.
+        public var id: Swift.String?
+        /// The batch name.
+        public var name: Swift.String?
+        /// The current batch status.
+        public var status: OmicsClientTypes.BatchStatus?
+        /// The total number of runs in the batch.
+        public var totalRuns: Swift.Int?
+        /// The identifier of the workflow used for the batch.
+        public var workflowId: Swift.String?
+
+        public init(
+            createdAt: Foundation.Date? = nil,
+            id: Swift.String? = nil,
+            name: Swift.String? = nil,
+            status: OmicsClientTypes.BatchStatus? = nil,
+            totalRuns: Swift.Int? = nil,
+            workflowId: Swift.String? = nil
+        ) {
+            self.createdAt = createdAt
+            self.id = id
+            self.name = name
+            self.status = status
+            self.totalRuns = totalRuns
+            self.workflowId = workflowId
+        }
+    }
+}
+
+extension OmicsClientTypes {
+
+    /// A per-run configuration that overrides or merges with fields from DefaultRunSetting for a specific run.
+    public struct InlineSetting: Swift.Sendable {
+        /// Per-run engine-specific settings. Use this field to specify configuration options that are specific to the workflow engine (for example, Nextflow profiles). Overrides defaultRunSetting.engineSettings for this run.
+        public var engineSettings: Smithy.Document?
+        /// An optional user-friendly name for this run.
+        public var name: Swift.String?
+        /// The expected Amazon Web Services account ID of the owner of the output S3 bucket for this run.
+        public var outputBucketOwnerId: Swift.String?
+        /// Override the destination S3 URI for this run's outputs.
+        public var outputUri: Swift.String?
+        /// Per-run workflow parameters. Merged with defaultRunSetting.parameters; values in this object take precedence when keys overlap.
+        public var parameters: Smithy.Document?
+        /// Override the priority for this run.
+        public var priority: Swift.Int?
+        /// A customer-provided unique identifier for this run configuration within the batch. After submission, use ListRunsInBatch to map each runSettingId to the HealthOmics-generated runId.
+        /// This member is required.
+        public var runSettingId: Swift.String?
+        /// Per-run Amazon Web Services tags. Merged with defaultRunSetting.runTags; values in this object take precedence when keys overlap.
+        public var runTags: [Swift.String: Swift.String]?
+
+        public init(
+            engineSettings: Smithy.Document? = nil,
+            name: Swift.String? = nil,
+            outputBucketOwnerId: Swift.String? = nil,
+            outputUri: Swift.String? = nil,
+            parameters: Smithy.Document? = nil,
+            priority: Swift.Int? = nil,
+            runSettingId: Swift.String? = nil,
+            runTags: [Swift.String: Swift.String]? = nil
+        ) {
+            self.engineSettings = engineSettings
+            self.name = name
+            self.outputBucketOwnerId = outputBucketOwnerId
+            self.outputUri = outputUri
+            self.parameters = parameters
+            self.priority = priority
+            self.runSettingId = runSettingId
+            self.runTags = runTags
+        }
+    }
+}
+
+extension OmicsClientTypes {
+
+    /// A union type representing per-run configurations for the batch. Specify exactly one of the following members.
+    public enum BatchRunSettings: Swift.Sendable {
+        /// A list of per-run configurations provided inline in the request. Each entry must include a unique runSettingId. Supports up to 100 entries. For batches with more than 100 runs, use s3UriSettings.
+        case inlinesettings([OmicsClientTypes.InlineSetting])
+        /// An Amazon S3 URI pointing to a JSON file containing per-run configurations. The file must be a JSON array in the same format as inlineSettings. Supports up to 100,000 run configurations. The maximum file size is 6 GB. The IAM service role in roleArn must have read access to this S3 object. HealthOmics validates access to the file during the synchronous API call and records the file's ETag. If the file is modified after submission, the batch fails.
+        case s3urisettings(Swift.String)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension OmicsClientTypes {
+
+    public enum CacheBehavior: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case cacheAlways
+        case cacheOnFailure
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [CacheBehavior] {
+            return [
+                .cacheAlways,
+                .cacheOnFailure
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .cacheAlways: return "CACHE_ALWAYS"
+            case .cacheOnFailure: return "CACHE_ON_FAILURE"
+            case let .sdkUnknown(s): return s
+            }
+        }
     }
 }
 
@@ -2302,10 +2448,26 @@ public struct CancelRunInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
+}
+
+public struct CancelRunBatchInput: Swift.Sendable {
+    /// The identifier portion of the run batch ARN.
+    /// This member is required.
+    public var batchId: Swift.String?
+
+    public init(
+        batchId: Swift.String? = nil
+    ) {
+        self.batchId = batchId
+    }
+}
+
+public struct CancelRunBatchOutput: Swift.Sendable {
+
+    public init() { }
 }
 
 public struct CancelVariantImportJobInput: Swift.Sendable {
@@ -2315,8 +2477,7 @@ public struct CancelVariantImportJobInput: Swift.Sendable {
 
     public init(
         jobId: Swift.String? = nil
-    )
-    {
+    ) {
         self.jobId = jobId
     }
 }
@@ -2373,8 +2534,7 @@ extension OmicsClientTypes {
             checksum: Swift.String? = nil,
             partNumber: Swift.Int? = nil,
             partSource: OmicsClientTypes.ReadSetPartSource? = nil
-        )
-        {
+        ) {
             self.checksum = checksum
             self.partNumber = partNumber
             self.partSource = partSource
@@ -2397,8 +2557,7 @@ public struct CompleteMultipartReadSetUploadInput: Swift.Sendable {
         parts: [OmicsClientTypes.CompleteReadSetUploadPartListItem]? = nil,
         sequenceStoreId: Swift.String? = nil,
         uploadId: Swift.String? = nil
-    )
-    {
+    ) {
         self.parts = parts
         self.sequenceStoreId = sequenceStoreId
         self.uploadId = uploadId
@@ -2412,9 +2571,416 @@ public struct CompleteMultipartReadSetUploadOutput: Swift.Sendable {
 
     public init(
         readSetId: Swift.String? = nil
-    )
-    {
+    ) {
         self.readSetId = readSetId
+    }
+}
+
+extension OmicsClientTypes {
+
+    /// Minimal details for a configuration resource.
+    public struct ConfigurationDetails: Swift.Sendable {
+        /// Unique resource identifier for the configuration.
+        public var arn: Swift.String?
+        /// User-friendly name for the configuration.
+        public var name: Swift.String?
+        /// Unique identifier for the configuration.
+        public var uuid: Swift.String?
+
+        public init(
+            arn: Swift.String? = nil,
+            name: Swift.String? = nil,
+            uuid: Swift.String? = nil
+        ) {
+            self.arn = arn
+            self.name = name
+            self.uuid = uuid
+        }
+    }
+}
+
+extension OmicsClientTypes {
+
+    public enum ConfigurationStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case active
+        case creating
+        case deleted
+        case deleting
+        case failed
+        case updating
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ConfigurationStatus] {
+            return [
+                .active,
+                .creating,
+                .deleted,
+                .deleting,
+                .failed,
+                .updating
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "ACTIVE"
+            case .creating: return "CREATING"
+            case .deleted: return "DELETED"
+            case .deleting: return "DELETING"
+            case .failed: return "FAILED"
+            case .updating: return "UPDATING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension OmicsClientTypes {
+
+    /// Configuration list item with summary information.
+    public struct ConfigurationListItem: Swift.Sendable {
+        /// Unique resource identifier for the configuration.
+        public var arn: Swift.String?
+        /// Configuration creation timestamp.
+        public var creationTime: Foundation.Date?
+        /// Description for the configuration.
+        public var description: Swift.String?
+        /// User-friendly name for the configuration.
+        public var name: Swift.String?
+        /// Current configuration status.
+        public var status: OmicsClientTypes.ConfigurationStatus?
+
+        public init(
+            arn: Swift.String? = nil,
+            creationTime: Foundation.Date? = nil,
+            description: Swift.String? = nil,
+            name: Swift.String? = nil,
+            status: OmicsClientTypes.ConfigurationStatus? = nil
+        ) {
+            self.arn = arn
+            self.creationTime = creationTime
+            self.description = description
+            self.name = name
+            self.status = status
+        }
+    }
+}
+
+extension OmicsClientTypes {
+
+    /// VPC configuration for workflow runs.
+    public struct VpcConfig: Swift.Sendable {
+        /// List of security group IDs. Maximum of 5 security groups allowed.
+        public var securityGroupIds: [Swift.String]?
+        /// List of subnet IDs. Maximum of 16 subnets allowed.
+        public var subnetIds: [Swift.String]?
+        /// The Amazon Web Services account ID of the cross-account VPC owner for RAM-shared VPC configurations.
+        public var vpcOwnerAccountId: Swift.String?
+
+        public init(
+            securityGroupIds: [Swift.String]? = nil,
+            subnetIds: [Swift.String]? = nil,
+            vpcOwnerAccountId: Swift.String? = nil
+        ) {
+            self.securityGroupIds = securityGroupIds
+            self.subnetIds = subnetIds
+            self.vpcOwnerAccountId = vpcOwnerAccountId
+        }
+    }
+}
+
+extension OmicsClientTypes {
+
+    /// Run-specific configuration settings.
+    public struct RunConfigurations: Swift.Sendable {
+        /// VPC configuration for workflow runs.
+        public var vpcConfig: OmicsClientTypes.VpcConfig?
+
+        public init(
+            vpcConfig: OmicsClientTypes.VpcConfig? = nil
+        ) {
+            self.vpcConfig = vpcConfig
+        }
+    }
+}
+
+public struct CreateConfigurationInput: Swift.Sendable {
+    /// Optional description for the configuration.
+    public var description: Swift.String?
+    /// User-friendly name for the configuration.
+    /// This member is required.
+    public var name: Swift.String?
+    /// Optional request idempotency token. If not specified, a universally unique identifier (UUID) will be automatically generated for the request.
+    /// This member is required.
+    public var requestId: Swift.String?
+    /// Required run-specific configurations.
+    /// This member is required.
+    public var runConfigurations: OmicsClientTypes.RunConfigurations?
+    /// Optional tags for the configuration.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        description: Swift.String? = nil,
+        name: Swift.String? = nil,
+        requestId: Swift.String? = nil,
+        runConfigurations: OmicsClientTypes.RunConfigurations? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.description = description
+        self.name = name
+        self.requestId = requestId
+        self.runConfigurations = runConfigurations
+        self.tags = tags
+    }
+}
+
+extension OmicsClientTypes {
+
+    /// VPC configuration for workflow runs with computed VPC ID.
+    public struct VpcConfigResponse: Swift.Sendable {
+        /// List of security group IDs.
+        public var securityGroupIds: [Swift.String]?
+        /// List of subnet IDs.
+        public var subnetIds: [Swift.String]?
+        /// VPC ID computed from the provided subnet IDs.
+        public var vpcId: Swift.String?
+        /// The Amazon Web Services account ID of the cross-account VPC owner for RAM-shared VPC configurations.
+        public var vpcOwnerAccountId: Swift.String?
+
+        public init(
+            securityGroupIds: [Swift.String]? = nil,
+            subnetIds: [Swift.String]? = nil,
+            vpcId: Swift.String? = nil,
+            vpcOwnerAccountId: Swift.String? = nil
+        ) {
+            self.securityGroupIds = securityGroupIds
+            self.subnetIds = subnetIds
+            self.vpcId = vpcId
+            self.vpcOwnerAccountId = vpcOwnerAccountId
+        }
+    }
+}
+
+extension OmicsClientTypes {
+
+    /// Run-specific configuration settings with computed values.
+    public struct RunConfigurationsResponse: Swift.Sendable {
+        /// VPC configuration for workflow runs with computed VPC ID.
+        public var vpcConfig: OmicsClientTypes.VpcConfigResponse?
+
+        public init(
+            vpcConfig: OmicsClientTypes.VpcConfigResponse? = nil
+        ) {
+            self.vpcConfig = vpcConfig
+        }
+    }
+}
+
+public struct CreateConfigurationOutput: Swift.Sendable {
+    /// Unique resource identifier for the configuration.
+    public var arn: Swift.String?
+    /// Configuration creation timestamp.
+    public var creationTime: Foundation.Date?
+    /// Description for the configuration.
+    public var description: Swift.String?
+    /// User-friendly name for the configuration.
+    public var name: Swift.String?
+    /// Run-specific configurations.
+    public var runConfigurations: OmicsClientTypes.RunConfigurationsResponse?
+    /// Current configuration status.
+    public var status: OmicsClientTypes.ConfigurationStatus?
+    /// Tags for the configuration.
+    public var tags: [Swift.String: Swift.String]?
+    /// Unique identifier for the configuration.
+    public var uuid: Swift.String?
+
+    public init(
+        arn: Swift.String? = nil,
+        creationTime: Foundation.Date? = nil,
+        description: Swift.String? = nil,
+        name: Swift.String? = nil,
+        runConfigurations: OmicsClientTypes.RunConfigurationsResponse? = nil,
+        status: OmicsClientTypes.ConfigurationStatus? = nil,
+        tags: [Swift.String: Swift.String]? = nil,
+        uuid: Swift.String? = nil
+    ) {
+        self.arn = arn
+        self.creationTime = creationTime
+        self.description = description
+        self.name = name
+        self.runConfigurations = runConfigurations
+        self.status = status
+        self.tags = tags
+        self.uuid = uuid
+    }
+}
+
+public struct DeleteConfigurationInput: Swift.Sendable {
+    /// Configuration name to delete.
+    /// This member is required.
+    public var name: Swift.String?
+
+    public init(
+        name: Swift.String? = nil
+    ) {
+        self.name = name
+    }
+}
+
+public struct GetConfigurationInput: Swift.Sendable {
+    /// Configuration name to retrieve.
+    /// This member is required.
+    public var name: Swift.String?
+
+    public init(
+        name: Swift.String? = nil
+    ) {
+        self.name = name
+    }
+}
+
+public struct GetConfigurationOutput: Swift.Sendable {
+    /// Unique resource identifier for the configuration.
+    public var arn: Swift.String?
+    /// Configuration creation timestamp.
+    public var creationTime: Foundation.Date?
+    /// Description for the configuration.
+    public var description: Swift.String?
+    /// User-friendly name for the configuration.
+    public var name: Swift.String?
+    /// Run-specific configurations.
+    public var runConfigurations: OmicsClientTypes.RunConfigurationsResponse?
+    /// Current configuration status.
+    public var status: OmicsClientTypes.ConfigurationStatus?
+    /// Tags for the configuration.
+    public var tags: [Swift.String: Swift.String]?
+    /// Unique identifier for the configuration.
+    public var uuid: Swift.String?
+
+    public init(
+        arn: Swift.String? = nil,
+        creationTime: Foundation.Date? = nil,
+        description: Swift.String? = nil,
+        name: Swift.String? = nil,
+        runConfigurations: OmicsClientTypes.RunConfigurationsResponse? = nil,
+        status: OmicsClientTypes.ConfigurationStatus? = nil,
+        tags: [Swift.String: Swift.String]? = nil,
+        uuid: Swift.String? = nil
+    ) {
+        self.arn = arn
+        self.creationTime = creationTime
+        self.description = description
+        self.name = name
+        self.runConfigurations = runConfigurations
+        self.status = status
+        self.tags = tags
+        self.uuid = uuid
+    }
+}
+
+public struct ListConfigurationsInput: Swift.Sendable {
+    /// Maximum number of results to return.
+    public var maxResults: Swift.Int?
+    /// Pagination token for retrieving next page of results.
+    public var startingToken: Swift.String?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        startingToken: Swift.String? = nil
+    ) {
+        self.maxResults = maxResults
+        self.startingToken = startingToken
+    }
+}
+
+public struct ListConfigurationsOutput: Swift.Sendable {
+    /// List of configuration items.
+    public var items: [OmicsClientTypes.ConfigurationListItem]?
+    /// Token for retrieving next page of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        items: [OmicsClientTypes.ConfigurationListItem]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.items = items
+        self.nextToken = nextToken
+    }
+}
+
+extension OmicsClientTypes {
+
+    /// Specifies image mappings that workflow tasks can use. For example, you can replace all the task references of a public image to use an equivalent image in your private ECR repository. You can use image mappings with upstream registries that don't support pull through cache. You need to manually synchronize the upstream registry with your private repository.
+    public struct ImageMapping: Swift.Sendable {
+        /// Specifies the URI of the corresponding image in the private ECR registry.
+        public var destinationImage: Swift.String?
+        /// Specifies the URI of the source image in the upstream registry.
+        public var sourceImage: Swift.String?
+
+        public init(
+            destinationImage: Swift.String? = nil,
+            sourceImage: Swift.String? = nil
+        ) {
+            self.destinationImage = destinationImage
+            self.sourceImage = sourceImage
+        }
+    }
+}
+
+extension OmicsClientTypes {
+
+    /// If you are using the ECR pull through cache feature, the registry mapping maps between the ECR repository and the upstream registry where container images are pulled and synchronized.
+    public struct RegistryMapping: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the Amazon Web Services Secrets Manager secret that holds the credentials for the upstream registry. You must specify this value when Amazon Elastic Container Registry (Amazon ECR) doesn't support pull through cache for the upstream registry. HealthOmics supports only some of these registries. The workflow role must have permission to call the secretsmanager:GetSecretValue operation on the secret. For more information about the supported registries, see [Container images](https://docs.aws.amazon.com/omics/latest/dev/workflows-ecr.html) in the Amazon Web Services HealthOmics User Guide.
+        public var credentialArn: Swift.String?
+        /// Account ID of the account that owns the upstream container image.
+        public var ecrAccountId: Swift.String?
+        /// The repository prefix to use in the ECR private repository.
+        /// This member is required.
+        public var ecrRepositoryPrefix: Swift.String?
+        /// The URI of the upstream registry.
+        /// This member is required.
+        public var upstreamRegistryUrl: Swift.String?
+        /// The repository prefix of the corresponding repository in the upstream registry.
+        public var upstreamRepositoryPrefix: Swift.String?
+
+        public init(
+            credentialArn: Swift.String? = nil,
+            ecrAccountId: Swift.String? = nil,
+            ecrRepositoryPrefix: Swift.String? = nil,
+            upstreamRegistryUrl: Swift.String? = nil,
+            upstreamRepositoryPrefix: Swift.String? = nil
+        ) {
+            self.credentialArn = credentialArn
+            self.ecrAccountId = ecrAccountId
+            self.ecrRepositoryPrefix = ecrRepositoryPrefix
+            self.upstreamRegistryUrl = upstreamRegistryUrl
+            self.upstreamRepositoryPrefix = upstreamRepositoryPrefix
+        }
+    }
+}
+
+extension OmicsClientTypes {
+
+    /// Use a container registry map to specify mappings between the ECR private repository and one or more upstream registries. For more information, see [Container images](https://docs.aws.amazon.com/omics/latest/dev/workflows-ecr.html) in the Amazon Web Services HealthOmics User Guide.
+    public struct ContainerRegistryMap: Swift.Sendable {
+        /// Image mappings specify path mappings between the ECR private repository and their corresponding external repositories.
+        public var imageMappings: [OmicsClientTypes.ImageMapping]?
+        /// Mapping that provides the ECR repository path where upstream container images are pulled and synchronized.
+        public var registryMappings: [OmicsClientTypes.RegistryMapping]?
+
+        public init(
+            imageMappings: [OmicsClientTypes.ImageMapping]? = nil,
+            registryMappings: [OmicsClientTypes.RegistryMapping]? = nil
+        ) {
+            self.imageMappings = imageMappings
+            self.registryMappings = registryMappings
+        }
     }
 }
 
@@ -2491,8 +3057,7 @@ public struct CreateMultipartReadSetUploadInput: Swift.Sendable {
         sourceFileType: OmicsClientTypes.FileType? = nil,
         subjectId: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.description = description
         self.generatedFrom = generatedFrom
@@ -2549,8 +3114,7 @@ public struct CreateMultipartReadSetUploadOutput: Swift.Sendable {
         subjectId: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         uploadId: Swift.String? = nil
-    )
-    {
+    ) {
         self.creationTime = creationTime
         self.description = description
         self.generatedFrom = generatedFrom
@@ -2584,8 +3148,7 @@ public struct CreateReferenceStoreInput: Swift.Sendable {
         name: Swift.String? = nil,
         sseConfig: OmicsClientTypes.SseConfig? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.description = description
         self.name = name
@@ -2618,14 +3181,105 @@ public struct CreateReferenceStoreOutput: Swift.Sendable {
         id: Swift.String? = nil,
         name: Swift.String? = nil,
         sseConfig: OmicsClientTypes.SseConfig? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.creationTime = creationTime
         self.description = description
         self.id = id
         self.name = name
         self.sseConfig = sseConfig
+    }
+}
+
+public struct CreateRunCacheInput: Swift.Sendable {
+    /// Default cache behavior for runs that use this cache. Supported values are: CACHE_ON_FAILURE: Caches task outputs from completed tasks for runs that fail. This setting is useful if you're debugging a workflow that fails after several tasks completed successfully. The subsequent run uses the cache outputs for previously-completed tasks if the task definition, inputs, and container in ECR are identical to the prior run. CACHE_ALWAYS: Caches task outputs from completed tasks for all runs. This setting is useful in development mode, but do not use it in a production setting. If you don't specify a value, the default behavior is CACHE_ON_FAILURE. When you start a run that uses this cache, you can override the default cache behavior. For more information, see [Run cache behavior](https://docs.aws.amazon.com/omics/latest/dev/how-run-cache.html#run-cache-behavior) in the Amazon Web Services HealthOmics User Guide.
+    public var cacheBehavior: OmicsClientTypes.CacheBehavior?
+    /// The Amazon Web Services account ID of the expected owner of the S3 bucket for the run cache. If not provided, your account ID is set as the owner of the bucket.
+    public var cacheBucketOwnerId: Swift.String?
+    /// Specify the S3 location for storing the cached task outputs. This data must be immediately accessible (not in an archived state).
+    /// This member is required.
+    public var cacheS3Location: Swift.String?
+    /// Enter a description of the run cache.
+    public var description: Swift.String?
+    /// Enter a user-friendly name for the run cache.
+    public var name: Swift.String?
+    /// A unique request token, to ensure idempotency. If you don't specify a token, Amazon Web Services HealthOmics automatically generates a universally unique identifier (UUID) for the request.
+    /// This member is required.
+    public var requestId: Swift.String?
+    /// Specify one or more tags to associate with this run cache.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        cacheBehavior: OmicsClientTypes.CacheBehavior? = nil,
+        cacheBucketOwnerId: Swift.String? = nil,
+        cacheS3Location: Swift.String? = nil,
+        description: Swift.String? = nil,
+        name: Swift.String? = nil,
+        requestId: Swift.String? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.cacheBehavior = cacheBehavior
+        self.cacheBucketOwnerId = cacheBucketOwnerId
+        self.cacheS3Location = cacheS3Location
+        self.description = description
+        self.name = name
+        self.requestId = requestId
+        self.tags = tags
+    }
+}
+
+extension OmicsClientTypes {
+
+    public enum RunCacheStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case active
+        case deleted
+        case failed
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RunCacheStatus] {
+            return [
+                .active,
+                .deleted,
+                .failed
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "ACTIVE"
+            case .deleted: return "DELETED"
+            case .failed: return "FAILED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct CreateRunCacheOutput: Swift.Sendable {
+    /// Unique resource identifier for the run cache.
+    public var arn: Swift.String?
+    /// Identifier for the run cache.
+    public var id: Swift.String?
+    /// Run cache status.
+    public var status: OmicsClientTypes.RunCacheStatus?
+    /// The tags associated with this run cache.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        arn: Swift.String? = nil,
+        id: Swift.String? = nil,
+        status: OmicsClientTypes.RunCacheStatus? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.arn = arn
+        self.id = id
+        self.status = status
+        self.tags = tags
     }
 }
 
@@ -2654,8 +3308,7 @@ public struct CreateRunGroupInput: Swift.Sendable {
         name: Swift.String? = nil,
         requestId: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.maxCpus = maxCpus
         self.maxDuration = maxDuration
         self.maxGpus = maxGpus
@@ -2678,8 +3331,7 @@ public struct CreateRunGroupOutput: Swift.Sendable {
         arn: Swift.String? = nil,
         id: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.id = id
         self.tags = tags
@@ -2718,21 +3370,40 @@ extension OmicsClientTypes {
     }
 }
 
+extension OmicsClientTypes {
+
+    /// S3 access configuration parameters.
+    public struct S3AccessConfig: Swift.Sendable {
+        /// Location of the access logs.
+        public var accessLogLocation: Swift.String?
+
+        public init(
+            accessLogLocation: Swift.String? = nil
+        ) {
+            self.accessLogLocation = accessLogLocation
+        }
+    }
+}
+
 public struct CreateSequenceStoreInput: Swift.Sendable {
-    /// To ensure that requests don't run multiple times, specify a unique token for each request.
+    /// An idempotency token used to dedupe retry requests so that duplicate runs are not created.
     public var clientToken: Swift.String?
     /// A description for the store.
     public var description: Swift.String?
-    /// The ETag algorithm family to use for ingested read sets.
+    /// The ETag algorithm family to use for ingested read sets. The default value is MD5up. For more information on ETags, see [ETags and data provenance](https://docs.aws.amazon.com/omics/latest/dev/etags-and-provenance.html) in the Amazon Web Services HealthOmics User Guide.
     public var eTagAlgorithmFamily: OmicsClientTypes.ETagAlgorithmFamily?
-    /// An S3 location that is used to store files that have failed a direct upload.
+    /// An S3 location that is used to store files that have failed a direct upload. You can add or change the fallbackLocation after creating a sequence store. This is not required if you are uploading files from a different S3 bucket.
     public var fallbackLocation: Swift.String?
     /// A name for the store.
     /// This member is required.
     public var name: Swift.String?
+    /// The tags keys to propagate to the S3 objects associated with read sets in the sequence store. These tags can be used as input to add metadata to your read sets.
+    public var propagatedSetLevelTags: [Swift.String]?
+    /// S3 access configuration parameters. This specifies the parameters needed to access logs stored in S3 buckets. The S3 bucket must be in the same region and account as the sequence store.
+    public var s3AccessConfig: OmicsClientTypes.S3AccessConfig?
     /// Server-side encryption (SSE) settings for the store.
     public var sseConfig: OmicsClientTypes.SseConfig?
-    /// Tags for the store.
+    /// Tags for the store. You can configure up to 50 tags.
     public var tags: [Swift.String: Swift.String]?
 
     public init(
@@ -2741,17 +3412,81 @@ public struct CreateSequenceStoreInput: Swift.Sendable {
         eTagAlgorithmFamily: OmicsClientTypes.ETagAlgorithmFamily? = nil,
         fallbackLocation: Swift.String? = nil,
         name: Swift.String? = nil,
+        propagatedSetLevelTags: [Swift.String]? = nil,
+        s3AccessConfig: OmicsClientTypes.S3AccessConfig? = nil,
         sseConfig: OmicsClientTypes.SseConfig? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.description = description
         self.eTagAlgorithmFamily = eTagAlgorithmFamily
         self.fallbackLocation = fallbackLocation
         self.name = name
+        self.propagatedSetLevelTags = propagatedSetLevelTags
+        self.s3AccessConfig = s3AccessConfig
         self.sseConfig = sseConfig
         self.tags = tags
+    }
+}
+
+extension OmicsClientTypes {
+
+    /// The S3 access metadata of the sequence store.
+    public struct SequenceStoreS3Access: Swift.Sendable {
+        /// Location of the access logs.
+        public var accessLogLocation: Swift.String?
+        /// This is ARN of the access point associated with the S3 bucket storing read sets.
+        public var s3AccessPointArn: Swift.String?
+        /// The S3 URI of the sequence store.
+        public var s3Uri: Swift.String?
+
+        public init(
+            accessLogLocation: Swift.String? = nil,
+            s3AccessPointArn: Swift.String? = nil,
+            s3Uri: Swift.String? = nil
+        ) {
+            self.accessLogLocation = accessLogLocation
+            self.s3AccessPointArn = s3AccessPointArn
+            self.s3Uri = s3Uri
+        }
+    }
+}
+
+extension OmicsClientTypes {
+
+    public enum SequenceStoreStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case active
+        case creating
+        case deleting
+        case failed
+        case updating
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SequenceStoreStatus] {
+            return [
+                .active,
+                .creating,
+                .deleting,
+                .failed,
+                .updating
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "ACTIVE"
+            case .creating: return "CREATING"
+            case .deleting: return "DELETING"
+            case .failed: return "FAILED"
+            case .updating: return "UPDATING"
+            case let .sdkUnknown(s): return s
+            }
+        }
     }
 }
 
@@ -2773,8 +3508,16 @@ public struct CreateSequenceStoreOutput: Swift.Sendable {
     public var id: Swift.String?
     /// The store's name.
     public var name: Swift.String?
-    /// The store's SSE settings.
+    /// The tags keys to propagate to the S3 objects associated with read sets in the sequence store.
+    public var propagatedSetLevelTags: [Swift.String]?
+    /// The S3 access metadata of the sequence store.
+    public var s3Access: OmicsClientTypes.SequenceStoreS3Access?
+    /// Server-side encryption (SSE) settings for the store. This contains the KMS key ARN that is used to encrypt read set objects.
     public var sseConfig: OmicsClientTypes.SseConfig?
+    /// The status of the sequence store.
+    public var status: OmicsClientTypes.SequenceStoreStatus?
+    /// The status message of the sequence store.
+    public var statusMessage: Swift.String?
 
     public init(
         arn: Swift.String? = nil,
@@ -2784,9 +3527,12 @@ public struct CreateSequenceStoreOutput: Swift.Sendable {
         fallbackLocation: Swift.String? = nil,
         id: Swift.String? = nil,
         name: Swift.String? = nil,
-        sseConfig: OmicsClientTypes.SseConfig? = nil
-    )
-    {
+        propagatedSetLevelTags: [Swift.String]? = nil,
+        s3Access: OmicsClientTypes.SequenceStoreS3Access? = nil,
+        sseConfig: OmicsClientTypes.SseConfig? = nil,
+        status: OmicsClientTypes.SequenceStoreStatus? = nil,
+        statusMessage: Swift.String? = nil
+    ) {
         self.arn = arn
         self.creationTime = creationTime
         self.description = description
@@ -2794,7 +3540,11 @@ public struct CreateSequenceStoreOutput: Swift.Sendable {
         self.fallbackLocation = fallbackLocation
         self.id = id
         self.name = name
+        self.propagatedSetLevelTags = propagatedSetLevelTags
+        self.s3Access = s3Access
         self.sseConfig = sseConfig
+        self.status = status
+        self.statusMessage = statusMessage
     }
 }
 
@@ -2812,8 +3562,7 @@ public struct CreateShareInput: Swift.Sendable {
         principalSubscriber: Swift.String? = nil,
         resourceArn: Swift.String? = nil,
         shareName: Swift.String? = nil
-    )
-    {
+    ) {
         self.principalSubscriber = principalSubscriber
         self.resourceArn = resourceArn
         self.shareName = shareName
@@ -2832,8 +3581,7 @@ public struct CreateShareOutput: Swift.Sendable {
         shareId: Swift.String? = nil,
         shareName: Swift.String? = nil,
         status: OmicsClientTypes.ShareStatus? = nil
-    )
-    {
+    ) {
         self.shareId = shareId
         self.shareName = shareName
         self.status = status
@@ -2859,8 +3607,7 @@ public struct CreateVariantStoreInput: Swift.Sendable {
         reference: OmicsClientTypes.ReferenceItem? = nil,
         sseConfig: OmicsClientTypes.SseConfig? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.description = description
         self.name = name
         self.reference = reference
@@ -2891,8 +3638,7 @@ public struct CreateVariantStoreOutput: Swift.Sendable {
         name: Swift.String? = nil,
         reference: OmicsClientTypes.ReferenceItem? = nil,
         status: OmicsClientTypes.StoreStatus? = nil
-    )
-    {
+    ) {
         self.creationTime = creationTime
         self.id = id
         self.name = name
@@ -2903,17 +3649,101 @@ public struct CreateVariantStoreOutput: Swift.Sendable {
 
 extension OmicsClientTypes {
 
+    public enum SourceReferenceType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case branch
+        case commit
+        case tag
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SourceReferenceType] {
+            return [
+                .branch,
+                .commit,
+                .tag
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .branch: return "BRANCH"
+            case .commit: return "COMMIT"
+            case .tag: return "TAG"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension OmicsClientTypes {
+
+    /// Contains information about the source reference in a code repository, such as a branch, tag, or commit.
+    public struct SourceReference: Swift.Sendable {
+        /// The type of source reference, such as branch, tag, or commit.
+        /// This member is required.
+        public var type: OmicsClientTypes.SourceReferenceType?
+        /// The value of the source reference, such as the branch name, tag name, or commit ID.
+        /// This member is required.
+        public var value: Swift.String?
+
+        public init(
+            type: OmicsClientTypes.SourceReferenceType? = nil,
+            value: Swift.String? = nil
+        ) {
+            self.type = type
+            self.value = value
+        }
+    }
+}
+
+extension OmicsClientTypes {
+
+    /// Contains information about a source code repository that hosts the workflow definition files.
+    public struct DefinitionRepository: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the connection to the source code repository.
+        /// This member is required.
+        public var connectionArn: Swift.String?
+        /// A list of file patterns to exclude when retrieving the workflow definition from the repository.
+        public var excludeFilePatterns: [Swift.String]?
+        /// The full repository identifier, including the repository owner and name. For example, 'repository-owner/repository-name'.
+        /// This member is required.
+        public var fullRepositoryId: Swift.String?
+        /// The source reference for the repository, such as a branch name, tag, or commit ID.
+        public var sourceReference: OmicsClientTypes.SourceReference?
+
+        public init(
+            connectionArn: Swift.String? = nil,
+            excludeFilePatterns: [Swift.String]? = nil,
+            fullRepositoryId: Swift.String? = nil,
+            sourceReference: OmicsClientTypes.SourceReference? = nil
+        ) {
+            self.connectionArn = connectionArn
+            self.excludeFilePatterns = excludeFilePatterns
+            self.fullRepositoryId = fullRepositoryId
+            self.sourceReference = sourceReference
+        }
+    }
+}
+
+extension OmicsClientTypes {
+
     public enum WorkflowEngine: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case cwl
         case nextflow
         case wdl
+        case wdlLenient
         case sdkUnknown(Swift.String)
 
         public static var allCases: [WorkflowEngine] {
             return [
                 .cwl,
                 .nextflow,
-                .wdl
+                .wdl,
+                .wdlLenient
             ]
         }
 
@@ -2927,6 +3757,7 @@ extension OmicsClientTypes {
             case .cwl: return "CWL"
             case .nextflow: return "NEXTFLOW"
             case .wdl: return "WDL"
+            case .wdlLenient: return "WDL_LENIENT"
             case let .sdkUnknown(s): return s
             }
         }
@@ -2945,10 +3776,38 @@ extension OmicsClientTypes {
         public init(
             description: Swift.String? = nil,
             `optional`: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.description = description
             self.`optional` = `optional`
+        }
+    }
+}
+
+extension OmicsClientTypes {
+
+    public enum StorageType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case `dynamic`
+        case `static`
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [StorageType] {
+            return [
+                .dynamic,
+                .static
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .dynamic: return "DYNAMIC"
+            case .static: return "STATIC"
+            case let .sdkUnknown(s): return s
+            }
         }
     }
 }
@@ -2956,30 +3815,57 @@ extension OmicsClientTypes {
 public struct CreateWorkflowInput: Swift.Sendable {
     /// The computational accelerator specified to run the workflow.
     public var accelerators: OmicsClientTypes.Accelerators?
-    /// The URI of a definition for the workflow.
+    /// (Optional) Use a container registry map to specify mappings between the ECR private repository and one or more upstream registries. For more information, see [Container images](https://docs.aws.amazon.com/omics/latest/dev/workflows-ecr.html) in the Amazon Web Services HealthOmics User Guide.
+    public var containerRegistryMap: OmicsClientTypes.ContainerRegistryMap?
+    /// (Optional) URI of the S3 location for the registry mapping file.
+    public var containerRegistryMapUri: Swift.String?
+    /// The repository information for the workflow definition. This allows you to source your workflow definition directly from a code repository.
+    public var definitionRepository: OmicsClientTypes.DefinitionRepository?
+    /// The S3 URI of a definition for the workflow. The S3 bucket must be in the same region as the workflow.
     public var definitionUri: Swift.String?
-    /// A ZIP archive for the workflow.
+    /// A ZIP archive containing the main workflow definition file and dependencies that it imports for the workflow. You can use a file with a ://fileb prefix instead of the Base64 string. For more information, see [Workflow definition requirements](https://docs.aws.amazon.com/omics/latest/dev/workflow-defn-requirements.html) in the Amazon Web Services HealthOmics User Guide.
     public var definitionZip: Foundation.Data?
     /// A description for the workflow.
     public var description: Swift.String?
-    /// An engine for the workflow.
+    /// The workflow engine for the workflow. By default, Amazon Web Services HealthOmics detects the engine automatically from your workflow definition. Provide a value if you have workflow definition files from more than one engine in your zip file, or to use WDL lenient. WDL lenient is designed to handle workflows migrated from Cromwell. It supports customer Cromwell directives and some non-conformant logic. For details, see [Implicit type conversion in WDL lenient](https://docs.aws.amazon.com/omics/latest/dev/workflow-wdl-type-conversion.html) in the Amazon Web Services HealthOmics User Guide.
     public var engine: OmicsClientTypes.WorkflowEngine?
-    /// The path of the main definition file for the workflow.
+    /// The path of the main definition file for the workflow. This parameter is not required if the ZIP archive contains only one workflow definition file, or if the main definition file is named “main”. An example path is: workflow-definition/main-file.wdl.
     public var main: Swift.String?
-    /// A name for the workflow.
+    /// Name (optional but highly recommended) for the workflow to locate relevant information in the CloudWatch logs and Amazon Web Services HealthOmics console.
     public var name: Swift.String?
-    /// A parameter template for the workflow.
+    /// A parameter template for the workflow. If this field is blank, Amazon Web Services HealthOmics will automatically parse the parameter template values from your workflow definition file. To override these service generated default values, provide a parameter template. To view an example of a parameter template, see [Parameter template files](https://docs.aws.amazon.com/omics/latest/dev/parameter-templates.html) in the Amazon Web Services HealthOmics User Guide.
     public var parameterTemplate: [Swift.String: OmicsClientTypes.WorkflowParameter]?
-    /// To ensure that requests don't run multiple times, specify a unique ID for each request.
+    /// The path to the workflow parameter template JSON file within the repository. This file defines the input parameters for runs that use this workflow. If not specified, the workflow will be created without a parameter template.
+    public var parameterTemplatePath: Swift.String?
+    /// The markdown content for the workflow's README file. This provides documentation and usage information for users of the workflow.
+    public var readmeMarkdown: Swift.String?
+    /// The path to the workflow README markdown file within the repository. This file provides documentation and usage information for the workflow. If not specified, the README.md file from the root directory of the repository will be used.
+    public var readmePath: Swift.String?
+    /// The S3 URI of the README file for the workflow. This file provides documentation and usage information for the workflow. Requirements include:
+    ///
+    /// * The S3 URI must begin with s3://USER-OWNED-BUCKET/
+    ///
+    /// * The requester must have access to the S3 bucket and object.
+    ///
+    /// * The max README content length is 500 KiB.
+    public var readmeUri: Swift.String?
+    /// An idempotency token to ensure that duplicate workflows are not created when Amazon Web Services HealthOmics submits retry requests.
     /// This member is required.
     public var requestId: Swift.String?
-    /// The default storage capacity for the workflow runs, in gibibytes.
+    /// The default static storage capacity (in gibibytes) for runs that use this workflow or workflow version. The storageCapacity can be overwritten at run time. The storage capacity is not required for runs with a DYNAMIC storage type.
     public var storageCapacity: Swift.Int?
-    /// Tags for the workflow.
+    /// The default storage type for runs that use this workflow. The storageType can be overridden at run time. DYNAMIC storage dynamically scales the storage up or down, based on file system utilization. STATIC storage allocates a fixed amount of storage. For more information about dynamic and static storage types, see [Run storage types](https://docs.aws.amazon.com/omics/latest/dev/workflows-run-types.html) in the Amazon Web Services HealthOmics User Guide.
+    public var storageType: OmicsClientTypes.StorageType?
+    /// Tags for the workflow. You can define up to 50 tags for the workflow. For more information, see [Adding a tag](https://docs.aws.amazon.com/omics/latest/dev/add-a-tag.html) in the Amazon Web Services HealthOmics User Guide.
     public var tags: [Swift.String: Swift.String]?
+    /// The Amazon Web Services account ID of the expected owner of the S3 bucket that contains the workflow definition. If not specified, the service skips the validation.
+    public var workflowBucketOwnerId: Swift.String?
 
     public init(
         accelerators: OmicsClientTypes.Accelerators? = nil,
+        containerRegistryMap: OmicsClientTypes.ContainerRegistryMap? = nil,
+        containerRegistryMapUri: Swift.String? = nil,
+        definitionRepository: OmicsClientTypes.DefinitionRepository? = nil,
         definitionUri: Swift.String? = nil,
         definitionZip: Foundation.Data? = nil,
         description: Swift.String? = nil,
@@ -2987,12 +3873,20 @@ public struct CreateWorkflowInput: Swift.Sendable {
         main: Swift.String? = nil,
         name: Swift.String? = nil,
         parameterTemplate: [Swift.String: OmicsClientTypes.WorkflowParameter]? = nil,
+        parameterTemplatePath: Swift.String? = nil,
+        readmeMarkdown: Swift.String? = nil,
+        readmePath: Swift.String? = nil,
+        readmeUri: Swift.String? = nil,
         requestId: Swift.String? = nil,
         storageCapacity: Swift.Int? = nil,
-        tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+        storageType: OmicsClientTypes.StorageType? = nil,
+        tags: [Swift.String: Swift.String]? = nil,
+        workflowBucketOwnerId: Swift.String? = nil
+    ) {
         self.accelerators = accelerators
+        self.containerRegistryMap = containerRegistryMap
+        self.containerRegistryMapUri = containerRegistryMapUri
+        self.definitionRepository = definitionRepository
         self.definitionUri = definitionUri
         self.definitionZip = definitionZip
         self.description = description
@@ -3000,9 +3894,15 @@ public struct CreateWorkflowInput: Swift.Sendable {
         self.main = main
         self.name = name
         self.parameterTemplate = parameterTemplate
+        self.parameterTemplatePath = parameterTemplatePath
+        self.readmeMarkdown = readmeMarkdown
+        self.readmePath = readmePath
+        self.readmeUri = readmeUri
         self.requestId = requestId
         self.storageCapacity = storageCapacity
+        self.storageType = storageType
         self.tags = tags
+        self.workflowBucketOwnerId = workflowBucketOwnerId
     }
 }
 
@@ -3056,18 +3956,152 @@ public struct CreateWorkflowOutput: Swift.Sendable {
     public var status: OmicsClientTypes.WorkflowStatus?
     /// The workflow's tags.
     public var tags: [Swift.String: Swift.String]?
+    /// The universally unique identifier (UUID) value for this workflow.
+    public var uuid: Swift.String?
 
     public init(
         arn: Swift.String? = nil,
         id: Swift.String? = nil,
         status: OmicsClientTypes.WorkflowStatus? = nil,
-        tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+        tags: [Swift.String: Swift.String]? = nil,
+        uuid: Swift.String? = nil
+    ) {
         self.arn = arn
         self.id = id
         self.status = status
         self.tags = tags
+        self.uuid = uuid
+    }
+}
+
+public struct CreateWorkflowVersionInput: Swift.Sendable {
+    /// The computational accelerator for this workflow version.
+    public var accelerators: OmicsClientTypes.Accelerators?
+    /// (Optional) Use a container registry map to specify mappings between the ECR private repository and one or more upstream registries. For more information, see [Container images](https://docs.aws.amazon.com/omics/latest/dev/workflows-ecr.html) in the Amazon Web Services HealthOmics User Guide.
+    public var containerRegistryMap: OmicsClientTypes.ContainerRegistryMap?
+    /// (Optional) URI of the S3 location for the registry mapping file.
+    public var containerRegistryMapUri: Swift.String?
+    /// The repository information for the workflow version definition. This allows you to source your workflow version definition directly from a code repository.
+    public var definitionRepository: OmicsClientTypes.DefinitionRepository?
+    /// The S3 URI of a definition for this workflow version. The S3 bucket must be in the same region as this workflow version.
+    public var definitionUri: Swift.String?
+    /// A ZIP archive containing the main workflow definition file and dependencies that it imports for this workflow version. You can use a file with a ://fileb prefix instead of the Base64 string. For more information, see Workflow definition requirements in the Amazon Web Services HealthOmics User Guide.
+    public var definitionZip: Foundation.Data?
+    /// A description for this workflow version.
+    public var description: Swift.String?
+    /// The workflow engine for this workflow version. This is only required if you have workflow definition files from more than one engine in your zip file. Otherwise, the service can detect the engine automatically from your workflow definition.
+    public var engine: OmicsClientTypes.WorkflowEngine?
+    /// The path of the main definition file for this workflow version. This parameter is not required if the ZIP archive contains only one workflow definition file, or if the main definition file is named “main”. An example path is: workflow-definition/main-file.wdl.
+    public var main: Swift.String?
+    /// A parameter template for this workflow version. If this field is blank, Amazon Web Services HealthOmics will automatically parse the parameter template values from your workflow definition file. To override these service generated default values, provide a parameter template. To view an example of a parameter template, see [Parameter template files](https://docs.aws.amazon.com/omics/latest/dev/parameter-templates.html) in the Amazon Web Services HealthOmics User Guide.
+    public var parameterTemplate: [Swift.String: OmicsClientTypes.WorkflowParameter]?
+    /// The path to the workflow version parameter template JSON file within the repository. This file defines the input parameters for runs that use this workflow version. If not specified, the workflow version will be created without a parameter template.
+    public var parameterTemplatePath: Swift.String?
+    /// The markdown content for the workflow version's README file. This provides documentation and usage information for users of this specific workflow version.
+    public var readmeMarkdown: Swift.String?
+    /// The path to the workflow version README markdown file within the repository. This file provides documentation and usage information for the workflow. If not specified, the README.md file from the root directory of the repository will be used.
+    public var readmePath: Swift.String?
+    /// The S3 URI of the README file for the workflow version. This file provides documentation and usage information for the workflow version. Requirements include:
+    ///
+    /// * The S3 URI must begin with s3://USER-OWNED-BUCKET/
+    ///
+    /// * The requester must have access to the S3 bucket and object.
+    ///
+    /// * The max README content length is 500 KiB.
+    public var readmeUri: Swift.String?
+    /// An idempotency token to ensure that duplicate workflows are not created when Amazon Web Services HealthOmics submits retry requests.
+    /// This member is required.
+    public var requestId: Swift.String?
+    /// The default static storage capacity (in gibibytes) for runs that use this workflow version. The storageCapacity can be overwritten at run time. The storage capacity is not required for runs with a DYNAMIC storage type.
+    public var storageCapacity: Swift.Int?
+    /// The default storage type for runs that use this workflow version. The storageType can be overridden at run time. DYNAMIC storage dynamically scales the storage up or down, based on file system utilization. STATIC storage allocates a fixed amount of storage. For more information about dynamic and static storage types, see [Run storage types](https://docs.aws.amazon.com/omics/latest/dev/workflows-run-types.html) in the Amazon Web Services HealthOmics User Guide.
+    public var storageType: OmicsClientTypes.StorageType?
+    /// Tags for this workflow version. You can define up to 50 tags for the workflow. For more information, see [Adding a tag](https://docs.aws.amazon.com/omics/latest/dev/add-a-tag.html) in the Amazon Web Services HealthOmics User Guide.
+    public var tags: [Swift.String: Swift.String]?
+    /// A name for the workflow version. Provide a version name that is unique for this workflow. You cannot change the name after HealthOmics creates the version. The version name must start with a letter or number and it can include upper-case and lower-case letters, numbers, hyphens, periods and underscores. The maximum length is 64 characters. You can use a simple naming scheme, such as version1, version2, version3. You can also match your workflow versions with your own internal versioning conventions, such as 2.7.0, 2.7.1, 2.7.2.
+    /// This member is required.
+    public var versionName: Swift.String?
+    /// Amazon Web Services Id of the owner of the S3 bucket that contains the workflow definition. You need to specify this parameter if your account is not the bucket owner.
+    public var workflowBucketOwnerId: Swift.String?
+    /// The ID of the workflow where you are creating the new version. The workflowId is not the UUID.
+    /// This member is required.
+    public var workflowId: Swift.String?
+
+    public init(
+        accelerators: OmicsClientTypes.Accelerators? = nil,
+        containerRegistryMap: OmicsClientTypes.ContainerRegistryMap? = nil,
+        containerRegistryMapUri: Swift.String? = nil,
+        definitionRepository: OmicsClientTypes.DefinitionRepository? = nil,
+        definitionUri: Swift.String? = nil,
+        definitionZip: Foundation.Data? = nil,
+        description: Swift.String? = nil,
+        engine: OmicsClientTypes.WorkflowEngine? = nil,
+        main: Swift.String? = nil,
+        parameterTemplate: [Swift.String: OmicsClientTypes.WorkflowParameter]? = nil,
+        parameterTemplatePath: Swift.String? = nil,
+        readmeMarkdown: Swift.String? = nil,
+        readmePath: Swift.String? = nil,
+        readmeUri: Swift.String? = nil,
+        requestId: Swift.String? = nil,
+        storageCapacity: Swift.Int? = nil,
+        storageType: OmicsClientTypes.StorageType? = nil,
+        tags: [Swift.String: Swift.String]? = nil,
+        versionName: Swift.String? = nil,
+        workflowBucketOwnerId: Swift.String? = nil,
+        workflowId: Swift.String? = nil
+    ) {
+        self.accelerators = accelerators
+        self.containerRegistryMap = containerRegistryMap
+        self.containerRegistryMapUri = containerRegistryMapUri
+        self.definitionRepository = definitionRepository
+        self.definitionUri = definitionUri
+        self.definitionZip = definitionZip
+        self.description = description
+        self.engine = engine
+        self.main = main
+        self.parameterTemplate = parameterTemplate
+        self.parameterTemplatePath = parameterTemplatePath
+        self.readmeMarkdown = readmeMarkdown
+        self.readmePath = readmePath
+        self.readmeUri = readmeUri
+        self.requestId = requestId
+        self.storageCapacity = storageCapacity
+        self.storageType = storageType
+        self.tags = tags
+        self.versionName = versionName
+        self.workflowBucketOwnerId = workflowBucketOwnerId
+        self.workflowId = workflowId
+    }
+}
+
+public struct CreateWorkflowVersionOutput: Swift.Sendable {
+    /// ARN of the workflow version.
+    public var arn: Swift.String?
+    /// The workflow version status.
+    public var status: OmicsClientTypes.WorkflowStatus?
+    /// The workflow version's tags.
+    public var tags: [Swift.String: Swift.String]?
+    /// The universally unique identifier (UUID) value for this workflow version.
+    public var uuid: Swift.String?
+    /// The workflow version name.
+    public var versionName: Swift.String?
+    /// The workflow's ID.
+    public var workflowId: Swift.String?
+
+    public init(
+        arn: Swift.String? = nil,
+        status: OmicsClientTypes.WorkflowStatus? = nil,
+        tags: [Swift.String: Swift.String]? = nil,
+        uuid: Swift.String? = nil,
+        versionName: Swift.String? = nil,
+        workflowId: Swift.String? = nil
+    ) {
+        self.arn = arn
+        self.status = status
+        self.tags = tags
+        self.uuid = uuid
+        self.versionName = versionName
+        self.workflowId = workflowId
     }
 }
 
@@ -3100,6 +4134,305 @@ extension OmicsClientTypes {
     }
 }
 
+extension OmicsClientTypes {
+
+    public enum RunLogLevel: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case all
+        case error
+        case fatal
+        case off
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RunLogLevel] {
+            return [
+                .all,
+                .error,
+                .fatal,
+                .off
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .all: return "ALL"
+            case .error: return "ERROR"
+            case .fatal: return "FATAL"
+            case .off: return "OFF"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension OmicsClientTypes {
+
+    public enum NetworkingMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case restricted
+        case vpc
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [NetworkingMode] {
+            return [
+                .restricted,
+                .vpc
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .restricted: return "RESTRICTED"
+            case .vpc: return "VPC"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension OmicsClientTypes {
+
+    public enum RunRetentionMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case remove
+        case retain
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RunRetentionMode] {
+            return [
+                .remove,
+                .retain
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .remove: return "REMOVE"
+            case .retain: return "RETAIN"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension OmicsClientTypes {
+
+    public enum ScratchStorageMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case local
+        case shared
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ScratchStorageMode] {
+            return [
+                .local,
+                .shared
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .local: return "LOCAL"
+            case .shared: return "SHARED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension OmicsClientTypes {
+
+    public enum WorkflowType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case `private`
+        case ready2run
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [WorkflowType] {
+            return [
+                .private,
+                .ready2run
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .private: return "PRIVATE"
+            case .ready2run: return "READY2RUN"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension OmicsClientTypes {
+
+    /// Shared configuration applied to all runs in a batch. Fields specified in a per-run InlineSetting entry override the corresponding fields in this object for that run. The parameters and runTags fields are merged rather than replaced — run-specific values take precedence when keys overlap.
+    public struct DefaultRunSetting: Swift.Sendable {
+        /// The cache behavior for the runs. Requires cacheId to be set.
+        public var cacheBehavior: OmicsClientTypes.CacheBehavior?
+        /// The identifier of the run cache to associate with the runs.
+        public var cacheId: Swift.String?
+        /// Optional configuration name to use for the workflow run.
+        public var configurationName: Swift.String?
+        /// Engine-specific settings for the workflow run. Use this field to specify configuration options that are specific to the workflow engine (for example, Nextflow profiles).
+        public var engineSettings: Smithy.Document?
+        /// The verbosity level for CloudWatch Logs emitted during each run.
+        public var logLevel: OmicsClientTypes.RunLogLevel?
+        /// An optional user-friendly name applied to each workflow run. Can be overridden per run.
+        public var name: Swift.String?
+        /// Optional configuration for run networking behavior. If not specified, this will default to RESTRICTED.
+        public var networkingMode: OmicsClientTypes.NetworkingMode?
+        /// The expected Amazon Web Services account ID of the owner of the output S3 bucket. Can be overridden per run.
+        public var outputBucketOwnerId: Swift.String?
+        /// The destination S3 URI for workflow outputs. Must begin with s3://. The roleArn must grant write permissions to this bucket. Can be overridden per run.
+        public var outputUri: Swift.String?
+        /// Workflow parameter names and values shared across all runs. Merged with per-run parameters; run-specific values take precedence when keys overlap. Can be overridden per run.
+        public var parameters: Smithy.Document?
+        /// An integer priority for the workflow runs. Higher values correspond to higher priority. A value of 0 corresponds to the lowest priority. Can be overridden per run.
+        public var priority: Swift.Int?
+        /// The retention behavior for runs after completion.
+        public var retentionMode: OmicsClientTypes.RunRetentionMode?
+        /// The IAM role ARN that grants HealthOmics permissions to access required Amazon Web Services resources such as Amazon S3 and CloudWatch. The role must have the same permissions required for individual StartRun calls.
+        /// This member is required.
+        public var roleArn: Swift.String?
+        /// The ID of the run group to contain all workflow runs in the batch.
+        public var runGroupId: Swift.String?
+        /// Amazon Web Services tags to associate with each workflow run. Merged with per-run runTags; run-specific values take precedence when keys overlap.
+        public var runTags: [Swift.String: Swift.String]?
+        /// Optional configuration for enabling scratch ephemeral storage mounted at /tmp. If not specified, this will default to SHARED. This configuration is applicable only for CPU tasks. For tasks using GPUs, scratch storage is always LOCAL.
+        public var scratchStorageMode: OmicsClientTypes.ScratchStorageMode?
+        /// Optional inline policy json for scoping down permissions via a session policy on the IAM role provided in the roleArn parameter.
+        public var sessionPolicy: Swift.String?
+        /// The filesystem size in gibibytes (GiB) provisioned for each workflow run and shared by all tasks in that run. Defaults to 1200 GiB if not specified.
+        public var storageCapacity: Swift.Int?
+        /// The storage type for the workflow runs.
+        public var storageType: OmicsClientTypes.StorageType?
+        /// The identifier of the workflow to run.
+        /// This member is required.
+        public var workflowId: Swift.String?
+        /// The Amazon Web Services account ID of the workflow owner, used for cross-account workflow sharing.
+        public var workflowOwnerId: Swift.String?
+        /// The type of the originating workflow. Batch runs are not supported with READY2RUN workflows.
+        public var workflowType: OmicsClientTypes.WorkflowType?
+        /// The version name of the specified workflow.
+        public var workflowVersionName: Swift.String?
+
+        public init(
+            cacheBehavior: OmicsClientTypes.CacheBehavior? = nil,
+            cacheId: Swift.String? = nil,
+            configurationName: Swift.String? = nil,
+            engineSettings: Smithy.Document? = nil,
+            logLevel: OmicsClientTypes.RunLogLevel? = nil,
+            name: Swift.String? = nil,
+            networkingMode: OmicsClientTypes.NetworkingMode? = nil,
+            outputBucketOwnerId: Swift.String? = nil,
+            outputUri: Swift.String? = nil,
+            parameters: Smithy.Document? = nil,
+            priority: Swift.Int? = nil,
+            retentionMode: OmicsClientTypes.RunRetentionMode? = nil,
+            roleArn: Swift.String? = nil,
+            runGroupId: Swift.String? = nil,
+            runTags: [Swift.String: Swift.String]? = nil,
+            scratchStorageMode: OmicsClientTypes.ScratchStorageMode? = nil,
+            sessionPolicy: Swift.String? = nil,
+            storageCapacity: Swift.Int? = nil,
+            storageType: OmicsClientTypes.StorageType? = nil,
+            workflowId: Swift.String? = nil,
+            workflowOwnerId: Swift.String? = nil,
+            workflowType: OmicsClientTypes.WorkflowType? = nil,
+            workflowVersionName: Swift.String? = nil
+        ) {
+            self.cacheBehavior = cacheBehavior
+            self.cacheId = cacheId
+            self.configurationName = configurationName
+            self.engineSettings = engineSettings
+            self.logLevel = logLevel
+            self.name = name
+            self.networkingMode = networkingMode
+            self.outputBucketOwnerId = outputBucketOwnerId
+            self.outputUri = outputUri
+            self.parameters = parameters
+            self.priority = priority
+            self.retentionMode = retentionMode
+            self.roleArn = roleArn
+            self.runGroupId = runGroupId
+            self.runTags = runTags
+            self.scratchStorageMode = scratchStorageMode
+            self.sessionPolicy = sessionPolicy
+            self.storageCapacity = storageCapacity
+            self.storageType = storageType
+            self.workflowId = workflowId
+            self.workflowOwnerId = workflowOwnerId
+            self.workflowType = workflowType
+            self.workflowVersionName = workflowVersionName
+        }
+    }
+}
+
+extension OmicsClientTypes {
+
+    /// Contains detailed information about the source code repository that hosts the workflow definition files.
+    public struct DefinitionRepositoryDetails: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the connection to the source code repository.
+        public var connectionArn: Swift.String?
+        /// The full repository identifier, including the repository owner and name. For example, 'repository-owner/repository-name'.
+        public var fullRepositoryId: Swift.String?
+        /// The endpoint URL of the source code repository provider.
+        public var providerEndpoint: Swift.String?
+        /// The provider type of the source code repository, such as Bitbucket, GitHub, GitHubEnterpriseServer, GitLab, and GitLabSelfManaged.
+        public var providerType: Swift.String?
+        /// The source reference for the repository, such as a branch name, tag, or commit ID.
+        public var sourceReference: OmicsClientTypes.SourceReference?
+
+        public init(
+            connectionArn: Swift.String? = nil,
+            fullRepositoryId: Swift.String? = nil,
+            providerEndpoint: Swift.String? = nil,
+            providerType: Swift.String? = nil,
+            sourceReference: OmicsClientTypes.SourceReference? = nil
+        ) {
+            self.connectionArn = connectionArn
+            self.fullRepositoryId = fullRepositoryId
+            self.providerEndpoint = providerEndpoint
+            self.providerType = providerType
+            self.sourceReference = sourceReference
+        }
+    }
+}
+
+public struct DeleteBatchInput: Swift.Sendable {
+    /// The identifier portion of the run batch ARN.
+    /// This member is required.
+    public var batchId: Swift.String?
+
+    public init(
+        batchId: Swift.String? = nil
+    ) {
+        self.batchId = batchId
+    }
+}
+
 public struct DeleteReferenceInput: Swift.Sendable {
     /// The reference's ID.
     /// This member is required.
@@ -3111,8 +4444,7 @@ public struct DeleteReferenceInput: Swift.Sendable {
     public init(
         id: Swift.String? = nil,
         referenceStoreId: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
         self.referenceStoreId = referenceStoreId
     }
@@ -3130,8 +4462,7 @@ public struct DeleteReferenceStoreInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -3148,8 +4479,36 @@ public struct DeleteRunInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
+        self.id = id
+    }
+}
+
+public struct DeleteRunBatchInput: Swift.Sendable {
+    /// The identifier portion of the run batch ARN.
+    /// This member is required.
+    public var batchId: Swift.String?
+
+    public init(
+        batchId: Swift.String? = nil
+    ) {
+        self.batchId = batchId
+    }
+}
+
+public struct DeleteRunBatchOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct DeleteRunCacheInput: Swift.Sendable {
+    /// Run cache identifier for the cache you want to delete.
+    /// This member is required.
+    public var id: Swift.String?
+
+    public init(
+        id: Swift.String? = nil
+    ) {
         self.id = id
     }
 }
@@ -3161,10 +4520,26 @@ public struct DeleteRunGroupInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
+}
+
+public struct DeleteS3AccessPolicyInput: Swift.Sendable {
+    /// The S3 access point ARN that has the access policy.
+    /// This member is required.
+    public var s3AccessPointArn: Swift.String?
+
+    public init(
+        s3AccessPointArn: Swift.String? = nil
+    ) {
+        self.s3AccessPointArn = s3AccessPointArn
+    }
+}
+
+public struct DeleteS3AccessPolicyOutput: Swift.Sendable {
+
+    public init() { }
 }
 
 public struct DeleteSequenceStoreInput: Swift.Sendable {
@@ -3174,8 +4549,7 @@ public struct DeleteSequenceStoreInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -3192,8 +4566,7 @@ public struct DeleteShareInput: Swift.Sendable {
 
     public init(
         shareId: Swift.String? = nil
-    )
-    {
+    ) {
         self.shareId = shareId
     }
 }
@@ -3204,8 +4577,7 @@ public struct DeleteShareOutput: Swift.Sendable {
 
     public init(
         status: OmicsClientTypes.ShareStatus? = nil
-    )
-    {
+    ) {
         self.status = status
     }
 }
@@ -3220,8 +4592,7 @@ public struct DeleteVariantStoreInput: Swift.Sendable {
     public init(
         force: Swift.Bool? = false,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.force = force
         self.name = name
     }
@@ -3234,8 +4605,7 @@ public struct DeleteVariantStoreOutput: Swift.Sendable {
 
     public init(
         status: OmicsClientTypes.StoreStatus? = nil
-    )
-    {
+    ) {
         self.status = status
     }
 }
@@ -3247,9 +4617,25 @@ public struct DeleteWorkflowInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
+    }
+}
+
+public struct DeleteWorkflowVersionInput: Swift.Sendable {
+    /// The workflow version name.
+    /// This member is required.
+    public var versionName: Swift.String?
+    /// The workflow's ID.
+    /// This member is required.
+    public var workflowId: Swift.String?
+
+    public init(
+        versionName: Swift.String? = nil,
+        workflowId: Swift.String? = nil
+    ) {
+        self.versionName = versionName
+        self.workflowId = workflowId
     }
 }
 
@@ -3318,8 +4704,7 @@ extension OmicsClientTypes {
             algorithm: OmicsClientTypes.ETagAlgorithm? = nil,
             source1: Swift.String? = nil,
             source2: Swift.String? = nil
-        )
-        {
+        ) {
             self.algorithm = algorithm
             self.source1 = source1
             self.source2 = source2
@@ -3337,8 +4722,7 @@ extension OmicsClientTypes {
 
         public init(
             readSetId: Swift.String? = nil
-        )
-        {
+        ) {
             self.readSetId = readSetId
         }
     }
@@ -3396,8 +4780,7 @@ extension OmicsClientTypes {
             id: Swift.String? = nil,
             status: OmicsClientTypes.ReadSetExportJobItemStatus? = nil,
             statusMessage: Swift.String? = nil
-        )
-        {
+        ) {
             self.id = id
             self.status = status
             self.statusMessage = statusMessage
@@ -3464,8 +4847,7 @@ extension OmicsClientTypes {
             createdAfter: Foundation.Date? = nil,
             createdBefore: Foundation.Date? = nil,
             status: OmicsClientTypes.ReadSetExportJobStatus? = nil
-        )
-        {
+        ) {
             self.createdAfter = createdAfter
             self.createdBefore = createdBefore
             self.status = status
@@ -3502,8 +4884,7 @@ extension OmicsClientTypes {
             id: Swift.String? = nil,
             sequenceStoreId: Swift.String? = nil,
             status: OmicsClientTypes.ReadSetExportJobStatus? = nil
-        )
-        {
+        ) {
             self.completionTime = completionTime
             self.creationTime = creationTime
             self.destination = destination
@@ -3523,8 +4904,7 @@ extension OmicsClientTypes {
 
         public init(
             s3Uri: Swift.String? = nil
-        )
-        {
+        ) {
             self.s3Uri = s3Uri
         }
     }
@@ -3548,8 +4928,7 @@ extension OmicsClientTypes {
             partSize: Swift.Int? = nil,
             s3Access: OmicsClientTypes.ReadSetS3Access? = nil,
             totalParts: Swift.Int? = nil
-        )
-        {
+        ) {
             self.contentLength = contentLength
             self.partSize = partSize
             self.s3Access = s3Access
@@ -3608,8 +4987,7 @@ extension OmicsClientTypes {
             resourceArns: [Swift.String]? = nil,
             status: [OmicsClientTypes.ShareStatus]? = nil,
             type: [OmicsClientTypes.ShareResourceType]? = nil
-        )
-        {
+        ) {
             self.resourceArns = resourceArns
             self.status = status
             self.type = type
@@ -3617,10 +4995,171 @@ extension OmicsClientTypes {
     }
 }
 
-/// The ranges specified in the request are not valid.
-public struct RangeNotSatisfiableException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct GetBatchInput: Swift.Sendable {
+    /// The identifier portion of the run batch ARN.
+    /// This member is required.
+    public var batchId: Swift.String?
 
-    public struct Properties {
+    public init(
+        batchId: Swift.String? = nil
+    ) {
+        self.batchId = batchId
+    }
+}
+
+extension OmicsClientTypes {
+
+    /// A summary of the runs in a batch.
+    public struct RunSummary: Swift.Sendable {
+        /// The number of cancelled runs.
+        public var cancelledRunCount: Swift.Int?
+        /// The number of completed runs.
+        public var completedRunCount: Swift.Int?
+        /// The number of deleted runs.
+        public var deletedRunCount: Swift.Int?
+        /// The number of failed runs.
+        public var failedRunCount: Swift.Int?
+        /// The number of pending runs.
+        public var pendingRunCount: Swift.Int?
+        /// The number of running runs.
+        public var runningRunCount: Swift.Int?
+        /// The number of starting runs.
+        public var startingRunCount: Swift.Int?
+        /// The number of stopping runs.
+        public var stoppingRunCount: Swift.Int?
+
+        public init(
+            cancelledRunCount: Swift.Int? = nil,
+            completedRunCount: Swift.Int? = nil,
+            deletedRunCount: Swift.Int? = nil,
+            failedRunCount: Swift.Int? = nil,
+            pendingRunCount: Swift.Int? = nil,
+            runningRunCount: Swift.Int? = nil,
+            startingRunCount: Swift.Int? = nil,
+            stoppingRunCount: Swift.Int? = nil
+        ) {
+            self.cancelledRunCount = cancelledRunCount
+            self.completedRunCount = completedRunCount
+            self.deletedRunCount = deletedRunCount
+            self.failedRunCount = failedRunCount
+            self.pendingRunCount = pendingRunCount
+            self.runningRunCount = runningRunCount
+            self.startingRunCount = startingRunCount
+            self.stoppingRunCount = stoppingRunCount
+        }
+    }
+}
+
+extension OmicsClientTypes {
+
+    /// A summary of the submissions in a batch.
+    public struct SubmissionSummary: Swift.Sendable {
+        /// The number of failed cancel submissions.
+        public var failedCancelSubmissionCount: Swift.Int?
+        /// The number of failed delete submissions.
+        public var failedDeleteSubmissionCount: Swift.Int?
+        /// The number of failed start submissions.
+        public var failedStartSubmissionCount: Swift.Int?
+        /// The number of pending start submissions.
+        public var pendingStartSubmissionCount: Swift.Int?
+        /// The number of successful cancel submissions.
+        public var successfulCancelSubmissionCount: Swift.Int?
+        /// The number of successful delete submissions.
+        public var successfulDeleteSubmissionCount: Swift.Int?
+        /// The number of successful start submissions.
+        public var successfulStartSubmissionCount: Swift.Int?
+
+        public init(
+            failedCancelSubmissionCount: Swift.Int? = nil,
+            failedDeleteSubmissionCount: Swift.Int? = nil,
+            failedStartSubmissionCount: Swift.Int? = nil,
+            pendingStartSubmissionCount: Swift.Int? = nil,
+            successfulCancelSubmissionCount: Swift.Int? = nil,
+            successfulDeleteSubmissionCount: Swift.Int? = nil,
+            successfulStartSubmissionCount: Swift.Int? = nil
+        ) {
+            self.failedCancelSubmissionCount = failedCancelSubmissionCount
+            self.failedDeleteSubmissionCount = failedDeleteSubmissionCount
+            self.failedStartSubmissionCount = failedStartSubmissionCount
+            self.pendingStartSubmissionCount = pendingStartSubmissionCount
+            self.successfulCancelSubmissionCount = successfulCancelSubmissionCount
+            self.successfulDeleteSubmissionCount = successfulDeleteSubmissionCount
+            self.successfulStartSubmissionCount = successfulStartSubmissionCount
+        }
+    }
+}
+
+public struct GetBatchOutput: Swift.Sendable {
+    /// The unique ARN of the run batch.
+    public var arn: Swift.String?
+    /// The timestamp when the batch was created.
+    public var creationTime: Foundation.Date?
+    /// The shared configuration applied to all runs in the batch. See DefaultRunSetting.
+    public var defaultRunSetting: OmicsClientTypes.DefaultRunSetting?
+    /// The timestamp when the batch transitioned to a FAILED status.
+    public var failedTime: Foundation.Date?
+    /// A description of the batch failure. Present only when status is FAILED.
+    public var failureReason: Swift.String?
+    /// The identifier portion of the run batch ARN.
+    public var id: Swift.String?
+    /// The optional user-friendly name of the batch.
+    public var name: Swift.String?
+    /// The timestamp when all run executions completed.
+    public var processedTime: Foundation.Date?
+    /// A summary of run execution states. Run execution counts are eventually consistent and may lag behind actual run states. Final counts are accurate once the batch reaches PROCESSED status. See RunSummary.
+    public var runSummary: OmicsClientTypes.RunSummary?
+    /// The current status of the run batch. Possible values: CREATING (initial setup), PENDING (ready to submit runs), SUBMITTING (submitting runs), INPROGRESS (runs executing), STOPPING (cancellation in progress), PROCESSED (all runs completed), CANCELLED (batch cancelled), FAILED (batch failed), RUNS_DELETING (deleting runs), RUNS_DELETE_FAILED (run deletion failed for some or all runs), RUNS_DELETED (runs deleted).
+    public var status: OmicsClientTypes.BatchStatus?
+    /// A summary of run submission outcomes. See SubmissionSummary.
+    public var submissionSummary: OmicsClientTypes.SubmissionSummary?
+    /// The timestamp when all run submissions completed.
+    public var submittedTime: Foundation.Date?
+    /// Amazon Web Services tags associated with the run batch.
+    public var tags: [Swift.String: Swift.String]?
+    /// The total number of runs in the batch.
+    public var totalRuns: Swift.Int?
+    /// The universally unique identifier (UUID) for the run batch.
+    public var uuid: Swift.String?
+
+    public init(
+        arn: Swift.String? = nil,
+        creationTime: Foundation.Date? = nil,
+        defaultRunSetting: OmicsClientTypes.DefaultRunSetting? = nil,
+        failedTime: Foundation.Date? = nil,
+        failureReason: Swift.String? = nil,
+        id: Swift.String? = nil,
+        name: Swift.String? = nil,
+        processedTime: Foundation.Date? = nil,
+        runSummary: OmicsClientTypes.RunSummary? = nil,
+        status: OmicsClientTypes.BatchStatus? = nil,
+        submissionSummary: OmicsClientTypes.SubmissionSummary? = nil,
+        submittedTime: Foundation.Date? = nil,
+        tags: [Swift.String: Swift.String]? = nil,
+        totalRuns: Swift.Int? = nil,
+        uuid: Swift.String? = nil
+    ) {
+        self.arn = arn
+        self.creationTime = creationTime
+        self.defaultRunSetting = defaultRunSetting
+        self.failedTime = failedTime
+        self.failureReason = failureReason
+        self.id = id
+        self.name = name
+        self.processedTime = processedTime
+        self.runSummary = runSummary
+        self.status = status
+        self.submissionSummary = submissionSummary
+        self.submittedTime = submittedTime
+        self.tags = tags
+        self.totalRuns = totalRuns
+        self.uuid = uuid
+    }
+}
+
+/// The ranges specified in the request are not valid.
+public struct RangeNotSatisfiableException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -3630,14 +5169,13 @@ public struct RangeNotSatisfiableException: ClientRuntime.ModeledError, AWSClien
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -3692,8 +5230,7 @@ public struct GetReadSetInput: Swift.Sendable {
         id: Swift.String? = nil,
         partNumber: Swift.Int? = nil,
         sequenceStoreId: Swift.String? = nil
-    )
-    {
+    ) {
         self.file = file
         self.id = id
         self.partNumber = partNumber
@@ -3706,9 +5243,8 @@ public struct GetReadSetOutput: Swift.Sendable {
     public var payload: Smithy.ByteStream?
 
     public init(
-        payload: Smithy.ByteStream? = Smithy.ByteStream.data(Foundation.Data("".utf8))
-    )
-    {
+        payload: Smithy.ByteStream? = Smithy.ByteStream.data(Foundation.Data(base64Encoded: ""))
+    ) {
         self.payload = payload
     }
 }
@@ -3724,8 +5260,7 @@ public struct GetReadSetActivationJobInput: Swift.Sendable {
     public init(
         id: Swift.String? = nil,
         sequenceStoreId: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
         self.sequenceStoreId = sequenceStoreId
     }
@@ -3759,8 +5294,7 @@ public struct GetReadSetActivationJobOutput: Swift.Sendable {
         sources: [OmicsClientTypes.ActivateReadSetSourceItem]? = nil,
         status: OmicsClientTypes.ReadSetActivationJobStatus? = nil,
         statusMessage: Swift.String? = nil
-    )
-    {
+    ) {
         self.completionTime = completionTime
         self.creationTime = creationTime
         self.id = id
@@ -3782,8 +5316,7 @@ public struct GetReadSetExportJobInput: Swift.Sendable {
     public init(
         id: Swift.String? = nil,
         sequenceStoreId: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
         self.sequenceStoreId = sequenceStoreId
     }
@@ -3821,8 +5354,7 @@ public struct GetReadSetExportJobOutput: Swift.Sendable {
         sequenceStoreId: Swift.String? = nil,
         status: OmicsClientTypes.ReadSetExportJobStatus? = nil,
         statusMessage: Swift.String? = nil
-    )
-    {
+    ) {
         self.completionTime = completionTime
         self.creationTime = creationTime
         self.destination = destination
@@ -3845,8 +5377,7 @@ public struct GetReadSetImportJobInput: Swift.Sendable {
     public init(
         id: Swift.String? = nil,
         sequenceStoreId: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
         self.sequenceStoreId = sequenceStoreId
     }
@@ -3865,8 +5396,7 @@ extension OmicsClientTypes {
         public init(
             source1: Swift.String? = nil,
             source2: Swift.String? = nil
-        )
-        {
+        ) {
             self.source1 = source1
             self.source2 = source2
         }
@@ -3955,8 +5485,7 @@ extension OmicsClientTypes {
             statusMessage: Swift.String? = nil,
             subjectId: Swift.String? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.description = description
             self.generatedFrom = generatedFrom
             self.name = name
@@ -4050,8 +5579,7 @@ public struct GetReadSetImportJobOutput: Swift.Sendable {
         sources: [OmicsClientTypes.ImportReadSetSourceItem]? = nil,
         status: OmicsClientTypes.ReadSetImportJobStatus? = nil,
         statusMessage: Swift.String? = nil
-    )
-    {
+    ) {
         self.completionTime = completionTime
         self.creationTime = creationTime
         self.id = id
@@ -4074,8 +5602,7 @@ public struct GetReadSetMetadataInput: Swift.Sendable {
     public init(
         id: Swift.String? = nil,
         sequenceStoreId: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
         self.sequenceStoreId = sequenceStoreId
     }
@@ -4096,8 +5623,7 @@ extension OmicsClientTypes {
             index: OmicsClientTypes.FileInformation? = nil,
             source1: OmicsClientTypes.FileInformation? = nil,
             source2: OmicsClientTypes.FileInformation? = nil
-        )
-        {
+        ) {
             self.index = index
             self.source1 = source1
             self.source2 = source2
@@ -4123,8 +5649,7 @@ extension OmicsClientTypes {
             generatedFrom: Swift.String? = nil,
             totalBaseCount: Swift.Int? = nil,
             totalReadCount: Swift.Int? = nil
-        )
-        {
+        ) {
             self.alignment = alignment
             self.generatedFrom = generatedFrom
             self.totalBaseCount = totalBaseCount
@@ -4237,8 +5762,7 @@ public struct GetReadSetMetadataOutput: Swift.Sendable {
         status: OmicsClientTypes.ReadSetStatus? = nil,
         statusMessage: Swift.String? = nil,
         subjectId: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.creationJobId = creationJobId
         self.creationTime = creationTime
@@ -4309,8 +5833,7 @@ public struct GetReferenceInput: Swift.Sendable {
         partNumber: Swift.Int? = nil,
         range: Swift.String? = nil,
         referenceStoreId: Swift.String? = nil
-    )
-    {
+    ) {
         self.file = file
         self.id = id
         self.partNumber = partNumber
@@ -4324,9 +5847,8 @@ public struct GetReferenceOutput: Swift.Sendable {
     public var payload: Smithy.ByteStream?
 
     public init(
-        payload: Smithy.ByteStream? = Smithy.ByteStream.data(Foundation.Data("".utf8))
-    )
-    {
+        payload: Smithy.ByteStream? = Smithy.ByteStream.data(Foundation.Data(base64Encoded: ""))
+    ) {
         self.payload = payload
     }
 }
@@ -4342,8 +5864,7 @@ public struct GetReferenceImportJobInput: Swift.Sendable {
     public init(
         id: Swift.String? = nil,
         referenceStoreId: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
         self.referenceStoreId = referenceStoreId
     }
@@ -4412,8 +5933,7 @@ extension OmicsClientTypes {
             status: OmicsClientTypes.ReferenceImportJobItemStatus? = nil,
             statusMessage: Swift.String? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.description = description
             self.name = name
             self.referenceId = referenceId
@@ -4502,8 +6022,7 @@ public struct GetReferenceImportJobOutput: Swift.Sendable {
         sources: [OmicsClientTypes.ImportReferenceSourceItem]? = nil,
         status: OmicsClientTypes.ReferenceImportJobStatus? = nil,
         statusMessage: Swift.String? = nil
-    )
-    {
+    ) {
         self.completionTime = completionTime
         self.creationTime = creationTime
         self.id = id
@@ -4526,8 +6045,7 @@ public struct GetReferenceMetadataInput: Swift.Sendable {
     public init(
         id: Swift.String? = nil,
         referenceStoreId: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
         self.referenceStoreId = referenceStoreId
     }
@@ -4571,8 +6089,7 @@ extension OmicsClientTypes {
         public init(
             index: OmicsClientTypes.FileInformation? = nil,
             source: OmicsClientTypes.FileInformation? = nil
-        )
-        {
+        ) {
             self.index = index
             self.source = source
         }
@@ -4656,8 +6173,7 @@ public struct GetReferenceMetadataOutput: Swift.Sendable {
         referenceStoreId: Swift.String? = nil,
         status: OmicsClientTypes.ReferenceStatus? = nil,
         updateTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.creationJobId = creationJobId
         self.creationTime = creationTime
@@ -4680,8 +6196,7 @@ public struct GetReferenceStoreInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -4710,8 +6225,7 @@ public struct GetReferenceStoreOutput: Swift.Sendable {
         id: Swift.String? = nil,
         name: Swift.String? = nil,
         sseConfig: OmicsClientTypes.SseConfig? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.creationTime = creationTime
         self.description = description
@@ -4757,45 +6271,9 @@ public struct GetRunInput: Swift.Sendable {
     public init(
         export: [OmicsClientTypes.RunExport]? = nil,
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.export = export
         self.id = id
-    }
-}
-
-extension OmicsClientTypes {
-
-    public enum RunLogLevel: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case all
-        case error
-        case fatal
-        case off
-        case sdkUnknown(Swift.String)
-
-        public static var allCases: [RunLogLevel] {
-            return [
-                .all,
-                .error,
-                .fatal,
-                .off
-            ]
-        }
-
-        public init?(rawValue: Swift.String) {
-            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
-            self = value ?? Self.sdkUnknown(rawValue)
-        }
-
-        public var rawValue: Swift.String {
-            switch self {
-            case .all: return "ALL"
-            case .error: return "ERROR"
-            case .fatal: return "FATAL"
-            case .off: return "OFF"
-            case let .sdkUnknown(s): return s
-            }
-        }
     }
 }
 
@@ -4811,39 +6289,9 @@ extension OmicsClientTypes {
         public init(
             engineLogStream: Swift.String? = nil,
             runLogStream: Swift.String? = nil
-        )
-        {
+        ) {
             self.engineLogStream = engineLogStream
             self.runLogStream = runLogStream
-        }
-    }
-}
-
-extension OmicsClientTypes {
-
-    public enum RunRetentionMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case remove
-        case retain
-        case sdkUnknown(Swift.String)
-
-        public static var allCases: [RunRetentionMode] {
-            return [
-                .remove,
-                .retain
-            ]
-        }
-
-        public init?(rawValue: Swift.String) {
-            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
-            self = value ?? Self.sdkUnknown(rawValue)
-        }
-
-        public var rawValue: Swift.String {
-            switch self {
-            case .remove: return "REMOVE"
-            case .retain: return "RETAIN"
-            case let .sdkUnknown(s): return s
-            }
         }
     }
 }
@@ -4895,75 +6343,29 @@ extension OmicsClientTypes {
     }
 }
 
-extension OmicsClientTypes {
-
-    public enum StorageType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case `dynamic`
-        case `static`
-        case sdkUnknown(Swift.String)
-
-        public static var allCases: [StorageType] {
-            return [
-                .dynamic,
-                .static
-            ]
-        }
-
-        public init?(rawValue: Swift.String) {
-            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
-            self = value ?? Self.sdkUnknown(rawValue)
-        }
-
-        public var rawValue: Swift.String {
-            switch self {
-            case .dynamic: return "DYNAMIC"
-            case .static: return "STATIC"
-            case let .sdkUnknown(s): return s
-            }
-        }
-    }
-}
-
-extension OmicsClientTypes {
-
-    public enum WorkflowType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case `private`
-        case ready2run
-        case sdkUnknown(Swift.String)
-
-        public static var allCases: [WorkflowType] {
-            return [
-                .private,
-                .ready2run
-            ]
-        }
-
-        public init?(rawValue: Swift.String) {
-            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
-            self = value ?? Self.sdkUnknown(rawValue)
-        }
-
-        public var rawValue: Swift.String {
-            switch self {
-            case .private: return "PRIVATE"
-            case .ready2run: return "READY2RUN"
-            case let .sdkUnknown(s): return s
-            }
-        }
-    }
-}
-
 public struct GetRunOutput: Swift.Sendable {
     /// The computational accelerator used to run the workflow.
     public var accelerators: OmicsClientTypes.Accelerators?
     /// The run's ARN.
     public var arn: Swift.String?
+    /// The run's batch ID.
+    public var batchId: Swift.String?
+    /// The run cache behavior for the run.
+    public var cacheBehavior: OmicsClientTypes.CacheBehavior?
+    /// The run cache associated with the run.
+    public var cacheId: Swift.String?
+    /// Configuration details for the workflow run.
+    public var configuration: OmicsClientTypes.ConfigurationDetails?
     /// When the run was created.
     public var creationTime: Foundation.Date?
     /// The run's definition.
     public var definition: Swift.String?
     /// The run's digest.
     public var digest: Swift.String?
+    /// The engine-specific settings for the workflow run.
+    public var engineSettings: Smithy.Document?
+    /// The actual Nextflow engine version that Amazon Web Services HealthOmics used for the run. The other workflow definition languages don't provide a value for this field.
+    public var engineVersion: Swift.String?
     /// The reason a run has failed.
     public var failureReason: Swift.String?
     /// The run's ID.
@@ -4974,6 +6376,8 @@ public struct GetRunOutput: Swift.Sendable {
     public var logLocation: OmicsClientTypes.RunLogLocation?
     /// The run's name.
     public var name: Swift.String?
+    /// Configuration for run networking behavior. If absent, this will default to RESTRICTED.
+    public var networkingMode: OmicsClientTypes.NetworkingMode?
     /// The run's output URI.
     public var outputUri: Swift.String?
     /// The run's parameters.
@@ -4992,6 +6396,10 @@ public struct GetRunOutput: Swift.Sendable {
     public var runId: Swift.String?
     /// The destination for workflow outputs.
     public var runOutputUri: Swift.String?
+    /// Optional configuration for enabling scratch ephemeral storage mounted at /tmp. If absent, this will default to SHARED. This configuration is applicable only for CPU tasks. For tasks using GPUs, scratch storage is always LOCAL.
+    public var scratchStorageMode: OmicsClientTypes.ScratchStorageMode?
+    /// Inline policy json for scoping down permissions via a session policy on the IAM role.
+    public var sessionPolicy: Swift.String?
     /// When the run started.
     public var startTime: Foundation.Date?
     /// Who started the run.
@@ -5010,24 +6418,37 @@ public struct GetRunOutput: Swift.Sendable {
     public var tags: [Swift.String: Swift.String]?
     /// The universally unique identifier for a run.
     public var uuid: Swift.String?
+    /// VPC configuration for the workflow run.
+    public var vpcConfig: OmicsClientTypes.VpcConfigResponse?
     /// The run's workflow ID.
     public var workflowId: Swift.String?
     /// The ID of the workflow owner.
     public var workflowOwnerId: Swift.String?
     /// The run's workflow type.
     public var workflowType: OmicsClientTypes.WorkflowType?
+    /// The universally unique identifier (UUID) value for the workflow.
+    public var workflowUuid: Swift.String?
+    /// The workflow version name.
+    public var workflowVersionName: Swift.String?
 
     public init(
         accelerators: OmicsClientTypes.Accelerators? = nil,
         arn: Swift.String? = nil,
+        batchId: Swift.String? = nil,
+        cacheBehavior: OmicsClientTypes.CacheBehavior? = nil,
+        cacheId: Swift.String? = nil,
+        configuration: OmicsClientTypes.ConfigurationDetails? = nil,
         creationTime: Foundation.Date? = nil,
         definition: Swift.String? = nil,
         digest: Swift.String? = nil,
+        engineSettings: Smithy.Document? = nil,
+        engineVersion: Swift.String? = nil,
         failureReason: Swift.String? = nil,
         id: Swift.String? = nil,
         logLevel: OmicsClientTypes.RunLogLevel? = nil,
         logLocation: OmicsClientTypes.RunLogLocation? = nil,
         name: Swift.String? = nil,
+        networkingMode: OmicsClientTypes.NetworkingMode? = nil,
         outputUri: Swift.String? = nil,
         parameters: Smithy.Document? = nil,
         priority: Swift.Int? = nil,
@@ -5037,6 +6458,8 @@ public struct GetRunOutput: Swift.Sendable {
         runGroupId: Swift.String? = nil,
         runId: Swift.String? = nil,
         runOutputUri: Swift.String? = nil,
+        scratchStorageMode: OmicsClientTypes.ScratchStorageMode? = nil,
+        sessionPolicy: Swift.String? = nil,
         startTime: Foundation.Date? = nil,
         startedBy: Swift.String? = nil,
         status: OmicsClientTypes.RunStatus? = nil,
@@ -5046,21 +6469,30 @@ public struct GetRunOutput: Swift.Sendable {
         storageType: OmicsClientTypes.StorageType? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         uuid: Swift.String? = nil,
+        vpcConfig: OmicsClientTypes.VpcConfigResponse? = nil,
         workflowId: Swift.String? = nil,
         workflowOwnerId: Swift.String? = nil,
-        workflowType: OmicsClientTypes.WorkflowType? = nil
-    )
-    {
+        workflowType: OmicsClientTypes.WorkflowType? = nil,
+        workflowUuid: Swift.String? = nil,
+        workflowVersionName: Swift.String? = nil
+    ) {
         self.accelerators = accelerators
         self.arn = arn
+        self.batchId = batchId
+        self.cacheBehavior = cacheBehavior
+        self.cacheId = cacheId
+        self.configuration = configuration
         self.creationTime = creationTime
         self.definition = definition
         self.digest = digest
+        self.engineSettings = engineSettings
+        self.engineVersion = engineVersion
         self.failureReason = failureReason
         self.id = id
         self.logLevel = logLevel
         self.logLocation = logLocation
         self.name = name
+        self.networkingMode = networkingMode
         self.outputUri = outputUri
         self.parameters = parameters
         self.priority = priority
@@ -5070,6 +6502,8 @@ public struct GetRunOutput: Swift.Sendable {
         self.runGroupId = runGroupId
         self.runId = runId
         self.runOutputUri = runOutputUri
+        self.scratchStorageMode = scratchStorageMode
+        self.sessionPolicy = sessionPolicy
         self.startTime = startTime
         self.startedBy = startedBy
         self.status = status
@@ -5079,9 +6513,71 @@ public struct GetRunOutput: Swift.Sendable {
         self.storageType = storageType
         self.tags = tags
         self.uuid = uuid
+        self.vpcConfig = vpcConfig
         self.workflowId = workflowId
         self.workflowOwnerId = workflowOwnerId
         self.workflowType = workflowType
+        self.workflowUuid = workflowUuid
+        self.workflowVersionName = workflowVersionName
+    }
+}
+
+public struct GetRunCacheInput: Swift.Sendable {
+    /// The identifier of the run cache to retrieve.
+    /// This member is required.
+    public var id: Swift.String?
+
+    public init(
+        id: Swift.String? = nil
+    ) {
+        self.id = id
+    }
+}
+
+public struct GetRunCacheOutput: Swift.Sendable {
+    /// Unique resource identifier for the run cache.
+    public var arn: Swift.String?
+    /// The default cache behavior for runs using this cache.
+    public var cacheBehavior: OmicsClientTypes.CacheBehavior?
+    /// The identifier of the bucket owner.
+    public var cacheBucketOwnerId: Swift.String?
+    /// The S3 URI where the cache data is stored.
+    public var cacheS3Uri: Swift.String?
+    /// Creation time of the run cache (an ISO 8601 formatted string).
+    public var creationTime: Foundation.Date?
+    /// The run cache description.
+    public var description: Swift.String?
+    /// The run cache ID.
+    public var id: Swift.String?
+    /// The run cache name.
+    public var name: Swift.String?
+    /// The run cache status.
+    public var status: OmicsClientTypes.RunCacheStatus?
+    /// The tags associated with the run cache.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        arn: Swift.String? = nil,
+        cacheBehavior: OmicsClientTypes.CacheBehavior? = nil,
+        cacheBucketOwnerId: Swift.String? = nil,
+        cacheS3Uri: Swift.String? = nil,
+        creationTime: Foundation.Date? = nil,
+        description: Swift.String? = nil,
+        id: Swift.String? = nil,
+        name: Swift.String? = nil,
+        status: OmicsClientTypes.RunCacheStatus? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.arn = arn
+        self.cacheBehavior = cacheBehavior
+        self.cacheBucketOwnerId = cacheBucketOwnerId
+        self.cacheS3Uri = cacheS3Uri
+        self.creationTime = creationTime
+        self.description = description
+        self.id = id
+        self.name = name
+        self.status = status
+        self.tags = tags
     }
 }
 
@@ -5092,8 +6588,7 @@ public struct GetRunGroupInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -5128,8 +6623,7 @@ public struct GetRunGroupOutput: Swift.Sendable {
         maxRuns: Swift.Int? = nil,
         name: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.creationTime = creationTime
         self.id = id
@@ -5153,10 +6647,32 @@ public struct GetRunTaskInput: Swift.Sendable {
     public init(
         id: Swift.String? = nil,
         taskId: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
         self.taskId = taskId
+    }
+}
+
+extension OmicsClientTypes {
+
+    /// Information about the container image used for a task.
+    public struct ImageDetails: Swift.Sendable {
+        /// The URI of the container image.
+        public var image: Swift.String?
+        /// The container image digest. If the image URI was transformed, this will be the digest of the container image referenced by the transformed URI.
+        public var imageDigest: Swift.String?
+        /// URI of the source registry. If the URI is from a third-party registry, Amazon Web Services HealthOmics transforms the URI to the corresponding ECR path, using the pull-through cache mapping rules.
+        public var sourceImage: Swift.String?
+
+        public init(
+            image: Swift.String? = nil,
+            imageDigest: Swift.String? = nil,
+            sourceImage: Swift.String? = nil
+        ) {
+            self.image = image
+            self.imageDigest = imageDigest
+            self.sourceImage = sourceImage
+        }
     }
 }
 
@@ -5205,6 +6721,10 @@ extension OmicsClientTypes {
 }
 
 public struct GetRunTaskOutput: Swift.Sendable {
+    /// Set to true if Amazon Web Services HealthOmics found a matching entry in the run cache for this task.
+    public var cacheHit: Swift.Bool?
+    /// The S3 URI of the cache location.
+    public var cacheS3Uri: Swift.String?
     /// The task's CPU usage.
     public var cpus: Swift.Int?
     /// When the task was created.
@@ -5213,6 +6733,8 @@ public struct GetRunTaskOutput: Swift.Sendable {
     public var failureReason: Swift.String?
     /// The number of Graphics Processing Units (GPU) specified in the task.
     public var gpus: Swift.Int?
+    /// Details about the container image that this task uses.
+    public var imageDetails: OmicsClientTypes.ImageDetails?
     /// The instance type for a task.
     public var instanceType: Swift.String?
     /// The task's log stream.
@@ -5231,12 +6753,17 @@ public struct GetRunTaskOutput: Swift.Sendable {
     public var stopTime: Foundation.Date?
     /// The task's ID.
     public var taskId: Swift.String?
+    /// The universally unique identifier (UUID) for the workflow task.
+    public var uuid: Swift.String?
 
     public init(
+        cacheHit: Swift.Bool? = nil,
+        cacheS3Uri: Swift.String? = nil,
         cpus: Swift.Int? = nil,
         creationTime: Foundation.Date? = nil,
         failureReason: Swift.String? = nil,
         gpus: Swift.Int? = nil,
+        imageDetails: OmicsClientTypes.ImageDetails? = nil,
         instanceType: Swift.String? = nil,
         logStream: Swift.String? = nil,
         memory: Swift.Int? = nil,
@@ -5245,13 +6772,16 @@ public struct GetRunTaskOutput: Swift.Sendable {
         status: OmicsClientTypes.TaskStatus? = nil,
         statusMessage: Swift.String? = nil,
         stopTime: Foundation.Date? = nil,
-        taskId: Swift.String? = nil
-    )
-    {
+        taskId: Swift.String? = nil,
+        uuid: Swift.String? = nil
+    ) {
+        self.cacheHit = cacheHit
+        self.cacheS3Uri = cacheS3Uri
         self.cpus = cpus
         self.creationTime = creationTime
         self.failureReason = failureReason
         self.gpus = gpus
+        self.imageDetails = imageDetails
         self.instanceType = instanceType
         self.logStream = logStream
         self.memory = memory
@@ -5261,6 +6791,76 @@ public struct GetRunTaskOutput: Swift.Sendable {
         self.statusMessage = statusMessage
         self.stopTime = stopTime
         self.taskId = taskId
+        self.uuid = uuid
+    }
+}
+
+public struct GetS3AccessPolicyInput: Swift.Sendable {
+    /// The S3 access point ARN that has the access policy.
+    /// This member is required.
+    public var s3AccessPointArn: Swift.String?
+
+    public init(
+        s3AccessPointArn: Swift.String? = nil
+    ) {
+        self.s3AccessPointArn = s3AccessPointArn
+    }
+}
+
+extension OmicsClientTypes {
+
+    public enum StoreType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case referenceStore
+        case sequenceStore
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [StoreType] {
+            return [
+                .referenceStore,
+                .sequenceStore
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .referenceStore: return "REFERENCE_STORE"
+            case .sequenceStore: return "SEQUENCE_STORE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct GetS3AccessPolicyOutput: Swift.Sendable {
+    /// The S3 access point ARN that has the access policy.
+    public var s3AccessPointArn: Swift.String?
+    /// The current resource policy that controls S3 access on the store.
+    /// This member is required.
+    public var s3AccessPolicy: Swift.String?
+    /// The Amazon Web Services-generated Sequence Store or Reference Store ID.
+    public var storeId: Swift.String?
+    /// The type of store associated with the access point.
+    public var storeType: OmicsClientTypes.StoreType?
+    /// The time when the policy was last updated.
+    public var updateTime: Foundation.Date?
+
+    public init(
+        s3AccessPointArn: Swift.String? = nil,
+        s3AccessPolicy: Swift.String? = nil,
+        storeId: Swift.String? = nil,
+        storeType: OmicsClientTypes.StoreType? = nil,
+        updateTime: Foundation.Date? = nil
+    ) {
+        self.s3AccessPointArn = s3AccessPointArn
+        self.s3AccessPolicy = s3AccessPolicy
+        self.storeId = storeId
+        self.storeType = storeType
+        self.updateTime = updateTime
     }
 }
 
@@ -5271,29 +6871,8 @@ public struct GetSequenceStoreInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
-    }
-}
-
-extension OmicsClientTypes {
-
-    /// The S3 access metadata of the sequence store.
-    public struct SequenceStoreS3Access: Swift.Sendable {
-        /// This is ARN of the access point associated with the S3 bucket storing read sets.
-        public var s3AccessPointArn: Swift.String?
-        /// The S3 URI of the sequence store.
-        public var s3Uri: Swift.String?
-
-        public init(
-            s3AccessPointArn: Swift.String? = nil,
-            s3Uri: Swift.String? = nil
-        )
-        {
-            self.s3AccessPointArn = s3AccessPointArn
-            self.s3Uri = s3Uri
-        }
     }
 }
 
@@ -5315,10 +6894,18 @@ public struct GetSequenceStoreOutput: Swift.Sendable {
     public var id: Swift.String?
     /// The store's name.
     public var name: Swift.String?
+    /// The tags keys to propagate to the S3 objects associated with read sets in the sequence store.
+    public var propagatedSetLevelTags: [Swift.String]?
     /// The S3 metadata of a sequence store, including the ARN and S3 URI of the S3 bucket.
     public var s3Access: OmicsClientTypes.SequenceStoreS3Access?
     /// The store's server-side encryption (SSE) settings.
     public var sseConfig: OmicsClientTypes.SseConfig?
+    /// The status of the sequence store.
+    public var status: OmicsClientTypes.SequenceStoreStatus?
+    /// The status message of the sequence store.
+    public var statusMessage: Swift.String?
+    /// The last-updated time of the sequence store.
+    public var updateTime: Foundation.Date?
 
     public init(
         arn: Swift.String? = nil,
@@ -5328,10 +6915,13 @@ public struct GetSequenceStoreOutput: Swift.Sendable {
         fallbackLocation: Swift.String? = nil,
         id: Swift.String? = nil,
         name: Swift.String? = nil,
+        propagatedSetLevelTags: [Swift.String]? = nil,
         s3Access: OmicsClientTypes.SequenceStoreS3Access? = nil,
-        sseConfig: OmicsClientTypes.SseConfig? = nil
-    )
-    {
+        sseConfig: OmicsClientTypes.SseConfig? = nil,
+        status: OmicsClientTypes.SequenceStoreStatus? = nil,
+        statusMessage: Swift.String? = nil,
+        updateTime: Foundation.Date? = nil
+    ) {
         self.arn = arn
         self.creationTime = creationTime
         self.description = description
@@ -5339,8 +6929,12 @@ public struct GetSequenceStoreOutput: Swift.Sendable {
         self.fallbackLocation = fallbackLocation
         self.id = id
         self.name = name
+        self.propagatedSetLevelTags = propagatedSetLevelTags
         self.s3Access = s3Access
         self.sseConfig = sseConfig
+        self.status = status
+        self.statusMessage = statusMessage
+        self.updateTime = updateTime
     }
 }
 
@@ -5351,8 +6945,7 @@ public struct GetShareInput: Swift.Sendable {
 
     public init(
         shareId: Swift.String? = nil
-    )
-    {
+    ) {
         self.shareId = shareId
     }
 }
@@ -5393,8 +6986,7 @@ extension OmicsClientTypes {
             status: OmicsClientTypes.ShareStatus? = nil,
             statusMessage: Swift.String? = nil,
             updateTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.creationTime = creationTime
             self.ownerId = ownerId
             self.principalSubscriber = principalSubscriber
@@ -5415,8 +7007,7 @@ public struct GetShareOutput: Swift.Sendable {
 
     public init(
         share: OmicsClientTypes.ShareDetails? = nil
-    )
-    {
+    ) {
         self.share = share
     }
 }
@@ -5428,8 +7019,7 @@ public struct GetVariantImportJobInput: Swift.Sendable {
 
     public init(
         jobId: Swift.String? = nil
-    )
-    {
+    ) {
         self.jobId = jobId
     }
 }
@@ -5451,8 +7041,7 @@ extension OmicsClientTypes {
             jobStatus: OmicsClientTypes.JobStatus? = nil,
             source: Swift.String? = nil,
             statusMessage: Swift.String? = nil
-        )
-        {
+        ) {
             self.jobStatus = jobStatus
             self.source = source
             self.statusMessage = statusMessage
@@ -5505,8 +7094,7 @@ public struct GetVariantImportJobOutput: Swift.Sendable {
         status: OmicsClientTypes.JobStatus? = nil,
         statusMessage: Swift.String? = nil,
         updateTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.annotationFields = annotationFields
         self.completionTime = completionTime
         self.creationTime = creationTime
@@ -5528,8 +7116,7 @@ public struct GetVariantStoreInput: Swift.Sendable {
 
     public init(
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
     }
 }
@@ -5585,8 +7172,7 @@ public struct GetVariantStoreOutput: Swift.Sendable {
         storeSizeBytes: Swift.Int? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         updateTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.creationTime = creationTime
         self.description = description
         self.id = id
@@ -5606,11 +7192,13 @@ extension OmicsClientTypes {
 
     public enum WorkflowExport: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case definition
+        case readme
         case sdkUnknown(Swift.String)
 
         public static var allCases: [WorkflowExport] {
             return [
-                .definition
+                .definition,
+                .readme
             ]
         }
 
@@ -5622,6 +7210,7 @@ extension OmicsClientTypes {
         public var rawValue: Swift.String {
             switch self {
             case .definition: return "DEFINITION"
+            case .readme: return "README"
             case let .sdkUnknown(s): return s
             }
         }
@@ -5644,8 +7233,7 @@ public struct GetWorkflowInput: Swift.Sendable {
         id: Swift.String? = nil,
         type: OmicsClientTypes.WorkflowType? = nil,
         workflowOwnerId: Swift.String? = nil
-    )
-    {
+    ) {
         self.export = export
         self.id = id
         self.type = type
@@ -5658,10 +7246,14 @@ public struct GetWorkflowOutput: Swift.Sendable {
     public var accelerators: OmicsClientTypes.Accelerators?
     /// The workflow's ARN.
     public var arn: Swift.String?
+    /// The registry map that this workflow is using.
+    public var containerRegistryMap: OmicsClientTypes.ContainerRegistryMap?
     /// When the workflow was created.
     public var creationTime: Foundation.Date?
     /// The workflow's definition.
     public var definition: Swift.String?
+    /// Details about the source code repository that hosts the workflow definition files.
+    public var definitionRepositoryDetails: OmicsClientTypes.DefinitionRepositoryDetails?
     /// The workflow's description.
     public var description: Swift.String?
     /// The workflow's digest.
@@ -5672,28 +7264,42 @@ public struct GetWorkflowOutput: Swift.Sendable {
     public var id: Swift.String?
     /// The path of the main definition file for the workflow.
     public var main: Swift.String?
-    /// Gets metadata for workflow.
+    /// Gets metadata for the workflow.
     public var metadata: [Swift.String: Swift.String]?
     /// The workflow's name.
     public var name: Swift.String?
     /// The workflow's parameter template.
     public var parameterTemplate: [Swift.String: OmicsClientTypes.WorkflowParameter]?
+    /// A mapping of profile names to their parameter templates. Each profile defines its own set of parameters that you can use when starting a run with that profile.
+    public var profileParameterTemplates: [Swift.String: [Swift.String: OmicsClientTypes.WorkflowParameter]]?
+    /// The list of Nextflow profiles that are available for this workflow. Profiles allow you to select predefined configuration settings at runtime.
+    public var profiles: [Swift.String]?
+    /// The README content for the workflow, providing documentation and usage information.
+    public var readme: Swift.String?
+    /// The path to the workflow README markdown file within the repository. This file provides documentation and usage information for the workflow. If not specified, the README.md file from the root directory of the repository will be used.
+    public var readmePath: Swift.String?
     /// The workflow's status.
     public var status: OmicsClientTypes.WorkflowStatus?
     /// The workflow's status message.
     public var statusMessage: Swift.String?
-    /// The workflow's default run storage capacity in gibibytes.
+    /// The default static storage capacity (in gibibytes) for runs that use this workflow or workflow version.
     public var storageCapacity: Swift.Int?
+    /// The default storage type for runs using this workflow.
+    public var storageType: OmicsClientTypes.StorageType?
     /// The workflow's tags.
     public var tags: [Swift.String: Swift.String]?
     /// The workflow's type.
     public var type: OmicsClientTypes.WorkflowType?
+    /// The universally unique identifier (UUID) value for this workflow.
+    public var uuid: Swift.String?
 
     public init(
         accelerators: OmicsClientTypes.Accelerators? = nil,
         arn: Swift.String? = nil,
+        containerRegistryMap: OmicsClientTypes.ContainerRegistryMap? = nil,
         creationTime: Foundation.Date? = nil,
         definition: Swift.String? = nil,
+        definitionRepositoryDetails: OmicsClientTypes.DefinitionRepositoryDetails? = nil,
         description: Swift.String? = nil,
         digest: Swift.String? = nil,
         engine: OmicsClientTypes.WorkflowEngine? = nil,
@@ -5702,17 +7308,24 @@ public struct GetWorkflowOutput: Swift.Sendable {
         metadata: [Swift.String: Swift.String]? = nil,
         name: Swift.String? = nil,
         parameterTemplate: [Swift.String: OmicsClientTypes.WorkflowParameter]? = nil,
+        profileParameterTemplates: [Swift.String: [Swift.String: OmicsClientTypes.WorkflowParameter]]? = nil,
+        profiles: [Swift.String]? = nil,
+        readme: Swift.String? = nil,
+        readmePath: Swift.String? = nil,
         status: OmicsClientTypes.WorkflowStatus? = nil,
         statusMessage: Swift.String? = nil,
         storageCapacity: Swift.Int? = nil,
+        storageType: OmicsClientTypes.StorageType? = nil,
         tags: [Swift.String: Swift.String]? = nil,
-        type: OmicsClientTypes.WorkflowType? = nil
-    )
-    {
+        type: OmicsClientTypes.WorkflowType? = nil,
+        uuid: Swift.String? = nil
+    ) {
         self.accelerators = accelerators
         self.arn = arn
+        self.containerRegistryMap = containerRegistryMap
         self.creationTime = creationTime
         self.definition = definition
+        self.definitionRepositoryDetails = definitionRepositoryDetails
         self.description = description
         self.digest = digest
         self.engine = engine
@@ -5721,11 +7334,157 @@ public struct GetWorkflowOutput: Swift.Sendable {
         self.metadata = metadata
         self.name = name
         self.parameterTemplate = parameterTemplate
+        self.profileParameterTemplates = profileParameterTemplates
+        self.profiles = profiles
+        self.readme = readme
+        self.readmePath = readmePath
         self.status = status
         self.statusMessage = statusMessage
         self.storageCapacity = storageCapacity
+        self.storageType = storageType
         self.tags = tags
         self.type = type
+        self.uuid = uuid
+    }
+}
+
+public struct GetWorkflowVersionInput: Swift.Sendable {
+    /// The export format for the workflow.
+    public var export: [OmicsClientTypes.WorkflowExport]?
+    /// The workflow's type.
+    public var type: OmicsClientTypes.WorkflowType?
+    /// The workflow version name.
+    /// This member is required.
+    public var versionName: Swift.String?
+    /// The workflow's ID. The workflowId is not the UUID.
+    /// This member is required.
+    public var workflowId: Swift.String?
+    /// The 12-digit account ID of the workflow owner. The workflow owner ID can be retrieved using the GetShare API operation. If you are the workflow owner, you do not need to include this ID.
+    public var workflowOwnerId: Swift.String?
+
+    public init(
+        export: [OmicsClientTypes.WorkflowExport]? = nil,
+        type: OmicsClientTypes.WorkflowType? = nil,
+        versionName: Swift.String? = nil,
+        workflowId: Swift.String? = nil,
+        workflowOwnerId: Swift.String? = nil
+    ) {
+        self.export = export
+        self.type = type
+        self.versionName = versionName
+        self.workflowId = workflowId
+        self.workflowOwnerId = workflowOwnerId
+    }
+}
+
+public struct GetWorkflowVersionOutput: Swift.Sendable {
+    /// The accelerator for this workflow version.
+    public var accelerators: OmicsClientTypes.Accelerators?
+    /// ARN of the workflow version.
+    public var arn: Swift.String?
+    /// The registry map that this workflow version uses.
+    public var containerRegistryMap: OmicsClientTypes.ContainerRegistryMap?
+    /// When the workflow version was created.
+    public var creationTime: Foundation.Date?
+    /// Definition of the workflow version.
+    public var definition: Swift.String?
+    /// Details about the source code repository that hosts the workflow version definition files.
+    public var definitionRepositoryDetails: OmicsClientTypes.DefinitionRepositoryDetails?
+    /// Description of the workflow version.
+    public var description: Swift.String?
+    /// The workflow version's digest.
+    public var digest: Swift.String?
+    /// The workflow engine for this workflow version.
+    public var engine: OmicsClientTypes.WorkflowEngine?
+    /// The path of the main definition file for the workflow.
+    public var main: Swift.String?
+    /// The metadata for the workflow version.
+    public var metadata: [Swift.String: Swift.String]?
+    /// The parameter template for the workflow version.
+    public var parameterTemplate: [Swift.String: OmicsClientTypes.WorkflowParameter]?
+    /// A mapping of profile names to their parameter templates. Each profile defines its own set of parameters that you can use when starting a run with that profile.
+    public var profileParameterTemplates: [Swift.String: [Swift.String: OmicsClientTypes.WorkflowParameter]]?
+    /// The list of Nextflow profiles that are available for this workflow version. Profiles allow you to select predefined configuration settings at runtime.
+    public var profiles: [Swift.String]?
+    /// The README content for the workflow version, providing documentation and usage information specific to this version.
+    public var readme: Swift.String?
+    /// The path to the workflow version README markdown file within the repository. This file provides documentation and usage information for the workflow. If not specified, the README.md file from the root directory of the repository will be used.
+    public var readmePath: Swift.String?
+    /// The workflow version status
+    public var status: OmicsClientTypes.WorkflowStatus?
+    /// The workflow version status message
+    public var statusMessage: Swift.String?
+    /// The default run storage capacity for static storage.
+    public var storageCapacity: Swift.Int?
+    /// The default storage type for the run.
+    public var storageType: OmicsClientTypes.StorageType?
+    /// The workflow version tags
+    public var tags: [Swift.String: Swift.String]?
+    /// The workflow version type
+    public var type: OmicsClientTypes.WorkflowType?
+    /// The universally unique identifier (UUID) value for this workflow version
+    public var uuid: Swift.String?
+    /// The workflow version name.
+    public var versionName: Swift.String?
+    /// Amazon Web Services Id of the owner of the bucket.
+    public var workflowBucketOwnerId: Swift.String?
+    /// The workflow's ID.
+    public var workflowId: Swift.String?
+
+    public init(
+        accelerators: OmicsClientTypes.Accelerators? = nil,
+        arn: Swift.String? = nil,
+        containerRegistryMap: OmicsClientTypes.ContainerRegistryMap? = nil,
+        creationTime: Foundation.Date? = nil,
+        definition: Swift.String? = nil,
+        definitionRepositoryDetails: OmicsClientTypes.DefinitionRepositoryDetails? = nil,
+        description: Swift.String? = nil,
+        digest: Swift.String? = nil,
+        engine: OmicsClientTypes.WorkflowEngine? = nil,
+        main: Swift.String? = nil,
+        metadata: [Swift.String: Swift.String]? = nil,
+        parameterTemplate: [Swift.String: OmicsClientTypes.WorkflowParameter]? = nil,
+        profileParameterTemplates: [Swift.String: [Swift.String: OmicsClientTypes.WorkflowParameter]]? = nil,
+        profiles: [Swift.String]? = nil,
+        readme: Swift.String? = nil,
+        readmePath: Swift.String? = nil,
+        status: OmicsClientTypes.WorkflowStatus? = nil,
+        statusMessage: Swift.String? = nil,
+        storageCapacity: Swift.Int? = nil,
+        storageType: OmicsClientTypes.StorageType? = nil,
+        tags: [Swift.String: Swift.String]? = nil,
+        type: OmicsClientTypes.WorkflowType? = nil,
+        uuid: Swift.String? = nil,
+        versionName: Swift.String? = nil,
+        workflowBucketOwnerId: Swift.String? = nil,
+        workflowId: Swift.String? = nil
+    ) {
+        self.accelerators = accelerators
+        self.arn = arn
+        self.containerRegistryMap = containerRegistryMap
+        self.creationTime = creationTime
+        self.definition = definition
+        self.definitionRepositoryDetails = definitionRepositoryDetails
+        self.description = description
+        self.digest = digest
+        self.engine = engine
+        self.main = main
+        self.metadata = metadata
+        self.parameterTemplate = parameterTemplate
+        self.profileParameterTemplates = profileParameterTemplates
+        self.profiles = profiles
+        self.readme = readme
+        self.readmePath = readmePath
+        self.status = status
+        self.statusMessage = statusMessage
+        self.storageCapacity = storageCapacity
+        self.storageType = storageType
+        self.tags = tags
+        self.type = type
+        self.uuid = uuid
+        self.versionName = versionName
+        self.workflowBucketOwnerId = workflowBucketOwnerId
+        self.workflowId = workflowId
     }
 }
 
@@ -5744,8 +7503,7 @@ extension OmicsClientTypes {
             createdAfter: Foundation.Date? = nil,
             createdBefore: Foundation.Date? = nil,
             status: OmicsClientTypes.ReadSetImportJobStatus? = nil
-        )
-        {
+        ) {
             self.createdAfter = createdAfter
             self.createdBefore = createdBefore
             self.status = status
@@ -5782,8 +7540,7 @@ extension OmicsClientTypes {
             roleArn: Swift.String? = nil,
             sequenceStoreId: Swift.String? = nil,
             status: OmicsClientTypes.ReadSetImportJobStatus? = nil
-        )
-        {
+        ) {
             self.completionTime = completionTime
             self.creationTime = creationTime
             self.id = id
@@ -5809,8 +7566,7 @@ extension OmicsClientTypes {
             createdAfter: Foundation.Date? = nil,
             createdBefore: Foundation.Date? = nil,
             status: OmicsClientTypes.ReferenceImportJobStatus? = nil
-        )
-        {
+        ) {
             self.createdAfter = createdAfter
             self.createdBefore = createdBefore
             self.status = status
@@ -5847,8 +7603,7 @@ extension OmicsClientTypes {
             referenceStoreId: Swift.String? = nil,
             roleArn: Swift.String? = nil,
             status: OmicsClientTypes.ReferenceImportJobStatus? = nil
-        )
-        {
+        ) {
             self.completionTime = completionTime
             self.creationTime = creationTime
             self.id = id
@@ -5856,6 +7611,48 @@ extension OmicsClientTypes {
             self.roleArn = roleArn
             self.status = status
         }
+    }
+}
+
+public struct ListBatchInput: Swift.Sendable {
+    /// The maximum number of batches to return. If not specified, defaults to 100.
+    public var maxItems: Swift.Int?
+    /// Filter batches by name.
+    public var name: Swift.String?
+    /// Filter batches by run group ID.
+    public var runGroupId: Swift.String?
+    /// A pagination token returned from a prior ListBatch call.
+    public var startingToken: Swift.String?
+    /// Filter batches by status.
+    public var status: OmicsClientTypes.BatchStatus?
+
+    public init(
+        maxItems: Swift.Int? = nil,
+        name: Swift.String? = nil,
+        runGroupId: Swift.String? = nil,
+        startingToken: Swift.String? = nil,
+        status: OmicsClientTypes.BatchStatus? = nil
+    ) {
+        self.maxItems = maxItems
+        self.name = name
+        self.runGroupId = runGroupId
+        self.startingToken = startingToken
+        self.status = status
+    }
+}
+
+public struct ListBatchOutput: Swift.Sendable {
+    /// A list of batch summary objects. See BatchListItem.
+    public var items: [OmicsClientTypes.BatchListItem]?
+    /// A pagination token to retrieve the next page of results. Absent when no further results are available.
+    public var nextToken: Swift.String?
+
+    public init(
+        items: [OmicsClientTypes.BatchListItem]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.items = items
+        self.nextToken = nextToken
     }
 }
 
@@ -5872,8 +7669,7 @@ public struct ListMultipartReadSetUploadsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         sequenceStoreId: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.sequenceStoreId = sequenceStoreId
@@ -5927,8 +7723,7 @@ extension OmicsClientTypes {
             subjectId: Swift.String? = nil,
             tags: [Swift.String: Swift.String]? = nil,
             uploadId: Swift.String? = nil
-        )
-        {
+        ) {
             self.creationTime = creationTime
             self.description = description
             self.generatedFrom = generatedFrom
@@ -5953,8 +7748,7 @@ public struct ListMultipartReadSetUploadsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         uploads: [OmicsClientTypes.MultipartReadSetUploadListItem]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.uploads = uploads
     }
@@ -5976,8 +7770,7 @@ public struct ListReadSetActivationJobsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         sequenceStoreId: Swift.String? = nil
-    )
-    {
+    ) {
         self.filter = filter
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -5994,8 +7787,7 @@ public struct ListReadSetActivationJobsOutput: Swift.Sendable {
     public init(
         activationJobs: [OmicsClientTypes.ActivateReadSetJobItem]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.activationJobs = activationJobs
         self.nextToken = nextToken
     }
@@ -6017,8 +7809,7 @@ public struct ListReadSetExportJobsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         sequenceStoreId: Swift.String? = nil
-    )
-    {
+    ) {
         self.filter = filter
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -6035,8 +7826,7 @@ public struct ListReadSetExportJobsOutput: Swift.Sendable {
     public init(
         exportJobs: [OmicsClientTypes.ExportReadSetJobDetail]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.exportJobs = exportJobs
         self.nextToken = nextToken
     }
@@ -6058,8 +7848,7 @@ public struct ListReadSetImportJobsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         sequenceStoreId: Swift.String? = nil
-    )
-    {
+    ) {
         self.filter = filter
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -6076,8 +7865,7 @@ public struct ListReadSetImportJobsOutput: Swift.Sendable {
     public init(
         importJobs: [OmicsClientTypes.ImportReadSetJobItem]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.importJobs = importJobs
         self.nextToken = nextToken
     }
@@ -6116,8 +7904,7 @@ extension OmicsClientTypes {
             sampleId: Swift.String? = nil,
             status: OmicsClientTypes.ReadSetStatus? = nil,
             subjectId: Swift.String? = nil
-        )
-        {
+        ) {
             self.createdAfter = createdAfter
             self.createdBefore = createdBefore
             self.creationType = creationType
@@ -6147,8 +7934,7 @@ public struct ListReadSetsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         sequenceStoreId: Swift.String? = nil
-    )
-    {
+    ) {
         self.filter = filter
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -6213,8 +7999,7 @@ extension OmicsClientTypes {
             status: OmicsClientTypes.ReadSetStatus? = nil,
             statusMessage: Swift.String? = nil,
             subjectId: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.creationTime = creationTime
             self.creationType = creationType
@@ -6244,8 +8029,7 @@ public struct ListReadSetsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         readSets: [OmicsClientTypes.ReadSetListItem]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.readSets = readSets
     }
@@ -6263,8 +8047,7 @@ extension OmicsClientTypes {
         public init(
             createdAfter: Foundation.Date? = nil,
             createdBefore: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.createdAfter = createdAfter
             self.createdBefore = createdBefore
         }
@@ -6295,8 +8078,7 @@ public struct ListReadSetUploadPartsInput: Swift.Sendable {
         partSource: OmicsClientTypes.ReadSetPartSource? = nil,
         sequenceStoreId: Swift.String? = nil,
         uploadId: Swift.String? = nil
-    )
-    {
+    ) {
         self.filter = filter
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -6334,8 +8116,7 @@ extension OmicsClientTypes {
             partNumber: Swift.Int? = nil,
             partSize: Swift.Int? = nil,
             partSource: OmicsClientTypes.ReadSetPartSource? = nil
-        )
-        {
+        ) {
             self.checksum = checksum
             self.creationTime = creationTime
             self.lastUpdatedTime = lastUpdatedTime
@@ -6355,8 +8136,7 @@ public struct ListReadSetUploadPartsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         parts: [OmicsClientTypes.ReadSetUploadPartListItem]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.parts = parts
     }
@@ -6378,8 +8158,7 @@ public struct ListReferenceImportJobsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         referenceStoreId: Swift.String? = nil
-    )
-    {
+    ) {
         self.filter = filter
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -6396,8 +8175,7 @@ public struct ListReferenceImportJobsOutput: Swift.Sendable {
     public init(
         importJobs: [OmicsClientTypes.ImportReferenceJobItem]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.importJobs = importJobs
         self.nextToken = nextToken
     }
@@ -6421,8 +8199,7 @@ extension OmicsClientTypes {
             createdBefore: Foundation.Date? = nil,
             md5: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.createdAfter = createdAfter
             self.createdBefore = createdBefore
             self.md5 = md5
@@ -6447,8 +8224,7 @@ public struct ListReferencesInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         referenceStoreId: Swift.String? = nil
-    )
-    {
+    ) {
         self.filter = filter
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -6495,8 +8271,7 @@ extension OmicsClientTypes {
             referenceStoreId: Swift.String? = nil,
             status: OmicsClientTypes.ReferenceStatus? = nil,
             updateTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.creationTime = creationTime
             self.description = description
@@ -6520,8 +8295,7 @@ public struct ListReferencesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         references: [OmicsClientTypes.ReferenceListItem]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.references = references
     }
@@ -6542,8 +8316,7 @@ extension OmicsClientTypes {
             createdAfter: Foundation.Date? = nil,
             createdBefore: Foundation.Date? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.createdAfter = createdAfter
             self.createdBefore = createdBefore
             self.name = name
@@ -6563,8 +8336,7 @@ public struct ListReferenceStoresInput: Swift.Sendable {
         filter: OmicsClientTypes.ReferenceStoreFilter? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.filter = filter
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -6598,8 +8370,7 @@ extension OmicsClientTypes {
             id: Swift.String? = nil,
             name: Swift.String? = nil,
             sseConfig: OmicsClientTypes.SseConfig? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.creationTime = creationTime
             self.description = description
@@ -6620,10 +8391,78 @@ public struct ListReferenceStoresOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         referenceStores: [OmicsClientTypes.ReferenceStoreDetail]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.referenceStores = referenceStores
+    }
+}
+
+public struct ListRunCachesInput: Swift.Sendable {
+    /// The maximum number of results to return.
+    public var maxResults: Swift.Int?
+    /// Optional pagination token returned from a prior call to the ListRunCaches API operation.
+    public var startingToken: Swift.String?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        startingToken: Swift.String? = nil
+    ) {
+        self.maxResults = maxResults
+        self.startingToken = startingToken
+    }
+}
+
+extension OmicsClientTypes {
+
+    /// List entry for one run cache.
+    public struct RunCacheListItem: Swift.Sendable {
+        /// Unique resource identifier for the run cache.
+        public var arn: Swift.String?
+        /// Default cache behavior for the run cache.
+        public var cacheBehavior: OmicsClientTypes.CacheBehavior?
+        /// The S3 uri for the run cache data.
+        public var cacheS3Uri: Swift.String?
+        /// The time that this run cache was created (an ISO 8601 formatted string).
+        public var creationTime: Foundation.Date?
+        /// The identifier for this run cache.
+        public var id: Swift.String?
+        /// The name of the run cache.
+        public var name: Swift.String?
+        /// The run cache status.
+        public var status: OmicsClientTypes.RunCacheStatus?
+
+        public init(
+            arn: Swift.String? = nil,
+            cacheBehavior: OmicsClientTypes.CacheBehavior? = nil,
+            cacheS3Uri: Swift.String? = nil,
+            creationTime: Foundation.Date? = nil,
+            id: Swift.String? = nil,
+            name: Swift.String? = nil,
+            status: OmicsClientTypes.RunCacheStatus? = nil
+        ) {
+            self.arn = arn
+            self.cacheBehavior = cacheBehavior
+            self.cacheS3Uri = cacheS3Uri
+            self.creationTime = creationTime
+            self.id = id
+            self.name = name
+            self.status = status
+        }
+    }
+}
+
+public struct ListRunCachesOutput: Swift.Sendable {
+    /// Details about each run cache in the response.
+    public var items: [OmicsClientTypes.RunCacheListItem]?
+    /// Pagination token to retrieve additional run caches. If the response does not have a nextTokenvalue, you have reached to the end of the list.
+    public var nextToken: Swift.String?
+
+    public init(
+        items: [OmicsClientTypes.RunCacheListItem]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.items = items
+        self.nextToken = nextToken
     }
 }
 
@@ -6639,8 +8478,7 @@ public struct ListRunGroupsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         name: Swift.String? = nil,
         startingToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.name = name
         self.startingToken = startingToken
@@ -6677,8 +8515,7 @@ extension OmicsClientTypes {
             maxGpus: Swift.Int? = nil,
             maxRuns: Swift.Int? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.creationTime = creationTime
             self.id = id
@@ -6700,14 +8537,15 @@ public struct ListRunGroupsOutput: Swift.Sendable {
     public init(
         items: [OmicsClientTypes.RunGroupListItem]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
 }
 
 public struct ListRunsInput: Swift.Sendable {
+    /// Filter by batch ID.
+    public var batchId: Swift.String?
     /// The maximum number of runs to return in one page of results.
     public var maxResults: Swift.Int?
     /// Filter the list by run name.
@@ -6720,13 +8558,14 @@ public struct ListRunsInput: Swift.Sendable {
     public var status: OmicsClientTypes.RunStatus?
 
     public init(
+        batchId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         name: Swift.String? = nil,
         runGroupId: Swift.String? = nil,
         startingToken: Swift.String? = nil,
         status: OmicsClientTypes.RunStatus? = nil
-    )
-    {
+    ) {
+        self.batchId = batchId
         self.maxResults = maxResults
         self.name = name
         self.runGroupId = runGroupId
@@ -6741,6 +8580,8 @@ extension OmicsClientTypes {
     public struct RunListItem: Swift.Sendable {
         /// The run's ARN.
         public var arn: Swift.String?
+        /// The run's batch ID.
+        public var batchId: Swift.String?
         /// When the run was created.
         public var creationTime: Foundation.Date?
         /// The run's ID.
@@ -6761,9 +8602,14 @@ extension OmicsClientTypes {
         public var storageType: OmicsClientTypes.StorageType?
         /// The run's workflow ID.
         public var workflowId: Swift.String?
+        /// The name of the workflow.
+        public var workflowName: Swift.String?
+        /// The name of the workflow version.
+        public var workflowVersionName: Swift.String?
 
         public init(
             arn: Swift.String? = nil,
+            batchId: Swift.String? = nil,
             creationTime: Foundation.Date? = nil,
             id: Swift.String? = nil,
             name: Swift.String? = nil,
@@ -6773,10 +8619,12 @@ extension OmicsClientTypes {
             stopTime: Foundation.Date? = nil,
             storageCapacity: Swift.Int? = nil,
             storageType: OmicsClientTypes.StorageType? = nil,
-            workflowId: Swift.String? = nil
-        )
-        {
+            workflowId: Swift.String? = nil,
+            workflowName: Swift.String? = nil,
+            workflowVersionName: Swift.String? = nil
+        ) {
             self.arn = arn
+            self.batchId = batchId
             self.creationTime = creationTime
             self.id = id
             self.name = name
@@ -6787,6 +8635,8 @@ extension OmicsClientTypes {
             self.storageCapacity = storageCapacity
             self.storageType = storageType
             self.workflowId = workflowId
+            self.workflowName = workflowName
+            self.workflowVersionName = workflowVersionName
         }
     }
 }
@@ -6800,10 +8650,136 @@ public struct ListRunsOutput: Swift.Sendable {
     public init(
         items: [OmicsClientTypes.RunListItem]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
+    }
+}
+
+extension OmicsClientTypes {
+
+    public enum SubmissionStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case cancelFailed
+        case cancelSuccess
+        case deleteFailed
+        case deleteSuccess
+        case failed
+        case success
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SubmissionStatus] {
+            return [
+                .cancelFailed,
+                .cancelSuccess,
+                .deleteFailed,
+                .deleteSuccess,
+                .failed,
+                .success
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .cancelFailed: return "CANCEL_FAILED"
+            case .cancelSuccess: return "CANCEL_SUCCESS"
+            case .deleteFailed: return "DELETE_FAILED"
+            case .deleteSuccess: return "DELETE_SUCCESS"
+            case .failed: return "FAILED"
+            case .success: return "SUCCESS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct ListRunsInBatchInput: Swift.Sendable {
+    /// The identifier portion of the run batch ARN.
+    /// This member is required.
+    public var batchId: Swift.String?
+    /// The maximum number of runs to return.
+    public var maxItems: Swift.Int?
+    /// Filter runs by the HealthOmics-generated run ID.
+    public var runId: Swift.String?
+    /// Filter runs by the customer-provided run setting ID.
+    public var runSettingId: Swift.String?
+    /// A pagination token returned from a prior ListRunsInBatch call.
+    public var startingToken: Swift.String?
+    /// Filter runs by submission status.
+    public var submissionStatus: OmicsClientTypes.SubmissionStatus?
+
+    public init(
+        batchId: Swift.String? = nil,
+        maxItems: Swift.Int? = nil,
+        runId: Swift.String? = nil,
+        runSettingId: Swift.String? = nil,
+        startingToken: Swift.String? = nil,
+        submissionStatus: OmicsClientTypes.SubmissionStatus? = nil
+    ) {
+        self.batchId = batchId
+        self.maxItems = maxItems
+        self.runId = runId
+        self.runSettingId = runSettingId
+        self.startingToken = startingToken
+        self.submissionStatus = submissionStatus
+    }
+}
+
+extension OmicsClientTypes {
+
+    /// A single run entry returned by ListRunsInBatch.
+    public struct RunBatchListItem: Swift.Sendable {
+        /// The unique ARN of the workflow run.
+        public var runArn: Swift.String?
+        /// The HealthOmics-generated identifier for the workflow run. Empty if submission failed.
+        public var runId: Swift.String?
+        /// The universally unique identifier (UUID) for the run.
+        public var runInternalUuid: Swift.String?
+        /// The customer-provided identifier for the run configuration. Use this to correlate results back to the input configuration provided in inlineSettings or s3UriSettings.
+        public var runSettingId: Swift.String?
+        /// A detailed message describing the submission failure.
+        public var submissionFailureMessage: Swift.String?
+        /// The error category for a failed submission. See the run-level failure table in the HealthOmics User Guide for details on each value.
+        public var submissionFailureReason: Swift.String?
+        /// The submission outcome for this run.
+        public var submissionStatus: OmicsClientTypes.SubmissionStatus?
+
+        public init(
+            runArn: Swift.String? = nil,
+            runId: Swift.String? = nil,
+            runInternalUuid: Swift.String? = nil,
+            runSettingId: Swift.String? = nil,
+            submissionFailureMessage: Swift.String? = nil,
+            submissionFailureReason: Swift.String? = nil,
+            submissionStatus: OmicsClientTypes.SubmissionStatus? = nil
+        ) {
+            self.runArn = runArn
+            self.runId = runId
+            self.runInternalUuid = runInternalUuid
+            self.runSettingId = runSettingId
+            self.submissionFailureMessage = submissionFailureMessage
+            self.submissionFailureReason = submissionFailureReason
+            self.submissionStatus = submissionStatus
+        }
+    }
+}
+
+public struct ListRunsInBatchOutput: Swift.Sendable {
+    /// A pagination token to retrieve the next page of results. Absent when the last run has been returned.
+    public var nextToken: Swift.String?
+    /// A list of run entries in the batch. See RunBatchListItem.
+    public var runs: [OmicsClientTypes.RunBatchListItem]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        runs: [OmicsClientTypes.RunBatchListItem]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.runs = runs
     }
 }
 
@@ -6823,8 +8799,7 @@ public struct ListRunTasksInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         startingToken: Swift.String? = nil,
         status: OmicsClientTypes.TaskStatus? = nil
-    )
-    {
+    ) {
         self.id = id
         self.maxResults = maxResults
         self.startingToken = startingToken
@@ -6836,6 +8811,10 @@ extension OmicsClientTypes {
 
     /// A workflow run task.
     public struct TaskListItem: Swift.Sendable {
+        /// Set to true if Amazon Web Services HealthOmics found a matching entry in the run cache for this task.
+        public var cacheHit: Swift.Bool?
+        /// The S3 URI of the cache location.
+        public var cacheS3Uri: Swift.String?
         /// The task's CPU count.
         public var cpus: Swift.Int?
         /// When the task was created.
@@ -6856,8 +8835,12 @@ extension OmicsClientTypes {
         public var stopTime: Foundation.Date?
         /// The task's ID.
         public var taskId: Swift.String?
+        /// The universally unique identifier (UUID) for the workflow task.
+        public var uuid: Swift.String?
 
         public init(
+            cacheHit: Swift.Bool? = nil,
+            cacheS3Uri: Swift.String? = nil,
             cpus: Swift.Int? = nil,
             creationTime: Foundation.Date? = nil,
             gpus: Swift.Int? = nil,
@@ -6867,9 +8850,11 @@ extension OmicsClientTypes {
             startTime: Foundation.Date? = nil,
             status: OmicsClientTypes.TaskStatus? = nil,
             stopTime: Foundation.Date? = nil,
-            taskId: Swift.String? = nil
-        )
-        {
+            taskId: Swift.String? = nil,
+            uuid: Swift.String? = nil
+        ) {
+            self.cacheHit = cacheHit
+            self.cacheS3Uri = cacheS3Uri
             self.cpus = cpus
             self.creationTime = creationTime
             self.gpus = gpus
@@ -6880,6 +8865,7 @@ extension OmicsClientTypes {
             self.status = status
             self.stopTime = stopTime
             self.taskId = taskId
+            self.uuid = uuid
         }
     }
 }
@@ -6893,8 +8879,7 @@ public struct ListRunTasksOutput: Swift.Sendable {
     public init(
         items: [OmicsClientTypes.TaskListItem]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
@@ -6910,16 +8895,27 @@ extension OmicsClientTypes {
         public var createdBefore: Foundation.Date?
         /// A name to filter on.
         public var name: Swift.String?
+        /// Filter results based on status.
+        public var status: OmicsClientTypes.SequenceStoreStatus?
+        /// Filter results based on stores updated after the specified time.
+        public var updatedAfter: Foundation.Date?
+        /// Filter results based on stores updated before the specified time.
+        public var updatedBefore: Foundation.Date?
 
         public init(
             createdAfter: Foundation.Date? = nil,
             createdBefore: Foundation.Date? = nil,
-            name: Swift.String? = nil
-        )
-        {
+            name: Swift.String? = nil,
+            status: OmicsClientTypes.SequenceStoreStatus? = nil,
+            updatedAfter: Foundation.Date? = nil,
+            updatedBefore: Foundation.Date? = nil
+        ) {
             self.createdAfter = createdAfter
             self.createdBefore = createdBefore
             self.name = name
+            self.status = status
+            self.updatedAfter = updatedAfter
+            self.updatedBefore = updatedBefore
         }
     }
 }
@@ -6936,8 +8932,7 @@ public struct ListSequenceStoresInput: Swift.Sendable {
         filter: OmicsClientTypes.SequenceStoreFilter? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.filter = filter
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -6967,6 +8962,12 @@ extension OmicsClientTypes {
         public var name: Swift.String?
         /// The store's server-side encryption (SSE) settings.
         public var sseConfig: OmicsClientTypes.SseConfig?
+        /// Status of the sequence store.
+        public var status: OmicsClientTypes.SequenceStoreStatus?
+        /// The status message of the sequence store.
+        public var statusMessage: Swift.String?
+        /// The last-updated time of the Sequence Store.
+        public var updateTime: Foundation.Date?
 
         public init(
             arn: Swift.String? = nil,
@@ -6976,9 +8977,11 @@ extension OmicsClientTypes {
             fallbackLocation: Swift.String? = nil,
             id: Swift.String? = nil,
             name: Swift.String? = nil,
-            sseConfig: OmicsClientTypes.SseConfig? = nil
-        )
-        {
+            sseConfig: OmicsClientTypes.SseConfig? = nil,
+            status: OmicsClientTypes.SequenceStoreStatus? = nil,
+            statusMessage: Swift.String? = nil,
+            updateTime: Foundation.Date? = nil
+        ) {
             self.arn = arn
             self.creationTime = creationTime
             self.description = description
@@ -6987,6 +8990,9 @@ extension OmicsClientTypes {
             self.id = id
             self.name = name
             self.sseConfig = sseConfig
+            self.status = status
+            self.statusMessage = statusMessage
+            self.updateTime = updateTime
         }
     }
 }
@@ -7001,8 +9007,7 @@ public struct ListSequenceStoresOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         sequenceStores: [OmicsClientTypes.SequenceStoreDetail]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.sequenceStores = sequenceStores
     }
@@ -7055,8 +9060,7 @@ public struct ListSharesInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         resourceOwner: OmicsClientTypes.ResourceOwner? = nil
-    )
-    {
+    ) {
         self.filter = filter
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -7074,8 +9078,7 @@ public struct ListSharesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         shares: [OmicsClientTypes.ShareDetails]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.shares = shares
     }
@@ -7088,8 +9091,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -7101,8 +9103,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -7119,8 +9120,7 @@ extension OmicsClientTypes {
         public init(
             status: OmicsClientTypes.JobStatus? = nil,
             storeName: Swift.String? = nil
-        )
-        {
+        ) {
             self.status = status
             self.storeName = storeName
         }
@@ -7142,8 +9142,7 @@ public struct ListVariantImportJobsInput: Swift.Sendable {
         ids: [Swift.String]? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.filter = filter
         self.ids = ids
         self.maxResults = maxResults
@@ -7190,8 +9189,7 @@ extension OmicsClientTypes {
             runLeftNormalization: Swift.Bool = false,
             status: OmicsClientTypes.JobStatus? = nil,
             updateTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.annotationFields = annotationFields
             self.completionTime = completionTime
             self.creationTime = creationTime
@@ -7214,8 +9212,7 @@ public struct ListVariantImportJobsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         variantImportJobs: [OmicsClientTypes.VariantImportJobItem]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.variantImportJobs = variantImportJobs
     }
@@ -7230,8 +9227,7 @@ extension OmicsClientTypes {
 
         public init(
             status: OmicsClientTypes.StoreStatus? = nil
-        )
-        {
+        ) {
             self.status = status
         }
     }
@@ -7252,8 +9248,7 @@ public struct ListVariantStoresInput: Swift.Sendable {
         ids: [Swift.String]? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.filter = filter
         self.ids = ids
         self.maxResults = maxResults
@@ -7311,8 +9306,7 @@ extension OmicsClientTypes {
             storeArn: Swift.String? = nil,
             storeSizeBytes: Swift.Int? = nil,
             updateTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.creationTime = creationTime
             self.description = description
             self.id = id
@@ -7337,8 +9331,7 @@ public struct ListVariantStoresOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         variantStores: [OmicsClientTypes.VariantStoreItem]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.variantStores = variantStores
     }
@@ -7359,8 +9352,7 @@ public struct ListWorkflowsInput: Swift.Sendable {
         name: Swift.String? = nil,
         startingToken: Swift.String? = nil,
         type: OmicsClientTypes.WorkflowType? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.name = name
         self.startingToken = startingToken
@@ -7398,8 +9390,7 @@ extension OmicsClientTypes {
             name: Swift.String? = nil,
             status: OmicsClientTypes.WorkflowStatus? = nil,
             type: OmicsClientTypes.WorkflowType? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.creationTime = creationTime
             self.digest = digest
@@ -7421,10 +9412,135 @@ public struct ListWorkflowsOutput: Swift.Sendable {
     public init(
         items: [OmicsClientTypes.WorkflowListItem]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
+    }
+}
+
+public struct ListWorkflowVersionsInput: Swift.Sendable {
+    /// The maximum number of workflows to return in one page of results.
+    public var maxResults: Swift.Int?
+    /// Specify the pagination token from a previous request to retrieve the next page of results.
+    public var startingToken: Swift.String?
+    /// The workflow type.
+    public var type: OmicsClientTypes.WorkflowType?
+    /// The workflow's ID. The workflowId is not the UUID.
+    /// This member is required.
+    public var workflowId: Swift.String?
+    /// The 12-digit account ID of the workflow owner. The workflow owner ID can be retrieved using the GetShare API operation. If you are the workflow owner, you do not need to include this ID.
+    public var workflowOwnerId: Swift.String?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        startingToken: Swift.String? = nil,
+        type: OmicsClientTypes.WorkflowType? = nil,
+        workflowId: Swift.String? = nil,
+        workflowOwnerId: Swift.String? = nil
+    ) {
+        self.maxResults = maxResults
+        self.startingToken = startingToken
+        self.type = type
+        self.workflowId = workflowId
+        self.workflowOwnerId = workflowOwnerId
+    }
+}
+
+extension OmicsClientTypes {
+
+    /// A list of workflow version items.
+    public struct WorkflowVersionListItem: Swift.Sendable {
+        /// ARN of the workflow version.
+        public var arn: Swift.String?
+        /// The creation time of the workflow version.
+        public var creationTime: Foundation.Date?
+        /// The description of the workflow version.
+        public var description: Swift.String?
+        /// The digist of the workflow version.
+        public var digest: Swift.String?
+        /// Metadata for the workflow version.
+        public var metadata: [Swift.String: Swift.String]?
+        /// The status of the workflow version.
+        public var status: OmicsClientTypes.WorkflowStatus?
+        /// The type of the workflow version.
+        public var type: OmicsClientTypes.WorkflowType?
+        /// The name of the workflow version.
+        public var versionName: Swift.String?
+        /// The workflow's ID.
+        public var workflowId: Swift.String?
+
+        public init(
+            arn: Swift.String? = nil,
+            creationTime: Foundation.Date? = nil,
+            description: Swift.String? = nil,
+            digest: Swift.String? = nil,
+            metadata: [Swift.String: Swift.String]? = nil,
+            status: OmicsClientTypes.WorkflowStatus? = nil,
+            type: OmicsClientTypes.WorkflowType? = nil,
+            versionName: Swift.String? = nil,
+            workflowId: Swift.String? = nil
+        ) {
+            self.arn = arn
+            self.creationTime = creationTime
+            self.description = description
+            self.digest = digest
+            self.metadata = metadata
+            self.status = status
+            self.type = type
+            self.versionName = versionName
+            self.workflowId = workflowId
+        }
+    }
+}
+
+public struct ListWorkflowVersionsOutput: Swift.Sendable {
+    /// A list of workflow version items.
+    public var items: [OmicsClientTypes.WorkflowVersionListItem]?
+    /// A pagination token that's included if more results are available.
+    public var nextToken: Swift.String?
+
+    public init(
+        items: [OmicsClientTypes.WorkflowVersionListItem]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.items = items
+        self.nextToken = nextToken
+    }
+}
+
+public struct PutS3AccessPolicyInput: Swift.Sendable {
+    /// The S3 access point ARN where you want to put the access policy.
+    /// This member is required.
+    public var s3AccessPointArn: Swift.String?
+    /// The resource policy that controls S3 access to the store.
+    /// This member is required.
+    public var s3AccessPolicy: Swift.String?
+
+    public init(
+        s3AccessPointArn: Swift.String? = nil,
+        s3AccessPolicy: Swift.String? = nil
+    ) {
+        self.s3AccessPointArn = s3AccessPointArn
+        self.s3AccessPolicy = s3AccessPolicy
+    }
+}
+
+public struct PutS3AccessPolicyOutput: Swift.Sendable {
+    /// The S3 access point ARN that now has the access policy.
+    public var s3AccessPointArn: Swift.String?
+    /// The Amazon Web Services-generated Sequence Store or Reference Store ID.
+    public var storeId: Swift.String?
+    /// The type of store associated with the access point.
+    public var storeType: OmicsClientTypes.StoreType?
+
+    public init(
+        s3AccessPointArn: Swift.String? = nil,
+        storeId: Swift.String? = nil,
+        storeType: OmicsClientTypes.StoreType? = nil
+    ) {
+        self.s3AccessPointArn = s3AccessPointArn
+        self.storeId = storeId
+        self.storeType = storeType
     }
 }
 
@@ -7448,8 +9564,7 @@ extension OmicsClientTypes {
             name: Swift.String? = nil,
             sourceFile: Swift.String? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.description = description
             self.name = name
             self.sourceFile = sourceFile
@@ -7476,8 +9591,7 @@ public struct StartReferenceImportJobInput: Swift.Sendable {
         referenceStoreId: Swift.String? = nil,
         roleArn: Swift.String? = nil,
         sources: [OmicsClientTypes.StartReferenceImportJobSourceItem]? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.referenceStoreId = referenceStoreId
         self.roleArn = roleArn
@@ -7508,13 +9622,93 @@ public struct StartReferenceImportJobOutput: Swift.Sendable {
         referenceStoreId: Swift.String? = nil,
         roleArn: Swift.String? = nil,
         status: OmicsClientTypes.ReferenceImportJobStatus? = nil
-    )
-    {
+    ) {
         self.creationTime = creationTime
         self.id = id
         self.referenceStoreId = referenceStoreId
         self.roleArn = roleArn
         self.status = status
+    }
+}
+
+public struct StartRunBatchInput: Swift.Sendable {
+    /// An optional user-friendly name for the run batch.
+    public var batchName: Swift.String?
+    /// The individual run configurations. Specify exactly one of inlineSettings or s3UriSettings. See BatchRunSettings.
+    /// This member is required.
+    public var batchRunSettings: OmicsClientTypes.BatchRunSettings?
+    /// Shared configuration applied to all runs in the batch. See DefaultRunSetting.
+    /// This member is required.
+    public var defaultRunSetting: OmicsClientTypes.DefaultRunSetting?
+    /// A client token used to deduplicate retry requests and prevent duplicate batches from being created.
+    /// This member is required.
+    public var requestId: Swift.String?
+    /// Amazon Web Services tags to associate with the batch resource. These tags are not inherited by individual runs. To tag individual runs, use defaultRunSetting.runTags.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        batchName: Swift.String? = nil,
+        batchRunSettings: OmicsClientTypes.BatchRunSettings? = nil,
+        defaultRunSetting: OmicsClientTypes.DefaultRunSetting? = nil,
+        requestId: Swift.String? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.batchName = batchName
+        self.batchRunSettings = batchRunSettings
+        self.defaultRunSetting = defaultRunSetting
+        self.requestId = requestId
+        self.tags = tags
+    }
+}
+
+public struct StartRunBatchOutput: Swift.Sendable {
+    /// The unique ARN of the run batch.
+    public var arn: Swift.String?
+    /// The identifier portion of the run batch ARN.
+    public var id: Swift.String?
+    /// The initial status of the run batch. Returns CREATING while the batch is being initialized.
+    public var status: OmicsClientTypes.BatchStatus?
+    /// Amazon Web Services tags associated with the run batch.
+    public var tags: [Swift.String: Swift.String]?
+    /// The universally unique identifier (UUID) for the run batch.
+    public var uuid: Swift.String?
+
+    public init(
+        arn: Swift.String? = nil,
+        id: Swift.String? = nil,
+        status: OmicsClientTypes.BatchStatus? = nil,
+        tags: [Swift.String: Swift.String]? = nil,
+        uuid: Swift.String? = nil
+    ) {
+        self.arn = arn
+        self.id = id
+        self.status = status
+        self.tags = tags
+        self.uuid = uuid
+    }
+}
+
+public struct UpdateRunCacheInput: Swift.Sendable {
+    /// Update the default run cache behavior.
+    public var cacheBehavior: OmicsClientTypes.CacheBehavior?
+    /// Update the run cache description.
+    public var description: Swift.String?
+    /// The identifier of the run cache you want to update.
+    /// This member is required.
+    public var id: Swift.String?
+    /// Update the name of the run cache.
+    public var name: Swift.String?
+
+    public init(
+        cacheBehavior: OmicsClientTypes.CacheBehavior? = nil,
+        description: Swift.String? = nil,
+        id: Swift.String? = nil,
+        name: Swift.String? = nil
+    ) {
+        self.cacheBehavior = cacheBehavior
+        self.description = description
+        self.id = id
+        self.name = name
     }
 }
 
@@ -7540,8 +9734,7 @@ public struct UpdateRunGroupInput: Swift.Sendable {
         maxGpus: Swift.Int? = nil,
         maxRuns: Swift.Int? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
         self.maxCpus = maxCpus
         self.maxDuration = maxDuration
@@ -7552,44 +9745,66 @@ public struct UpdateRunGroupInput: Swift.Sendable {
 }
 
 public struct StartRunInput: Swift.Sendable {
+    /// The cache behavior for the run. You specify this value if you want to override the default behavior for the cache. You had set the default value when you created the cache. For more information, see [Run cache behavior](https://docs.aws.amazon.com/omics/latest/dev/how-run-cache.html#run-cache-behavior) in the Amazon Web Services HealthOmics User Guide.
+    public var cacheBehavior: OmicsClientTypes.CacheBehavior?
+    /// Identifier of the cache associated with this run. If you don't specify a cache ID, no task outputs are cached for this run.
+    public var cacheId: Swift.String?
+    /// Optional configuration name to use for the workflow run.
+    public var configurationName: Swift.String?
+    /// Engine-specific settings for the workflow run. Use this field to specify configuration options that are specific to the workflow engine (for example, Nextflow profiles).
+    public var engineSettings: Smithy.Document?
     /// A log level for the run.
     public var logLevel: OmicsClientTypes.RunLogLevel?
-    /// A name for the run.
+    /// A name for the run. This is recommended to view and organize runs in the Amazon Web Services HealthOmics console and CloudWatch logs.
     public var name: Swift.String?
-    /// An output URI for the run.
+    /// Optional configuration for run networking behavior. If not specified, this will default to RESTRICTED.
+    public var networkingMode: OmicsClientTypes.NetworkingMode?
+    /// An output S3 URI for the run. The S3 bucket must be in the same region as the workflow. The role ARN must have permission to write to this S3 bucket.
+    /// This member is required.
     public var outputUri: Swift.String?
-    /// Parameters for the run.
+    /// Parameters for the run. The run needs all required parameters and can include optional parameters. The run cannot include any parameters that are not defined in the parameter template. To retrieve parameters from the run, use the GetRun API operation.
     public var parameters: Smithy.Document?
-    /// A priority for the run.
+    /// Use the run priority (highest: 1) to establish the order of runs in a run group when you start a run. If multiple runs share the same priority, the run that was initiated first will have the higher priority. Runs that do not belong to a run group can be assigned a priority. The priorities of these runs are ranked among other runs that are not in a run group. For more information, see [Run priority](https://docs.aws.amazon.com/omics/latest/dev/creating-run-groups.html#run-priority) in the Amazon Web Services HealthOmics User Guide.
     public var priority: Swift.Int?
-    /// To ensure that requests don't run multiple times, specify a unique ID for each request.
+    /// An idempotency token used to dedupe retry requests so that duplicate runs are not created.
     /// This member is required.
     public var requestId: Swift.String?
-    /// The retention mode for the run.
+    /// The retention mode for the run. The default value is RETAIN. Amazon Web Services HealthOmics stores a fixed number of runs that are available to the console and API. In the default mode (RETAIN), you need to remove runs manually when the number of run exceeds the maximum. If you set the retention mode to REMOVE, Amazon Web Services HealthOmics automatically removes runs (that have mode set to REMOVE) when the number of run exceeds the maximum. All run logs are available in CloudWatch logs, if you need information about a run that is no longer available to the API. For more information about retention mode, see [Specifying run retention mode](https://docs.aws.amazon.com/omics/latest/dev/starting-a-run.html) in the Amazon Web Services HealthOmics User Guide.
     public var retentionMode: OmicsClientTypes.RunRetentionMode?
-    /// A service role for the run.
+    /// A service role for the run. The roleArn requires access to Amazon Web Services HealthOmics, S3, Cloudwatch logs, and EC2. An example roleArn is arn:aws:iam::123456789012:role/omics-service-role-serviceRole-W8O1XMPL7QZ. In this example, the Amazon Web Services account ID is 123456789012 and the role name is omics-service-role-serviceRole-W8O1XMPL7QZ.
     /// This member is required.
     public var roleArn: Swift.String?
-    /// The run's group ID.
+    /// The run's group ID. Use a run group to cap the compute resources (and number of concurrent runs) for the runs that you add to the run group.
     public var runGroupId: Swift.String?
     /// The ID of a run to duplicate.
     public var runId: Swift.String?
-    /// A storage capacity for the run in gibibytes. This field is not required if the storage type is dynamic (the system ignores any value that you enter).
+    /// Optional configuration for enabling scratch ephemeral storage mounted at /tmp. If not specified, this will default to SHARED. This configuration is applicable only for CPU tasks. For tasks using GPUs, scratch storage is always LOCAL.
+    public var scratchStorageMode: OmicsClientTypes.ScratchStorageMode?
+    /// Optional inline policy json for scoping down permissions via a session policy on the IAM role provided in the roleArn parameter.
+    public var sessionPolicy: Swift.String?
+    /// The STATIC storage capacity (in gibibytes, GiB) for this run. The default run storage capacity is 1200 GiB. If your requested storage capacity is unavailable, the system rounds up the value to the nearest 1200 GiB multiple. If the requested storage capacity is still unavailable, the system rounds up the value to the nearest 2400 GiB multiple. This field is not required if the storage type is DYNAMIC (the system ignores any value that you enter).
     public var storageCapacity: Swift.Int?
-    /// The run's storage type. By default, the run uses STATIC storage type, which allocates a fixed amount of storage. If you set the storage type to DYNAMIC, HealthOmics dynamically scales the storage up or down, based on file system utilization.
+    /// The storage type for the run. If you set the storage type to DYNAMIC, Amazon Web Services HealthOmics dynamically scales the storage up or down, based on file system utilization. By default, the run uses STATIC storage type, which allocates a fixed amount of storage. For more information about DYNAMIC and STATIC storage, see [Run storage types](https://docs.aws.amazon.com/omics/latest/dev/workflows-run-types.html) in the Amazon Web Services HealthOmics User Guide.
     public var storageType: OmicsClientTypes.StorageType?
-    /// Tags for the run.
+    /// Tags for the run. You can add up to 50 tags per run. For more information, see [Adding a tag](https://docs.aws.amazon.com/omics/latest/dev/add-a-tag.html) in the Amazon Web Services HealthOmics User Guide.
     public var tags: [Swift.String: Swift.String]?
-    /// The run's workflow ID.
+    /// The run's workflow ID. The workflowId is not the UUID.
     public var workflowId: Swift.String?
-    /// The ID of the workflow owner.
+    /// The 12-digit account ID of the workflow owner that is used for running a shared workflow. The workflow owner ID can be retrieved using the GetShare API operation. If you are the workflow owner, you do not need to include this ID.
     public var workflowOwnerId: Swift.String?
-    /// The run's workflow type.
+    /// The run's workflow type. The workflowType must be specified if you are running a READY2RUN workflow. If you are running a PRIVATE workflow (default), you do not need to include the workflow type.
     public var workflowType: OmicsClientTypes.WorkflowType?
+    /// The name of the workflow version. Use workflow versions to track and organize changes to the workflow. If your workflow has multiple versions, the run uses the default version unless you specify a version name. To learn more, see [Workflow versioning](https://docs.aws.amazon.com/omics/latest/dev/workflow-versions.html) in the Amazon Web Services HealthOmics User Guide.
+    public var workflowVersionName: Swift.String?
 
     public init(
+        cacheBehavior: OmicsClientTypes.CacheBehavior? = nil,
+        cacheId: Swift.String? = nil,
+        configurationName: Swift.String? = nil,
+        engineSettings: Smithy.Document? = nil,
         logLevel: OmicsClientTypes.RunLogLevel? = nil,
         name: Swift.String? = nil,
+        networkingMode: OmicsClientTypes.NetworkingMode? = nil,
         outputUri: Swift.String? = nil,
         parameters: Smithy.Document? = nil,
         priority: Swift.Int? = nil,
@@ -7598,16 +9813,23 @@ public struct StartRunInput: Swift.Sendable {
         roleArn: Swift.String? = nil,
         runGroupId: Swift.String? = nil,
         runId: Swift.String? = nil,
+        scratchStorageMode: OmicsClientTypes.ScratchStorageMode? = nil,
+        sessionPolicy: Swift.String? = nil,
         storageCapacity: Swift.Int? = nil,
         storageType: OmicsClientTypes.StorageType? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         workflowId: Swift.String? = nil,
         workflowOwnerId: Swift.String? = nil,
-        workflowType: OmicsClientTypes.WorkflowType? = nil
-    )
-    {
+        workflowType: OmicsClientTypes.WorkflowType? = nil,
+        workflowVersionName: Swift.String? = nil
+    ) {
+        self.cacheBehavior = cacheBehavior
+        self.cacheId = cacheId
+        self.configurationName = configurationName
+        self.engineSettings = engineSettings
         self.logLevel = logLevel
         self.name = name
+        self.networkingMode = networkingMode
         self.outputUri = outputUri
         self.parameters = parameters
         self.priority = priority
@@ -7616,20 +9838,27 @@ public struct StartRunInput: Swift.Sendable {
         self.roleArn = roleArn
         self.runGroupId = runGroupId
         self.runId = runId
+        self.scratchStorageMode = scratchStorageMode
+        self.sessionPolicy = sessionPolicy
         self.storageCapacity = storageCapacity
         self.storageType = storageType
         self.tags = tags
         self.workflowId = workflowId
         self.workflowOwnerId = workflowOwnerId
         self.workflowType = workflowType
+        self.workflowVersionName = workflowVersionName
     }
 }
 
 public struct StartRunOutput: Swift.Sendable {
-    /// The run's ARN.
+    /// Unique resource identifier for the run.
     public var arn: Swift.String?
+    /// Configuration details for the workflow run.
+    public var configuration: OmicsClientTypes.ConfigurationDetails?
     /// The run's ID.
     public var id: Swift.String?
+    /// Networking mode for the workflow run.
+    public var networkingMode: Swift.String?
     /// The destination for workflow outputs.
     public var runOutputUri: Swift.String?
     /// The run's status.
@@ -7641,15 +9870,18 @@ public struct StartRunOutput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil,
+        configuration: OmicsClientTypes.ConfigurationDetails? = nil,
         id: Swift.String? = nil,
+        networkingMode: Swift.String? = nil,
         runOutputUri: Swift.String? = nil,
         status: OmicsClientTypes.RunStatus? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         uuid: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
+        self.configuration = configuration
         self.id = id
+        self.networkingMode = networkingMode
         self.runOutputUri = runOutputUri
         self.status = status
         self.tags = tags
@@ -7667,8 +9899,7 @@ extension OmicsClientTypes {
 
         public init(
             readSetId: Swift.String? = nil
-        )
-        {
+        ) {
             self.readSetId = readSetId
         }
     }
@@ -7688,8 +9919,7 @@ public struct StartReadSetActivationJobInput: Swift.Sendable {
         clientToken: Swift.String? = nil,
         sequenceStoreId: Swift.String? = nil,
         sources: [OmicsClientTypes.StartReadSetActivationJobSourceItem]? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.sequenceStoreId = sequenceStoreId
         self.sources = sources
@@ -7715,8 +9945,7 @@ public struct StartReadSetActivationJobOutput: Swift.Sendable {
         id: Swift.String? = nil,
         sequenceStoreId: Swift.String? = nil,
         status: OmicsClientTypes.ReadSetActivationJobStatus? = nil
-    )
-    {
+    ) {
         self.creationTime = creationTime
         self.id = id
         self.sequenceStoreId = sequenceStoreId
@@ -7746,8 +9975,7 @@ public struct StartReadSetExportJobInput: Swift.Sendable {
         roleArn: Swift.String? = nil,
         sequenceStoreId: Swift.String? = nil,
         sources: [OmicsClientTypes.ExportReadSet]? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.destination = destination
         self.roleArn = roleArn
@@ -7779,8 +10007,7 @@ public struct StartReadSetExportJobOutput: Swift.Sendable {
         id: Swift.String? = nil,
         sequenceStoreId: Swift.String? = nil,
         status: OmicsClientTypes.ReadSetExportJobStatus? = nil
-    )
-    {
+    ) {
         self.creationTime = creationTime
         self.destination = destination
         self.id = id
@@ -7826,8 +10053,7 @@ extension OmicsClientTypes {
             sourceFiles: OmicsClientTypes.SourceFiles? = nil,
             subjectId: Swift.String? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.description = description
             self.generatedFrom = generatedFrom
             self.name = name
@@ -7859,8 +10085,7 @@ public struct StartReadSetImportJobInput: Swift.Sendable {
         roleArn: Swift.String? = nil,
         sequenceStoreId: Swift.String? = nil,
         sources: [OmicsClientTypes.StartReadSetImportJobSourceItem]? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.roleArn = roleArn
         self.sequenceStoreId = sequenceStoreId
@@ -7891,13 +10116,110 @@ public struct StartReadSetImportJobOutput: Swift.Sendable {
         roleArn: Swift.String? = nil,
         sequenceStoreId: Swift.String? = nil,
         status: OmicsClientTypes.ReadSetImportJobStatus? = nil
-    )
-    {
+    ) {
         self.creationTime = creationTime
         self.id = id
         self.roleArn = roleArn
         self.sequenceStoreId = sequenceStoreId
         self.status = status
+    }
+}
+
+public struct UpdateSequenceStoreInput: Swift.Sendable {
+    /// To ensure that requests don't run multiple times, specify a unique token for each request.
+    public var clientToken: Swift.String?
+    /// A description for the sequence store.
+    public var description: Swift.String?
+    /// The S3 URI of a bucket and folder to store Read Sets that fail to upload.
+    public var fallbackLocation: Swift.String?
+    /// The ID of the sequence store.
+    /// This member is required.
+    public var id: Swift.String?
+    /// A name for the sequence store.
+    public var name: Swift.String?
+    /// The tags keys to propagate to the S3 objects associated with read sets in the sequence store.
+    public var propagatedSetLevelTags: [Swift.String]?
+    /// S3 access configuration parameters.
+    public var s3AccessConfig: OmicsClientTypes.S3AccessConfig?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        description: Swift.String? = nil,
+        fallbackLocation: Swift.String? = nil,
+        id: Swift.String? = nil,
+        name: Swift.String? = nil,
+        propagatedSetLevelTags: [Swift.String]? = nil,
+        s3AccessConfig: OmicsClientTypes.S3AccessConfig? = nil
+    ) {
+        self.clientToken = clientToken
+        self.description = description
+        self.fallbackLocation = fallbackLocation
+        self.id = id
+        self.name = name
+        self.propagatedSetLevelTags = propagatedSetLevelTags
+        self.s3AccessConfig = s3AccessConfig
+    }
+}
+
+public struct UpdateSequenceStoreOutput: Swift.Sendable {
+    /// The ARN of the sequence store.
+    /// This member is required.
+    public var arn: Swift.String?
+    /// The time when the store was created.
+    /// This member is required.
+    public var creationTime: Foundation.Date?
+    /// Description of the sequence store.
+    public var description: Swift.String?
+    /// The ETag algorithm family to use on ingested read sets.
+    public var eTagAlgorithmFamily: OmicsClientTypes.ETagAlgorithmFamily?
+    /// The S3 URI of a bucket and folder to store Read Sets that fail to upload.
+    public var fallbackLocation: Swift.String?
+    /// The ID of the sequence store.
+    /// This member is required.
+    public var id: Swift.String?
+    /// The name of the sequence store.
+    public var name: Swift.String?
+    /// The tags keys to propagate to the S3 objects associated with read sets in the sequence store.
+    public var propagatedSetLevelTags: [Swift.String]?
+    /// The S3 access metadata of the sequence store.
+    public var s3Access: OmicsClientTypes.SequenceStoreS3Access?
+    /// Server-side encryption (SSE) settings for a store.
+    public var sseConfig: OmicsClientTypes.SseConfig?
+    /// The status of the sequence store.
+    public var status: OmicsClientTypes.SequenceStoreStatus?
+    /// The status message of the sequence store.
+    public var statusMessage: Swift.String?
+    /// The last-updated time of the Sequence Store.
+    public var updateTime: Foundation.Date?
+
+    public init(
+        arn: Swift.String? = nil,
+        creationTime: Foundation.Date? = nil,
+        description: Swift.String? = nil,
+        eTagAlgorithmFamily: OmicsClientTypes.ETagAlgorithmFamily? = nil,
+        fallbackLocation: Swift.String? = nil,
+        id: Swift.String? = nil,
+        name: Swift.String? = nil,
+        propagatedSetLevelTags: [Swift.String]? = nil,
+        s3Access: OmicsClientTypes.SequenceStoreS3Access? = nil,
+        sseConfig: OmicsClientTypes.SseConfig? = nil,
+        status: OmicsClientTypes.SequenceStoreStatus? = nil,
+        statusMessage: Swift.String? = nil,
+        updateTime: Foundation.Date? = nil
+    ) {
+        self.arn = arn
+        self.creationTime = creationTime
+        self.description = description
+        self.eTagAlgorithmFamily = eTagAlgorithmFamily
+        self.fallbackLocation = fallbackLocation
+        self.id = id
+        self.name = name
+        self.propagatedSetLevelTags = propagatedSetLevelTags
+        self.s3Access = s3Access
+        self.sseConfig = sseConfig
+        self.status = status
+        self.statusMessage = statusMessage
+        self.updateTime = updateTime
     }
 }
 
@@ -7924,8 +10246,7 @@ public struct UploadReadSetPartInput: Swift.Sendable {
         payload: Smithy.ByteStream? = nil,
         sequenceStoreId: Swift.String? = nil,
         uploadId: Swift.String? = nil
-    )
-    {
+    ) {
         self.partNumber = partNumber
         self.partSource = partSource
         self.payload = payload
@@ -7941,8 +10262,7 @@ public struct UploadReadSetPartOutput: Swift.Sendable {
 
     public init(
         checksum: Swift.String? = nil
-    )
-    {
+    ) {
         self.checksum = checksum
     }
 }
@@ -7958,8 +10278,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -7981,8 +10300,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -8003,8 +10321,7 @@ extension OmicsClientTypes {
 
         public init(
             source: Swift.String? = nil
-        )
-        {
+        ) {
             self.source = source
         }
     }
@@ -8031,8 +10348,7 @@ public struct StartVariantImportJobInput: Swift.Sendable {
         items: [OmicsClientTypes.VariantImportItemSource]? = nil,
         roleArn: Swift.String? = nil,
         runLeftNormalization: Swift.Bool? = false
-    )
-    {
+    ) {
         self.annotationFields = annotationFields
         self.destinationName = destinationName
         self.items = items
@@ -8048,8 +10364,7 @@ public struct StartVariantImportJobOutput: Swift.Sendable {
 
     public init(
         jobId: Swift.String? = nil
-    )
-    {
+    ) {
         self.jobId = jobId
     }
 }
@@ -8064,8 +10379,7 @@ public struct UpdateVariantStoreInput: Swift.Sendable {
     public init(
         description: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.description = description
         self.name = name
     }
@@ -8102,8 +10416,7 @@ public struct UpdateVariantStoreOutput: Swift.Sendable {
         reference: OmicsClientTypes.ReferenceItem? = nil,
         status: OmicsClientTypes.StoreStatus? = nil,
         updateTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.creationTime = creationTime
         self.description = description
         self.id = id
@@ -8122,16 +10435,60 @@ public struct UpdateWorkflowInput: Swift.Sendable {
     public var id: Swift.String?
     /// A name for the workflow.
     public var name: Swift.String?
+    /// The markdown content for the workflow's README file. This provides documentation and usage information for users of the workflow.
+    public var readmeMarkdown: Swift.String?
+    /// The default static storage capacity (in gibibytes) for runs that use this workflow or workflow version.
+    public var storageCapacity: Swift.Int?
+    /// The default storage type for runs that use this workflow. STATIC storage allocates a fixed amount of storage. DYNAMIC storage dynamically scales the storage up or down, based on file system utilization. For more information about static and dynamic storage, see [Running workflows](https://docs.aws.amazon.com/omics/latest/dev/Using-workflows.html) in the Amazon Web Services HealthOmics User Guide.
+    public var storageType: OmicsClientTypes.StorageType?
 
     public init(
         description: Swift.String? = nil,
         id: Swift.String? = nil,
-        name: Swift.String? = nil
-    )
-    {
+        name: Swift.String? = nil,
+        readmeMarkdown: Swift.String? = nil,
+        storageCapacity: Swift.Int? = nil,
+        storageType: OmicsClientTypes.StorageType? = nil
+    ) {
         self.description = description
         self.id = id
         self.name = name
+        self.readmeMarkdown = readmeMarkdown
+        self.storageCapacity = storageCapacity
+        self.storageType = storageType
+    }
+}
+
+public struct UpdateWorkflowVersionInput: Swift.Sendable {
+    /// Description of the workflow version.
+    public var description: Swift.String?
+    /// The markdown content for the workflow version's README file. This provides documentation and usage information for users of this specific workflow version.
+    public var readmeMarkdown: Swift.String?
+    /// The default static storage capacity (in gibibytes) for runs that use this workflow version. The storageCapacity can be overwritten at run time. The storage capacity is not required for runs with a DYNAMIC storage type.
+    public var storageCapacity: Swift.Int?
+    /// The default storage type for runs that use this workflow version. The storageType can be overridden at run time. DYNAMIC storage dynamically scales the storage up or down, based on file system utilization. STATIC storage allocates a fixed amount of storage. For more information about dynamic and static storage types, see [Run storage types](https://docs.aws.amazon.com/omics/latest/dev/workflows-run-types.html) in the in the Amazon Web Services HealthOmics User Guide .
+    public var storageType: OmicsClientTypes.StorageType?
+    /// The name of the workflow version.
+    /// This member is required.
+    public var versionName: Swift.String?
+    /// The workflow's ID. The workflowId is not the UUID.
+    /// This member is required.
+    public var workflowId: Swift.String?
+
+    public init(
+        description: Swift.String? = nil,
+        readmeMarkdown: Swift.String? = nil,
+        storageCapacity: Swift.Int? = nil,
+        storageType: OmicsClientTypes.StorageType? = nil,
+        versionName: Swift.String? = nil,
+        workflowId: Swift.String? = nil
+    ) {
+        self.description = description
+        self.readmeMarkdown = readmeMarkdown
+        self.storageCapacity = storageCapacity
+        self.storageType = storageType
+        self.versionName = versionName
+        self.workflowId = workflowId
     }
 }
 
@@ -8188,6 +10545,13 @@ extension CancelRunInput {
     }
 }
 
+extension CancelRunBatchInput {
+
+    static func urlPathProvider(_ value: CancelRunBatchInput) -> Swift.String? {
+        return "/runBatch/cancel"
+    }
+}
+
 extension CancelVariantImportJobInput {
 
     static func urlPathProvider(_ value: CancelVariantImportJobInput) -> Swift.String? {
@@ -8228,6 +10592,13 @@ extension CreateAnnotationStoreVersionInput {
     }
 }
 
+extension CreateConfigurationInput {
+
+    static func urlPathProvider(_ value: CreateConfigurationInput) -> Swift.String? {
+        return "/configuration"
+    }
+}
+
 extension CreateMultipartReadSetUploadInput {
 
     static func urlPathProvider(_ value: CreateMultipartReadSetUploadInput) -> Swift.String? {
@@ -8242,6 +10613,13 @@ extension CreateReferenceStoreInput {
 
     static func urlPathProvider(_ value: CreateReferenceStoreInput) -> Swift.String? {
         return "/referencestore"
+    }
+}
+
+extension CreateRunCacheInput {
+
+    static func urlPathProvider(_ value: CreateRunCacheInput) -> Swift.String? {
+        return "/runCache"
     }
 }
 
@@ -8277,6 +10655,16 @@ extension CreateWorkflowInput {
 
     static func urlPathProvider(_ value: CreateWorkflowInput) -> Swift.String? {
         return "/workflow"
+    }
+}
+
+extension CreateWorkflowVersionInput {
+
+    static func urlPathProvider(_ value: CreateWorkflowVersionInput) -> Swift.String? {
+        guard let workflowId = value.workflowId else {
+            return nil
+        }
+        return "/workflow/\(workflowId.urlPercentEncoding())/version"
     }
 }
 
@@ -8324,6 +10712,26 @@ extension DeleteAnnotationStoreVersionsInput {
     }
 }
 
+extension DeleteBatchInput {
+
+    static func urlPathProvider(_ value: DeleteBatchInput) -> Swift.String? {
+        guard let batchId = value.batchId else {
+            return nil
+        }
+        return "/runBatch/\(batchId.urlPercentEncoding())"
+    }
+}
+
+extension DeleteConfigurationInput {
+
+    static func urlPathProvider(_ value: DeleteConfigurationInput) -> Swift.String? {
+        guard let name = value.name else {
+            return nil
+        }
+        return "/configuration/\(name.urlPercentEncoding())"
+    }
+}
+
 extension DeleteReferenceInput {
 
     static func urlPathProvider(_ value: DeleteReferenceInput) -> Swift.String? {
@@ -8357,6 +10765,23 @@ extension DeleteRunInput {
     }
 }
 
+extension DeleteRunBatchInput {
+
+    static func urlPathProvider(_ value: DeleteRunBatchInput) -> Swift.String? {
+        return "/runBatch/delete"
+    }
+}
+
+extension DeleteRunCacheInput {
+
+    static func urlPathProvider(_ value: DeleteRunCacheInput) -> Swift.String? {
+        guard let id = value.id else {
+            return nil
+        }
+        return "/runCache/\(id.urlPercentEncoding())"
+    }
+}
+
 extension DeleteRunGroupInput {
 
     static func urlPathProvider(_ value: DeleteRunGroupInput) -> Swift.String? {
@@ -8364,6 +10789,16 @@ extension DeleteRunGroupInput {
             return nil
         }
         return "/runGroup/\(id.urlPercentEncoding())"
+    }
+}
+
+extension DeleteS3AccessPolicyInput {
+
+    static func urlPathProvider(_ value: DeleteS3AccessPolicyInput) -> Swift.String? {
+        guard let s3AccessPointArn = value.s3AccessPointArn else {
+            return nil
+        }
+        return "/s3accesspolicy/\(s3AccessPointArn.urlPercentEncoding())"
     }
 }
 
@@ -8419,6 +10854,19 @@ extension DeleteWorkflowInput {
     }
 }
 
+extension DeleteWorkflowVersionInput {
+
+    static func urlPathProvider(_ value: DeleteWorkflowVersionInput) -> Swift.String? {
+        guard let workflowId = value.workflowId else {
+            return nil
+        }
+        guard let versionName = value.versionName else {
+            return nil
+        }
+        return "/workflow/\(workflowId.urlPercentEncoding())/version/\(versionName.urlPercentEncoding())"
+    }
+}
+
 extension GetAnnotationImportJobInput {
 
     static func urlPathProvider(_ value: GetAnnotationImportJobInput) -> Swift.String? {
@@ -8449,6 +10897,26 @@ extension GetAnnotationStoreVersionInput {
             return nil
         }
         return "/annotationStore/\(name.urlPercentEncoding())/version/\(versionName.urlPercentEncoding())"
+    }
+}
+
+extension GetBatchInput {
+
+    static func urlPathProvider(_ value: GetBatchInput) -> Swift.String? {
+        guard let batchId = value.batchId else {
+            return nil
+        }
+        return "/runBatch/\(batchId.urlPercentEncoding())"
+    }
+}
+
+extension GetConfigurationInput {
+
+    static func urlPathProvider(_ value: GetConfigurationInput) -> Swift.String? {
+        guard let name = value.name else {
+            return nil
+        }
+        return "/configuration/\(name.urlPercentEncoding())"
     }
 }
 
@@ -8637,6 +11105,16 @@ extension GetRunInput {
     }
 }
 
+extension GetRunCacheInput {
+
+    static func urlPathProvider(_ value: GetRunCacheInput) -> Swift.String? {
+        guard let id = value.id else {
+            return nil
+        }
+        return "/runCache/\(id.urlPercentEncoding())"
+    }
+}
+
 extension GetRunGroupInput {
 
     static func urlPathProvider(_ value: GetRunGroupInput) -> Swift.String? {
@@ -8657,6 +11135,16 @@ extension GetRunTaskInput {
             return nil
         }
         return "/run/\(id.urlPercentEncoding())/task/\(taskId.urlPercentEncoding())"
+    }
+}
+
+extension GetS3AccessPolicyInput {
+
+    static func urlPathProvider(_ value: GetS3AccessPolicyInput) -> Swift.String? {
+        guard let s3AccessPointArn = value.s3AccessPointArn else {
+            return nil
+        }
+        return "/s3accesspolicy/\(s3AccessPointArn.urlPercentEncoding())"
     }
 }
 
@@ -8713,6 +11201,41 @@ extension GetWorkflowInput {
 extension GetWorkflowInput {
 
     static func queryItemProvider(_ value: GetWorkflowInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let workflowOwnerId = value.workflowOwnerId {
+            let workflowOwnerIdQueryItem = Smithy.URIQueryItem(name: "workflowOwnerId".urlPercentEncoding(), value: Swift.String(workflowOwnerId).urlPercentEncoding())
+            items.append(workflowOwnerIdQueryItem)
+        }
+        if let type = value.type {
+            let typeQueryItem = Smithy.URIQueryItem(name: "type".urlPercentEncoding(), value: Swift.String(type.rawValue).urlPercentEncoding())
+            items.append(typeQueryItem)
+        }
+        if let export = value.export {
+            export.forEach { queryItemValue in
+                let queryItem = Smithy.URIQueryItem(name: "export".urlPercentEncoding(), value: Swift.String(queryItemValue.rawValue).urlPercentEncoding())
+                items.append(queryItem)
+            }
+        }
+        return items
+    }
+}
+
+extension GetWorkflowVersionInput {
+
+    static func urlPathProvider(_ value: GetWorkflowVersionInput) -> Swift.String? {
+        guard let workflowId = value.workflowId else {
+            return nil
+        }
+        guard let versionName = value.versionName else {
+            return nil
+        }
+        return "/workflow/\(workflowId.urlPercentEncoding())/version/\(versionName.urlPercentEncoding())"
+    }
+}
+
+extension GetWorkflowVersionInput {
+
+    static func queryItemProvider(_ value: GetWorkflowVersionInput) throws -> [Smithy.URIQueryItem] {
         var items = [Smithy.URIQueryItem]()
         if let workflowOwnerId = value.workflowOwnerId {
             let workflowOwnerIdQueryItem = Smithy.URIQueryItem(name: "workflowOwnerId".urlPercentEncoding(), value: Swift.String(workflowOwnerId).urlPercentEncoding())
@@ -8799,6 +11322,64 @@ extension ListAnnotationStoreVersionsInput {
         if let nextToken = value.nextToken {
             let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
             items.append(nextTokenQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListBatchInput {
+
+    static func urlPathProvider(_ value: ListBatchInput) -> Swift.String? {
+        return "/runBatch"
+    }
+}
+
+extension ListBatchInput {
+
+    static func queryItemProvider(_ value: ListBatchInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let startingToken = value.startingToken {
+            let startingTokenQueryItem = Smithy.URIQueryItem(name: "startingToken".urlPercentEncoding(), value: Swift.String(startingToken).urlPercentEncoding())
+            items.append(startingTokenQueryItem)
+        }
+        if let maxItems = value.maxItems {
+            let maxItemsQueryItem = Smithy.URIQueryItem(name: "maxItems".urlPercentEncoding(), value: Swift.String(maxItems).urlPercentEncoding())
+            items.append(maxItemsQueryItem)
+        }
+        if let name = value.name {
+            let nameQueryItem = Smithy.URIQueryItem(name: "name".urlPercentEncoding(), value: Swift.String(name).urlPercentEncoding())
+            items.append(nameQueryItem)
+        }
+        if let runGroupId = value.runGroupId {
+            let runGroupIdQueryItem = Smithy.URIQueryItem(name: "runGroupId".urlPercentEncoding(), value: Swift.String(runGroupId).urlPercentEncoding())
+            items.append(runGroupIdQueryItem)
+        }
+        if let status = value.status {
+            let statusQueryItem = Smithy.URIQueryItem(name: "status".urlPercentEncoding(), value: Swift.String(status.rawValue).urlPercentEncoding())
+            items.append(statusQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListConfigurationsInput {
+
+    static func urlPathProvider(_ value: ListConfigurationsInput) -> Swift.String? {
+        return "/configuration"
+    }
+}
+
+extension ListConfigurationsInput {
+
+    static func queryItemProvider(_ value: ListConfigurationsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let startingToken = value.startingToken {
+            let startingTokenQueryItem = Smithy.URIQueryItem(name: "startingToken".urlPercentEncoding(), value: Swift.String(startingToken).urlPercentEncoding())
+            items.append(startingTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
         }
         return items
     }
@@ -9038,6 +11619,29 @@ extension ListReferenceStoresInput {
     }
 }
 
+extension ListRunCachesInput {
+
+    static func urlPathProvider(_ value: ListRunCachesInput) -> Swift.String? {
+        return "/runCache"
+    }
+}
+
+extension ListRunCachesInput {
+
+    static func queryItemProvider(_ value: ListRunCachesInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let startingToken = value.startingToken {
+            let startingTokenQueryItem = Smithy.URIQueryItem(name: "startingToken".urlPercentEncoding(), value: Swift.String(startingToken).urlPercentEncoding())
+            items.append(startingTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
+    }
+}
+
 extension ListRunGroupsInput {
 
     static func urlPathProvider(_ value: ListRunGroupsInput) -> Swift.String? {
@@ -9088,6 +11692,10 @@ extension ListRunsInput {
             let nameQueryItem = Smithy.URIQueryItem(name: "name".urlPercentEncoding(), value: Swift.String(name).urlPercentEncoding())
             items.append(nameQueryItem)
         }
+        if let batchId = value.batchId {
+            let batchIdQueryItem = Smithy.URIQueryItem(name: "batchId".urlPercentEncoding(), value: Swift.String(batchId).urlPercentEncoding())
+            items.append(batchIdQueryItem)
+        }
         if let runGroupId = value.runGroupId {
             let runGroupIdQueryItem = Smithy.URIQueryItem(name: "runGroupId".urlPercentEncoding(), value: Swift.String(runGroupId).urlPercentEncoding())
             items.append(runGroupIdQueryItem)
@@ -9095,6 +11703,44 @@ extension ListRunsInput {
         if let status = value.status {
             let statusQueryItem = Smithy.URIQueryItem(name: "status".urlPercentEncoding(), value: Swift.String(status.rawValue).urlPercentEncoding())
             items.append(statusQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListRunsInBatchInput {
+
+    static func urlPathProvider(_ value: ListRunsInBatchInput) -> Swift.String? {
+        guard let batchId = value.batchId else {
+            return nil
+        }
+        return "/runBatch/\(batchId.urlPercentEncoding())/run"
+    }
+}
+
+extension ListRunsInBatchInput {
+
+    static func queryItemProvider(_ value: ListRunsInBatchInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let startingToken = value.startingToken {
+            let startingTokenQueryItem = Smithy.URIQueryItem(name: "startingToken".urlPercentEncoding(), value: Swift.String(startingToken).urlPercentEncoding())
+            items.append(startingTokenQueryItem)
+        }
+        if let maxItems = value.maxItems {
+            let maxItemsQueryItem = Smithy.URIQueryItem(name: "maxItems".urlPercentEncoding(), value: Swift.String(maxItems).urlPercentEncoding())
+            items.append(maxItemsQueryItem)
+        }
+        if let submissionStatus = value.submissionStatus {
+            let submissionStatusQueryItem = Smithy.URIQueryItem(name: "submissionStatus".urlPercentEncoding(), value: Swift.String(submissionStatus.rawValue).urlPercentEncoding())
+            items.append(submissionStatusQueryItem)
+        }
+        if let runSettingId = value.runSettingId {
+            let runSettingIdQueryItem = Smithy.URIQueryItem(name: "runSettingId".urlPercentEncoding(), value: Swift.String(runSettingId).urlPercentEncoding())
+            items.append(runSettingIdQueryItem)
+        }
+        if let runId = value.runId {
+            let runIdQueryItem = Smithy.URIQueryItem(name: "runId".urlPercentEncoding(), value: Swift.String(runId).urlPercentEncoding())
+            items.append(runIdQueryItem)
         }
         return items
     }
@@ -9263,6 +11909,50 @@ extension ListWorkflowsInput {
     }
 }
 
+extension ListWorkflowVersionsInput {
+
+    static func urlPathProvider(_ value: ListWorkflowVersionsInput) -> Swift.String? {
+        guard let workflowId = value.workflowId else {
+            return nil
+        }
+        return "/workflow/\(workflowId.urlPercentEncoding())/version"
+    }
+}
+
+extension ListWorkflowVersionsInput {
+
+    static func queryItemProvider(_ value: ListWorkflowVersionsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let workflowOwnerId = value.workflowOwnerId {
+            let workflowOwnerIdQueryItem = Smithy.URIQueryItem(name: "workflowOwnerId".urlPercentEncoding(), value: Swift.String(workflowOwnerId).urlPercentEncoding())
+            items.append(workflowOwnerIdQueryItem)
+        }
+        if let startingToken = value.startingToken {
+            let startingTokenQueryItem = Smithy.URIQueryItem(name: "startingToken".urlPercentEncoding(), value: Swift.String(startingToken).urlPercentEncoding())
+            items.append(startingTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        if let type = value.type {
+            let typeQueryItem = Smithy.URIQueryItem(name: "type".urlPercentEncoding(), value: Swift.String(type.rawValue).urlPercentEncoding())
+            items.append(typeQueryItem)
+        }
+        return items
+    }
+}
+
+extension PutS3AccessPolicyInput {
+
+    static func urlPathProvider(_ value: PutS3AccessPolicyInput) -> Swift.String? {
+        guard let s3AccessPointArn = value.s3AccessPointArn else {
+            return nil
+        }
+        return "/s3accesspolicy/\(s3AccessPointArn.urlPercentEncoding())"
+    }
+}
+
 extension StartAnnotationImportJobInput {
 
     static func urlPathProvider(_ value: StartAnnotationImportJobInput) -> Swift.String? {
@@ -9314,6 +12004,13 @@ extension StartRunInput {
 
     static func urlPathProvider(_ value: StartRunInput) -> Swift.String? {
         return "/run"
+    }
+}
+
+extension StartRunBatchInput {
+
+    static func urlPathProvider(_ value: StartRunBatchInput) -> Swift.String? {
+        return "/runBatch"
     }
 }
 
@@ -9383,6 +12080,16 @@ extension UpdateAnnotationStoreVersionInput {
     }
 }
 
+extension UpdateRunCacheInput {
+
+    static func urlPathProvider(_ value: UpdateRunCacheInput) -> Swift.String? {
+        guard let id = value.id else {
+            return nil
+        }
+        return "/runCache/\(id.urlPercentEncoding())"
+    }
+}
+
 extension UpdateRunGroupInput {
 
     static func urlPathProvider(_ value: UpdateRunGroupInput) -> Swift.String? {
@@ -9390,6 +12097,16 @@ extension UpdateRunGroupInput {
             return nil
         }
         return "/runGroup/\(id.urlPercentEncoding())"
+    }
+}
+
+extension UpdateSequenceStoreInput {
+
+    static func urlPathProvider(_ value: UpdateSequenceStoreInput) -> Swift.String? {
+        guard let id = value.id else {
+            return nil
+        }
+        return "/sequencestore/\(id.urlPercentEncoding())"
     }
 }
 
@@ -9410,6 +12127,19 @@ extension UpdateWorkflowInput {
             return nil
         }
         return "/workflow/\(id.urlPercentEncoding())"
+    }
+}
+
+extension UpdateWorkflowVersionInput {
+
+    static func urlPathProvider(_ value: UpdateWorkflowVersionInput) -> Swift.String? {
+        guard let workflowId = value.workflowId else {
+            return nil
+        }
+        guard let versionName = value.versionName else {
+            return nil
+        }
+        return "/workflow/\(workflowId.urlPercentEncoding())/version/\(versionName.urlPercentEncoding())"
     }
 }
 
@@ -9454,6 +12184,14 @@ extension BatchDeleteReadSetInput {
     }
 }
 
+extension CancelRunBatchInput {
+
+    static func write(value: CancelRunBatchInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["batchId"].write(value.batchId)
+    }
+}
+
 extension CompleteMultipartReadSetUploadInput {
 
     static func write(value: CompleteMultipartReadSetUploadInput?, to writer: SmithyJSON.Writer) throws {
@@ -9488,6 +12226,18 @@ extension CreateAnnotationStoreVersionInput {
     }
 }
 
+extension CreateConfigurationInput {
+
+    static func write(value: CreateConfigurationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["description"].write(value.description)
+        try writer["name"].write(value.name)
+        try writer["requestId"].write(value.requestId)
+        try writer["runConfigurations"].write(value.runConfigurations, with: OmicsClientTypes.RunConfigurations.write(value:to:))
+        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
 extension CreateMultipartReadSetUploadInput {
 
     static func write(value: CreateMultipartReadSetUploadInput?, to writer: SmithyJSON.Writer) throws {
@@ -9516,6 +12266,20 @@ extension CreateReferenceStoreInput {
     }
 }
 
+extension CreateRunCacheInput {
+
+    static func write(value: CreateRunCacheInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["cacheBehavior"].write(value.cacheBehavior)
+        try writer["cacheBucketOwnerId"].write(value.cacheBucketOwnerId)
+        try writer["cacheS3Location"].write(value.cacheS3Location)
+        try writer["description"].write(value.description)
+        try writer["name"].write(value.name)
+        try writer["requestId"].write(value.requestId)
+        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
 extension CreateRunGroupInput {
 
     static func write(value: CreateRunGroupInput?, to writer: SmithyJSON.Writer) throws {
@@ -9539,6 +12303,8 @@ extension CreateSequenceStoreInput {
         try writer["eTagAlgorithmFamily"].write(value.eTagAlgorithmFamily)
         try writer["fallbackLocation"].write(value.fallbackLocation)
         try writer["name"].write(value.name)
+        try writer["propagatedSetLevelTags"].writeList(value.propagatedSetLevelTags, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["s3AccessConfig"].write(value.s3AccessConfig, with: OmicsClientTypes.S3AccessConfig.write(value:to:))
         try writer["sseConfig"].write(value.sseConfig, with: OmicsClientTypes.SseConfig.write(value:to:))
         try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
     }
@@ -9571,6 +12337,9 @@ extension CreateWorkflowInput {
     static func write(value: CreateWorkflowInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["accelerators"].write(value.accelerators)
+        try writer["containerRegistryMap"].write(value.containerRegistryMap, with: OmicsClientTypes.ContainerRegistryMap.write(value:to:))
+        try writer["containerRegistryMapUri"].write(value.containerRegistryMapUri)
+        try writer["definitionRepository"].write(value.definitionRepository, with: OmicsClientTypes.DefinitionRepository.write(value:to:))
         try writer["definitionUri"].write(value.definitionUri)
         try writer["definitionZip"].write(value.definitionZip)
         try writer["description"].write(value.description)
@@ -9578,9 +12347,42 @@ extension CreateWorkflowInput {
         try writer["main"].write(value.main)
         try writer["name"].write(value.name)
         try writer["parameterTemplate"].writeMap(value.parameterTemplate, valueWritingClosure: OmicsClientTypes.WorkflowParameter.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["parameterTemplatePath"].write(value.parameterTemplatePath)
+        try writer["readmeMarkdown"].write(value.readmeMarkdown)
+        try writer["readmePath"].write(value.readmePath)
+        try writer["readmeUri"].write(value.readmeUri)
         try writer["requestId"].write(value.requestId)
         try writer["storageCapacity"].write(value.storageCapacity)
+        try writer["storageType"].write(value.storageType)
         try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["workflowBucketOwnerId"].write(value.workflowBucketOwnerId)
+    }
+}
+
+extension CreateWorkflowVersionInput {
+
+    static func write(value: CreateWorkflowVersionInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["accelerators"].write(value.accelerators)
+        try writer["containerRegistryMap"].write(value.containerRegistryMap, with: OmicsClientTypes.ContainerRegistryMap.write(value:to:))
+        try writer["containerRegistryMapUri"].write(value.containerRegistryMapUri)
+        try writer["definitionRepository"].write(value.definitionRepository, with: OmicsClientTypes.DefinitionRepository.write(value:to:))
+        try writer["definitionUri"].write(value.definitionUri)
+        try writer["definitionZip"].write(value.definitionZip)
+        try writer["description"].write(value.description)
+        try writer["engine"].write(value.engine)
+        try writer["main"].write(value.main)
+        try writer["parameterTemplate"].writeMap(value.parameterTemplate, valueWritingClosure: OmicsClientTypes.WorkflowParameter.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["parameterTemplatePath"].write(value.parameterTemplatePath)
+        try writer["readmeMarkdown"].write(value.readmeMarkdown)
+        try writer["readmePath"].write(value.readmePath)
+        try writer["readmeUri"].write(value.readmeUri)
+        try writer["requestId"].write(value.requestId)
+        try writer["storageCapacity"].write(value.storageCapacity)
+        try writer["storageType"].write(value.storageType)
+        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["versionName"].write(value.versionName)
+        try writer["workflowBucketOwnerId"].write(value.workflowBucketOwnerId)
     }
 }
 
@@ -9589,6 +12391,14 @@ extension DeleteAnnotationStoreVersionsInput {
     static func write(value: DeleteAnnotationStoreVersionsInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["versions"].writeList(value.versions, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension DeleteRunBatchInput {
+
+    static func write(value: DeleteRunBatchInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["batchId"].write(value.batchId)
     }
 }
 
@@ -9718,6 +12528,14 @@ extension ListVariantStoresInput {
     }
 }
 
+extension PutS3AccessPolicyInput {
+
+    static func write(value: PutS3AccessPolicyInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["s3AccessPolicy"].write(value.s3AccessPolicy)
+    }
+}
+
 extension StartAnnotationImportJobInput {
 
     static func write(value: StartAnnotationImportJobInput?, to writer: SmithyJSON.Writer) throws {
@@ -9776,8 +12594,13 @@ extension StartRunInput {
 
     static func write(value: StartRunInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["cacheBehavior"].write(value.cacheBehavior)
+        try writer["cacheId"].write(value.cacheId)
+        try writer["configurationName"].write(value.configurationName)
+        try writer["engineSettings"].write(value.engineSettings)
         try writer["logLevel"].write(value.logLevel)
         try writer["name"].write(value.name)
+        try writer["networkingMode"].write(value.networkingMode)
         try writer["outputUri"].write(value.outputUri)
         try writer["parameters"].write(value.parameters)
         try writer["priority"].write(value.priority)
@@ -9786,12 +12609,27 @@ extension StartRunInput {
         try writer["roleArn"].write(value.roleArn)
         try writer["runGroupId"].write(value.runGroupId)
         try writer["runId"].write(value.runId)
+        try writer["scratchStorageMode"].write(value.scratchStorageMode)
+        try writer["sessionPolicy"].write(value.sessionPolicy)
         try writer["storageCapacity"].write(value.storageCapacity)
         try writer["storageType"].write(value.storageType)
         try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["workflowId"].write(value.workflowId)
         try writer["workflowOwnerId"].write(value.workflowOwnerId)
         try writer["workflowType"].write(value.workflowType)
+        try writer["workflowVersionName"].write(value.workflowVersionName)
+    }
+}
+
+extension StartRunBatchInput {
+
+    static func write(value: StartRunBatchInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["batchName"].write(value.batchName)
+        try writer["batchRunSettings"].write(value.batchRunSettings, with: OmicsClientTypes.BatchRunSettings.write(value:to:))
+        try writer["defaultRunSetting"].write(value.defaultRunSetting, with: OmicsClientTypes.DefaultRunSetting.write(value:to:))
+        try writer["requestId"].write(value.requestId)
+        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
     }
 }
 
@@ -9831,6 +12669,16 @@ extension UpdateAnnotationStoreVersionInput {
     }
 }
 
+extension UpdateRunCacheInput {
+
+    static func write(value: UpdateRunCacheInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["cacheBehavior"].write(value.cacheBehavior)
+        try writer["description"].write(value.description)
+        try writer["name"].write(value.name)
+    }
+}
+
 extension UpdateRunGroupInput {
 
     static func write(value: UpdateRunGroupInput?, to writer: SmithyJSON.Writer) throws {
@@ -9840,6 +12688,19 @@ extension UpdateRunGroupInput {
         try writer["maxGpus"].write(value.maxGpus)
         try writer["maxRuns"].write(value.maxRuns)
         try writer["name"].write(value.name)
+    }
+}
+
+extension UpdateSequenceStoreInput {
+
+    static func write(value: UpdateSequenceStoreInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["clientToken"].write(value.clientToken)
+        try writer["description"].write(value.description)
+        try writer["fallbackLocation"].write(value.fallbackLocation)
+        try writer["name"].write(value.name)
+        try writer["propagatedSetLevelTags"].writeList(value.propagatedSetLevelTags, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["s3AccessConfig"].write(value.s3AccessConfig, with: OmicsClientTypes.S3AccessConfig.write(value:to:))
     }
 }
 
@@ -9857,6 +12718,20 @@ extension UpdateWorkflowInput {
         guard let value else { return }
         try writer["description"].write(value.description)
         try writer["name"].write(value.name)
+        try writer["readmeMarkdown"].write(value.readmeMarkdown)
+        try writer["storageCapacity"].write(value.storageCapacity)
+        try writer["storageType"].write(value.storageType)
+    }
+}
+
+extension UpdateWorkflowVersionInput {
+
+    static func write(value: UpdateWorkflowVersionInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["description"].write(value.description)
+        try writer["readmeMarkdown"].write(value.readmeMarkdown)
+        try writer["storageCapacity"].write(value.storageCapacity)
+        try writer["storageType"].write(value.storageType)
     }
 }
 
@@ -9910,6 +12785,13 @@ extension CancelRunOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CancelRunOutput {
         return CancelRunOutput()
+    }
+}
+
+extension CancelRunBatchOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CancelRunBatchOutput {
+        return CancelRunBatchOutput()
     }
 }
 
@@ -9969,6 +12851,25 @@ extension CreateAnnotationStoreVersionOutput {
     }
 }
 
+extension CreateConfigurationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateConfigurationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateConfigurationOutput()
+        value.arn = try reader["arn"].readIfPresent()
+        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.description = try reader["description"].readIfPresent()
+        value.name = try reader["name"].readIfPresent()
+        value.runConfigurations = try reader["runConfigurations"].readIfPresent(with: OmicsClientTypes.RunConfigurationsResponse.read(from:))
+        value.status = try reader["status"].readIfPresent()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.uuid = try reader["uuid"].readIfPresent()
+        return value
+    }
+}
+
 extension CreateMultipartReadSetUploadOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateMultipartReadSetUploadOutput {
@@ -10008,6 +12909,21 @@ extension CreateReferenceStoreOutput {
     }
 }
 
+extension CreateRunCacheOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateRunCacheOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateRunCacheOutput()
+        value.arn = try reader["arn"].readIfPresent()
+        value.id = try reader["id"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
 extension CreateRunGroupOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateRunGroupOutput {
@@ -10036,7 +12952,11 @@ extension CreateSequenceStoreOutput {
         value.fallbackLocation = try reader["fallbackLocation"].readIfPresent()
         value.id = try reader["id"].readIfPresent() ?? ""
         value.name = try reader["name"].readIfPresent()
+        value.propagatedSetLevelTags = try reader["propagatedSetLevelTags"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.s3Access = try reader["s3Access"].readIfPresent(with: OmicsClientTypes.SequenceStoreS3Access.read(from:))
         value.sseConfig = try reader["sseConfig"].readIfPresent(with: OmicsClientTypes.SseConfig.read(from:))
+        value.status = try reader["status"].readIfPresent()
+        value.statusMessage = try reader["statusMessage"].readIfPresent()
         return value
     }
 }
@@ -10082,6 +13002,24 @@ extension CreateWorkflowOutput {
         value.id = try reader["id"].readIfPresent()
         value.status = try reader["status"].readIfPresent()
         value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.uuid = try reader["uuid"].readIfPresent()
+        return value
+    }
+}
+
+extension CreateWorkflowVersionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateWorkflowVersionOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateWorkflowVersionOutput()
+        value.arn = try reader["arn"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.uuid = try reader["uuid"].readIfPresent()
+        value.versionName = try reader["versionName"].readIfPresent()
+        value.workflowId = try reader["workflowId"].readIfPresent()
         return value
     }
 }
@@ -10110,6 +13048,20 @@ extension DeleteAnnotationStoreVersionsOutput {
     }
 }
 
+extension DeleteBatchOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteBatchOutput {
+        return DeleteBatchOutput()
+    }
+}
+
+extension DeleteConfigurationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteConfigurationOutput {
+        return DeleteConfigurationOutput()
+    }
+}
+
 extension DeleteReferenceOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteReferenceOutput {
@@ -10131,10 +13083,31 @@ extension DeleteRunOutput {
     }
 }
 
+extension DeleteRunBatchOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteRunBatchOutput {
+        return DeleteRunBatchOutput()
+    }
+}
+
+extension DeleteRunCacheOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteRunCacheOutput {
+        return DeleteRunCacheOutput()
+    }
+}
+
 extension DeleteRunGroupOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteRunGroupOutput {
         return DeleteRunGroupOutput()
+    }
+}
+
+extension DeleteS3AccessPolicyOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteS3AccessPolicyOutput {
+        return DeleteS3AccessPolicyOutput()
     }
 }
 
@@ -10173,6 +13146,13 @@ extension DeleteWorkflowOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteWorkflowOutput {
         return DeleteWorkflowOutput()
+    }
+}
+
+extension DeleteWorkflowVersionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteWorkflowVersionOutput {
+        return DeleteWorkflowVersionOutput()
     }
 }
 
@@ -10246,6 +13226,51 @@ extension GetAnnotationStoreVersionOutput {
         value.versionName = try reader["versionName"].readIfPresent() ?? ""
         value.versionOptions = try reader["versionOptions"].readIfPresent(with: OmicsClientTypes.VersionOptions.read(from:))
         value.versionSizeBytes = try reader["versionSizeBytes"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension GetBatchOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetBatchOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetBatchOutput()
+        value.arn = try reader["arn"].readIfPresent()
+        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.defaultRunSetting = try reader["defaultRunSetting"].readIfPresent(with: OmicsClientTypes.DefaultRunSetting.read(from:))
+        value.failedTime = try reader["failedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.failureReason = try reader["failureReason"].readIfPresent()
+        value.id = try reader["id"].readIfPresent()
+        value.name = try reader["name"].readIfPresent()
+        value.processedTime = try reader["processedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.runSummary = try reader["runSummary"].readIfPresent(with: OmicsClientTypes.RunSummary.read(from:))
+        value.status = try reader["status"].readIfPresent()
+        value.submissionSummary = try reader["submissionSummary"].readIfPresent(with: OmicsClientTypes.SubmissionSummary.read(from:))
+        value.submittedTime = try reader["submittedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.totalRuns = try reader["totalRuns"].readIfPresent()
+        value.uuid = try reader["uuid"].readIfPresent()
+        return value
+    }
+}
+
+extension GetConfigurationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetConfigurationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetConfigurationOutput()
+        value.arn = try reader["arn"].readIfPresent()
+        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.description = try reader["description"].readIfPresent()
+        value.name = try reader["name"].readIfPresent()
+        value.runConfigurations = try reader["runConfigurations"].readIfPresent(with: OmicsClientTypes.RunConfigurationsResponse.read(from:))
+        value.status = try reader["status"].readIfPresent()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.uuid = try reader["uuid"].readIfPresent()
         return value
     }
 }
@@ -10434,14 +13459,21 @@ extension GetRunOutput {
         var value = GetRunOutput()
         value.accelerators = try reader["accelerators"].readIfPresent()
         value.arn = try reader["arn"].readIfPresent()
+        value.batchId = try reader["batchId"].readIfPresent()
+        value.cacheBehavior = try reader["cacheBehavior"].readIfPresent()
+        value.cacheId = try reader["cacheId"].readIfPresent()
+        value.configuration = try reader["configuration"].readIfPresent(with: OmicsClientTypes.ConfigurationDetails.read(from:))
         value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         value.definition = try reader["definition"].readIfPresent()
         value.digest = try reader["digest"].readIfPresent()
+        value.engineSettings = try reader["engineSettings"].readIfPresent()
+        value.engineVersion = try reader["engineVersion"].readIfPresent()
         value.failureReason = try reader["failureReason"].readIfPresent()
         value.id = try reader["id"].readIfPresent()
         value.logLevel = try reader["logLevel"].readIfPresent()
         value.logLocation = try reader["logLocation"].readIfPresent(with: OmicsClientTypes.RunLogLocation.read(from:))
         value.name = try reader["name"].readIfPresent()
+        value.networkingMode = try reader["networkingMode"].readIfPresent()
         value.outputUri = try reader["outputUri"].readIfPresent()
         value.parameters = try reader["parameters"].readIfPresent()
         value.priority = try reader["priority"].readIfPresent()
@@ -10451,6 +13483,8 @@ extension GetRunOutput {
         value.runGroupId = try reader["runGroupId"].readIfPresent()
         value.runId = try reader["runId"].readIfPresent()
         value.runOutputUri = try reader["runOutputUri"].readIfPresent()
+        value.scratchStorageMode = try reader["scratchStorageMode"].readIfPresent()
+        value.sessionPolicy = try reader["sessionPolicy"].readIfPresent()
         value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         value.startedBy = try reader["startedBy"].readIfPresent()
         value.status = try reader["status"].readIfPresent()
@@ -10460,9 +13494,33 @@ extension GetRunOutput {
         value.storageType = try reader["storageType"].readIfPresent()
         value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.uuid = try reader["uuid"].readIfPresent()
+        value.vpcConfig = try reader["vpcConfig"].readIfPresent(with: OmicsClientTypes.VpcConfigResponse.read(from:))
         value.workflowId = try reader["workflowId"].readIfPresent()
         value.workflowOwnerId = try reader["workflowOwnerId"].readIfPresent()
         value.workflowType = try reader["workflowType"].readIfPresent()
+        value.workflowUuid = try reader["workflowUuid"].readIfPresent()
+        value.workflowVersionName = try reader["workflowVersionName"].readIfPresent()
+        return value
+    }
+}
+
+extension GetRunCacheOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetRunCacheOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetRunCacheOutput()
+        value.arn = try reader["arn"].readIfPresent()
+        value.cacheBehavior = try reader["cacheBehavior"].readIfPresent()
+        value.cacheBucketOwnerId = try reader["cacheBucketOwnerId"].readIfPresent()
+        value.cacheS3Uri = try reader["cacheS3Uri"].readIfPresent()
+        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.description = try reader["description"].readIfPresent()
+        value.id = try reader["id"].readIfPresent()
+        value.name = try reader["name"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
 }
@@ -10494,10 +13552,13 @@ extension GetRunTaskOutput {
         let responseReader = try SmithyJSON.Reader.from(data: data)
         let reader = responseReader
         var value = GetRunTaskOutput()
+        value.cacheHit = try reader["cacheHit"].readIfPresent()
+        value.cacheS3Uri = try reader["cacheS3Uri"].readIfPresent()
         value.cpus = try reader["cpus"].readIfPresent()
         value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         value.failureReason = try reader["failureReason"].readIfPresent()
         value.gpus = try reader["gpus"].readIfPresent()
+        value.imageDetails = try reader["imageDetails"].readIfPresent(with: OmicsClientTypes.ImageDetails.read(from:))
         value.instanceType = try reader["instanceType"].readIfPresent()
         value.logStream = try reader["logStream"].readIfPresent()
         value.memory = try reader["memory"].readIfPresent()
@@ -10507,6 +13568,23 @@ extension GetRunTaskOutput {
         value.statusMessage = try reader["statusMessage"].readIfPresent()
         value.stopTime = try reader["stopTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         value.taskId = try reader["taskId"].readIfPresent()
+        value.uuid = try reader["uuid"].readIfPresent()
+        return value
+    }
+}
+
+extension GetS3AccessPolicyOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetS3AccessPolicyOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetS3AccessPolicyOutput()
+        value.s3AccessPointArn = try reader["s3AccessPointArn"].readIfPresent()
+        value.s3AccessPolicy = try reader["s3AccessPolicy"].readIfPresent() ?? ""
+        value.storeId = try reader["storeId"].readIfPresent()
+        value.storeType = try reader["storeType"].readIfPresent()
+        value.updateTime = try reader["updateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         return value
     }
 }
@@ -10525,8 +13603,12 @@ extension GetSequenceStoreOutput {
         value.fallbackLocation = try reader["fallbackLocation"].readIfPresent()
         value.id = try reader["id"].readIfPresent() ?? ""
         value.name = try reader["name"].readIfPresent()
+        value.propagatedSetLevelTags = try reader["propagatedSetLevelTags"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         value.s3Access = try reader["s3Access"].readIfPresent(with: OmicsClientTypes.SequenceStoreS3Access.read(from:))
         value.sseConfig = try reader["sseConfig"].readIfPresent(with: OmicsClientTypes.SseConfig.read(from:))
+        value.status = try reader["status"].readIfPresent()
+        value.statusMessage = try reader["statusMessage"].readIfPresent()
+        value.updateTime = try reader["updateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         return value
     }
 }
@@ -10597,8 +13679,10 @@ extension GetWorkflowOutput {
         var value = GetWorkflowOutput()
         value.accelerators = try reader["accelerators"].readIfPresent()
         value.arn = try reader["arn"].readIfPresent()
+        value.containerRegistryMap = try reader["containerRegistryMap"].readIfPresent(with: OmicsClientTypes.ContainerRegistryMap.read(from:))
         value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         value.definition = try reader["definition"].readIfPresent()
+        value.definitionRepositoryDetails = try reader["definitionRepositoryDetails"].readIfPresent(with: OmicsClientTypes.DefinitionRepositoryDetails.read(from:))
         value.description = try reader["description"].readIfPresent()
         value.digest = try reader["digest"].readIfPresent()
         value.engine = try reader["engine"].readIfPresent()
@@ -10607,11 +13691,54 @@ extension GetWorkflowOutput {
         value.metadata = try reader["metadata"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.name = try reader["name"].readIfPresent()
         value.parameterTemplate = try reader["parameterTemplate"].readMapIfPresent(valueReadingClosure: OmicsClientTypes.WorkflowParameter.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.profileParameterTemplates = try reader["profileParameterTemplates"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.mapReadingClosure(valueReadingClosure: OmicsClientTypes.WorkflowParameter.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.profiles = try reader["profiles"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.readme = try reader["readme"].readIfPresent()
+        value.readmePath = try reader["readmePath"].readIfPresent()
         value.status = try reader["status"].readIfPresent()
         value.statusMessage = try reader["statusMessage"].readIfPresent()
         value.storageCapacity = try reader["storageCapacity"].readIfPresent()
+        value.storageType = try reader["storageType"].readIfPresent()
         value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.type = try reader["type"].readIfPresent()
+        value.uuid = try reader["uuid"].readIfPresent()
+        return value
+    }
+}
+
+extension GetWorkflowVersionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetWorkflowVersionOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetWorkflowVersionOutput()
+        value.accelerators = try reader["accelerators"].readIfPresent()
+        value.arn = try reader["arn"].readIfPresent()
+        value.containerRegistryMap = try reader["containerRegistryMap"].readIfPresent(with: OmicsClientTypes.ContainerRegistryMap.read(from:))
+        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.definition = try reader["definition"].readIfPresent()
+        value.definitionRepositoryDetails = try reader["definitionRepositoryDetails"].readIfPresent(with: OmicsClientTypes.DefinitionRepositoryDetails.read(from:))
+        value.description = try reader["description"].readIfPresent()
+        value.digest = try reader["digest"].readIfPresent()
+        value.engine = try reader["engine"].readIfPresent()
+        value.main = try reader["main"].readIfPresent()
+        value.metadata = try reader["metadata"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.parameterTemplate = try reader["parameterTemplate"].readMapIfPresent(valueReadingClosure: OmicsClientTypes.WorkflowParameter.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.profileParameterTemplates = try reader["profileParameterTemplates"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.mapReadingClosure(valueReadingClosure: OmicsClientTypes.WorkflowParameter.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.profiles = try reader["profiles"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.readme = try reader["readme"].readIfPresent()
+        value.readmePath = try reader["readmePath"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.statusMessage = try reader["statusMessage"].readIfPresent()
+        value.storageCapacity = try reader["storageCapacity"].readIfPresent()
+        value.storageType = try reader["storageType"].readIfPresent()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.type = try reader["type"].readIfPresent()
+        value.uuid = try reader["uuid"].readIfPresent()
+        value.versionName = try reader["versionName"].readIfPresent()
+        value.workflowBucketOwnerId = try reader["workflowBucketOwnerId"].readIfPresent()
+        value.workflowId = try reader["workflowId"].readIfPresent()
         return value
     }
 }
@@ -10650,6 +13777,32 @@ extension ListAnnotationStoreVersionsOutput {
         let reader = responseReader
         var value = ListAnnotationStoreVersionsOutput()
         value.annotationStoreVersions = try reader["annotationStoreVersions"].readListIfPresent(memberReadingClosure: OmicsClientTypes.AnnotationStoreVersionItem.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ListBatchOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListBatchOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListBatchOutput()
+        value.items = try reader["items"].readListIfPresent(memberReadingClosure: OmicsClientTypes.BatchListItem.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ListConfigurationsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListConfigurationsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListConfigurationsOutput()
+        value.items = try reader["items"].readListIfPresent(memberReadingClosure: OmicsClientTypes.ConfigurationListItem.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.nextToken = try reader["nextToken"].readIfPresent()
         return value
     }
@@ -10772,6 +13925,19 @@ extension ListReferenceStoresOutput {
     }
 }
 
+extension ListRunCachesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListRunCachesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListRunCachesOutput()
+        value.items = try reader["items"].readListIfPresent(memberReadingClosure: OmicsClientTypes.RunCacheListItem.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        return value
+    }
+}
+
 extension ListRunGroupsOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListRunGroupsOutput {
@@ -10794,6 +13960,19 @@ extension ListRunsOutput {
         var value = ListRunsOutput()
         value.items = try reader["items"].readListIfPresent(memberReadingClosure: OmicsClientTypes.RunListItem.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.nextToken = try reader["nextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ListRunsInBatchOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListRunsInBatchOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListRunsInBatchOutput()
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        value.runs = try reader["runs"].readListIfPresent(memberReadingClosure: OmicsClientTypes.RunBatchListItem.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -10888,6 +14067,33 @@ extension ListWorkflowsOutput {
     }
 }
 
+extension ListWorkflowVersionsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListWorkflowVersionsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListWorkflowVersionsOutput()
+        value.items = try reader["items"].readListIfPresent(memberReadingClosure: OmicsClientTypes.WorkflowVersionListItem.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension PutS3AccessPolicyOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> PutS3AccessPolicyOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = PutS3AccessPolicyOutput()
+        value.s3AccessPointArn = try reader["s3AccessPointArn"].readIfPresent()
+        value.storeId = try reader["storeId"].readIfPresent()
+        value.storeType = try reader["storeType"].readIfPresent()
+        return value
+    }
+}
+
 extension StartAnnotationImportJobOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> StartAnnotationImportJobOutput {
@@ -10971,8 +14177,26 @@ extension StartRunOutput {
         let reader = responseReader
         var value = StartRunOutput()
         value.arn = try reader["arn"].readIfPresent()
+        value.configuration = try reader["configuration"].readIfPresent(with: OmicsClientTypes.ConfigurationDetails.read(from:))
         value.id = try reader["id"].readIfPresent()
+        value.networkingMode = try reader["networkingMode"].readIfPresent()
         value.runOutputUri = try reader["runOutputUri"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.uuid = try reader["uuid"].readIfPresent()
+        return value
+    }
+}
+
+extension StartRunBatchOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> StartRunBatchOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = StartRunBatchOutput()
+        value.arn = try reader["arn"].readIfPresent()
+        value.id = try reader["id"].readIfPresent()
         value.status = try reader["status"].readIfPresent()
         value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.uuid = try reader["uuid"].readIfPresent()
@@ -11045,10 +14269,41 @@ extension UpdateAnnotationStoreVersionOutput {
     }
 }
 
+extension UpdateRunCacheOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateRunCacheOutput {
+        return UpdateRunCacheOutput()
+    }
+}
+
 extension UpdateRunGroupOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateRunGroupOutput {
         return UpdateRunGroupOutput()
+    }
+}
+
+extension UpdateSequenceStoreOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateSequenceStoreOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UpdateSequenceStoreOutput()
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.description = try reader["description"].readIfPresent()
+        value.eTagAlgorithmFamily = try reader["eTagAlgorithmFamily"].readIfPresent()
+        value.fallbackLocation = try reader["fallbackLocation"].readIfPresent()
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.name = try reader["name"].readIfPresent()
+        value.propagatedSetLevelTags = try reader["propagatedSetLevelTags"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.s3Access = try reader["s3Access"].readIfPresent(with: OmicsClientTypes.SequenceStoreS3Access.read(from:))
+        value.sseConfig = try reader["sseConfig"].readIfPresent(with: OmicsClientTypes.SseConfig.read(from:))
+        value.status = try reader["status"].readIfPresent()
+        value.statusMessage = try reader["statusMessage"].readIfPresent()
+        value.updateTime = try reader["updateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
     }
 }
 
@@ -11077,6 +14332,13 @@ extension UpdateWorkflowOutput {
     }
 }
 
+extension UpdateWorkflowVersionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateWorkflowVersionOutput {
+        return UpdateWorkflowVersionOutput()
+    }
+}
+
 extension UploadReadSetPartOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UploadReadSetPartOutput {
@@ -11094,7 +14356,7 @@ enum AbortMultipartReadSetUploadOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11115,7 +14377,7 @@ enum AcceptShareOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11135,7 +14397,7 @@ enum BatchDeleteReadSetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11154,7 +14416,7 @@ enum CancelAnnotationImportJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11172,7 +14434,28 @@ enum CancelRunOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "RequestTimeoutException": return try RequestTimeoutException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CancelRunBatchOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11193,7 +14476,7 @@ enum CancelVariantImportJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11211,7 +14494,7 @@ enum CompleteMultipartReadSetUploadOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11232,7 +14515,7 @@ enum CreateAnnotationStoreOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11252,7 +14535,7 @@ enum CreateAnnotationStoreVersionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11267,12 +14550,33 @@ enum CreateAnnotationStoreVersionOutputError {
     }
 }
 
+enum CreateConfigurationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "RequestTimeoutException": return try RequestTimeoutException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum CreateMultipartReadSetUploadOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11293,7 +14597,7 @@ enum CreateReferenceStoreOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11307,12 +14611,33 @@ enum CreateReferenceStoreOutputError {
     }
 }
 
+enum CreateRunCacheOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "RequestTimeoutException": return try RequestTimeoutException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum CreateRunGroupOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11333,7 +14658,7 @@ enum CreateSequenceStoreOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11352,7 +14677,7 @@ enum CreateShareOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11372,7 +14697,7 @@ enum CreateVariantStoreOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11392,7 +14717,28 @@ enum CreateWorkflowOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "RequestTimeoutException": return try RequestTimeoutException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateWorkflowVersionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11413,7 +14759,7 @@ enum DeleteAnnotationStoreOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11432,7 +14778,7 @@ enum DeleteAnnotationStoreVersionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11446,12 +14792,54 @@ enum DeleteAnnotationStoreVersionsOutputError {
     }
 }
 
+enum DeleteBatchOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "RequestTimeoutException": return try RequestTimeoutException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteConfigurationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "RequestTimeoutException": return try RequestTimeoutException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum DeleteReferenceOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11471,7 +14859,7 @@ enum DeleteReferenceStoreOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11491,7 +14879,49 @@ enum DeleteRunOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "RequestTimeoutException": return try RequestTimeoutException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteRunBatchOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "RequestTimeoutException": return try RequestTimeoutException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteRunCacheOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11512,7 +14942,7 @@ enum DeleteRunGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11528,12 +14958,32 @@ enum DeleteRunGroupOutputError {
     }
 }
 
+enum DeleteS3AccessPolicyOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "NotSupportedOperationException": return try NotSupportedOperationException.makeError(baseError: baseError)
+            case "RequestTimeoutException": return try RequestTimeoutException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum DeleteSequenceStoreOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11553,7 +15003,7 @@ enum DeleteShareOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11573,7 +15023,7 @@ enum DeleteVariantStoreOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11592,7 +15042,28 @@ enum DeleteWorkflowOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "RequestTimeoutException": return try RequestTimeoutException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteWorkflowVersionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11613,7 +15084,7 @@ enum GetAnnotationImportJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11631,7 +15102,7 @@ enum GetAnnotationStoreOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11649,7 +15120,7 @@ enum GetAnnotationStoreVersionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11662,12 +15133,52 @@ enum GetAnnotationStoreVersionOutputError {
     }
 }
 
+enum GetBatchOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "RequestTimeoutException": return try RequestTimeoutException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetConfigurationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "RequestTimeoutException": return try RequestTimeoutException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum GetReadSetOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11688,7 +15199,7 @@ enum GetReadSetActivationJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11707,7 +15218,7 @@ enum GetReadSetExportJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11726,7 +15237,7 @@ enum GetReadSetImportJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11745,7 +15256,7 @@ enum GetReadSetMetadataOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11764,7 +15275,7 @@ enum GetReferenceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11784,7 +15295,7 @@ enum GetReferenceImportJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11803,7 +15314,7 @@ enum GetReferenceMetadataOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11822,7 +15333,7 @@ enum GetReferenceStoreOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11841,7 +15352,28 @@ enum GetRunOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "RequestTimeoutException": return try RequestTimeoutException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetRunCacheOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11862,7 +15394,7 @@ enum GetRunGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11883,7 +15415,7 @@ enum GetRunTaskOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11899,12 +15431,33 @@ enum GetRunTaskOutputError {
     }
 }
 
+enum GetS3AccessPolicyOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "NotSupportedOperationException": return try NotSupportedOperationException.makeError(baseError: baseError)
+            case "RequestTimeoutException": return try RequestTimeoutException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum GetSequenceStoreOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11923,7 +15476,7 @@ enum GetShareOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11943,7 +15496,7 @@ enum GetVariantImportJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11961,7 +15514,7 @@ enum GetVariantStoreOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11979,7 +15532,28 @@ enum GetWorkflowOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "RequestTimeoutException": return try RequestTimeoutException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetWorkflowVersionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12000,7 +15574,7 @@ enum ListAnnotationImportJobsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12018,7 +15592,7 @@ enum ListAnnotationStoresOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12036,7 +15610,7 @@ enum ListAnnotationStoreVersionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12049,12 +15623,51 @@ enum ListAnnotationStoreVersionsOutputError {
     }
 }
 
+enum ListBatchOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "RequestTimeoutException": return try RequestTimeoutException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListConfigurationsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "RequestTimeoutException": return try RequestTimeoutException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum ListMultipartReadSetUploadsOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12075,7 +15688,7 @@ enum ListReadSetActivationJobsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12094,7 +15707,7 @@ enum ListReadSetExportJobsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12113,7 +15726,7 @@ enum ListReadSetImportJobsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12132,7 +15745,7 @@ enum ListReadSetsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12151,7 +15764,7 @@ enum ListReadSetUploadPartsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12172,7 +15785,7 @@ enum ListReferenceImportJobsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12191,7 +15804,7 @@ enum ListReferencesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12210,7 +15823,7 @@ enum ListReferenceStoresOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12223,12 +15836,33 @@ enum ListReferenceStoresOutputError {
     }
 }
 
+enum ListRunCachesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "RequestTimeoutException": return try RequestTimeoutException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum ListRunGroupsOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12249,7 +15883,28 @@ enum ListRunsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "RequestTimeoutException": return try RequestTimeoutException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListRunsInBatchOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12270,7 +15925,7 @@ enum ListRunTasksOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12291,7 +15946,7 @@ enum ListSequenceStoresOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12309,7 +15964,7 @@ enum ListSharesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12329,7 +15984,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12350,7 +16005,7 @@ enum ListVariantImportJobsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12368,7 +16023,7 @@ enum ListVariantStoresOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12386,7 +16041,7 @@ enum ListWorkflowsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12402,12 +16057,53 @@ enum ListWorkflowsOutputError {
     }
 }
 
+enum ListWorkflowVersionsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "RequestTimeoutException": return try RequestTimeoutException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum PutS3AccessPolicyOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "NotSupportedOperationException": return try NotSupportedOperationException.makeError(baseError: baseError)
+            case "RequestTimeoutException": return try RequestTimeoutException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum StartAnnotationImportJobOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12426,7 +16122,7 @@ enum StartReadSetActivationJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12446,7 +16142,7 @@ enum StartReadSetExportJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12466,7 +16162,7 @@ enum StartReadSetImportJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12486,7 +16182,7 @@ enum StartReferenceImportJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12506,7 +16202,28 @@ enum StartRunOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "RequestTimeoutException": return try RequestTimeoutException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum StartRunBatchOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12527,7 +16244,7 @@ enum StartVariantImportJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12546,7 +16263,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12567,7 +16284,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12588,7 +16305,7 @@ enum UpdateAnnotationStoreOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12606,7 +16323,7 @@ enum UpdateAnnotationStoreVersionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12619,12 +16336,12 @@ enum UpdateAnnotationStoreVersionOutputError {
     }
 }
 
-enum UpdateRunGroupOutputError {
+enum UpdateRunCacheOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12640,12 +16357,53 @@ enum UpdateRunGroupOutputError {
     }
 }
 
+enum UpdateRunGroupOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "RequestTimeoutException": return try RequestTimeoutException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum UpdateSequenceStoreOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "RequestTimeoutException": return try RequestTimeoutException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum UpdateVariantStoreOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12663,7 +16421,28 @@ enum UpdateWorkflowOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "RequestTimeoutException": return try RequestTimeoutException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum UpdateWorkflowVersionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12684,7 +16463,7 @@ enum UploadReadSetPartOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12700,9 +16479,22 @@ enum UploadReadSetPartOutputError {
     }
 }
 
+extension AccessDeniedException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
+        let reader = baseError.errorBodyReader
+        var value = AccessDeniedException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension InternalServerException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
         let reader = baseError.errorBodyReader
         var value = InternalServerException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -12715,7 +16507,7 @@ extension InternalServerException {
 
 extension NotSupportedOperationException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> NotSupportedOperationException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> NotSupportedOperationException {
         let reader = baseError.errorBodyReader
         var value = NotSupportedOperationException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -12726,48 +16518,9 @@ extension NotSupportedOperationException {
     }
 }
 
-extension ResourceNotFoundException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
-        let reader = baseError.errorBodyReader
-        var value = ResourceNotFoundException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension AccessDeniedException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
-        let reader = baseError.errorBodyReader
-        var value = AccessDeniedException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ValidationException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
-        let reader = baseError.errorBodyReader
-        var value = ValidationException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension RequestTimeoutException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> RequestTimeoutException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> RequestTimeoutException {
         let reader = baseError.errorBodyReader
         var value = RequestTimeoutException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -12778,11 +16531,11 @@ extension RequestTimeoutException {
     }
 }
 
-extension ThrottlingException {
+extension ResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
-        var value = ThrottlingException()
+        var value = ResourceNotFoundException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -12793,7 +16546,7 @@ extension ThrottlingException {
 
 extension ServiceQuotaExceededException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
         let reader = baseError.errorBodyReader
         var value = ServiceQuotaExceededException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -12804,9 +16557,35 @@ extension ServiceQuotaExceededException {
     }
 }
 
+extension ThrottlingException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
+        let reader = baseError.errorBodyReader
+        var value = ThrottlingException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ValidationException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
+        let reader = baseError.errorBodyReader
+        var value = ValidationException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
         let reader = baseError.errorBodyReader
         var value = ConflictException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -12819,7 +16598,7 @@ extension ConflictException {
 
 extension RangeNotSatisfiableException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> RangeNotSatisfiableException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> RangeNotSatisfiableException {
         let reader = baseError.errorBodyReader
         var value = RangeNotSatisfiableException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -12830,254 +16609,26 @@ extension RangeNotSatisfiableException {
     }
 }
 
-extension OmicsClientTypes.ReadSetBatchError {
+extension OmicsClientTypes.ActivateReadSetFilter {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.ReadSetBatchError {
+    static func write(value: OmicsClientTypes.ActivateReadSetFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["createdAfter"].writeTimestamp(value.createdAfter, format: SmithyTimestamps.TimestampFormat.dateTime)
+        try writer["createdBefore"].writeTimestamp(value.createdBefore, format: SmithyTimestamps.TimestampFormat.dateTime)
+        try writer["status"].write(value.status)
+    }
+}
+
+extension OmicsClientTypes.ActivateReadSetJobItem {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.ActivateReadSetJobItem {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OmicsClientTypes.ReadSetBatchError()
+        var value = OmicsClientTypes.ActivateReadSetJobItem()
         value.id = try reader["id"].readIfPresent() ?? ""
-        value.code = try reader["code"].readIfPresent() ?? ""
-        value.message = try reader["message"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension OmicsClientTypes.ReferenceItem {
-
-    static func write(value: OmicsClientTypes.ReferenceItem?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        switch value {
-            case let .referencearn(referencearn):
-                try writer["referenceArn"].write(referencearn)
-            case let .sdkUnknown(sdkUnknown):
-                try writer["sdkUnknown"].write(sdkUnknown)
-        }
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.ReferenceItem {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
-        switch name {
-            case "referenceArn":
-                return .referencearn(try reader["referenceArn"].read())
-            default:
-                return .sdkUnknown(name ?? "")
-        }
-    }
-}
-
-extension OmicsClientTypes.StoreOptions {
-
-    static func write(value: OmicsClientTypes.StoreOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        switch value {
-            case let .tsvstoreoptions(tsvstoreoptions):
-                try writer["tsvStoreOptions"].write(tsvstoreoptions, with: OmicsClientTypes.TsvStoreOptions.write(value:to:))
-            case let .sdkUnknown(sdkUnknown):
-                try writer["sdkUnknown"].write(sdkUnknown)
-        }
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.StoreOptions {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
-        switch name {
-            case "tsvStoreOptions":
-                return .tsvstoreoptions(try reader["tsvStoreOptions"].read(with: OmicsClientTypes.TsvStoreOptions.read(from:)))
-            default:
-                return .sdkUnknown(name ?? "")
-        }
-    }
-}
-
-extension OmicsClientTypes.TsvStoreOptions {
-
-    static func write(value: OmicsClientTypes.TsvStoreOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["annotationType"].write(value.annotationType)
-        try writer["formatToHeader"].writeMap(value.formatToHeader, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["schema"].writeList(value.schema, memberWritingClosure: SmithyReadWrite.mapWritingClosure(valueWritingClosure: SmithyReadWrite.WritingClosureBox<OmicsClientTypes.SchemaValueType>().write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.TsvStoreOptions {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OmicsClientTypes.TsvStoreOptions()
-        value.annotationType = try reader["annotationType"].readIfPresent()
-        value.formatToHeader = try reader["formatToHeader"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.schema = try reader["schema"].readListIfPresent(memberReadingClosure: SmithyReadWrite.mapReadingClosure(valueReadingClosure: SmithyReadWrite.ReadingClosureBox<OmicsClientTypes.SchemaValueType>().read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension OmicsClientTypes.VersionOptions {
-
-    static func write(value: OmicsClientTypes.VersionOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        switch value {
-            case let .tsvversionoptions(tsvversionoptions):
-                try writer["tsvVersionOptions"].write(tsvversionoptions, with: OmicsClientTypes.TsvVersionOptions.write(value:to:))
-            case let .sdkUnknown(sdkUnknown):
-                try writer["sdkUnknown"].write(sdkUnknown)
-        }
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.VersionOptions {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
-        switch name {
-            case "tsvVersionOptions":
-                return .tsvversionoptions(try reader["tsvVersionOptions"].read(with: OmicsClientTypes.TsvVersionOptions.read(from:)))
-            default:
-                return .sdkUnknown(name ?? "")
-        }
-    }
-}
-
-extension OmicsClientTypes.TsvVersionOptions {
-
-    static func write(value: OmicsClientTypes.TsvVersionOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["annotationType"].write(value.annotationType)
-        try writer["formatToHeader"].writeMap(value.formatToHeader, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["schema"].writeList(value.schema, memberWritingClosure: SmithyReadWrite.mapWritingClosure(valueWritingClosure: SmithyReadWrite.WritingClosureBox<OmicsClientTypes.SchemaValueType>().write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.TsvVersionOptions {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OmicsClientTypes.TsvVersionOptions()
-        value.annotationType = try reader["annotationType"].readIfPresent()
-        value.formatToHeader = try reader["formatToHeader"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.schema = try reader["schema"].readListIfPresent(memberReadingClosure: SmithyReadWrite.mapReadingClosure(valueReadingClosure: SmithyReadWrite.ReadingClosureBox<OmicsClientTypes.SchemaValueType>().read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension OmicsClientTypes.SseConfig {
-
-    static func write(value: OmicsClientTypes.SseConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["keyArn"].write(value.keyArn)
-        try writer["type"].write(value.type)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.SseConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OmicsClientTypes.SseConfig()
-        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
-        value.keyArn = try reader["keyArn"].readIfPresent()
-        return value
-    }
-}
-
-extension OmicsClientTypes.VersionDeleteError {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.VersionDeleteError {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OmicsClientTypes.VersionDeleteError()
-        value.versionName = try reader["versionName"].readIfPresent() ?? ""
-        value.message = try reader["message"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension OmicsClientTypes.AnnotationImportItemDetail {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.AnnotationImportItemDetail {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OmicsClientTypes.AnnotationImportItemDetail()
-        value.source = try reader["source"].readIfPresent() ?? ""
-        value.jobStatus = try reader["jobStatus"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension OmicsClientTypes.FormatOptions {
-
-    static func write(value: OmicsClientTypes.FormatOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        switch value {
-            case let .tsvoptions(tsvoptions):
-                try writer["tsvOptions"].write(tsvoptions, with: OmicsClientTypes.TsvOptions.write(value:to:))
-            case let .vcfoptions(vcfoptions):
-                try writer["vcfOptions"].write(vcfoptions, with: OmicsClientTypes.VcfOptions.write(value:to:))
-            case let .sdkUnknown(sdkUnknown):
-                try writer["sdkUnknown"].write(sdkUnknown)
-        }
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.FormatOptions {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
-        switch name {
-            case "tsvOptions":
-                return .tsvoptions(try reader["tsvOptions"].read(with: OmicsClientTypes.TsvOptions.read(from:)))
-            case "vcfOptions":
-                return .vcfoptions(try reader["vcfOptions"].read(with: OmicsClientTypes.VcfOptions.read(from:)))
-            default:
-                return .sdkUnknown(name ?? "")
-        }
-    }
-}
-
-extension OmicsClientTypes.VcfOptions {
-
-    static func write(value: OmicsClientTypes.VcfOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ignoreFilterField"].write(value.ignoreFilterField)
-        try writer["ignoreQualField"].write(value.ignoreQualField)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.VcfOptions {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OmicsClientTypes.VcfOptions()
-        value.ignoreQualField = try reader["ignoreQualField"].readIfPresent()
-        value.ignoreFilterField = try reader["ignoreFilterField"].readIfPresent()
-        return value
-    }
-}
-
-extension OmicsClientTypes.TsvOptions {
-
-    static func write(value: OmicsClientTypes.TsvOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["readOptions"].write(value.readOptions, with: OmicsClientTypes.ReadOptions.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.TsvOptions {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OmicsClientTypes.TsvOptions()
-        value.readOptions = try reader["readOptions"].readIfPresent(with: OmicsClientTypes.ReadOptions.read(from:))
-        return value
-    }
-}
-
-extension OmicsClientTypes.ReadOptions {
-
-    static func write(value: OmicsClientTypes.ReadOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["comment"].write(value.comment)
-        try writer["encoding"].write(value.encoding)
-        try writer["escape"].write(value.escape)
-        try writer["escapeQuotes"].write(value.escapeQuotes)
-        try writer["header"].write(value.header)
-        try writer["lineSep"].write(value.lineSep)
-        try writer["quote"].write(value.quote)
-        try writer["quoteAll"].write(value.quoteAll)
-        try writer["sep"].write(value.sep)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.ReadOptions {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OmicsClientTypes.ReadOptions()
-        value.sep = try reader["sep"].readIfPresent()
-        value.encoding = try reader["encoding"].readIfPresent()
-        value.quote = try reader["quote"].readIfPresent()
-        value.quoteAll = try reader["quoteAll"].readIfPresent() ?? false
-        value.escape = try reader["escape"].readIfPresent()
-        value.escapeQuotes = try reader["escapeQuotes"].readIfPresent() ?? false
-        value.comment = try reader["comment"].readIfPresent()
-        value.header = try reader["header"].readIfPresent() ?? false
-        value.lineSep = try reader["lineSep"].readIfPresent()
+        value.sequenceStoreId = try reader["sequenceStoreId"].readIfPresent() ?? ""
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.completionTime = try reader["completionTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         return value
     }
 }
@@ -13094,210 +16645,22 @@ extension OmicsClientTypes.ActivateReadSetSourceItem {
     }
 }
 
-extension OmicsClientTypes.ExportReadSetDetail {
+extension OmicsClientTypes.AnnotationImportItemDetail {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.ExportReadSetDetail {
+    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.AnnotationImportItemDetail {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OmicsClientTypes.ExportReadSetDetail()
-        value.id = try reader["id"].readIfPresent() ?? ""
-        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
-        value.statusMessage = try reader["statusMessage"].readIfPresent()
-        return value
-    }
-}
-
-extension OmicsClientTypes.ImportReadSetSourceItem {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.ImportReadSetSourceItem {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OmicsClientTypes.ImportReadSetSourceItem()
-        value.sourceFiles = try reader["sourceFiles"].readIfPresent(with: OmicsClientTypes.SourceFiles.read(from:))
-        value.sourceFileType = try reader["sourceFileType"].readIfPresent() ?? .sdkUnknown("")
-        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
-        value.statusMessage = try reader["statusMessage"].readIfPresent()
-        value.subjectId = try reader["subjectId"].readIfPresent() ?? ""
-        value.sampleId = try reader["sampleId"].readIfPresent() ?? ""
-        value.generatedFrom = try reader["generatedFrom"].readIfPresent()
-        value.referenceArn = try reader["referenceArn"].readIfPresent()
-        value.name = try reader["name"].readIfPresent()
-        value.description = try reader["description"].readIfPresent()
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.readSetId = try reader["readSetId"].readIfPresent()
-        return value
-    }
-}
-
-extension OmicsClientTypes.SourceFiles {
-
-    static func write(value: OmicsClientTypes.SourceFiles?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["source1"].write(value.source1)
-        try writer["source2"].write(value.source2)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.SourceFiles {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OmicsClientTypes.SourceFiles()
-        value.source1 = try reader["source1"].readIfPresent() ?? ""
-        value.source2 = try reader["source2"].readIfPresent()
-        return value
-    }
-}
-
-extension OmicsClientTypes.SequenceInformation {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.SequenceInformation {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OmicsClientTypes.SequenceInformation()
-        value.totalReadCount = try reader["totalReadCount"].readIfPresent()
-        value.totalBaseCount = try reader["totalBaseCount"].readIfPresent()
-        value.generatedFrom = try reader["generatedFrom"].readIfPresent()
-        value.alignment = try reader["alignment"].readIfPresent()
-        return value
-    }
-}
-
-extension OmicsClientTypes.ReadSetFiles {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.ReadSetFiles {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OmicsClientTypes.ReadSetFiles()
-        value.source1 = try reader["source1"].readIfPresent(with: OmicsClientTypes.FileInformation.read(from:))
-        value.source2 = try reader["source2"].readIfPresent(with: OmicsClientTypes.FileInformation.read(from:))
-        value.index = try reader["index"].readIfPresent(with: OmicsClientTypes.FileInformation.read(from:))
-        return value
-    }
-}
-
-extension OmicsClientTypes.FileInformation {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.FileInformation {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OmicsClientTypes.FileInformation()
-        value.totalParts = try reader["totalParts"].readIfPresent()
-        value.partSize = try reader["partSize"].readIfPresent()
-        value.contentLength = try reader["contentLength"].readIfPresent()
-        value.s3Access = try reader["s3Access"].readIfPresent(with: OmicsClientTypes.ReadSetS3Access.read(from:))
-        return value
-    }
-}
-
-extension OmicsClientTypes.ReadSetS3Access {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.ReadSetS3Access {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OmicsClientTypes.ReadSetS3Access()
-        value.s3Uri = try reader["s3Uri"].readIfPresent()
-        return value
-    }
-}
-
-extension OmicsClientTypes.ETag {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.ETag {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OmicsClientTypes.ETag()
-        value.algorithm = try reader["algorithm"].readIfPresent()
-        value.source1 = try reader["source1"].readIfPresent()
-        value.source2 = try reader["source2"].readIfPresent()
-        return value
-    }
-}
-
-extension OmicsClientTypes.ImportReferenceSourceItem {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.ImportReferenceSourceItem {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OmicsClientTypes.ImportReferenceSourceItem()
-        value.sourceFile = try reader["sourceFile"].readIfPresent()
-        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
-        value.statusMessage = try reader["statusMessage"].readIfPresent()
-        value.name = try reader["name"].readIfPresent()
-        value.description = try reader["description"].readIfPresent()
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.referenceId = try reader["referenceId"].readIfPresent()
-        return value
-    }
-}
-
-extension OmicsClientTypes.ReferenceFiles {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.ReferenceFiles {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OmicsClientTypes.ReferenceFiles()
-        value.source = try reader["source"].readIfPresent(with: OmicsClientTypes.FileInformation.read(from:))
-        value.index = try reader["index"].readIfPresent(with: OmicsClientTypes.FileInformation.read(from:))
-        return value
-    }
-}
-
-extension OmicsClientTypes.RunLogLocation {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.RunLogLocation {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OmicsClientTypes.RunLogLocation()
-        value.engineLogStream = try reader["engineLogStream"].readIfPresent()
-        value.runLogStream = try reader["runLogStream"].readIfPresent()
-        return value
-    }
-}
-
-extension OmicsClientTypes.SequenceStoreS3Access {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.SequenceStoreS3Access {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OmicsClientTypes.SequenceStoreS3Access()
-        value.s3Uri = try reader["s3Uri"].readIfPresent()
-        value.s3AccessPointArn = try reader["s3AccessPointArn"].readIfPresent()
-        return value
-    }
-}
-
-extension OmicsClientTypes.ShareDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.ShareDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OmicsClientTypes.ShareDetails()
-        value.shareId = try reader["shareId"].readIfPresent()
-        value.resourceArn = try reader["resourceArn"].readIfPresent()
-        value.resourceId = try reader["resourceId"].readIfPresent()
-        value.principalSubscriber = try reader["principalSubscriber"].readIfPresent()
-        value.ownerId = try reader["ownerId"].readIfPresent()
-        value.status = try reader["status"].readIfPresent()
-        value.statusMessage = try reader["statusMessage"].readIfPresent()
-        value.shareName = try reader["shareName"].readIfPresent()
-        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.updateTime = try reader["updateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        return value
-    }
-}
-
-extension OmicsClientTypes.VariantImportItemDetail {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.VariantImportItemDetail {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OmicsClientTypes.VariantImportItemDetail()
+        var value = OmicsClientTypes.AnnotationImportItemDetail()
         value.source = try reader["source"].readIfPresent() ?? ""
         value.jobStatus = try reader["jobStatus"].readIfPresent() ?? .sdkUnknown("")
-        value.statusMessage = try reader["statusMessage"].readIfPresent()
         return value
     }
 }
 
-extension OmicsClientTypes.WorkflowParameter {
+extension OmicsClientTypes.AnnotationImportItemSource {
 
-    static func write(value: OmicsClientTypes.WorkflowParameter?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: OmicsClientTypes.AnnotationImportItemSource?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["description"].write(value.description)
-        try writer["optional"].write(value.`optional`)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.WorkflowParameter {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OmicsClientTypes.WorkflowParameter()
-        value.description = try reader["description"].readIfPresent()
-        value.`optional` = try reader["optional"].readIfPresent()
-        return value
+        try writer["source"].write(value.source)
     }
 }
 
@@ -13361,6 +16724,454 @@ extension OmicsClientTypes.AnnotationStoreVersionItem {
     }
 }
 
+extension OmicsClientTypes.BatchListItem {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.BatchListItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OmicsClientTypes.BatchListItem()
+        value.id = try reader["id"].readIfPresent()
+        value.name = try reader["name"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.totalRuns = try reader["totalRuns"].readIfPresent()
+        value.workflowId = try reader["workflowId"].readIfPresent()
+        return value
+    }
+}
+
+extension OmicsClientTypes.BatchRunSettings {
+
+    static func write(value: OmicsClientTypes.BatchRunSettings?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .inlinesettings(inlinesettings):
+                try writer["inlineSettings"].writeList(inlinesettings, memberWritingClosure: OmicsClientTypes.InlineSetting.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+            case let .s3urisettings(s3urisettings):
+                try writer["s3UriSettings"].write(s3urisettings)
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension OmicsClientTypes.CompleteReadSetUploadPartListItem {
+
+    static func write(value: OmicsClientTypes.CompleteReadSetUploadPartListItem?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["checksum"].write(value.checksum)
+        try writer["partNumber"].write(value.partNumber)
+        try writer["partSource"].write(value.partSource)
+    }
+}
+
+extension OmicsClientTypes.ConfigurationDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.ConfigurationDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OmicsClientTypes.ConfigurationDetails()
+        value.name = try reader["name"].readIfPresent()
+        value.arn = try reader["arn"].readIfPresent()
+        value.uuid = try reader["uuid"].readIfPresent()
+        return value
+    }
+}
+
+extension OmicsClientTypes.ConfigurationListItem {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.ConfigurationListItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OmicsClientTypes.ConfigurationListItem()
+        value.arn = try reader["arn"].readIfPresent()
+        value.name = try reader["name"].readIfPresent()
+        value.description = try reader["description"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
+    }
+}
+
+extension OmicsClientTypes.ContainerRegistryMap {
+
+    static func write(value: OmicsClientTypes.ContainerRegistryMap?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["imageMappings"].writeList(value.imageMappings, memberWritingClosure: OmicsClientTypes.ImageMapping.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["registryMappings"].writeList(value.registryMappings, memberWritingClosure: OmicsClientTypes.RegistryMapping.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.ContainerRegistryMap {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OmicsClientTypes.ContainerRegistryMap()
+        value.registryMappings = try reader["registryMappings"].readListIfPresent(memberReadingClosure: OmicsClientTypes.RegistryMapping.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.imageMappings = try reader["imageMappings"].readListIfPresent(memberReadingClosure: OmicsClientTypes.ImageMapping.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension OmicsClientTypes.DefaultRunSetting {
+
+    static func write(value: OmicsClientTypes.DefaultRunSetting?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["cacheBehavior"].write(value.cacheBehavior)
+        try writer["cacheId"].write(value.cacheId)
+        try writer["configurationName"].write(value.configurationName)
+        try writer["engineSettings"].write(value.engineSettings)
+        try writer["logLevel"].write(value.logLevel)
+        try writer["name"].write(value.name)
+        try writer["networkingMode"].write(value.networkingMode)
+        try writer["outputBucketOwnerId"].write(value.outputBucketOwnerId)
+        try writer["outputUri"].write(value.outputUri)
+        try writer["parameters"].write(value.parameters)
+        try writer["priority"].write(value.priority)
+        try writer["retentionMode"].write(value.retentionMode)
+        try writer["roleArn"].write(value.roleArn)
+        try writer["runGroupId"].write(value.runGroupId)
+        try writer["runTags"].writeMap(value.runTags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["scratchStorageMode"].write(value.scratchStorageMode)
+        try writer["sessionPolicy"].write(value.sessionPolicy)
+        try writer["storageCapacity"].write(value.storageCapacity)
+        try writer["storageType"].write(value.storageType)
+        try writer["workflowId"].write(value.workflowId)
+        try writer["workflowOwnerId"].write(value.workflowOwnerId)
+        try writer["workflowType"].write(value.workflowType)
+        try writer["workflowVersionName"].write(value.workflowVersionName)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.DefaultRunSetting {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OmicsClientTypes.DefaultRunSetting()
+        value.workflowId = try reader["workflowId"].readIfPresent() ?? ""
+        value.workflowType = try reader["workflowType"].readIfPresent()
+        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
+        value.name = try reader["name"].readIfPresent()
+        value.cacheId = try reader["cacheId"].readIfPresent()
+        value.cacheBehavior = try reader["cacheBehavior"].readIfPresent()
+        value.runGroupId = try reader["runGroupId"].readIfPresent()
+        value.priority = try reader["priority"].readIfPresent()
+        value.parameters = try reader["parameters"].readIfPresent()
+        value.storageCapacity = try reader["storageCapacity"].readIfPresent()
+        value.outputUri = try reader["outputUri"].readIfPresent()
+        value.logLevel = try reader["logLevel"].readIfPresent()
+        value.runTags = try reader["runTags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.retentionMode = try reader["retentionMode"].readIfPresent()
+        value.storageType = try reader["storageType"].readIfPresent()
+        value.workflowOwnerId = try reader["workflowOwnerId"].readIfPresent()
+        value.outputBucketOwnerId = try reader["outputBucketOwnerId"].readIfPresent()
+        value.workflowVersionName = try reader["workflowVersionName"].readIfPresent()
+        value.networkingMode = try reader["networkingMode"].readIfPresent()
+        value.configurationName = try reader["configurationName"].readIfPresent()
+        value.sessionPolicy = try reader["sessionPolicy"].readIfPresent()
+        value.engineSettings = try reader["engineSettings"].readIfPresent()
+        value.scratchStorageMode = try reader["scratchStorageMode"].readIfPresent()
+        return value
+    }
+}
+
+extension OmicsClientTypes.DefinitionRepository {
+
+    static func write(value: OmicsClientTypes.DefinitionRepository?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["connectionArn"].write(value.connectionArn)
+        try writer["excludeFilePatterns"].writeList(value.excludeFilePatterns, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["fullRepositoryId"].write(value.fullRepositoryId)
+        try writer["sourceReference"].write(value.sourceReference, with: OmicsClientTypes.SourceReference.write(value:to:))
+    }
+}
+
+extension OmicsClientTypes.DefinitionRepositoryDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.DefinitionRepositoryDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OmicsClientTypes.DefinitionRepositoryDetails()
+        value.connectionArn = try reader["connectionArn"].readIfPresent()
+        value.fullRepositoryId = try reader["fullRepositoryId"].readIfPresent()
+        value.sourceReference = try reader["sourceReference"].readIfPresent(with: OmicsClientTypes.SourceReference.read(from:))
+        value.providerType = try reader["providerType"].readIfPresent()
+        value.providerEndpoint = try reader["providerEndpoint"].readIfPresent()
+        return value
+    }
+}
+
+extension OmicsClientTypes.ETag {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.ETag {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OmicsClientTypes.ETag()
+        value.algorithm = try reader["algorithm"].readIfPresent()
+        value.source1 = try reader["source1"].readIfPresent()
+        value.source2 = try reader["source2"].readIfPresent()
+        return value
+    }
+}
+
+extension OmicsClientTypes.ExportReadSet {
+
+    static func write(value: OmicsClientTypes.ExportReadSet?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["readSetId"].write(value.readSetId)
+    }
+}
+
+extension OmicsClientTypes.ExportReadSetDetail {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.ExportReadSetDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OmicsClientTypes.ExportReadSetDetail()
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.statusMessage = try reader["statusMessage"].readIfPresent()
+        return value
+    }
+}
+
+extension OmicsClientTypes.ExportReadSetFilter {
+
+    static func write(value: OmicsClientTypes.ExportReadSetFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["createdAfter"].writeTimestamp(value.createdAfter, format: SmithyTimestamps.TimestampFormat.dateTime)
+        try writer["createdBefore"].writeTimestamp(value.createdBefore, format: SmithyTimestamps.TimestampFormat.dateTime)
+        try writer["status"].write(value.status)
+    }
+}
+
+extension OmicsClientTypes.ExportReadSetJobDetail {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.ExportReadSetJobDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OmicsClientTypes.ExportReadSetJobDetail()
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.sequenceStoreId = try reader["sequenceStoreId"].readIfPresent() ?? ""
+        value.destination = try reader["destination"].readIfPresent() ?? ""
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.completionTime = try reader["completionTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
+    }
+}
+
+extension OmicsClientTypes.FileInformation {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.FileInformation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OmicsClientTypes.FileInformation()
+        value.totalParts = try reader["totalParts"].readIfPresent()
+        value.partSize = try reader["partSize"].readIfPresent()
+        value.contentLength = try reader["contentLength"].readIfPresent()
+        value.s3Access = try reader["s3Access"].readIfPresent(with: OmicsClientTypes.ReadSetS3Access.read(from:))
+        return value
+    }
+}
+
+extension OmicsClientTypes.Filter {
+
+    static func write(value: OmicsClientTypes.Filter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["resourceArns"].writeList(value.resourceArns, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["status"].writeList(value.status, memberWritingClosure: SmithyReadWrite.WritingClosureBox<OmicsClientTypes.ShareStatus>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["type"].writeList(value.type, memberWritingClosure: SmithyReadWrite.WritingClosureBox<OmicsClientTypes.ShareResourceType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension OmicsClientTypes.FormatOptions {
+
+    static func write(value: OmicsClientTypes.FormatOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .tsvoptions(tsvoptions):
+                try writer["tsvOptions"].write(tsvoptions, with: OmicsClientTypes.TsvOptions.write(value:to:))
+            case let .vcfoptions(vcfoptions):
+                try writer["vcfOptions"].write(vcfoptions, with: OmicsClientTypes.VcfOptions.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.FormatOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "tsvOptions":
+                return .tsvoptions(try reader["tsvOptions"].read(with: OmicsClientTypes.TsvOptions.read(from:)))
+            case "vcfOptions":
+                return .vcfoptions(try reader["vcfOptions"].read(with: OmicsClientTypes.VcfOptions.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension OmicsClientTypes.ImageDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.ImageDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OmicsClientTypes.ImageDetails()
+        value.image = try reader["image"].readIfPresent()
+        value.imageDigest = try reader["imageDigest"].readIfPresent()
+        value.sourceImage = try reader["sourceImage"].readIfPresent()
+        return value
+    }
+}
+
+extension OmicsClientTypes.ImageMapping {
+
+    static func write(value: OmicsClientTypes.ImageMapping?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["destinationImage"].write(value.destinationImage)
+        try writer["sourceImage"].write(value.sourceImage)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.ImageMapping {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OmicsClientTypes.ImageMapping()
+        value.sourceImage = try reader["sourceImage"].readIfPresent()
+        value.destinationImage = try reader["destinationImage"].readIfPresent()
+        return value
+    }
+}
+
+extension OmicsClientTypes.ImportReadSetFilter {
+
+    static func write(value: OmicsClientTypes.ImportReadSetFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["createdAfter"].writeTimestamp(value.createdAfter, format: SmithyTimestamps.TimestampFormat.dateTime)
+        try writer["createdBefore"].writeTimestamp(value.createdBefore, format: SmithyTimestamps.TimestampFormat.dateTime)
+        try writer["status"].write(value.status)
+    }
+}
+
+extension OmicsClientTypes.ImportReadSetJobItem {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.ImportReadSetJobItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OmicsClientTypes.ImportReadSetJobItem()
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.sequenceStoreId = try reader["sequenceStoreId"].readIfPresent() ?? ""
+        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.completionTime = try reader["completionTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
+    }
+}
+
+extension OmicsClientTypes.ImportReadSetSourceItem {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.ImportReadSetSourceItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OmicsClientTypes.ImportReadSetSourceItem()
+        value.sourceFiles = try reader["sourceFiles"].readIfPresent(with: OmicsClientTypes.SourceFiles.read(from:))
+        value.sourceFileType = try reader["sourceFileType"].readIfPresent() ?? .sdkUnknown("")
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.statusMessage = try reader["statusMessage"].readIfPresent()
+        value.subjectId = try reader["subjectId"].readIfPresent() ?? ""
+        value.sampleId = try reader["sampleId"].readIfPresent() ?? ""
+        value.generatedFrom = try reader["generatedFrom"].readIfPresent()
+        value.referenceArn = try reader["referenceArn"].readIfPresent()
+        value.name = try reader["name"].readIfPresent()
+        value.description = try reader["description"].readIfPresent()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.readSetId = try reader["readSetId"].readIfPresent()
+        return value
+    }
+}
+
+extension OmicsClientTypes.ImportReferenceFilter {
+
+    static func write(value: OmicsClientTypes.ImportReferenceFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["createdAfter"].writeTimestamp(value.createdAfter, format: SmithyTimestamps.TimestampFormat.dateTime)
+        try writer["createdBefore"].writeTimestamp(value.createdBefore, format: SmithyTimestamps.TimestampFormat.dateTime)
+        try writer["status"].write(value.status)
+    }
+}
+
+extension OmicsClientTypes.ImportReferenceJobItem {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.ImportReferenceJobItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OmicsClientTypes.ImportReferenceJobItem()
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.referenceStoreId = try reader["referenceStoreId"].readIfPresent() ?? ""
+        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.completionTime = try reader["completionTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
+    }
+}
+
+extension OmicsClientTypes.ImportReferenceSourceItem {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.ImportReferenceSourceItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OmicsClientTypes.ImportReferenceSourceItem()
+        value.sourceFile = try reader["sourceFile"].readIfPresent()
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.statusMessage = try reader["statusMessage"].readIfPresent()
+        value.name = try reader["name"].readIfPresent()
+        value.description = try reader["description"].readIfPresent()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.referenceId = try reader["referenceId"].readIfPresent()
+        return value
+    }
+}
+
+extension OmicsClientTypes.InlineSetting {
+
+    static func write(value: OmicsClientTypes.InlineSetting?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["engineSettings"].write(value.engineSettings)
+        try writer["name"].write(value.name)
+        try writer["outputBucketOwnerId"].write(value.outputBucketOwnerId)
+        try writer["outputUri"].write(value.outputUri)
+        try writer["parameters"].write(value.parameters)
+        try writer["priority"].write(value.priority)
+        try writer["runSettingId"].write(value.runSettingId)
+        try writer["runTags"].writeMap(value.runTags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension OmicsClientTypes.ListAnnotationImportJobsFilter {
+
+    static func write(value: OmicsClientTypes.ListAnnotationImportJobsFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["status"].write(value.status)
+        try writer["storeName"].write(value.storeName)
+    }
+}
+
+extension OmicsClientTypes.ListAnnotationStoresFilter {
+
+    static func write(value: OmicsClientTypes.ListAnnotationStoresFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["status"].write(value.status)
+    }
+}
+
+extension OmicsClientTypes.ListAnnotationStoreVersionsFilter {
+
+    static func write(value: OmicsClientTypes.ListAnnotationStoreVersionsFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["status"].write(value.status)
+    }
+}
+
+extension OmicsClientTypes.ListVariantImportJobsFilter {
+
+    static func write(value: OmicsClientTypes.ListVariantImportJobsFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["status"].write(value.status)
+        try writer["storeName"].write(value.storeName)
+    }
+}
+
+extension OmicsClientTypes.ListVariantStoresFilter {
+
+    static func write(value: OmicsClientTypes.ListVariantStoresFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["status"].write(value.status)
+    }
+}
+
 extension OmicsClientTypes.MultipartReadSetUploadListItem {
 
     static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.MultipartReadSetUploadListItem {
@@ -13381,47 +17192,74 @@ extension OmicsClientTypes.MultipartReadSetUploadListItem {
     }
 }
 
-extension OmicsClientTypes.ActivateReadSetJobItem {
+extension OmicsClientTypes.ReadOptions {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.ActivateReadSetJobItem {
+    static func write(value: OmicsClientTypes.ReadOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["comment"].write(value.comment)
+        try writer["encoding"].write(value.encoding)
+        try writer["escape"].write(value.escape)
+        try writer["escapeQuotes"].write(value.escapeQuotes)
+        try writer["header"].write(value.header)
+        try writer["lineSep"].write(value.lineSep)
+        try writer["quote"].write(value.quote)
+        try writer["quoteAll"].write(value.quoteAll)
+        try writer["sep"].write(value.sep)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.ReadOptions {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OmicsClientTypes.ActivateReadSetJobItem()
-        value.id = try reader["id"].readIfPresent() ?? ""
-        value.sequenceStoreId = try reader["sequenceStoreId"].readIfPresent() ?? ""
-        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
-        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.completionTime = try reader["completionTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        var value = OmicsClientTypes.ReadOptions()
+        value.sep = try reader["sep"].readIfPresent()
+        value.encoding = try reader["encoding"].readIfPresent()
+        value.quote = try reader["quote"].readIfPresent()
+        value.quoteAll = try reader["quoteAll"].readIfPresent() ?? false
+        value.escape = try reader["escape"].readIfPresent()
+        value.escapeQuotes = try reader["escapeQuotes"].readIfPresent() ?? false
+        value.comment = try reader["comment"].readIfPresent()
+        value.header = try reader["header"].readIfPresent() ?? false
+        value.lineSep = try reader["lineSep"].readIfPresent()
         return value
     }
 }
 
-extension OmicsClientTypes.ExportReadSetJobDetail {
+extension OmicsClientTypes.ReadSetBatchError {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.ExportReadSetJobDetail {
+    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.ReadSetBatchError {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OmicsClientTypes.ExportReadSetJobDetail()
+        var value = OmicsClientTypes.ReadSetBatchError()
         value.id = try reader["id"].readIfPresent() ?? ""
-        value.sequenceStoreId = try reader["sequenceStoreId"].readIfPresent() ?? ""
-        value.destination = try reader["destination"].readIfPresent() ?? ""
-        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
-        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.completionTime = try reader["completionTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.code = try reader["code"].readIfPresent() ?? ""
+        value.message = try reader["message"].readIfPresent() ?? ""
         return value
     }
 }
 
-extension OmicsClientTypes.ImportReadSetJobItem {
+extension OmicsClientTypes.ReadSetFiles {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.ImportReadSetJobItem {
+    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.ReadSetFiles {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OmicsClientTypes.ImportReadSetJobItem()
-        value.id = try reader["id"].readIfPresent() ?? ""
-        value.sequenceStoreId = try reader["sequenceStoreId"].readIfPresent() ?? ""
-        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
-        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
-        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.completionTime = try reader["completionTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        var value = OmicsClientTypes.ReadSetFiles()
+        value.source1 = try reader["source1"].readIfPresent(with: OmicsClientTypes.FileInformation.read(from:))
+        value.source2 = try reader["source2"].readIfPresent(with: OmicsClientTypes.FileInformation.read(from:))
+        value.index = try reader["index"].readIfPresent(with: OmicsClientTypes.FileInformation.read(from:))
         return value
+    }
+}
+
+extension OmicsClientTypes.ReadSetFilter {
+
+    static func write(value: OmicsClientTypes.ReadSetFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["createdAfter"].writeTimestamp(value.createdAfter, format: SmithyTimestamps.TimestampFormat.dateTime)
+        try writer["createdBefore"].writeTimestamp(value.createdBefore, format: SmithyTimestamps.TimestampFormat.dateTime)
+        try writer["creationType"].write(value.creationType)
+        try writer["generatedFrom"].write(value.generatedFrom)
+        try writer["name"].write(value.name)
+        try writer["referenceArn"].write(value.referenceArn)
+        try writer["sampleId"].write(value.sampleId)
+        try writer["status"].write(value.status)
+        try writer["subjectId"].write(value.subjectId)
     }
 }
 
@@ -13449,6 +17287,25 @@ extension OmicsClientTypes.ReadSetListItem {
     }
 }
 
+extension OmicsClientTypes.ReadSetS3Access {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.ReadSetS3Access {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OmicsClientTypes.ReadSetS3Access()
+        value.s3Uri = try reader["s3Uri"].readIfPresent()
+        return value
+    }
+}
+
+extension OmicsClientTypes.ReadSetUploadPartListFilter {
+
+    static func write(value: OmicsClientTypes.ReadSetUploadPartListFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["createdAfter"].writeTimestamp(value.createdAfter, format: SmithyTimestamps.TimestampFormat.dateTime)
+        try writer["createdBefore"].writeTimestamp(value.createdBefore, format: SmithyTimestamps.TimestampFormat.dateTime)
+    }
+}
+
 extension OmicsClientTypes.ReadSetUploadPartListItem {
 
     static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.ReadSetUploadPartListItem {
@@ -13464,18 +17321,49 @@ extension OmicsClientTypes.ReadSetUploadPartListItem {
     }
 }
 
-extension OmicsClientTypes.ImportReferenceJobItem {
+extension OmicsClientTypes.ReferenceFiles {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.ImportReferenceJobItem {
+    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.ReferenceFiles {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OmicsClientTypes.ImportReferenceJobItem()
-        value.id = try reader["id"].readIfPresent() ?? ""
-        value.referenceStoreId = try reader["referenceStoreId"].readIfPresent() ?? ""
-        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
-        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
-        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.completionTime = try reader["completionTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        var value = OmicsClientTypes.ReferenceFiles()
+        value.source = try reader["source"].readIfPresent(with: OmicsClientTypes.FileInformation.read(from:))
+        value.index = try reader["index"].readIfPresent(with: OmicsClientTypes.FileInformation.read(from:))
         return value
+    }
+}
+
+extension OmicsClientTypes.ReferenceFilter {
+
+    static func write(value: OmicsClientTypes.ReferenceFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["createdAfter"].writeTimestamp(value.createdAfter, format: SmithyTimestamps.TimestampFormat.dateTime)
+        try writer["createdBefore"].writeTimestamp(value.createdBefore, format: SmithyTimestamps.TimestampFormat.dateTime)
+        try writer["md5"].write(value.md5)
+        try writer["name"].write(value.name)
+    }
+}
+
+extension OmicsClientTypes.ReferenceItem {
+
+    static func write(value: OmicsClientTypes.ReferenceItem?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .referencearn(referencearn):
+                try writer["referenceArn"].write(referencearn)
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.ReferenceItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "referenceArn":
+                return .referencearn(try reader["referenceArn"].read())
+            default:
+                return .sdkUnknown(name ?? "")
+        }
     }
 }
 
@@ -13512,6 +17400,89 @@ extension OmicsClientTypes.ReferenceStoreDetail {
     }
 }
 
+extension OmicsClientTypes.ReferenceStoreFilter {
+
+    static func write(value: OmicsClientTypes.ReferenceStoreFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["createdAfter"].writeTimestamp(value.createdAfter, format: SmithyTimestamps.TimestampFormat.dateTime)
+        try writer["createdBefore"].writeTimestamp(value.createdBefore, format: SmithyTimestamps.TimestampFormat.dateTime)
+        try writer["name"].write(value.name)
+    }
+}
+
+extension OmicsClientTypes.RegistryMapping {
+
+    static func write(value: OmicsClientTypes.RegistryMapping?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["credentialArn"].write(value.credentialArn)
+        try writer["ecrAccountId"].write(value.ecrAccountId)
+        try writer["ecrRepositoryPrefix"].write(value.ecrRepositoryPrefix)
+        try writer["upstreamRegistryUrl"].write(value.upstreamRegistryUrl)
+        try writer["upstreamRepositoryPrefix"].write(value.upstreamRepositoryPrefix)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.RegistryMapping {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OmicsClientTypes.RegistryMapping()
+        value.upstreamRegistryUrl = try reader["upstreamRegistryUrl"].readIfPresent() ?? ""
+        value.ecrRepositoryPrefix = try reader["ecrRepositoryPrefix"].readIfPresent() ?? ""
+        value.upstreamRepositoryPrefix = try reader["upstreamRepositoryPrefix"].readIfPresent()
+        value.ecrAccountId = try reader["ecrAccountId"].readIfPresent()
+        value.credentialArn = try reader["credentialArn"].readIfPresent()
+        return value
+    }
+}
+
+extension OmicsClientTypes.RunBatchListItem {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.RunBatchListItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OmicsClientTypes.RunBatchListItem()
+        value.runSettingId = try reader["runSettingId"].readIfPresent()
+        value.runId = try reader["runId"].readIfPresent()
+        value.runInternalUuid = try reader["runInternalUuid"].readIfPresent()
+        value.runArn = try reader["runArn"].readIfPresent()
+        value.submissionStatus = try reader["submissionStatus"].readIfPresent()
+        value.submissionFailureReason = try reader["submissionFailureReason"].readIfPresent()
+        value.submissionFailureMessage = try reader["submissionFailureMessage"].readIfPresent()
+        return value
+    }
+}
+
+extension OmicsClientTypes.RunCacheListItem {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.RunCacheListItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OmicsClientTypes.RunCacheListItem()
+        value.arn = try reader["arn"].readIfPresent()
+        value.cacheBehavior = try reader["cacheBehavior"].readIfPresent()
+        value.cacheS3Uri = try reader["cacheS3Uri"].readIfPresent()
+        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.id = try reader["id"].readIfPresent()
+        value.name = try reader["name"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        return value
+    }
+}
+
+extension OmicsClientTypes.RunConfigurations {
+
+    static func write(value: OmicsClientTypes.RunConfigurations?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["vpcConfig"].write(value.vpcConfig, with: OmicsClientTypes.VpcConfig.write(value:to:))
+    }
+}
+
+extension OmicsClientTypes.RunConfigurationsResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.RunConfigurationsResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OmicsClientTypes.RunConfigurationsResponse()
+        value.vpcConfig = try reader["vpcConfig"].readIfPresent(with: OmicsClientTypes.VpcConfigResponse.read(from:))
+        return value
+    }
+}
+
 extension OmicsClientTypes.RunGroupListItem {
 
     static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.RunGroupListItem {
@@ -13538,6 +17509,7 @@ extension OmicsClientTypes.RunListItem {
         value.id = try reader["id"].readIfPresent()
         value.status = try reader["status"].readIfPresent()
         value.workflowId = try reader["workflowId"].readIfPresent()
+        value.batchId = try reader["batchId"].readIfPresent()
         value.name = try reader["name"].readIfPresent()
         value.priority = try reader["priority"].readIfPresent()
         value.storageCapacity = try reader["storageCapacity"].readIfPresent()
@@ -13545,25 +17517,57 @@ extension OmicsClientTypes.RunListItem {
         value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         value.stopTime = try reader["stopTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         value.storageType = try reader["storageType"].readIfPresent()
+        value.workflowVersionName = try reader["workflowVersionName"].readIfPresent()
+        value.workflowName = try reader["workflowName"].readIfPresent()
         return value
     }
 }
 
-extension OmicsClientTypes.TaskListItem {
+extension OmicsClientTypes.RunLogLocation {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.TaskListItem {
+    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.RunLogLocation {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = OmicsClientTypes.TaskListItem()
-        value.taskId = try reader["taskId"].readIfPresent()
-        value.status = try reader["status"].readIfPresent()
-        value.name = try reader["name"].readIfPresent()
-        value.cpus = try reader["cpus"].readIfPresent()
-        value.memory = try reader["memory"].readIfPresent()
-        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.stopTime = try reader["stopTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.gpus = try reader["gpus"].readIfPresent()
-        value.instanceType = try reader["instanceType"].readIfPresent()
+        var value = OmicsClientTypes.RunLogLocation()
+        value.engineLogStream = try reader["engineLogStream"].readIfPresent()
+        value.runLogStream = try reader["runLogStream"].readIfPresent()
+        return value
+    }
+}
+
+extension OmicsClientTypes.RunSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.RunSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OmicsClientTypes.RunSummary()
+        value.pendingRunCount = try reader["pendingRunCount"].readIfPresent()
+        value.startingRunCount = try reader["startingRunCount"].readIfPresent()
+        value.runningRunCount = try reader["runningRunCount"].readIfPresent()
+        value.stoppingRunCount = try reader["stoppingRunCount"].readIfPresent()
+        value.completedRunCount = try reader["completedRunCount"].readIfPresent()
+        value.deletedRunCount = try reader["deletedRunCount"].readIfPresent()
+        value.failedRunCount = try reader["failedRunCount"].readIfPresent()
+        value.cancelledRunCount = try reader["cancelledRunCount"].readIfPresent()
+        return value
+    }
+}
+
+extension OmicsClientTypes.S3AccessConfig {
+
+    static func write(value: OmicsClientTypes.S3AccessConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["accessLogLocation"].write(value.accessLogLocation)
+    }
+}
+
+extension OmicsClientTypes.SequenceInformation {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.SequenceInformation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OmicsClientTypes.SequenceInformation()
+        value.totalReadCount = try reader["totalReadCount"].readIfPresent()
+        value.totalBaseCount = try reader["totalBaseCount"].readIfPresent()
+        value.generatedFrom = try reader["generatedFrom"].readIfPresent()
+        value.alignment = try reader["alignment"].readIfPresent()
         return value
     }
 }
@@ -13581,7 +17585,275 @@ extension OmicsClientTypes.SequenceStoreDetail {
         value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.fallbackLocation = try reader["fallbackLocation"].readIfPresent()
         value.eTagAlgorithmFamily = try reader["eTagAlgorithmFamily"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.statusMessage = try reader["statusMessage"].readIfPresent()
+        value.updateTime = try reader["updateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         return value
+    }
+}
+
+extension OmicsClientTypes.SequenceStoreFilter {
+
+    static func write(value: OmicsClientTypes.SequenceStoreFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["createdAfter"].writeTimestamp(value.createdAfter, format: SmithyTimestamps.TimestampFormat.dateTime)
+        try writer["createdBefore"].writeTimestamp(value.createdBefore, format: SmithyTimestamps.TimestampFormat.dateTime)
+        try writer["name"].write(value.name)
+        try writer["status"].write(value.status)
+        try writer["updatedAfter"].writeTimestamp(value.updatedAfter, format: SmithyTimestamps.TimestampFormat.dateTime)
+        try writer["updatedBefore"].writeTimestamp(value.updatedBefore, format: SmithyTimestamps.TimestampFormat.dateTime)
+    }
+}
+
+extension OmicsClientTypes.SequenceStoreS3Access {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.SequenceStoreS3Access {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OmicsClientTypes.SequenceStoreS3Access()
+        value.s3Uri = try reader["s3Uri"].readIfPresent()
+        value.s3AccessPointArn = try reader["s3AccessPointArn"].readIfPresent()
+        value.accessLogLocation = try reader["accessLogLocation"].readIfPresent()
+        return value
+    }
+}
+
+extension OmicsClientTypes.ShareDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.ShareDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OmicsClientTypes.ShareDetails()
+        value.shareId = try reader["shareId"].readIfPresent()
+        value.resourceArn = try reader["resourceArn"].readIfPresent()
+        value.resourceId = try reader["resourceId"].readIfPresent()
+        value.principalSubscriber = try reader["principalSubscriber"].readIfPresent()
+        value.ownerId = try reader["ownerId"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.statusMessage = try reader["statusMessage"].readIfPresent()
+        value.shareName = try reader["shareName"].readIfPresent()
+        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.updateTime = try reader["updateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
+    }
+}
+
+extension OmicsClientTypes.SourceFiles {
+
+    static func write(value: OmicsClientTypes.SourceFiles?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["source1"].write(value.source1)
+        try writer["source2"].write(value.source2)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.SourceFiles {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OmicsClientTypes.SourceFiles()
+        value.source1 = try reader["source1"].readIfPresent() ?? ""
+        value.source2 = try reader["source2"].readIfPresent()
+        return value
+    }
+}
+
+extension OmicsClientTypes.SourceReference {
+
+    static func write(value: OmicsClientTypes.SourceReference?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["type"].write(value.type)
+        try writer["value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.SourceReference {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OmicsClientTypes.SourceReference()
+        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
+        value.value = try reader["value"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension OmicsClientTypes.SseConfig {
+
+    static func write(value: OmicsClientTypes.SseConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["keyArn"].write(value.keyArn)
+        try writer["type"].write(value.type)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.SseConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OmicsClientTypes.SseConfig()
+        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
+        value.keyArn = try reader["keyArn"].readIfPresent()
+        return value
+    }
+}
+
+extension OmicsClientTypes.StartReadSetActivationJobSourceItem {
+
+    static func write(value: OmicsClientTypes.StartReadSetActivationJobSourceItem?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["readSetId"].write(value.readSetId)
+    }
+}
+
+extension OmicsClientTypes.StartReadSetImportJobSourceItem {
+
+    static func write(value: OmicsClientTypes.StartReadSetImportJobSourceItem?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["description"].write(value.description)
+        try writer["generatedFrom"].write(value.generatedFrom)
+        try writer["name"].write(value.name)
+        try writer["referenceArn"].write(value.referenceArn)
+        try writer["sampleId"].write(value.sampleId)
+        try writer["sourceFileType"].write(value.sourceFileType)
+        try writer["sourceFiles"].write(value.sourceFiles, with: OmicsClientTypes.SourceFiles.write(value:to:))
+        try writer["subjectId"].write(value.subjectId)
+        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension OmicsClientTypes.StartReferenceImportJobSourceItem {
+
+    static func write(value: OmicsClientTypes.StartReferenceImportJobSourceItem?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["description"].write(value.description)
+        try writer["name"].write(value.name)
+        try writer["sourceFile"].write(value.sourceFile)
+        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension OmicsClientTypes.StoreOptions {
+
+    static func write(value: OmicsClientTypes.StoreOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .tsvstoreoptions(tsvstoreoptions):
+                try writer["tsvStoreOptions"].write(tsvstoreoptions, with: OmicsClientTypes.TsvStoreOptions.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.StoreOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "tsvStoreOptions":
+                return .tsvstoreoptions(try reader["tsvStoreOptions"].read(with: OmicsClientTypes.TsvStoreOptions.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension OmicsClientTypes.SubmissionSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.SubmissionSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OmicsClientTypes.SubmissionSummary()
+        value.successfulStartSubmissionCount = try reader["successfulStartSubmissionCount"].readIfPresent()
+        value.failedStartSubmissionCount = try reader["failedStartSubmissionCount"].readIfPresent()
+        value.pendingStartSubmissionCount = try reader["pendingStartSubmissionCount"].readIfPresent()
+        value.successfulCancelSubmissionCount = try reader["successfulCancelSubmissionCount"].readIfPresent()
+        value.failedCancelSubmissionCount = try reader["failedCancelSubmissionCount"].readIfPresent()
+        value.successfulDeleteSubmissionCount = try reader["successfulDeleteSubmissionCount"].readIfPresent()
+        value.failedDeleteSubmissionCount = try reader["failedDeleteSubmissionCount"].readIfPresent()
+        return value
+    }
+}
+
+extension OmicsClientTypes.TaskListItem {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.TaskListItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OmicsClientTypes.TaskListItem()
+        value.taskId = try reader["taskId"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.name = try reader["name"].readIfPresent()
+        value.cpus = try reader["cpus"].readIfPresent()
+        value.cacheHit = try reader["cacheHit"].readIfPresent()
+        value.cacheS3Uri = try reader["cacheS3Uri"].readIfPresent()
+        value.memory = try reader["memory"].readIfPresent()
+        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.stopTime = try reader["stopTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.gpus = try reader["gpus"].readIfPresent()
+        value.instanceType = try reader["instanceType"].readIfPresent()
+        value.uuid = try reader["uuid"].readIfPresent()
+        return value
+    }
+}
+
+extension OmicsClientTypes.TsvOptions {
+
+    static func write(value: OmicsClientTypes.TsvOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["readOptions"].write(value.readOptions, with: OmicsClientTypes.ReadOptions.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.TsvOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OmicsClientTypes.TsvOptions()
+        value.readOptions = try reader["readOptions"].readIfPresent(with: OmicsClientTypes.ReadOptions.read(from:))
+        return value
+    }
+}
+
+extension OmicsClientTypes.TsvStoreOptions {
+
+    static func write(value: OmicsClientTypes.TsvStoreOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["annotationType"].write(value.annotationType)
+        try writer["formatToHeader"].writeMap(value.formatToHeader, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["schema"].writeList(value.schema, memberWritingClosure: SmithyReadWrite.mapWritingClosure(valueWritingClosure: SmithyReadWrite.WritingClosureBox<OmicsClientTypes.SchemaValueType>().write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.TsvStoreOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OmicsClientTypes.TsvStoreOptions()
+        value.annotationType = try reader["annotationType"].readIfPresent()
+        value.formatToHeader = try reader["formatToHeader"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.schema = try reader["schema"].readListIfPresent(memberReadingClosure: SmithyReadWrite.mapReadingClosure(valueReadingClosure: SmithyReadWrite.ReadingClosureBox<OmicsClientTypes.SchemaValueType>().read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension OmicsClientTypes.TsvVersionOptions {
+
+    static func write(value: OmicsClientTypes.TsvVersionOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["annotationType"].write(value.annotationType)
+        try writer["formatToHeader"].writeMap(value.formatToHeader, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["schema"].writeList(value.schema, memberWritingClosure: SmithyReadWrite.mapWritingClosure(valueWritingClosure: SmithyReadWrite.WritingClosureBox<OmicsClientTypes.SchemaValueType>().write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.TsvVersionOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OmicsClientTypes.TsvVersionOptions()
+        value.annotationType = try reader["annotationType"].readIfPresent()
+        value.formatToHeader = try reader["formatToHeader"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.schema = try reader["schema"].readListIfPresent(memberReadingClosure: SmithyReadWrite.mapReadingClosure(valueReadingClosure: SmithyReadWrite.ReadingClosureBox<OmicsClientTypes.SchemaValueType>().read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension OmicsClientTypes.VariantImportItemDetail {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.VariantImportItemDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OmicsClientTypes.VariantImportItemDetail()
+        value.source = try reader["source"].readIfPresent() ?? ""
+        value.jobStatus = try reader["jobStatus"].readIfPresent() ?? .sdkUnknown("")
+        value.statusMessage = try reader["statusMessage"].readIfPresent()
+        return value
+    }
+}
+
+extension OmicsClientTypes.VariantImportItemSource {
+
+    static func write(value: OmicsClientTypes.VariantImportItemSource?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["source"].write(value.source)
     }
 }
 
@@ -13623,6 +17895,81 @@ extension OmicsClientTypes.VariantStoreItem {
     }
 }
 
+extension OmicsClientTypes.VcfOptions {
+
+    static func write(value: OmicsClientTypes.VcfOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ignoreFilterField"].write(value.ignoreFilterField)
+        try writer["ignoreQualField"].write(value.ignoreQualField)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.VcfOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OmicsClientTypes.VcfOptions()
+        value.ignoreQualField = try reader["ignoreQualField"].readIfPresent()
+        value.ignoreFilterField = try reader["ignoreFilterField"].readIfPresent()
+        return value
+    }
+}
+
+extension OmicsClientTypes.VersionDeleteError {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.VersionDeleteError {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OmicsClientTypes.VersionDeleteError()
+        value.versionName = try reader["versionName"].readIfPresent() ?? ""
+        value.message = try reader["message"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension OmicsClientTypes.VersionOptions {
+
+    static func write(value: OmicsClientTypes.VersionOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .tsvversionoptions(tsvversionoptions):
+                try writer["tsvVersionOptions"].write(tsvversionoptions, with: OmicsClientTypes.TsvVersionOptions.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.VersionOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "tsvVersionOptions":
+                return .tsvversionoptions(try reader["tsvVersionOptions"].read(with: OmicsClientTypes.TsvVersionOptions.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension OmicsClientTypes.VpcConfig {
+
+    static func write(value: OmicsClientTypes.VpcConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["securityGroupIds"].writeList(value.securityGroupIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["subnetIds"].writeList(value.subnetIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["vpcOwnerAccountId"].write(value.vpcOwnerAccountId)
+    }
+}
+
+extension OmicsClientTypes.VpcConfigResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.VpcConfigResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OmicsClientTypes.VpcConfigResponse()
+        value.securityGroupIds = try reader["securityGroupIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.subnetIds = try reader["subnetIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.vpcId = try reader["vpcId"].readIfPresent()
+        value.vpcOwnerAccountId = try reader["vpcOwnerAccountId"].readIfPresent()
+        return value
+    }
+}
+
 extension OmicsClientTypes.WorkflowListItem {
 
     static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.WorkflowListItem {
@@ -13640,220 +17987,38 @@ extension OmicsClientTypes.WorkflowListItem {
     }
 }
 
-extension OmicsClientTypes.CompleteReadSetUploadPartListItem {
+extension OmicsClientTypes.WorkflowParameter {
 
-    static func write(value: OmicsClientTypes.CompleteReadSetUploadPartListItem?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["checksum"].write(value.checksum)
-        try writer["partNumber"].write(value.partNumber)
-        try writer["partSource"].write(value.partSource)
-    }
-}
-
-extension OmicsClientTypes.ListAnnotationImportJobsFilter {
-
-    static func write(value: OmicsClientTypes.ListAnnotationImportJobsFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["status"].write(value.status)
-        try writer["storeName"].write(value.storeName)
-    }
-}
-
-extension OmicsClientTypes.ListAnnotationStoresFilter {
-
-    static func write(value: OmicsClientTypes.ListAnnotationStoresFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["status"].write(value.status)
-    }
-}
-
-extension OmicsClientTypes.ListAnnotationStoreVersionsFilter {
-
-    static func write(value: OmicsClientTypes.ListAnnotationStoreVersionsFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["status"].write(value.status)
-    }
-}
-
-extension OmicsClientTypes.ActivateReadSetFilter {
-
-    static func write(value: OmicsClientTypes.ActivateReadSetFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["createdAfter"].writeTimestamp(value.createdAfter, format: SmithyTimestamps.TimestampFormat.dateTime)
-        try writer["createdBefore"].writeTimestamp(value.createdBefore, format: SmithyTimestamps.TimestampFormat.dateTime)
-        try writer["status"].write(value.status)
-    }
-}
-
-extension OmicsClientTypes.ExportReadSetFilter {
-
-    static func write(value: OmicsClientTypes.ExportReadSetFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["createdAfter"].writeTimestamp(value.createdAfter, format: SmithyTimestamps.TimestampFormat.dateTime)
-        try writer["createdBefore"].writeTimestamp(value.createdBefore, format: SmithyTimestamps.TimestampFormat.dateTime)
-        try writer["status"].write(value.status)
-    }
-}
-
-extension OmicsClientTypes.ImportReadSetFilter {
-
-    static func write(value: OmicsClientTypes.ImportReadSetFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["createdAfter"].writeTimestamp(value.createdAfter, format: SmithyTimestamps.TimestampFormat.dateTime)
-        try writer["createdBefore"].writeTimestamp(value.createdBefore, format: SmithyTimestamps.TimestampFormat.dateTime)
-        try writer["status"].write(value.status)
-    }
-}
-
-extension OmicsClientTypes.ReadSetFilter {
-
-    static func write(value: OmicsClientTypes.ReadSetFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["createdAfter"].writeTimestamp(value.createdAfter, format: SmithyTimestamps.TimestampFormat.dateTime)
-        try writer["createdBefore"].writeTimestamp(value.createdBefore, format: SmithyTimestamps.TimestampFormat.dateTime)
-        try writer["creationType"].write(value.creationType)
-        try writer["generatedFrom"].write(value.generatedFrom)
-        try writer["name"].write(value.name)
-        try writer["referenceArn"].write(value.referenceArn)
-        try writer["sampleId"].write(value.sampleId)
-        try writer["status"].write(value.status)
-        try writer["subjectId"].write(value.subjectId)
-    }
-}
-
-extension OmicsClientTypes.ReadSetUploadPartListFilter {
-
-    static func write(value: OmicsClientTypes.ReadSetUploadPartListFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["createdAfter"].writeTimestamp(value.createdAfter, format: SmithyTimestamps.TimestampFormat.dateTime)
-        try writer["createdBefore"].writeTimestamp(value.createdBefore, format: SmithyTimestamps.TimestampFormat.dateTime)
-    }
-}
-
-extension OmicsClientTypes.ImportReferenceFilter {
-
-    static func write(value: OmicsClientTypes.ImportReferenceFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["createdAfter"].writeTimestamp(value.createdAfter, format: SmithyTimestamps.TimestampFormat.dateTime)
-        try writer["createdBefore"].writeTimestamp(value.createdBefore, format: SmithyTimestamps.TimestampFormat.dateTime)
-        try writer["status"].write(value.status)
-    }
-}
-
-extension OmicsClientTypes.ReferenceFilter {
-
-    static func write(value: OmicsClientTypes.ReferenceFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["createdAfter"].writeTimestamp(value.createdAfter, format: SmithyTimestamps.TimestampFormat.dateTime)
-        try writer["createdBefore"].writeTimestamp(value.createdBefore, format: SmithyTimestamps.TimestampFormat.dateTime)
-        try writer["md5"].write(value.md5)
-        try writer["name"].write(value.name)
-    }
-}
-
-extension OmicsClientTypes.ReferenceStoreFilter {
-
-    static func write(value: OmicsClientTypes.ReferenceStoreFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["createdAfter"].writeTimestamp(value.createdAfter, format: SmithyTimestamps.TimestampFormat.dateTime)
-        try writer["createdBefore"].writeTimestamp(value.createdBefore, format: SmithyTimestamps.TimestampFormat.dateTime)
-        try writer["name"].write(value.name)
-    }
-}
-
-extension OmicsClientTypes.SequenceStoreFilter {
-
-    static func write(value: OmicsClientTypes.SequenceStoreFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["createdAfter"].writeTimestamp(value.createdAfter, format: SmithyTimestamps.TimestampFormat.dateTime)
-        try writer["createdBefore"].writeTimestamp(value.createdBefore, format: SmithyTimestamps.TimestampFormat.dateTime)
-        try writer["name"].write(value.name)
-    }
-}
-
-extension OmicsClientTypes.Filter {
-
-    static func write(value: OmicsClientTypes.Filter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["resourceArns"].writeList(value.resourceArns, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["status"].writeList(value.status, memberWritingClosure: SmithyReadWrite.WritingClosureBox<OmicsClientTypes.ShareStatus>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["type"].writeList(value.type, memberWritingClosure: SmithyReadWrite.WritingClosureBox<OmicsClientTypes.ShareResourceType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension OmicsClientTypes.ListVariantImportJobsFilter {
-
-    static func write(value: OmicsClientTypes.ListVariantImportJobsFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["status"].write(value.status)
-        try writer["storeName"].write(value.storeName)
-    }
-}
-
-extension OmicsClientTypes.ListVariantStoresFilter {
-
-    static func write(value: OmicsClientTypes.ListVariantStoresFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["status"].write(value.status)
-    }
-}
-
-extension OmicsClientTypes.AnnotationImportItemSource {
-
-    static func write(value: OmicsClientTypes.AnnotationImportItemSource?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["source"].write(value.source)
-    }
-}
-
-extension OmicsClientTypes.StartReadSetActivationJobSourceItem {
-
-    static func write(value: OmicsClientTypes.StartReadSetActivationJobSourceItem?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["readSetId"].write(value.readSetId)
-    }
-}
-
-extension OmicsClientTypes.ExportReadSet {
-
-    static func write(value: OmicsClientTypes.ExportReadSet?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["readSetId"].write(value.readSetId)
-    }
-}
-
-extension OmicsClientTypes.StartReadSetImportJobSourceItem {
-
-    static func write(value: OmicsClientTypes.StartReadSetImportJobSourceItem?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: OmicsClientTypes.WorkflowParameter?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["description"].write(value.description)
-        try writer["generatedFrom"].write(value.generatedFrom)
-        try writer["name"].write(value.name)
-        try writer["referenceArn"].write(value.referenceArn)
-        try writer["sampleId"].write(value.sampleId)
-        try writer["sourceFileType"].write(value.sourceFileType)
-        try writer["sourceFiles"].write(value.sourceFiles, with: OmicsClientTypes.SourceFiles.write(value:to:))
-        try writer["subjectId"].write(value.subjectId)
-        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["optional"].write(value.`optional`)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.WorkflowParameter {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OmicsClientTypes.WorkflowParameter()
+        value.description = try reader["description"].readIfPresent()
+        value.`optional` = try reader["optional"].readIfPresent()
+        return value
     }
 }
 
-extension OmicsClientTypes.StartReferenceImportJobSourceItem {
+extension OmicsClientTypes.WorkflowVersionListItem {
 
-    static func write(value: OmicsClientTypes.StartReferenceImportJobSourceItem?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["description"].write(value.description)
-        try writer["name"].write(value.name)
-        try writer["sourceFile"].write(value.sourceFile)
-        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-    }
-}
-
-extension OmicsClientTypes.VariantImportItemSource {
-
-    static func write(value: OmicsClientTypes.VariantImportItemSource?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["source"].write(value.source)
+    static func read(from reader: SmithyJSON.Reader) throws -> OmicsClientTypes.WorkflowVersionListItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = OmicsClientTypes.WorkflowVersionListItem()
+        value.arn = try reader["arn"].readIfPresent()
+        value.workflowId = try reader["workflowId"].readIfPresent()
+        value.versionName = try reader["versionName"].readIfPresent()
+        value.description = try reader["description"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.type = try reader["type"].readIfPresent()
+        value.digest = try reader["digest"].readIfPresent()
+        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.metadata = try reader["metadata"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
     }
 }
 

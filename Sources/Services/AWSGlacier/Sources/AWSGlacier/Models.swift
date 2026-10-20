@@ -22,8 +22,8 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 import struct SmithyHTTPAPI.Header
 import struct SmithyHTTPAPI.Headers
@@ -90,9 +90,9 @@ public struct SetVaultNotificationsOutput: Swift.Sendable {
 }
 
 /// Returned if a parameter of the request is incorrectly specified.
-public struct InvalidParameterValueException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidParameterValueException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// 400 Bad Request
         public internal(set) var code: Swift.String? = nil
         /// Returned if a parameter of the request is incorrectly specified.
@@ -106,16 +106,15 @@ public struct InvalidParameterValueException: ClientRuntime.ModeledError, AWSCli
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         message: Swift.String? = nil,
         type: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
         self.properties.type = type
@@ -123,9 +122,9 @@ public struct InvalidParameterValueException: ClientRuntime.ModeledError, AWSCli
 }
 
 /// Returned if a required header or parameter is missing from the request.
-public struct MissingParameterValueException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct MissingParameterValueException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// 400 Bad Request
         public internal(set) var code: Swift.String? = nil
         /// Returned if no authentication data is found for the request.
@@ -139,16 +138,47 @@ public struct MissingParameterValueException: ClientRuntime.ModeledError, AWSCli
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         message: Swift.String? = nil,
         type: Swift.String? = nil
-    )
-    {
+    ) {
+        self.properties.code = code
+        self.properties.message = message
+        self.properties.type = type
+    }
+}
+
+/// Returned if the request was made by a customer with no Amazon Glacier storage. The request is denied as the API is no longer supported for new customers. Please use Amazon S3 Glacier storage classes instead.
+public struct NoLongerSupportedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// 400 Bad Request
+        public internal(set) var code: Swift.String? = nil
+        /// This API is no longer supported for new accounts. Please use Amazon S3 Glacier storage classes instead.
+        public internal(set) var message: Swift.String? = nil
+        /// Client
+        public internal(set) var type: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "NoLongerSupportedException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        code: Swift.String? = nil,
+        message: Swift.String? = nil,
+        type: Swift.String? = nil
+    ) {
         self.properties.code = code
         self.properties.message = message
         self.properties.type = type
@@ -156,9 +186,9 @@ public struct MissingParameterValueException: ClientRuntime.ModeledError, AWSCli
 }
 
 /// Returned if the specified resource (such as a vault, upload ID, or job ID) doesn't exist.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// 404 Not Found
         public internal(set) var code: Swift.String? = nil
         /// Returned if the specified resource (such as a vault, upload ID, or job ID) doesn't exist.
@@ -172,16 +202,15 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         message: Swift.String? = nil,
         type: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
         self.properties.type = type
@@ -189,9 +218,9 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
 }
 
 /// Returned if the service cannot complete the request.
-public struct ServiceUnavailableException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceUnavailableException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// 500 Internal Server Error
         public internal(set) var code: Swift.String? = nil
         /// Returned if the service cannot complete the request.
@@ -205,25 +234,24 @@ public struct ServiceUnavailableException: ClientRuntime.ModeledError, AWSClient
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         message: Swift.String? = nil,
         type: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
         self.properties.type = type
     }
 }
 
-/// Provides options to abort a multipart upload identified by the upload ID. For information about the underlying REST API, see [Abort Multipart Upload](https://docs.aws.amazon.com/amazonglacier/latest/dev/api-multipart-abort-upload.html). For conceptual information, see [Working with Archives in Amazon S3 Glacier](https://docs.aws.amazon.com/amazonglacier/latest/dev/working-with-archives.html).
+/// Provides options to abort a multipart upload identified by the upload ID. For information about the underlying REST API, see [Abort Multipart Upload](https://docs.aws.amazon.com/amazonglacier/latest/dev/api-multipart-abort-upload.html). For conceptual information, see [Working with Archives in Amazon Glacier](https://docs.aws.amazon.com/amazonglacier/latest/dev/working-with-archives.html).
 public struct AbortMultipartUploadInput: Swift.Sendable {
-    /// The AccountId value is the AWS account ID of the account that owns the vault. You can either specify an AWS account ID or optionally a single '-' (hyphen), in which case Amazon S3 Glacier uses the AWS account ID associated with the credentials used to sign the request. If you use an account ID, do not include any hyphens ('-') in the ID.
+    /// The AccountId value is the AWS account ID of the account that owns the vault. You can either specify an AWS account ID or optionally a single '-' (hyphen), in which case Amazon Glacier uses the AWS account ID associated with the credentials used to sign the request. If you use an account ID, do not include any hyphens ('-') in the ID.
     /// This member is required.
     public var accountId: Swift.String?
     /// The upload ID of the multipart upload to delete.
@@ -237,8 +265,7 @@ public struct AbortMultipartUploadInput: Swift.Sendable {
         accountId: Swift.String? = nil,
         uploadId: Swift.String? = nil,
         vaultName: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.uploadId = uploadId
         self.vaultName = vaultName
@@ -257,8 +284,7 @@ public struct AbortVaultLockInput: Swift.Sendable {
     public init(
         accountId: Swift.String? = nil,
         vaultName: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.vaultName = vaultName
     }
@@ -318,8 +344,7 @@ extension GlacierClientTypes {
             id: Swift.String? = nil,
             type: GlacierClientTypes.ModelType? = nil,
             uri: Swift.String? = nil
-        )
-        {
+        ) {
             self.displayName = displayName
             self.emailAddress = emailAddress
             self.id = id
@@ -379,8 +404,7 @@ extension GlacierClientTypes {
         public init(
             grantee: GlacierClientTypes.Grantee? = nil,
             permission: GlacierClientTypes.Permission? = nil
-        )
-        {
+        ) {
             self.grantee = grantee
             self.permission = permission
         }
@@ -420,9 +444,9 @@ extension GlacierClientTypes {
 }
 
 /// Returned if the request results in a vault or account limit being exceeded.
-public struct LimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct LimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// 400 Bad Request
         public internal(set) var code: Swift.String? = nil
         /// Returned if the request results in a vault limit or tags limit being exceeded.
@@ -436,16 +460,15 @@ public struct LimitExceededException: ClientRuntime.ModeledError, AWSClientRunti
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         message: Swift.String? = nil,
         type: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
         self.properties.type = type
@@ -454,7 +477,7 @@ public struct LimitExceededException: ClientRuntime.ModeledError, AWSClientRunti
 
 /// The input values for AddTagsToVault.
 public struct AddTagsToVaultInput: Swift.Sendable {
-    /// The AccountId value is the AWS account ID of the account that owns the vault. You can either specify an AWS account ID or optionally a single '-' (hyphen), in which case Amazon S3 Glacier uses the AWS account ID associated with the credentials used to sign the request. If you use an account ID, do not include any hyphens ('-') in the ID.
+    /// The AccountId value is the AWS account ID of the account that owns the vault. You can either specify an AWS account ID or optionally a single '-' (hyphen), in which case Amazon Glacier uses the AWS account ID associated with the credentials used to sign the request. If you use an account ID, do not include any hyphens ('-') in the ID.
     /// This member is required.
     public var accountId: Swift.String?
     /// The tags to add to the vault. Each tag is composed of a key and a value. The value can be an empty string.
@@ -467,8 +490,7 @@ public struct AddTagsToVaultInput: Swift.Sendable {
         accountId: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         vaultName: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.tags = tags
         self.vaultName = vaultName
@@ -519,14 +541,14 @@ extension GlacierClientTypes {
     }
 }
 
-/// Provides options to complete a multipart upload operation. This informs Amazon Glacier that all the archive parts have been uploaded and Amazon S3 Glacier (Glacier) can now assemble the archive from the uploaded parts. After assembling and saving the archive to the vault, Glacier returns the URI path of the newly created archive resource.
+/// Provides options to complete a multipart upload operation. This informs Amazon Glacier that all the archive parts have been uploaded and Amazon Glacier (Glacier) can now assemble the archive from the uploaded parts. After assembling and saving the archive to the vault, Glacier returns the URI path of the newly created archive resource.
 public struct CompleteMultipartUploadInput: Swift.Sendable {
-    /// The AccountId value is the AWS account ID of the account that owns the vault. You can either specify an AWS account ID or optionally a single '-' (hyphen), in which case Amazon S3 Glacier uses the AWS account ID associated with the credentials used to sign the request. If you use an account ID, do not include any hyphens ('-') in the ID.
+    /// The AccountId value is the AWS account ID of the account that owns the vault. You can either specify an AWS account ID or optionally a single '-' (hyphen), in which case Amazon Glacier uses the AWS account ID associated with the credentials used to sign the request. If you use an account ID, do not include any hyphens ('-') in the ID.
     /// This member is required.
     public var accountId: Swift.String?
     /// The total size, in bytes, of the entire archive. This value should be the sum of all the sizes of the individual parts that you uploaded.
     public var archiveSize: Swift.String?
-    /// The SHA256 tree hash of the entire archive. It is the tree hash of SHA256 tree hash of the individual parts. If the value you specify in the request does not match the SHA256 tree hash of the final assembled archive as computed by Amazon S3 Glacier (Glacier), Glacier returns an error and the request fails.
+    /// The SHA256 tree hash of the entire archive. It is the tree hash of SHA256 tree hash of the individual parts. If the value you specify in the request does not match the SHA256 tree hash of the final assembled archive as computed by Amazon Glacier (Glacier), Glacier returns an error and the request fails.
     public var checksum: Swift.String?
     /// The upload ID of the multipart upload.
     /// This member is required.
@@ -541,8 +563,7 @@ public struct CompleteMultipartUploadInput: Swift.Sendable {
         checksum: Swift.String? = nil,
         uploadId: Swift.String? = nil,
         vaultName: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.archiveSize = archiveSize
         self.checksum = checksum
@@ -551,11 +572,11 @@ public struct CompleteMultipartUploadInput: Swift.Sendable {
     }
 }
 
-/// Contains the Amazon S3 Glacier response to your request. For information about the underlying REST API, see [Upload Archive](https://docs.aws.amazon.com/amazonglacier/latest/dev/api-archive-post.html). For conceptual information, see [Working with Archives in Amazon S3 Glacier](https://docs.aws.amazon.com/amazonglacier/latest/dev/working-with-archives.html).
+/// Contains the Amazon Glacier response to your request. For information about the underlying REST API, see [Upload Archive](https://docs.aws.amazon.com/amazonglacier/latest/dev/api-archive-post.html). For conceptual information, see [Working with Archives in Amazon Glacier](https://docs.aws.amazon.com/amazonglacier/latest/dev/working-with-archives.html).
 public struct CompleteMultipartUploadOutput: Swift.Sendable {
     /// The ID of the archive. This value is also included as part of the location.
     public var archiveId: Swift.String?
-    /// The checksum of the archive computed by Amazon S3 Glacier.
+    /// The checksum of the archive computed by Amazon Glacier.
     public var checksum: Swift.String?
     /// The relative URI path of the newly added archive resource.
     public var location: Swift.String?
@@ -564,8 +585,7 @@ public struct CompleteMultipartUploadOutput: Swift.Sendable {
         archiveId: Swift.String? = nil,
         checksum: Swift.String? = nil,
         location: Swift.String? = nil
-    )
-    {
+    ) {
         self.archiveId = archiveId
         self.checksum = checksum
         self.location = location
@@ -588,8 +608,7 @@ public struct CompleteVaultLockInput: Swift.Sendable {
         accountId: Swift.String? = nil,
         lockId: Swift.String? = nil,
         vaultName: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.lockId = lockId
         self.vaultName = vaultName
@@ -608,22 +627,20 @@ public struct CreateVaultInput: Swift.Sendable {
     public init(
         accountId: Swift.String? = nil,
         vaultName: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.vaultName = vaultName
     }
 }
 
-/// Contains the Amazon S3 Glacier response to your request.
+/// Contains the Amazon Glacier response to your request.
 public struct CreateVaultOutput: Swift.Sendable {
     /// The URI of the vault that was created.
     public var location: Swift.String?
 
     public init(
         location: Swift.String? = nil
-    )
-    {
+    ) {
         self.location = location
     }
 }
@@ -684,8 +701,7 @@ extension GlacierClientTypes {
             quoteCharacter: Swift.String? = nil,
             quoteEscapeCharacter: Swift.String? = nil,
             recordDelimiter: Swift.String? = nil
-        )
-        {
+        ) {
             self.comments = comments
             self.fieldDelimiter = fieldDelimiter
             self.fileHeaderInfo = fileHeaderInfo
@@ -746,8 +762,7 @@ extension GlacierClientTypes {
             quoteEscapeCharacter: Swift.String? = nil,
             quoteFields: GlacierClientTypes.QuoteFields? = nil,
             recordDelimiter: Swift.String? = nil
-        )
-        {
+        ) {
             self.fieldDelimiter = fieldDelimiter
             self.quoteCharacter = quoteCharacter
             self.quoteEscapeCharacter = quoteEscapeCharacter
@@ -769,8 +784,7 @@ extension GlacierClientTypes {
         public init(
             bytesPerHour: Swift.Int? = nil,
             strategy: Swift.String? = nil
-        )
-        {
+        ) {
             self.bytesPerHour = bytesPerHour
             self.strategy = strategy
         }
@@ -786,16 +800,15 @@ extension GlacierClientTypes {
 
         public init(
             rules: [GlacierClientTypes.DataRetrievalRule]? = nil
-        )
-        {
+        ) {
             self.rules = rules
         }
     }
 }
 
-/// Provides options for deleting an archive from an Amazon S3 Glacier vault.
+/// Provides options for deleting an archive from an Amazon Glacier vault.
 public struct DeleteArchiveInput: Swift.Sendable {
-    /// The AccountId value is the AWS account ID of the account that owns the vault. You can either specify an AWS account ID or optionally a single '-' (hyphen), in which case Amazon S3 Glacier uses the AWS account ID associated with the credentials used to sign the request. If you use an account ID, do not include any hyphens ('-') in the ID.
+    /// The AccountId value is the AWS account ID of the account that owns the vault. You can either specify an AWS account ID or optionally a single '-' (hyphen), in which case Amazon Glacier uses the AWS account ID associated with the credentials used to sign the request. If you use an account ID, do not include any hyphens ('-') in the ID.
     /// This member is required.
     public var accountId: Swift.String?
     /// The ID of the archive to delete.
@@ -809,17 +822,16 @@ public struct DeleteArchiveInput: Swift.Sendable {
         accountId: Swift.String? = nil,
         archiveId: Swift.String? = nil,
         vaultName: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.archiveId = archiveId
         self.vaultName = vaultName
     }
 }
 
-/// Provides options for deleting a vault from Amazon S3 Glacier.
+/// Provides options for deleting a vault from Amazon Glacier.
 public struct DeleteVaultInput: Swift.Sendable {
-    /// The AccountId value is the AWS account ID of the account that owns the vault. You can either specify an AWS account ID or optionally a single '-' (hyphen), in which case Amazon S3 Glacier uses the AWS account ID associated with the credentials used to sign the request. If you use an account ID, do not include any hyphens ('-') in the ID.
+    /// The AccountId value is the AWS account ID of the account that owns the vault. You can either specify an AWS account ID or optionally a single '-' (hyphen), in which case Amazon Glacier uses the AWS account ID associated with the credentials used to sign the request. If you use an account ID, do not include any hyphens ('-') in the ID.
     /// This member is required.
     public var accountId: Swift.String?
     /// The name of the vault.
@@ -829,8 +841,7 @@ public struct DeleteVaultInput: Swift.Sendable {
     public init(
         accountId: Swift.String? = nil,
         vaultName: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.vaultName = vaultName
     }
@@ -838,7 +849,7 @@ public struct DeleteVaultInput: Swift.Sendable {
 
 /// DeleteVaultAccessPolicy input.
 public struct DeleteVaultAccessPolicyInput: Swift.Sendable {
-    /// The AccountId value is the AWS account ID of the account that owns the vault. You can either specify an AWS account ID or optionally a single '-' (hyphen), in which case Amazon S3 Glacier uses the AWS account ID associated with the credentials used to sign the request. If you use an account ID, do not include any hyphens ('-') in the ID.
+    /// The AccountId value is the AWS account ID of the account that owns the vault. You can either specify an AWS account ID or optionally a single '-' (hyphen), in which case Amazon Glacier uses the AWS account ID associated with the credentials used to sign the request. If you use an account ID, do not include any hyphens ('-') in the ID.
     /// This member is required.
     public var accountId: Swift.String?
     /// The name of the vault.
@@ -848,8 +859,7 @@ public struct DeleteVaultAccessPolicyInput: Swift.Sendable {
     public init(
         accountId: Swift.String? = nil,
         vaultName: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.vaultName = vaultName
     }
@@ -857,7 +867,7 @@ public struct DeleteVaultAccessPolicyInput: Swift.Sendable {
 
 /// Provides options for deleting a vault notification configuration from an Amazon Glacier vault.
 public struct DeleteVaultNotificationsInput: Swift.Sendable {
-    /// The AccountId value is the AWS account ID of the account that owns the vault. You can either specify an AWS account ID or optionally a single '-' (hyphen), in which case Amazon S3 Glacier uses the AWS account ID associated with the credentials used to sign the request. If you use an account ID, do not include any hyphens ('-') in the ID.
+    /// The AccountId value is the AWS account ID of the account that owns the vault. You can either specify an AWS account ID or optionally a single '-' (hyphen), in which case Amazon Glacier uses the AWS account ID associated with the credentials used to sign the request. If you use an account ID, do not include any hyphens ('-') in the ID.
     /// This member is required.
     public var accountId: Swift.String?
     /// The name of the vault.
@@ -867,8 +877,7 @@ public struct DeleteVaultNotificationsInput: Swift.Sendable {
     public init(
         accountId: Swift.String? = nil,
         vaultName: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.vaultName = vaultName
     }
@@ -876,7 +885,7 @@ public struct DeleteVaultNotificationsInput: Swift.Sendable {
 
 /// Provides options for retrieving a job description.
 public struct DescribeJobInput: Swift.Sendable {
-    /// The AccountId value is the AWS account ID of the account that owns the vault. You can either specify an AWS account ID or optionally a single '-' (hyphen), in which case Amazon S3 Glacier uses the AWS account ID associated with the credentials used to sign the request. If you use an account ID, do not include any hyphens ('-') in the ID.
+    /// The AccountId value is the AWS account ID of the account that owns the vault. You can either specify an AWS account ID or optionally a single '-' (hyphen), in which case Amazon Glacier uses the AWS account ID associated with the credentials used to sign the request. If you use an account ID, do not include any hyphens ('-') in the ID.
     /// This member is required.
     public var accountId: Swift.String?
     /// The ID of the job to describe.
@@ -890,8 +899,7 @@ public struct DescribeJobInput: Swift.Sendable {
         accountId: Swift.String? = nil,
         jobId: Swift.String? = nil,
         vaultName: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.jobId = jobId
         self.vaultName = vaultName
@@ -919,8 +927,7 @@ extension GlacierClientTypes {
             limit: Swift.String? = nil,
             marker: Swift.String? = nil,
             startDate: Swift.String? = nil
-        )
-        {
+        ) {
             self.endDate = endDate
             self.format = format
             self.limit = limit
@@ -974,8 +981,7 @@ extension GlacierClientTypes {
             encryptionType: GlacierClientTypes.EncryptionType? = nil,
             kmsContext: Swift.String? = nil,
             kmsKeyId: Swift.String? = nil
-        )
-        {
+        ) {
             self.encryptionType = encryptionType
             self.kmsContext = kmsContext
             self.kmsKeyId = kmsKeyId
@@ -1045,8 +1051,7 @@ extension GlacierClientTypes {
             storageClass: GlacierClientTypes.StorageClass? = nil,
             tagging: [Swift.String: Swift.String]? = nil,
             userMetadata: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.accessControlList = accessControlList
             self.bucketName = bucketName
             self.cannedACL = cannedACL
@@ -1068,8 +1073,7 @@ extension GlacierClientTypes {
 
         public init(
             s3: GlacierClientTypes.S3Location? = nil
-        )
-        {
+        ) {
             self.s3 = s3
         }
     }
@@ -1110,8 +1114,7 @@ extension GlacierClientTypes {
 
         public init(
             csv: GlacierClientTypes.CSVInput? = nil
-        )
-        {
+        ) {
             self.csv = csv
         }
     }
@@ -1126,8 +1129,7 @@ extension GlacierClientTypes {
 
         public init(
             csv: GlacierClientTypes.CSVOutput? = nil
-        )
-        {
+        ) {
             self.csv = csv
         }
     }
@@ -1151,8 +1153,7 @@ extension GlacierClientTypes {
             expressionType: GlacierClientTypes.ExpressionType? = nil,
             inputSerialization: GlacierClientTypes.InputSerialization? = nil,
             outputSerialization: GlacierClientTypes.OutputSerialization? = nil
-        )
-        {
+        ) {
             self.expression = expression
             self.expressionType = expressionType
             self.inputSerialization = inputSerialization
@@ -1274,8 +1275,7 @@ public struct DescribeJobOutput: Swift.Sendable {
         statusMessage: Swift.String? = nil,
         tier: Swift.String? = nil,
         vaultARN: Swift.String? = nil
-    )
-    {
+    ) {
         self.action = action
         self.archiveId = archiveId
         self.archiveSHA256TreeHash = archiveSHA256TreeHash
@@ -1302,7 +1302,7 @@ public struct DescribeJobOutput: Swift.Sendable {
 
 /// Provides options for retrieving metadata for a specific vault in Amazon Glacier.
 public struct DescribeVaultInput: Swift.Sendable {
-    /// The AccountId value is the AWS account ID of the account that owns the vault. You can either specify an AWS account ID or optionally a single '-' (hyphen), in which case Amazon S3 Glacier uses the AWS account ID associated with the credentials used to sign the request. If you use an account ID, do not include any hyphens ('-') in the ID.
+    /// The AccountId value is the AWS account ID of the account that owns the vault. You can either specify an AWS account ID or optionally a single '-' (hyphen), in which case Amazon Glacier uses the AWS account ID associated with the credentials used to sign the request. If you use an account ID, do not include any hyphens ('-') in the ID.
     /// This member is required.
     public var accountId: Swift.String?
     /// The name of the vault.
@@ -1312,18 +1312,17 @@ public struct DescribeVaultInput: Swift.Sendable {
     public init(
         accountId: Swift.String? = nil,
         vaultName: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.vaultName = vaultName
     }
 }
 
-/// Contains the Amazon S3 Glacier response to your request.
+/// Contains the Amazon Glacier response to your request.
 public struct DescribeVaultOutput: Swift.Sendable {
     /// The Universal Coordinated Time (UTC) date when the vault was created. This value should be a string in the ISO 8601 date format, for example 2012-03-20T17:03:43.221Z.
     public var creationDate: Swift.String?
-    /// The Universal Coordinated Time (UTC) date when Amazon S3 Glacier completed the last vault inventory. This value should be a string in the ISO 8601 date format, for example 2012-03-20T17:03:43.221Z.
+    /// The Universal Coordinated Time (UTC) date when Amazon Glacier completed the last vault inventory. This value should be a string in the ISO 8601 date format, for example 2012-03-20T17:03:43.221Z.
     public var lastInventoryDate: Swift.String?
     /// The number of archives in the vault as of the last inventory date. This field will return null if an inventory has not yet run on the vault, for example if you just created the vault.
     public var numberOfArchives: Swift.Int
@@ -1341,8 +1340,7 @@ public struct DescribeVaultOutput: Swift.Sendable {
         sizeInBytes: Swift.Int = 0,
         vaultARN: Swift.String? = nil,
         vaultName: Swift.String? = nil
-    )
-    {
+    ) {
         self.creationDate = creationDate
         self.lastInventoryDate = lastInventoryDate
         self.numberOfArchives = numberOfArchives
@@ -1354,11 +1352,11 @@ public struct DescribeVaultOutput: Swift.Sendable {
 
 extension GlacierClientTypes {
 
-    /// Contains the Amazon S3 Glacier response to your request.
+    /// Contains the Amazon Glacier response to your request.
     public struct DescribeVaultOutput: Swift.Sendable {
         /// The Universal Coordinated Time (UTC) date when the vault was created. This value should be a string in the ISO 8601 date format, for example 2012-03-20T17:03:43.221Z.
         public var creationDate: Swift.String?
-        /// The Universal Coordinated Time (UTC) date when Amazon S3 Glacier completed the last vault inventory. This value should be a string in the ISO 8601 date format, for example 2012-03-20T17:03:43.221Z.
+        /// The Universal Coordinated Time (UTC) date when Amazon Glacier completed the last vault inventory. This value should be a string in the ISO 8601 date format, for example 2012-03-20T17:03:43.221Z.
         public var lastInventoryDate: Swift.String?
         /// The number of archives in the vault as of the last inventory date. This field will return null if an inventory has not yet run on the vault, for example if you just created the vault.
         public var numberOfArchives: Swift.Int
@@ -1376,8 +1374,7 @@ extension GlacierClientTypes {
             sizeInBytes: Swift.Int = 0,
             vaultARN: Swift.String? = nil,
             vaultName: Swift.String? = nil
-        )
-        {
+        ) {
             self.creationDate = creationDate
             self.lastInventoryDate = lastInventoryDate
             self.numberOfArchives = numberOfArchives
@@ -1396,28 +1393,26 @@ public struct GetDataRetrievalPolicyInput: Swift.Sendable {
 
     public init(
         accountId: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
     }
 }
 
-/// Contains the Amazon S3 Glacier response to the GetDataRetrievalPolicy request.
+/// Contains the Amazon Glacier response to the GetDataRetrievalPolicy request.
 public struct GetDataRetrievalPolicyOutput: Swift.Sendable {
     /// Contains the returned data retrieval policy in JSON format.
     public var policy: GlacierClientTypes.DataRetrievalPolicy?
 
     public init(
         policy: GlacierClientTypes.DataRetrievalPolicy? = nil
-    )
-    {
+    ) {
         self.policy = policy
     }
 }
 
-/// Provides options for downloading output of an Amazon S3 Glacier job.
+/// Provides options for downloading output of an Amazon Glacier job.
 public struct GetJobOutputInput: Swift.Sendable {
-    /// The AccountId value is the AWS account ID of the account that owns the vault. You can either specify an AWS account ID or optionally a single '-' (hyphen), in which case Amazon S3 Glacier uses the AWS account ID associated with the credentials used to sign the request. If you use an account ID, do not include any hyphens ('-') in the ID.
+    /// The AccountId value is the AWS account ID of the account that owns the vault. You can either specify an AWS account ID or optionally a single '-' (hyphen), in which case Amazon Glacier uses the AWS account ID associated with the credentials used to sign the request. If you use an account ID, do not include any hyphens ('-') in the ID.
     /// This member is required.
     public var accountId: Swift.String?
     /// The job ID whose data is downloaded.
@@ -1431,7 +1426,7 @@ public struct GetJobOutputInput: Swift.Sendable {
     ///
     /// * Repeat steps 1 and 2 for all the eight 128 MB chunks of output data, each time specifying the appropriate byte range.
     ///
-    /// * After downloading all the parts of the job output, you have a list of eight checksum values. Compute the tree hash of these values to find the checksum of the entire output. Using the [DescribeJob] API, obtain job information of the job that provided you the output. The response includes the checksum of the entire archive stored in Amazon S3 Glacier. You compare this value with the checksum you computed to ensure you have downloaded the entire archive content with no errors.
+    /// * After downloading all the parts of the job output, you have a list of eight checksum values. Compute the tree hash of these values to find the checksum of the entire output. Using the [DescribeJob] API, obtain job information of the job that provided you the output. The response includes the checksum of the entire archive stored in Amazon Glacier. You compare this value with the checksum you computed to ensure you have downloaded the entire archive content with no errors.
     public var range: Swift.String?
     /// The name of the vault.
     /// This member is required.
@@ -1442,8 +1437,7 @@ public struct GetJobOutputInput: Swift.Sendable {
         jobId: Swift.String? = nil,
         range: Swift.String? = nil,
         vaultName: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.jobId = jobId
         self.range = range
@@ -1451,7 +1445,7 @@ public struct GetJobOutputInput: Swift.Sendable {
     }
 }
 
-/// Contains the Amazon S3 Glacier response to your request.
+/// Contains the Amazon Glacier response to your request.
 public struct GetJobOutputOutput: Swift.Sendable {
     /// Indicates the range units accepted. For more information, see [RFC2616](http://www.w3.org/Protocols/rfc2616/rfc2616-sec14.html).
     public var acceptRanges: Swift.String?
@@ -1467,7 +1461,7 @@ public struct GetJobOutputOutput: Swift.Sendable {
     ///
     /// * You request a range of the archive to return that starts on a multiple of 1 MB and goes to the end of the archive. For example, if you have a 3.1 MB archive and you specify a range that starts at 2 MB and ends at 3.1 MB (the end of the archive), then the x-amz-sha256-tree-hash is returned as a response header.
     public var checksum: Swift.String?
-    /// The range of bytes returned by Amazon S3 Glacier. If only partial output is downloaded, the response provides the range of bytes Amazon S3 Glacier returned. For example, bytes 0-1048575/8388608 returns the first 1 MB from 8 MB.
+    /// The range of bytes returned by Amazon Glacier. If only partial output is downloaded, the response provides the range of bytes Amazon Glacier returned. For example, bytes 0-1048575/8388608 returns the first 1 MB from 8 MB.
     public var contentRange: Swift.String?
     /// The Content-Type depends on whether the job output is an archive or a vault inventory. For archive data, the Content-Type is application/octet-stream. For vault inventory, if you requested CSV format when you initiated the job, the Content-Type is text/csv. Otherwise, by default, vault inventory is returned as JSON, and the Content-Type is application/json.
     public var contentType: Swift.String?
@@ -1477,13 +1471,12 @@ public struct GetJobOutputOutput: Swift.Sendable {
     public init(
         acceptRanges: Swift.String? = nil,
         archiveDescription: Swift.String? = nil,
-        body: Smithy.ByteStream? = Smithy.ByteStream.data(Foundation.Data("".utf8)),
+        body: Smithy.ByteStream? = Smithy.ByteStream.data(Foundation.Data(base64Encoded: "")),
         checksum: Swift.String? = nil,
         contentRange: Swift.String? = nil,
         contentType: Swift.String? = nil,
         status: Swift.Int = 0
-    )
-    {
+    ) {
         self.acceptRanges = acceptRanges
         self.archiveDescription = archiveDescription
         self.body = body
@@ -1496,7 +1489,7 @@ public struct GetJobOutputOutput: Swift.Sendable {
 
 /// Input for GetVaultAccessPolicy.
 public struct GetVaultAccessPolicyInput: Swift.Sendable {
-    /// The AccountId value is the AWS account ID of the account that owns the vault. You can either specify an AWS account ID or optionally a single '-' (hyphen), in which case Amazon S3 Glacier uses the AWS account ID associated with the credentials used to sign the request. If you use an account ID, do not include any hyphens ('-') in the ID.
+    /// The AccountId value is the AWS account ID of the account that owns the vault. You can either specify an AWS account ID or optionally a single '-' (hyphen), in which case Amazon Glacier uses the AWS account ID associated with the credentials used to sign the request. If you use an account ID, do not include any hyphens ('-') in the ID.
     /// This member is required.
     public var accountId: Swift.String?
     /// The name of the vault.
@@ -1506,8 +1499,7 @@ public struct GetVaultAccessPolicyInput: Swift.Sendable {
     public init(
         accountId: Swift.String? = nil,
         vaultName: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.vaultName = vaultName
     }
@@ -1522,8 +1514,7 @@ extension GlacierClientTypes {
 
         public init(
             policy: Swift.String? = nil
-        )
-        {
+        ) {
             self.policy = policy
         }
     }
@@ -1536,15 +1527,14 @@ public struct GetVaultAccessPolicyOutput: Swift.Sendable {
 
     public init(
         policy: GlacierClientTypes.VaultAccessPolicy? = nil
-    )
-    {
+    ) {
         self.policy = policy
     }
 }
 
 /// The input values for GetVaultLock.
 public struct GetVaultLockInput: Swift.Sendable {
-    /// The AccountId value is the AWS account ID of the account that owns the vault. You can either specify an AWS account ID or optionally a single '-' (hyphen), in which case Amazon S3 Glacier uses the AWS account ID associated with the credentials used to sign the request. If you use an account ID, do not include any hyphens ('-') in the ID.
+    /// The AccountId value is the AWS account ID of the account that owns the vault. You can either specify an AWS account ID or optionally a single '-' (hyphen), in which case Amazon Glacier uses the AWS account ID associated with the credentials used to sign the request. If you use an account ID, do not include any hyphens ('-') in the ID.
     /// This member is required.
     public var accountId: Swift.String?
     /// The name of the vault.
@@ -1554,14 +1544,13 @@ public struct GetVaultLockInput: Swift.Sendable {
     public init(
         accountId: Swift.String? = nil,
         vaultName: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.vaultName = vaultName
     }
 }
 
-/// Contains the Amazon S3 Glacier response to your request.
+/// Contains the Amazon Glacier response to your request.
 public struct GetVaultLockOutput: Swift.Sendable {
     /// The UTC date and time at which the vault lock was put into the InProgress state.
     public var creationDate: Swift.String?
@@ -1577,8 +1566,7 @@ public struct GetVaultLockOutput: Swift.Sendable {
         expirationDate: Swift.String? = nil,
         policy: Swift.String? = nil,
         state: Swift.String? = nil
-    )
-    {
+    ) {
         self.creationDate = creationDate
         self.expirationDate = expirationDate
         self.policy = policy
@@ -1588,7 +1576,7 @@ public struct GetVaultLockOutput: Swift.Sendable {
 
 /// Provides options for retrieving the notification configuration set on an Amazon Glacier vault.
 public struct GetVaultNotificationsInput: Swift.Sendable {
-    /// The AccountId value is the AWS account ID of the account that owns the vault. You can either specify an AWS account ID or optionally a single '-' (hyphen), in which case Amazon S3 Glacier uses the AWS account ID associated with the credentials used to sign the request. If you use an account ID, do not include any hyphens ('-') in the ID.
+    /// The AccountId value is the AWS account ID of the account that owns the vault. You can either specify an AWS account ID or optionally a single '-' (hyphen), in which case Amazon Glacier uses the AWS account ID associated with the credentials used to sign the request. If you use an account ID, do not include any hyphens ('-') in the ID.
     /// This member is required.
     public var accountId: Swift.String?
     /// The name of the vault.
@@ -1598,8 +1586,7 @@ public struct GetVaultNotificationsInput: Swift.Sendable {
     public init(
         accountId: Swift.String? = nil,
         vaultName: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.vaultName = vaultName
     }
@@ -1609,7 +1596,7 @@ extension GlacierClientTypes {
 
     /// Represents a vault's notification configuration.
     public struct VaultNotificationConfig: Swift.Sendable {
-        /// A list of one or more events for which Amazon S3 Glacier will send a notification to the specified Amazon SNS topic.
+        /// A list of one or more events for which Amazon Glacier will send a notification to the specified Amazon SNS topic.
         public var events: [Swift.String]?
         /// The Amazon Simple Notification Service (Amazon SNS) topic Amazon Resource Name (ARN).
         public var snsTopic: Swift.String?
@@ -1617,31 +1604,29 @@ extension GlacierClientTypes {
         public init(
             events: [Swift.String]? = nil,
             snsTopic: Swift.String? = nil
-        )
-        {
+        ) {
             self.events = events
             self.snsTopic = snsTopic
         }
     }
 }
 
-/// Contains the Amazon S3 Glacier response to your request.
+/// Contains the Amazon Glacier response to your request.
 public struct GetVaultNotificationsOutput: Swift.Sendable {
     /// Returns the notification configuration set on the vault.
     public var vaultNotificationConfig: GlacierClientTypes.VaultNotificationConfig?
 
     public init(
         vaultNotificationConfig: GlacierClientTypes.VaultNotificationConfig? = nil
-    )
-    {
+    ) {
         self.vaultNotificationConfig = vaultNotificationConfig
     }
 }
 
 /// Returned if there is insufficient capacity to process this expedited request. This error only applies to expedited retrievals and not to standard or bulk retrievals.
-public struct InsufficientCapacityException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InsufficientCapacityException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var code: Swift.String? = nil
         public internal(set) var message: Swift.String? = nil
         public internal(set) var type: Swift.String? = nil
@@ -1652,16 +1637,15 @@ public struct InsufficientCapacityException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         message: Swift.String? = nil,
         type: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
         self.properties.type = type
@@ -1669,9 +1653,9 @@ public struct InsufficientCapacityException: ClientRuntime.ModeledError, AWSClie
 }
 
 /// Returned if a retrieval job would exceed the current data policy's retrieval rate limit. For more information about data retrieval policies,
-public struct PolicyEnforcedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct PolicyEnforcedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// PolicyEnforcedException
         public internal(set) var code: Swift.String? = nil
         /// InitiateJob request denied by current data retrieval policy.
@@ -1685,16 +1669,15 @@ public struct PolicyEnforcedException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         message: Swift.String? = nil,
         type: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
         self.properties.type = type
@@ -1719,8 +1702,7 @@ extension GlacierClientTypes {
             limit: Swift.String? = nil,
             marker: Swift.String? = nil,
             startDate: Swift.String? = nil
-        )
-        {
+        ) {
             self.endDate = endDate
             self.limit = limit
             self.marker = marker
@@ -1747,7 +1729,7 @@ extension GlacierClientTypes {
         public var retrievalByteRange: Swift.String?
         /// Contains the parameters that define a job.
         public var selectParameters: GlacierClientTypes.SelectParameters?
-        /// The Amazon SNS topic ARN to which Amazon S3 Glacier sends a notification when the job is completed and the output is ready for you to download. The specified topic publishes the notification to its subscribers. The SNS topic must exist.
+        /// The Amazon SNS topic ARN to which Amazon Glacier sends a notification when the job is completed and the output is ready for you to download. The specified topic publishes the notification to its subscribers. The SNS topic must exist.
         public var snsTopic: Swift.String?
         /// The tier to use for a select or an archive retrieval job. Valid values are Expedited, Standard, or Bulk. Standard is the default.
         public var tier: Swift.String?
@@ -1765,8 +1747,7 @@ extension GlacierClientTypes {
             snsTopic: Swift.String? = nil,
             tier: Swift.String? = nil,
             type: Swift.String? = nil
-        )
-        {
+        ) {
             self.archiveId = archiveId
             self.description = description
             self.format = format
@@ -1781,9 +1762,9 @@ extension GlacierClientTypes {
     }
 }
 
-/// Provides options for initiating an Amazon S3 Glacier job.
+/// Provides options for initiating an Amazon Glacier job.
 public struct InitiateJobInput: Swift.Sendable {
-    /// The AccountId value is the AWS account ID of the account that owns the vault. You can either specify an AWS account ID or optionally a single '-' (hyphen), in which case Amazon S3 Glacier uses the AWS account ID associated with the credentials used to sign the request. If you use an account ID, do not include any hyphens ('-') in the ID.
+    /// The AccountId value is the AWS account ID of the account that owns the vault. You can either specify an AWS account ID or optionally a single '-' (hyphen), in which case Amazon Glacier uses the AWS account ID associated with the credentials used to sign the request. If you use an account ID, do not include any hyphens ('-') in the ID.
     /// This member is required.
     public var accountId: Swift.String?
     /// Provides options for specifying job information.
@@ -1796,15 +1777,14 @@ public struct InitiateJobInput: Swift.Sendable {
         accountId: Swift.String? = nil,
         jobParameters: GlacierClientTypes.JobParameters? = nil,
         vaultName: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.jobParameters = jobParameters
         self.vaultName = vaultName
     }
 }
 
-/// Contains the Amazon S3 Glacier response to your request.
+/// Contains the Amazon Glacier response to your request.
 public struct InitiateJobOutput: Swift.Sendable {
     /// The ID of the job.
     public var jobId: Swift.String?
@@ -1817,17 +1797,16 @@ public struct InitiateJobOutput: Swift.Sendable {
         jobId: Swift.String? = nil,
         jobOutputPath: Swift.String? = nil,
         location: Swift.String? = nil
-    )
-    {
+    ) {
         self.jobId = jobId
         self.jobOutputPath = jobOutputPath
         self.location = location
     }
 }
 
-/// Provides options for initiating a multipart upload to an Amazon S3 Glacier vault.
+/// Provides options for initiating a multipart upload to an Amazon Glacier vault.
 public struct InitiateMultipartUploadInput: Swift.Sendable {
-    /// The AccountId value is the AWS account ID of the account that owns the vault. You can either specify an AWS account ID or optionally a single '-' (hyphen), in which case Amazon S3 Glacier uses the AWS account ID associated with the credentials used to sign the request. If you use an account ID, do not include any hyphens ('-') in the ID.
+    /// The AccountId value is the AWS account ID of the account that owns the vault. You can either specify an AWS account ID or optionally a single '-' (hyphen), in which case Amazon Glacier uses the AWS account ID associated with the credentials used to sign the request. If you use an account ID, do not include any hyphens ('-') in the ID.
     /// This member is required.
     public var accountId: Swift.String?
     /// The archive description that you are uploading in parts. The part size must be a megabyte (1024 KB) multiplied by a power of 2, for example 1048576 (1 MB), 2097152 (2 MB), 4194304 (4 MB), 8388608 (8 MB), and so on. The minimum allowable part size is 1 MB, and the maximum is 4 GB (4096 MB).
@@ -1843,8 +1822,7 @@ public struct InitiateMultipartUploadInput: Swift.Sendable {
         archiveDescription: Swift.String? = nil,
         partSize: Swift.String? = nil,
         vaultName: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.archiveDescription = archiveDescription
         self.partSize = partSize
@@ -1852,9 +1830,9 @@ public struct InitiateMultipartUploadInput: Swift.Sendable {
     }
 }
 
-/// The Amazon S3 Glacier response to your request.
+/// The Amazon Glacier response to your request.
 public struct InitiateMultipartUploadOutput: Swift.Sendable {
-    /// The relative URI path of the multipart upload ID Amazon S3 Glacier created.
+    /// The relative URI path of the multipart upload ID Amazon Glacier created.
     public var location: Swift.String?
     /// The ID of the multipart upload. This value is also included as part of the location.
     public var uploadId: Swift.String?
@@ -1862,8 +1840,7 @@ public struct InitiateMultipartUploadOutput: Swift.Sendable {
     public init(
         location: Swift.String? = nil,
         uploadId: Swift.String? = nil
-    )
-    {
+    ) {
         self.location = location
         self.uploadId = uploadId
     }
@@ -1878,8 +1855,7 @@ extension GlacierClientTypes {
 
         public init(
             policy: Swift.String? = nil
-        )
-        {
+        ) {
             self.policy = policy
         }
     }
@@ -1900,30 +1876,28 @@ public struct InitiateVaultLockInput: Swift.Sendable {
         accountId: Swift.String? = nil,
         policy: GlacierClientTypes.VaultLockPolicy? = nil,
         vaultName: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.policy = policy
         self.vaultName = vaultName
     }
 }
 
-/// Contains the Amazon S3 Glacier response to your request.
+/// Contains the Amazon Glacier response to your request.
 public struct InitiateVaultLockOutput: Swift.Sendable {
     /// The lock ID, which is used to complete the vault locking process.
     public var lockId: Swift.String?
 
     public init(
         lockId: Swift.String? = nil
-    )
-    {
+    ) {
         self.lockId = lockId
     }
 }
 
-/// Provides options for retrieving a job list for an Amazon S3 Glacier vault.
+/// Provides options for retrieving a job list for an Amazon Glacier vault.
 public struct ListJobsInput: Swift.Sendable {
-    /// The AccountId value is the AWS account ID of the account that owns the vault. You can either specify an AWS account ID or optionally a single '-' (hyphen), in which case Amazon S3 Glacier uses the AWS account ID associated with the credentials used to sign the request. If you use an account ID, do not include any hyphens ('-') in the ID.
+    /// The AccountId value is the AWS account ID of the account that owns the vault. You can either specify an AWS account ID or optionally a single '-' (hyphen), in which case Amazon Glacier uses the AWS account ID associated with the credentials used to sign the request. If you use an account ID, do not include any hyphens ('-') in the ID.
     /// This member is required.
     public var accountId: Swift.String?
     /// The state of the jobs to return. You can specify true or false.
@@ -1945,8 +1919,7 @@ public struct ListJobsInput: Swift.Sendable {
         marker: Swift.String? = nil,
         statuscode: Swift.String? = nil,
         vaultName: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.completed = completed
         self.limit = limit
@@ -2039,8 +2012,7 @@ extension GlacierClientTypes {
             statusMessage: Swift.String? = nil,
             tier: Swift.String? = nil,
             vaultARN: Swift.String? = nil
-        )
-        {
+        ) {
             self.action = action
             self.archiveId = archiveId
             self.archiveSHA256TreeHash = archiveSHA256TreeHash
@@ -2066,7 +2038,7 @@ extension GlacierClientTypes {
     }
 }
 
-/// Contains the Amazon S3 Glacier response to your request.
+/// Contains the Amazon Glacier response to your request.
 public struct ListJobsOutput: Swift.Sendable {
     /// A list of job objects. Each job object contains metadata describing the job.
     public var jobList: [GlacierClientTypes.GlacierJobDescription]?
@@ -2076,8 +2048,7 @@ public struct ListJobsOutput: Swift.Sendable {
     public init(
         jobList: [GlacierClientTypes.GlacierJobDescription]? = nil,
         marker: Swift.String? = nil
-    )
-    {
+    ) {
         self.jobList = jobList
         self.marker = marker
     }
@@ -2085,7 +2056,7 @@ public struct ListJobsOutput: Swift.Sendable {
 
 /// Provides options for retrieving list of in-progress multipart uploads for an Amazon Glacier vault.
 public struct ListMultipartUploadsInput: Swift.Sendable {
-    /// The AccountId value is the AWS account ID of the account that owns the vault. You can either specify an AWS account ID or optionally a single '-' (hyphen), in which case Amazon S3 Glacier uses the AWS account ID associated with the credentials used to sign the request. If you use an account ID, do not include any hyphens ('-') in the ID.
+    /// The AccountId value is the AWS account ID of the account that owns the vault. You can either specify an AWS account ID or optionally a single '-' (hyphen), in which case Amazon Glacier uses the AWS account ID associated with the credentials used to sign the request. If you use an account ID, do not include any hyphens ('-') in the ID.
     /// This member is required.
     public var accountId: Swift.String?
     /// Specifies the maximum number of uploads returned in the response body. If this value is not specified, the List Uploads operation returns up to 50 uploads.
@@ -2101,8 +2072,7 @@ public struct ListMultipartUploadsInput: Swift.Sendable {
         limit: Swift.Int? = nil,
         marker: Swift.String? = nil,
         vaultName: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.limit = limit
         self.marker = marker
@@ -2131,8 +2101,7 @@ extension GlacierClientTypes {
             multipartUploadId: Swift.String? = nil,
             partSizeInBytes: Swift.Int = 0,
             vaultARN: Swift.String? = nil
-        )
-        {
+        ) {
             self.archiveDescription = archiveDescription
             self.creationDate = creationDate
             self.multipartUploadId = multipartUploadId
@@ -2142,7 +2111,7 @@ extension GlacierClientTypes {
     }
 }
 
-/// Contains the Amazon S3 Glacier response to your request.
+/// Contains the Amazon Glacier response to your request.
 public struct ListMultipartUploadsOutput: Swift.Sendable {
     /// An opaque string that represents where to continue pagination of the results. You use the marker in a new List Multipart Uploads request to obtain more uploads in the list. If there are no more uploads, this value is null.
     public var marker: Swift.String?
@@ -2152,8 +2121,7 @@ public struct ListMultipartUploadsOutput: Swift.Sendable {
     public init(
         marker: Swift.String? = nil,
         uploadsList: [GlacierClientTypes.UploadListElement]? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.uploadsList = uploadsList
     }
@@ -2161,7 +2129,7 @@ public struct ListMultipartUploadsOutput: Swift.Sendable {
 
 /// Provides options for retrieving a list of parts of an archive that have been uploaded in a specific multipart upload.
 public struct ListPartsInput: Swift.Sendable {
-    /// The AccountId value is the AWS account ID of the account that owns the vault. You can either specify an AWS account ID or optionally a single '-' (hyphen), in which case Amazon S3 Glacier uses the AWS account ID associated with the credentials used to sign the request. If you use an account ID, do not include any hyphens ('-') in the ID.
+    /// The AccountId value is the AWS account ID of the account that owns the vault. You can either specify an AWS account ID or optionally a single '-' (hyphen), in which case Amazon Glacier uses the AWS account ID associated with the credentials used to sign the request. If you use an account ID, do not include any hyphens ('-') in the ID.
     /// This member is required.
     public var accountId: Swift.String?
     /// The maximum number of parts to be returned. The default limit is 50. The number of parts returned might be fewer than the specified limit, but the number of returned parts never exceeds the limit.
@@ -2181,8 +2149,7 @@ public struct ListPartsInput: Swift.Sendable {
         marker: Swift.String? = nil,
         uploadId: Swift.String? = nil,
         vaultName: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.limit = limit
         self.marker = marker
@@ -2197,21 +2164,20 @@ extension GlacierClientTypes {
     public struct PartListElement: Swift.Sendable {
         /// The byte range of a part, inclusive of the upper value of the range.
         public var rangeInBytes: Swift.String?
-        /// The SHA256 tree hash value that Amazon S3 Glacier calculated for the part. This field is never null.
+        /// The SHA256 tree hash value that Amazon Glacier calculated for the part. This field is never null.
         public var sha256TreeHash: Swift.String?
 
         public init(
             rangeInBytes: Swift.String? = nil,
             sha256TreeHash: Swift.String? = nil
-        )
-        {
+        ) {
             self.rangeInBytes = rangeInBytes
             self.sha256TreeHash = sha256TreeHash
         }
     }
 }
 
-/// Contains the Amazon S3 Glacier response to your request.
+/// Contains the Amazon Glacier response to your request.
 public struct ListPartsOutput: Swift.Sendable {
     /// The description of the archive that was specified in the Initiate Multipart Upload request.
     public var archiveDescription: Swift.String?
@@ -2236,8 +2202,7 @@ public struct ListPartsOutput: Swift.Sendable {
         partSizeInBytes: Swift.Int = 0,
         parts: [GlacierClientTypes.PartListElement]? = nil,
         vaultARN: Swift.String? = nil
-    )
-    {
+    ) {
         self.archiveDescription = archiveDescription
         self.creationDate = creationDate
         self.marker = marker
@@ -2249,14 +2214,13 @@ public struct ListPartsOutput: Swift.Sendable {
 }
 
 public struct ListProvisionedCapacityInput: Swift.Sendable {
-    /// The AWS account ID of the account that owns the vault. You can either specify an AWS account ID or optionally a single '-' (hyphen), in which case Amazon S3 Glacier uses the AWS account ID associated with the credentials used to sign the request. If you use an account ID, don't include any hyphens ('-') in the ID.
+    /// The AWS account ID of the account that owns the vault. You can either specify an AWS account ID or optionally a single '-' (hyphen), in which case Amazon Glacier uses the AWS account ID associated with the credentials used to sign the request. If you use an account ID, don't include any hyphens ('-') in the ID.
     /// This member is required.
     public var accountId: Swift.String?
 
     public init(
         accountId: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
     }
 }
@@ -2276,8 +2240,7 @@ extension GlacierClientTypes {
             capacityId: Swift.String? = nil,
             expirationDate: Swift.String? = nil,
             startDate: Swift.String? = nil
-        )
-        {
+        ) {
             self.capacityId = capacityId
             self.expirationDate = expirationDate
             self.startDate = startDate
@@ -2291,15 +2254,14 @@ public struct ListProvisionedCapacityOutput: Swift.Sendable {
 
     public init(
         provisionedCapacityList: [GlacierClientTypes.ProvisionedCapacityDescription]? = nil
-    )
-    {
+    ) {
         self.provisionedCapacityList = provisionedCapacityList
     }
 }
 
 /// The input value for ListTagsForVaultInput.
 public struct ListTagsForVaultInput: Swift.Sendable {
-    /// The AccountId value is the AWS account ID of the account that owns the vault. You can either specify an AWS account ID or optionally a single '-' (hyphen), in which case Amazon S3 Glacier uses the AWS account ID associated with the credentials used to sign the request. If you use an account ID, do not include any hyphens ('-') in the ID.
+    /// The AccountId value is the AWS account ID of the account that owns the vault. You can either specify an AWS account ID or optionally a single '-' (hyphen), in which case Amazon Glacier uses the AWS account ID associated with the credentials used to sign the request. If you use an account ID, do not include any hyphens ('-') in the ID.
     /// This member is required.
     public var accountId: Swift.String?
     /// The name of the vault.
@@ -2309,22 +2271,20 @@ public struct ListTagsForVaultInput: Swift.Sendable {
     public init(
         accountId: Swift.String? = nil,
         vaultName: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.vaultName = vaultName
     }
 }
 
-/// Contains the Amazon S3 Glacier response to your request.
+/// Contains the Amazon Glacier response to your request.
 public struct ListTagsForVaultOutput: Swift.Sendable {
     /// The tags attached to the vault. Each tag is composed of a key and a value.
     public var tags: [Swift.String: Swift.String]?
 
     public init(
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -2343,15 +2303,14 @@ public struct ListVaultsInput: Swift.Sendable {
         accountId: Swift.String? = nil,
         limit: Swift.Int? = nil,
         marker: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.limit = limit
         self.marker = marker
     }
 }
 
-/// Contains the Amazon S3 Glacier response to your request.
+/// Contains the Amazon Glacier response to your request.
 public struct ListVaultsOutput: Swift.Sendable {
     /// The vault ARN at which to continue pagination of the results. You use the marker in another List Vaults request to obtain more vaults in the list.
     public var marker: Swift.String?
@@ -2361,22 +2320,20 @@ public struct ListVaultsOutput: Swift.Sendable {
     public init(
         marker: Swift.String? = nil,
         vaultList: [GlacierClientTypes.DescribeVaultOutput]? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.vaultList = vaultList
     }
 }
 
 public struct PurchaseProvisionedCapacityInput: Swift.Sendable {
-    /// The AWS account ID of the account that owns the vault. You can either specify an AWS account ID or optionally a single '-' (hyphen), in which case Amazon S3 Glacier uses the AWS account ID associated with the credentials used to sign the request. If you use an account ID, don't include any hyphens ('-') in the ID.
+    /// The AWS account ID of the account that owns the vault. You can either specify an AWS account ID or optionally a single '-' (hyphen), in which case Amazon Glacier uses the AWS account ID associated with the credentials used to sign the request. If you use an account ID, don't include any hyphens ('-') in the ID.
     /// This member is required.
     public var accountId: Swift.String?
 
     public init(
         accountId: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
     }
 }
@@ -2387,15 +2344,14 @@ public struct PurchaseProvisionedCapacityOutput: Swift.Sendable {
 
     public init(
         capacityId: Swift.String? = nil
-    )
-    {
+    ) {
         self.capacityId = capacityId
     }
 }
 
 /// The input value for RemoveTagsFromVaultInput.
 public struct RemoveTagsFromVaultInput: Swift.Sendable {
-    /// The AccountId value is the AWS account ID of the account that owns the vault. You can either specify an AWS account ID or optionally a single '-' (hyphen), in which case Amazon S3 Glacier uses the AWS account ID associated with the credentials used to sign the request. If you use an account ID, do not include any hyphens ('-') in the ID.
+    /// The AccountId value is the AWS account ID of the account that owns the vault. You can either specify an AWS account ID or optionally a single '-' (hyphen), in which case Amazon Glacier uses the AWS account ID associated with the credentials used to sign the request. If you use an account ID, do not include any hyphens ('-') in the ID.
     /// This member is required.
     public var accountId: Swift.String?
     /// A list of tag keys. Each corresponding tag is removed from the vault.
@@ -2408,8 +2364,7 @@ public struct RemoveTagsFromVaultInput: Swift.Sendable {
         accountId: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil,
         vaultName: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.tagKeys = tagKeys
         self.vaultName = vaultName
@@ -2427,8 +2382,7 @@ public struct SetDataRetrievalPolicyInput: Swift.Sendable {
     public init(
         accountId: Swift.String? = nil,
         policy: GlacierClientTypes.DataRetrievalPolicy? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.policy = policy
     }
@@ -2436,7 +2390,7 @@ public struct SetDataRetrievalPolicyInput: Swift.Sendable {
 
 /// SetVaultAccessPolicy input.
 public struct SetVaultAccessPolicyInput: Swift.Sendable {
-    /// The AccountId value is the AWS account ID of the account that owns the vault. You can either specify an AWS account ID or optionally a single '-' (hyphen), in which case Amazon S3 Glacier uses the AWS account ID associated with the credentials used to sign the request. If you use an account ID, do not include any hyphens ('-') in the ID.
+    /// The AccountId value is the AWS account ID of the account that owns the vault. You can either specify an AWS account ID or optionally a single '-' (hyphen), in which case Amazon Glacier uses the AWS account ID associated with the credentials used to sign the request. If you use an account ID, do not include any hyphens ('-') in the ID.
     /// This member is required.
     public var accountId: Swift.String?
     /// The vault access policy as a JSON string.
@@ -2449,8 +2403,7 @@ public struct SetVaultAccessPolicyInput: Swift.Sendable {
         accountId: Swift.String? = nil,
         policy: GlacierClientTypes.VaultAccessPolicy? = nil,
         vaultName: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.policy = policy
         self.vaultName = vaultName
@@ -2459,7 +2412,7 @@ public struct SetVaultAccessPolicyInput: Swift.Sendable {
 
 /// Provides options to configure notifications that will be sent when specific events happen to a vault.
 public struct SetVaultNotificationsInput: Swift.Sendable {
-    /// The AccountId value is the AWS account ID of the account that owns the vault. You can either specify an AWS account ID or optionally a single '-' (hyphen), in which case Amazon S3 Glacier uses the AWS account ID associated with the credentials used to sign the request. If you use an account ID, do not include any hyphens ('-') in the ID.
+    /// The AccountId value is the AWS account ID of the account that owns the vault. You can either specify an AWS account ID or optionally a single '-' (hyphen), in which case Amazon Glacier uses the AWS account ID associated with the credentials used to sign the request. If you use an account ID, do not include any hyphens ('-') in the ID.
     /// This member is required.
     public var accountId: Swift.String?
     /// The name of the vault.
@@ -2472,21 +2425,20 @@ public struct SetVaultNotificationsInput: Swift.Sendable {
         accountId: Swift.String? = nil,
         vaultName: Swift.String? = nil,
         vaultNotificationConfig: GlacierClientTypes.VaultNotificationConfig? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.vaultName = vaultName
         self.vaultNotificationConfig = vaultNotificationConfig
     }
 }
 
-/// Returned if, when uploading an archive, Amazon S3 Glacier times out while receiving the upload.
-public struct RequestTimeoutException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+/// Returned if, when uploading an archive, Amazon Glacier times out while receiving the upload.
+public struct RequestTimeoutException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// 408 Request Timeout
         public internal(set) var code: Swift.String? = nil
-        /// Returned if, when uploading an archive, Amazon S3 Glacier times out while receiving the upload.
+        /// Returned if, when uploading an archive, Amazon Glacier times out while receiving the upload.
         public internal(set) var message: Swift.String? = nil
         /// Client
         public internal(set) var type: Swift.String? = nil
@@ -2497,16 +2449,15 @@ public struct RequestTimeoutException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         message: Swift.String? = nil,
         type: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
         self.properties.type = type
@@ -2515,7 +2466,7 @@ public struct RequestTimeoutException: ClientRuntime.ModeledError, AWSClientRunt
 
 /// Provides options to add an archive to a vault.
 public struct UploadArchiveInput: Swift.Sendable {
-    /// The AccountId value is the AWS account ID of the account that owns the vault. You can either specify an AWS account ID or optionally a single '-' (hyphen), in which case Amazon S3 Glacier uses the AWS account ID associated with the credentials used to sign the request. If you use an account ID, do not include any hyphens ('-') in the ID.
+    /// The AccountId value is the AWS account ID of the account that owns the vault. You can either specify an AWS account ID or optionally a single '-' (hyphen), in which case Amazon Glacier uses the AWS account ID associated with the credentials used to sign the request. If you use an account ID, do not include any hyphens ('-') in the ID.
     /// This member is required.
     public var accountId: Swift.String?
     /// The optional description of the archive you are uploading.
@@ -2534,8 +2485,7 @@ public struct UploadArchiveInput: Swift.Sendable {
         body: Smithy.ByteStream? = nil,
         checksum: Swift.String? = nil,
         vaultName: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.archiveDescription = archiveDescription
         self.body = body
@@ -2544,11 +2494,11 @@ public struct UploadArchiveInput: Swift.Sendable {
     }
 }
 
-/// Contains the Amazon S3 Glacier response to your request. For information about the underlying REST API, see [Upload Archive](https://docs.aws.amazon.com/amazonglacier/latest/dev/api-archive-post.html). For conceptual information, see [Working with Archives in Amazon S3 Glacier](https://docs.aws.amazon.com/amazonglacier/latest/dev/working-with-archives.html).
+/// Contains the Amazon Glacier response to your request. For information about the underlying REST API, see [Upload Archive](https://docs.aws.amazon.com/amazonglacier/latest/dev/api-archive-post.html). For conceptual information, see [Working with Archives in Amazon Glacier](https://docs.aws.amazon.com/amazonglacier/latest/dev/working-with-archives.html).
 public struct UploadArchiveOutput: Swift.Sendable {
     /// The ID of the archive. This value is also included as part of the location.
     public var archiveId: Swift.String?
-    /// The checksum of the archive computed by Amazon S3 Glacier.
+    /// The checksum of the archive computed by Amazon Glacier.
     public var checksum: Swift.String?
     /// The relative URI path of the newly added archive resource.
     public var location: Swift.String?
@@ -2557,8 +2507,7 @@ public struct UploadArchiveOutput: Swift.Sendable {
         archiveId: Swift.String? = nil,
         checksum: Swift.String? = nil,
         location: Swift.String? = nil
-    )
-    {
+    ) {
         self.archiveId = archiveId
         self.checksum = checksum
         self.location = location
@@ -2567,14 +2516,14 @@ public struct UploadArchiveOutput: Swift.Sendable {
 
 /// Provides options to upload a part of an archive in a multipart upload operation.
 public struct UploadMultipartPartInput: Swift.Sendable {
-    /// The AccountId value is the AWS account ID of the account that owns the vault. You can either specify an AWS account ID or optionally a single '-' (hyphen), in which case Amazon S3 Glacier uses the AWS account ID associated with the credentials used to sign the request. If you use an account ID, do not include any hyphens ('-') in the ID.
+    /// The AccountId value is the AWS account ID of the account that owns the vault. You can either specify an AWS account ID or optionally a single '-' (hyphen), in which case Amazon Glacier uses the AWS account ID associated with the credentials used to sign the request. If you use an account ID, do not include any hyphens ('-') in the ID.
     /// This member is required.
     public var accountId: Swift.String?
     /// The data to upload.
     public var body: Smithy.ByteStream?
     /// The SHA256 tree hash of the data being uploaded.
     public var checksum: Swift.String?
-    /// Identifies the range of bytes in the assembled archive that will be uploaded in this part. Amazon S3 Glacier uses this information to assemble the archive in the proper sequence. The format of this header follows RFC 2616. An example header is Content-Range:bytes 0-4194303/*.
+    /// Identifies the range of bytes in the assembled archive that will be uploaded in this part. Amazon Glacier uses this information to assemble the archive in the proper sequence. The format of this header follows RFC 2616. An example header is Content-Range:bytes 0-4194303/*.
     public var range: Swift.String?
     /// The upload ID of the multipart upload.
     /// This member is required.
@@ -2590,8 +2539,7 @@ public struct UploadMultipartPartInput: Swift.Sendable {
         range: Swift.String? = nil,
         uploadId: Swift.String? = nil,
         vaultName: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.body = body
         self.checksum = checksum
@@ -2601,15 +2549,14 @@ public struct UploadMultipartPartInput: Swift.Sendable {
     }
 }
 
-/// Contains the Amazon S3 Glacier response to your request.
+/// Contains the Amazon Glacier response to your request.
 public struct UploadMultipartPartOutput: Swift.Sendable {
-    /// The SHA256 tree hash that Amazon S3 Glacier computed for the uploaded part.
+    /// The SHA256 tree hash that Amazon Glacier computed for the uploaded part.
     public var checksum: Swift.String?
 
     public init(
         checksum: Swift.String? = nil
-    )
-    {
+    ) {
         self.checksum = checksum
     }
 }
@@ -3692,11 +3639,12 @@ enum AbortMultipartUploadOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
             case "MissingParameterValueException": return try MissingParameterValueException.makeError(baseError: baseError)
+            case "NoLongerSupportedException": return try NoLongerSupportedException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -3709,11 +3657,12 @@ enum AbortVaultLockOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
             case "MissingParameterValueException": return try MissingParameterValueException.makeError(baseError: baseError)
+            case "NoLongerSupportedException": return try NoLongerSupportedException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -3726,12 +3675,13 @@ enum AddTagsToVaultOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
             case "LimitExceededException": return try LimitExceededException.makeError(baseError: baseError)
             case "MissingParameterValueException": return try MissingParameterValueException.makeError(baseError: baseError)
+            case "NoLongerSupportedException": return try NoLongerSupportedException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -3744,11 +3694,12 @@ enum CompleteMultipartUploadOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
             case "MissingParameterValueException": return try MissingParameterValueException.makeError(baseError: baseError)
+            case "NoLongerSupportedException": return try NoLongerSupportedException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -3761,11 +3712,12 @@ enum CompleteVaultLockOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
             case "MissingParameterValueException": return try MissingParameterValueException.makeError(baseError: baseError)
+            case "NoLongerSupportedException": return try NoLongerSupportedException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -3778,12 +3730,13 @@ enum CreateVaultOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
             case "LimitExceededException": return try LimitExceededException.makeError(baseError: baseError)
             case "MissingParameterValueException": return try MissingParameterValueException.makeError(baseError: baseError)
+            case "NoLongerSupportedException": return try NoLongerSupportedException.makeError(baseError: baseError)
             case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -3795,11 +3748,12 @@ enum DeleteArchiveOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
             case "MissingParameterValueException": return try MissingParameterValueException.makeError(baseError: baseError)
+            case "NoLongerSupportedException": return try NoLongerSupportedException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -3812,11 +3766,12 @@ enum DeleteVaultOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
             case "MissingParameterValueException": return try MissingParameterValueException.makeError(baseError: baseError)
+            case "NoLongerSupportedException": return try NoLongerSupportedException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -3829,11 +3784,12 @@ enum DeleteVaultAccessPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
             case "MissingParameterValueException": return try MissingParameterValueException.makeError(baseError: baseError)
+            case "NoLongerSupportedException": return try NoLongerSupportedException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -3846,11 +3802,12 @@ enum DeleteVaultNotificationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
             case "MissingParameterValueException": return try MissingParameterValueException.makeError(baseError: baseError)
+            case "NoLongerSupportedException": return try NoLongerSupportedException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -3863,11 +3820,12 @@ enum DescribeJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
             case "MissingParameterValueException": return try MissingParameterValueException.makeError(baseError: baseError)
+            case "NoLongerSupportedException": return try NoLongerSupportedException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -3880,11 +3838,12 @@ enum DescribeVaultOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
             case "MissingParameterValueException": return try MissingParameterValueException.makeError(baseError: baseError)
+            case "NoLongerSupportedException": return try NoLongerSupportedException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -3897,11 +3856,12 @@ enum GetDataRetrievalPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
             case "MissingParameterValueException": return try MissingParameterValueException.makeError(baseError: baseError)
+            case "NoLongerSupportedException": return try NoLongerSupportedException.makeError(baseError: baseError)
             case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -3913,11 +3873,12 @@ enum GetJobOutputOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
             case "MissingParameterValueException": return try MissingParameterValueException.makeError(baseError: baseError)
+            case "NoLongerSupportedException": return try NoLongerSupportedException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -3930,11 +3891,12 @@ enum GetVaultAccessPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
             case "MissingParameterValueException": return try MissingParameterValueException.makeError(baseError: baseError)
+            case "NoLongerSupportedException": return try NoLongerSupportedException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -3947,11 +3909,12 @@ enum GetVaultLockOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
             case "MissingParameterValueException": return try MissingParameterValueException.makeError(baseError: baseError)
+            case "NoLongerSupportedException": return try NoLongerSupportedException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -3964,11 +3927,12 @@ enum GetVaultNotificationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
             case "MissingParameterValueException": return try MissingParameterValueException.makeError(baseError: baseError)
+            case "NoLongerSupportedException": return try NoLongerSupportedException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -3981,12 +3945,13 @@ enum InitiateJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InsufficientCapacityException": return try InsufficientCapacityException.makeError(baseError: baseError)
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
             case "MissingParameterValueException": return try MissingParameterValueException.makeError(baseError: baseError)
+            case "NoLongerSupportedException": return try NoLongerSupportedException.makeError(baseError: baseError)
             case "PolicyEnforcedException": return try PolicyEnforcedException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
@@ -4000,11 +3965,12 @@ enum InitiateMultipartUploadOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
             case "MissingParameterValueException": return try MissingParameterValueException.makeError(baseError: baseError)
+            case "NoLongerSupportedException": return try NoLongerSupportedException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -4017,11 +3983,12 @@ enum InitiateVaultLockOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
             case "MissingParameterValueException": return try MissingParameterValueException.makeError(baseError: baseError)
+            case "NoLongerSupportedException": return try NoLongerSupportedException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -4034,11 +4001,12 @@ enum ListJobsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
             case "MissingParameterValueException": return try MissingParameterValueException.makeError(baseError: baseError)
+            case "NoLongerSupportedException": return try NoLongerSupportedException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -4051,11 +4019,12 @@ enum ListMultipartUploadsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
             case "MissingParameterValueException": return try MissingParameterValueException.makeError(baseError: baseError)
+            case "NoLongerSupportedException": return try NoLongerSupportedException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -4068,11 +4037,12 @@ enum ListPartsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
             case "MissingParameterValueException": return try MissingParameterValueException.makeError(baseError: baseError)
+            case "NoLongerSupportedException": return try NoLongerSupportedException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -4085,11 +4055,12 @@ enum ListProvisionedCapacityOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
             case "MissingParameterValueException": return try MissingParameterValueException.makeError(baseError: baseError)
+            case "NoLongerSupportedException": return try NoLongerSupportedException.makeError(baseError: baseError)
             case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -4101,11 +4072,12 @@ enum ListTagsForVaultOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
             case "MissingParameterValueException": return try MissingParameterValueException.makeError(baseError: baseError)
+            case "NoLongerSupportedException": return try NoLongerSupportedException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -4118,11 +4090,12 @@ enum ListVaultsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
             case "MissingParameterValueException": return try MissingParameterValueException.makeError(baseError: baseError)
+            case "NoLongerSupportedException": return try NoLongerSupportedException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -4135,12 +4108,13 @@ enum PurchaseProvisionedCapacityOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
             case "LimitExceededException": return try LimitExceededException.makeError(baseError: baseError)
             case "MissingParameterValueException": return try MissingParameterValueException.makeError(baseError: baseError)
+            case "NoLongerSupportedException": return try NoLongerSupportedException.makeError(baseError: baseError)
             case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -4152,11 +4126,12 @@ enum RemoveTagsFromVaultOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
             case "MissingParameterValueException": return try MissingParameterValueException.makeError(baseError: baseError)
+            case "NoLongerSupportedException": return try NoLongerSupportedException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -4169,11 +4144,12 @@ enum SetDataRetrievalPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
             case "MissingParameterValueException": return try MissingParameterValueException.makeError(baseError: baseError)
+            case "NoLongerSupportedException": return try NoLongerSupportedException.makeError(baseError: baseError)
             case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -4185,11 +4161,12 @@ enum SetVaultAccessPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
             case "MissingParameterValueException": return try MissingParameterValueException.makeError(baseError: baseError)
+            case "NoLongerSupportedException": return try NoLongerSupportedException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -4202,11 +4179,12 @@ enum SetVaultNotificationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
             case "MissingParameterValueException": return try MissingParameterValueException.makeError(baseError: baseError)
+            case "NoLongerSupportedException": return try NoLongerSupportedException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -4219,11 +4197,12 @@ enum UploadArchiveOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
             case "MissingParameterValueException": return try MissingParameterValueException.makeError(baseError: baseError)
+            case "NoLongerSupportedException": return try NoLongerSupportedException.makeError(baseError: baseError)
             case "RequestTimeoutException": return try RequestTimeoutException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
@@ -4237,11 +4216,12 @@ enum UploadMultipartPartOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
             case "MissingParameterValueException": return try MissingParameterValueException.makeError(baseError: baseError)
+            case "NoLongerSupportedException": return try NoLongerSupportedException.makeError(baseError: baseError)
             case "RequestTimeoutException": return try RequestTimeoutException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
@@ -4250,24 +4230,9 @@ enum UploadMultipartPartOutputError {
     }
 }
 
-extension MissingParameterValueException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> MissingParameterValueException {
-        let reader = baseError.errorBodyReader
-        var value = MissingParameterValueException()
-        value.properties.code = try reader["code"].readIfPresent()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.properties.type = try reader["type"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension InvalidParameterValueException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidParameterValueException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidParameterValueException {
         let reader = baseError.errorBodyReader
         var value = InvalidParameterValueException()
         value.properties.code = try reader["code"].readIfPresent()
@@ -4280,9 +4245,39 @@ extension InvalidParameterValueException {
     }
 }
 
+extension MissingParameterValueException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> MissingParameterValueException {
+        let reader = baseError.errorBodyReader
+        var value = MissingParameterValueException()
+        value.properties.code = try reader["code"].readIfPresent()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.properties.type = try reader["type"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension NoLongerSupportedException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> NoLongerSupportedException {
+        let reader = baseError.errorBodyReader
+        var value = NoLongerSupportedException()
+        value.properties.code = try reader["code"].readIfPresent()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.properties.type = try reader["type"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
         var value = ResourceNotFoundException()
         value.properties.code = try reader["code"].readIfPresent()
@@ -4297,7 +4292,7 @@ extension ResourceNotFoundException {
 
 extension ServiceUnavailableException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceUnavailableException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceUnavailableException {
         let reader = baseError.errorBodyReader
         var value = ServiceUnavailableException()
         value.properties.code = try reader["code"].readIfPresent()
@@ -4312,7 +4307,7 @@ extension ServiceUnavailableException {
 
 extension LimitExceededException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> LimitExceededException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> LimitExceededException {
         let reader = baseError.errorBodyReader
         var value = LimitExceededException()
         value.properties.code = try reader["code"].readIfPresent()
@@ -4327,7 +4322,7 @@ extension LimitExceededException {
 
 extension InsufficientCapacityException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InsufficientCapacityException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InsufficientCapacityException {
         let reader = baseError.errorBodyReader
         var value = InsufficientCapacityException()
         value.properties.code = try reader["code"].readIfPresent()
@@ -4342,7 +4337,7 @@ extension InsufficientCapacityException {
 
 extension PolicyEnforcedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> PolicyEnforcedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> PolicyEnforcedException {
         let reader = baseError.errorBodyReader
         var value = PolicyEnforcedException()
         value.properties.code = try reader["code"].readIfPresent()
@@ -4357,7 +4352,7 @@ extension PolicyEnforcedException {
 
 extension RequestTimeoutException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> RequestTimeoutException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> RequestTimeoutException {
         let reader = baseError.errorBodyReader
         var value = RequestTimeoutException()
         value.properties.code = try reader["code"].readIfPresent()
@@ -4366,94 +4361,6 @@ extension RequestTimeoutException {
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
-        return value
-    }
-}
-
-extension GlacierClientTypes.InventoryRetrievalJobDescription {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GlacierClientTypes.InventoryRetrievalJobDescription {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GlacierClientTypes.InventoryRetrievalJobDescription()
-        value.format = try reader["Format"].readIfPresent()
-        value.startDate = try reader["StartDate"].readIfPresent()
-        value.endDate = try reader["EndDate"].readIfPresent()
-        value.limit = try reader["Limit"].readIfPresent()
-        value.marker = try reader["Marker"].readIfPresent()
-        return value
-    }
-}
-
-extension GlacierClientTypes.SelectParameters {
-
-    static func write(value: GlacierClientTypes.SelectParameters?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Expression"].write(value.expression)
-        try writer["ExpressionType"].write(value.expressionType)
-        try writer["InputSerialization"].write(value.inputSerialization, with: GlacierClientTypes.InputSerialization.write(value:to:))
-        try writer["OutputSerialization"].write(value.outputSerialization, with: GlacierClientTypes.OutputSerialization.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GlacierClientTypes.SelectParameters {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GlacierClientTypes.SelectParameters()
-        value.inputSerialization = try reader["InputSerialization"].readIfPresent(with: GlacierClientTypes.InputSerialization.read(from:))
-        value.expressionType = try reader["ExpressionType"].readIfPresent()
-        value.expression = try reader["Expression"].readIfPresent()
-        value.outputSerialization = try reader["OutputSerialization"].readIfPresent(with: GlacierClientTypes.OutputSerialization.read(from:))
-        return value
-    }
-}
-
-extension GlacierClientTypes.OutputSerialization {
-
-    static func write(value: GlacierClientTypes.OutputSerialization?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["csv"].write(value.csv, with: GlacierClientTypes.CSVOutput.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GlacierClientTypes.OutputSerialization {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GlacierClientTypes.OutputSerialization()
-        value.csv = try reader["csv"].readIfPresent(with: GlacierClientTypes.CSVOutput.read(from:))
-        return value
-    }
-}
-
-extension GlacierClientTypes.CSVOutput {
-
-    static func write(value: GlacierClientTypes.CSVOutput?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["FieldDelimiter"].write(value.fieldDelimiter)
-        try writer["QuoteCharacter"].write(value.quoteCharacter)
-        try writer["QuoteEscapeCharacter"].write(value.quoteEscapeCharacter)
-        try writer["QuoteFields"].write(value.quoteFields)
-        try writer["RecordDelimiter"].write(value.recordDelimiter)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GlacierClientTypes.CSVOutput {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GlacierClientTypes.CSVOutput()
-        value.quoteFields = try reader["QuoteFields"].readIfPresent()
-        value.quoteEscapeCharacter = try reader["QuoteEscapeCharacter"].readIfPresent()
-        value.recordDelimiter = try reader["RecordDelimiter"].readIfPresent()
-        value.fieldDelimiter = try reader["FieldDelimiter"].readIfPresent()
-        value.quoteCharacter = try reader["QuoteCharacter"].readIfPresent()
-        return value
-    }
-}
-
-extension GlacierClientTypes.InputSerialization {
-
-    static func write(value: GlacierClientTypes.InputSerialization?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["csv"].write(value.csv, with: GlacierClientTypes.CSVInput.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GlacierClientTypes.InputSerialization {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GlacierClientTypes.InputSerialization()
-        value.csv = try reader["csv"].readIfPresent(with: GlacierClientTypes.CSVInput.read(from:))
         return value
     }
 }
@@ -4483,46 +4390,121 @@ extension GlacierClientTypes.CSVInput {
     }
 }
 
-extension GlacierClientTypes.OutputLocation {
+extension GlacierClientTypes.CSVOutput {
 
-    static func write(value: GlacierClientTypes.OutputLocation?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: GlacierClientTypes.CSVOutput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["S3"].write(value.s3, with: GlacierClientTypes.S3Location.write(value:to:))
+        try writer["FieldDelimiter"].write(value.fieldDelimiter)
+        try writer["QuoteCharacter"].write(value.quoteCharacter)
+        try writer["QuoteEscapeCharacter"].write(value.quoteEscapeCharacter)
+        try writer["QuoteFields"].write(value.quoteFields)
+        try writer["RecordDelimiter"].write(value.recordDelimiter)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> GlacierClientTypes.OutputLocation {
+    static func read(from reader: SmithyJSON.Reader) throws -> GlacierClientTypes.CSVOutput {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GlacierClientTypes.OutputLocation()
-        value.s3 = try reader["S3"].readIfPresent(with: GlacierClientTypes.S3Location.read(from:))
+        var value = GlacierClientTypes.CSVOutput()
+        value.quoteFields = try reader["QuoteFields"].readIfPresent()
+        value.quoteEscapeCharacter = try reader["QuoteEscapeCharacter"].readIfPresent()
+        value.recordDelimiter = try reader["RecordDelimiter"].readIfPresent()
+        value.fieldDelimiter = try reader["FieldDelimiter"].readIfPresent()
+        value.quoteCharacter = try reader["QuoteCharacter"].readIfPresent()
         return value
     }
 }
 
-extension GlacierClientTypes.S3Location {
+extension GlacierClientTypes.DataRetrievalPolicy {
 
-    static func write(value: GlacierClientTypes.S3Location?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: GlacierClientTypes.DataRetrievalPolicy?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["AccessControlList"].writeList(value.accessControlList, memberWritingClosure: GlacierClientTypes.Grant.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["BucketName"].write(value.bucketName)
-        try writer["CannedACL"].write(value.cannedACL)
-        try writer["Encryption"].write(value.encryption, with: GlacierClientTypes.Encryption.write(value:to:))
-        try writer["Prefix"].write(value.`prefix`)
-        try writer["StorageClass"].write(value.storageClass)
-        try writer["Tagging"].writeMap(value.tagging, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["UserMetadata"].writeMap(value.userMetadata, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["Rules"].writeList(value.rules, memberWritingClosure: GlacierClientTypes.DataRetrievalRule.write(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> GlacierClientTypes.S3Location {
+    static func read(from reader: SmithyJSON.Reader) throws -> GlacierClientTypes.DataRetrievalPolicy {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GlacierClientTypes.S3Location()
-        value.bucketName = try reader["BucketName"].readIfPresent()
-        value.`prefix` = try reader["Prefix"].readIfPresent()
-        value.encryption = try reader["Encryption"].readIfPresent(with: GlacierClientTypes.Encryption.read(from:))
-        value.cannedACL = try reader["CannedACL"].readIfPresent()
-        value.accessControlList = try reader["AccessControlList"].readListIfPresent(memberReadingClosure: GlacierClientTypes.Grant.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.tagging = try reader["Tagging"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.userMetadata = try reader["UserMetadata"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.storageClass = try reader["StorageClass"].readIfPresent()
+        var value = GlacierClientTypes.DataRetrievalPolicy()
+        value.rules = try reader["Rules"].readListIfPresent(memberReadingClosure: GlacierClientTypes.DataRetrievalRule.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension GlacierClientTypes.DataRetrievalRule {
+
+    static func write(value: GlacierClientTypes.DataRetrievalRule?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["BytesPerHour"].write(value.bytesPerHour)
+        try writer["Strategy"].write(value.strategy)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GlacierClientTypes.DataRetrievalRule {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GlacierClientTypes.DataRetrievalRule()
+        value.strategy = try reader["Strategy"].readIfPresent()
+        value.bytesPerHour = try reader["BytesPerHour"].readIfPresent()
+        return value
+    }
+}
+
+extension GlacierClientTypes.DescribeVaultOutput {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GlacierClientTypes.DescribeVaultOutput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GlacierClientTypes.DescribeVaultOutput()
+        value.vaultARN = try reader["VaultARN"].readIfPresent()
+        value.vaultName = try reader["VaultName"].readIfPresent()
+        value.creationDate = try reader["CreationDate"].readIfPresent()
+        value.lastInventoryDate = try reader["LastInventoryDate"].readIfPresent()
+        value.numberOfArchives = try reader["NumberOfArchives"].readIfPresent() ?? 0
+        value.sizeInBytes = try reader["SizeInBytes"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension GlacierClientTypes.Encryption {
+
+    static func write(value: GlacierClientTypes.Encryption?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["EncryptionType"].write(value.encryptionType)
+        try writer["KMSContext"].write(value.kmsContext)
+        try writer["KMSKeyId"].write(value.kmsKeyId)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GlacierClientTypes.Encryption {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GlacierClientTypes.Encryption()
+        value.encryptionType = try reader["EncryptionType"].readIfPresent()
+        value.kmsKeyId = try reader["KMSKeyId"].readIfPresent()
+        value.kmsContext = try reader["KMSContext"].readIfPresent()
+        return value
+    }
+}
+
+extension GlacierClientTypes.GlacierJobDescription {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GlacierClientTypes.GlacierJobDescription {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GlacierClientTypes.GlacierJobDescription()
+        value.jobId = try reader["JobId"].readIfPresent()
+        value.jobDescription = try reader["JobDescription"].readIfPresent()
+        value.action = try reader["Action"].readIfPresent()
+        value.archiveId = try reader["ArchiveId"].readIfPresent()
+        value.vaultARN = try reader["VaultARN"].readIfPresent()
+        value.creationDate = try reader["CreationDate"].readIfPresent()
+        value.completed = try reader["Completed"].readIfPresent() ?? false
+        value.statusCode = try reader["StatusCode"].readIfPresent()
+        value.statusMessage = try reader["StatusMessage"].readIfPresent()
+        value.archiveSizeInBytes = try reader["ArchiveSizeInBytes"].readIfPresent()
+        value.inventorySizeInBytes = try reader["InventorySizeInBytes"].readIfPresent()
+        value.snsTopic = try reader["SNSTopic"].readIfPresent()
+        value.completionDate = try reader["CompletionDate"].readIfPresent()
+        value.sha256TreeHash = try reader["SHA256TreeHash"].readIfPresent()
+        value.archiveSHA256TreeHash = try reader["ArchiveSHA256TreeHash"].readIfPresent()
+        value.retrievalByteRange = try reader["RetrievalByteRange"].readIfPresent()
+        value.tier = try reader["Tier"].readIfPresent()
+        value.inventoryRetrievalParameters = try reader["InventoryRetrievalParameters"].readIfPresent(with: GlacierClientTypes.InventoryRetrievalJobDescription.read(from:))
+        value.jobOutputPath = try reader["JobOutputPath"].readIfPresent()
+        value.selectParameters = try reader["SelectParameters"].readIfPresent(with: GlacierClientTypes.SelectParameters.read(from:))
+        value.outputLocation = try reader["OutputLocation"].readIfPresent(with: GlacierClientTypes.OutputLocation.read(from:))
         return value
     }
 }
@@ -4567,129 +4549,89 @@ extension GlacierClientTypes.Grantee {
     }
 }
 
-extension GlacierClientTypes.Encryption {
+extension GlacierClientTypes.InputSerialization {
 
-    static func write(value: GlacierClientTypes.Encryption?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: GlacierClientTypes.InputSerialization?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["EncryptionType"].write(value.encryptionType)
-        try writer["KMSContext"].write(value.kmsContext)
-        try writer["KMSKeyId"].write(value.kmsKeyId)
+        try writer["csv"].write(value.csv, with: GlacierClientTypes.CSVInput.write(value:to:))
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> GlacierClientTypes.Encryption {
+    static func read(from reader: SmithyJSON.Reader) throws -> GlacierClientTypes.InputSerialization {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GlacierClientTypes.Encryption()
-        value.encryptionType = try reader["EncryptionType"].readIfPresent()
-        value.kmsKeyId = try reader["KMSKeyId"].readIfPresent()
-        value.kmsContext = try reader["KMSContext"].readIfPresent()
+        var value = GlacierClientTypes.InputSerialization()
+        value.csv = try reader["csv"].readIfPresent(with: GlacierClientTypes.CSVInput.read(from:))
         return value
     }
 }
 
-extension GlacierClientTypes.DataRetrievalPolicy {
+extension GlacierClientTypes.InventoryRetrievalJobDescription {
 
-    static func write(value: GlacierClientTypes.DataRetrievalPolicy?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Rules"].writeList(value.rules, memberWritingClosure: GlacierClientTypes.DataRetrievalRule.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GlacierClientTypes.DataRetrievalPolicy {
+    static func read(from reader: SmithyJSON.Reader) throws -> GlacierClientTypes.InventoryRetrievalJobDescription {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GlacierClientTypes.DataRetrievalPolicy()
-        value.rules = try reader["Rules"].readListIfPresent(memberReadingClosure: GlacierClientTypes.DataRetrievalRule.read(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = GlacierClientTypes.InventoryRetrievalJobDescription()
+        value.format = try reader["Format"].readIfPresent()
+        value.startDate = try reader["StartDate"].readIfPresent()
+        value.endDate = try reader["EndDate"].readIfPresent()
+        value.limit = try reader["Limit"].readIfPresent()
+        value.marker = try reader["Marker"].readIfPresent()
         return value
     }
 }
 
-extension GlacierClientTypes.DataRetrievalRule {
+extension GlacierClientTypes.InventoryRetrievalJobInput {
 
-    static func write(value: GlacierClientTypes.DataRetrievalRule?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: GlacierClientTypes.InventoryRetrievalJobInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["BytesPerHour"].write(value.bytesPerHour)
-        try writer["Strategy"].write(value.strategy)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GlacierClientTypes.DataRetrievalRule {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GlacierClientTypes.DataRetrievalRule()
-        value.strategy = try reader["Strategy"].readIfPresent()
-        value.bytesPerHour = try reader["BytesPerHour"].readIfPresent()
-        return value
+        try writer["EndDate"].write(value.endDate)
+        try writer["Limit"].write(value.limit)
+        try writer["Marker"].write(value.marker)
+        try writer["StartDate"].write(value.startDate)
     }
 }
 
-extension GlacierClientTypes.VaultAccessPolicy {
+extension GlacierClientTypes.JobParameters {
 
-    static func write(value: GlacierClientTypes.VaultAccessPolicy?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: GlacierClientTypes.JobParameters?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["Policy"].write(value.policy)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GlacierClientTypes.VaultAccessPolicy {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GlacierClientTypes.VaultAccessPolicy()
-        value.policy = try reader["Policy"].readIfPresent()
-        return value
-    }
-}
-
-extension GlacierClientTypes.VaultNotificationConfig {
-
-    static func write(value: GlacierClientTypes.VaultNotificationConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Events"].writeList(value.events, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["ArchiveId"].write(value.archiveId)
+        try writer["Description"].write(value.description)
+        try writer["Format"].write(value.format)
+        try writer["InventoryRetrievalParameters"].write(value.inventoryRetrievalParameters, with: GlacierClientTypes.InventoryRetrievalJobInput.write(value:to:))
+        try writer["OutputLocation"].write(value.outputLocation, with: GlacierClientTypes.OutputLocation.write(value:to:))
+        try writer["RetrievalByteRange"].write(value.retrievalByteRange)
         try writer["SNSTopic"].write(value.snsTopic)
+        try writer["SelectParameters"].write(value.selectParameters, with: GlacierClientTypes.SelectParameters.write(value:to:))
+        try writer["Tier"].write(value.tier)
+        try writer["Type"].write(value.type)
+    }
+}
+
+extension GlacierClientTypes.OutputLocation {
+
+    static func write(value: GlacierClientTypes.OutputLocation?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["S3"].write(value.s3, with: GlacierClientTypes.S3Location.write(value:to:))
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> GlacierClientTypes.VaultNotificationConfig {
+    static func read(from reader: SmithyJSON.Reader) throws -> GlacierClientTypes.OutputLocation {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GlacierClientTypes.VaultNotificationConfig()
-        value.snsTopic = try reader["SNSTopic"].readIfPresent()
-        value.events = try reader["Events"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = GlacierClientTypes.OutputLocation()
+        value.s3 = try reader["S3"].readIfPresent(with: GlacierClientTypes.S3Location.read(from:))
         return value
     }
 }
 
-extension GlacierClientTypes.GlacierJobDescription {
+extension GlacierClientTypes.OutputSerialization {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> GlacierClientTypes.GlacierJobDescription {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GlacierClientTypes.GlacierJobDescription()
-        value.jobId = try reader["JobId"].readIfPresent()
-        value.jobDescription = try reader["JobDescription"].readIfPresent()
-        value.action = try reader["Action"].readIfPresent()
-        value.archiveId = try reader["ArchiveId"].readIfPresent()
-        value.vaultARN = try reader["VaultARN"].readIfPresent()
-        value.creationDate = try reader["CreationDate"].readIfPresent()
-        value.completed = try reader["Completed"].readIfPresent() ?? false
-        value.statusCode = try reader["StatusCode"].readIfPresent()
-        value.statusMessage = try reader["StatusMessage"].readIfPresent()
-        value.archiveSizeInBytes = try reader["ArchiveSizeInBytes"].readIfPresent()
-        value.inventorySizeInBytes = try reader["InventorySizeInBytes"].readIfPresent()
-        value.snsTopic = try reader["SNSTopic"].readIfPresent()
-        value.completionDate = try reader["CompletionDate"].readIfPresent()
-        value.sha256TreeHash = try reader["SHA256TreeHash"].readIfPresent()
-        value.archiveSHA256TreeHash = try reader["ArchiveSHA256TreeHash"].readIfPresent()
-        value.retrievalByteRange = try reader["RetrievalByteRange"].readIfPresent()
-        value.tier = try reader["Tier"].readIfPresent()
-        value.inventoryRetrievalParameters = try reader["InventoryRetrievalParameters"].readIfPresent(with: GlacierClientTypes.InventoryRetrievalJobDescription.read(from:))
-        value.jobOutputPath = try reader["JobOutputPath"].readIfPresent()
-        value.selectParameters = try reader["SelectParameters"].readIfPresent(with: GlacierClientTypes.SelectParameters.read(from:))
-        value.outputLocation = try reader["OutputLocation"].readIfPresent(with: GlacierClientTypes.OutputLocation.read(from:))
-        return value
+    static func write(value: GlacierClientTypes.OutputSerialization?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["csv"].write(value.csv, with: GlacierClientTypes.CSVOutput.write(value:to:))
     }
-}
 
-extension GlacierClientTypes.UploadListElement {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GlacierClientTypes.UploadListElement {
+    static func read(from reader: SmithyJSON.Reader) throws -> GlacierClientTypes.OutputSerialization {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GlacierClientTypes.UploadListElement()
-        value.multipartUploadId = try reader["MultipartUploadId"].readIfPresent()
-        value.vaultARN = try reader["VaultARN"].readIfPresent()
-        value.archiveDescription = try reader["ArchiveDescription"].readIfPresent()
-        value.partSizeInBytes = try reader["PartSizeInBytes"].readIfPresent() ?? 0
-        value.creationDate = try reader["CreationDate"].readIfPresent()
+        var value = GlacierClientTypes.OutputSerialization()
+        value.csv = try reader["csv"].readIfPresent(with: GlacierClientTypes.CSVOutput.read(from:))
         return value
     }
 }
@@ -4717,46 +4659,82 @@ extension GlacierClientTypes.ProvisionedCapacityDescription {
     }
 }
 
-extension GlacierClientTypes.DescribeVaultOutput {
+extension GlacierClientTypes.S3Location {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> GlacierClientTypes.DescribeVaultOutput {
+    static func write(value: GlacierClientTypes.S3Location?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AccessControlList"].writeList(value.accessControlList, memberWritingClosure: GlacierClientTypes.Grant.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["BucketName"].write(value.bucketName)
+        try writer["CannedACL"].write(value.cannedACL)
+        try writer["Encryption"].write(value.encryption, with: GlacierClientTypes.Encryption.write(value:to:))
+        try writer["Prefix"].write(value.`prefix`)
+        try writer["StorageClass"].write(value.storageClass)
+        try writer["Tagging"].writeMap(value.tagging, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["UserMetadata"].writeMap(value.userMetadata, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GlacierClientTypes.S3Location {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GlacierClientTypes.DescribeVaultOutput()
-        value.vaultARN = try reader["VaultARN"].readIfPresent()
-        value.vaultName = try reader["VaultName"].readIfPresent()
-        value.creationDate = try reader["CreationDate"].readIfPresent()
-        value.lastInventoryDate = try reader["LastInventoryDate"].readIfPresent()
-        value.numberOfArchives = try reader["NumberOfArchives"].readIfPresent() ?? 0
-        value.sizeInBytes = try reader["SizeInBytes"].readIfPresent() ?? 0
+        var value = GlacierClientTypes.S3Location()
+        value.bucketName = try reader["BucketName"].readIfPresent()
+        value.`prefix` = try reader["Prefix"].readIfPresent()
+        value.encryption = try reader["Encryption"].readIfPresent(with: GlacierClientTypes.Encryption.read(from:))
+        value.cannedACL = try reader["CannedACL"].readIfPresent()
+        value.accessControlList = try reader["AccessControlList"].readListIfPresent(memberReadingClosure: GlacierClientTypes.Grant.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.tagging = try reader["Tagging"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.userMetadata = try reader["UserMetadata"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.storageClass = try reader["StorageClass"].readIfPresent()
         return value
     }
 }
 
-extension GlacierClientTypes.JobParameters {
+extension GlacierClientTypes.SelectParameters {
 
-    static func write(value: GlacierClientTypes.JobParameters?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: GlacierClientTypes.SelectParameters?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["ArchiveId"].write(value.archiveId)
-        try writer["Description"].write(value.description)
-        try writer["Format"].write(value.format)
-        try writer["InventoryRetrievalParameters"].write(value.inventoryRetrievalParameters, with: GlacierClientTypes.InventoryRetrievalJobInput.write(value:to:))
-        try writer["OutputLocation"].write(value.outputLocation, with: GlacierClientTypes.OutputLocation.write(value:to:))
-        try writer["RetrievalByteRange"].write(value.retrievalByteRange)
-        try writer["SNSTopic"].write(value.snsTopic)
-        try writer["SelectParameters"].write(value.selectParameters, with: GlacierClientTypes.SelectParameters.write(value:to:))
-        try writer["Tier"].write(value.tier)
-        try writer["Type"].write(value.type)
+        try writer["Expression"].write(value.expression)
+        try writer["ExpressionType"].write(value.expressionType)
+        try writer["InputSerialization"].write(value.inputSerialization, with: GlacierClientTypes.InputSerialization.write(value:to:))
+        try writer["OutputSerialization"].write(value.outputSerialization, with: GlacierClientTypes.OutputSerialization.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GlacierClientTypes.SelectParameters {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GlacierClientTypes.SelectParameters()
+        value.inputSerialization = try reader["InputSerialization"].readIfPresent(with: GlacierClientTypes.InputSerialization.read(from:))
+        value.expressionType = try reader["ExpressionType"].readIfPresent()
+        value.expression = try reader["Expression"].readIfPresent()
+        value.outputSerialization = try reader["OutputSerialization"].readIfPresent(with: GlacierClientTypes.OutputSerialization.read(from:))
+        return value
     }
 }
 
-extension GlacierClientTypes.InventoryRetrievalJobInput {
+extension GlacierClientTypes.UploadListElement {
 
-    static func write(value: GlacierClientTypes.InventoryRetrievalJobInput?, to writer: SmithyJSON.Writer) throws {
+    static func read(from reader: SmithyJSON.Reader) throws -> GlacierClientTypes.UploadListElement {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GlacierClientTypes.UploadListElement()
+        value.multipartUploadId = try reader["MultipartUploadId"].readIfPresent()
+        value.vaultARN = try reader["VaultARN"].readIfPresent()
+        value.archiveDescription = try reader["ArchiveDescription"].readIfPresent()
+        value.partSizeInBytes = try reader["PartSizeInBytes"].readIfPresent() ?? 0
+        value.creationDate = try reader["CreationDate"].readIfPresent()
+        return value
+    }
+}
+
+extension GlacierClientTypes.VaultAccessPolicy {
+
+    static func write(value: GlacierClientTypes.VaultAccessPolicy?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["EndDate"].write(value.endDate)
-        try writer["Limit"].write(value.limit)
-        try writer["Marker"].write(value.marker)
-        try writer["StartDate"].write(value.startDate)
+        try writer["Policy"].write(value.policy)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GlacierClientTypes.VaultAccessPolicy {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GlacierClientTypes.VaultAccessPolicy()
+        value.policy = try reader["Policy"].readIfPresent()
+        return value
     }
 }
 
@@ -4765,6 +4743,23 @@ extension GlacierClientTypes.VaultLockPolicy {
     static func write(value: GlacierClientTypes.VaultLockPolicy?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["Policy"].write(value.policy)
+    }
+}
+
+extension GlacierClientTypes.VaultNotificationConfig {
+
+    static func write(value: GlacierClientTypes.VaultNotificationConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Events"].writeList(value.events, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["SNSTopic"].write(value.snsTopic)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GlacierClientTypes.VaultNotificationConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GlacierClientTypes.VaultNotificationConfig()
+        value.snsTopic = try reader["SNSTopic"].readIfPresent()
+        value.events = try reader["Events"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
     }
 }
 

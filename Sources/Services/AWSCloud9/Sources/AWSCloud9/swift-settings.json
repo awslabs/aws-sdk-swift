@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.cloud9#AWSCloud9WorkspaceManagementService",
+    "modelPath": "codegen/sdk-codegen/aws-models/cloud9.json"
+}

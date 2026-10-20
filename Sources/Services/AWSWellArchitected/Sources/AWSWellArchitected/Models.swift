@@ -9,6 +9,7 @@
 
 @_spi(SmithyReadWrite) import ClientRuntime
 import Foundation
+import SmithyJSON
 import class SmithyHTTPAPI.HTTPResponse
 @_spi(SmithyReadWrite) import class SmithyJSON.Reader
 @_spi(SmithyReadWrite) import class SmithyJSON.Writer
@@ -23,11 +24,13 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
+import struct Smithy.Document
 import struct Smithy.URIQueryItem
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.ReadingClosureBox
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.WritingClosureBox
+@_spi(SmithyTimestamps) import struct SmithyTimestamps.TimestampFormatter
 
 
 public struct AssociateLensesOutput: Swift.Sendable {
@@ -121,9 +124,9 @@ public struct UpgradeReviewTemplateLensReviewOutput: Swift.Sendable {
 }
 
 /// User does not have sufficient access to perform this action.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// Description of the error.
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
@@ -134,14 +137,13 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -248,8 +250,7 @@ extension WellArchitectedClientTypes {
             issueManagementStatus: WellArchitectedClientTypes.AccountJiraIssueManagementStatus? = nil,
             issueManagementType: WellArchitectedClientTypes.IssueManagementType? = nil,
             jiraProjectKey: Swift.String? = nil
-        )
-        {
+        ) {
             self.integrationStatus = integrationStatus
             self.issueManagementStatus = issueManagementStatus
             self.issueManagementType = issueManagementType
@@ -311,8 +312,7 @@ extension WellArchitectedClientTypes {
             jiraProjectKey: Swift.String? = nil,
             statusMessage: Swift.String? = nil,
             subdomain: Swift.String? = nil
-        )
-        {
+        ) {
             self.integrationStatus = integrationStatus
             self.issueManagementStatus = issueManagementStatus
             self.issueManagementType = issueManagementType
@@ -373,8 +373,7 @@ extension WellArchitectedClientTypes {
         public init(
             displayText: Swift.String? = nil,
             url: Swift.String? = nil
-        )
-        {
+        ) {
             self.displayText = displayText
             self.url = url
         }
@@ -422,12 +421,813 @@ extension WellArchitectedClientTypes {
         public init(
             content: [WellArchitectedClientTypes.ChoiceContent]? = nil,
             type: WellArchitectedClientTypes.AdditionalResourceType? = nil
-        )
-        {
+        ) {
             self.content = content
             self.type = type
         }
     }
+}
+
+extension WellArchitectedClientTypes {
+
+    /// Configuration settings that define the scope of Amazon Web Services resources to analyze for optimization recommendations.
+    public struct AggregationConfiguration: Swift.Sendable {
+        /// The ARN of an IAM role to assume for resource analysis in this account.
+        /// This member is required.
+        public var accessRoleArn: Swift.String?
+        /// The Amazon Web Services account ID to analyze.
+        /// This member is required.
+        public var accountId: Swift.String?
+        /// A list of Amazon Web Services Regions to include in the analysis.
+        /// This member is required.
+        public var regions: [Swift.String]?
+
+        public init(
+            accessRoleArn: Swift.String? = nil,
+            accountId: Swift.String? = nil,
+            regions: [Swift.String]? = nil
+        ) {
+            self.accessRoleArn = accessRoleArn
+            self.accountId = accountId
+            self.regions = regions
+        }
+    }
+}
+
+extension WellArchitectedClientTypes {
+
+    public enum Pillar: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case costOptimization
+        case operationalExcellence
+        case performance
+        case resilience
+        case security
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [Pillar] {
+            return [
+                .costOptimization,
+                .operationalExcellence,
+                .performance,
+                .resilience,
+                .security
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .costOptimization: return "COST_OPTIMIZATION"
+            case .operationalExcellence: return "OPERATIONAL_EXCELLENCE"
+            case .performance: return "PERFORMANCE"
+            case .resilience: return "RESILIENCE"
+            case .security: return "SECURITY"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension WellArchitectedClientTypes {
+
+    /// A key-value pair associated with a resource for cost allocation and access control.
+    public struct Tag: Swift.Sendable {
+        /// The key of the tag.
+        /// This member is required.
+        public var key: Swift.String?
+        /// The value of the tag.
+        /// This member is required.
+        public var value: Swift.String?
+
+        public init(
+            key: Swift.String? = nil,
+            value: Swift.String? = nil
+        ) {
+            self.key = key
+            self.value = value
+        }
+    }
+}
+
+extension WellArchitectedClientTypes {
+
+    /// Summary of an optimization profile, including its configuration, metadata, and audit information.
+    public struct AgentProfileSummary: Swift.Sendable {
+        /// The aggregation configuration that defines which Amazon Web Services accounts and Regions to analyze.
+        /// This member is required.
+        public var aggregationConfiguration: [WellArchitectedClientTypes.AggregationConfiguration]?
+        /// The Amazon Resource Name (ARN) of the optimization profile.
+        /// This member is required.
+        public var arn: Swift.String?
+        /// The business overview for this profile.
+        public var businessOverview: Swift.String?
+        /// The timestamp when the profile was created.
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// The identifier of the user or system that created this profile.
+        /// This member is required.
+        public var createdBy: Swift.String?
+        /// Indicates whether deletion protection is enabled for the profile.
+        public var deletionProtection: Swift.Bool?
+        /// A description of the profile.
+        public var description: Swift.String?
+        /// The display name of the profile shown to users.
+        public var displayName: Swift.String?
+        /// Indicates whether the profile is valid for manual architecture generation.
+        public var eligibleForArchitectureGeneration: Swift.Bool?
+        /// Indicates whether the profile is valid for scheduled recommendation generation.
+        public var eligibleForScheduledGeneration: Swift.Bool?
+        /// The ARN of the IAM execution role used for recommendation actions.
+        /// This member is required.
+        public var executionRoleArn: Swift.String?
+        /// A map of field paths to error messages for invalid or missing input fields.
+        public var fieldErrors: [Swift.String: Swift.String]?
+        /// The timestamp when the profile was last modified.
+        public var lastModifiedAt: Foundation.Date?
+        /// The identifier of the user or system that last modified this profile.
+        public var lastModifiedBy: Swift.String?
+        /// The system name of the profile.
+        /// This member is required.
+        public var name: Swift.String?
+        /// The Well-Architected Tool Framework pillars associated with this profile.
+        /// This member is required.
+        public var pillars: [WellArchitectedClientTypes.Pillar]?
+        /// The tags associated with the profile.
+        public var tags: [WellArchitectedClientTypes.Tag]?
+
+        public init(
+            aggregationConfiguration: [WellArchitectedClientTypes.AggregationConfiguration]? = nil,
+            arn: Swift.String? = nil,
+            businessOverview: Swift.String? = nil,
+            createdAt: Foundation.Date? = nil,
+            createdBy: Swift.String? = nil,
+            deletionProtection: Swift.Bool? = true,
+            description: Swift.String? = nil,
+            displayName: Swift.String? = nil,
+            eligibleForArchitectureGeneration: Swift.Bool? = nil,
+            eligibleForScheduledGeneration: Swift.Bool? = nil,
+            executionRoleArn: Swift.String? = nil,
+            fieldErrors: [Swift.String: Swift.String]? = nil,
+            lastModifiedAt: Foundation.Date? = nil,
+            lastModifiedBy: Swift.String? = nil,
+            name: Swift.String? = nil,
+            pillars: [WellArchitectedClientTypes.Pillar]? = nil,
+            tags: [WellArchitectedClientTypes.Tag]? = nil
+        ) {
+            self.aggregationConfiguration = aggregationConfiguration
+            self.arn = arn
+            self.businessOverview = businessOverview
+            self.createdAt = createdAt
+            self.createdBy = createdBy
+            self.deletionProtection = deletionProtection
+            self.description = description
+            self.displayName = displayName
+            self.eligibleForArchitectureGeneration = eligibleForArchitectureGeneration
+            self.eligibleForScheduledGeneration = eligibleForScheduledGeneration
+            self.executionRoleArn = executionRoleArn
+            self.fieldErrors = fieldErrors
+            self.lastModifiedAt = lastModifiedAt
+            self.lastModifiedBy = lastModifiedBy
+            self.name = name
+            self.pillars = pillars
+            self.tags = tags
+        }
+    }
+}
+
+extension WellArchitectedClientTypes.AgentProfileSummary: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "AgentProfileSummary(aggregationConfiguration: \(Swift.String(describing: aggregationConfiguration)), arn: \(Swift.String(describing: arn)), createdAt: \(Swift.String(describing: createdAt)), createdBy: \(Swift.String(describing: createdBy)), deletionProtection: \(Swift.String(describing: deletionProtection)), eligibleForArchitectureGeneration: \(Swift.String(describing: eligibleForArchitectureGeneration)), eligibleForScheduledGeneration: \(Swift.String(describing: eligibleForScheduledGeneration)), executionRoleArn: \(Swift.String(describing: executionRoleArn)), fieldErrors: \(Swift.String(describing: fieldErrors)), lastModifiedAt: \(Swift.String(describing: lastModifiedAt)), lastModifiedBy: \(Swift.String(describing: lastModifiedBy)), name: \(Swift.String(describing: name)), pillars: \(Swift.String(describing: pillars)), tags: \(Swift.String(describing: tags)), businessOverview: \"CONTENT_REDACTED\", description: \"CONTENT_REDACTED\", displayName: \"CONTENT_REDACTED\")"}
+}
+
+extension WellArchitectedClientTypes {
+
+    public enum GenerationStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case completed
+        case error
+        case inProgress
+        case queued
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [GenerationStatus] {
+            return [
+                .completed,
+                .error,
+                .inProgress,
+                .queued
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .completed: return "COMPLETED"
+            case .error: return "ERROR"
+            case .inProgress: return "IN_PROGRESS"
+            case .queued: return "QUEUED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension WellArchitectedClientTypes {
+
+    /// Summary of a recommendation generation process initiated through the agent API.
+    public struct AgentRecommendationGenerationSummary: Swift.Sendable {
+        /// The timestamp when the generation was started.
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// The identifier of the user or system that started this generation.
+        /// This member is required.
+        public var createdBy: Swift.String?
+        /// The estimated time for the generation to complete.
+        public var estimatedCompletionTime: Foundation.Date?
+        /// The unique identifier of the recommendation generation.
+        /// This member is required.
+        public var id: Swift.String?
+        /// The timestamp when the generation was last modified.
+        public var lastModifiedAt: Foundation.Date?
+        /// The identifier of the user or system that last modified this generation.
+        public var lastModifiedBy: Swift.String?
+        /// The name of the recommendation generation.
+        public var name: Swift.String?
+        /// The Amazon Resource Name (ARN) of the profile used for this generation.
+        /// This member is required.
+        public var profileArn: Swift.String?
+        /// The current status of the recommendation generation.
+        /// This member is required.
+        public var status: WellArchitectedClientTypes.GenerationStatus?
+
+        public init(
+            createdAt: Foundation.Date? = nil,
+            createdBy: Swift.String? = nil,
+            estimatedCompletionTime: Foundation.Date? = nil,
+            id: Swift.String? = nil,
+            lastModifiedAt: Foundation.Date? = nil,
+            lastModifiedBy: Swift.String? = nil,
+            name: Swift.String? = nil,
+            profileArn: Swift.String? = nil,
+            status: WellArchitectedClientTypes.GenerationStatus? = nil
+        ) {
+            self.createdAt = createdAt
+            self.createdBy = createdBy
+            self.estimatedCompletionTime = estimatedCompletionTime
+            self.id = id
+            self.lastModifiedAt = lastModifiedAt
+            self.lastModifiedBy = lastModifiedBy
+            self.name = name
+            self.profileArn = profileArn
+            self.status = status
+        }
+    }
+}
+
+extension WellArchitectedClientTypes {
+
+    public enum RecommendationItemType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case awsResource
+        case recommendation
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RecommendationItemType] {
+            return [
+                .awsResource,
+                .recommendation
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .awsResource: return "AWS_RESOURCE"
+            case .recommendation: return "RECOMMENDATION"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension WellArchitectedClientTypes {
+
+    /// Summary of an agent recommendation item, representing an Amazon Web Services resource or recommendation affected by the optimization recommendation.
+    public struct AgentRecommendationItemSummary: Swift.Sendable {
+        /// The timestamp when the recommendation item was created.
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// The identifier of the user or system that created this recommendation item.
+        /// This member is required.
+        public var createdBy: Swift.String?
+        /// The unique identifier of the recommendation item.
+        /// This member is required.
+        public var id: Swift.String?
+        /// The timestamp when the recommendation item was last modified.
+        public var lastModifiedAt: Foundation.Date?
+        /// The identifier of the user or system that last modified this recommendation item.
+        public var lastModifiedBy: Swift.String?
+        /// Metadata containing a snapshot of the resource or recommendation at the time of generation.
+        /// This member is required.
+        public var metadata: Smithy.Document?
+        /// The Amazon Resource Name (ARN) of the associated recommendation.
+        /// This member is required.
+        public var recommendationArn: Swift.String?
+        /// The type of the recommendation item.
+        /// This member is required.
+        public var type: WellArchitectedClientTypes.RecommendationItemType?
+
+        public init(
+            createdAt: Foundation.Date? = nil,
+            createdBy: Swift.String? = nil,
+            id: Swift.String? = nil,
+            lastModifiedAt: Foundation.Date? = nil,
+            lastModifiedBy: Swift.String? = nil,
+            metadata: Smithy.Document? = nil,
+            recommendationArn: Swift.String? = nil,
+            type: WellArchitectedClientTypes.RecommendationItemType? = nil
+        ) {
+            self.createdAt = createdAt
+            self.createdBy = createdBy
+            self.id = id
+            self.lastModifiedAt = lastModifiedAt
+            self.lastModifiedBy = lastModifiedBy
+            self.metadata = metadata
+            self.recommendationArn = recommendationArn
+            self.type = type
+        }
+    }
+}
+
+extension WellArchitectedClientTypes {
+
+    /// An external reference associated with remediation steps.
+    public struct ResourceLink: Swift.Sendable {
+        /// An optional human-readable title for the link.
+        public var title: Swift.String?
+        /// The URL of the external reference.
+        /// This member is required.
+        public var url: Swift.String?
+
+        public init(
+            title: Swift.String? = nil,
+            url: Swift.String? = nil
+        ) {
+            self.title = title
+            self.url = url
+        }
+    }
+}
+
+extension WellArchitectedClientTypes {
+
+    /// One step within a remediation procedure.
+    public struct RemediationStep: Swift.Sendable {
+        /// The content describing the step, which can include code examples and verification checklists.
+        /// This member is required.
+        public var content: Swift.String?
+        /// An optional short label for the step.
+        public var title: Swift.String?
+
+        public init(
+            content: Swift.String? = nil,
+            title: Swift.String? = nil
+        ) {
+            self.content = content
+            self.title = title
+        }
+    }
+}
+
+extension WellArchitectedClientTypes.RemediationStep: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RemediationStep(content: \"CONTENT_REDACTED\", title: \"CONTENT_REDACTED\")"}
+}
+
+extension WellArchitectedClientTypes {
+
+    public enum RemediationType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case autoRemediation
+        case cli
+        case console
+        case iac
+        case mcp
+        case sdk
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RemediationType] {
+            return [
+                .autoRemediation,
+                .cli,
+                .console,
+                .iac,
+                .mcp,
+                .sdk
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .autoRemediation: return "AUTO_REMEDIATION"
+            case .cli: return "CLI"
+            case .console: return "CONSOLE"
+            case .iac: return "IAC"
+            case .mcp: return "MCP"
+            case .sdk: return "SDK"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension WellArchitectedClientTypes {
+
+    /// The core fields for a remediation.
+    public struct AgentRecommendationRemediation: Swift.Sendable {
+        /// The timestamp when the remediation was created.
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// The identifier of the user or system that created this remediation.
+        /// This member is required.
+        public var createdBy: Swift.String?
+        /// The timestamp when the remediation was last modified.
+        public var lastModifiedAt: Foundation.Date?
+        /// The identifier of the user or system that last modified this remediation.
+        public var lastModifiedBy: Swift.String?
+        /// The ARN of the recommendation that this remediation belongs to.
+        /// This member is required.
+        public var recommendationArn: Swift.String?
+        /// External references associated with the steps.
+        public var resourceLinks: [WellArchitectedClientTypes.ResourceLink]?
+        /// The procedural steps to perform the remediation.
+        /// This member is required.
+        public var steps: [WellArchitectedClientTypes.RemediationStep]?
+        /// The remediation method.
+        /// This member is required.
+        public var type: WellArchitectedClientTypes.RemediationType?
+
+        public init(
+            createdAt: Foundation.Date? = nil,
+            createdBy: Swift.String? = nil,
+            lastModifiedAt: Foundation.Date? = nil,
+            lastModifiedBy: Swift.String? = nil,
+            recommendationArn: Swift.String? = nil,
+            resourceLinks: [WellArchitectedClientTypes.ResourceLink]? = nil,
+            steps: [WellArchitectedClientTypes.RemediationStep]? = nil,
+            type: WellArchitectedClientTypes.RemediationType? = nil
+        ) {
+            self.createdAt = createdAt
+            self.createdBy = createdBy
+            self.lastModifiedAt = lastModifiedAt
+            self.lastModifiedBy = lastModifiedBy
+            self.recommendationArn = recommendationArn
+            self.resourceLinks = resourceLinks
+            self.steps = steps
+            self.type = type
+        }
+    }
+}
+
+extension WellArchitectedClientTypes {
+
+    public enum Effort: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case large
+        case medium
+        case small
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [Effort] {
+            return [
+                .large,
+                .medium,
+                .small
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .large: return "LARGE"
+            case .medium: return "MEDIUM"
+            case .small: return "SMALL"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension WellArchitectedClientTypes {
+
+    public enum ImpactCategory: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case high
+        case low
+        case medium
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ImpactCategory] {
+            return [
+                .high,
+                .low,
+                .medium
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .high: return "HIGH"
+            case .low: return "LOW"
+            case .medium: return "MEDIUM"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension WellArchitectedClientTypes {
+
+    public enum Priority: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case high
+        case low
+        case medium
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [Priority] {
+            return [
+                .high,
+                .low,
+                .medium
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .high: return "HIGH"
+            case .low: return "LOW"
+            case .medium: return "MEDIUM"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension WellArchitectedClientTypes {
+
+    /// A return-on-investment estimate with context.
+    public struct Roi: Swift.Sendable {
+        /// A sentence providing context for the estimate.
+        /// This member is required.
+        public var detail: Swift.String?
+        /// A short statistic or key metric. Optional when there is no quantifiable figure.
+        public var estimate: Swift.String?
+
+        public init(
+            detail: Swift.String? = nil,
+            estimate: Swift.String? = nil
+        ) {
+            self.detail = detail
+            self.estimate = estimate
+        }
+    }
+}
+
+extension WellArchitectedClientTypes {
+
+    public enum RecommendationState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case closed
+        case `open`
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RecommendationState] {
+            return [
+                .closed,
+                .open
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .closed: return "CLOSED"
+            case .open: return "OPEN"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension WellArchitectedClientTypes {
+
+    public enum RecommendationStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case active
+        case completed
+        case suppressed
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RecommendationStatus] {
+            return [
+                .active,
+                .completed,
+                .suppressed
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "ACTIVE"
+            case .completed: return "COMPLETED"
+            case .suppressed: return "SUPPRESSED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension WellArchitectedClientTypes {
+
+    public enum RecommendationType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case application
+        case architecture
+        case resource
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RecommendationType] {
+            return [
+                .application,
+                .architecture,
+                .resource
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .application: return "APPLICATION"
+            case .architecture: return "ARCHITECTURE"
+            case .resource: return "RESOURCE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension WellArchitectedClientTypes {
+
+    /// Summary of an agent optimization recommendation returned by list operations.
+    public struct AgentRecommendationSummary: Swift.Sendable {
+        /// The applications that the recommendation targets.
+        public var applications: [Swift.String]?
+        /// The Amazon Web Services services that the recommendation applies to.
+        public var awsServices: [Swift.String]?
+        /// The business units that own the affected resources.
+        public var businessUnits: [Swift.String]?
+        /// The timestamp when the recommendation was created.
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// The identifier of the user or system that created this recommendation.
+        /// This member is required.
+        public var createdBy: Swift.String?
+        /// A description of the recommendation.
+        /// This member is required.
+        public var description: Swift.String?
+        /// The effort required to implement the recommendation.
+        /// This member is required.
+        public var effort: WellArchitectedClientTypes.Effort?
+        /// The identifier of the generation process that produced this recommendation.
+        public var generationId: Swift.String?
+        /// The severity of the recommendation's impact.
+        /// This member is required.
+        public var impact: WellArchitectedClientTypes.ImpactCategory?
+        /// The timestamp when the recommendation was last modified.
+        public var lastModifiedAt: Foundation.Date?
+        /// The identifier of the user or system that last modified this recommendation.
+        public var lastModifiedBy: Swift.String?
+        /// The number of Amazon Web Services resources this recommendation affects.
+        public var numberOfResources: Swift.Int?
+        /// The Well-Architected Tool Framework pillar that the recommendation addresses.
+        /// This member is required.
+        public var pillar: WellArchitectedClientTypes.Pillar?
+        /// The priority of the recommendation.
+        /// This member is required.
+        public var priority: WellArchitectedClientTypes.Priority?
+        /// The Amazon Resource Name (ARN) of the associated profile.
+        /// This member is required.
+        public var profileArn: Swift.String?
+        /// The Amazon Resource Name (ARN) of the recommendation.
+        /// This member is required.
+        public var recommendationArn: Swift.String?
+        /// The return on investment estimate for the recommendation.
+        /// This member is required.
+        public var roi: WellArchitectedClientTypes.Roi?
+        /// The current state of the recommendation.
+        /// This member is required.
+        public var state: WellArchitectedClientTypes.RecommendationState?
+        /// The current status of the recommendation.
+        /// This member is required.
+        public var status: WellArchitectedClientTypes.RecommendationStatus?
+        /// The title of the recommendation.
+        /// This member is required.
+        public var title: Swift.String?
+        /// The type of the recommendation.
+        /// This member is required.
+        public var type: WellArchitectedClientTypes.RecommendationType?
+        /// The free-text reason associated with the recommendation's most recent status update.
+        public var updateReason: Swift.String?
+
+        public init(
+            applications: [Swift.String]? = nil,
+            awsServices: [Swift.String]? = nil,
+            businessUnits: [Swift.String]? = nil,
+            createdAt: Foundation.Date? = nil,
+            createdBy: Swift.String? = nil,
+            description: Swift.String? = nil,
+            effort: WellArchitectedClientTypes.Effort? = nil,
+            generationId: Swift.String? = nil,
+            impact: WellArchitectedClientTypes.ImpactCategory? = nil,
+            lastModifiedAt: Foundation.Date? = nil,
+            lastModifiedBy: Swift.String? = nil,
+            numberOfResources: Swift.Int? = nil,
+            pillar: WellArchitectedClientTypes.Pillar? = nil,
+            priority: WellArchitectedClientTypes.Priority? = nil,
+            profileArn: Swift.String? = nil,
+            recommendationArn: Swift.String? = nil,
+            roi: WellArchitectedClientTypes.Roi? = nil,
+            state: WellArchitectedClientTypes.RecommendationState? = nil,
+            status: WellArchitectedClientTypes.RecommendationStatus? = nil,
+            title: Swift.String? = nil,
+            type: WellArchitectedClientTypes.RecommendationType? = nil,
+            updateReason: Swift.String? = nil
+        ) {
+            self.applications = applications
+            self.awsServices = awsServices
+            self.businessUnits = businessUnits
+            self.createdAt = createdAt
+            self.createdBy = createdBy
+            self.description = description
+            self.effort = effort
+            self.generationId = generationId
+            self.impact = impact
+            self.lastModifiedAt = lastModifiedAt
+            self.lastModifiedBy = lastModifiedBy
+            self.numberOfResources = numberOfResources
+            self.pillar = pillar
+            self.priority = priority
+            self.profileArn = profileArn
+            self.recommendationArn = recommendationArn
+            self.roi = roi
+            self.state = state
+            self.status = status
+            self.title = title
+            self.type = type
+            self.updateReason = updateReason
+        }
+    }
+}
+
+extension WellArchitectedClientTypes.AgentRecommendationSummary: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "AgentRecommendationSummary(applications: \(Swift.String(describing: applications)), awsServices: \(Swift.String(describing: awsServices)), businessUnits: \(Swift.String(describing: businessUnits)), createdAt: \(Swift.String(describing: createdAt)), createdBy: \(Swift.String(describing: createdBy)), effort: \(Swift.String(describing: effort)), generationId: \(Swift.String(describing: generationId)), impact: \(Swift.String(describing: impact)), lastModifiedAt: \(Swift.String(describing: lastModifiedAt)), lastModifiedBy: \(Swift.String(describing: lastModifiedBy)), numberOfResources: \(Swift.String(describing: numberOfResources)), pillar: \(Swift.String(describing: pillar)), priority: \(Swift.String(describing: priority)), profileArn: \(Swift.String(describing: profileArn)), recommendationArn: \(Swift.String(describing: recommendationArn)), roi: \(Swift.String(describing: roi)), state: \(Swift.String(describing: state)), status: \(Swift.String(describing: status)), type: \(Swift.String(describing: type)), description: \"CONTENT_REDACTED\", title: \"CONTENT_REDACTED\", updateReason: \"CONTENT_REDACTED\")"}
 }
 
 extension WellArchitectedClientTypes {
@@ -518,8 +1318,7 @@ extension WellArchitectedClientTypes {
             notes: Swift.String? = nil,
             reason: WellArchitectedClientTypes.ChoiceReason? = nil,
             status: WellArchitectedClientTypes.ChoiceStatus? = nil
-        )
-        {
+        ) {
             self.choiceId = choiceId
             self.notes = notes
             self.reason = reason
@@ -552,8 +1351,7 @@ extension WellArchitectedClientTypes {
             helpfulResource: WellArchitectedClientTypes.ChoiceContent? = nil,
             improvementPlan: WellArchitectedClientTypes.ChoiceContent? = nil,
             title: Swift.String? = nil
-        )
-        {
+        ) {
             self.additionalResources = additionalResources
             self.choiceId = choiceId
             self.description = description
@@ -570,14 +1368,13 @@ extension WellArchitectedClientTypes {
     public struct JiraConfiguration: Swift.Sendable {
         /// The URL of the associated Jira issue.
         public var jiraIssueUrl: Swift.String?
-        /// The date and time recorded.
+        /// The date and time when the Jira configuration was last synced.
         public var lastSyncedTime: Foundation.Date?
 
         public init(
             jiraIssueUrl: Swift.String? = nil,
             lastSyncedTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.jiraIssueUrl = jiraIssueUrl
             self.lastSyncedTime = lastSyncedTime
         }
@@ -673,7 +1470,7 @@ extension WellArchitectedClientTypes {
         public var helpfulResourceDisplayText: Swift.String?
         /// The helpful resource URL. For Amazon Web Services official lenses, this is the helpful resource URL for a question or choice. For custom lenses, this is the helpful resource URL for a question and is only provided if HelpfulResourceDisplayText was specified for the question.
         public var helpfulResourceUrl: Swift.String?
-        /// The improvement plan URL for a question in an Amazon Web Services official lenses. This value is only available if the question has been answered. This value does not apply to custom lenses.
+        /// The improvement plan URL for a question in an Amazon Web Services official lenses. This value is only available if the question has been answered.
         public var improvementPlanUrl: Swift.String?
         /// Defines whether this question is applicable to a lens review.
         public var isApplicable: Swift.Bool?
@@ -712,8 +1509,7 @@ extension WellArchitectedClientTypes {
             reason: WellArchitectedClientTypes.AnswerReason? = nil,
             risk: WellArchitectedClientTypes.Risk? = nil,
             selectedChoices: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.choiceAnswers = choiceAnswers
             self.choices = choices
             self.helpfulResourceDisplayText = helpfulResourceDisplayText
@@ -748,8 +1544,7 @@ extension WellArchitectedClientTypes {
             choiceId: Swift.String? = nil,
             reason: WellArchitectedClientTypes.ChoiceReason? = nil,
             status: WellArchitectedClientTypes.ChoiceStatus? = nil
-        )
-        {
+        ) {
             self.choiceId = choiceId
             self.reason = reason
             self.status = status
@@ -825,8 +1620,7 @@ extension WellArchitectedClientTypes {
             reason: WellArchitectedClientTypes.AnswerReason? = nil,
             risk: WellArchitectedClientTypes.Risk? = nil,
             selectedChoices: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.choiceAnswerSummaries = choiceAnswerSummaries
             self.choices = choices
             self.isApplicable = isApplicable
@@ -842,10 +1636,42 @@ extension WellArchitectedClientTypes {
     }
 }
 
-/// The resource has already been processed, was deleted, or is too large.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+extension WellArchitectedClientTypes {
 
-    public struct Properties {
+    public enum ApplicationType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case desktopApplication
+        case other
+        case sas
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ApplicationType] {
+            return [
+                .desktopApplication,
+                .other,
+                .sas
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .desktopApplication: return "DESKTOP_APPLICATION"
+            case .other: return "OTHER"
+            case .sas: return "SAS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+/// The resource has already been processed, was deleted, or is too large.
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
         /// Description of the error.
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
@@ -862,16 +1688,15 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         resourceId: Swift.String? = nil,
         resourceType: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.resourceId = resourceId
         self.properties.resourceType = resourceType
@@ -879,9 +1704,9 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
 }
 
 /// There is a problem with the Well-Architected Tool API service.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// Description of the error.
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
@@ -892,22 +1717,21 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The requested resource was not found.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// Description of the error.
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
@@ -924,16 +1748,15 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         resourceId: Swift.String? = nil,
         resourceType: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.resourceId = resourceId
         self.properties.resourceType = resourceType
@@ -941,9 +1764,9 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
 }
 
 /// Request was denied due to request throttling.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// Description of the error.
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
@@ -958,16 +1781,15 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         quotaCode: Swift.String? = nil,
         serviceCode: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.quotaCode = quotaCode
         self.properties.serviceCode = serviceCode
@@ -988,8 +1810,7 @@ extension WellArchitectedClientTypes {
         public init(
             message: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.message = message
             self.name = name
         }
@@ -1033,9 +1854,9 @@ extension WellArchitectedClientTypes {
 }
 
 /// The user input is not valid.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The fields that caused the error, if applicable.
         public internal(set) var fields: [WellArchitectedClientTypes.ValidationExceptionField]? = nil
         /// Description of the error.
@@ -1050,16 +1871,15 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         fields: [WellArchitectedClientTypes.ValidationExceptionField]? = nil,
         message: Swift.String? = nil,
         reason: WellArchitectedClientTypes.ValidationExceptionReason? = nil
-    )
-    {
+    ) {
         self.properties.fields = fields
         self.properties.message = message
         self.properties.reason = reason
@@ -1078,8 +1898,7 @@ public struct AssociateLensesInput: Swift.Sendable {
     public init(
         lensAliases: [Swift.String]? = nil,
         workloadId: Swift.String? = nil
-    )
-    {
+    ) {
         self.lensAliases = lensAliases
         self.workloadId = workloadId
     }
@@ -1096,8 +1915,7 @@ public struct AssociateProfilesInput: Swift.Sendable {
     public init(
         profileArns: [Swift.String]? = nil,
         workloadId: Swift.String? = nil
-    )
-    {
+    ) {
         self.profileArns = profileArns
         self.workloadId = workloadId
     }
@@ -1115,8 +1933,7 @@ extension WellArchitectedClientTypes {
         public init(
             choiceId: Swift.String? = nil,
             choiceTitle: Swift.String? = nil
-        )
-        {
+        ) {
             self.choiceId = choiceId
             self.choiceTitle = choiceTitle
         }
@@ -1212,7 +2029,7 @@ extension WellArchitectedClientTypes {
         public var reason: WellArchitectedClientTypes.CheckFailureReason?
         /// Status associated to the check.
         public var status: WellArchitectedClientTypes.CheckStatus?
-        /// The date and time recorded.
+        /// The date and time when the check was last updated.
         public var updatedAt: Foundation.Date?
 
         public init(
@@ -1229,8 +2046,7 @@ extension WellArchitectedClientTypes {
             reason: WellArchitectedClientTypes.CheckFailureReason? = nil,
             status: WellArchitectedClientTypes.CheckStatus? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.choiceId = choiceId
             self.description = description
@@ -1272,7 +2088,7 @@ extension WellArchitectedClientTypes {
         public var questionId: Swift.String?
         /// Status associated to the check.
         public var status: WellArchitectedClientTypes.CheckStatus?
-        /// The date and time recorded.
+        /// The date and time when the check summary was last updated.
         public var updatedAt: Foundation.Date?
 
         public init(
@@ -1287,8 +2103,7 @@ extension WellArchitectedClientTypes {
             questionId: Swift.String? = nil,
             status: WellArchitectedClientTypes.CheckStatus? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.accountSummary = accountSummary
             self.choiceId = choiceId
             self.description = description
@@ -1306,21 +2121,20 @@ extension WellArchitectedClientTypes {
 
 extension WellArchitectedClientTypes {
 
-    /// The choice level improvement plan.
+    /// The choice level improvement plan. This value is only applicable to custom lenses.
     public struct ChoiceImprovementPlan: Swift.Sendable {
         /// The ID of a choice.
         public var choiceId: Swift.String?
         /// The display text for the improvement plan.
         public var displayText: Swift.String?
-        /// The improvement plan URL for a question in an Amazon Web Services official lenses. This value is only available if the question has been answered. This value does not apply to custom lenses.
+        /// The improvement plan URL for a question in an Amazon Web Services official lenses. This value is only available if the question has been answered.
         public var improvementPlanUrl: Swift.String?
 
         public init(
             choiceId: Swift.String? = nil,
             displayText: Swift.String? = nil,
             improvementPlanUrl: Swift.String? = nil
-        )
-        {
+        ) {
             self.choiceId = choiceId
             self.displayText = displayText
             self.improvementPlanUrl = improvementPlanUrl
@@ -1344,8 +2158,7 @@ extension WellArchitectedClientTypes {
             notes: Swift.String? = nil,
             reason: WellArchitectedClientTypes.ChoiceReason? = nil,
             status: WellArchitectedClientTypes.ChoiceStatus? = nil
-        )
-        {
+        ) {
             self.notes = notes
             self.reason = reason
             self.status = status
@@ -1368,8 +2181,7 @@ extension WellArchitectedClientTypes {
             bestPractices: [WellArchitectedClientTypes.BestPractice]? = nil,
             questionId: Swift.String? = nil,
             risk: WellArchitectedClientTypes.Risk? = nil
-        )
-        {
+        ) {
             self.bestPractices = bestPractices
             self.questionId = questionId
             self.risk = risk
@@ -1392,8 +2204,7 @@ extension WellArchitectedClientTypes {
             pillarId: Swift.String? = nil,
             questions: [WellArchitectedClientTypes.QuestionMetric]? = nil,
             riskCounts: [Swift.String: Swift.Int]? = nil
-        )
-        {
+        ) {
             self.pillarId = pillarId
             self.questions = questions
             self.riskCounts = riskCounts
@@ -1416,8 +2227,7 @@ extension WellArchitectedClientTypes {
             lensArn: Swift.String? = nil,
             pillars: [WellArchitectedClientTypes.PillarMetric]? = nil,
             riskCounts: [Swift.String: Swift.Int]? = nil
-        )
-        {
+        ) {
             self.lensArn = lensArn
             self.pillars = pillars
             self.riskCounts = riskCounts
@@ -1463,7 +2273,7 @@ extension WellArchitectedClientTypes {
         public var metricType: WellArchitectedClientTypes.MetricType?
         /// A map from risk names to the count of how many questions have that rating.
         public var riskCounts: [Swift.String: Swift.Int]?
-        /// The date and time recorded.
+        /// The date and time when the consolidated report metric was last updated.
         public var updatedAt: Foundation.Date?
         /// The ARN for the workload.
         public var workloadArn: Swift.String?
@@ -1481,8 +2291,7 @@ extension WellArchitectedClientTypes {
             workloadArn: Swift.String? = nil,
             workloadId: Swift.String? = nil,
             workloadName: Swift.String? = nil
-        )
-        {
+        ) {
             self.lenses = lenses
             self.lensesAppliedCount = lensesAppliedCount
             self.metricType = metricType
@@ -1495,10 +2304,219 @@ extension WellArchitectedClientTypes {
     }
 }
 
-/// The user has reached their resource quota.
-public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+extension WellArchitectedClientTypes {
 
-    public struct Properties {
+    public enum Criticality: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case businessCritical
+        case missionCritical
+        case nonCritical
+        case testDevelopment
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [Criticality] {
+            return [
+                .businessCritical,
+                .missionCritical,
+                .nonCritical,
+                .testDevelopment
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .businessCritical: return "BUSINESS_CRITICAL"
+            case .missionCritical: return "MISSION_CRITICAL"
+            case .nonCritical: return "NON_CRITICAL"
+            case .testDevelopment: return "TEST_DEVELOPMENT"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension WellArchitectedClientTypes {
+
+    /// A key-value pair representing a resource tag used to scope context content.
+    public struct ContextResourceTag: Swift.Sendable {
+        /// The tag key.
+        /// This member is required.
+        public var key: Swift.String?
+        /// The tag value.
+        /// This member is required.
+        public var value: Swift.String?
+
+        public init(
+            key: Swift.String? = nil,
+            value: Swift.String? = nil
+        ) {
+            self.key = key
+            self.value = value
+        }
+    }
+}
+
+extension WellArchitectedClientTypes {
+
+    /// Typed content structure for a context. Contains application-specific fields that describe the environment used during recommendation generation.
+    public struct ContextContent: Swift.Sendable {
+        /// The Amazon Web Services account IDs associated with this application context.
+        public var accountIds: [Swift.String]?
+        /// Additional context not captured by other fields.
+        public var additionalContext: Swift.String?
+        /// A free-form overview of the application.
+        public var applicationOverview: Swift.String?
+        /// The type of the application.
+        public var applicationType: WellArchitectedClientTypes.ApplicationType?
+        /// A free-form description of the application architecture.
+        public var architectureOverview: Swift.String?
+        /// The Amazon Web Services services used by this application.
+        public var awsServices: [Swift.String]?
+        /// The business criticality of the application.
+        public var criticality: WellArchitectedClientTypes.Criticality?
+        /// The industry vertical for this application.
+        public var industry: Swift.String?
+        /// The Amazon Web Services Regions where this application operates.
+        public var regions: [Swift.String]?
+        /// Resource tags used to scope this application context.
+        public var resourceTags: [WellArchitectedClientTypes.ContextResourceTag]?
+        /// The Amazon Web Services resource types relevant to this application.
+        public var resourceTypes: [Swift.String]?
+
+        public init(
+            accountIds: [Swift.String]? = nil,
+            additionalContext: Swift.String? = nil,
+            applicationOverview: Swift.String? = nil,
+            applicationType: WellArchitectedClientTypes.ApplicationType? = nil,
+            architectureOverview: Swift.String? = nil,
+            awsServices: [Swift.String]? = nil,
+            criticality: WellArchitectedClientTypes.Criticality? = nil,
+            industry: Swift.String? = nil,
+            regions: [Swift.String]? = nil,
+            resourceTags: [WellArchitectedClientTypes.ContextResourceTag]? = nil,
+            resourceTypes: [Swift.String]? = nil
+        ) {
+            self.accountIds = accountIds
+            self.additionalContext = additionalContext
+            self.applicationOverview = applicationOverview
+            self.applicationType = applicationType
+            self.architectureOverview = architectureOverview
+            self.awsServices = awsServices
+            self.criticality = criticality
+            self.industry = industry
+            self.regions = regions
+            self.resourceTags = resourceTags
+            self.resourceTypes = resourceTypes
+        }
+    }
+}
+
+extension WellArchitectedClientTypes.ContextContent: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "ContextContent(accountIds: \(Swift.String(describing: accountIds)), applicationType: \(Swift.String(describing: applicationType)), awsServices: \(Swift.String(describing: awsServices)), criticality: \(Swift.String(describing: criticality)), regions: \(Swift.String(describing: regions)), resourceTags: \(Swift.String(describing: resourceTags)), resourceTypes: \(Swift.String(describing: resourceTypes)), additionalContext: \"CONTENT_REDACTED\", applicationOverview: \"CONTENT_REDACTED\", architectureOverview: \"CONTENT_REDACTED\", industry: \"CONTENT_REDACTED\")"}
+}
+
+extension WellArchitectedClientTypes {
+
+    public enum ContextType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case application
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ContextType] {
+            return [
+                .application
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .application: return "APPLICATION"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension WellArchitectedClientTypes {
+
+    /// Summary of a context associated with a profile, representing application or environment information used during recommendation generation.
+    public struct ContextSummary: Swift.Sendable {
+        /// The type of application described by this context.
+        public var applicationType: WellArchitectedClientTypes.ApplicationType?
+        /// The typed content of the context, containing application-specific fields such as account IDs, Regions, services, and resource types.
+        /// This member is required.
+        public var content: WellArchitectedClientTypes.ContextContent?
+        /// The type of the context.
+        /// This member is required.
+        public var contextType: WellArchitectedClientTypes.ContextType?
+        /// The timestamp when the context was created.
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// The identifier of the user or system that created this context.
+        /// This member is required.
+        public var createdBy: Swift.String?
+        /// The business criticality of the application described by this context.
+        public var criticality: WellArchitectedClientTypes.Criticality?
+        /// The unique identifier of the context.
+        /// This member is required.
+        public var id: Swift.String?
+        /// The timestamp when the context was last modified.
+        public var lastModifiedAt: Foundation.Date?
+        /// The identifier of the user or system that last modified this context.
+        public var lastModifiedBy: Swift.String?
+        /// The Amazon Resource Name (ARN) of the associated profile.
+        /// This member is required.
+        public var profileArn: Swift.String?
+        /// The title of the context.
+        /// This member is required.
+        public var title: Swift.String?
+
+        public init(
+            applicationType: WellArchitectedClientTypes.ApplicationType? = nil,
+            content: WellArchitectedClientTypes.ContextContent? = nil,
+            contextType: WellArchitectedClientTypes.ContextType? = nil,
+            createdAt: Foundation.Date? = nil,
+            createdBy: Swift.String? = nil,
+            criticality: WellArchitectedClientTypes.Criticality? = nil,
+            id: Swift.String? = nil,
+            lastModifiedAt: Foundation.Date? = nil,
+            lastModifiedBy: Swift.String? = nil,
+            profileArn: Swift.String? = nil,
+            title: Swift.String? = nil
+        ) {
+            self.applicationType = applicationType
+            self.content = content
+            self.contextType = contextType
+            self.createdAt = createdAt
+            self.createdBy = createdBy
+            self.criticality = criticality
+            self.id = id
+            self.lastModifiedAt = lastModifiedAt
+            self.lastModifiedBy = lastModifiedBy
+            self.profileArn = profileArn
+            self.title = title
+        }
+    }
+}
+
+extension WellArchitectedClientTypes.ContextSummary: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "ContextSummary(applicationType: \(Swift.String(describing: applicationType)), content: \(Swift.String(describing: content)), contextType: \(Swift.String(describing: contextType)), createdAt: \(Swift.String(describing: createdAt)), createdBy: \(Swift.String(describing: createdBy)), criticality: \(Swift.String(describing: criticality)), id: \(Swift.String(describing: id)), lastModifiedAt: \(Swift.String(describing: lastModifiedAt)), lastModifiedBy: \(Swift.String(describing: lastModifiedBy)), profileArn: \(Swift.String(describing: profileArn)), title: \"CONTENT_REDACTED\")"}
+}
+
+/// The user has reached their resource quota.
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
         /// Description of the error.
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
@@ -1519,9 +2537,9 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
@@ -1529,14 +2547,309 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
         resourceId: Swift.String? = nil,
         resourceType: Swift.String? = nil,
         serviceCode: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.quotaCode = quotaCode
         self.properties.resourceId = resourceId
         self.properties.resourceType = resourceType
         self.properties.serviceCode = serviceCode
     }
+}
+
+public struct CreateAgentContextInput: Swift.Sendable {
+    /// A unique, case-sensitive identifier that you provide to ensure the idempotency of the request.
+    public var clientToken: Swift.String?
+    /// The typed content of the context. The structure contains application-specific fields such as account IDs, Regions, services, and resource types.
+    /// This member is required.
+    public var content: WellArchitectedClientTypes.ContextContent?
+    /// The type of the context.
+    /// This member is required.
+    public var contextType: WellArchitectedClientTypes.ContextType?
+    /// The Amazon Resource Name (ARN) of the profile to associate the context with.
+    /// This member is required.
+    public var profileArn: Swift.String?
+    /// The title of the context.
+    /// This member is required.
+    public var title: Swift.String?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        content: WellArchitectedClientTypes.ContextContent? = nil,
+        contextType: WellArchitectedClientTypes.ContextType? = nil,
+        profileArn: Swift.String? = nil,
+        title: Swift.String? = nil
+    ) {
+        self.clientToken = clientToken
+        self.content = content
+        self.contextType = contextType
+        self.profileArn = profileArn
+        self.title = title
+    }
+}
+
+extension CreateAgentContextInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CreateAgentContextInput(clientToken: \(Swift.String(describing: clientToken)), content: \(Swift.String(describing: content)), contextType: \(Swift.String(describing: contextType)), profileArn: \(Swift.String(describing: profileArn)), title: \"CONTENT_REDACTED\")"}
+}
+
+public struct CreateAgentContextOutput: Swift.Sendable {
+    /// The created context summary.
+    /// This member is required.
+    public var context: WellArchitectedClientTypes.ContextSummary?
+
+    public init(
+        context: WellArchitectedClientTypes.ContextSummary? = nil
+    ) {
+        self.context = context
+    }
+}
+
+public struct CreateAgentGoalInput: Swift.Sendable {
+    /// A unique, case-sensitive identifier that you provide to ensure the idempotency of the request.
+    public var clientToken: Swift.String?
+    /// A description of the goal.
+    public var description: Swift.String?
+    /// The Well-Architected Tool Framework pillars to associate with this goal.
+    /// This member is required.
+    public var pillars: [WellArchitectedClientTypes.Pillar]?
+    /// The Amazon Resource Name (ARN) of the profile to associate the goal with.
+    /// This member is required.
+    public var profileArn: Swift.String?
+    /// The title of the goal.
+    /// This member is required.
+    public var title: Swift.String?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        description: Swift.String? = nil,
+        pillars: [WellArchitectedClientTypes.Pillar]? = nil,
+        profileArn: Swift.String? = nil,
+        title: Swift.String? = nil
+    ) {
+        self.clientToken = clientToken
+        self.description = description
+        self.pillars = pillars
+        self.profileArn = profileArn
+        self.title = title
+    }
+}
+
+extension CreateAgentGoalInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CreateAgentGoalInput(clientToken: \(Swift.String(describing: clientToken)), pillars: \(Swift.String(describing: pillars)), profileArn: \(Swift.String(describing: profileArn)), description: \"CONTENT_REDACTED\", title: \"CONTENT_REDACTED\")"}
+}
+
+extension WellArchitectedClientTypes {
+
+    /// Summary of an optimization goal associated with a profile.
+    public struct GoalSummary: Swift.Sendable {
+        /// The timestamp when the goal was created.
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// The identifier of the user or system that created this goal.
+        /// This member is required.
+        public var createdBy: Swift.String?
+        /// A description of the goal.
+        public var description: Swift.String?
+        /// The unique identifier of the goal.
+        /// This member is required.
+        public var id: Swift.String?
+        /// The timestamp when the goal was last modified.
+        public var lastModifiedAt: Foundation.Date?
+        /// The identifier of the user or system that last modified this goal.
+        public var lastModifiedBy: Swift.String?
+        /// The Well-Architected Tool Framework pillars associated with this goal.
+        /// This member is required.
+        public var pillars: [WellArchitectedClientTypes.Pillar]?
+        /// The Amazon Resource Name (ARN) of the associated profile.
+        /// This member is required.
+        public var profileArn: Swift.String?
+        /// The title of the goal.
+        /// This member is required.
+        public var title: Swift.String?
+
+        public init(
+            createdAt: Foundation.Date? = nil,
+            createdBy: Swift.String? = nil,
+            description: Swift.String? = nil,
+            id: Swift.String? = nil,
+            lastModifiedAt: Foundation.Date? = nil,
+            lastModifiedBy: Swift.String? = nil,
+            pillars: [WellArchitectedClientTypes.Pillar]? = nil,
+            profileArn: Swift.String? = nil,
+            title: Swift.String? = nil
+        ) {
+            self.createdAt = createdAt
+            self.createdBy = createdBy
+            self.description = description
+            self.id = id
+            self.lastModifiedAt = lastModifiedAt
+            self.lastModifiedBy = lastModifiedBy
+            self.pillars = pillars
+            self.profileArn = profileArn
+            self.title = title
+        }
+    }
+}
+
+extension WellArchitectedClientTypes.GoalSummary: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "GoalSummary(createdAt: \(Swift.String(describing: createdAt)), createdBy: \(Swift.String(describing: createdBy)), id: \(Swift.String(describing: id)), lastModifiedAt: \(Swift.String(describing: lastModifiedAt)), lastModifiedBy: \(Swift.String(describing: lastModifiedBy)), pillars: \(Swift.String(describing: pillars)), profileArn: \(Swift.String(describing: profileArn)), description: \"CONTENT_REDACTED\", title: \"CONTENT_REDACTED\")"}
+}
+
+public struct CreateAgentGoalOutput: Swift.Sendable {
+    /// The created goal summary.
+    /// This member is required.
+    public var goal: WellArchitectedClientTypes.GoalSummary?
+
+    public init(
+        goal: WellArchitectedClientTypes.GoalSummary? = nil
+    ) {
+        self.goal = goal
+    }
+}
+
+public struct CreateAgentProfileInput: Swift.Sendable {
+    /// The aggregation configuration that defines which Amazon Web Services accounts and Regions to analyze.
+    /// This member is required.
+    public var aggregationConfiguration: [WellArchitectedClientTypes.AggregationConfiguration]?
+    /// The business overview for this profile.
+    public var businessOverview: Swift.String?
+    /// A unique, case-sensitive identifier that you provide to ensure the idempotency of the request.
+    public var clientToken: Swift.String?
+    /// Indicates whether deletion protection is enabled for the profile.
+    public var deletionProtection: Swift.Bool?
+    /// A description of the profile.
+    public var description: Swift.String?
+    /// The display name of the profile shown to users.
+    public var displayName: Swift.String?
+    /// The ARN of the IAM execution role used for recommendation actions.
+    /// This member is required.
+    public var executionRoleArn: Swift.String?
+    /// The system name of the profile.
+    /// This member is required.
+    public var name: Swift.String?
+    /// The Well-Architected Tool Framework pillars to associate with this profile.
+    /// This member is required.
+    public var pillars: [WellArchitectedClientTypes.Pillar]?
+    /// The tags to associate with the profile.
+    public var tags: [WellArchitectedClientTypes.Tag]?
+
+    public init(
+        aggregationConfiguration: [WellArchitectedClientTypes.AggregationConfiguration]? = nil,
+        businessOverview: Swift.String? = nil,
+        clientToken: Swift.String? = nil,
+        deletionProtection: Swift.Bool? = nil,
+        description: Swift.String? = nil,
+        displayName: Swift.String? = nil,
+        executionRoleArn: Swift.String? = nil,
+        name: Swift.String? = nil,
+        pillars: [WellArchitectedClientTypes.Pillar]? = nil,
+        tags: [WellArchitectedClientTypes.Tag]? = nil
+    ) {
+        self.aggregationConfiguration = aggregationConfiguration
+        self.businessOverview = businessOverview
+        self.clientToken = clientToken
+        self.deletionProtection = deletionProtection
+        self.description = description
+        self.displayName = displayName
+        self.executionRoleArn = executionRoleArn
+        self.name = name
+        self.pillars = pillars
+        self.tags = tags
+    }
+}
+
+extension CreateAgentProfileInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CreateAgentProfileInput(aggregationConfiguration: \(Swift.String(describing: aggregationConfiguration)), clientToken: \(Swift.String(describing: clientToken)), deletionProtection: \(Swift.String(describing: deletionProtection)), executionRoleArn: \(Swift.String(describing: executionRoleArn)), name: \(Swift.String(describing: name)), pillars: \(Swift.String(describing: pillars)), tags: \(Swift.String(describing: tags)), businessOverview: \"CONTENT_REDACTED\", description: \"CONTENT_REDACTED\", displayName: \"CONTENT_REDACTED\")"}
+}
+
+public struct CreateAgentProfileOutput: Swift.Sendable {
+    /// The aggregation configuration.
+    /// This member is required.
+    public var aggregationConfiguration: [WellArchitectedClientTypes.AggregationConfiguration]?
+    /// The Amazon Resource Name (ARN) of the created profile.
+    /// This member is required.
+    public var arn: Swift.String?
+    /// The business overview of the created profile.
+    public var businessOverview: Swift.String?
+    /// The timestamp when the profile was created.
+    /// This member is required.
+    public var createdAt: Foundation.Date?
+    /// The identifier of the user or system that created this profile.
+    /// This member is required.
+    public var createdBy: Swift.String?
+    /// Indicates whether deletion protection is enabled.
+    public var deletionProtection: Swift.Bool?
+    /// A description of the created profile.
+    public var description: Swift.String?
+    /// The display name of the created profile.
+    public var displayName: Swift.String?
+    /// Indicates whether the profile is valid for manual architecture generation.
+    public var eligibleForArchitectureGeneration: Swift.Bool?
+    /// Indicates whether the profile is valid for scheduled recommendation generation.
+    public var eligibleForScheduledGeneration: Swift.Bool?
+    /// The ARN of the IAM execution role.
+    /// This member is required.
+    public var executionRoleArn: Swift.String?
+    /// A map of field paths to error messages for invalid or missing input fields.
+    public var fieldErrors: [Swift.String: Swift.String]?
+    /// The timestamp when the profile was last modified.
+    public var lastModifiedAt: Foundation.Date?
+    /// The identifier of the user or system that last modified this profile.
+    public var lastModifiedBy: Swift.String?
+    /// The system name of the created profile.
+    /// This member is required.
+    public var name: Swift.String?
+    /// The Well-Architected Tool Framework pillars associated with the created profile.
+    /// This member is required.
+    public var pillars: [WellArchitectedClientTypes.Pillar]?
+    /// The tags associated with the created profile.
+    public var tags: [WellArchitectedClientTypes.Tag]?
+
+    public init(
+        aggregationConfiguration: [WellArchitectedClientTypes.AggregationConfiguration]? = nil,
+        arn: Swift.String? = nil,
+        businessOverview: Swift.String? = nil,
+        createdAt: Foundation.Date? = nil,
+        createdBy: Swift.String? = nil,
+        deletionProtection: Swift.Bool? = true,
+        description: Swift.String? = nil,
+        displayName: Swift.String? = nil,
+        eligibleForArchitectureGeneration: Swift.Bool? = nil,
+        eligibleForScheduledGeneration: Swift.Bool? = nil,
+        executionRoleArn: Swift.String? = nil,
+        fieldErrors: [Swift.String: Swift.String]? = nil,
+        lastModifiedAt: Foundation.Date? = nil,
+        lastModifiedBy: Swift.String? = nil,
+        name: Swift.String? = nil,
+        pillars: [WellArchitectedClientTypes.Pillar]? = nil,
+        tags: [WellArchitectedClientTypes.Tag]? = nil
+    ) {
+        self.aggregationConfiguration = aggregationConfiguration
+        self.arn = arn
+        self.businessOverview = businessOverview
+        self.createdAt = createdAt
+        self.createdBy = createdBy
+        self.deletionProtection = deletionProtection
+        self.description = description
+        self.displayName = displayName
+        self.eligibleForArchitectureGeneration = eligibleForArchitectureGeneration
+        self.eligibleForScheduledGeneration = eligibleForScheduledGeneration
+        self.executionRoleArn = executionRoleArn
+        self.fieldErrors = fieldErrors
+        self.lastModifiedAt = lastModifiedAt
+        self.lastModifiedBy = lastModifiedBy
+        self.name = name
+        self.pillars = pillars
+        self.tags = tags
+    }
+}
+
+extension CreateAgentProfileOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CreateAgentProfileOutput(aggregationConfiguration: \(Swift.String(describing: aggregationConfiguration)), arn: \(Swift.String(describing: arn)), createdAt: \(Swift.String(describing: createdAt)), createdBy: \(Swift.String(describing: createdBy)), deletionProtection: \(Swift.String(describing: deletionProtection)), eligibleForArchitectureGeneration: \(Swift.String(describing: eligibleForArchitectureGeneration)), eligibleForScheduledGeneration: \(Swift.String(describing: eligibleForScheduledGeneration)), executionRoleArn: \(Swift.String(describing: executionRoleArn)), fieldErrors: \(Swift.String(describing: fieldErrors)), lastModifiedAt: \(Swift.String(describing: lastModifiedAt)), lastModifiedBy: \(Swift.String(describing: lastModifiedBy)), name: \(Swift.String(describing: name)), pillars: \(Swift.String(describing: pillars)), tags: \(Swift.String(describing: tags)), businessOverview: \"CONTENT_REDACTED\", description: \"CONTENT_REDACTED\", displayName: \"CONTENT_REDACTED\")"}
 }
 
 public struct CreateLensShareInput: Swift.Sendable {
@@ -1554,8 +2867,7 @@ public struct CreateLensShareInput: Swift.Sendable {
         clientRequestToken: Swift.String? = nil,
         lensAlias: Swift.String? = nil,
         sharedWith: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientRequestToken = clientRequestToken
         self.lensAlias = lensAlias
         self.sharedWith = sharedWith
@@ -1568,8 +2880,7 @@ public struct CreateLensShareOutput: Swift.Sendable {
 
     public init(
         shareId: Swift.String? = nil
-    )
-    {
+    ) {
         self.shareId = shareId
     }
 }
@@ -1592,8 +2903,7 @@ public struct CreateLensVersionInput: Swift.Sendable {
         isMajorVersion: Swift.Bool? = nil,
         lensAlias: Swift.String? = nil,
         lensVersion: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientRequestToken = clientRequestToken
         self.isMajorVersion = isMajorVersion
         self.lensAlias = lensAlias
@@ -1610,8 +2920,7 @@ public struct CreateLensVersionOutput: Swift.Sendable {
     public init(
         lensArn: Swift.String? = nil,
         lensVersion: Swift.String? = nil
-    )
-    {
+    ) {
         self.lensArn = lensArn
         self.lensVersion = lensVersion
     }
@@ -1633,8 +2942,7 @@ public struct CreateMilestoneInput: Swift.Sendable {
         clientRequestToken: Swift.String? = nil,
         milestoneName: Swift.String? = nil,
         workloadId: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientRequestToken = clientRequestToken
         self.milestoneName = milestoneName
         self.workloadId = workloadId
@@ -1651,8 +2959,7 @@ public struct CreateMilestoneOutput: Swift.Sendable {
     public init(
         milestoneNumber: Swift.Int? = nil,
         workloadId: Swift.String? = nil
-    )
-    {
+    ) {
         self.milestoneNumber = milestoneNumber
         self.workloadId = workloadId
     }
@@ -1670,8 +2977,7 @@ extension WellArchitectedClientTypes {
         public init(
             questionId: Swift.String? = nil,
             selectedChoiceIds: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.questionId = questionId
             self.selectedChoiceIds = selectedChoiceIds
         }
@@ -1700,8 +3006,7 @@ public struct CreateProfileInput: Swift.Sendable {
         profileName: Swift.String? = nil,
         profileQuestions: [WellArchitectedClientTypes.ProfileQuestionUpdate]? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.clientRequestToken = clientRequestToken
         self.profileDescription = profileDescription
         self.profileName = profileName
@@ -1719,8 +3024,7 @@ public struct CreateProfileOutput: Swift.Sendable {
     public init(
         profileArn: Swift.String? = nil,
         profileVersion: Swift.String? = nil
-    )
-    {
+    ) {
         self.profileArn = profileArn
         self.profileVersion = profileVersion
     }
@@ -1741,8 +3045,7 @@ public struct CreateProfileShareInput: Swift.Sendable {
         clientRequestToken: Swift.String? = nil,
         profileArn: Swift.String? = nil,
         sharedWith: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientRequestToken = clientRequestToken
         self.profileArn = profileArn
         self.sharedWith = sharedWith
@@ -1758,8 +3061,7 @@ public struct CreateProfileShareOutput: Swift.Sendable {
     public init(
         profileArn: Swift.String? = nil,
         shareId: Swift.String? = nil
-    )
-    {
+    ) {
         self.profileArn = profileArn
         self.shareId = shareId
     }
@@ -1790,8 +3092,7 @@ public struct CreateReviewTemplateInput: Swift.Sendable {
         notes: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         templateName: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientRequestToken = clientRequestToken
         self.description = description
         self.lenses = lenses
@@ -1807,8 +3108,7 @@ public struct CreateReviewTemplateOutput: Swift.Sendable {
 
     public init(
         templateArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.templateArn = templateArn
     }
 }
@@ -1828,8 +3128,7 @@ public struct CreateTemplateShareInput: Swift.Sendable {
         clientRequestToken: Swift.String? = nil,
         sharedWith: Swift.String? = nil,
         templateArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientRequestToken = clientRequestToken
         self.sharedWith = sharedWith
         self.templateArn = templateArn
@@ -1845,8 +3144,7 @@ public struct CreateTemplateShareOutput: Swift.Sendable {
     public init(
         shareId: Swift.String? = nil,
         templateArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.shareId = shareId
         self.templateArn = templateArn
     }
@@ -1922,8 +3220,7 @@ extension WellArchitectedClientTypes {
         public init(
             trustedAdvisorIntegrationStatus: WellArchitectedClientTypes.TrustedAdvisorIntegrationStatus? = nil,
             workloadResourceDefinition: [WellArchitectedClientTypes.DefinitionType]? = nil
-        )
-        {
+        ) {
             self.trustedAdvisorIntegrationStatus = trustedAdvisorIntegrationStatus
             self.workloadResourceDefinition = workloadResourceDefinition
         }
@@ -2007,8 +3304,7 @@ extension WellArchitectedClientTypes {
             issueManagementStatus: WellArchitectedClientTypes.WorkloadIssueManagementStatus? = nil,
             issueManagementType: WellArchitectedClientTypes.IssueManagementType? = nil,
             jiraProjectKey: Swift.String? = nil
-        )
-        {
+        ) {
             self.issueManagementStatus = issueManagementStatus
             self.issueManagementType = issueManagementType
             self.jiraProjectKey = jiraProjectKey
@@ -2139,8 +3435,7 @@ public struct CreateWorkloadInput: Swift.Sendable {
         reviewTemplateArns: [Swift.String]? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         workloadName: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountIds = accountIds
         self.applications = applications
         self.architecturalDesign = architecturalDesign
@@ -2174,8 +3469,7 @@ public struct CreateWorkloadOutput: Swift.Sendable {
     public init(
         workloadArn: Swift.String? = nil,
         workloadId: Swift.String? = nil
-    )
-    {
+    ) {
         self.workloadArn = workloadArn
         self.workloadId = workloadId
     }
@@ -2231,8 +3525,7 @@ public struct CreateWorkloadShareInput: Swift.Sendable {
         permissionType: WellArchitectedClientTypes.PermissionType? = nil,
         sharedWith: Swift.String? = nil,
         workloadId: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientRequestToken = clientRequestToken
         self.permissionType = permissionType
         self.sharedWith = sharedWith
@@ -2250,11 +3543,102 @@ public struct CreateWorkloadShareOutput: Swift.Sendable {
     public init(
         shareId: Swift.String? = nil,
         workloadId: Swift.String? = nil
-    )
-    {
+    ) {
         self.shareId = shareId
         self.workloadId = workloadId
     }
+}
+
+extension WellArchitectedClientTypes {
+
+    /// A benefit on a different pillar from acting on the recommendation.
+    public struct CrossPillarBenefit: Swift.Sendable {
+        /// A description of what changes and why it matters.
+        /// This member is required.
+        public var description: Swift.String?
+        /// The severity of the benefit.
+        /// This member is required.
+        public var impact: WellArchitectedClientTypes.ImpactCategory?
+        /// The pillar that would be positively impacted.
+        /// This member is required.
+        public var pillar: WellArchitectedClientTypes.Pillar?
+        /// A short phrase describing the outcome.
+        /// This member is required.
+        public var title: Swift.String?
+
+        public init(
+            description: Swift.String? = nil,
+            impact: WellArchitectedClientTypes.ImpactCategory? = nil,
+            pillar: WellArchitectedClientTypes.Pillar? = nil,
+            title: Swift.String? = nil
+        ) {
+            self.description = description
+            self.impact = impact
+            self.pillar = pillar
+            self.title = title
+        }
+    }
+}
+
+public struct DeleteAgentContextInput: Swift.Sendable {
+    /// The unique identifier of the context to delete.
+    /// This member is required.
+    public var id: Swift.String?
+    /// The Amazon Resource Name (ARN) of the profile containing the context.
+    /// This member is required.
+    public var profileArn: Swift.String?
+
+    public init(
+        id: Swift.String? = nil,
+        profileArn: Swift.String? = nil
+    ) {
+        self.id = id
+        self.profileArn = profileArn
+    }
+}
+
+public struct DeleteAgentContextOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct DeleteAgentGoalInput: Swift.Sendable {
+    /// The unique identifier of the goal to delete.
+    /// This member is required.
+    public var id: Swift.String?
+    /// The Amazon Resource Name (ARN) of the profile containing the goal.
+    /// This member is required.
+    public var profileArn: Swift.String?
+
+    public init(
+        id: Swift.String? = nil,
+        profileArn: Swift.String? = nil
+    ) {
+        self.id = id
+        self.profileArn = profileArn
+    }
+}
+
+public struct DeleteAgentGoalOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct DeleteAgentProfileInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the profile to delete.
+    /// This member is required.
+    public var profileArn: Swift.String?
+
+    public init(
+        profileArn: Swift.String? = nil
+    ) {
+        self.profileArn = profileArn
+    }
+}
+
+public struct DeleteAgentProfileOutput: Swift.Sendable {
+
+    public init() { }
 }
 
 extension WellArchitectedClientTypes {
@@ -2304,8 +3688,7 @@ public struct DeleteLensInput: Swift.Sendable {
         clientRequestToken: Swift.String? = nil,
         lensAlias: Swift.String? = nil,
         lensStatus: WellArchitectedClientTypes.LensStatusType? = nil
-    )
-    {
+    ) {
         self.clientRequestToken = clientRequestToken
         self.lensAlias = lensAlias
         self.lensStatus = lensStatus
@@ -2327,8 +3710,7 @@ public struct DeleteLensShareInput: Swift.Sendable {
         clientRequestToken: Swift.String? = nil,
         lensAlias: Swift.String? = nil,
         shareId: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientRequestToken = clientRequestToken
         self.lensAlias = lensAlias
         self.shareId = shareId
@@ -2346,8 +3728,7 @@ public struct DeleteProfileInput: Swift.Sendable {
     public init(
         clientRequestToken: Swift.String? = nil,
         profileArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientRequestToken = clientRequestToken
         self.profileArn = profileArn
     }
@@ -2368,8 +3749,7 @@ public struct DeleteProfileShareInput: Swift.Sendable {
         clientRequestToken: Swift.String? = nil,
         profileArn: Swift.String? = nil,
         shareId: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientRequestToken = clientRequestToken
         self.profileArn = profileArn
         self.shareId = shareId
@@ -2387,8 +3767,7 @@ public struct DeleteReviewTemplateInput: Swift.Sendable {
     public init(
         clientRequestToken: Swift.String? = nil,
         templateArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientRequestToken = clientRequestToken
         self.templateArn = templateArn
     }
@@ -2409,8 +3788,7 @@ public struct DeleteTemplateShareInput: Swift.Sendable {
         clientRequestToken: Swift.String? = nil,
         shareId: Swift.String? = nil,
         templateArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientRequestToken = clientRequestToken
         self.shareId = shareId
         self.templateArn = templateArn
@@ -2429,8 +3807,7 @@ public struct DeleteWorkloadInput: Swift.Sendable {
     public init(
         clientRequestToken: Swift.String? = nil,
         workloadId: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientRequestToken = clientRequestToken
         self.workloadId = workloadId
     }
@@ -2452,8 +3829,7 @@ public struct DeleteWorkloadShareInput: Swift.Sendable {
         clientRequestToken: Swift.String? = nil,
         shareId: Swift.String? = nil,
         workloadId: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientRequestToken = clientRequestToken
         self.shareId = shareId
         self.workloadId = workloadId
@@ -2504,8 +3880,7 @@ public struct DisassociateLensesInput: Swift.Sendable {
     public init(
         lensAliases: [Swift.String]? = nil,
         workloadId: Swift.String? = nil
-    )
-    {
+    ) {
         self.lensAliases = lensAliases
         self.workloadId = workloadId
     }
@@ -2522,8 +3897,7 @@ public struct DisassociateProfilesInput: Swift.Sendable {
     public init(
         profileArns: [Swift.String]? = nil,
         workloadId: Swift.String? = nil
-    )
-    {
+    ) {
         self.profileArns = profileArns
         self.workloadId = workloadId
     }
@@ -2558,6 +3932,27 @@ extension WellArchitectedClientTypes {
     }
 }
 
+extension WellArchitectedClientTypes {
+
+    /// Details about an error that occurred during recommendation generation.
+    public struct ErrorDetails: Swift.Sendable {
+        /// The status code identifying the type of error.
+        /// This member is required.
+        public var code: Swift.String?
+        /// A human-readable description of the error.
+        /// This member is required.
+        public var message: Swift.String?
+
+        public init(
+            code: Swift.String? = nil,
+            message: Swift.String? = nil
+        ) {
+            self.code = code
+            self.message = message
+        }
+    }
+}
+
 public struct ExportLensInput: Swift.Sendable {
     /// The alias of the lens. For Amazon Web Services official lenses, this is either the lens alias, such as serverless, or the lens ARN, such as arn:aws:wellarchitected:us-east-1::lens/serverless. Note that some operations (such as ExportLens and CreateLensShare) are not permitted on Amazon Web Services official lenses. For custom lenses, this is the lens ARN, such as arn:aws:wellarchitected:us-west-2:123456789012:lens/0123456789abcdef01234567890abcdef. Each lens is identified by its [LensSummary$LensAlias].
     /// This member is required.
@@ -2568,8 +3963,7 @@ public struct ExportLensInput: Swift.Sendable {
     public init(
         lensAlias: Swift.String? = nil,
         lensVersion: Swift.String? = nil
-    )
-    {
+    ) {
         self.lensAlias = lensAlias
         self.lensVersion = lensVersion
     }
@@ -2581,9 +3975,707 @@ public struct ExportLensOutput: Swift.Sendable {
 
     public init(
         lensJSON: Swift.String? = nil
-    )
-    {
+    ) {
         self.lensJSON = lensJSON
+    }
+}
+
+extension WellArchitectedClientTypes {
+
+    public enum FeedbackCategory: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case other
+        case recommendationIncorrect
+        case recommendationNotRelevant
+        case resourceNotImportant
+        case resourceTypeNotImportant
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [FeedbackCategory] {
+            return [
+                .other,
+                .recommendationIncorrect,
+                .recommendationNotRelevant,
+                .resourceNotImportant,
+                .resourceTypeNotImportant
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .other: return "OTHER"
+            case .recommendationIncorrect: return "RECOMMENDATION_INCORRECT"
+            case .recommendationNotRelevant: return "RECOMMENDATION_NOT_RELEVANT"
+            case .resourceNotImportant: return "RESOURCE_NOT_IMPORTANT"
+            case .resourceTypeNotImportant: return "RESOURCE_TYPE_NOT_IMPORTANT"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct GetAgentContextInput: Swift.Sendable {
+    /// The unique identifier of the context to retrieve.
+    /// This member is required.
+    public var id: Swift.String?
+    /// The Amazon Resource Name (ARN) of the profile containing the context.
+    /// This member is required.
+    public var profileArn: Swift.String?
+
+    public init(
+        id: Swift.String? = nil,
+        profileArn: Swift.String? = nil
+    ) {
+        self.id = id
+        self.profileArn = profileArn
+    }
+}
+
+public struct GetAgentContextOutput: Swift.Sendable {
+    /// The retrieved context summary.
+    /// This member is required.
+    public var context: WellArchitectedClientTypes.ContextSummary?
+
+    public init(
+        context: WellArchitectedClientTypes.ContextSummary? = nil
+    ) {
+        self.context = context
+    }
+}
+
+public struct GetAgentGoalInput: Swift.Sendable {
+    /// The unique identifier of the goal to retrieve.
+    /// This member is required.
+    public var id: Swift.String?
+    /// The Amazon Resource Name (ARN) of the profile containing the goal.
+    /// This member is required.
+    public var profileArn: Swift.String?
+
+    public init(
+        id: Swift.String? = nil,
+        profileArn: Swift.String? = nil
+    ) {
+        self.id = id
+        self.profileArn = profileArn
+    }
+}
+
+public struct GetAgentGoalOutput: Swift.Sendable {
+    /// The retrieved goal summary.
+    /// This member is required.
+    public var goal: WellArchitectedClientTypes.GoalSummary?
+
+    public init(
+        goal: WellArchitectedClientTypes.GoalSummary? = nil
+    ) {
+        self.goal = goal
+    }
+}
+
+public struct GetAgentProfileInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the optimization profile to retrieve.
+    /// This member is required.
+    public var profileArn: Swift.String?
+
+    public init(
+        profileArn: Swift.String? = nil
+    ) {
+        self.profileArn = profileArn
+    }
+}
+
+public struct GetAgentProfileOutput: Swift.Sendable {
+    /// The aggregation configuration.
+    /// This member is required.
+    public var aggregationConfiguration: [WellArchitectedClientTypes.AggregationConfiguration]?
+    /// The Amazon Resource Name (ARN) of the profile.
+    /// This member is required.
+    public var arn: Swift.String?
+    /// The business overview of the profile.
+    public var businessOverview: Swift.String?
+    /// The timestamp when the profile was created.
+    /// This member is required.
+    public var createdAt: Foundation.Date?
+    /// The identifier of the user or system that created this profile.
+    /// This member is required.
+    public var createdBy: Swift.String?
+    /// Indicates whether deletion protection is enabled.
+    public var deletionProtection: Swift.Bool?
+    /// A description of the profile.
+    public var description: Swift.String?
+    /// The display name of the profile.
+    public var displayName: Swift.String?
+    /// Indicates whether the profile is valid for manual architecture generation.
+    public var eligibleForArchitectureGeneration: Swift.Bool?
+    /// Indicates whether the profile is valid for scheduled recommendation generation.
+    public var eligibleForScheduledGeneration: Swift.Bool?
+    /// The ARN of the IAM execution role.
+    /// This member is required.
+    public var executionRoleArn: Swift.String?
+    /// A map of field paths to error messages for invalid or missing input fields.
+    public var fieldErrors: [Swift.String: Swift.String]?
+    /// The timestamp when the profile was last modified.
+    public var lastModifiedAt: Foundation.Date?
+    /// The identifier of the user or system that last modified this profile.
+    public var lastModifiedBy: Swift.String?
+    /// The system name of the profile.
+    /// This member is required.
+    public var name: Swift.String?
+    /// The Well-Architected Tool Framework pillars associated with the profile.
+    /// This member is required.
+    public var pillars: [WellArchitectedClientTypes.Pillar]?
+    /// The tags associated with the profile.
+    public var tags: [WellArchitectedClientTypes.Tag]?
+
+    public init(
+        aggregationConfiguration: [WellArchitectedClientTypes.AggregationConfiguration]? = nil,
+        arn: Swift.String? = nil,
+        businessOverview: Swift.String? = nil,
+        createdAt: Foundation.Date? = nil,
+        createdBy: Swift.String? = nil,
+        deletionProtection: Swift.Bool? = true,
+        description: Swift.String? = nil,
+        displayName: Swift.String? = nil,
+        eligibleForArchitectureGeneration: Swift.Bool? = nil,
+        eligibleForScheduledGeneration: Swift.Bool? = nil,
+        executionRoleArn: Swift.String? = nil,
+        fieldErrors: [Swift.String: Swift.String]? = nil,
+        lastModifiedAt: Foundation.Date? = nil,
+        lastModifiedBy: Swift.String? = nil,
+        name: Swift.String? = nil,
+        pillars: [WellArchitectedClientTypes.Pillar]? = nil,
+        tags: [WellArchitectedClientTypes.Tag]? = nil
+    ) {
+        self.aggregationConfiguration = aggregationConfiguration
+        self.arn = arn
+        self.businessOverview = businessOverview
+        self.createdAt = createdAt
+        self.createdBy = createdBy
+        self.deletionProtection = deletionProtection
+        self.description = description
+        self.displayName = displayName
+        self.eligibleForArchitectureGeneration = eligibleForArchitectureGeneration
+        self.eligibleForScheduledGeneration = eligibleForScheduledGeneration
+        self.executionRoleArn = executionRoleArn
+        self.fieldErrors = fieldErrors
+        self.lastModifiedAt = lastModifiedAt
+        self.lastModifiedBy = lastModifiedBy
+        self.name = name
+        self.pillars = pillars
+        self.tags = tags
+    }
+}
+
+extension GetAgentProfileOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "GetAgentProfileOutput(aggregationConfiguration: \(Swift.String(describing: aggregationConfiguration)), arn: \(Swift.String(describing: arn)), createdAt: \(Swift.String(describing: createdAt)), createdBy: \(Swift.String(describing: createdBy)), deletionProtection: \(Swift.String(describing: deletionProtection)), eligibleForArchitectureGeneration: \(Swift.String(describing: eligibleForArchitectureGeneration)), eligibleForScheduledGeneration: \(Swift.String(describing: eligibleForScheduledGeneration)), executionRoleArn: \(Swift.String(describing: executionRoleArn)), fieldErrors: \(Swift.String(describing: fieldErrors)), lastModifiedAt: \(Swift.String(describing: lastModifiedAt)), lastModifiedBy: \(Swift.String(describing: lastModifiedBy)), name: \(Swift.String(describing: name)), pillars: \(Swift.String(describing: pillars)), tags: \(Swift.String(describing: tags)), businessOverview: \"CONTENT_REDACTED\", description: \"CONTENT_REDACTED\", displayName: \"CONTENT_REDACTED\")"}
+}
+
+public struct GetAgentRecommendationInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the recommendation to retrieve.
+    /// This member is required.
+    public var recommendationArn: Swift.String?
+    /// Optional filter on remediation type.
+    public var remediationType: WellArchitectedClientTypes.RemediationType?
+
+    public init(
+        recommendationArn: Swift.String? = nil,
+        remediationType: WellArchitectedClientTypes.RemediationType? = nil
+    ) {
+        self.recommendationArn = recommendationArn
+        self.remediationType = remediationType
+    }
+}
+
+extension WellArchitectedClientTypes {
+
+    /// Contains information about a goal associated with a recommendation.
+    public struct RecommendationGoal: Swift.Sendable {
+        /// The title of the goal associated with the recommendation.
+        /// This member is required.
+        public var title: Swift.String?
+
+        public init(
+            title: Swift.String? = nil
+        ) {
+            self.title = title
+        }
+    }
+}
+
+extension WellArchitectedClientTypes {
+
+    /// An insight describing a usage pattern and the signals detected.
+    public struct Insight: Swift.Sendable {
+        /// A description of the signals detected.
+        public var signalsDetected: Swift.String?
+        /// A description of the usage pattern.
+        /// This member is required.
+        public var usagePattern: Swift.String?
+
+        public init(
+            signalsDetected: Swift.String? = nil,
+            usagePattern: Swift.String? = nil
+        ) {
+            self.signalsDetected = signalsDetected
+            self.usagePattern = usagePattern
+        }
+    }
+}
+
+extension WellArchitectedClientTypes {
+
+    /// A high-level remediation summary returned in the detail response.
+    public struct RemediationSummary: Swift.Sendable {
+        /// A short imperative statement of the recommended action.
+        /// This member is required.
+        public var recommendation: Swift.String?
+        /// High-level steps to implement the fix.
+        /// This member is required.
+        public var steps: [Swift.String]?
+
+        public init(
+            recommendation: Swift.String? = nil,
+            steps: [Swift.String]? = nil
+        ) {
+            self.recommendation = recommendation
+            self.steps = steps
+        }
+    }
+}
+
+extension WellArchitectedClientTypes {
+
+    public enum RecommendationSource: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case cloudwatch
+        case costExplorer
+        case customerIac
+        case trustedAdvisor
+        case wellArchitectedAgent
+        case wellArchitectedTool
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RecommendationSource] {
+            return [
+                .cloudwatch,
+                .costExplorer,
+                .customerIac,
+                .trustedAdvisor,
+                .wellArchitectedAgent,
+                .wellArchitectedTool
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .cloudwatch: return "CLOUDWATCH"
+            case .costExplorer: return "COST_EXPLORER"
+            case .customerIac: return "CUSTOMER_IAC"
+            case .trustedAdvisor: return "TRUSTED_ADVISOR"
+            case .wellArchitectedAgent: return "WELL_ARCHITECTED_AGENT"
+            case .wellArchitectedTool: return "WELL_ARCHITECTED_TOOL"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension WellArchitectedClientTypes {
+
+    public enum RiskRating: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case high
+        case low
+        case medium
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RiskRating] {
+            return [
+                .high,
+                .low,
+                .medium
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .high: return "HIGH"
+            case .low: return "LOW"
+            case .medium: return "MEDIUM"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension WellArchitectedClientTypes {
+
+    /// A negative trade-off from acting on the recommendation.
+    public struct TradeOff: Swift.Sendable {
+        /// A description of the specific risk and the condition that triggers it.
+        /// This member is required.
+        public var description: Swift.String?
+        /// A specific action to mitigate the trade-off and when to take it.
+        /// This member is required.
+        public var mitigation: Swift.String?
+        /// The pillar that could be negatively impacted.
+        /// This member is required.
+        public var pillar: WellArchitectedClientTypes.Pillar?
+        /// The risk rating for the trade-off.
+        /// This member is required.
+        public var risk: WellArchitectedClientTypes.RiskRating?
+        /// An optional explanation providing additional context for the risk rating.
+        public var riskExplanation: Swift.String?
+        /// A short phrase describing what is lost or degraded.
+        /// This member is required.
+        public var title: Swift.String?
+
+        public init(
+            description: Swift.String? = nil,
+            mitigation: Swift.String? = nil,
+            pillar: WellArchitectedClientTypes.Pillar? = nil,
+            risk: WellArchitectedClientTypes.RiskRating? = nil,
+            riskExplanation: Swift.String? = nil,
+            title: Swift.String? = nil
+        ) {
+            self.description = description
+            self.mitigation = mitigation
+            self.pillar = pillar
+            self.risk = risk
+            self.riskExplanation = riskExplanation
+            self.title = title
+        }
+    }
+}
+
+public struct GetAgentRecommendationOutput: Swift.Sendable {
+    /// The applications that the recommendation targets.
+    public var applications: [Swift.String]?
+    /// The Amazon Web Services services that the recommendation applies to.
+    public var awsServices: [Swift.String]?
+    /// The business units that own the affected resources.
+    public var businessUnits: [Swift.String]?
+    /// The timestamp when the recommendation was created.
+    /// This member is required.
+    public var createdAt: Foundation.Date?
+    /// The identifier of the user or system that created this recommendation.
+    /// This member is required.
+    public var createdBy: Swift.String?
+    /// Cross-pillar benefits of acting on the recommendation.
+    public var crossPillarBenefits: [WellArchitectedClientTypes.CrossPillarBenefit]?
+    /// A description of the recommendation.
+    /// This member is required.
+    public var description: Swift.String?
+    /// The effort required to implement the recommendation.
+    /// This member is required.
+    public var effort: WellArchitectedClientTypes.Effort?
+    /// The identifier of the generation process that produced this recommendation.
+    public var generationId: Swift.String?
+    /// Goals that this recommendation targets.
+    public var goals: [WellArchitectedClientTypes.RecommendationGoal]?
+    /// Highlights describing what was detected.
+    /// This member is required.
+    public var highlights: [Swift.String]?
+    /// The severity of the recommendation's impact.
+    /// This member is required.
+    public var impact: WellArchitectedClientTypes.ImpactCategory?
+    /// Detailed impact information for the recommendation.
+    /// This member is required.
+    public var impactDetails: [Swift.String]?
+    /// A list of insights about the recommendation.
+    /// This member is required.
+    public var insights: [WellArchitectedClientTypes.Insight]?
+    /// The timestamp when the recommendation was last modified.
+    public var lastModifiedAt: Foundation.Date?
+    /// The identifier of the user or system that last modified this recommendation.
+    public var lastModifiedBy: Swift.String?
+    /// The number of Amazon Web Services resources this recommendation affects.
+    public var numberOfResources: Swift.Int?
+    /// The Well-Architected Tool Framework pillar that the recommendation addresses.
+    /// This member is required.
+    public var pillar: WellArchitectedClientTypes.Pillar?
+    /// The priority of the recommendation.
+    /// This member is required.
+    public var priority: WellArchitectedClientTypes.Priority?
+    /// The Amazon Resource Name (ARN) of the associated profile.
+    /// This member is required.
+    public var profileArn: Swift.String?
+    /// The Amazon Resource Name (ARN) of the recommendation.
+    /// This member is required.
+    public var recommendationArn: Swift.String?
+    /// A high-level summary of the recommended remediation.
+    /// This member is required.
+    public var remediationSummary: WellArchitectedClientTypes.RemediationSummary?
+    /// A list of remediations for the recommendation.
+    public var remediations: [WellArchitectedClientTypes.AgentRecommendationRemediation]?
+    /// The return on investment estimate for the recommendation.
+    /// This member is required.
+    public var roi: WellArchitectedClientTypes.Roi?
+    /// Sources that generated this recommendation.
+    public var sources: [WellArchitectedClientTypes.RecommendationSource]?
+    /// The current state of the recommendation.
+    /// This member is required.
+    public var state: WellArchitectedClientTypes.RecommendationState?
+    /// The current status of the recommendation.
+    /// This member is required.
+    public var status: WellArchitectedClientTypes.RecommendationStatus?
+    /// A set of key-value pairs associated with the recommendation, used for cost allocation and access control.
+    public var tags: [WellArchitectedClientTypes.Tag]?
+    /// The title of the recommendation.
+    /// This member is required.
+    public var title: Swift.String?
+    /// Trade-offs of acting on the recommendation.
+    public var tradeOffs: [WellArchitectedClientTypes.TradeOff]?
+    /// The type of the recommendation.
+    /// This member is required.
+    public var type: WellArchitectedClientTypes.RecommendationType?
+    /// The free-text reason associated with the recommendation's most recent status update.
+    public var updateReason: Swift.String?
+
+    public init(
+        applications: [Swift.String]? = nil,
+        awsServices: [Swift.String]? = nil,
+        businessUnits: [Swift.String]? = nil,
+        createdAt: Foundation.Date? = nil,
+        createdBy: Swift.String? = nil,
+        crossPillarBenefits: [WellArchitectedClientTypes.CrossPillarBenefit]? = nil,
+        description: Swift.String? = nil,
+        effort: WellArchitectedClientTypes.Effort? = nil,
+        generationId: Swift.String? = nil,
+        goals: [WellArchitectedClientTypes.RecommendationGoal]? = nil,
+        highlights: [Swift.String]? = nil,
+        impact: WellArchitectedClientTypes.ImpactCategory? = nil,
+        impactDetails: [Swift.String]? = nil,
+        insights: [WellArchitectedClientTypes.Insight]? = nil,
+        lastModifiedAt: Foundation.Date? = nil,
+        lastModifiedBy: Swift.String? = nil,
+        numberOfResources: Swift.Int? = nil,
+        pillar: WellArchitectedClientTypes.Pillar? = nil,
+        priority: WellArchitectedClientTypes.Priority? = nil,
+        profileArn: Swift.String? = nil,
+        recommendationArn: Swift.String? = nil,
+        remediationSummary: WellArchitectedClientTypes.RemediationSummary? = nil,
+        remediations: [WellArchitectedClientTypes.AgentRecommendationRemediation]? = nil,
+        roi: WellArchitectedClientTypes.Roi? = nil,
+        sources: [WellArchitectedClientTypes.RecommendationSource]? = nil,
+        state: WellArchitectedClientTypes.RecommendationState? = nil,
+        status: WellArchitectedClientTypes.RecommendationStatus? = nil,
+        tags: [WellArchitectedClientTypes.Tag]? = nil,
+        title: Swift.String? = nil,
+        tradeOffs: [WellArchitectedClientTypes.TradeOff]? = nil,
+        type: WellArchitectedClientTypes.RecommendationType? = nil,
+        updateReason: Swift.String? = nil
+    ) {
+        self.applications = applications
+        self.awsServices = awsServices
+        self.businessUnits = businessUnits
+        self.createdAt = createdAt
+        self.createdBy = createdBy
+        self.crossPillarBenefits = crossPillarBenefits
+        self.description = description
+        self.effort = effort
+        self.generationId = generationId
+        self.goals = goals
+        self.highlights = highlights
+        self.impact = impact
+        self.impactDetails = impactDetails
+        self.insights = insights
+        self.lastModifiedAt = lastModifiedAt
+        self.lastModifiedBy = lastModifiedBy
+        self.numberOfResources = numberOfResources
+        self.pillar = pillar
+        self.priority = priority
+        self.profileArn = profileArn
+        self.recommendationArn = recommendationArn
+        self.remediationSummary = remediationSummary
+        self.remediations = remediations
+        self.roi = roi
+        self.sources = sources
+        self.state = state
+        self.status = status
+        self.tags = tags
+        self.title = title
+        self.tradeOffs = tradeOffs
+        self.type = type
+        self.updateReason = updateReason
+    }
+}
+
+extension GetAgentRecommendationOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "GetAgentRecommendationOutput(applications: \(Swift.String(describing: applications)), awsServices: \(Swift.String(describing: awsServices)), businessUnits: \(Swift.String(describing: businessUnits)), createdAt: \(Swift.String(describing: createdAt)), createdBy: \(Swift.String(describing: createdBy)), crossPillarBenefits: \(Swift.String(describing: crossPillarBenefits)), effort: \(Swift.String(describing: effort)), generationId: \(Swift.String(describing: generationId)), goals: \(Swift.String(describing: goals)), highlights: \(Swift.String(describing: highlights)), impact: \(Swift.String(describing: impact)), impactDetails: \(Swift.String(describing: impactDetails)), insights: \(Swift.String(describing: insights)), lastModifiedAt: \(Swift.String(describing: lastModifiedAt)), lastModifiedBy: \(Swift.String(describing: lastModifiedBy)), numberOfResources: \(Swift.String(describing: numberOfResources)), pillar: \(Swift.String(describing: pillar)), priority: \(Swift.String(describing: priority)), profileArn: \(Swift.String(describing: profileArn)), recommendationArn: \(Swift.String(describing: recommendationArn)), remediationSummary: \(Swift.String(describing: remediationSummary)), remediations: \(Swift.String(describing: remediations)), roi: \(Swift.String(describing: roi)), sources: \(Swift.String(describing: sources)), state: \(Swift.String(describing: state)), status: \(Swift.String(describing: status)), tags: \(Swift.String(describing: tags)), tradeOffs: \(Swift.String(describing: tradeOffs)), type: \(Swift.String(describing: type)), description: \"CONTENT_REDACTED\", title: \"CONTENT_REDACTED\", updateReason: \"CONTENT_REDACTED\")"}
+}
+
+public struct GetAgentRecommendationGenerationInput: Swift.Sendable {
+    /// The unique identifier of the recommendation generation to retrieve.
+    /// This member is required.
+    public var generationId: Swift.String?
+    /// The ARN of the optimization profile associated with this generation.
+    /// This member is required.
+    public var profileArn: Swift.String?
+
+    public init(
+        generationId: Swift.String? = nil,
+        profileArn: Swift.String? = nil
+    ) {
+        self.generationId = generationId
+        self.profileArn = profileArn
+    }
+}
+
+extension WellArchitectedClientTypes {
+
+    /// Progress information for a recommendation generation process.
+    public struct Progress: Swift.Sendable {
+        /// The completion percentage of the generation process (0-100).
+        /// This member is required.
+        public var completionPercentage: Swift.Double?
+        /// The number of generation steps that have been completed.
+        /// This member is required.
+        public var stepsCompleted: Swift.Int?
+        /// The total number of steps in the generation process.
+        /// This member is required.
+        public var totalSteps: Swift.Int?
+
+        public init(
+            completionPercentage: Swift.Double? = nil,
+            stepsCompleted: Swift.Int? = nil,
+            totalSteps: Swift.Int? = nil
+        ) {
+            self.completionPercentage = completionPercentage
+            self.stepsCompleted = stepsCompleted
+            self.totalSteps = totalSteps
+        }
+    }
+}
+
+extension WellArchitectedClientTypes {
+
+    /// Item configuration for a specific Well-Architected Tool Framework pillar.
+    public struct PillarItem: Swift.Sendable {
+        /// A list of item IDs to process for this pillar, such as best practice IDs, Amazon Web Services service names, or resource ARNs.
+        /// This member is required.
+        public var ids: [Swift.String]?
+        /// The pillar this item configuration applies to.
+        /// This member is required.
+        public var pillar: WellArchitectedClientTypes.Pillar?
+
+        public init(
+            ids: [Swift.String]? = nil,
+            pillar: WellArchitectedClientTypes.Pillar? = nil
+        ) {
+            self.ids = ids
+            self.pillar = pillar
+        }
+    }
+}
+
+extension WellArchitectedClientTypes {
+
+    /// Defines the scope for recommendation generation, specifying which pillars and goals to focus on.
+    public struct Scope: Swift.Sendable {
+        /// Specific goal IDs to focus on during recommendation generation.
+        public var goalIds: [Swift.String]?
+        /// Optional per-pillar item filtering configuration.
+        public var items: [WellArchitectedClientTypes.PillarItem]?
+        /// The Well-Architected Tool Framework pillars to include in the generation scope.
+        /// This member is required.
+        public var pillars: [WellArchitectedClientTypes.Pillar]?
+
+        public init(
+            goalIds: [Swift.String]? = nil,
+            items: [WellArchitectedClientTypes.PillarItem]? = nil,
+            pillars: [WellArchitectedClientTypes.Pillar]? = nil
+        ) {
+            self.goalIds = goalIds
+            self.items = items
+            self.pillars = pillars
+        }
+    }
+}
+
+public struct GetAgentRecommendationGenerationOutput: Swift.Sendable {
+    /// Additional context information provided to guide the recommendation generation process.
+    public var additionalContext: Smithy.Document?
+    /// The timestamp when the generation was started.
+    /// This member is required.
+    public var createdAt: Foundation.Date?
+    /// The identifier of the user or system that started this generation.
+    /// This member is required.
+    public var createdBy: Swift.String?
+    /// The timestamp when the recommendation generation process completed.
+    public var endedAt: Foundation.Date?
+    /// Details about the error if the generation status is ERROR.
+    public var errorDetails: WellArchitectedClientTypes.ErrorDetails?
+    /// The estimated time for the generation to complete.
+    public var estimatedCompletionTime: Foundation.Date?
+    /// The unique identifier of the recommendation generation.
+    /// This member is required.
+    public var id: Swift.String?
+    /// The timestamp when the generation was last modified.
+    public var lastModifiedAt: Foundation.Date?
+    /// The identifier of the user or system that last modified this generation.
+    public var lastModifiedBy: Swift.String?
+    /// The name of the recommendation generation.
+    public var name: Swift.String?
+    /// The Amazon Resource Name (ARN) of the profile used for this generation.
+    /// This member is required.
+    public var profileArn: Swift.String?
+    /// Current progress information including steps completed and completion percentage.
+    public var progress: WellArchitectedClientTypes.Progress?
+    /// The scope configuration that defines which pillars and goals to focus on during generation.
+    public var scope: WellArchitectedClientTypes.Scope?
+    /// The timestamp when the recommendation generation process started.
+    public var startedAt: Foundation.Date?
+    /// The current status of the recommendation generation.
+    /// This member is required.
+    public var status: WellArchitectedClientTypes.GenerationStatus?
+
+    public init(
+        additionalContext: Smithy.Document? = nil,
+        createdAt: Foundation.Date? = nil,
+        createdBy: Swift.String? = nil,
+        endedAt: Foundation.Date? = nil,
+        errorDetails: WellArchitectedClientTypes.ErrorDetails? = nil,
+        estimatedCompletionTime: Foundation.Date? = nil,
+        id: Swift.String? = nil,
+        lastModifiedAt: Foundation.Date? = nil,
+        lastModifiedBy: Swift.String? = nil,
+        name: Swift.String? = nil,
+        profileArn: Swift.String? = nil,
+        progress: WellArchitectedClientTypes.Progress? = nil,
+        scope: WellArchitectedClientTypes.Scope? = nil,
+        startedAt: Foundation.Date? = nil,
+        status: WellArchitectedClientTypes.GenerationStatus? = nil
+    ) {
+        self.additionalContext = additionalContext
+        self.createdAt = createdAt
+        self.createdBy = createdBy
+        self.endedAt = endedAt
+        self.errorDetails = errorDetails
+        self.estimatedCompletionTime = estimatedCompletionTime
+        self.id = id
+        self.lastModifiedAt = lastModifiedAt
+        self.lastModifiedBy = lastModifiedBy
+        self.name = name
+        self.profileArn = profileArn
+        self.progress = progress
+        self.scope = scope
+        self.startedAt = startedAt
+        self.status = status
     }
 }
 
@@ -2606,8 +4698,7 @@ public struct GetAnswerInput: Swift.Sendable {
         milestoneNumber: Swift.Int? = nil,
         questionId: Swift.String? = nil,
         workloadId: Swift.String? = nil
-    )
-    {
+    ) {
         self.lensAlias = lensAlias
         self.milestoneNumber = milestoneNumber
         self.questionId = questionId
@@ -2634,8 +4725,7 @@ public struct GetAnswerOutput: Swift.Sendable {
         lensArn: Swift.String? = nil,
         milestoneNumber: Swift.Int? = nil,
         workloadId: Swift.String? = nil
-    )
-    {
+    ) {
         self.answer = answer
         self.lensAlias = lensAlias
         self.lensArn = lensArn
@@ -2689,8 +4779,7 @@ public struct GetConsolidatedReportInput: Swift.Sendable {
         includeSharedResources: Swift.Bool? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.format = format
         self.includeSharedResources = includeSharedResources
         self.maxResults = maxResults
@@ -2710,8 +4799,7 @@ public struct GetConsolidatedReportOutput: Swift.Sendable {
         base64String: Swift.String? = nil,
         metrics: [WellArchitectedClientTypes.ConsolidatedReportMetric]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.base64String = base64String
         self.metrics = metrics
         self.nextToken = nextToken
@@ -2759,8 +4847,7 @@ public struct GetGlobalSettingsOutput: Swift.Sendable {
         discoveryIntegrationStatus: WellArchitectedClientTypes.DiscoveryIntegrationStatus? = nil,
         jiraConfiguration: WellArchitectedClientTypes.AccountJiraConfigurationOutput? = nil,
         organizationSharingStatus: WellArchitectedClientTypes.OrganizationSharingStatus? = nil
-    )
-    {
+    ) {
         self.discoveryIntegrationStatus = discoveryIntegrationStatus
         self.jiraConfiguration = jiraConfiguration
         self.organizationSharingStatus = organizationSharingStatus
@@ -2777,8 +4864,7 @@ public struct GetLensInput: Swift.Sendable {
     public init(
         lensAlias: Swift.String? = nil,
         lensVersion: Swift.String? = nil
-    )
-    {
+    ) {
         self.lensAlias = lensAlias
         self.lensVersion = lensVersion
     }
@@ -2811,8 +4897,7 @@ extension WellArchitectedClientTypes {
             owner: Swift.String? = nil,
             shareInvitationId: Swift.String? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.description = description
             self.lensArn = lensArn
             self.lensVersion = lensVersion
@@ -2830,8 +4915,7 @@ public struct GetLensOutput: Swift.Sendable {
 
     public init(
         lens: WellArchitectedClientTypes.Lens? = nil
-    )
-    {
+    ) {
         self.lens = lens
     }
 }
@@ -2851,8 +4935,7 @@ public struct GetLensReviewInput: Swift.Sendable {
         lensAlias: Swift.String? = nil,
         milestoneNumber: Swift.Int? = nil,
         workloadId: Swift.String? = nil
-    )
-    {
+    ) {
         self.lensAlias = lensAlias
         self.milestoneNumber = milestoneNumber
         self.workloadId = workloadId
@@ -2871,8 +4954,7 @@ extension WellArchitectedClientTypes {
         public init(
             pillarId: Swift.String? = nil,
             selectedQuestionIds: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.pillarId = pillarId
             self.selectedQuestionIds = selectedQuestionIds
         }
@@ -2888,8 +4970,7 @@ extension WellArchitectedClientTypes {
 
         public init(
             selectedPillars: [WellArchitectedClientTypes.SelectedPillar]? = nil
-        )
-        {
+        ) {
             self.selectedPillars = selectedPillars
         }
     }
@@ -2954,8 +5035,7 @@ extension WellArchitectedClientTypes {
             pillarName: Swift.String? = nil,
             prioritizedRiskCounts: [Swift.String: Swift.Int]? = nil,
             riskCounts: [Swift.String: Swift.Int]? = nil
-        )
-        {
+        ) {
             self.notes = notes
             self.pillarId = pillarId
             self.pillarName = pillarName
@@ -2977,8 +5057,7 @@ extension WellArchitectedClientTypes {
         public init(
             profileArn: Swift.String? = nil,
             profileVersion: Swift.String? = nil
-        )
-        {
+        ) {
             self.profileArn = profileArn
             self.profileVersion = profileVersion
         }
@@ -3013,7 +5092,7 @@ extension WellArchitectedClientTypes {
         public var profiles: [WellArchitectedClientTypes.WorkloadProfile]?
         /// A map from risk names to the count of how many questions have that rating.
         public var riskCounts: [Swift.String: Swift.Int]?
-        /// The date and time recorded.
+        /// The date and time when the lens review was last updated.
         public var updatedAt: Foundation.Date?
 
         public init(
@@ -3030,8 +5109,7 @@ extension WellArchitectedClientTypes {
             profiles: [WellArchitectedClientTypes.WorkloadProfile]? = nil,
             riskCounts: [Swift.String: Swift.Int]? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.jiraConfiguration = jiraConfiguration
             self.lensAlias = lensAlias
             self.lensArn = lensArn
@@ -3062,8 +5140,7 @@ public struct GetLensReviewOutput: Swift.Sendable {
         lensReview: WellArchitectedClientTypes.LensReview? = nil,
         milestoneNumber: Swift.Int? = nil,
         workloadId: Swift.String? = nil
-    )
-    {
+    ) {
         self.lensReview = lensReview
         self.milestoneNumber = milestoneNumber
         self.workloadId = workloadId
@@ -3085,8 +5162,7 @@ public struct GetLensReviewReportInput: Swift.Sendable {
         lensAlias: Swift.String? = nil,
         milestoneNumber: Swift.Int? = nil,
         workloadId: Swift.String? = nil
-    )
-    {
+    ) {
         self.lensAlias = lensAlias
         self.milestoneNumber = milestoneNumber
         self.workloadId = workloadId
@@ -3108,8 +5184,7 @@ extension WellArchitectedClientTypes {
             base64String: Swift.String? = nil,
             lensAlias: Swift.String? = nil,
             lensArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.base64String = base64String
             self.lensAlias = lensAlias
             self.lensArn = lensArn
@@ -3130,8 +5205,7 @@ public struct GetLensReviewReportOutput: Swift.Sendable {
         lensReviewReport: WellArchitectedClientTypes.LensReviewReport? = nil,
         milestoneNumber: Swift.Int? = nil,
         workloadId: Swift.String? = nil
-    )
-    {
+    ) {
         self.lensReviewReport = lensReviewReport
         self.milestoneNumber = milestoneNumber
         self.workloadId = workloadId
@@ -3151,8 +5225,7 @@ public struct GetLensVersionDifferenceInput: Swift.Sendable {
         baseLensVersion: Swift.String? = nil,
         lensAlias: Swift.String? = nil,
         targetLensVersion: Swift.String? = nil
-    )
-    {
+    ) {
         self.baseLensVersion = baseLensVersion
         self.lensAlias = lensAlias
         self.targetLensVersion = targetLensVersion
@@ -3174,8 +5247,7 @@ extension WellArchitectedClientTypes {
             differenceStatus: WellArchitectedClientTypes.DifferenceStatus? = nil,
             questionId: Swift.String? = nil,
             questionTitle: Swift.String? = nil
-        )
-        {
+        ) {
             self.differenceStatus = differenceStatus
             self.questionId = questionId
             self.questionTitle = questionTitle
@@ -3201,8 +5273,7 @@ extension WellArchitectedClientTypes {
             pillarId: Swift.String? = nil,
             pillarName: Swift.String? = nil,
             questionDifferences: [WellArchitectedClientTypes.QuestionDifference]? = nil
-        )
-        {
+        ) {
             self.differenceStatus = differenceStatus
             self.pillarId = pillarId
             self.pillarName = pillarName
@@ -3220,8 +5291,7 @@ extension WellArchitectedClientTypes {
 
         public init(
             pillarDifferences: [WellArchitectedClientTypes.PillarDifference]? = nil
-        )
-        {
+        ) {
             self.pillarDifferences = pillarDifferences
         }
     }
@@ -3248,8 +5318,7 @@ public struct GetLensVersionDifferenceOutput: Swift.Sendable {
         lensArn: Swift.String? = nil,
         targetLensVersion: Swift.String? = nil,
         versionDifferences: WellArchitectedClientTypes.VersionDifferences? = nil
-    )
-    {
+    ) {
         self.baseLensVersion = baseLensVersion
         self.latestLensVersion = latestLensVersion
         self.lensAlias = lensAlias
@@ -3271,8 +5340,7 @@ public struct GetMilestoneInput: Swift.Sendable {
     public init(
         milestoneNumber: Swift.Int? = nil,
         workloadId: Swift.String? = nil
-    )
-    {
+    ) {
         self.milestoneNumber = milestoneNumber
         self.workloadId = workloadId
     }
@@ -3335,8 +5403,7 @@ extension WellArchitectedClientTypes {
             issueManagementType: WellArchitectedClientTypes.IssueManagementType? = nil,
             jiraProjectKey: Swift.String? = nil,
             statusMessage: Swift.String? = nil
-        )
-        {
+        ) {
             self.issueManagementStatus = issueManagementStatus
             self.issueManagementType = issueManagementType
             self.jiraProjectKey = jiraProjectKey
@@ -3443,7 +5510,7 @@ extension WellArchitectedClientTypes {
         public var profiles: [WellArchitectedClientTypes.WorkloadProfile]?
         /// The review owner of the workload. The name, email address, or identifier for the primary group or individual that owns the workload review process.
         public var reviewOwner: Swift.String?
-        /// The date and time recorded.
+        /// The review restriction date for the workload.
         public var reviewRestrictionDate: Foundation.Date?
         /// A map from risk names to the count of how many questions have that rating.
         public var riskCounts: [Swift.String: Swift.Int]?
@@ -3451,7 +5518,7 @@ extension WellArchitectedClientTypes {
         public var shareInvitationId: Swift.String?
         /// The tags associated with the workload.
         public var tags: [Swift.String: Swift.String]?
-        /// The date and time recorded.
+        /// The date and time when the workload was last updated.
         public var updatedAt: Foundation.Date?
         /// The ARN for the workload.
         public var workloadArn: Swift.String?
@@ -3489,8 +5556,7 @@ extension WellArchitectedClientTypes {
             workloadArn: Swift.String? = nil,
             workloadId: Swift.String? = nil,
             workloadName: Swift.String? = nil
-        )
-        {
+        ) {
             self.accountIds = accountIds
             self.applications = applications
             self.architecturalDesign = architecturalDesign
@@ -3531,7 +5597,7 @@ extension WellArchitectedClientTypes {
         public var milestoneName: Swift.String?
         /// The milestone number. A workload can have a maximum of 100 milestones.
         public var milestoneNumber: Swift.Int?
-        /// The date and time recorded.
+        /// The date and time when the milestone was recorded.
         public var recordedAt: Foundation.Date?
         /// A workload return object.
         public var workload: WellArchitectedClientTypes.Workload?
@@ -3541,8 +5607,7 @@ extension WellArchitectedClientTypes {
             milestoneNumber: Swift.Int? = nil,
             recordedAt: Foundation.Date? = nil,
             workload: WellArchitectedClientTypes.Workload? = nil
-        )
-        {
+        ) {
             self.milestoneName = milestoneName
             self.milestoneNumber = milestoneNumber
             self.recordedAt = recordedAt
@@ -3561,8 +5626,7 @@ public struct GetMilestoneOutput: Swift.Sendable {
     public init(
         milestone: WellArchitectedClientTypes.Milestone? = nil,
         workloadId: Swift.String? = nil
-    )
-    {
+    ) {
         self.milestone = milestone
         self.workloadId = workloadId
     }
@@ -3578,8 +5642,7 @@ public struct GetProfileInput: Swift.Sendable {
     public init(
         profileArn: Swift.String? = nil,
         profileVersion: Swift.String? = nil
-    )
-    {
+    ) {
         self.profileArn = profileArn
         self.profileVersion = profileVersion
     }
@@ -3600,8 +5663,7 @@ extension WellArchitectedClientTypes {
             choiceDescription: Swift.String? = nil,
             choiceId: Swift.String? = nil,
             choiceTitle: Swift.String? = nil
-        )
-        {
+        ) {
             self.choiceDescription = choiceDescription
             self.choiceId = choiceId
             self.choiceTitle = choiceTitle
@@ -3636,8 +5698,7 @@ extension WellArchitectedClientTypes {
             questionId: Swift.String? = nil,
             questionTitle: Swift.String? = nil,
             selectedChoiceIds: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.maxSelectedChoices = maxSelectedChoices
             self.minSelectedChoices = minSelectedChoices
             self.questionChoices = questionChoices
@@ -3653,7 +5714,7 @@ extension WellArchitectedClientTypes {
 
     /// A profile.
     public struct Profile: Swift.Sendable {
-        /// The date and time recorded.
+        /// The date and time when the profile was created.
         public var createdAt: Foundation.Date?
         /// An Amazon Web Services account ID.
         public var owner: Swift.String?
@@ -3671,7 +5732,7 @@ extension WellArchitectedClientTypes {
         public var shareInvitationId: Swift.String?
         /// The tags assigned to the profile.
         public var tags: [Swift.String: Swift.String]?
-        /// The date and time recorded.
+        /// The date and time when the profile was last updated.
         public var updatedAt: Foundation.Date?
 
         public init(
@@ -3685,8 +5746,7 @@ extension WellArchitectedClientTypes {
             shareInvitationId: Swift.String? = nil,
             tags: [Swift.String: Swift.String]? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.createdAt = createdAt
             self.owner = owner
             self.profileArn = profileArn
@@ -3707,8 +5767,7 @@ public struct GetProfileOutput: Swift.Sendable {
 
     public init(
         profile: WellArchitectedClientTypes.Profile? = nil
-    )
-    {
+    ) {
         self.profile = profile
     }
 }
@@ -3733,8 +5792,7 @@ extension WellArchitectedClientTypes {
             choiceDescription: Swift.String? = nil,
             choiceId: Swift.String? = nil,
             choiceTitle: Swift.String? = nil
-        )
-        {
+        ) {
             self.choiceDescription = choiceDescription
             self.choiceId = choiceId
             self.choiceTitle = choiceTitle
@@ -3766,8 +5824,7 @@ extension WellArchitectedClientTypes {
             questionDescription: Swift.String? = nil,
             questionId: Swift.String? = nil,
             questionTitle: Swift.String? = nil
-        )
-        {
+        ) {
             self.maxSelectedChoices = maxSelectedChoices
             self.minSelectedChoices = minSelectedChoices
             self.questionChoices = questionChoices
@@ -3782,13 +5839,13 @@ extension WellArchitectedClientTypes {
 
     /// The profile template.
     public struct ProfileTemplate: Swift.Sendable {
-        /// The date and time recorded.
+        /// The date and time when the profile template was created.
         public var createdAt: Foundation.Date?
         /// The name of the profile template.
         public var templateName: Swift.String?
         /// Profile template questions.
         public var templateQuestions: [WellArchitectedClientTypes.ProfileTemplateQuestion]?
-        /// The date and time recorded.
+        /// The date and time when the profile template was last updated.
         public var updatedAt: Foundation.Date?
 
         public init(
@@ -3796,8 +5853,7 @@ extension WellArchitectedClientTypes {
             templateName: Swift.String? = nil,
             templateQuestions: [WellArchitectedClientTypes.ProfileTemplateQuestion]? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.createdAt = createdAt
             self.templateName = templateName
             self.templateQuestions = templateQuestions
@@ -3812,8 +5868,7 @@ public struct GetProfileTemplateOutput: Swift.Sendable {
 
     public init(
         profileTemplate: WellArchitectedClientTypes.ProfileTemplate? = nil
-    )
-    {
+    ) {
         self.profileTemplate = profileTemplate
     }
 }
@@ -3825,8 +5880,7 @@ public struct GetReviewTemplateInput: Swift.Sendable {
 
     public init(
         templateArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.templateArn = templateArn
     }
 }
@@ -3913,7 +5967,7 @@ extension WellArchitectedClientTypes {
         public var templateName: Swift.String?
         /// The latest status of a review template.
         public var updateStatus: WellArchitectedClientTypes.ReviewTemplateUpdateStatus?
-        /// The date and time recorded.
+        /// The date and time when the review template was last updated.
         public var updatedAt: Foundation.Date?
 
         public init(
@@ -3928,8 +5982,7 @@ extension WellArchitectedClientTypes {
             templateName: Swift.String? = nil,
             updateStatus: WellArchitectedClientTypes.ReviewTemplateUpdateStatus? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.description = description
             self.lenses = lenses
             self.notes = notes
@@ -3951,8 +6004,7 @@ public struct GetReviewTemplateOutput: Swift.Sendable {
 
     public init(
         reviewTemplate: WellArchitectedClientTypes.ReviewTemplate? = nil
-    )
-    {
+    ) {
         self.reviewTemplate = reviewTemplate
     }
 }
@@ -3972,8 +6024,7 @@ public struct GetReviewTemplateAnswerInput: Swift.Sendable {
         lensAlias: Swift.String? = nil,
         questionId: Swift.String? = nil,
         templateArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.lensAlias = lensAlias
         self.questionId = questionId
         self.templateArn = templateArn
@@ -4023,7 +6074,7 @@ extension WellArchitectedClientTypes {
         public var helpfulResourceDisplayText: Swift.String?
         /// The helpful resource URL. For Amazon Web Services official lenses, this is the helpful resource URL for a question or choice. For custom lenses, this is the helpful resource URL for a question and is only provided if HelpfulResourceDisplayText was specified for the question.
         public var helpfulResourceUrl: Swift.String?
-        /// The improvement plan URL for a question in an Amazon Web Services official lenses. This value is only available if the question has been answered. This value does not apply to custom lenses.
+        /// The improvement plan URL for a question in an Amazon Web Services official lenses. This value is only available if the question has been answered.
         public var improvementPlanUrl: Swift.String?
         /// Defines whether this question is applicable to a lens review.
         public var isApplicable: Swift.Bool?
@@ -4057,8 +6108,7 @@ extension WellArchitectedClientTypes {
             questionTitle: Swift.String? = nil,
             reason: WellArchitectedClientTypes.AnswerReason? = nil,
             selectedChoices: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.answerStatus = answerStatus
             self.choiceAnswers = choiceAnswers
             self.choices = choices
@@ -4089,8 +6139,7 @@ public struct GetReviewTemplateAnswerOutput: Swift.Sendable {
         answer: WellArchitectedClientTypes.ReviewTemplateAnswer? = nil,
         lensAlias: Swift.String? = nil,
         templateArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.answer = answer
         self.lensAlias = lensAlias
         self.templateArn = templateArn
@@ -4108,8 +6157,7 @@ public struct GetReviewTemplateLensReviewInput: Swift.Sendable {
     public init(
         lensAlias: Swift.String? = nil,
         templateArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.lensAlias = lensAlias
         self.templateArn = templateArn
     }
@@ -4133,8 +6181,7 @@ extension WellArchitectedClientTypes {
             pillarId: Swift.String? = nil,
             pillarName: Swift.String? = nil,
             questionCounts: [Swift.String: Swift.Int]? = nil
-        )
-        {
+        ) {
             self.notes = notes
             self.pillarId = pillarId
             self.pillarName = pillarName
@@ -4165,7 +6212,7 @@ extension WellArchitectedClientTypes {
         public var pillarReviewSummaries: [WellArchitectedClientTypes.ReviewTemplatePillarReviewSummary]?
         /// A count of how many questions are answered and unanswered in the lens review.
         public var questionCounts: [Swift.String: Swift.Int]?
-        /// The date and time recorded.
+        /// The date and time when the review template lens review was last updated.
         public var updatedAt: Foundation.Date?
 
         public init(
@@ -4179,8 +6226,7 @@ extension WellArchitectedClientTypes {
             pillarReviewSummaries: [WellArchitectedClientTypes.ReviewTemplatePillarReviewSummary]? = nil,
             questionCounts: [Swift.String: Swift.Int]? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.lensAlias = lensAlias
             self.lensArn = lensArn
             self.lensName = lensName
@@ -4204,8 +6250,7 @@ public struct GetReviewTemplateLensReviewOutput: Swift.Sendable {
     public init(
         lensReview: WellArchitectedClientTypes.ReviewTemplateLensReview? = nil,
         templateArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.lensReview = lensReview
         self.templateArn = templateArn
     }
@@ -4219,8 +6264,7 @@ public struct GetWorkloadInput: Swift.Sendable {
 
     public init(
         workloadId: Swift.String? = nil
-    )
-    {
+    ) {
         self.workloadId = workloadId
     }
 }
@@ -4232,8 +6276,7 @@ public struct GetWorkloadOutput: Swift.Sendable {
 
     public init(
         workload: WellArchitectedClientTypes.Workload? = nil
-    )
-    {
+    ) {
         self.workload = workload
     }
 }
@@ -4255,8 +6298,7 @@ public struct ImportLensInput: Swift.Sendable {
         jsonString: Swift.String? = nil,
         lensAlias: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.clientRequestToken = clientRequestToken
         self.jsonString = jsonString
         self.lensAlias = lensAlias
@@ -4305,8 +6347,7 @@ public struct ImportLensOutput: Swift.Sendable {
     public init(
         lensArn: Swift.String? = nil,
         status: WellArchitectedClientTypes.ImportLensStatus? = nil
-    )
-    {
+    ) {
         self.lensArn = lensArn
         self.status = status
     }
@@ -4316,9 +6357,9 @@ extension WellArchitectedClientTypes {
 
     /// An improvement summary of a lens review in a workload.
     public struct ImprovementSummary: Swift.Sendable {
-        /// The improvement plan URL for a question in an Amazon Web Services official lenses. This value is only available if the question has been answered. This value does not apply to custom lenses.
+        /// The improvement plan URL for a question in an Amazon Web Services official lenses. This value is only available if the question has been answered.
         public var improvementPlanUrl: Swift.String?
-        /// The improvement plan details.
+        /// The improvement plan details. This value is only applicable to custom lenses.
         public var improvementPlans: [WellArchitectedClientTypes.ChoiceImprovementPlan]?
         /// Configuration of the Jira integration.
         public var jiraConfiguration: WellArchitectedClientTypes.JiraConfiguration?
@@ -4339,8 +6380,7 @@ extension WellArchitectedClientTypes {
             questionId: Swift.String? = nil,
             questionTitle: Swift.String? = nil,
             risk: WellArchitectedClientTypes.Risk? = nil
-        )
-        {
+        ) {
             self.improvementPlanUrl = improvementPlanUrl
             self.improvementPlans = improvementPlans
             self.jiraConfiguration = jiraConfiguration
@@ -4398,7 +6438,7 @@ extension WellArchitectedClientTypes {
         public var profiles: [WellArchitectedClientTypes.WorkloadProfile]?
         /// A map from risk names to the count of how many questions have that rating.
         public var riskCounts: [Swift.String: Swift.Int]?
-        /// The date and time recorded.
+        /// The date and time when the lens review was last updated.
         public var updatedAt: Foundation.Date?
 
         public init(
@@ -4411,8 +6451,7 @@ extension WellArchitectedClientTypes {
             profiles: [WellArchitectedClientTypes.WorkloadProfile]? = nil,
             riskCounts: [Swift.String: Swift.Int]? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.lensAlias = lensAlias
             self.lensArn = lensArn
             self.lensName = lensName
@@ -4492,8 +6531,7 @@ extension WellArchitectedClientTypes {
             sharedWith: Swift.String? = nil,
             status: WellArchitectedClientTypes.ShareStatus? = nil,
             statusMessage: Swift.String? = nil
-        )
-        {
+        ) {
             self.shareId = shareId
             self.sharedWith = sharedWith
             self.status = status
@@ -4538,7 +6576,7 @@ extension WellArchitectedClientTypes {
 
     /// A lens summary of a lens.
     public struct LensSummary: Swift.Sendable {
-        /// The date and time recorded.
+        /// The date and time when the lens was created.
         public var createdAt: Foundation.Date?
         /// The description of the lens.
         public var description: Swift.String?
@@ -4556,7 +6594,7 @@ extension WellArchitectedClientTypes {
         public var lensVersion: Swift.String?
         /// An Amazon Web Services account ID.
         public var owner: Swift.String?
-        /// The date and time recorded.
+        /// The date and time when the lens was last updated.
         public var updatedAt: Foundation.Date?
 
         public init(
@@ -4570,8 +6608,7 @@ extension WellArchitectedClientTypes {
             lensVersion: Swift.String? = nil,
             owner: Swift.String? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.createdAt = createdAt
             self.description = description
             self.lensAlias = lensAlias
@@ -4616,8 +6653,7 @@ extension WellArchitectedClientTypes {
             resourceName: Swift.String? = nil,
             workloadId: Swift.String? = nil,
             workloadName: Swift.String? = nil
-        )
-        {
+        ) {
             self.currentLensVersion = currentLensVersion
             self.latestLensVersion = latestLensVersion
             self.lensAlias = lensAlias
@@ -4627,6 +6663,233 @@ extension WellArchitectedClientTypes {
             self.workloadId = workloadId
             self.workloadName = workloadName
         }
+    }
+}
+
+public struct ListAgentContextsInput: Swift.Sendable {
+    /// The maximum number of results to return for this request.
+    public var maxResults: Swift.Int?
+    /// The token to use to retrieve the next set of results.
+    public var nextToken: Swift.String?
+    /// The Amazon Resource Name (ARN) of the profile to list contexts for.
+    /// This member is required.
+    public var profileArn: Swift.String?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        profileArn: Swift.String? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.profileArn = profileArn
+    }
+}
+
+public struct ListAgentContextsOutput: Swift.Sendable {
+    /// A list of context summaries associated with the profile.
+    /// This member is required.
+    public var items: [WellArchitectedClientTypes.ContextSummary]?
+    /// The token to use to retrieve the next set of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        items: [WellArchitectedClientTypes.ContextSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.items = items
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListAgentGoalsInput: Swift.Sendable {
+    /// The maximum number of goals to return in a single response.
+    public var maxResults: Swift.Int?
+    /// A pagination token returned from a previous call to continue retrieving results.
+    public var nextToken: Swift.String?
+    /// The Amazon Resource Name (ARN) of the optimization profile to list goals for.
+    /// This member is required.
+    public var profileArn: Swift.String?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        profileArn: Swift.String? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.profileArn = profileArn
+    }
+}
+
+public struct ListAgentGoalsOutput: Swift.Sendable {
+    /// A list of goal summaries associated with the profile.
+    /// This member is required.
+    public var items: [WellArchitectedClientTypes.GoalSummary]?
+    /// A pagination token to retrieve the next set of results, if available.
+    public var nextToken: Swift.String?
+
+    public init(
+        items: [WellArchitectedClientTypes.GoalSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.items = items
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListAgentProfilesInput: Swift.Sendable {
+    /// The maximum number of profiles to return in a single call. Default is 100.
+    public var maxResults: Swift.Int?
+    /// A pagination token returned from a previous call to continue retrieving results.
+    public var nextToken: Swift.String?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListAgentProfilesOutput: Swift.Sendable {
+    /// A list of profile summaries.
+    /// This member is required.
+    public var items: [WellArchitectedClientTypes.AgentProfileSummary]?
+    /// A pagination token to retrieve the next set of results, if available.
+    public var nextToken: Swift.String?
+
+    public init(
+        items: [WellArchitectedClientTypes.AgentProfileSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.items = items
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListAgentRecommendationGenerationsInput: Swift.Sendable {
+    /// The maximum number of generation processes to return in a single response.
+    public var maxResults: Swift.Int?
+    /// A pagination token returned from a previous call to continue retrieving results.
+    public var nextToken: Swift.String?
+    /// The Amazon Resource Name (ARN) of the optimization profile to list generation processes for.
+    /// This member is required.
+    public var profileArn: Swift.String?
+    /// Optional filter by recommendation type.
+    public var recommendationType: WellArchitectedClientTypes.RecommendationType?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        profileArn: Swift.String? = nil,
+        recommendationType: WellArchitectedClientTypes.RecommendationType? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.profileArn = profileArn
+        self.recommendationType = recommendationType
+    }
+}
+
+public struct ListAgentRecommendationGenerationsOutput: Swift.Sendable {
+    /// A list of recommendation generation summaries.
+    /// This member is required.
+    public var items: [WellArchitectedClientTypes.AgentRecommendationGenerationSummary]?
+    /// A pagination token to retrieve the next set of results, if available.
+    public var nextToken: Swift.String?
+
+    public init(
+        items: [WellArchitectedClientTypes.AgentRecommendationGenerationSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.items = items
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListAgentRecommendationItemsInput: Swift.Sendable {
+    /// The maximum number of recommendation items to return in a single response.
+    public var maxResults: Swift.Int?
+    /// A pagination token returned from a previous call to continue retrieving results.
+    public var nextToken: Swift.String?
+    /// The Amazon Resource Name (ARN) of the recommendation to list items for.
+    /// This member is required.
+    public var recommendationArn: Swift.String?
+    /// Optional filter to return only recommendation items of the specified type.
+    public var type: WellArchitectedClientTypes.RecommendationItemType?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        recommendationArn: Swift.String? = nil,
+        type: WellArchitectedClientTypes.RecommendationItemType? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.recommendationArn = recommendationArn
+        self.type = type
+    }
+}
+
+public struct ListAgentRecommendationItemsOutput: Swift.Sendable {
+    /// A list of recommendation items with their detailed metadata and configuration information.
+    /// This member is required.
+    public var items: [WellArchitectedClientTypes.AgentRecommendationItemSummary]?
+    /// A pagination token to retrieve the next set of results, if available.
+    public var nextToken: Swift.String?
+
+    public init(
+        items: [WellArchitectedClientTypes.AgentRecommendationItemSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.items = items
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListAgentRecommendationsInput: Swift.Sendable {
+    /// The maximum number of recommendations to return in a single response.
+    public var maxResults: Swift.Int?
+    /// A pagination token returned from a previous call to continue retrieving results.
+    public var nextToken: Swift.String?
+    /// Optional filter to return only recommendations for the specified pillar.
+    public var pillar: WellArchitectedClientTypes.Pillar?
+    /// The Amazon Resource Name (ARN) of the optimization profile to list recommendations for.
+    /// This member is required.
+    public var profileArn: Swift.String?
+    /// Optional filter to return only recommendations with the specified state (OPEN or CLOSED).
+    public var state: WellArchitectedClientTypes.RecommendationState?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        pillar: WellArchitectedClientTypes.Pillar? = nil,
+        profileArn: Swift.String? = nil,
+        state: WellArchitectedClientTypes.RecommendationState? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.pillar = pillar
+        self.profileArn = profileArn
+        self.state = state
+    }
+}
+
+public struct ListAgentRecommendationsOutput: Swift.Sendable {
+    /// A list of recommendation summaries.
+    /// This member is required.
+    public var items: [WellArchitectedClientTypes.AgentRecommendationSummary]?
+    /// A pagination token to retrieve the next set of results, if available.
+    public var nextToken: Swift.String?
+
+    public init(
+        items: [WellArchitectedClientTypes.AgentRecommendationSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.items = items
+        self.nextToken = nextToken
     }
 }
 
@@ -4686,8 +6949,7 @@ public struct ListAnswersInput: Swift.Sendable {
         pillarId: Swift.String? = nil,
         questionPriority: WellArchitectedClientTypes.QuestionPriority? = nil,
         workloadId: Swift.String? = nil
-    )
-    {
+    ) {
         self.lensAlias = lensAlias
         self.maxResults = maxResults
         self.milestoneNumber = milestoneNumber
@@ -4720,8 +6982,7 @@ public struct ListAnswersOutput: Swift.Sendable {
         milestoneNumber: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         workloadId: Swift.String? = nil
-    )
-    {
+    ) {
         self.answerSummaries = answerSummaries
         self.lensAlias = lensAlias
         self.lensArn = lensArn
@@ -4760,8 +7021,7 @@ public struct ListCheckDetailsInput: Swift.Sendable {
         pillarId: Swift.String? = nil,
         questionId: Swift.String? = nil,
         workloadId: Swift.String? = nil
-    )
-    {
+    ) {
         self.choiceId = choiceId
         self.lensArn = lensArn
         self.maxResults = maxResults
@@ -4781,8 +7041,7 @@ public struct ListCheckDetailsOutput: Swift.Sendable {
     public init(
         checkDetails: [WellArchitectedClientTypes.CheckDetail]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.checkDetails = checkDetails
         self.nextToken = nextToken
     }
@@ -4817,8 +7076,7 @@ public struct ListCheckSummariesInput: Swift.Sendable {
         pillarId: Swift.String? = nil,
         questionId: Swift.String? = nil,
         workloadId: Swift.String? = nil
-    )
-    {
+    ) {
         self.choiceId = choiceId
         self.lensArn = lensArn
         self.maxResults = maxResults
@@ -4838,8 +7096,7 @@ public struct ListCheckSummariesOutput: Swift.Sendable {
     public init(
         checkSummaries: [WellArchitectedClientTypes.CheckSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.checkSummaries = checkSummaries
         self.nextToken = nextToken
     }
@@ -4864,8 +7121,7 @@ public struct ListLensesInput: Swift.Sendable {
         lensType: WellArchitectedClientTypes.LensType? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.lensName = lensName
         self.lensStatus = lensStatus
         self.lensType = lensType
@@ -4884,8 +7140,7 @@ public struct ListLensesOutput: Swift.Sendable {
     public init(
         lensSummaries: [WellArchitectedClientTypes.LensSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.lensSummaries = lensSummaries
         self.nextToken = nextToken
     }
@@ -4918,8 +7173,7 @@ public struct ListLensReviewImprovementsInput: Swift.Sendable {
         pillarId: Swift.String? = nil,
         questionPriority: WellArchitectedClientTypes.QuestionPriority? = nil,
         workloadId: Swift.String? = nil
-    )
-    {
+    ) {
         self.lensAlias = lensAlias
         self.maxResults = maxResults
         self.milestoneNumber = milestoneNumber
@@ -4952,8 +7206,7 @@ public struct ListLensReviewImprovementsOutput: Swift.Sendable {
         milestoneNumber: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         workloadId: Swift.String? = nil
-    )
-    {
+    ) {
         self.improvementSummaries = improvementSummaries
         self.lensAlias = lensAlias
         self.lensArn = lensArn
@@ -4980,8 +7233,7 @@ public struct ListLensReviewsInput: Swift.Sendable {
         milestoneNumber: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         workloadId: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.milestoneNumber = milestoneNumber
         self.nextToken = nextToken
@@ -5005,8 +7257,7 @@ public struct ListLensReviewsOutput: Swift.Sendable {
         milestoneNumber: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         workloadId: Swift.String? = nil
-    )
-    {
+    ) {
         self.lensReviewSummaries = lensReviewSummaries
         self.milestoneNumber = milestoneNumber
         self.nextToken = nextToken
@@ -5033,8 +7284,7 @@ public struct ListLensSharesInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         sharedWithPrefix: Swift.String? = nil,
         status: WellArchitectedClientTypes.ShareStatus? = nil
-    )
-    {
+    ) {
         self.lensAlias = lensAlias
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -5052,8 +7302,7 @@ public struct ListLensSharesOutput: Swift.Sendable {
     public init(
         lensShareSummaries: [WellArchitectedClientTypes.LensShareSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.lensShareSummaries = lensShareSummaries
         self.nextToken = nextToken
     }
@@ -5073,8 +7322,7 @@ public struct ListMilestonesInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         workloadId: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.workloadId = workloadId
@@ -5097,7 +7345,7 @@ extension WellArchitectedClientTypes {
         public var profiles: [WellArchitectedClientTypes.WorkloadProfile]?
         /// A map from risk names to the count of how many questions have that rating.
         public var riskCounts: [Swift.String: Swift.Int]?
-        /// The date and time recorded.
+        /// The date and time when the workload was last updated.
         public var updatedAt: Foundation.Date?
         /// The ARN for the workload.
         public var workloadArn: Swift.String?
@@ -5117,8 +7365,7 @@ extension WellArchitectedClientTypes {
             workloadArn: Swift.String? = nil,
             workloadId: Swift.String? = nil,
             workloadName: Swift.String? = nil
-        )
-        {
+        ) {
             self.improvementStatus = improvementStatus
             self.lenses = lenses
             self.owner = owner
@@ -5141,7 +7388,7 @@ extension WellArchitectedClientTypes {
         public var milestoneName: Swift.String?
         /// The milestone number. A workload can have a maximum of 100 milestones.
         public var milestoneNumber: Swift.Int?
-        /// The date and time recorded.
+        /// The date and time when the milestone was recorded.
         public var recordedAt: Foundation.Date?
         /// A workload summary return object.
         public var workloadSummary: WellArchitectedClientTypes.WorkloadSummary?
@@ -5151,8 +7398,7 @@ extension WellArchitectedClientTypes {
             milestoneNumber: Swift.Int? = nil,
             recordedAt: Foundation.Date? = nil,
             workloadSummary: WellArchitectedClientTypes.WorkloadSummary? = nil
-        )
-        {
+        ) {
             self.milestoneName = milestoneName
             self.milestoneNumber = milestoneNumber
             self.recordedAt = recordedAt
@@ -5174,8 +7420,7 @@ public struct ListMilestonesOutput: Swift.Sendable {
         milestoneSummaries: [WellArchitectedClientTypes.MilestoneSummary]? = nil,
         nextToken: Swift.String? = nil,
         workloadId: Swift.String? = nil
-    )
-    {
+    ) {
         self.milestoneSummaries = milestoneSummaries
         self.nextToken = nextToken
         self.workloadId = workloadId
@@ -5197,8 +7442,7 @@ public struct ListNotificationsInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         resourceArn: Swift.String? = nil,
         workloadId: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.resourceArn = resourceArn
@@ -5247,8 +7491,7 @@ extension WellArchitectedClientTypes {
         public init(
             lensUpgradeSummary: WellArchitectedClientTypes.LensUpgradeSummary? = nil,
             type: WellArchitectedClientTypes.NotificationType? = nil
-        )
-        {
+        ) {
             self.lensUpgradeSummary = lensUpgradeSummary
             self.type = type
         }
@@ -5264,8 +7507,7 @@ public struct ListNotificationsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         notificationSummaries: [WellArchitectedClientTypes.NotificationSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.notificationSummaries = notificationSummaries
     }
@@ -5283,8 +7525,7 @@ public struct ListProfileNotificationsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         workloadId: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.workloadId = workloadId
@@ -5347,8 +7588,7 @@ extension WellArchitectedClientTypes {
             type: WellArchitectedClientTypes.ProfileNotificationType? = nil,
             workloadId: Swift.String? = nil,
             workloadName: Swift.String? = nil
-        )
-        {
+        ) {
             self.currentProfileVersion = currentProfileVersion
             self.latestProfileVersion = latestProfileVersion
             self.profileArn = profileArn
@@ -5369,8 +7609,7 @@ public struct ListProfileNotificationsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         notificationSummaries: [WellArchitectedClientTypes.ProfileNotificationSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.notificationSummaries = notificationSummaries
     }
@@ -5420,8 +7659,7 @@ public struct ListProfilesInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         profileNamePrefix: Swift.String? = nil,
         profileOwnerType: WellArchitectedClientTypes.ProfileOwnerType? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.profileNamePrefix = profileNamePrefix
@@ -5433,7 +7671,7 @@ extension WellArchitectedClientTypes {
 
     /// Summary of a profile.
     public struct ProfileSummary: Swift.Sendable {
-        /// The date and time recorded.
+        /// The date and time when the profile was created.
         public var createdAt: Foundation.Date?
         /// An Amazon Web Services account ID.
         public var owner: Swift.String?
@@ -5445,7 +7683,7 @@ extension WellArchitectedClientTypes {
         public var profileName: Swift.String?
         /// The profile version.
         public var profileVersion: Swift.String?
-        /// The date and time recorded.
+        /// The date and time when the profile was last updated.
         public var updatedAt: Foundation.Date?
 
         public init(
@@ -5456,8 +7694,7 @@ extension WellArchitectedClientTypes {
             profileName: Swift.String? = nil,
             profileVersion: Swift.String? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.createdAt = createdAt
             self.owner = owner
             self.profileArn = profileArn
@@ -5478,8 +7715,7 @@ public struct ListProfilesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         profileSummaries: [WellArchitectedClientTypes.ProfileSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.profileSummaries = profileSummaries
     }
@@ -5504,8 +7740,7 @@ public struct ListProfileSharesInput: Swift.Sendable {
         profileArn: Swift.String? = nil,
         sharedWithPrefix: Swift.String? = nil,
         status: WellArchitectedClientTypes.ShareStatus? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.profileArn = profileArn
@@ -5532,8 +7767,7 @@ extension WellArchitectedClientTypes {
             sharedWith: Swift.String? = nil,
             status: WellArchitectedClientTypes.ShareStatus? = nil,
             statusMessage: Swift.String? = nil
-        )
-        {
+        ) {
             self.shareId = shareId
             self.sharedWith = sharedWith
             self.status = status
@@ -5551,8 +7785,7 @@ public struct ListProfileSharesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         profileShareSummaries: [WellArchitectedClientTypes.ProfileShareSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.profileShareSummaries = profileShareSummaries
     }
@@ -5578,8 +7811,7 @@ public struct ListReviewTemplateAnswersInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         pillarId: Swift.String? = nil,
         templateArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.lensAlias = lensAlias
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -5624,8 +7856,7 @@ extension WellArchitectedClientTypes {
             questionType: WellArchitectedClientTypes.QuestionType? = nil,
             reason: WellArchitectedClientTypes.AnswerReason? = nil,
             selectedChoices: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.answerStatus = answerStatus
             self.choiceAnswerSummaries = choiceAnswerSummaries
             self.choices = choices
@@ -5655,8 +7886,7 @@ public struct ListReviewTemplateAnswersOutput: Swift.Sendable {
         lensAlias: Swift.String? = nil,
         nextToken: Swift.String? = nil,
         templateArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.answerSummaries = answerSummaries
         self.lensAlias = lensAlias
         self.nextToken = nextToken
@@ -5673,8 +7903,7 @@ public struct ListReviewTemplatesInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -5696,7 +7925,7 @@ extension WellArchitectedClientTypes {
         public var templateName: Swift.String?
         /// The latest status of a review template.
         public var updateStatus: WellArchitectedClientTypes.ReviewTemplateUpdateStatus?
-        /// The date and time recorded.
+        /// The date and time when the review template was last updated.
         public var updatedAt: Foundation.Date?
 
         public init(
@@ -5707,8 +7936,7 @@ extension WellArchitectedClientTypes {
             templateName: Swift.String? = nil,
             updateStatus: WellArchitectedClientTypes.ReviewTemplateUpdateStatus? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.description = description
             self.lenses = lenses
             self.owner = owner
@@ -5729,8 +7957,7 @@ public struct ListReviewTemplatesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         reviewTemplates: [WellArchitectedClientTypes.ReviewTemplateSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.reviewTemplates = reviewTemplates
     }
@@ -5796,8 +8023,7 @@ public struct ListShareInvitationsInput: Swift.Sendable {
         shareResourceType: WellArchitectedClientTypes.ShareResourceType? = nil,
         templateNamePrefix: Swift.String? = nil,
         workloadNamePrefix: Swift.String? = nil
-    )
-    {
+    ) {
         self.lensNamePrefix = lensNamePrefix
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -5853,8 +8079,7 @@ extension WellArchitectedClientTypes {
             templateName: Swift.String? = nil,
             workloadId: Swift.String? = nil,
             workloadName: Swift.String? = nil
-        )
-        {
+        ) {
             self.lensArn = lensArn
             self.lensName = lensName
             self.permissionType = permissionType
@@ -5882,8 +8107,7 @@ public struct ListShareInvitationsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         shareInvitationSummaries: [WellArchitectedClientTypes.ShareInvitationSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.shareInvitationSummaries = shareInvitationSummaries
     }
@@ -5896,8 +8120,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         workloadArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.workloadArn = workloadArn
     }
 }
@@ -5908,8 +8131,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -5933,8 +8155,7 @@ public struct ListTemplateSharesInput: Swift.Sendable {
         sharedWithPrefix: Swift.String? = nil,
         status: WellArchitectedClientTypes.ShareStatus? = nil,
         templateArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.sharedWithPrefix = sharedWithPrefix
@@ -5961,8 +8182,7 @@ extension WellArchitectedClientTypes {
             sharedWith: Swift.String? = nil,
             status: WellArchitectedClientTypes.ShareStatus? = nil,
             statusMessage: Swift.String? = nil
-        )
-        {
+        ) {
             self.shareId = shareId
             self.sharedWith = sharedWith
             self.status = status
@@ -5983,8 +8203,7 @@ public struct ListTemplateSharesOutput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         templateArn: Swift.String? = nil,
         templateShareSummaries: [WellArchitectedClientTypes.TemplateShareSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.templateArn = templateArn
         self.templateShareSummaries = templateShareSummaries
@@ -6004,8 +8223,7 @@ public struct ListWorkloadsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         workloadNamePrefix: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.workloadNamePrefix = workloadNamePrefix
@@ -6022,8 +8240,7 @@ public struct ListWorkloadsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         workloadSummaries: [WellArchitectedClientTypes.WorkloadSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.workloadSummaries = workloadSummaries
     }
@@ -6049,8 +8266,7 @@ public struct ListWorkloadSharesInput: Swift.Sendable {
         sharedWithPrefix: Swift.String? = nil,
         status: WellArchitectedClientTypes.ShareStatus? = nil,
         workloadId: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.sharedWithPrefix = sharedWithPrefix
@@ -6080,8 +8296,7 @@ extension WellArchitectedClientTypes {
             sharedWith: Swift.String? = nil,
             status: WellArchitectedClientTypes.ShareStatus? = nil,
             statusMessage: Swift.String? = nil
-        )
-        {
+        ) {
             self.permissionType = permissionType
             self.shareId = shareId
             self.sharedWith = sharedWith
@@ -6104,12 +8319,70 @@ public struct ListWorkloadSharesOutput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         workloadId: Swift.String? = nil,
         workloadShareSummaries: [WellArchitectedClientTypes.WorkloadShareSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.workloadId = workloadId
         self.workloadShareSummaries = workloadShareSummaries
     }
+}
+
+extension WellArchitectedClientTypes {
+
+    public enum RecommendationFeedbackType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case notUseful
+        case useful
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RecommendationFeedbackType] {
+            return [
+                .notUseful,
+                .useful
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .notUseful: return "NOT_USEFUL"
+            case .useful: return "USEFUL"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct PutAgentRecommendationFeedbackInput: Swift.Sendable {
+    /// Optional comments providing additional context about the feedback.
+    public var comments: Swift.String?
+    /// Optional category classifying the nature of the feedback.
+    public var feedbackCategory: WellArchitectedClientTypes.FeedbackCategory?
+    /// The Amazon Resource Name (ARN) of the recommendation to provide feedback for.
+    /// This member is required.
+    public var recommendationArn: Swift.String?
+    /// The type of feedback being provided.
+    /// This member is required.
+    public var type: WellArchitectedClientTypes.RecommendationFeedbackType?
+
+    public init(
+        comments: Swift.String? = nil,
+        feedbackCategory: WellArchitectedClientTypes.FeedbackCategory? = nil,
+        recommendationArn: Swift.String? = nil,
+        type: WellArchitectedClientTypes.RecommendationFeedbackType? = nil
+    ) {
+        self.comments = comments
+        self.feedbackCategory = feedbackCategory
+        self.recommendationArn = recommendationArn
+        self.type = type
+    }
+}
+
+public struct PutAgentRecommendationFeedbackOutput: Swift.Sendable {
+
+    public init() { }
 }
 
 extension WellArchitectedClientTypes {
@@ -6139,8 +8412,7 @@ extension WellArchitectedClientTypes {
             shareResourceType: WellArchitectedClientTypes.ShareResourceType? = nil,
             templateArn: Swift.String? = nil,
             workloadId: Swift.String? = nil
-        )
-        {
+        ) {
             self.lensAlias = lensAlias
             self.lensArn = lensArn
             self.profileArn = profileArn
@@ -6182,6 +8454,84 @@ extension WellArchitectedClientTypes {
     }
 }
 
+public struct StartAgentRecommendationGenerationInput: Swift.Sendable {
+    /// Optional additional context to guide the recommendation generation, such as specific business requirements or constraints.
+    public var additionalContext: Smithy.Document?
+    /// An optional name for this generation process to help identify it in lists and logs.
+    public var name: Swift.String?
+    /// The Amazon Resource Name (ARN) of the optimization profile to use for generating recommendations.
+    /// This member is required.
+    public var profileArn: Swift.String?
+    /// Scope configuration to focus the generation on specific pillars or goals.
+    /// This member is required.
+    public var scope: WellArchitectedClientTypes.Scope?
+    /// The types of recommendations to generate.
+    /// This member is required.
+    public var types: [WellArchitectedClientTypes.RecommendationType]?
+
+    public init(
+        additionalContext: Smithy.Document? = nil,
+        name: Swift.String? = nil,
+        profileArn: Swift.String? = nil,
+        scope: WellArchitectedClientTypes.Scope? = nil,
+        types: [WellArchitectedClientTypes.RecommendationType]? = nil
+    ) {
+        self.additionalContext = additionalContext
+        self.name = name
+        self.profileArn = profileArn
+        self.scope = scope
+        self.types = types
+    }
+}
+
+public struct StartAgentRecommendationGenerationOutput: Swift.Sendable {
+    /// The timestamp when the generation was started.
+    /// This member is required.
+    public var createdAt: Foundation.Date?
+    /// The identifier of the user or system that started this generation.
+    /// This member is required.
+    public var createdBy: Swift.String?
+    /// The estimated time for the generation to complete.
+    public var estimatedCompletionTime: Foundation.Date?
+    /// The unique identifier of the recommendation generation.
+    /// This member is required.
+    public var id: Swift.String?
+    /// The timestamp when the generation was last modified.
+    public var lastModifiedAt: Foundation.Date?
+    /// The identifier of the user or system that last modified this generation.
+    public var lastModifiedBy: Swift.String?
+    /// The name of the recommendation generation.
+    public var name: Swift.String?
+    /// The Amazon Resource Name (ARN) of the profile used for this generation.
+    /// This member is required.
+    public var profileArn: Swift.String?
+    /// The current status of the recommendation generation.
+    /// This member is required.
+    public var status: WellArchitectedClientTypes.GenerationStatus?
+
+    public init(
+        createdAt: Foundation.Date? = nil,
+        createdBy: Swift.String? = nil,
+        estimatedCompletionTime: Foundation.Date? = nil,
+        id: Swift.String? = nil,
+        lastModifiedAt: Foundation.Date? = nil,
+        lastModifiedBy: Swift.String? = nil,
+        name: Swift.String? = nil,
+        profileArn: Swift.String? = nil,
+        status: WellArchitectedClientTypes.GenerationStatus? = nil
+    ) {
+        self.createdAt = createdAt
+        self.createdBy = createdBy
+        self.estimatedCompletionTime = estimatedCompletionTime
+        self.id = id
+        self.lastModifiedAt = lastModifiedAt
+        self.lastModifiedBy = lastModifiedBy
+        self.name = name
+        self.profileArn = profileArn
+        self.status = status
+    }
+}
+
 public struct TagResourceInput: Swift.Sendable {
     /// The tags for the resource.
     /// This member is required.
@@ -6193,8 +8543,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         tags: [Swift.String: Swift.String]? = nil,
         workloadArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.tags = tags
         self.workloadArn = workloadArn
     }
@@ -6216,14 +8565,276 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         tagKeys: [Swift.String]? = nil,
         workloadArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.tagKeys = tagKeys
         self.workloadArn = workloadArn
     }
 }
 
 public struct UntagResourceOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct UpdateAgentContextInput: Swift.Sendable {
+    /// A unique, case-sensitive identifier that you provide to ensure the idempotency of the request.
+    public var clientToken: Swift.String?
+    /// The updated typed content of the context. The structure contains application-specific fields such as account IDs, Regions, services, and resource types.
+    public var content: WellArchitectedClientTypes.ContextContent?
+    /// The unique identifier of the context to update.
+    /// This member is required.
+    public var id: Swift.String?
+    /// The Amazon Resource Name (ARN) of the profile containing the context.
+    /// This member is required.
+    public var profileArn: Swift.String?
+    /// The updated title of the context.
+    public var title: Swift.String?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        content: WellArchitectedClientTypes.ContextContent? = nil,
+        id: Swift.String? = nil,
+        profileArn: Swift.String? = nil,
+        title: Swift.String? = nil
+    ) {
+        self.clientToken = clientToken
+        self.content = content
+        self.id = id
+        self.profileArn = profileArn
+        self.title = title
+    }
+}
+
+extension UpdateAgentContextInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "UpdateAgentContextInput(clientToken: \(Swift.String(describing: clientToken)), content: \(Swift.String(describing: content)), id: \(Swift.String(describing: id)), profileArn: \(Swift.String(describing: profileArn)), title: \"CONTENT_REDACTED\")"}
+}
+
+public struct UpdateAgentContextOutput: Swift.Sendable {
+    /// The updated context summary.
+    /// This member is required.
+    public var context: WellArchitectedClientTypes.ContextSummary?
+
+    public init(
+        context: WellArchitectedClientTypes.ContextSummary? = nil
+    ) {
+        self.context = context
+    }
+}
+
+public struct UpdateAgentGoalInput: Swift.Sendable {
+    /// A unique, case-sensitive identifier that you provide to ensure the idempotency of the request.
+    public var clientToken: Swift.String?
+    /// A description of the goal.
+    public var description: Swift.String?
+    /// The unique identifier of the goal to update.
+    /// This member is required.
+    public var id: Swift.String?
+    /// The updated pillars for the goal. Pillars define the optimization focus areas such as cost, performance, resilience, and operational excellence.
+    public var pillars: [WellArchitectedClientTypes.Pillar]?
+    /// The Amazon Resource Name (ARN) of the profile containing the goal to update.
+    /// This member is required.
+    public var profileArn: Swift.String?
+    /// The updated title for the goal. Maximum length of 1000 characters.
+    public var title: Swift.String?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        description: Swift.String? = nil,
+        id: Swift.String? = nil,
+        pillars: [WellArchitectedClientTypes.Pillar]? = nil,
+        profileArn: Swift.String? = nil,
+        title: Swift.String? = nil
+    ) {
+        self.clientToken = clientToken
+        self.description = description
+        self.id = id
+        self.pillars = pillars
+        self.profileArn = profileArn
+        self.title = title
+    }
+}
+
+extension UpdateAgentGoalInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "UpdateAgentGoalInput(clientToken: \(Swift.String(describing: clientToken)), id: \(Swift.String(describing: id)), pillars: \(Swift.String(describing: pillars)), profileArn: \(Swift.String(describing: profileArn)), description: \"CONTENT_REDACTED\", title: \"CONTENT_REDACTED\")"}
+}
+
+public struct UpdateAgentGoalOutput: Swift.Sendable {
+    /// The updated goal summary.
+    /// This member is required.
+    public var goal: WellArchitectedClientTypes.GoalSummary?
+
+    public init(
+        goal: WellArchitectedClientTypes.GoalSummary? = nil
+    ) {
+        self.goal = goal
+    }
+}
+
+public struct UpdateAgentProfileInput: Swift.Sendable {
+    /// The updated aggregation configuration.
+    public var aggregationConfiguration: [WellArchitectedClientTypes.AggregationConfiguration]?
+    /// The updated business overview for the profile.
+    public var businessOverview: Swift.String?
+    /// A unique, case-sensitive identifier that you provide to ensure the idempotency of the request.
+    public var clientToken: Swift.String?
+    /// Indicates whether deletion protection is enabled for the profile.
+    public var deletionProtection: Swift.Bool?
+    /// The updated description of the profile.
+    public var description: Swift.String?
+    /// The updated display name of the profile.
+    public var displayName: Swift.String?
+    /// The updated ARN of the IAM execution role.
+    public var executionRoleArn: Swift.String?
+    /// The updated Well-Architected Tool Framework pillars for the profile.
+    public var pillars: [WellArchitectedClientTypes.Pillar]?
+    /// The Amazon Resource Name (ARN) of the profile to update.
+    /// This member is required.
+    public var profileArn: Swift.String?
+
+    public init(
+        aggregationConfiguration: [WellArchitectedClientTypes.AggregationConfiguration]? = nil,
+        businessOverview: Swift.String? = nil,
+        clientToken: Swift.String? = nil,
+        deletionProtection: Swift.Bool? = nil,
+        description: Swift.String? = nil,
+        displayName: Swift.String? = nil,
+        executionRoleArn: Swift.String? = nil,
+        pillars: [WellArchitectedClientTypes.Pillar]? = nil,
+        profileArn: Swift.String? = nil
+    ) {
+        self.aggregationConfiguration = aggregationConfiguration
+        self.businessOverview = businessOverview
+        self.clientToken = clientToken
+        self.deletionProtection = deletionProtection
+        self.description = description
+        self.displayName = displayName
+        self.executionRoleArn = executionRoleArn
+        self.pillars = pillars
+        self.profileArn = profileArn
+    }
+}
+
+extension UpdateAgentProfileInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "UpdateAgentProfileInput(aggregationConfiguration: \(Swift.String(describing: aggregationConfiguration)), clientToken: \(Swift.String(describing: clientToken)), deletionProtection: \(Swift.String(describing: deletionProtection)), executionRoleArn: \(Swift.String(describing: executionRoleArn)), pillars: \(Swift.String(describing: pillars)), profileArn: \(Swift.String(describing: profileArn)), businessOverview: \"CONTENT_REDACTED\", description: \"CONTENT_REDACTED\", displayName: \"CONTENT_REDACTED\")"}
+}
+
+public struct UpdateAgentProfileOutput: Swift.Sendable {
+    /// The aggregation configuration.
+    /// This member is required.
+    public var aggregationConfiguration: [WellArchitectedClientTypes.AggregationConfiguration]?
+    /// The Amazon Resource Name (ARN) of the updated profile.
+    /// This member is required.
+    public var arn: Swift.String?
+    /// The business overview of the updated profile.
+    public var businessOverview: Swift.String?
+    /// The timestamp when the profile was created.
+    /// This member is required.
+    public var createdAt: Foundation.Date?
+    /// The identifier of the user or system that created this profile.
+    /// This member is required.
+    public var createdBy: Swift.String?
+    /// Indicates whether deletion protection is enabled.
+    public var deletionProtection: Swift.Bool?
+    /// A description of the updated profile.
+    public var description: Swift.String?
+    /// The display name of the updated profile.
+    public var displayName: Swift.String?
+    /// Indicates whether the profile is valid for manual architecture generation.
+    public var eligibleForArchitectureGeneration: Swift.Bool?
+    /// Indicates whether the profile is valid for scheduled recommendation generation.
+    public var eligibleForScheduledGeneration: Swift.Bool?
+    /// The ARN of the IAM execution role.
+    /// This member is required.
+    public var executionRoleArn: Swift.String?
+    /// A map of field paths to error messages for invalid or missing input fields.
+    public var fieldErrors: [Swift.String: Swift.String]?
+    /// The timestamp when the profile was last modified.
+    public var lastModifiedAt: Foundation.Date?
+    /// The identifier of the user or system that last modified this profile.
+    public var lastModifiedBy: Swift.String?
+    /// The system name of the updated profile.
+    /// This member is required.
+    public var name: Swift.String?
+    /// The Well-Architected Tool Framework pillars associated with the updated profile.
+    /// This member is required.
+    public var pillars: [WellArchitectedClientTypes.Pillar]?
+    /// The tags associated with the updated profile.
+    public var tags: [WellArchitectedClientTypes.Tag]?
+
+    public init(
+        aggregationConfiguration: [WellArchitectedClientTypes.AggregationConfiguration]? = nil,
+        arn: Swift.String? = nil,
+        businessOverview: Swift.String? = nil,
+        createdAt: Foundation.Date? = nil,
+        createdBy: Swift.String? = nil,
+        deletionProtection: Swift.Bool? = true,
+        description: Swift.String? = nil,
+        displayName: Swift.String? = nil,
+        eligibleForArchitectureGeneration: Swift.Bool? = nil,
+        eligibleForScheduledGeneration: Swift.Bool? = nil,
+        executionRoleArn: Swift.String? = nil,
+        fieldErrors: [Swift.String: Swift.String]? = nil,
+        lastModifiedAt: Foundation.Date? = nil,
+        lastModifiedBy: Swift.String? = nil,
+        name: Swift.String? = nil,
+        pillars: [WellArchitectedClientTypes.Pillar]? = nil,
+        tags: [WellArchitectedClientTypes.Tag]? = nil
+    ) {
+        self.aggregationConfiguration = aggregationConfiguration
+        self.arn = arn
+        self.businessOverview = businessOverview
+        self.createdAt = createdAt
+        self.createdBy = createdBy
+        self.deletionProtection = deletionProtection
+        self.description = description
+        self.displayName = displayName
+        self.eligibleForArchitectureGeneration = eligibleForArchitectureGeneration
+        self.eligibleForScheduledGeneration = eligibleForScheduledGeneration
+        self.executionRoleArn = executionRoleArn
+        self.fieldErrors = fieldErrors
+        self.lastModifiedAt = lastModifiedAt
+        self.lastModifiedBy = lastModifiedBy
+        self.name = name
+        self.pillars = pillars
+        self.tags = tags
+    }
+}
+
+extension UpdateAgentProfileOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "UpdateAgentProfileOutput(aggregationConfiguration: \(Swift.String(describing: aggregationConfiguration)), arn: \(Swift.String(describing: arn)), createdAt: \(Swift.String(describing: createdAt)), createdBy: \(Swift.String(describing: createdBy)), deletionProtection: \(Swift.String(describing: deletionProtection)), eligibleForArchitectureGeneration: \(Swift.String(describing: eligibleForArchitectureGeneration)), eligibleForScheduledGeneration: \(Swift.String(describing: eligibleForScheduledGeneration)), executionRoleArn: \(Swift.String(describing: executionRoleArn)), fieldErrors: \(Swift.String(describing: fieldErrors)), lastModifiedAt: \(Swift.String(describing: lastModifiedAt)), lastModifiedBy: \(Swift.String(describing: lastModifiedBy)), name: \(Swift.String(describing: name)), pillars: \(Swift.String(describing: pillars)), tags: \(Swift.String(describing: tags)), businessOverview: \"CONTENT_REDACTED\", description: \"CONTENT_REDACTED\", displayName: \"CONTENT_REDACTED\")"}
+}
+
+public struct UpdateAgentRecommendationStatusInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the recommendation to update.
+    /// This member is required.
+    public var recommendationArn: Swift.String?
+    /// The new status to assign to the recommendation.
+    /// This member is required.
+    public var status: WellArchitectedClientTypes.RecommendationStatus?
+    /// A free-text reason explaining this status update.
+    public var updateReason: Swift.String?
+
+    public init(
+        recommendationArn: Swift.String? = nil,
+        status: WellArchitectedClientTypes.RecommendationStatus? = nil,
+        updateReason: Swift.String? = nil
+    ) {
+        self.recommendationArn = recommendationArn
+        self.status = status
+        self.updateReason = updateReason
+    }
+}
+
+extension UpdateAgentRecommendationStatusInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "UpdateAgentRecommendationStatusInput(recommendationArn: \(Swift.String(describing: recommendationArn)), status: \(Swift.String(describing: status)), updateReason: \"CONTENT_REDACTED\")"}
+}
+
+public struct UpdateAgentRecommendationStatusOutput: Swift.Sendable {
 
     public init() { }
 }
@@ -6259,8 +8870,7 @@ public struct UpdateAnswerInput: Swift.Sendable {
         reason: WellArchitectedClientTypes.AnswerReason? = nil,
         selectedChoices: [Swift.String]? = nil,
         workloadId: Swift.String? = nil
-    )
-    {
+    ) {
         self.choiceUpdates = choiceUpdates
         self.isApplicable = isApplicable
         self.lensAlias = lensAlias
@@ -6288,8 +8898,7 @@ public struct UpdateAnswerOutput: Swift.Sendable {
         lensAlias: Swift.String? = nil,
         lensArn: Swift.String? = nil,
         workloadId: Swift.String? = nil
-    )
-    {
+    ) {
         self.answer = answer
         self.lensAlias = lensAlias
         self.lensArn = lensArn
@@ -6309,8 +8918,7 @@ public struct UpdateGlobalSettingsInput: Swift.Sendable {
         discoveryIntegrationStatus: WellArchitectedClientTypes.DiscoveryIntegrationStatus? = nil,
         jiraConfiguration: WellArchitectedClientTypes.AccountJiraConfigurationInput? = nil,
         organizationSharingStatus: WellArchitectedClientTypes.OrganizationSharingStatus? = nil
-    )
-    {
+    ) {
         self.discoveryIntegrationStatus = discoveryIntegrationStatus
         self.jiraConfiguration = jiraConfiguration
         self.organizationSharingStatus = organizationSharingStatus
@@ -6332,8 +8940,7 @@ public struct UpdateIntegrationInput: Swift.Sendable {
         clientRequestToken: Swift.String? = nil,
         integratingService: WellArchitectedClientTypes.IntegratingService? = nil,
         workloadId: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientRequestToken = clientRequestToken
         self.integratingService = integratingService
         self.workloadId = workloadId
@@ -6361,8 +8968,7 @@ public struct UpdateLensReviewInput: Swift.Sendable {
         lensNotes: Swift.String? = nil,
         pillarNotes: [Swift.String: Swift.String]? = nil,
         workloadId: Swift.String? = nil
-    )
-    {
+    ) {
         self.jiraConfiguration = jiraConfiguration
         self.lensAlias = lensAlias
         self.lensNotes = lensNotes
@@ -6381,8 +8987,7 @@ public struct UpdateLensReviewOutput: Swift.Sendable {
     public init(
         lensReview: WellArchitectedClientTypes.LensReview? = nil,
         workloadId: Swift.String? = nil
-    )
-    {
+    ) {
         self.lensReview = lensReview
         self.workloadId = workloadId
     }
@@ -6401,8 +9006,7 @@ public struct UpdateProfileInput: Swift.Sendable {
         profileArn: Swift.String? = nil,
         profileDescription: Swift.String? = nil,
         profileQuestions: [WellArchitectedClientTypes.ProfileQuestionUpdate]? = nil
-    )
-    {
+    ) {
         self.profileArn = profileArn
         self.profileDescription = profileDescription
         self.profileQuestions = profileQuestions
@@ -6415,8 +9019,7 @@ public struct UpdateProfileOutput: Swift.Sendable {
 
     public init(
         profile: WellArchitectedClientTypes.Profile? = nil
-    )
-    {
+    ) {
         self.profile = profile
     }
 }
@@ -6443,8 +9046,7 @@ public struct UpdateReviewTemplateInput: Swift.Sendable {
         notes: Swift.String? = nil,
         templateArn: Swift.String? = nil,
         templateName: Swift.String? = nil
-    )
-    {
+    ) {
         self.description = description
         self.lensesToAssociate = lensesToAssociate
         self.lensesToDisassociate = lensesToDisassociate
@@ -6460,8 +9062,7 @@ public struct UpdateReviewTemplateOutput: Swift.Sendable {
 
     public init(
         reviewTemplate: WellArchitectedClientTypes.ReviewTemplate? = nil
-    )
-    {
+    ) {
         self.reviewTemplate = reviewTemplate
     }
 }
@@ -6496,8 +9097,7 @@ public struct UpdateReviewTemplateAnswerInput: Swift.Sendable {
         reason: WellArchitectedClientTypes.AnswerReason? = nil,
         selectedChoices: [Swift.String]? = nil,
         templateArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.choiceUpdates = choiceUpdates
         self.isApplicable = isApplicable
         self.lensAlias = lensAlias
@@ -6521,8 +9121,7 @@ public struct UpdateReviewTemplateAnswerOutput: Swift.Sendable {
         answer: WellArchitectedClientTypes.ReviewTemplateAnswer? = nil,
         lensAlias: Swift.String? = nil,
         templateArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.answer = answer
         self.lensAlias = lensAlias
         self.templateArn = templateArn
@@ -6546,8 +9145,7 @@ public struct UpdateReviewTemplateLensReviewInput: Swift.Sendable {
         lensNotes: Swift.String? = nil,
         pillarNotes: [Swift.String: Swift.String]? = nil,
         templateArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.lensAlias = lensAlias
         self.lensNotes = lensNotes
         self.pillarNotes = pillarNotes
@@ -6564,8 +9162,7 @@ public struct UpdateReviewTemplateLensReviewOutput: Swift.Sendable {
     public init(
         lensReview: WellArchitectedClientTypes.ReviewTemplateLensReview? = nil,
         templateArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.lensReview = lensReview
         self.templateArn = templateArn
     }
@@ -6583,8 +9180,7 @@ public struct UpdateShareInvitationInput: Swift.Sendable {
     public init(
         shareInvitationAction: WellArchitectedClientTypes.ShareInvitationAction? = nil,
         shareInvitationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.shareInvitationAction = shareInvitationAction
         self.shareInvitationId = shareInvitationId
     }
@@ -6596,8 +9192,7 @@ public struct UpdateShareInvitationOutput: Swift.Sendable {
 
     public init(
         shareInvitation: WellArchitectedClientTypes.ShareInvitation? = nil
-    )
-    {
+    ) {
         self.shareInvitation = shareInvitation
     }
 }
@@ -6715,8 +9310,7 @@ public struct UpdateWorkloadInput: Swift.Sendable {
         reviewOwner: Swift.String? = nil,
         workloadId: Swift.String? = nil,
         workloadName: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountIds = accountIds
         self.applications = applications
         self.architecturalDesign = architecturalDesign
@@ -6745,8 +9339,7 @@ public struct UpdateWorkloadOutput: Swift.Sendable {
 
     public init(
         workload: WellArchitectedClientTypes.Workload? = nil
-    )
-    {
+    ) {
         self.workload = workload
     }
 }
@@ -6767,8 +9360,7 @@ public struct UpdateWorkloadShareInput: Swift.Sendable {
         permissionType: WellArchitectedClientTypes.PermissionType? = nil,
         shareId: Swift.String? = nil,
         workloadId: Swift.String? = nil
-    )
-    {
+    ) {
         self.permissionType = permissionType
         self.shareId = shareId
         self.workloadId = workloadId
@@ -6802,8 +9394,7 @@ extension WellArchitectedClientTypes {
             status: WellArchitectedClientTypes.ShareStatus? = nil,
             workloadId: Swift.String? = nil,
             workloadName: Swift.String? = nil
-        )
-        {
+        ) {
             self.permissionType = permissionType
             self.shareId = shareId
             self.sharedBy = sharedBy
@@ -6825,8 +9416,7 @@ public struct UpdateWorkloadShareOutput: Swift.Sendable {
     public init(
         workloadId: Swift.String? = nil,
         workloadShare: WellArchitectedClientTypes.WorkloadShare? = nil
-    )
-    {
+    ) {
         self.workloadId = workloadId
         self.workloadShare = workloadShare
     }
@@ -6850,8 +9440,7 @@ public struct UpgradeLensReviewInput: Swift.Sendable {
         lensAlias: Swift.String? = nil,
         milestoneName: Swift.String? = nil,
         workloadId: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientRequestToken = clientRequestToken
         self.lensAlias = lensAlias
         self.milestoneName = milestoneName
@@ -6876,8 +9465,7 @@ public struct UpgradeProfileVersionInput: Swift.Sendable {
         milestoneName: Swift.String? = nil,
         profileArn: Swift.String? = nil,
         workloadId: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientRequestToken = clientRequestToken
         self.milestoneName = milestoneName
         self.profileArn = profileArn
@@ -6899,8 +9487,7 @@ public struct UpgradeReviewTemplateLensReviewInput: Swift.Sendable {
         clientRequestToken: Swift.String? = nil,
         lensAlias: Swift.String? = nil,
         templateArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientRequestToken = clientRequestToken
         self.lensAlias = lensAlias
         self.templateArn = templateArn
@@ -6924,6 +9511,33 @@ extension AssociateProfilesInput {
             return nil
         }
         return "/workloads/\(workloadId.urlPercentEncoding())/associateProfiles"
+    }
+}
+
+extension CreateAgentContextInput {
+
+    static func urlPathProvider(_ value: CreateAgentContextInput) -> Swift.String? {
+        guard let profileArn = value.profileArn else {
+            return nil
+        }
+        return "/api/v1/agent-profiles/\(profileArn.urlPercentEncoding())/contexts"
+    }
+}
+
+extension CreateAgentGoalInput {
+
+    static func urlPathProvider(_ value: CreateAgentGoalInput) -> Swift.String? {
+        guard let profileArn = value.profileArn else {
+            return nil
+        }
+        return "/api/v1/agent-profiles/\(profileArn.urlPercentEncoding())/goals"
+    }
+}
+
+extension CreateAgentProfileInput {
+
+    static func urlPathProvider(_ value: CreateAgentProfileInput) -> Swift.String? {
+        return "/api/v1/agent-profiles"
     }
 }
 
@@ -7005,6 +9619,42 @@ extension CreateWorkloadShareInput {
             return nil
         }
         return "/workloads/\(workloadId.urlPercentEncoding())/shares"
+    }
+}
+
+extension DeleteAgentContextInput {
+
+    static func urlPathProvider(_ value: DeleteAgentContextInput) -> Swift.String? {
+        guard let profileArn = value.profileArn else {
+            return nil
+        }
+        guard let id = value.id else {
+            return nil
+        }
+        return "/api/v1/agent-profiles/\(profileArn.urlPercentEncoding())/contexts/\(id.urlPercentEncoding())"
+    }
+}
+
+extension DeleteAgentGoalInput {
+
+    static func urlPathProvider(_ value: DeleteAgentGoalInput) -> Swift.String? {
+        guard let profileArn = value.profileArn else {
+            return nil
+        }
+        guard let id = value.id else {
+            return nil
+        }
+        return "/api/v1/agent-profiles/\(profileArn.urlPercentEncoding())/goals/\(id.urlPercentEncoding())"
+    }
+}
+
+extension DeleteAgentProfileInput {
+
+    static func urlPathProvider(_ value: DeleteAgentProfileInput) -> Swift.String? {
+        guard let profileArn = value.profileArn else {
+            return nil
+        }
+        return "/api/v1/agent-profiles/\(profileArn.urlPercentEncoding())"
     }
 }
 
@@ -7257,6 +9907,77 @@ extension ExportLensInput {
             items.append(lensVersionQueryItem)
         }
         return items
+    }
+}
+
+extension GetAgentContextInput {
+
+    static func urlPathProvider(_ value: GetAgentContextInput) -> Swift.String? {
+        guard let profileArn = value.profileArn else {
+            return nil
+        }
+        guard let id = value.id else {
+            return nil
+        }
+        return "/api/v1/agent-profiles/\(profileArn.urlPercentEncoding())/contexts/\(id.urlPercentEncoding())"
+    }
+}
+
+extension GetAgentGoalInput {
+
+    static func urlPathProvider(_ value: GetAgentGoalInput) -> Swift.String? {
+        guard let profileArn = value.profileArn else {
+            return nil
+        }
+        guard let id = value.id else {
+            return nil
+        }
+        return "/api/v1/agent-profiles/\(profileArn.urlPercentEncoding())/goals/\(id.urlPercentEncoding())"
+    }
+}
+
+extension GetAgentProfileInput {
+
+    static func urlPathProvider(_ value: GetAgentProfileInput) -> Swift.String? {
+        guard let profileArn = value.profileArn else {
+            return nil
+        }
+        return "/api/v1/agent-profiles/\(profileArn.urlPercentEncoding())"
+    }
+}
+
+extension GetAgentRecommendationInput {
+
+    static func urlPathProvider(_ value: GetAgentRecommendationInput) -> Swift.String? {
+        guard let recommendationArn = value.recommendationArn else {
+            return nil
+        }
+        return "/api/v1/agent-recommendations/\(recommendationArn.urlPercentEncoding())"
+    }
+}
+
+extension GetAgentRecommendationInput {
+
+    static func queryItemProvider(_ value: GetAgentRecommendationInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let remediationType = value.remediationType {
+            let remediationTypeQueryItem = Smithy.URIQueryItem(name: "remediationType".urlPercentEncoding(), value: Swift.String(remediationType.rawValue).urlPercentEncoding())
+            items.append(remediationTypeQueryItem)
+        }
+        return items
+    }
+}
+
+extension GetAgentRecommendationGenerationInput {
+
+    static func urlPathProvider(_ value: GetAgentRecommendationGenerationInput) -> Swift.String? {
+        guard let profileArn = value.profileArn else {
+            return nil
+        }
+        guard let generationId = value.generationId else {
+            return nil
+        }
+        return "/api/v1/agent-profiles/\(profileArn.urlPercentEncoding())/generations/\(generationId.urlPercentEncoding())"
     }
 }
 
@@ -7521,6 +10242,175 @@ extension ImportLensInput {
 
     static func urlPathProvider(_ value: ImportLensInput) -> Swift.String? {
         return "/importLens"
+    }
+}
+
+extension ListAgentContextsInput {
+
+    static func urlPathProvider(_ value: ListAgentContextsInput) -> Swift.String? {
+        guard let profileArn = value.profileArn else {
+            return nil
+        }
+        return "/api/v1/agent-profiles/\(profileArn.urlPercentEncoding())/contexts"
+    }
+}
+
+extension ListAgentContextsInput {
+
+    static func queryItemProvider(_ value: ListAgentContextsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListAgentGoalsInput {
+
+    static func urlPathProvider(_ value: ListAgentGoalsInput) -> Swift.String? {
+        guard let profileArn = value.profileArn else {
+            return nil
+        }
+        return "/api/v1/agent-profiles/\(profileArn.urlPercentEncoding())/goals"
+    }
+}
+
+extension ListAgentGoalsInput {
+
+    static func queryItemProvider(_ value: ListAgentGoalsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListAgentProfilesInput {
+
+    static func urlPathProvider(_ value: ListAgentProfilesInput) -> Swift.String? {
+        return "/api/v1/agent-profiles"
+    }
+}
+
+extension ListAgentProfilesInput {
+
+    static func queryItemProvider(_ value: ListAgentProfilesInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListAgentRecommendationGenerationsInput {
+
+    static func urlPathProvider(_ value: ListAgentRecommendationGenerationsInput) -> Swift.String? {
+        guard let profileArn = value.profileArn else {
+            return nil
+        }
+        return "/api/v1/agent-profiles/\(profileArn.urlPercentEncoding())/generations"
+    }
+}
+
+extension ListAgentRecommendationGenerationsInput {
+
+    static func queryItemProvider(_ value: ListAgentRecommendationGenerationsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "MaxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "NextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let recommendationType = value.recommendationType {
+            let recommendationTypeQueryItem = Smithy.URIQueryItem(name: "RecommendationType".urlPercentEncoding(), value: Swift.String(recommendationType.rawValue).urlPercentEncoding())
+            items.append(recommendationTypeQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListAgentRecommendationItemsInput {
+
+    static func urlPathProvider(_ value: ListAgentRecommendationItemsInput) -> Swift.String? {
+        guard let recommendationArn = value.recommendationArn else {
+            return nil
+        }
+        return "/api/v1/agent-recommendations/\(recommendationArn.urlPercentEncoding())/items"
+    }
+}
+
+extension ListAgentRecommendationItemsInput {
+
+    static func queryItemProvider(_ value: ListAgentRecommendationItemsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let type = value.type {
+            let typeQueryItem = Smithy.URIQueryItem(name: "type".urlPercentEncoding(), value: Swift.String(type.rawValue).urlPercentEncoding())
+            items.append(typeQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListAgentRecommendationsInput {
+
+    static func urlPathProvider(_ value: ListAgentRecommendationsInput) -> Swift.String? {
+        guard let profileArn = value.profileArn else {
+            return nil
+        }
+        return "/api/v1/agent-profiles/\(profileArn.urlPercentEncoding())/recommendations"
+    }
+}
+
+extension ListAgentRecommendationsInput {
+
+    static func queryItemProvider(_ value: ListAgentRecommendationsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let pillar = value.pillar {
+            let pillarQueryItem = Smithy.URIQueryItem(name: "pillar".urlPercentEncoding(), value: Swift.String(pillar.rawValue).urlPercentEncoding())
+            items.append(pillarQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let state = value.state {
+            let stateQueryItem = Smithy.URIQueryItem(name: "state".urlPercentEncoding(), value: Swift.String(state.rawValue).urlPercentEncoding())
+            items.append(stateQueryItem)
+        }
+        return items
     }
 }
 
@@ -8018,6 +10908,26 @@ extension ListWorkloadSharesInput {
     }
 }
 
+extension PutAgentRecommendationFeedbackInput {
+
+    static func urlPathProvider(_ value: PutAgentRecommendationFeedbackInput) -> Swift.String? {
+        guard let recommendationArn = value.recommendationArn else {
+            return nil
+        }
+        return "/api/v1/agent-recommendations/\(recommendationArn.urlPercentEncoding())/feedback"
+    }
+}
+
+extension StartAgentRecommendationGenerationInput {
+
+    static func urlPathProvider(_ value: StartAgentRecommendationGenerationInput) -> Swift.String? {
+        guard let profileArn = value.profileArn else {
+            return nil
+        }
+        return "/api/v1/agent-profiles/\(profileArn.urlPercentEncoding())/generations"
+    }
+}
+
 extension TagResourceInput {
 
     static func urlPathProvider(_ value: TagResourceInput) -> Swift.String? {
@@ -8051,6 +10961,52 @@ extension UntagResourceInput {
             items.append(queryItem)
         }
         return items
+    }
+}
+
+extension UpdateAgentContextInput {
+
+    static func urlPathProvider(_ value: UpdateAgentContextInput) -> Swift.String? {
+        guard let profileArn = value.profileArn else {
+            return nil
+        }
+        guard let id = value.id else {
+            return nil
+        }
+        return "/api/v1/agent-profiles/\(profileArn.urlPercentEncoding())/contexts/\(id.urlPercentEncoding())"
+    }
+}
+
+extension UpdateAgentGoalInput {
+
+    static func urlPathProvider(_ value: UpdateAgentGoalInput) -> Swift.String? {
+        guard let profileArn = value.profileArn else {
+            return nil
+        }
+        guard let id = value.id else {
+            return nil
+        }
+        return "/api/v1/agent-profiles/\(profileArn.urlPercentEncoding())/goals/\(id.urlPercentEncoding())"
+    }
+}
+
+extension UpdateAgentProfileInput {
+
+    static func urlPathProvider(_ value: UpdateAgentProfileInput) -> Swift.String? {
+        guard let profileArn = value.profileArn else {
+            return nil
+        }
+        return "/api/v1/agent-profiles/\(profileArn.urlPercentEncoding())"
+    }
+}
+
+extension UpdateAgentRecommendationStatusInput {
+
+    static func urlPathProvider(_ value: UpdateAgentRecommendationStatusInput) -> Swift.String? {
+        guard let recommendationArn = value.recommendationArn else {
+            return nil
+        }
+        return "/api/v1/agent-recommendations/\(recommendationArn.urlPercentEncoding())/status"
     }
 }
 
@@ -8234,6 +11190,45 @@ extension AssociateProfilesInput {
     static func write(value: AssociateProfilesInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["ProfileArns"].writeList(value.profileArns, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension CreateAgentContextInput {
+
+    static func write(value: CreateAgentContextInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["clientToken"].write(value.clientToken)
+        try writer["content"].write(value.content, with: WellArchitectedClientTypes.ContextContent.write(value:to:))
+        try writer["contextType"].write(value.contextType)
+        try writer["title"].write(value.title)
+    }
+}
+
+extension CreateAgentGoalInput {
+
+    static func write(value: CreateAgentGoalInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["clientToken"].write(value.clientToken)
+        try writer["description"].write(value.description)
+        try writer["pillars"].writeList(value.pillars, memberWritingClosure: SmithyReadWrite.WritingClosureBox<WellArchitectedClientTypes.Pillar>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["title"].write(value.title)
+    }
+}
+
+extension CreateAgentProfileInput {
+
+    static func write(value: CreateAgentProfileInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["aggregationConfiguration"].writeList(value.aggregationConfiguration, memberWritingClosure: WellArchitectedClientTypes.AggregationConfiguration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["businessOverview"].write(value.businessOverview)
+        try writer["clientToken"].write(value.clientToken)
+        try writer["deletionProtection"].write(value.deletionProtection)
+        try writer["description"].write(value.description)
+        try writer["displayName"].write(value.displayName)
+        try writer["executionRoleArn"].write(value.executionRoleArn)
+        try writer["name"].write(value.name)
+        try writer["pillars"].writeList(value.pillars, memberWritingClosure: SmithyReadWrite.WritingClosureBox<WellArchitectedClientTypes.Pillar>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["tags"].writeList(value.tags, memberWritingClosure: WellArchitectedClientTypes.Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
 
@@ -8428,11 +11423,77 @@ extension ListWorkloadsInput {
     }
 }
 
+extension PutAgentRecommendationFeedbackInput {
+
+    static func write(value: PutAgentRecommendationFeedbackInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["comments"].write(value.comments)
+        try writer["feedbackCategory"].write(value.feedbackCategory)
+        try writer["type"].write(value.type)
+    }
+}
+
+extension StartAgentRecommendationGenerationInput {
+
+    static func write(value: StartAgentRecommendationGenerationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["additionalContext"].write(value.additionalContext)
+        try writer["name"].write(value.name)
+        try writer["scope"].write(value.scope, with: WellArchitectedClientTypes.Scope.write(value:to:))
+        try writer["types"].writeList(value.types, memberWritingClosure: SmithyReadWrite.WritingClosureBox<WellArchitectedClientTypes.RecommendationType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
 extension TagResourceInput {
 
     static func write(value: TagResourceInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["Tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension UpdateAgentContextInput {
+
+    static func write(value: UpdateAgentContextInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["clientToken"].write(value.clientToken)
+        try writer["content"].write(value.content, with: WellArchitectedClientTypes.ContextContent.write(value:to:))
+        try writer["title"].write(value.title)
+    }
+}
+
+extension UpdateAgentGoalInput {
+
+    static func write(value: UpdateAgentGoalInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["clientToken"].write(value.clientToken)
+        try writer["description"].write(value.description)
+        try writer["pillars"].writeList(value.pillars, memberWritingClosure: SmithyReadWrite.WritingClosureBox<WellArchitectedClientTypes.Pillar>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["title"].write(value.title)
+    }
+}
+
+extension UpdateAgentProfileInput {
+
+    static func write(value: UpdateAgentProfileInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["aggregationConfiguration"].writeList(value.aggregationConfiguration, memberWritingClosure: WellArchitectedClientTypes.AggregationConfiguration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["businessOverview"].write(value.businessOverview)
+        try writer["clientToken"].write(value.clientToken)
+        try writer["deletionProtection"].write(value.deletionProtection)
+        try writer["description"].write(value.description)
+        try writer["displayName"].write(value.displayName)
+        try writer["executionRoleArn"].write(value.executionRoleArn)
+        try writer["pillars"].writeList(value.pillars, memberWritingClosure: SmithyReadWrite.WritingClosureBox<WellArchitectedClientTypes.Pillar>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension UpdateAgentRecommendationStatusInput {
+
+    static func write(value: UpdateAgentRecommendationStatusInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["status"].write(value.status)
+        try writer["updateReason"].write(value.updateReason)
     }
 }
 
@@ -8599,6 +11660,58 @@ extension AssociateProfilesOutput {
     }
 }
 
+extension CreateAgentContextOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateAgentContextOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateAgentContextOutput()
+        value.context = try reader["context"].readIfPresent(with: WellArchitectedClientTypes.ContextSummary.read(from:))
+        return value
+    }
+}
+
+extension CreateAgentGoalOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateAgentGoalOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateAgentGoalOutput()
+        value.goal = try reader["goal"].readIfPresent(with: WellArchitectedClientTypes.GoalSummary.read(from:))
+        return value
+    }
+}
+
+extension CreateAgentProfileOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateAgentProfileOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateAgentProfileOutput()
+        value.aggregationConfiguration = try reader["aggregationConfiguration"].readListIfPresent(memberReadingClosure: WellArchitectedClientTypes.AggregationConfiguration.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.businessOverview = try reader["businessOverview"].readIfPresent()
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.createdBy = try reader["createdBy"].readIfPresent() ?? ""
+        value.deletionProtection = try reader["deletionProtection"].readIfPresent() ?? true
+        value.description = try reader["description"].readIfPresent()
+        value.displayName = try reader["displayName"].readIfPresent()
+        value.eligibleForArchitectureGeneration = try reader["eligibleForArchitectureGeneration"].readIfPresent()
+        value.eligibleForScheduledGeneration = try reader["eligibleForScheduledGeneration"].readIfPresent()
+        value.executionRoleArn = try reader["executionRoleArn"].readIfPresent() ?? ""
+        value.fieldErrors = try reader["fieldErrors"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.lastModifiedAt = try reader["lastModifiedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.lastModifiedBy = try reader["lastModifiedBy"].readIfPresent()
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.pillars = try reader["pillars"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<WellArchitectedClientTypes.Pillar>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.tags = try reader["tags"].readListIfPresent(memberReadingClosure: WellArchitectedClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
 extension CreateLensShareOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateLensShareOutput {
@@ -8714,6 +11827,27 @@ extension CreateWorkloadShareOutput {
     }
 }
 
+extension DeleteAgentContextOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteAgentContextOutput {
+        return DeleteAgentContextOutput()
+    }
+}
+
+extension DeleteAgentGoalOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteAgentGoalOutput {
+        return DeleteAgentGoalOutput()
+    }
+}
+
+extension DeleteAgentProfileOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteAgentProfileOutput {
+        return DeleteAgentProfileOutput()
+    }
+}
+
 extension DeleteLensOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteLensOutput {
@@ -8792,6 +11926,127 @@ extension ExportLensOutput {
         let reader = responseReader
         var value = ExportLensOutput()
         value.lensJSON = try reader["LensJSON"].readIfPresent()
+        return value
+    }
+}
+
+extension GetAgentContextOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetAgentContextOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetAgentContextOutput()
+        value.context = try reader["context"].readIfPresent(with: WellArchitectedClientTypes.ContextSummary.read(from:))
+        return value
+    }
+}
+
+extension GetAgentGoalOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetAgentGoalOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetAgentGoalOutput()
+        value.goal = try reader["goal"].readIfPresent(with: WellArchitectedClientTypes.GoalSummary.read(from:))
+        return value
+    }
+}
+
+extension GetAgentProfileOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetAgentProfileOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetAgentProfileOutput()
+        value.aggregationConfiguration = try reader["aggregationConfiguration"].readListIfPresent(memberReadingClosure: WellArchitectedClientTypes.AggregationConfiguration.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.businessOverview = try reader["businessOverview"].readIfPresent()
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.createdBy = try reader["createdBy"].readIfPresent() ?? ""
+        value.deletionProtection = try reader["deletionProtection"].readIfPresent() ?? true
+        value.description = try reader["description"].readIfPresent()
+        value.displayName = try reader["displayName"].readIfPresent()
+        value.eligibleForArchitectureGeneration = try reader["eligibleForArchitectureGeneration"].readIfPresent()
+        value.eligibleForScheduledGeneration = try reader["eligibleForScheduledGeneration"].readIfPresent()
+        value.executionRoleArn = try reader["executionRoleArn"].readIfPresent() ?? ""
+        value.fieldErrors = try reader["fieldErrors"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.lastModifiedAt = try reader["lastModifiedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.lastModifiedBy = try reader["lastModifiedBy"].readIfPresent()
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.pillars = try reader["pillars"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<WellArchitectedClientTypes.Pillar>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.tags = try reader["tags"].readListIfPresent(memberReadingClosure: WellArchitectedClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension GetAgentRecommendationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetAgentRecommendationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetAgentRecommendationOutput()
+        value.applications = try reader["applications"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.awsServices = try reader["awsServices"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.businessUnits = try reader["businessUnits"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.createdBy = try reader["createdBy"].readIfPresent() ?? ""
+        value.crossPillarBenefits = try reader["crossPillarBenefits"].readListIfPresent(memberReadingClosure: WellArchitectedClientTypes.CrossPillarBenefit.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.description = try reader["description"].readIfPresent() ?? ""
+        value.effort = try reader["effort"].readIfPresent() ?? .sdkUnknown("")
+        value.generationId = try reader["generationId"].readIfPresent()
+        value.goals = try reader["goals"].readListIfPresent(memberReadingClosure: WellArchitectedClientTypes.RecommendationGoal.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.highlights = try reader["highlights"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.impact = try reader["impact"].readIfPresent() ?? .sdkUnknown("")
+        value.impactDetails = try reader["impactDetails"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.insights = try reader["insights"].readListIfPresent(memberReadingClosure: WellArchitectedClientTypes.Insight.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.lastModifiedAt = try reader["lastModifiedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.lastModifiedBy = try reader["lastModifiedBy"].readIfPresent()
+        value.numberOfResources = try reader["numberOfResources"].readIfPresent()
+        value.pillar = try reader["pillar"].readIfPresent() ?? .sdkUnknown("")
+        value.priority = try reader["priority"].readIfPresent() ?? .sdkUnknown("")
+        value.profileArn = try reader["profileArn"].readIfPresent() ?? ""
+        value.recommendationArn = try reader["recommendationArn"].readIfPresent() ?? ""
+        value.remediationSummary = try reader["remediationSummary"].readIfPresent(with: WellArchitectedClientTypes.RemediationSummary.read(from:))
+        value.remediations = try reader["remediations"].readListIfPresent(memberReadingClosure: WellArchitectedClientTypes.AgentRecommendationRemediation.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.roi = try reader["roi"].readIfPresent(with: WellArchitectedClientTypes.Roi.read(from:))
+        value.sources = try reader["sources"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<WellArchitectedClientTypes.RecommendationSource>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.state = try reader["state"].readIfPresent() ?? .sdkUnknown("")
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.tags = try reader["tags"].readListIfPresent(memberReadingClosure: WellArchitectedClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.title = try reader["title"].readIfPresent() ?? ""
+        value.tradeOffs = try reader["tradeOffs"].readListIfPresent(memberReadingClosure: WellArchitectedClientTypes.TradeOff.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
+        value.updateReason = try reader["updateReason"].readIfPresent()
+        return value
+    }
+}
+
+extension GetAgentRecommendationGenerationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetAgentRecommendationGenerationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetAgentRecommendationGenerationOutput()
+        value.additionalContext = try reader["additionalContext"].readIfPresent()
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.createdBy = try reader["createdBy"].readIfPresent() ?? ""
+        value.endedAt = try reader["endedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.errorDetails = try reader["errorDetails"].readIfPresent(with: WellArchitectedClientTypes.ErrorDetails.read(from:))
+        value.estimatedCompletionTime = try reader["estimatedCompletionTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.lastModifiedAt = try reader["lastModifiedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.lastModifiedBy = try reader["lastModifiedBy"].readIfPresent()
+        value.name = try reader["name"].readIfPresent()
+        value.profileArn = try reader["profileArn"].readIfPresent() ?? ""
+        value.progress = try reader["progress"].readIfPresent(with: WellArchitectedClientTypes.Progress.read(from:))
+        value.scope = try reader["scope"].readIfPresent(with: WellArchitectedClientTypes.Scope.read(from:))
+        value.startedAt = try reader["startedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
         return value
     }
 }
@@ -8994,6 +12249,84 @@ extension ImportLensOutput {
         var value = ImportLensOutput()
         value.lensArn = try reader["LensArn"].readIfPresent()
         value.status = try reader["Status"].readIfPresent()
+        return value
+    }
+}
+
+extension ListAgentContextsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListAgentContextsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListAgentContextsOutput()
+        value.items = try reader["items"].readListIfPresent(memberReadingClosure: WellArchitectedClientTypes.ContextSummary.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ListAgentGoalsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListAgentGoalsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListAgentGoalsOutput()
+        value.items = try reader["items"].readListIfPresent(memberReadingClosure: WellArchitectedClientTypes.GoalSummary.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ListAgentProfilesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListAgentProfilesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListAgentProfilesOutput()
+        value.items = try reader["items"].readListIfPresent(memberReadingClosure: WellArchitectedClientTypes.AgentProfileSummary.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ListAgentRecommendationGenerationsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListAgentRecommendationGenerationsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListAgentRecommendationGenerationsOutput()
+        value.items = try reader["items"].readListIfPresent(memberReadingClosure: WellArchitectedClientTypes.AgentRecommendationGenerationSummary.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ListAgentRecommendationItemsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListAgentRecommendationItemsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListAgentRecommendationItemsOutput()
+        value.items = try reader["items"].readListIfPresent(memberReadingClosure: WellArchitectedClientTypes.AgentRecommendationItemSummary.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ListAgentRecommendationsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListAgentRecommendationsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListAgentRecommendationsOutput()
+        value.items = try reader["items"].readListIfPresent(memberReadingClosure: WellArchitectedClientTypes.AgentRecommendationSummary.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.nextToken = try reader["nextToken"].readIfPresent()
         return value
     }
 }
@@ -9259,6 +12592,33 @@ extension ListWorkloadSharesOutput {
     }
 }
 
+extension PutAgentRecommendationFeedbackOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> PutAgentRecommendationFeedbackOutput {
+        return PutAgentRecommendationFeedbackOutput()
+    }
+}
+
+extension StartAgentRecommendationGenerationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> StartAgentRecommendationGenerationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = StartAgentRecommendationGenerationOutput()
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.createdBy = try reader["createdBy"].readIfPresent() ?? ""
+        value.estimatedCompletionTime = try reader["estimatedCompletionTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.lastModifiedAt = try reader["lastModifiedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.lastModifiedBy = try reader["lastModifiedBy"].readIfPresent()
+        value.name = try reader["name"].readIfPresent()
+        value.profileArn = try reader["profileArn"].readIfPresent() ?? ""
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
 extension TagResourceOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> TagResourceOutput {
@@ -9270,6 +12630,65 @@ extension UntagResourceOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UntagResourceOutput {
         return UntagResourceOutput()
+    }
+}
+
+extension UpdateAgentContextOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateAgentContextOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UpdateAgentContextOutput()
+        value.context = try reader["context"].readIfPresent(with: WellArchitectedClientTypes.ContextSummary.read(from:))
+        return value
+    }
+}
+
+extension UpdateAgentGoalOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateAgentGoalOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UpdateAgentGoalOutput()
+        value.goal = try reader["goal"].readIfPresent(with: WellArchitectedClientTypes.GoalSummary.read(from:))
+        return value
+    }
+}
+
+extension UpdateAgentProfileOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateAgentProfileOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UpdateAgentProfileOutput()
+        value.aggregationConfiguration = try reader["aggregationConfiguration"].readListIfPresent(memberReadingClosure: WellArchitectedClientTypes.AggregationConfiguration.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.businessOverview = try reader["businessOverview"].readIfPresent()
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.createdBy = try reader["createdBy"].readIfPresent() ?? ""
+        value.deletionProtection = try reader["deletionProtection"].readIfPresent() ?? true
+        value.description = try reader["description"].readIfPresent()
+        value.displayName = try reader["displayName"].readIfPresent()
+        value.eligibleForArchitectureGeneration = try reader["eligibleForArchitectureGeneration"].readIfPresent()
+        value.eligibleForScheduledGeneration = try reader["eligibleForScheduledGeneration"].readIfPresent()
+        value.executionRoleArn = try reader["executionRoleArn"].readIfPresent() ?? ""
+        value.fieldErrors = try reader["fieldErrors"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.lastModifiedAt = try reader["lastModifiedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.lastModifiedBy = try reader["lastModifiedBy"].readIfPresent()
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.pillars = try reader["pillars"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<WellArchitectedClientTypes.Pillar>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.tags = try reader["tags"].readListIfPresent(memberReadingClosure: WellArchitectedClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension UpdateAgentRecommendationStatusOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateAgentRecommendationStatusOutput {
+        return UpdateAgentRecommendationStatusOutput()
     }
 }
 
@@ -9429,7 +12848,7 @@ enum AssociateLensesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9448,7 +12867,7 @@ enum AssociateProfilesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9462,12 +12881,71 @@ enum AssociateProfilesOutputError {
     }
 }
 
+enum CreateAgentContextOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateAgentGoalOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateAgentProfileOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum CreateLensShareOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9487,7 +12965,7 @@ enum CreateLensVersionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9507,7 +12985,7 @@ enum CreateMilestoneOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9527,7 +13005,7 @@ enum CreateProfileOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9546,7 +13024,7 @@ enum CreateProfileShareOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9566,7 +13044,7 @@ enum CreateReviewTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9586,7 +13064,7 @@ enum CreateTemplateShareOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9606,7 +13084,7 @@ enum CreateWorkloadOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9626,7 +13104,7 @@ enum CreateWorkloadShareOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9641,12 +13119,67 @@ enum CreateWorkloadShareOutputError {
     }
 }
 
+enum DeleteAgentContextOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteAgentGoalOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteAgentProfileOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum DeleteLensOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9665,7 +13198,7 @@ enum DeleteLensShareOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9684,7 +13217,7 @@ enum DeleteProfileOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9703,7 +13236,7 @@ enum DeleteProfileShareOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9722,7 +13255,7 @@ enum DeleteReviewTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9741,7 +13274,7 @@ enum DeleteTemplateShareOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9760,7 +13293,7 @@ enum DeleteWorkloadOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9779,7 +13312,7 @@ enum DeleteWorkloadShareOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9798,7 +13331,7 @@ enum DisassociateLensesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9817,7 +13350,7 @@ enum DisassociateProfilesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9836,7 +13369,97 @@ enum ExportLensOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetAgentContextOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetAgentGoalOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetAgentProfileOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetAgentRecommendationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetAgentRecommendationGenerationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9854,7 +13477,7 @@ enum GetAnswerOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9872,7 +13495,7 @@ enum GetConsolidatedReportOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9890,7 +13513,7 @@ enum GetGlobalSettingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9907,7 +13530,7 @@ enum GetLensOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9925,7 +13548,7 @@ enum GetLensReviewOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9943,7 +13566,7 @@ enum GetLensReviewReportOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9961,7 +13584,7 @@ enum GetLensVersionDifferenceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9979,7 +13602,7 @@ enum GetMilestoneOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -9997,7 +13620,7 @@ enum GetProfileOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10015,7 +13638,7 @@ enum GetProfileTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10033,7 +13656,7 @@ enum GetReviewTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10051,7 +13674,7 @@ enum GetReviewTemplateAnswerOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10069,7 +13692,7 @@ enum GetReviewTemplateLensReviewOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10087,7 +13710,7 @@ enum GetWorkloadOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10105,7 +13728,7 @@ enum ImportLensOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10120,12 +13743,117 @@ enum ImportLensOutputError {
     }
 }
 
+enum ListAgentContextsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListAgentGoalsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListAgentProfilesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListAgentRecommendationGenerationsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListAgentRecommendationItemsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListAgentRecommendationsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum ListAnswersOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10143,7 +13871,7 @@ enum ListCheckDetailsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10161,7 +13889,7 @@ enum ListCheckSummariesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10179,7 +13907,7 @@ enum ListLensesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10196,7 +13924,7 @@ enum ListLensReviewImprovementsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10214,7 +13942,7 @@ enum ListLensReviewsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10232,7 +13960,7 @@ enum ListLensSharesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10250,7 +13978,7 @@ enum ListMilestonesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10268,7 +13996,7 @@ enum ListNotificationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10285,7 +14013,7 @@ enum ListProfileNotificationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10302,7 +14030,7 @@ enum ListProfilesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10319,7 +14047,7 @@ enum ListProfileSharesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10337,7 +14065,7 @@ enum ListReviewTemplateAnswersOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10355,7 +14083,7 @@ enum ListReviewTemplatesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10372,7 +14100,7 @@ enum ListShareInvitationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10389,7 +14117,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -10404,7 +14132,7 @@ enum ListTemplateSharesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10422,7 +14150,7 @@ enum ListWorkloadsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10439,7 +14167,7 @@ enum ListWorkloadSharesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10452,12 +14180,49 @@ enum ListWorkloadSharesOutputError {
     }
 }
 
+enum PutAgentRecommendationFeedbackOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum StartAgentRecommendationGenerationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum TagResourceOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -10472,11 +14237,83 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum UpdateAgentContextOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum UpdateAgentGoalOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum UpdateAgentProfileOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum UpdateAgentRecommendationStatusOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
     }
@@ -10487,7 +14324,7 @@ enum UpdateAnswerOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10506,7 +14343,7 @@ enum UpdateGlobalSettingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10524,7 +14361,7 @@ enum UpdateIntegrationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10543,7 +14380,7 @@ enum UpdateLensReviewOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10562,7 +14399,7 @@ enum UpdateProfileOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10581,7 +14418,7 @@ enum UpdateReviewTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10600,7 +14437,7 @@ enum UpdateReviewTemplateAnswerOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10619,7 +14456,7 @@ enum UpdateReviewTemplateLensReviewOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10638,7 +14475,7 @@ enum UpdateShareInvitationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10657,7 +14494,7 @@ enum UpdateWorkloadOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10676,7 +14513,7 @@ enum UpdateWorkloadShareOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10695,7 +14532,7 @@ enum UpgradeLensReviewOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10715,7 +14552,7 @@ enum UpgradeProfileVersionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10735,7 +14572,7 @@ enum UpgradeReviewTemplateLensReviewOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -10751,7 +14588,7 @@ enum UpgradeReviewTemplateLensReviewOutputError {
 
 extension AccessDeniedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
         let reader = baseError.errorBodyReader
         var value = AccessDeniedException()
         value.properties.message = try reader["Message"].readIfPresent() ?? ""
@@ -10764,7 +14601,7 @@ extension AccessDeniedException {
 
 extension ConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
         let reader = baseError.errorBodyReader
         var value = ConflictException()
         value.properties.message = try reader["Message"].readIfPresent() ?? ""
@@ -10777,9 +14614,22 @@ extension ConflictException {
     }
 }
 
+extension InternalServerException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
+        let reader = baseError.errorBodyReader
+        var value = InternalServerException()
+        value.properties.message = try reader["Message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
         var value = ResourceNotFoundException()
         value.properties.message = try reader["Message"].readIfPresent() ?? ""
@@ -10794,7 +14644,7 @@ extension ResourceNotFoundException {
 
 extension ThrottlingException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
         let reader = baseError.errorBodyReader
         var value = ThrottlingException()
         value.properties.message = try reader["Message"].readIfPresent() ?? ""
@@ -10807,22 +14657,9 @@ extension ThrottlingException {
     }
 }
 
-extension InternalServerException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
-        let reader = baseError.errorBodyReader
-        var value = InternalServerException()
-        value.properties.message = try reader["Message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension ValidationException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
         let reader = baseError.errorBodyReader
         var value = ValidationException()
         value.properties.fields = try reader["Fields"].readListIfPresent(memberReadingClosure: WellArchitectedClientTypes.ValidationExceptionField.read(from:), memberNodeInfo: "member", isFlattened: false)
@@ -10837,7 +14674,7 @@ extension ValidationException {
 
 extension ServiceQuotaExceededException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
         let reader = baseError.errorBodyReader
         var value = ServiceQuotaExceededException()
         value.properties.message = try reader["Message"].readIfPresent() ?? ""
@@ -10848,6 +14685,171 @@ extension ServiceQuotaExceededException {
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
+        return value
+    }
+}
+
+extension WellArchitectedClientTypes.AccountJiraConfigurationInput {
+
+    static func write(value: WellArchitectedClientTypes.AccountJiraConfigurationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["IntegrationStatus"].write(value.integrationStatus)
+        try writer["IssueManagementStatus"].write(value.issueManagementStatus)
+        try writer["IssueManagementType"].write(value.issueManagementType)
+        try writer["JiraProjectKey"].write(value.jiraProjectKey)
+    }
+}
+
+extension WellArchitectedClientTypes.AccountJiraConfigurationOutput {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.AccountJiraConfigurationOutput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WellArchitectedClientTypes.AccountJiraConfigurationOutput()
+        value.integrationStatus = try reader["IntegrationStatus"].readIfPresent()
+        value.issueManagementStatus = try reader["IssueManagementStatus"].readIfPresent()
+        value.issueManagementType = try reader["IssueManagementType"].readIfPresent()
+        value.subdomain = try reader["Subdomain"].readIfPresent()
+        value.jiraProjectKey = try reader["JiraProjectKey"].readIfPresent()
+        value.statusMessage = try reader["StatusMessage"].readIfPresent()
+        return value
+    }
+}
+
+extension WellArchitectedClientTypes.AdditionalResources {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.AdditionalResources {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WellArchitectedClientTypes.AdditionalResources()
+        value.type = try reader["Type"].readIfPresent()
+        value.content = try reader["Content"].readListIfPresent(memberReadingClosure: WellArchitectedClientTypes.ChoiceContent.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension WellArchitectedClientTypes.AgentProfileSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.AgentProfileSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WellArchitectedClientTypes.AgentProfileSummary()
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.displayName = try reader["displayName"].readIfPresent()
+        value.description = try reader["description"].readIfPresent()
+        value.businessOverview = try reader["businessOverview"].readIfPresent()
+        value.pillars = try reader["pillars"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<WellArchitectedClientTypes.Pillar>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.deletionProtection = try reader["deletionProtection"].readIfPresent() ?? true
+        value.executionRoleArn = try reader["executionRoleArn"].readIfPresent() ?? ""
+        value.aggregationConfiguration = try reader["aggregationConfiguration"].readListIfPresent(memberReadingClosure: WellArchitectedClientTypes.AggregationConfiguration.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.eligibleForScheduledGeneration = try reader["eligibleForScheduledGeneration"].readIfPresent()
+        value.eligibleForArchitectureGeneration = try reader["eligibleForArchitectureGeneration"].readIfPresent()
+        value.fieldErrors = try reader["fieldErrors"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.tags = try reader["tags"].readListIfPresent(memberReadingClosure: WellArchitectedClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.createdBy = try reader["createdBy"].readIfPresent() ?? ""
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.lastModifiedBy = try reader["lastModifiedBy"].readIfPresent()
+        value.lastModifiedAt = try reader["lastModifiedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
+    }
+}
+
+extension WellArchitectedClientTypes.AgentRecommendationGenerationSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.AgentRecommendationGenerationSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WellArchitectedClientTypes.AgentRecommendationGenerationSummary()
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.profileArn = try reader["profileArn"].readIfPresent() ?? ""
+        value.name = try reader["name"].readIfPresent()
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.estimatedCompletionTime = try reader["estimatedCompletionTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.createdBy = try reader["createdBy"].readIfPresent() ?? ""
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.lastModifiedBy = try reader["lastModifiedBy"].readIfPresent()
+        value.lastModifiedAt = try reader["lastModifiedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
+    }
+}
+
+extension WellArchitectedClientTypes.AgentRecommendationItemSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.AgentRecommendationItemSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WellArchitectedClientTypes.AgentRecommendationItemSummary()
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.recommendationArn = try reader["recommendationArn"].readIfPresent() ?? ""
+        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
+        value.metadata = try reader["metadata"].readIfPresent() ?? [:]
+        value.createdBy = try reader["createdBy"].readIfPresent() ?? ""
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.lastModifiedBy = try reader["lastModifiedBy"].readIfPresent()
+        value.lastModifiedAt = try reader["lastModifiedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
+    }
+}
+
+extension WellArchitectedClientTypes.AgentRecommendationRemediation {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.AgentRecommendationRemediation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WellArchitectedClientTypes.AgentRecommendationRemediation()
+        value.recommendationArn = try reader["recommendationArn"].readIfPresent() ?? ""
+        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
+        value.steps = try reader["steps"].readListIfPresent(memberReadingClosure: WellArchitectedClientTypes.RemediationStep.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.resourceLinks = try reader["resourceLinks"].readListIfPresent(memberReadingClosure: WellArchitectedClientTypes.ResourceLink.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.createdBy = try reader["createdBy"].readIfPresent() ?? ""
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.lastModifiedBy = try reader["lastModifiedBy"].readIfPresent()
+        value.lastModifiedAt = try reader["lastModifiedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
+    }
+}
+
+extension WellArchitectedClientTypes.AgentRecommendationSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.AgentRecommendationSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WellArchitectedClientTypes.AgentRecommendationSummary()
+        value.recommendationArn = try reader["recommendationArn"].readIfPresent() ?? ""
+        value.profileArn = try reader["profileArn"].readIfPresent() ?? ""
+        value.generationId = try reader["generationId"].readIfPresent()
+        value.title = try reader["title"].readIfPresent() ?? ""
+        value.description = try reader["description"].readIfPresent() ?? ""
+        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
+        value.pillar = try reader["pillar"].readIfPresent() ?? .sdkUnknown("")
+        value.priority = try reader["priority"].readIfPresent() ?? .sdkUnknown("")
+        value.effort = try reader["effort"].readIfPresent() ?? .sdkUnknown("")
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.state = try reader["state"].readIfPresent() ?? .sdkUnknown("")
+        value.updateReason = try reader["updateReason"].readIfPresent()
+        value.impact = try reader["impact"].readIfPresent() ?? .sdkUnknown("")
+        value.roi = try reader["roi"].readIfPresent(with: WellArchitectedClientTypes.Roi.read(from:))
+        value.numberOfResources = try reader["numberOfResources"].readIfPresent()
+        value.awsServices = try reader["awsServices"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.businessUnits = try reader["businessUnits"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.applications = try reader["applications"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.createdBy = try reader["createdBy"].readIfPresent() ?? ""
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.lastModifiedBy = try reader["lastModifiedBy"].readIfPresent()
+        value.lastModifiedAt = try reader["lastModifiedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
+    }
+}
+
+extension WellArchitectedClientTypes.AggregationConfiguration {
+
+    static func write(value: WellArchitectedClientTypes.AggregationConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["accessRoleArn"].write(value.accessRoleArn)
+        try writer["accountId"].write(value.accountId)
+        try writer["regions"].writeList(value.regions, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.AggregationConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WellArchitectedClientTypes.AggregationConfiguration()
+        value.accountId = try reader["accountId"].readIfPresent() ?? ""
+        value.regions = try reader["regions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.accessRoleArn = try reader["accessRoleArn"].readIfPresent() ?? ""
         return value
     }
 }
@@ -10876,26 +14878,75 @@ extension WellArchitectedClientTypes.Answer {
     }
 }
 
-extension WellArchitectedClientTypes.JiraConfiguration {
+extension WellArchitectedClientTypes.AnswerSummary {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.JiraConfiguration {
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.AnswerSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WellArchitectedClientTypes.JiraConfiguration()
-        value.jiraIssueUrl = try reader["JiraIssueUrl"].readIfPresent()
-        value.lastSyncedTime = try reader["LastSyncedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        var value = WellArchitectedClientTypes.AnswerSummary()
+        value.questionId = try reader["QuestionId"].readIfPresent()
+        value.pillarId = try reader["PillarId"].readIfPresent()
+        value.questionTitle = try reader["QuestionTitle"].readIfPresent()
+        value.choices = try reader["Choices"].readListIfPresent(memberReadingClosure: WellArchitectedClientTypes.Choice.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.selectedChoices = try reader["SelectedChoices"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.choiceAnswerSummaries = try reader["ChoiceAnswerSummaries"].readListIfPresent(memberReadingClosure: WellArchitectedClientTypes.ChoiceAnswerSummary.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.isApplicable = try reader["IsApplicable"].readIfPresent()
+        value.risk = try reader["Risk"].readIfPresent()
+        value.reason = try reader["Reason"].readIfPresent()
+        value.questionType = try reader["QuestionType"].readIfPresent()
+        value.jiraConfiguration = try reader["JiraConfiguration"].readIfPresent(with: WellArchitectedClientTypes.JiraConfiguration.read(from:))
         return value
     }
 }
 
-extension WellArchitectedClientTypes.ChoiceAnswer {
+extension WellArchitectedClientTypes.BestPractice {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.ChoiceAnswer {
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.BestPractice {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WellArchitectedClientTypes.ChoiceAnswer()
+        var value = WellArchitectedClientTypes.BestPractice()
+        value.choiceId = try reader["ChoiceId"].readIfPresent()
+        value.choiceTitle = try reader["ChoiceTitle"].readIfPresent()
+        return value
+    }
+}
+
+extension WellArchitectedClientTypes.CheckDetail {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.CheckDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WellArchitectedClientTypes.CheckDetail()
+        value.id = try reader["Id"].readIfPresent()
+        value.name = try reader["Name"].readIfPresent()
+        value.description = try reader["Description"].readIfPresent()
+        value.provider = try reader["Provider"].readIfPresent()
+        value.lensArn = try reader["LensArn"].readIfPresent()
+        value.pillarId = try reader["PillarId"].readIfPresent()
+        value.questionId = try reader["QuestionId"].readIfPresent()
         value.choiceId = try reader["ChoiceId"].readIfPresent()
         value.status = try reader["Status"].readIfPresent()
+        value.accountId = try reader["AccountId"].readIfPresent()
+        value.flaggedResources = try reader["FlaggedResources"].readIfPresent()
         value.reason = try reader["Reason"].readIfPresent()
-        value.notes = try reader["Notes"].readIfPresent()
+        value.updatedAt = try reader["UpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension WellArchitectedClientTypes.CheckSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.CheckSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WellArchitectedClientTypes.CheckSummary()
+        value.id = try reader["Id"].readIfPresent()
+        value.name = try reader["Name"].readIfPresent()
+        value.provider = try reader["Provider"].readIfPresent()
+        value.description = try reader["Description"].readIfPresent()
+        value.updatedAt = try reader["UpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lensArn = try reader["LensArn"].readIfPresent()
+        value.pillarId = try reader["PillarId"].readIfPresent()
+        value.questionId = try reader["QuestionId"].readIfPresent()
+        value.choiceId = try reader["ChoiceId"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        value.accountSummary = try reader["AccountSummary"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
 }
@@ -10915,13 +14966,27 @@ extension WellArchitectedClientTypes.Choice {
     }
 }
 
-extension WellArchitectedClientTypes.AdditionalResources {
+extension WellArchitectedClientTypes.ChoiceAnswer {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.AdditionalResources {
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.ChoiceAnswer {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WellArchitectedClientTypes.AdditionalResources()
-        value.type = try reader["Type"].readIfPresent()
-        value.content = try reader["Content"].readListIfPresent(memberReadingClosure: WellArchitectedClientTypes.ChoiceContent.read(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = WellArchitectedClientTypes.ChoiceAnswer()
+        value.choiceId = try reader["ChoiceId"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        value.reason = try reader["Reason"].readIfPresent()
+        value.notes = try reader["Notes"].readIfPresent()
+        return value
+    }
+}
+
+extension WellArchitectedClientTypes.ChoiceAnswerSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.ChoiceAnswerSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WellArchitectedClientTypes.ChoiceAnswerSummary()
+        value.choiceId = try reader["ChoiceId"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        value.reason = try reader["Reason"].readIfPresent()
         return value
     }
 }
@@ -10934,6 +14999,28 @@ extension WellArchitectedClientTypes.ChoiceContent {
         value.displayText = try reader["DisplayText"].readIfPresent()
         value.url = try reader["Url"].readIfPresent()
         return value
+    }
+}
+
+extension WellArchitectedClientTypes.ChoiceImprovementPlan {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.ChoiceImprovementPlan {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WellArchitectedClientTypes.ChoiceImprovementPlan()
+        value.choiceId = try reader["ChoiceId"].readIfPresent()
+        value.displayText = try reader["DisplayText"].readIfPresent()
+        value.improvementPlanUrl = try reader["ImprovementPlanUrl"].readIfPresent()
+        return value
+    }
+}
+
+extension WellArchitectedClientTypes.ChoiceUpdate {
+
+    static func write(value: WellArchitectedClientTypes.ChoiceUpdate?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Notes"].write(value.notes)
+        try writer["Reason"].write(value.reason)
+        try writer["Status"].write(value.status)
     }
 }
 
@@ -10954,64 +15041,169 @@ extension WellArchitectedClientTypes.ConsolidatedReportMetric {
     }
 }
 
-extension WellArchitectedClientTypes.LensMetric {
+extension WellArchitectedClientTypes.ContextContent {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.LensMetric {
+    static func write(value: WellArchitectedClientTypes.ContextContent?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["accountIds"].writeList(value.accountIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["additionalContext"].write(value.additionalContext)
+        try writer["applicationOverview"].write(value.applicationOverview)
+        try writer["applicationType"].write(value.applicationType)
+        try writer["architectureOverview"].write(value.architectureOverview)
+        try writer["awsServices"].writeList(value.awsServices, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["criticality"].write(value.criticality)
+        try writer["industry"].write(value.industry)
+        try writer["regions"].writeList(value.regions, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["resourceTags"].writeList(value.resourceTags, memberWritingClosure: WellArchitectedClientTypes.ContextResourceTag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["resourceTypes"].writeList(value.resourceTypes, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.ContextContent {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WellArchitectedClientTypes.LensMetric()
-        value.lensArn = try reader["LensArn"].readIfPresent()
-        value.pillars = try reader["Pillars"].readListIfPresent(memberReadingClosure: WellArchitectedClientTypes.PillarMetric.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.riskCounts = try reader["RiskCounts"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        var value = WellArchitectedClientTypes.ContextContent()
+        value.accountIds = try reader["accountIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.regions = try reader["regions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.awsServices = try reader["awsServices"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.resourceTypes = try reader["resourceTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.resourceTags = try reader["resourceTags"].readListIfPresent(memberReadingClosure: WellArchitectedClientTypes.ContextResourceTag.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.applicationOverview = try reader["applicationOverview"].readIfPresent()
+        value.industry = try reader["industry"].readIfPresent()
+        value.applicationType = try reader["applicationType"].readIfPresent()
+        value.criticality = try reader["criticality"].readIfPresent()
+        value.architectureOverview = try reader["architectureOverview"].readIfPresent()
+        value.additionalContext = try reader["additionalContext"].readIfPresent()
         return value
     }
 }
 
-extension WellArchitectedClientTypes.PillarMetric {
+extension WellArchitectedClientTypes.ContextResourceTag {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.PillarMetric {
+    static func write(value: WellArchitectedClientTypes.ContextResourceTag?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["key"].write(value.key)
+        try writer["value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.ContextResourceTag {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WellArchitectedClientTypes.PillarMetric()
-        value.pillarId = try reader["PillarId"].readIfPresent()
-        value.riskCounts = try reader["RiskCounts"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.questions = try reader["Questions"].readListIfPresent(memberReadingClosure: WellArchitectedClientTypes.QuestionMetric.read(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = WellArchitectedClientTypes.ContextResourceTag()
+        value.key = try reader["key"].readIfPresent() ?? ""
+        value.value = try reader["value"].readIfPresent() ?? ""
         return value
     }
 }
 
-extension WellArchitectedClientTypes.QuestionMetric {
+extension WellArchitectedClientTypes.ContextSummary {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.QuestionMetric {
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.ContextSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WellArchitectedClientTypes.QuestionMetric()
+        var value = WellArchitectedClientTypes.ContextSummary()
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.profileArn = try reader["profileArn"].readIfPresent() ?? ""
+        value.title = try reader["title"].readIfPresent() ?? ""
+        value.contextType = try reader["contextType"].readIfPresent() ?? .sdkUnknown("")
+        value.content = try reader["content"].readIfPresent(with: WellArchitectedClientTypes.ContextContent.read(from:))
+        value.applicationType = try reader["applicationType"].readIfPresent()
+        value.criticality = try reader["criticality"].readIfPresent()
+        value.createdBy = try reader["createdBy"].readIfPresent() ?? ""
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.lastModifiedBy = try reader["lastModifiedBy"].readIfPresent()
+        value.lastModifiedAt = try reader["lastModifiedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
+    }
+}
+
+extension WellArchitectedClientTypes.CrossPillarBenefit {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.CrossPillarBenefit {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WellArchitectedClientTypes.CrossPillarBenefit()
+        value.pillar = try reader["pillar"].readIfPresent() ?? .sdkUnknown("")
+        value.title = try reader["title"].readIfPresent() ?? ""
+        value.description = try reader["description"].readIfPresent() ?? ""
+        value.impact = try reader["impact"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension WellArchitectedClientTypes.ErrorDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.ErrorDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WellArchitectedClientTypes.ErrorDetails()
+        value.code = try reader["code"].readIfPresent() ?? ""
+        value.message = try reader["message"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension WellArchitectedClientTypes.GoalSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.GoalSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WellArchitectedClientTypes.GoalSummary()
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.profileArn = try reader["profileArn"].readIfPresent() ?? ""
+        value.pillars = try reader["pillars"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<WellArchitectedClientTypes.Pillar>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.title = try reader["title"].readIfPresent() ?? ""
+        value.description = try reader["description"].readIfPresent()
+        value.createdBy = try reader["createdBy"].readIfPresent() ?? ""
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.lastModifiedBy = try reader["lastModifiedBy"].readIfPresent()
+        value.lastModifiedAt = try reader["lastModifiedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
+    }
+}
+
+extension WellArchitectedClientTypes.ImprovementSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.ImprovementSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WellArchitectedClientTypes.ImprovementSummary()
         value.questionId = try reader["QuestionId"].readIfPresent()
+        value.pillarId = try reader["PillarId"].readIfPresent()
+        value.questionTitle = try reader["QuestionTitle"].readIfPresent()
         value.risk = try reader["Risk"].readIfPresent()
-        value.bestPractices = try reader["BestPractices"].readListIfPresent(memberReadingClosure: WellArchitectedClientTypes.BestPractice.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.improvementPlanUrl = try reader["ImprovementPlanUrl"].readIfPresent()
+        value.improvementPlans = try reader["ImprovementPlans"].readListIfPresent(memberReadingClosure: WellArchitectedClientTypes.ChoiceImprovementPlan.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.jiraConfiguration = try reader["JiraConfiguration"].readIfPresent(with: WellArchitectedClientTypes.JiraConfiguration.read(from:))
         return value
     }
 }
 
-extension WellArchitectedClientTypes.BestPractice {
+extension WellArchitectedClientTypes.Insight {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.BestPractice {
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.Insight {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WellArchitectedClientTypes.BestPractice()
-        value.choiceId = try reader["ChoiceId"].readIfPresent()
-        value.choiceTitle = try reader["ChoiceTitle"].readIfPresent()
+        var value = WellArchitectedClientTypes.Insight()
+        value.usagePattern = try reader["usagePattern"].readIfPresent() ?? ""
+        value.signalsDetected = try reader["signalsDetected"].readIfPresent()
         return value
     }
 }
 
-extension WellArchitectedClientTypes.AccountJiraConfigurationOutput {
+extension WellArchitectedClientTypes.JiraConfiguration {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.AccountJiraConfigurationOutput {
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.JiraConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WellArchitectedClientTypes.AccountJiraConfigurationOutput()
-        value.integrationStatus = try reader["IntegrationStatus"].readIfPresent()
-        value.issueManagementStatus = try reader["IssueManagementStatus"].readIfPresent()
-        value.issueManagementType = try reader["IssueManagementType"].readIfPresent()
-        value.subdomain = try reader["Subdomain"].readIfPresent()
-        value.jiraProjectKey = try reader["JiraProjectKey"].readIfPresent()
-        value.statusMessage = try reader["StatusMessage"].readIfPresent()
+        var value = WellArchitectedClientTypes.JiraConfiguration()
+        value.jiraIssueUrl = try reader["JiraIssueUrl"].readIfPresent()
+        value.lastSyncedTime = try reader["LastSyncedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension WellArchitectedClientTypes.JiraSelectedQuestionConfiguration {
+
+    static func write(value: WellArchitectedClientTypes.JiraSelectedQuestionConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["SelectedPillars"].writeList(value.selectedPillars, memberWritingClosure: WellArchitectedClientTypes.SelectedPillar.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.JiraSelectedQuestionConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WellArchitectedClientTypes.JiraSelectedQuestionConfiguration()
+        value.selectedPillars = try reader["SelectedPillars"].readListIfPresent(memberReadingClosure: WellArchitectedClientTypes.SelectedPillar.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -11028,6 +15220,18 @@ extension WellArchitectedClientTypes.Lens {
         value.owner = try reader["Owner"].readIfPresent()
         value.shareInvitationId = try reader["ShareInvitationId"].readIfPresent()
         value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension WellArchitectedClientTypes.LensMetric {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.LensMetric {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WellArchitectedClientTypes.LensMetric()
+        value.lensArn = try reader["LensArn"].readIfPresent()
+        value.pillars = try reader["Pillars"].readListIfPresent(memberReadingClosure: WellArchitectedClientTypes.PillarMetric.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.riskCounts = try reader["RiskCounts"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
 }
@@ -11054,63 +15258,6 @@ extension WellArchitectedClientTypes.LensReview {
     }
 }
 
-extension WellArchitectedClientTypes.WorkloadProfile {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.WorkloadProfile {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WellArchitectedClientTypes.WorkloadProfile()
-        value.profileArn = try reader["ProfileArn"].readIfPresent()
-        value.profileVersion = try reader["ProfileVersion"].readIfPresent()
-        return value
-    }
-}
-
-extension WellArchitectedClientTypes.JiraSelectedQuestionConfiguration {
-
-    static func write(value: WellArchitectedClientTypes.JiraSelectedQuestionConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["SelectedPillars"].writeList(value.selectedPillars, memberWritingClosure: WellArchitectedClientTypes.SelectedPillar.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.JiraSelectedQuestionConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WellArchitectedClientTypes.JiraSelectedQuestionConfiguration()
-        value.selectedPillars = try reader["SelectedPillars"].readListIfPresent(memberReadingClosure: WellArchitectedClientTypes.SelectedPillar.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension WellArchitectedClientTypes.SelectedPillar {
-
-    static func write(value: WellArchitectedClientTypes.SelectedPillar?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["PillarId"].write(value.pillarId)
-        try writer["SelectedQuestionIds"].writeList(value.selectedQuestionIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.SelectedPillar {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WellArchitectedClientTypes.SelectedPillar()
-        value.pillarId = try reader["PillarId"].readIfPresent()
-        value.selectedQuestionIds = try reader["SelectedQuestionIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension WellArchitectedClientTypes.PillarReviewSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.PillarReviewSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WellArchitectedClientTypes.PillarReviewSummary()
-        value.pillarId = try reader["PillarId"].readIfPresent()
-        value.pillarName = try reader["PillarName"].readIfPresent()
-        value.notes = try reader["Notes"].readIfPresent()
-        value.riskCounts = try reader["RiskCounts"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.prioritizedRiskCounts = try reader["PrioritizedRiskCounts"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
 extension WellArchitectedClientTypes.LensReviewReport {
 
     static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.LensReviewReport {
@@ -11123,37 +15270,69 @@ extension WellArchitectedClientTypes.LensReviewReport {
     }
 }
 
-extension WellArchitectedClientTypes.VersionDifferences {
+extension WellArchitectedClientTypes.LensReviewSummary {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.VersionDifferences {
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.LensReviewSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WellArchitectedClientTypes.VersionDifferences()
-        value.pillarDifferences = try reader["PillarDifferences"].readListIfPresent(memberReadingClosure: WellArchitectedClientTypes.PillarDifference.read(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = WellArchitectedClientTypes.LensReviewSummary()
+        value.lensAlias = try reader["LensAlias"].readIfPresent()
+        value.lensArn = try reader["LensArn"].readIfPresent()
+        value.lensVersion = try reader["LensVersion"].readIfPresent()
+        value.lensName = try reader["LensName"].readIfPresent()
+        value.lensStatus = try reader["LensStatus"].readIfPresent()
+        value.updatedAt = try reader["UpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.riskCounts = try reader["RiskCounts"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.profiles = try reader["Profiles"].readListIfPresent(memberReadingClosure: WellArchitectedClientTypes.WorkloadProfile.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.prioritizedRiskCounts = try reader["PrioritizedRiskCounts"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
 }
 
-extension WellArchitectedClientTypes.PillarDifference {
+extension WellArchitectedClientTypes.LensShareSummary {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.PillarDifference {
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.LensShareSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WellArchitectedClientTypes.PillarDifference()
-        value.pillarId = try reader["PillarId"].readIfPresent()
-        value.pillarName = try reader["PillarName"].readIfPresent()
-        value.differenceStatus = try reader["DifferenceStatus"].readIfPresent()
-        value.questionDifferences = try reader["QuestionDifferences"].readListIfPresent(memberReadingClosure: WellArchitectedClientTypes.QuestionDifference.read(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = WellArchitectedClientTypes.LensShareSummary()
+        value.shareId = try reader["ShareId"].readIfPresent()
+        value.sharedWith = try reader["SharedWith"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        value.statusMessage = try reader["StatusMessage"].readIfPresent()
         return value
     }
 }
 
-extension WellArchitectedClientTypes.QuestionDifference {
+extension WellArchitectedClientTypes.LensSummary {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.QuestionDifference {
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.LensSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WellArchitectedClientTypes.QuestionDifference()
-        value.questionId = try reader["QuestionId"].readIfPresent()
-        value.questionTitle = try reader["QuestionTitle"].readIfPresent()
-        value.differenceStatus = try reader["DifferenceStatus"].readIfPresent()
+        var value = WellArchitectedClientTypes.LensSummary()
+        value.lensArn = try reader["LensArn"].readIfPresent()
+        value.lensAlias = try reader["LensAlias"].readIfPresent()
+        value.lensName = try reader["LensName"].readIfPresent()
+        value.lensType = try reader["LensType"].readIfPresent()
+        value.description = try reader["Description"].readIfPresent()
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.updatedAt = try reader["UpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lensVersion = try reader["LensVersion"].readIfPresent()
+        value.owner = try reader["Owner"].readIfPresent()
+        value.lensStatus = try reader["LensStatus"].readIfPresent()
+        return value
+    }
+}
+
+extension WellArchitectedClientTypes.LensUpgradeSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.LensUpgradeSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WellArchitectedClientTypes.LensUpgradeSummary()
+        value.workloadId = try reader["WorkloadId"].readIfPresent()
+        value.workloadName = try reader["WorkloadName"].readIfPresent()
+        value.lensAlias = try reader["LensAlias"].readIfPresent()
+        value.lensArn = try reader["LensArn"].readIfPresent()
+        value.currentLensVersion = try reader["CurrentLensVersion"].readIfPresent()
+        value.latestLensVersion = try reader["LatestLensVersion"].readIfPresent()
+        value.resourceArn = try reader["ResourceArn"].readIfPresent()
+        value.resourceName = try reader["ResourceName"].readIfPresent()
         return value
     }
 }
@@ -11171,69 +15350,82 @@ extension WellArchitectedClientTypes.Milestone {
     }
 }
 
-extension WellArchitectedClientTypes.Workload {
+extension WellArchitectedClientTypes.MilestoneSummary {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.Workload {
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.MilestoneSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WellArchitectedClientTypes.Workload()
-        value.workloadId = try reader["WorkloadId"].readIfPresent()
-        value.workloadArn = try reader["WorkloadArn"].readIfPresent()
-        value.workloadName = try reader["WorkloadName"].readIfPresent()
-        value.description = try reader["Description"].readIfPresent()
-        value.environment = try reader["Environment"].readIfPresent()
-        value.updatedAt = try reader["UpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.accountIds = try reader["AccountIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.awsRegions = try reader["AwsRegions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.nonAwsRegions = try reader["NonAwsRegions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.architecturalDesign = try reader["ArchitecturalDesign"].readIfPresent()
-        value.reviewOwner = try reader["ReviewOwner"].readIfPresent()
-        value.reviewRestrictionDate = try reader["ReviewRestrictionDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.isReviewOwnerUpdateAcknowledged = try reader["IsReviewOwnerUpdateAcknowledged"].readIfPresent()
-        value.industryType = try reader["IndustryType"].readIfPresent()
-        value.industry = try reader["Industry"].readIfPresent()
-        value.notes = try reader["Notes"].readIfPresent()
-        value.improvementStatus = try reader["ImprovementStatus"].readIfPresent()
-        value.riskCounts = try reader["RiskCounts"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.pillarPriorities = try reader["PillarPriorities"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.lenses = try reader["Lenses"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.owner = try reader["Owner"].readIfPresent()
-        value.shareInvitationId = try reader["ShareInvitationId"].readIfPresent()
-        value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.discoveryConfig = try reader["DiscoveryConfig"].readIfPresent(with: WellArchitectedClientTypes.WorkloadDiscoveryConfig.read(from:))
-        value.applications = try reader["Applications"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.profiles = try reader["Profiles"].readListIfPresent(memberReadingClosure: WellArchitectedClientTypes.WorkloadProfile.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.prioritizedRiskCounts = try reader["PrioritizedRiskCounts"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.jiraConfiguration = try reader["JiraConfiguration"].readIfPresent(with: WellArchitectedClientTypes.WorkloadJiraConfigurationOutput.read(from:))
+        var value = WellArchitectedClientTypes.MilestoneSummary()
+        value.milestoneNumber = try reader["MilestoneNumber"].readIfPresent()
+        value.milestoneName = try reader["MilestoneName"].readIfPresent()
+        value.recordedAt = try reader["RecordedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.workloadSummary = try reader["WorkloadSummary"].readIfPresent(with: WellArchitectedClientTypes.WorkloadSummary.read(from:))
         return value
     }
 }
 
-extension WellArchitectedClientTypes.WorkloadJiraConfigurationOutput {
+extension WellArchitectedClientTypes.NotificationSummary {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.WorkloadJiraConfigurationOutput {
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.NotificationSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WellArchitectedClientTypes.WorkloadJiraConfigurationOutput()
-        value.issueManagementStatus = try reader["IssueManagementStatus"].readIfPresent()
-        value.issueManagementType = try reader["IssueManagementType"].readIfPresent()
-        value.jiraProjectKey = try reader["JiraProjectKey"].readIfPresent()
-        value.statusMessage = try reader["StatusMessage"].readIfPresent()
+        var value = WellArchitectedClientTypes.NotificationSummary()
+        value.type = try reader["Type"].readIfPresent()
+        value.lensUpgradeSummary = try reader["LensUpgradeSummary"].readIfPresent(with: WellArchitectedClientTypes.LensUpgradeSummary.read(from:))
         return value
     }
 }
 
-extension WellArchitectedClientTypes.WorkloadDiscoveryConfig {
+extension WellArchitectedClientTypes.PillarDifference {
 
-    static func write(value: WellArchitectedClientTypes.WorkloadDiscoveryConfig?, to writer: SmithyJSON.Writer) throws {
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.PillarDifference {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WellArchitectedClientTypes.PillarDifference()
+        value.pillarId = try reader["PillarId"].readIfPresent()
+        value.pillarName = try reader["PillarName"].readIfPresent()
+        value.differenceStatus = try reader["DifferenceStatus"].readIfPresent()
+        value.questionDifferences = try reader["QuestionDifferences"].readListIfPresent(memberReadingClosure: WellArchitectedClientTypes.QuestionDifference.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension WellArchitectedClientTypes.PillarItem {
+
+    static func write(value: WellArchitectedClientTypes.PillarItem?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["TrustedAdvisorIntegrationStatus"].write(value.trustedAdvisorIntegrationStatus)
-        try writer["WorkloadResourceDefinition"].writeList(value.workloadResourceDefinition, memberWritingClosure: SmithyReadWrite.WritingClosureBox<WellArchitectedClientTypes.DefinitionType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["ids"].writeList(value.ids, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["pillar"].write(value.pillar)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.WorkloadDiscoveryConfig {
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.PillarItem {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WellArchitectedClientTypes.WorkloadDiscoveryConfig()
-        value.trustedAdvisorIntegrationStatus = try reader["TrustedAdvisorIntegrationStatus"].readIfPresent()
-        value.workloadResourceDefinition = try reader["WorkloadResourceDefinition"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<WellArchitectedClientTypes.DefinitionType>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = WellArchitectedClientTypes.PillarItem()
+        value.pillar = try reader["pillar"].readIfPresent() ?? .sdkUnknown("")
+        value.ids = try reader["ids"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension WellArchitectedClientTypes.PillarMetric {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.PillarMetric {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WellArchitectedClientTypes.PillarMetric()
+        value.pillarId = try reader["PillarId"].readIfPresent()
+        value.riskCounts = try reader["RiskCounts"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.questions = try reader["Questions"].readListIfPresent(memberReadingClosure: WellArchitectedClientTypes.QuestionMetric.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension WellArchitectedClientTypes.PillarReviewSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.PillarReviewSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WellArchitectedClientTypes.PillarReviewSummary()
+        value.pillarId = try reader["PillarId"].readIfPresent()
+        value.pillarName = try reader["PillarName"].readIfPresent()
+        value.notes = try reader["Notes"].readIfPresent()
+        value.riskCounts = try reader["RiskCounts"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.prioritizedRiskCounts = try reader["PrioritizedRiskCounts"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
 }
@@ -11257,6 +15449,34 @@ extension WellArchitectedClientTypes.Profile {
     }
 }
 
+extension WellArchitectedClientTypes.ProfileChoice {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.ProfileChoice {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WellArchitectedClientTypes.ProfileChoice()
+        value.choiceId = try reader["ChoiceId"].readIfPresent()
+        value.choiceTitle = try reader["ChoiceTitle"].readIfPresent()
+        value.choiceDescription = try reader["ChoiceDescription"].readIfPresent()
+        return value
+    }
+}
+
+extension WellArchitectedClientTypes.ProfileNotificationSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.ProfileNotificationSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WellArchitectedClientTypes.ProfileNotificationSummary()
+        value.currentProfileVersion = try reader["CurrentProfileVersion"].readIfPresent()
+        value.latestProfileVersion = try reader["LatestProfileVersion"].readIfPresent()
+        value.type = try reader["Type"].readIfPresent()
+        value.profileArn = try reader["ProfileArn"].readIfPresent()
+        value.profileName = try reader["ProfileName"].readIfPresent()
+        value.workloadId = try reader["WorkloadId"].readIfPresent()
+        value.workloadName = try reader["WorkloadName"].readIfPresent()
+        return value
+    }
+}
+
 extension WellArchitectedClientTypes.ProfileQuestion {
 
     static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.ProfileQuestion {
@@ -11273,14 +15493,40 @@ extension WellArchitectedClientTypes.ProfileQuestion {
     }
 }
 
-extension WellArchitectedClientTypes.ProfileChoice {
+extension WellArchitectedClientTypes.ProfileQuestionUpdate {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.ProfileChoice {
+    static func write(value: WellArchitectedClientTypes.ProfileQuestionUpdate?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["QuestionId"].write(value.questionId)
+        try writer["SelectedChoiceIds"].writeList(value.selectedChoiceIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension WellArchitectedClientTypes.ProfileShareSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.ProfileShareSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WellArchitectedClientTypes.ProfileChoice()
-        value.choiceId = try reader["ChoiceId"].readIfPresent()
-        value.choiceTitle = try reader["ChoiceTitle"].readIfPresent()
-        value.choiceDescription = try reader["ChoiceDescription"].readIfPresent()
+        var value = WellArchitectedClientTypes.ProfileShareSummary()
+        value.shareId = try reader["ShareId"].readIfPresent()
+        value.sharedWith = try reader["SharedWith"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        value.statusMessage = try reader["StatusMessage"].readIfPresent()
+        return value
+    }
+}
+
+extension WellArchitectedClientTypes.ProfileSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.ProfileSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WellArchitectedClientTypes.ProfileSummary()
+        value.profileArn = try reader["ProfileArn"].readIfPresent()
+        value.profileVersion = try reader["ProfileVersion"].readIfPresent()
+        value.profileName = try reader["ProfileName"].readIfPresent()
+        value.profileDescription = try reader["ProfileDescription"].readIfPresent()
+        value.owner = try reader["Owner"].readIfPresent()
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.updatedAt = try reader["UpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         return value
     }
 }
@@ -11294,6 +15540,18 @@ extension WellArchitectedClientTypes.ProfileTemplate {
         value.templateQuestions = try reader["TemplateQuestions"].readListIfPresent(memberReadingClosure: WellArchitectedClientTypes.ProfileTemplateQuestion.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.updatedAt = try reader["UpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension WellArchitectedClientTypes.ProfileTemplateChoice {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.ProfileTemplateChoice {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WellArchitectedClientTypes.ProfileTemplateChoice()
+        value.choiceId = try reader["ChoiceId"].readIfPresent()
+        value.choiceTitle = try reader["ChoiceTitle"].readIfPresent()
+        value.choiceDescription = try reader["ChoiceDescription"].readIfPresent()
         return value
     }
 }
@@ -11313,14 +15571,81 @@ extension WellArchitectedClientTypes.ProfileTemplateQuestion {
     }
 }
 
-extension WellArchitectedClientTypes.ProfileTemplateChoice {
+extension WellArchitectedClientTypes.Progress {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.ProfileTemplateChoice {
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.Progress {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WellArchitectedClientTypes.ProfileTemplateChoice()
-        value.choiceId = try reader["ChoiceId"].readIfPresent()
-        value.choiceTitle = try reader["ChoiceTitle"].readIfPresent()
-        value.choiceDescription = try reader["ChoiceDescription"].readIfPresent()
+        var value = WellArchitectedClientTypes.Progress()
+        value.stepsCompleted = try reader["stepsCompleted"].readIfPresent() ?? 0
+        value.totalSteps = try reader["totalSteps"].readIfPresent() ?? 0
+        value.completionPercentage = try reader["completionPercentage"].readIfPresent() ?? 0.0
+        return value
+    }
+}
+
+extension WellArchitectedClientTypes.QuestionDifference {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.QuestionDifference {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WellArchitectedClientTypes.QuestionDifference()
+        value.questionId = try reader["QuestionId"].readIfPresent()
+        value.questionTitle = try reader["QuestionTitle"].readIfPresent()
+        value.differenceStatus = try reader["DifferenceStatus"].readIfPresent()
+        return value
+    }
+}
+
+extension WellArchitectedClientTypes.QuestionMetric {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.QuestionMetric {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WellArchitectedClientTypes.QuestionMetric()
+        value.questionId = try reader["QuestionId"].readIfPresent()
+        value.risk = try reader["Risk"].readIfPresent()
+        value.bestPractices = try reader["BestPractices"].readListIfPresent(memberReadingClosure: WellArchitectedClientTypes.BestPractice.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension WellArchitectedClientTypes.RecommendationGoal {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.RecommendationGoal {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WellArchitectedClientTypes.RecommendationGoal()
+        value.title = try reader["title"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension WellArchitectedClientTypes.RemediationStep {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.RemediationStep {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WellArchitectedClientTypes.RemediationStep()
+        value.title = try reader["title"].readIfPresent()
+        value.content = try reader["content"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension WellArchitectedClientTypes.RemediationSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.RemediationSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WellArchitectedClientTypes.RemediationSummary()
+        value.recommendation = try reader["recommendation"].readIfPresent() ?? ""
+        value.steps = try reader["steps"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension WellArchitectedClientTypes.ResourceLink {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.ResourceLink {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WellArchitectedClientTypes.ResourceLink()
+        value.url = try reader["url"].readIfPresent() ?? ""
+        value.title = try reader["title"].readIfPresent()
         return value
     }
 }
@@ -11368,6 +15693,25 @@ extension WellArchitectedClientTypes.ReviewTemplateAnswer {
     }
 }
 
+extension WellArchitectedClientTypes.ReviewTemplateAnswerSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.ReviewTemplateAnswerSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WellArchitectedClientTypes.ReviewTemplateAnswerSummary()
+        value.questionId = try reader["QuestionId"].readIfPresent()
+        value.pillarId = try reader["PillarId"].readIfPresent()
+        value.questionTitle = try reader["QuestionTitle"].readIfPresent()
+        value.choices = try reader["Choices"].readListIfPresent(memberReadingClosure: WellArchitectedClientTypes.Choice.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.selectedChoices = try reader["SelectedChoices"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.choiceAnswerSummaries = try reader["ChoiceAnswerSummaries"].readListIfPresent(memberReadingClosure: WellArchitectedClientTypes.ChoiceAnswerSummary.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.isApplicable = try reader["IsApplicable"].readIfPresent()
+        value.answerStatus = try reader["AnswerStatus"].readIfPresent()
+        value.reason = try reader["Reason"].readIfPresent()
+        value.questionType = try reader["QuestionType"].readIfPresent()
+        return value
+    }
+}
+
 extension WellArchitectedClientTypes.ReviewTemplateLensReview {
 
     static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.ReviewTemplateLensReview {
@@ -11400,282 +15744,6 @@ extension WellArchitectedClientTypes.ReviewTemplatePillarReviewSummary {
     }
 }
 
-extension WellArchitectedClientTypes.AnswerSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.AnswerSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WellArchitectedClientTypes.AnswerSummary()
-        value.questionId = try reader["QuestionId"].readIfPresent()
-        value.pillarId = try reader["PillarId"].readIfPresent()
-        value.questionTitle = try reader["QuestionTitle"].readIfPresent()
-        value.choices = try reader["Choices"].readListIfPresent(memberReadingClosure: WellArchitectedClientTypes.Choice.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.selectedChoices = try reader["SelectedChoices"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.choiceAnswerSummaries = try reader["ChoiceAnswerSummaries"].readListIfPresent(memberReadingClosure: WellArchitectedClientTypes.ChoiceAnswerSummary.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.isApplicable = try reader["IsApplicable"].readIfPresent()
-        value.risk = try reader["Risk"].readIfPresent()
-        value.reason = try reader["Reason"].readIfPresent()
-        value.questionType = try reader["QuestionType"].readIfPresent()
-        value.jiraConfiguration = try reader["JiraConfiguration"].readIfPresent(with: WellArchitectedClientTypes.JiraConfiguration.read(from:))
-        return value
-    }
-}
-
-extension WellArchitectedClientTypes.ChoiceAnswerSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.ChoiceAnswerSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WellArchitectedClientTypes.ChoiceAnswerSummary()
-        value.choiceId = try reader["ChoiceId"].readIfPresent()
-        value.status = try reader["Status"].readIfPresent()
-        value.reason = try reader["Reason"].readIfPresent()
-        return value
-    }
-}
-
-extension WellArchitectedClientTypes.CheckDetail {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.CheckDetail {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WellArchitectedClientTypes.CheckDetail()
-        value.id = try reader["Id"].readIfPresent()
-        value.name = try reader["Name"].readIfPresent()
-        value.description = try reader["Description"].readIfPresent()
-        value.provider = try reader["Provider"].readIfPresent()
-        value.lensArn = try reader["LensArn"].readIfPresent()
-        value.pillarId = try reader["PillarId"].readIfPresent()
-        value.questionId = try reader["QuestionId"].readIfPresent()
-        value.choiceId = try reader["ChoiceId"].readIfPresent()
-        value.status = try reader["Status"].readIfPresent()
-        value.accountId = try reader["AccountId"].readIfPresent()
-        value.flaggedResources = try reader["FlaggedResources"].readIfPresent()
-        value.reason = try reader["Reason"].readIfPresent()
-        value.updatedAt = try reader["UpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        return value
-    }
-}
-
-extension WellArchitectedClientTypes.CheckSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.CheckSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WellArchitectedClientTypes.CheckSummary()
-        value.id = try reader["Id"].readIfPresent()
-        value.name = try reader["Name"].readIfPresent()
-        value.provider = try reader["Provider"].readIfPresent()
-        value.description = try reader["Description"].readIfPresent()
-        value.updatedAt = try reader["UpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lensArn = try reader["LensArn"].readIfPresent()
-        value.pillarId = try reader["PillarId"].readIfPresent()
-        value.questionId = try reader["QuestionId"].readIfPresent()
-        value.choiceId = try reader["ChoiceId"].readIfPresent()
-        value.status = try reader["Status"].readIfPresent()
-        value.accountSummary = try reader["AccountSummary"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension WellArchitectedClientTypes.LensSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.LensSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WellArchitectedClientTypes.LensSummary()
-        value.lensArn = try reader["LensArn"].readIfPresent()
-        value.lensAlias = try reader["LensAlias"].readIfPresent()
-        value.lensName = try reader["LensName"].readIfPresent()
-        value.lensType = try reader["LensType"].readIfPresent()
-        value.description = try reader["Description"].readIfPresent()
-        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.updatedAt = try reader["UpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lensVersion = try reader["LensVersion"].readIfPresent()
-        value.owner = try reader["Owner"].readIfPresent()
-        value.lensStatus = try reader["LensStatus"].readIfPresent()
-        return value
-    }
-}
-
-extension WellArchitectedClientTypes.ImprovementSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.ImprovementSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WellArchitectedClientTypes.ImprovementSummary()
-        value.questionId = try reader["QuestionId"].readIfPresent()
-        value.pillarId = try reader["PillarId"].readIfPresent()
-        value.questionTitle = try reader["QuestionTitle"].readIfPresent()
-        value.risk = try reader["Risk"].readIfPresent()
-        value.improvementPlanUrl = try reader["ImprovementPlanUrl"].readIfPresent()
-        value.improvementPlans = try reader["ImprovementPlans"].readListIfPresent(memberReadingClosure: WellArchitectedClientTypes.ChoiceImprovementPlan.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.jiraConfiguration = try reader["JiraConfiguration"].readIfPresent(with: WellArchitectedClientTypes.JiraConfiguration.read(from:))
-        return value
-    }
-}
-
-extension WellArchitectedClientTypes.ChoiceImprovementPlan {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.ChoiceImprovementPlan {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WellArchitectedClientTypes.ChoiceImprovementPlan()
-        value.choiceId = try reader["ChoiceId"].readIfPresent()
-        value.displayText = try reader["DisplayText"].readIfPresent()
-        value.improvementPlanUrl = try reader["ImprovementPlanUrl"].readIfPresent()
-        return value
-    }
-}
-
-extension WellArchitectedClientTypes.LensReviewSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.LensReviewSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WellArchitectedClientTypes.LensReviewSummary()
-        value.lensAlias = try reader["LensAlias"].readIfPresent()
-        value.lensArn = try reader["LensArn"].readIfPresent()
-        value.lensVersion = try reader["LensVersion"].readIfPresent()
-        value.lensName = try reader["LensName"].readIfPresent()
-        value.lensStatus = try reader["LensStatus"].readIfPresent()
-        value.updatedAt = try reader["UpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.riskCounts = try reader["RiskCounts"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.profiles = try reader["Profiles"].readListIfPresent(memberReadingClosure: WellArchitectedClientTypes.WorkloadProfile.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.prioritizedRiskCounts = try reader["PrioritizedRiskCounts"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension WellArchitectedClientTypes.LensShareSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.LensShareSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WellArchitectedClientTypes.LensShareSummary()
-        value.shareId = try reader["ShareId"].readIfPresent()
-        value.sharedWith = try reader["SharedWith"].readIfPresent()
-        value.status = try reader["Status"].readIfPresent()
-        value.statusMessage = try reader["StatusMessage"].readIfPresent()
-        return value
-    }
-}
-
-extension WellArchitectedClientTypes.MilestoneSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.MilestoneSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WellArchitectedClientTypes.MilestoneSummary()
-        value.milestoneNumber = try reader["MilestoneNumber"].readIfPresent()
-        value.milestoneName = try reader["MilestoneName"].readIfPresent()
-        value.recordedAt = try reader["RecordedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.workloadSummary = try reader["WorkloadSummary"].readIfPresent(with: WellArchitectedClientTypes.WorkloadSummary.read(from:))
-        return value
-    }
-}
-
-extension WellArchitectedClientTypes.WorkloadSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.WorkloadSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WellArchitectedClientTypes.WorkloadSummary()
-        value.workloadId = try reader["WorkloadId"].readIfPresent()
-        value.workloadArn = try reader["WorkloadArn"].readIfPresent()
-        value.workloadName = try reader["WorkloadName"].readIfPresent()
-        value.owner = try reader["Owner"].readIfPresent()
-        value.updatedAt = try reader["UpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lenses = try reader["Lenses"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.riskCounts = try reader["RiskCounts"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.improvementStatus = try reader["ImprovementStatus"].readIfPresent()
-        value.profiles = try reader["Profiles"].readListIfPresent(memberReadingClosure: WellArchitectedClientTypes.WorkloadProfile.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.prioritizedRiskCounts = try reader["PrioritizedRiskCounts"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension WellArchitectedClientTypes.NotificationSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.NotificationSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WellArchitectedClientTypes.NotificationSummary()
-        value.type = try reader["Type"].readIfPresent()
-        value.lensUpgradeSummary = try reader["LensUpgradeSummary"].readIfPresent(with: WellArchitectedClientTypes.LensUpgradeSummary.read(from:))
-        return value
-    }
-}
-
-extension WellArchitectedClientTypes.LensUpgradeSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.LensUpgradeSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WellArchitectedClientTypes.LensUpgradeSummary()
-        value.workloadId = try reader["WorkloadId"].readIfPresent()
-        value.workloadName = try reader["WorkloadName"].readIfPresent()
-        value.lensAlias = try reader["LensAlias"].readIfPresent()
-        value.lensArn = try reader["LensArn"].readIfPresent()
-        value.currentLensVersion = try reader["CurrentLensVersion"].readIfPresent()
-        value.latestLensVersion = try reader["LatestLensVersion"].readIfPresent()
-        value.resourceArn = try reader["ResourceArn"].readIfPresent()
-        value.resourceName = try reader["ResourceName"].readIfPresent()
-        return value
-    }
-}
-
-extension WellArchitectedClientTypes.ProfileNotificationSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.ProfileNotificationSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WellArchitectedClientTypes.ProfileNotificationSummary()
-        value.currentProfileVersion = try reader["CurrentProfileVersion"].readIfPresent()
-        value.latestProfileVersion = try reader["LatestProfileVersion"].readIfPresent()
-        value.type = try reader["Type"].readIfPresent()
-        value.profileArn = try reader["ProfileArn"].readIfPresent()
-        value.profileName = try reader["ProfileName"].readIfPresent()
-        value.workloadId = try reader["WorkloadId"].readIfPresent()
-        value.workloadName = try reader["WorkloadName"].readIfPresent()
-        return value
-    }
-}
-
-extension WellArchitectedClientTypes.ProfileSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.ProfileSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WellArchitectedClientTypes.ProfileSummary()
-        value.profileArn = try reader["ProfileArn"].readIfPresent()
-        value.profileVersion = try reader["ProfileVersion"].readIfPresent()
-        value.profileName = try reader["ProfileName"].readIfPresent()
-        value.profileDescription = try reader["ProfileDescription"].readIfPresent()
-        value.owner = try reader["Owner"].readIfPresent()
-        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.updatedAt = try reader["UpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        return value
-    }
-}
-
-extension WellArchitectedClientTypes.ProfileShareSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.ProfileShareSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WellArchitectedClientTypes.ProfileShareSummary()
-        value.shareId = try reader["ShareId"].readIfPresent()
-        value.sharedWith = try reader["SharedWith"].readIfPresent()
-        value.status = try reader["Status"].readIfPresent()
-        value.statusMessage = try reader["StatusMessage"].readIfPresent()
-        return value
-    }
-}
-
-extension WellArchitectedClientTypes.ReviewTemplateAnswerSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.ReviewTemplateAnswerSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WellArchitectedClientTypes.ReviewTemplateAnswerSummary()
-        value.questionId = try reader["QuestionId"].readIfPresent()
-        value.pillarId = try reader["PillarId"].readIfPresent()
-        value.questionTitle = try reader["QuestionTitle"].readIfPresent()
-        value.choices = try reader["Choices"].readListIfPresent(memberReadingClosure: WellArchitectedClientTypes.Choice.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.selectedChoices = try reader["SelectedChoices"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.choiceAnswerSummaries = try reader["ChoiceAnswerSummaries"].readListIfPresent(memberReadingClosure: WellArchitectedClientTypes.ChoiceAnswerSummary.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.isApplicable = try reader["IsApplicable"].readIfPresent()
-        value.answerStatus = try reader["AnswerStatus"].readIfPresent()
-        value.reason = try reader["Reason"].readIfPresent()
-        value.questionType = try reader["QuestionType"].readIfPresent()
-        return value
-    }
-}
-
 extension WellArchitectedClientTypes.ReviewTemplateSummary {
 
     static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.ReviewTemplateSummary {
@@ -11688,6 +15756,69 @@ extension WellArchitectedClientTypes.ReviewTemplateSummary {
         value.templateArn = try reader["TemplateArn"].readIfPresent()
         value.templateName = try reader["TemplateName"].readIfPresent()
         value.updateStatus = try reader["UpdateStatus"].readIfPresent()
+        return value
+    }
+}
+
+extension WellArchitectedClientTypes.Roi {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.Roi {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WellArchitectedClientTypes.Roi()
+        value.estimate = try reader["estimate"].readIfPresent()
+        value.detail = try reader["detail"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension WellArchitectedClientTypes.Scope {
+
+    static func write(value: WellArchitectedClientTypes.Scope?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["goalIds"].writeList(value.goalIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["items"].writeList(value.items, memberWritingClosure: WellArchitectedClientTypes.PillarItem.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["pillars"].writeList(value.pillars, memberWritingClosure: SmithyReadWrite.WritingClosureBox<WellArchitectedClientTypes.Pillar>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.Scope {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WellArchitectedClientTypes.Scope()
+        value.pillars = try reader["pillars"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<WellArchitectedClientTypes.Pillar>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.goalIds = try reader["goalIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.items = try reader["items"].readListIfPresent(memberReadingClosure: WellArchitectedClientTypes.PillarItem.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension WellArchitectedClientTypes.SelectedPillar {
+
+    static func write(value: WellArchitectedClientTypes.SelectedPillar?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["PillarId"].write(value.pillarId)
+        try writer["SelectedQuestionIds"].writeList(value.selectedQuestionIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.SelectedPillar {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WellArchitectedClientTypes.SelectedPillar()
+        value.pillarId = try reader["PillarId"].readIfPresent()
+        value.selectedQuestionIds = try reader["SelectedQuestionIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension WellArchitectedClientTypes.ShareInvitation {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.ShareInvitation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WellArchitectedClientTypes.ShareInvitation()
+        value.shareInvitationId = try reader["ShareInvitationId"].readIfPresent()
+        value.shareResourceType = try reader["ShareResourceType"].readIfPresent()
+        value.workloadId = try reader["WorkloadId"].readIfPresent()
+        value.lensAlias = try reader["LensAlias"].readIfPresent()
+        value.lensArn = try reader["LensArn"].readIfPresent()
+        value.profileArn = try reader["ProfileArn"].readIfPresent()
+        value.templateArn = try reader["TemplateArn"].readIfPresent()
         return value
     }
 }
@@ -11714,6 +15845,23 @@ extension WellArchitectedClientTypes.ShareInvitationSummary {
     }
 }
 
+extension WellArchitectedClientTypes.Tag {
+
+    static func write(value: WellArchitectedClientTypes.Tag?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["key"].write(value.key)
+        try writer["value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.Tag {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WellArchitectedClientTypes.Tag()
+        value.key = try reader["key"].readIfPresent() ?? ""
+        value.value = try reader["value"].readIfPresent() ?? ""
+        return value
+    }
+}
+
 extension WellArchitectedClientTypes.TemplateShareSummary {
 
     static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.TemplateShareSummary {
@@ -11727,32 +15875,126 @@ extension WellArchitectedClientTypes.TemplateShareSummary {
     }
 }
 
-extension WellArchitectedClientTypes.WorkloadShareSummary {
+extension WellArchitectedClientTypes.TradeOff {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.WorkloadShareSummary {
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.TradeOff {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WellArchitectedClientTypes.WorkloadShareSummary()
-        value.shareId = try reader["ShareId"].readIfPresent()
-        value.sharedWith = try reader["SharedWith"].readIfPresent()
-        value.permissionType = try reader["PermissionType"].readIfPresent()
-        value.status = try reader["Status"].readIfPresent()
+        var value = WellArchitectedClientTypes.TradeOff()
+        value.pillar = try reader["pillar"].readIfPresent() ?? .sdkUnknown("")
+        value.title = try reader["title"].readIfPresent() ?? ""
+        value.description = try reader["description"].readIfPresent() ?? ""
+        value.risk = try reader["risk"].readIfPresent() ?? .sdkUnknown("")
+        value.mitigation = try reader["mitigation"].readIfPresent() ?? ""
+        value.riskExplanation = try reader["riskExplanation"].readIfPresent()
+        return value
+    }
+}
+
+extension WellArchitectedClientTypes.ValidationExceptionField {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.ValidationExceptionField {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WellArchitectedClientTypes.ValidationExceptionField()
+        value.name = try reader["Name"].readIfPresent() ?? ""
+        value.message = try reader["Message"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension WellArchitectedClientTypes.VersionDifferences {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.VersionDifferences {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WellArchitectedClientTypes.VersionDifferences()
+        value.pillarDifferences = try reader["PillarDifferences"].readListIfPresent(memberReadingClosure: WellArchitectedClientTypes.PillarDifference.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension WellArchitectedClientTypes.Workload {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.Workload {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WellArchitectedClientTypes.Workload()
+        value.workloadId = try reader["WorkloadId"].readIfPresent()
+        value.workloadArn = try reader["WorkloadArn"].readIfPresent()
+        value.workloadName = try reader["WorkloadName"].readIfPresent()
+        value.description = try reader["Description"].readIfPresent()
+        value.environment = try reader["Environment"].readIfPresent()
+        value.updatedAt = try reader["UpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.accountIds = try reader["AccountIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.awsRegions = try reader["AwsRegions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nonAwsRegions = try reader["NonAwsRegions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.architecturalDesign = try reader["ArchitecturalDesign"].readIfPresent()
+        value.reviewOwner = try reader["ReviewOwner"].readIfPresent()
+        value.reviewRestrictionDate = try reader["ReviewRestrictionDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.isReviewOwnerUpdateAcknowledged = try reader["IsReviewOwnerUpdateAcknowledged"].readIfPresent()
+        value.industryType = try reader["IndustryType"].readIfPresent()
+        value.industry = try reader["Industry"].readIfPresent()
+        value.notes = try reader["Notes"].readIfPresent()
+        value.improvementStatus = try reader["ImprovementStatus"].readIfPresent()
+        value.riskCounts = try reader["RiskCounts"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.pillarPriorities = try reader["PillarPriorities"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.lenses = try reader["Lenses"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.owner = try reader["Owner"].readIfPresent()
+        value.shareInvitationId = try reader["ShareInvitationId"].readIfPresent()
+        value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.discoveryConfig = try reader["DiscoveryConfig"].readIfPresent(with: WellArchitectedClientTypes.WorkloadDiscoveryConfig.read(from:))
+        value.applications = try reader["Applications"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.profiles = try reader["Profiles"].readListIfPresent(memberReadingClosure: WellArchitectedClientTypes.WorkloadProfile.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.prioritizedRiskCounts = try reader["PrioritizedRiskCounts"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.jiraConfiguration = try reader["JiraConfiguration"].readIfPresent(with: WellArchitectedClientTypes.WorkloadJiraConfigurationOutput.read(from:))
+        return value
+    }
+}
+
+extension WellArchitectedClientTypes.WorkloadDiscoveryConfig {
+
+    static func write(value: WellArchitectedClientTypes.WorkloadDiscoveryConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["TrustedAdvisorIntegrationStatus"].write(value.trustedAdvisorIntegrationStatus)
+        try writer["WorkloadResourceDefinition"].writeList(value.workloadResourceDefinition, memberWritingClosure: SmithyReadWrite.WritingClosureBox<WellArchitectedClientTypes.DefinitionType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.WorkloadDiscoveryConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WellArchitectedClientTypes.WorkloadDiscoveryConfig()
+        value.trustedAdvisorIntegrationStatus = try reader["TrustedAdvisorIntegrationStatus"].readIfPresent()
+        value.workloadResourceDefinition = try reader["WorkloadResourceDefinition"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<WellArchitectedClientTypes.DefinitionType>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension WellArchitectedClientTypes.WorkloadJiraConfigurationInput {
+
+    static func write(value: WellArchitectedClientTypes.WorkloadJiraConfigurationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["IssueManagementStatus"].write(value.issueManagementStatus)
+        try writer["IssueManagementType"].write(value.issueManagementType)
+        try writer["JiraProjectKey"].write(value.jiraProjectKey)
+    }
+}
+
+extension WellArchitectedClientTypes.WorkloadJiraConfigurationOutput {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.WorkloadJiraConfigurationOutput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WellArchitectedClientTypes.WorkloadJiraConfigurationOutput()
+        value.issueManagementStatus = try reader["IssueManagementStatus"].readIfPresent()
+        value.issueManagementType = try reader["IssueManagementType"].readIfPresent()
+        value.jiraProjectKey = try reader["JiraProjectKey"].readIfPresent()
         value.statusMessage = try reader["StatusMessage"].readIfPresent()
         return value
     }
 }
 
-extension WellArchitectedClientTypes.ShareInvitation {
+extension WellArchitectedClientTypes.WorkloadProfile {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.ShareInvitation {
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.WorkloadProfile {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WellArchitectedClientTypes.ShareInvitation()
-        value.shareInvitationId = try reader["ShareInvitationId"].readIfPresent()
-        value.shareResourceType = try reader["ShareResourceType"].readIfPresent()
-        value.workloadId = try reader["WorkloadId"].readIfPresent()
-        value.lensAlias = try reader["LensAlias"].readIfPresent()
-        value.lensArn = try reader["LensArn"].readIfPresent()
+        var value = WellArchitectedClientTypes.WorkloadProfile()
         value.profileArn = try reader["ProfileArn"].readIfPresent()
-        value.templateArn = try reader["TemplateArn"].readIfPresent()
+        value.profileVersion = try reader["ProfileVersion"].readIfPresent()
         return value
     }
 }
@@ -11773,54 +16015,36 @@ extension WellArchitectedClientTypes.WorkloadShare {
     }
 }
 
-extension WellArchitectedClientTypes.ValidationExceptionField {
+extension WellArchitectedClientTypes.WorkloadShareSummary {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.ValidationExceptionField {
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.WorkloadShareSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = WellArchitectedClientTypes.ValidationExceptionField()
-        value.name = try reader["Name"].readIfPresent() ?? ""
-        value.message = try reader["Message"].readIfPresent() ?? ""
+        var value = WellArchitectedClientTypes.WorkloadShareSummary()
+        value.shareId = try reader["ShareId"].readIfPresent()
+        value.sharedWith = try reader["SharedWith"].readIfPresent()
+        value.permissionType = try reader["PermissionType"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        value.statusMessage = try reader["StatusMessage"].readIfPresent()
         return value
     }
 }
 
-extension WellArchitectedClientTypes.ProfileQuestionUpdate {
+extension WellArchitectedClientTypes.WorkloadSummary {
 
-    static func write(value: WellArchitectedClientTypes.ProfileQuestionUpdate?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["QuestionId"].write(value.questionId)
-        try writer["SelectedChoiceIds"].writeList(value.selectedChoiceIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension WellArchitectedClientTypes.WorkloadJiraConfigurationInput {
-
-    static func write(value: WellArchitectedClientTypes.WorkloadJiraConfigurationInput?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["IssueManagementStatus"].write(value.issueManagementStatus)
-        try writer["IssueManagementType"].write(value.issueManagementType)
-        try writer["JiraProjectKey"].write(value.jiraProjectKey)
-    }
-}
-
-extension WellArchitectedClientTypes.ChoiceUpdate {
-
-    static func write(value: WellArchitectedClientTypes.ChoiceUpdate?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Notes"].write(value.notes)
-        try writer["Reason"].write(value.reason)
-        try writer["Status"].write(value.status)
-    }
-}
-
-extension WellArchitectedClientTypes.AccountJiraConfigurationInput {
-
-    static func write(value: WellArchitectedClientTypes.AccountJiraConfigurationInput?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["IntegrationStatus"].write(value.integrationStatus)
-        try writer["IssueManagementStatus"].write(value.issueManagementStatus)
-        try writer["IssueManagementType"].write(value.issueManagementType)
-        try writer["JiraProjectKey"].write(value.jiraProjectKey)
+    static func read(from reader: SmithyJSON.Reader) throws -> WellArchitectedClientTypes.WorkloadSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = WellArchitectedClientTypes.WorkloadSummary()
+        value.workloadId = try reader["WorkloadId"].readIfPresent()
+        value.workloadArn = try reader["WorkloadArn"].readIfPresent()
+        value.workloadName = try reader["WorkloadName"].readIfPresent()
+        value.owner = try reader["Owner"].readIfPresent()
+        value.updatedAt = try reader["UpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lenses = try reader["Lenses"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.riskCounts = try reader["RiskCounts"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.improvementStatus = try reader["ImprovementStatus"].readIfPresent()
+        value.profiles = try reader["Profiles"].readListIfPresent(memberReadingClosure: WellArchitectedClientTypes.WorkloadProfile.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.prioritizedRiskCounts = try reader["PrioritizedRiskCounts"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
     }
 }
 

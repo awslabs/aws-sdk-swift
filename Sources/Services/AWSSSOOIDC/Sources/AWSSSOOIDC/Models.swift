@@ -12,6 +12,7 @@ import class SmithyHTTPAPI.HTTPResponse
 @_spi(SmithyReadWrite) import class SmithyJSON.Reader
 @_spi(SmithyReadWrite) import class SmithyJSON.Writer
 import enum ClientRuntime.ErrorFault
+import enum SmithyReadWrite.ReaderError
 @_spi(SmithyReadWrite) import enum SmithyReadWrite.ReadingClosures
 @_spi(SmithyReadWrite) import enum SmithyReadWrite.WritingClosures
 import protocol AWSClientRuntime.AWSServiceError
@@ -19,18 +20,46 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 
-/// You do not have sufficient access to perform this action.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+extension SSOOIDCClientTypes {
 
-    public struct Properties {
+    public enum AccessDeniedExceptionReason: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case kmsAccessDenied
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AccessDeniedExceptionReason] {
+            return [
+                .kmsAccessDenied
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .kmsAccessDenied: return "KMS_AccessDeniedException"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+/// You do not have sufficient access to perform this action.
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
         /// Single error code. For this exception the value will be access_denied.
         public internal(set) var error: Swift.String? = nil
         /// Human-readable text providing additional information, used to assist the client developer in understanding the error that occurred.
         public internal(set) var error_description: Swift.String? = nil
+        /// A string that uniquely identifies a reason for the error.
+        public internal(set) var reason: SSOOIDCClientTypes.AccessDeniedExceptionReason? = nil
     }
 
     public internal(set) var properties = Properties()
@@ -38,24 +67,25 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         error: Swift.String? = nil,
-        error_description: Swift.String? = nil
-    )
-    {
+        error_description: Swift.String? = nil,
+        reason: SSOOIDCClientTypes.AccessDeniedExceptionReason? = nil
+    ) {
         self.properties.error = error
         self.properties.error_description = error_description
+        self.properties.reason = reason
     }
 }
 
 /// Indicates that a request to authorize a client with an access user session token is pending.
-public struct AuthorizationPendingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AuthorizationPendingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// Single error code. For this exception the value will be authorization_pending.
         public internal(set) var error: Swift.String? = nil
         /// Human-readable text providing additional information, used to assist the client developer in understanding the error that occurred.
@@ -67,24 +97,38 @@ public struct AuthorizationPendingException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         error: Swift.String? = nil,
         error_description: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.error = error
         self.properties.error_description = error_description
     }
 }
 
-/// Indicates that the token issued by the service is expired and is no longer valid.
-public struct ExpiredTokenException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+extension SSOOIDCClientTypes {
 
-    public struct Properties {
+    /// This structure contains Amazon Web Services-specific parameter extensions and the [identity context](https://docs.aws.amazon.com/singlesignon/latest/userguide/trustedidentitypropagation-overview.html).
+    public struct AwsAdditionalDetails: Swift.Sendable {
+        /// The trusted context assertion is signed and encrypted by STS. It provides access to sts:identity_context claim in the idToken without JWT parsing Identity context comprises information that Amazon Web Services services use to make authorization decisions when they receive requests.
+        public var identityContext: Swift.String?
+
+        public init(
+            identityContext: Swift.String? = nil
+        ) {
+            self.identityContext = identityContext
+        }
+    }
+}
+
+/// Indicates that the token issued by the service is expired and is no longer valid.
+public struct ExpiredTokenException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
         /// Single error code. For this exception the value will be expired_token.
         public internal(set) var error: Swift.String? = nil
         /// Human-readable text providing additional information, used to assist the client developer in understanding the error that occurred.
@@ -96,24 +140,23 @@ public struct ExpiredTokenException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         error: Swift.String? = nil,
         error_description: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.error = error
         self.properties.error_description = error_description
     }
 }
 
 /// Indicates that an error from the service occurred while trying to process a request.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// Single error code. For this exception the value will be server_error.
         public internal(set) var error: Swift.String? = nil
         /// Human-readable text providing additional information, used to assist the client developer in understanding the error that occurred.
@@ -125,24 +168,23 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         error: Swift.String? = nil,
         error_description: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.error = error
         self.properties.error_description = error_description
     }
 }
 
 /// Indicates that the clientId or clientSecret in the request is invalid. For example, this can occur when a client sends an incorrect clientId or an expired clientSecret.
-public struct InvalidClientException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidClientException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// Single error code. For this exception the value will be invalid_client.
         public internal(set) var error: Swift.String? = nil
         /// Human-readable text providing additional information, used to assist the client developer in understanding the error that occurred.
@@ -154,24 +196,23 @@ public struct InvalidClientException: ClientRuntime.ModeledError, AWSClientRunti
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         error: Swift.String? = nil,
         error_description: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.error = error
         self.properties.error_description = error_description
     }
 }
 
 /// Indicates that a request contains an invalid grant. This can occur if a client makes a [CreateToken] request with an invalid grant type.
-public struct InvalidGrantException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidGrantException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// Single error code. For this exception the value will be invalid_grant.
         public internal(set) var error: Swift.String? = nil
         /// Human-readable text providing additional information, used to assist the client developer in understanding the error that occurred.
@@ -183,28 +224,64 @@ public struct InvalidGrantException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         error: Swift.String? = nil,
         error_description: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.error = error
         self.properties.error_description = error_description
     }
 }
 
-/// Indicates that something is wrong with the input to the request. For example, a required parameter might be missing or out of range.
-public struct InvalidRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+extension SSOOIDCClientTypes {
 
-    public struct Properties {
+    public enum InvalidRequestExceptionReason: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case kmsDisabledKey
+        case kmsInvalidKeyUsage
+        case kmsInvalidState
+        case kmsKeyNotFound
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [InvalidRequestExceptionReason] {
+            return [
+                .kmsDisabledKey,
+                .kmsInvalidKeyUsage,
+                .kmsInvalidState,
+                .kmsKeyNotFound
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .kmsDisabledKey: return "KMS_DisabledException"
+            case .kmsInvalidKeyUsage: return "KMS_InvalidKeyUsageException"
+            case .kmsInvalidState: return "KMS_InvalidStateException"
+            case .kmsKeyNotFound: return "KMS_NotFoundException"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+/// Indicates that something is wrong with the input to the request. For example, a required parameter might be missing or out of range.
+public struct InvalidRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
         /// Single error code. For this exception the value will be invalid_request.
         public internal(set) var error: Swift.String? = nil
         /// Human-readable text providing additional information, used to assist the client developer in understanding the error that occurred.
         public internal(set) var error_description: Swift.String? = nil
+        /// A string that uniquely identifies a reason for the error.
+        public internal(set) var reason: SSOOIDCClientTypes.InvalidRequestExceptionReason? = nil
     }
 
     public internal(set) var properties = Properties()
@@ -212,24 +289,25 @@ public struct InvalidRequestException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         error: Swift.String? = nil,
-        error_description: Swift.String? = nil
-    )
-    {
+        error_description: Swift.String? = nil,
+        reason: SSOOIDCClientTypes.InvalidRequestExceptionReason? = nil
+    ) {
         self.properties.error = error
         self.properties.error_description = error_description
+        self.properties.reason = reason
     }
 }
 
 /// Indicates that the scope provided in the request is invalid.
-public struct InvalidScopeException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidScopeException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// Single error code. For this exception the value will be invalid_scope.
         public internal(set) var error: Swift.String? = nil
         /// Human-readable text providing additional information, used to assist the client developer in understanding the error that occurred.
@@ -241,24 +319,23 @@ public struct InvalidScopeException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         error: Swift.String? = nil,
         error_description: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.error = error
         self.properties.error_description = error_description
     }
 }
 
 /// Indicates that the client is making the request too frequently and is more than the service can handle.
-public struct SlowDownException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct SlowDownException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// Single error code. For this exception the value will be slow_down.
         public internal(set) var error: Swift.String? = nil
         /// Human-readable text providing additional information, used to assist the client developer in understanding the error that occurred.
@@ -270,24 +347,23 @@ public struct SlowDownException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         error: Swift.String? = nil,
         error_description: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.error = error
         self.properties.error_description = error_description
     }
 }
 
 /// Indicates that the client is not currently authorized to make the request. This can happen when a clientId is not issued for a public client.
-public struct UnauthorizedClientException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct UnauthorizedClientException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// Single error code. For this exception the value will be unauthorized_client.
         public internal(set) var error: Swift.String? = nil
         /// Human-readable text providing additional information, used to assist the client developer in understanding the error that occurred.
@@ -299,24 +375,23 @@ public struct UnauthorizedClientException: ClientRuntime.ModeledError, AWSClient
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         error: Swift.String? = nil,
         error_description: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.error = error
         self.properties.error_description = error_description
     }
 }
 
 /// Indicates that the grant type in the request is not supported by the service.
-public struct UnsupportedGrantTypeException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct UnsupportedGrantTypeException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// Single error code. For this exception the value will be unsupported_grant_type.
         public internal(set) var error: Swift.String? = nil
         /// Human-readable text providing additional information, used to assist the client developer in understanding the error that occurred.
@@ -328,15 +403,14 @@ public struct UnsupportedGrantTypeException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         error: Swift.String? = nil,
         error_description: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.error = error
         self.properties.error_description = error_description
     }
@@ -349,20 +423,20 @@ public struct CreateTokenInput: Swift.Sendable {
     /// A secret string generated for the client. This value should come from the persisted result of the [RegisterClient] API.
     /// This member is required.
     public var clientSecret: Swift.String?
-    /// Used only when calling this API for the Authorization Code grant type. The short-term code is used to identify this authorization request. This grant type is currently unsupported for the [CreateToken] API.
+    /// Used only when calling this API for the Authorization Code grant type. The short-lived code is used to identify this authorization request.
     public var code: Swift.String?
     /// Used only when calling this API for the Authorization Code grant type. This value is generated by the client and presented to validate the original code challenge value the client passed at authorization time.
     public var codeVerifier: Swift.String?
-    /// Used only when calling this API for the Device Code grant type. This short-term code is used to identify this authorization request. This comes from the result of the [StartDeviceAuthorization] API.
+    /// Used only when calling this API for the Device Code grant type. This short-lived code is used to identify this authorization request. This comes from the result of the [StartDeviceAuthorization] API.
     public var deviceCode: Swift.String?
-    /// Supports the following OAuth grant types: Device Code and Refresh Token. Specify either of the following values, depending on the grant type that you want: * Device Code - urn:ietf:params:oauth:grant-type:device_code * Refresh Token - refresh_token For information about how to obtain the device code, see the [StartDeviceAuthorization] topic.
+    /// Supports the following OAuth grant types: Authorization Code, Device Code, and Refresh Token. Specify one of the following values, depending on the grant type that you want: * Authorization Code - authorization_code * Device Code - urn:ietf:params:oauth:grant-type:device_code * Refresh Token - refresh_token
     /// This member is required.
     public var grantType: Swift.String?
     /// Used only when calling this API for the Authorization Code grant type. This value specifies the location of the client or application that has registered to receive the authorization code.
     public var redirectUri: Swift.String?
-    /// Used only when calling this API for the Refresh Token grant type. This token is used to refresh short-term tokens, such as the access token, that might expire. For more information about the features and limitations of the current IAM Identity Center OIDC implementation, see Considerations for Using this Guide in the [IAM Identity Center OIDC API Reference](https://docs.aws.amazon.com/singlesignon/latest/OIDCAPIReference/Welcome.html).
+    /// Used only when calling this API for the Refresh Token grant type. This token is used to refresh short-lived tokens, such as the access token, that might expire. For more information about the features and limitations of the current IAM Identity Center OIDC implementation, see Considerations for Using this Guide in the [IAM Identity Center OIDC API Reference](https://docs.aws.amazon.com/singlesignon/latest/OIDCAPIReference/Welcome.html).
     public var refreshToken: Swift.String?
-    /// The list of scopes for which authorization is requested. The access token that is issued is limited to the scopes that are granted. If this value is not specified, IAM Identity Center authorizes all scopes that are configured for the client during the call to [RegisterClient].
+    /// The list of scopes for which authorization is requested. This parameter has no effect; the access token will always include all scopes configured during client registration.
     public var scope: [Swift.String]?
 
     public init(
@@ -375,8 +449,7 @@ public struct CreateTokenInput: Swift.Sendable {
         redirectUri: Swift.String? = nil,
         refreshToken: Swift.String? = nil,
         scope: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.clientId = clientId
         self.clientSecret = clientSecret
         self.code = code
@@ -412,8 +485,7 @@ public struct CreateTokenOutput: Swift.Sendable {
         idToken: Swift.String? = nil,
         refreshToken: Swift.String? = nil,
         tokenType: Swift.String? = nil
-    )
-    {
+    ) {
         self.accessToken = accessToken
         self.expiresIn = expiresIn
         self.idToken = idToken
@@ -428,9 +500,9 @@ extension CreateTokenOutput: Swift.CustomDebugStringConvertible {
 }
 
 /// Indicates that a token provided as input to the request was issued by and is only usable by calling IAM Identity Center endpoints in another region.
-public struct InvalidRequestRegionException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidRequestRegionException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// Indicates the IAM Identity Center endpoint which the requester may call with this token.
         public internal(set) var endpoint: Swift.String? = nil
         /// Single error code. For this exception the value will be invalid_request.
@@ -446,17 +518,16 @@ public struct InvalidRequestRegionException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         endpoint: Swift.String? = nil,
         error: Swift.String? = nil,
         error_description: Swift.String? = nil,
         region: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.endpoint = endpoint
         self.properties.error = error
         self.properties.error_description = error_description
@@ -470,7 +541,7 @@ public struct CreateTokenWithIAMInput: Swift.Sendable {
     /// The unique identifier string for the client or application. This value is an application ARN that has OAuth grants configured.
     /// This member is required.
     public var clientId: Swift.String?
-    /// Used only when calling this API for the Authorization Code grant type. This short-term code is used to identify this authorization request. The code is obtained through a redirect from IAM Identity Center to a redirect URI persisted in the Authorization Code GrantOptions for the application.
+    /// Used only when calling this API for the Authorization Code grant type. This short-lived code is used to identify this authorization request. The code is obtained through a redirect from IAM Identity Center to a redirect URI persisted in the Authorization Code GrantOptions for the application.
     public var code: Swift.String?
     /// Used only when calling this API for the Authorization Code grant type. This value is generated by the client and presented to validate the original code challenge value the client passed at authorization time.
     public var codeVerifier: Swift.String?
@@ -479,7 +550,7 @@ public struct CreateTokenWithIAMInput: Swift.Sendable {
     public var grantType: Swift.String?
     /// Used only when calling this API for the Authorization Code grant type. This value specifies the location of the client or application that has registered to receive the authorization code.
     public var redirectUri: Swift.String?
-    /// Used only when calling this API for the Refresh Token grant type. This token is used to refresh short-term tokens, such as the access token, that might expire. For more information about the features and limitations of the current IAM Identity Center OIDC implementation, see Considerations for Using this Guide in the [IAM Identity Center OIDC API Reference](https://docs.aws.amazon.com/singlesignon/latest/OIDCAPIReference/Welcome.html).
+    /// Used only when calling this API for the Refresh Token grant type. This token is used to refresh short-lived tokens, such as the access token, that might expire. For more information about the features and limitations of the current IAM Identity Center OIDC implementation, see Considerations for Using this Guide in the [IAM Identity Center OIDC API Reference](https://docs.aws.amazon.com/singlesignon/latest/OIDCAPIReference/Welcome.html).
     public var refreshToken: Swift.String?
     /// Used only when calling this API for the Token Exchange grant type. This value specifies the type of token that the requester can receive. The following values are supported: * Access Token - urn:ietf:params:oauth:token-type:access_token * Refresh Token - urn:ietf:params:oauth:token-type:refresh_token
     public var requestedTokenType: Swift.String?
@@ -502,8 +573,7 @@ public struct CreateTokenWithIAMInput: Swift.Sendable {
         scope: [Swift.String]? = nil,
         subjectToken: Swift.String? = nil,
         subjectTokenType: Swift.String? = nil
-    )
-    {
+    ) {
         self.assertion = assertion
         self.clientId = clientId
         self.code = code
@@ -526,6 +596,8 @@ extension CreateTokenWithIAMInput: Swift.CustomDebugStringConvertible {
 public struct CreateTokenWithIAMOutput: Swift.Sendable {
     /// A bearer token to access Amazon Web Services accounts and applications assigned to a user.
     public var accessToken: Swift.String?
+    /// A structure containing information from IAM Identity Center managed user and group information.
+    public var awsAdditionalDetails: SSOOIDCClientTypes.AwsAdditionalDetails?
     /// Indicates the time in seconds when an access token will expire.
     public var expiresIn: Swift.Int
     /// A JSON Web Token (JWT) that identifies the user associated with the issued access token.
@@ -541,15 +613,16 @@ public struct CreateTokenWithIAMOutput: Swift.Sendable {
 
     public init(
         accessToken: Swift.String? = nil,
+        awsAdditionalDetails: SSOOIDCClientTypes.AwsAdditionalDetails? = nil,
         expiresIn: Swift.Int = 0,
         idToken: Swift.String? = nil,
         issuedTokenType: Swift.String? = nil,
         refreshToken: Swift.String? = nil,
         scope: [Swift.String]? = nil,
         tokenType: Swift.String? = nil
-    )
-    {
+    ) {
         self.accessToken = accessToken
+        self.awsAdditionalDetails = awsAdditionalDetails
         self.expiresIn = expiresIn
         self.idToken = idToken
         self.issuedTokenType = issuedTokenType
@@ -561,13 +634,13 @@ public struct CreateTokenWithIAMOutput: Swift.Sendable {
 
 extension CreateTokenWithIAMOutput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "CreateTokenWithIAMOutput(expiresIn: \(Swift.String(describing: expiresIn)), issuedTokenType: \(Swift.String(describing: issuedTokenType)), scope: \(Swift.String(describing: scope)), tokenType: \(Swift.String(describing: tokenType)), accessToken: \"CONTENT_REDACTED\", idToken: \"CONTENT_REDACTED\", refreshToken: \"CONTENT_REDACTED\")"}
+        "CreateTokenWithIAMOutput(awsAdditionalDetails: \(Swift.String(describing: awsAdditionalDetails)), expiresIn: \(Swift.String(describing: expiresIn)), issuedTokenType: \(Swift.String(describing: issuedTokenType)), scope: \(Swift.String(describing: scope)), tokenType: \(Swift.String(describing: tokenType)), accessToken: \"CONTENT_REDACTED\", idToken: \"CONTENT_REDACTED\", refreshToken: \"CONTENT_REDACTED\")"}
 }
 
 /// Indicates that the client information sent in the request during registration is invalid.
-public struct InvalidClientMetadataException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidClientMetadataException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// Single error code. For this exception the value will be invalid_client_metadata.
         public internal(set) var error: Swift.String? = nil
         /// Human-readable text providing additional information, used to assist the client developer in understanding the error that occurred.
@@ -579,24 +652,23 @@ public struct InvalidClientMetadataException: ClientRuntime.ModeledError, AWSCli
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         error: Swift.String? = nil,
         error_description: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.error = error
         self.properties.error_description = error_description
     }
 }
 
 /// Indicates that one or more redirect URI in the request is not supported for this operation.
-public struct InvalidRedirectUriException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidRedirectUriException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// Single error code. For this exception the value will be invalid_redirect_uri.
         public internal(set) var error: Swift.String? = nil
         /// Human-readable text providing additional information, used to assist the client developer in understanding the error that occurred.
@@ -608,15 +680,14 @@ public struct InvalidRedirectUriException: ClientRuntime.ModeledError, AWSClient
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         error: Swift.String? = nil,
         error_description: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.error = error
         self.properties.error_description = error_description
     }
@@ -631,7 +702,7 @@ public struct RegisterClientInput: Swift.Sendable {
     public var clientType: Swift.String?
     /// This IAM Identity Center application ARN is used to define administrator-managed configuration for public client access to resources. At authorization, the scopes, grants, and redirect URI available to this client will be restricted by this application resource.
     public var entitledApplicationArn: Swift.String?
-    /// The list of OAuth 2.0 grant types that are defined by the client. This list is used to restrict the token granting flows available to the client.
+    /// The list of OAuth 2.0 grant types that are defined by the client. This list is used to restrict the token granting flows available to the client. Supports the following OAuth 2.0 grant types: Authorization Code, Device Code, and Refresh Token. * Authorization Code - authorization_code * Device Code - urn:ietf:params:oauth:grant-type:device_code * Refresh Token - refresh_token
     public var grantTypes: [Swift.String]?
     /// The IAM Identity Center Issuer URL associated with an instance of IAM Identity Center. This value is needed for user access to resources through the client.
     public var issuerUrl: Swift.String?
@@ -648,8 +719,7 @@ public struct RegisterClientInput: Swift.Sendable {
         issuerUrl: Swift.String? = nil,
         redirectUris: [Swift.String]? = nil,
         scopes: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.clientName = clientName
         self.clientType = clientType
         self.entitledApplicationArn = entitledApplicationArn
@@ -681,8 +751,7 @@ public struct RegisterClientOutput: Swift.Sendable {
         clientSecret: Swift.String? = nil,
         clientSecretExpiresAt: Swift.Int = 0,
         tokenEndpoint: Swift.String? = nil
-    )
-    {
+    ) {
         self.authorizationEndpoint = authorizationEndpoint
         self.clientId = clientId
         self.clientIdIssuedAt = clientIdIssuedAt
@@ -712,8 +781,7 @@ public struct StartDeviceAuthorizationInput: Swift.Sendable {
         clientId: Swift.String? = nil,
         clientSecret: Swift.String? = nil,
         startUrl: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientId = clientId
         self.clientSecret = clientSecret
         self.startUrl = startUrl
@@ -746,8 +814,7 @@ public struct StartDeviceAuthorizationOutput: Swift.Sendable {
         userCode: Swift.String? = nil,
         verificationUri: Swift.String? = nil,
         verificationUriComplete: Swift.String? = nil
-    )
-    {
+    ) {
         self.deviceCode = deviceCode
         self.expiresIn = expiresIn
         self.interval = interval
@@ -876,6 +943,7 @@ extension CreateTokenWithIAMOutput {
         let reader = responseReader
         var value = CreateTokenWithIAMOutput()
         value.accessToken = try reader["accessToken"].readIfPresent()
+        value.awsAdditionalDetails = try reader["awsAdditionalDetails"].readIfPresent(with: SSOOIDCClientTypes.AwsAdditionalDetails.read(from:))
         value.expiresIn = try reader["expiresIn"].readIfPresent() ?? 0
         value.idToken = try reader["idToken"].readIfPresent()
         value.issuedTokenType = try reader["issuedTokenType"].readIfPresent()
@@ -925,7 +993,7 @@ enum CreateTokenOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -949,7 +1017,7 @@ enum CreateTokenWithIAMOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -974,7 +1042,7 @@ enum RegisterClientOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -982,6 +1050,7 @@ enum RegisterClientOutputError {
             case "InvalidRedirectUriException": return try InvalidRedirectUriException.makeError(baseError: baseError)
             case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
             case "InvalidScopeException": return try InvalidScopeException.makeError(baseError: baseError)
+            case "SlowDownException": return try SlowDownException.makeError(baseError: baseError)
             case "UnsupportedGrantTypeException": return try UnsupportedGrantTypeException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -993,7 +1062,7 @@ enum StartDeviceAuthorizationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -1006,11 +1075,26 @@ enum StartDeviceAuthorizationOutputError {
     }
 }
 
-extension InternalServerException {
+extension AccessDeniedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
         let reader = baseError.errorBodyReader
-        var value = InternalServerException()
+        var value = AccessDeniedException()
+        value.properties.error = try reader["error"].readIfPresent()
+        value.properties.error_description = try reader["error_description"].readIfPresent()
+        value.properties.reason = try reader["reason"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension AuthorizationPendingException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AuthorizationPendingException {
+        let reader = baseError.errorBodyReader
+        var value = AuthorizationPendingException()
         value.properties.error = try reader["error"].readIfPresent()
         value.properties.error_description = try reader["error_description"].readIfPresent()
         value.httpResponse = baseError.httpResponse
@@ -1022,7 +1106,7 @@ extension InternalServerException {
 
 extension ExpiredTokenException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ExpiredTokenException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ExpiredTokenException {
         let reader = baseError.errorBodyReader
         var value = ExpiredTokenException()
         value.properties.error = try reader["error"].readIfPresent()
@@ -1034,9 +1118,80 @@ extension ExpiredTokenException {
     }
 }
 
+extension InternalServerException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
+        let reader = baseError.errorBodyReader
+        var value = InternalServerException()
+        value.properties.error = try reader["error"].readIfPresent()
+        value.properties.error_description = try reader["error_description"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension InvalidClientException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidClientException {
+        let reader = baseError.errorBodyReader
+        var value = InvalidClientException()
+        value.properties.error = try reader["error"].readIfPresent()
+        value.properties.error_description = try reader["error_description"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension InvalidGrantException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidGrantException {
+        let reader = baseError.errorBodyReader
+        var value = InvalidGrantException()
+        value.properties.error = try reader["error"].readIfPresent()
+        value.properties.error_description = try reader["error_description"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension InvalidRequestException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidRequestException {
+        let reader = baseError.errorBodyReader
+        var value = InvalidRequestException()
+        value.properties.error = try reader["error"].readIfPresent()
+        value.properties.error_description = try reader["error_description"].readIfPresent()
+        value.properties.reason = try reader["reason"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension InvalidScopeException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidScopeException {
+        let reader = baseError.errorBodyReader
+        var value = InvalidScopeException()
+        value.properties.error = try reader["error"].readIfPresent()
+        value.properties.error_description = try reader["error_description"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension SlowDownException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> SlowDownException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> SlowDownException {
         let reader = baseError.errorBodyReader
         var value = SlowDownException()
         value.properties.error = try reader["error"].readIfPresent()
@@ -1050,7 +1205,7 @@ extension SlowDownException {
 
 extension UnauthorizedClientException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> UnauthorizedClientException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> UnauthorizedClientException {
         let reader = baseError.errorBodyReader
         var value = UnauthorizedClientException()
         value.properties.error = try reader["error"].readIfPresent()
@@ -1062,65 +1217,9 @@ extension UnauthorizedClientException {
     }
 }
 
-extension InvalidGrantException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidGrantException {
-        let reader = baseError.errorBodyReader
-        var value = InvalidGrantException()
-        value.properties.error = try reader["error"].readIfPresent()
-        value.properties.error_description = try reader["error_description"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension AuthorizationPendingException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AuthorizationPendingException {
-        let reader = baseError.errorBodyReader
-        var value = AuthorizationPendingException()
-        value.properties.error = try reader["error"].readIfPresent()
-        value.properties.error_description = try reader["error_description"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension InvalidRequestException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidRequestException {
-        let reader = baseError.errorBodyReader
-        var value = InvalidRequestException()
-        value.properties.error = try reader["error"].readIfPresent()
-        value.properties.error_description = try reader["error_description"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension InvalidScopeException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidScopeException {
-        let reader = baseError.errorBodyReader
-        var value = InvalidScopeException()
-        value.properties.error = try reader["error"].readIfPresent()
-        value.properties.error_description = try reader["error_description"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension UnsupportedGrantTypeException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> UnsupportedGrantTypeException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> UnsupportedGrantTypeException {
         let reader = baseError.errorBodyReader
         var value = UnsupportedGrantTypeException()
         value.properties.error = try reader["error"].readIfPresent()
@@ -1132,37 +1231,9 @@ extension UnsupportedGrantTypeException {
     }
 }
 
-extension AccessDeniedException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
-        let reader = baseError.errorBodyReader
-        var value = AccessDeniedException()
-        value.properties.error = try reader["error"].readIfPresent()
-        value.properties.error_description = try reader["error_description"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension InvalidClientException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidClientException {
-        let reader = baseError.errorBodyReader
-        var value = InvalidClientException()
-        value.properties.error = try reader["error"].readIfPresent()
-        value.properties.error_description = try reader["error_description"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension InvalidRequestRegionException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidRequestRegionException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidRequestRegionException {
         let reader = baseError.errorBodyReader
         var value = InvalidRequestRegionException()
         value.properties.endpoint = try reader["endpoint"].readIfPresent()
@@ -1178,7 +1249,7 @@ extension InvalidRequestRegionException {
 
 extension InvalidClientMetadataException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidClientMetadataException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidClientMetadataException {
         let reader = baseError.errorBodyReader
         var value = InvalidClientMetadataException()
         value.properties.error = try reader["error"].readIfPresent()
@@ -1192,7 +1263,7 @@ extension InvalidClientMetadataException {
 
 extension InvalidRedirectUriException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidRedirectUriException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidRedirectUriException {
         let reader = baseError.errorBodyReader
         var value = InvalidRedirectUriException()
         value.properties.error = try reader["error"].readIfPresent()
@@ -1200,6 +1271,16 @@ extension InvalidRedirectUriException {
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
+        return value
+    }
+}
+
+extension SSOOIDCClientTypes.AwsAdditionalDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SSOOIDCClientTypes.AwsAdditionalDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SSOOIDCClientTypes.AwsAdditionalDetails()
+        value.identityContext = try reader["identityContext"].readIfPresent()
         return value
     }
 }

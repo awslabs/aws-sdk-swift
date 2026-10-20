@@ -22,8 +22,8 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 @_spi(SmithyTimestamps) import struct SmithyTimestamps.TimestampFormatter
 
@@ -34,9 +34,9 @@ public struct VerifySessionInput: Swift.Sendable {
 }
 
 /// The request was denied because you don't have sufficient access to perform this action. Verify that you are a member of a role that allows this action.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -46,14 +46,13 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -68,8 +67,7 @@ public struct CreateAccessTokenInput: Swift.Sendable {
     public init(
         expiresTime: Foundation.Date? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.expiresTime = expiresTime
         self.name = name
     }
@@ -94,8 +92,7 @@ public struct CreateAccessTokenOutput: Swift.Sendable {
         expiresTime: Foundation.Date? = nil,
         name: Swift.String? = nil,
         secret: Swift.String? = nil
-    )
-    {
+    ) {
         self.accessTokenId = accessTokenId
         self.expiresTime = expiresTime
         self.name = name
@@ -115,8 +112,7 @@ public struct DeleteAccessTokenInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -135,8 +131,7 @@ public struct ListAccessTokensInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -159,8 +154,7 @@ extension CodeCatalystClientTypes {
             expiresTime: Foundation.Date? = nil,
             id: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.expiresTime = expiresTime
             self.id = id
             self.name = name
@@ -178,17 +172,16 @@ public struct ListAccessTokensOutput: Swift.Sendable {
     public init(
         items: [CodeCatalystClientTypes.AccessTokenSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
 }
 
 /// The request was denied because the requested operation would cause a conflict with the current state of a service resource associated with the request. Another user might have updated the resource. Reload, make sure you have the latest data, and then try again.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -198,14 +191,13 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -219,8 +211,7 @@ public struct GetUserDetailsInput: Swift.Sendable {
     public init(
         id: Swift.String? = nil,
         userName: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
         self.userName = userName
     }
@@ -238,8 +229,7 @@ extension CodeCatalystClientTypes {
         public init(
             email: Swift.String? = nil,
             verified: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.email = email
             self.verified = verified
         }
@@ -264,8 +254,7 @@ public struct GetUserDetailsOutput: Swift.Sendable {
         userId: Swift.String? = nil,
         userName: Swift.String? = nil,
         version: Swift.String? = nil
-    )
-    {
+    ) {
         self.displayName = displayName
         self.primaryEmail = primaryEmail
         self.userId = userId
@@ -275,9 +264,9 @@ public struct GetUserDetailsOutput: Swift.Sendable {
 }
 
 /// The request was denied because the specified resource was not found. Verify that the spelling is correct and that you have access to the resource.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -287,22 +276,21 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The request was denied because one or more resources has reached its limits for the tier the space belongs to. Either reduce the number of resources, or change the tier if applicable.
-public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -312,14 +300,13 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -331,8 +318,7 @@ public struct DeleteSpaceInput: Swift.Sendable {
 
     public init(
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
     }
 }
@@ -347,8 +333,7 @@ public struct DeleteSpaceOutput: Swift.Sendable {
     public init(
         displayName: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.displayName = displayName
         self.name = name
     }
@@ -378,8 +363,7 @@ public struct ListEventLogsInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         spaceName: Swift.String? = nil,
         startTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.endTime = endTime
         self.eventName = eventName
         self.maxResults = maxResults
@@ -430,8 +414,7 @@ extension CodeCatalystClientTypes {
         public init(
             name: Swift.String? = nil,
             projectId: Swift.String? = nil
-        )
-        {
+        ) {
             self.name = name
             self.projectId = projectId
         }
@@ -450,8 +433,7 @@ extension CodeCatalystClientTypes {
         public init(
             contentType: Swift.String? = nil,
             data: Swift.String? = nil
-        )
-        {
+        ) {
             self.contentType = contentType
             self.data = data
         }
@@ -510,8 +492,7 @@ extension CodeCatalystClientTypes {
             principalId: Swift.String? = nil,
             userName: Swift.String? = nil,
             userType: CodeCatalystClientTypes.UserType? = nil
-        )
-        {
+        ) {
             self.awsAccountId = awsAccountId
             self.principalId = principalId
             self.userName = userName
@@ -579,8 +560,7 @@ extension CodeCatalystClientTypes {
             sourceIpAddress: Swift.String? = nil,
             userAgent: Swift.String? = nil,
             userIdentity: CodeCatalystClientTypes.UserIdentity? = nil
-        )
-        {
+        ) {
             self.errorCode = errorCode
             self.eventCategory = eventCategory
             self.eventName = eventName
@@ -610,8 +590,7 @@ public struct ListEventLogsOutput: Swift.Sendable {
     public init(
         items: [CodeCatalystClientTypes.EventLogEntry]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
@@ -624,8 +603,7 @@ public struct GetSpaceInput: Swift.Sendable {
 
     public init(
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
     }
 }
@@ -647,8 +625,7 @@ public struct GetSpaceOutput: Swift.Sendable {
         displayName: Swift.String? = nil,
         name: Swift.String? = nil,
         regionName: Swift.String? = nil
-    )
-    {
+    ) {
         self.description = description
         self.displayName = displayName
         self.name = name
@@ -673,8 +650,7 @@ extension CodeCatalystClientTypes {
             comparisonOperator: Swift.String? = nil,
             key: Swift.String? = nil,
             values: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.comparisonOperator = comparisonOperator
             self.key = key
             self.values = values
@@ -701,8 +677,7 @@ public struct ListDevEnvironmentsInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         projectName: Swift.String? = nil,
         spaceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.filters = filters
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -723,8 +698,7 @@ extension CodeCatalystClientTypes {
         public init(
             name: Swift.String? = nil,
             runtime: Swift.String? = nil
-        )
-        {
+        ) {
             self.name = name
             self.runtime = runtime
         }
@@ -776,8 +750,7 @@ extension CodeCatalystClientTypes {
 
         public init(
             sizeInGiB: Swift.Int? = nil
-        )
-        {
+        ) {
             self.sizeInGiB = sizeInGiB
         }
     }
@@ -796,8 +769,7 @@ extension CodeCatalystClientTypes {
         public init(
             branchName: Swift.String? = nil,
             repositoryName: Swift.String? = nil
-        )
-        {
+        ) {
             self.branchName = branchName
             self.repositoryName = repositoryName
         }
@@ -907,8 +879,7 @@ extension CodeCatalystClientTypes {
             status: CodeCatalystClientTypes.DevEnvironmentStatus? = nil,
             statusReason: Swift.String? = nil,
             vpcConnectionName: Swift.String? = nil
-        )
-        {
+        ) {
             self.alias = alias
             self.creatorId = creatorId
             self.id = id
@@ -937,8 +908,7 @@ public struct ListDevEnvironmentsOutput: Swift.Sendable {
     public init(
         items: [CodeCatalystClientTypes.DevEnvironmentSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
@@ -950,8 +920,7 @@ public struct ListSpacesInput: Swift.Sendable {
 
     public init(
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
     }
 }
@@ -976,8 +945,7 @@ extension CodeCatalystClientTypes {
             displayName: Swift.String? = nil,
             name: Swift.String? = nil,
             regionName: Swift.String? = nil
-        )
-        {
+        ) {
             self.description = description
             self.displayName = displayName
             self.name = name
@@ -995,8 +963,7 @@ public struct ListSpacesOutput: Swift.Sendable {
     public init(
         items: [CodeCatalystClientTypes.SpaceSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
@@ -1016,8 +983,7 @@ public struct CreateProjectInput: Swift.Sendable {
         description: Swift.String? = nil,
         displayName: Swift.String? = nil,
         spaceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.description = description
         self.displayName = displayName
         self.spaceName = spaceName
@@ -1040,8 +1006,7 @@ public struct CreateProjectOutput: Swift.Sendable {
         displayName: Swift.String? = nil,
         name: Swift.String? = nil,
         spaceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.description = description
         self.displayName = displayName
         self.name = name
@@ -1060,8 +1025,7 @@ public struct DeleteProjectInput: Swift.Sendable {
     public init(
         name: Swift.String? = nil,
         spaceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
         self.spaceName = spaceName
     }
@@ -1081,8 +1045,7 @@ public struct DeleteProjectOutput: Swift.Sendable {
         displayName: Swift.String? = nil,
         name: Swift.String? = nil,
         spaceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.displayName = displayName
         self.name = name
         self.spaceName = spaceName
@@ -1101,8 +1064,7 @@ extension CodeCatalystClientTypes {
         public init(
             name: Swift.String? = nil,
             runtime: Swift.String? = nil
-        )
-        {
+        ) {
             self.name = name
             self.runtime = runtime
         }
@@ -1119,8 +1081,7 @@ extension CodeCatalystClientTypes {
 
         public init(
             sizeInGiB: Swift.Int? = nil
-        )
-        {
+        ) {
             self.sizeInGiB = sizeInGiB
         }
     }
@@ -1139,8 +1100,7 @@ extension CodeCatalystClientTypes {
         public init(
             branchName: Swift.String? = nil,
             repositoryName: Swift.String? = nil
-        )
-        {
+        ) {
             self.branchName = branchName
             self.repositoryName = repositoryName
         }
@@ -1184,8 +1144,7 @@ public struct CreateDevEnvironmentInput: Swift.Sendable {
         repositories: [CodeCatalystClientTypes.RepositoryInput]? = nil,
         spaceName: Swift.String? = nil,
         vpcConnectionName: Swift.String? = nil
-    )
-    {
+    ) {
         self.alias = alias
         self.clientToken = clientToken
         self.ides = ides
@@ -1217,8 +1176,7 @@ public struct CreateDevEnvironmentOutput: Swift.Sendable {
         projectName: Swift.String? = nil,
         spaceName: Swift.String? = nil,
         vpcConnectionName: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
         self.projectName = projectName
         self.spaceName = spaceName
@@ -1241,8 +1199,7 @@ public struct DeleteDevEnvironmentInput: Swift.Sendable {
         id: Swift.String? = nil,
         projectName: Swift.String? = nil,
         spaceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
         self.projectName = projectName
         self.spaceName = spaceName
@@ -1264,8 +1221,7 @@ public struct DeleteDevEnvironmentOutput: Swift.Sendable {
         id: Swift.String? = nil,
         projectName: Swift.String? = nil,
         spaceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
         self.projectName = projectName
         self.spaceName = spaceName
@@ -1287,8 +1243,7 @@ public struct GetDevEnvironmentInput: Swift.Sendable {
         id: Swift.String? = nil,
         projectName: Swift.String? = nil,
         spaceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
         self.projectName = projectName
         self.spaceName = spaceName
@@ -1350,8 +1305,7 @@ public struct GetDevEnvironmentOutput: Swift.Sendable {
         status: CodeCatalystClientTypes.DevEnvironmentStatus? = nil,
         statusReason: Swift.String? = nil,
         vpcConnectionName: Swift.String? = nil
-    )
-    {
+    ) {
         self.alias = alias
         self.creatorId = creatorId
         self.id = id
@@ -1390,8 +1344,7 @@ public struct ListDevEnvironmentSessionsInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         projectName: Swift.String? = nil,
         spaceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.devEnvironmentId = devEnvironmentId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -1426,8 +1379,7 @@ extension CodeCatalystClientTypes {
             projectName: Swift.String? = nil,
             spaceName: Swift.String? = nil,
             startedTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.devEnvironmentId = devEnvironmentId
             self.id = id
             self.projectName = projectName
@@ -1447,8 +1399,7 @@ public struct ListDevEnvironmentSessionsOutput: Swift.Sendable {
     public init(
         items: [CodeCatalystClientTypes.DevEnvironmentSessionSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
@@ -1478,8 +1429,7 @@ public struct StartDevEnvironmentInput: Swift.Sendable {
         instanceType: CodeCatalystClientTypes.InstanceType? = nil,
         projectName: Swift.String? = nil,
         spaceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
         self.ides = ides
         self.inactivityTimeoutMinutes = inactivityTimeoutMinutes
@@ -1508,8 +1458,7 @@ public struct StartDevEnvironmentOutput: Swift.Sendable {
         projectName: Swift.String? = nil,
         spaceName: Swift.String? = nil,
         status: CodeCatalystClientTypes.DevEnvironmentStatus? = nil
-    )
-    {
+    ) {
         self.id = id
         self.projectName = projectName
         self.spaceName = spaceName
@@ -1530,8 +1479,7 @@ extension CodeCatalystClientTypes {
         public init(
             arguments: [Swift.String]? = nil,
             command: Swift.String? = nil
-        )
-        {
+        ) {
             self.arguments = arguments
             self.command = command
         }
@@ -1580,8 +1528,7 @@ extension CodeCatalystClientTypes {
         public init(
             executeCommandSessionConfiguration: CodeCatalystClientTypes.ExecuteCommandSessionConfiguration? = nil,
             sessionType: CodeCatalystClientTypes.DevEnvironmentSessionType? = nil
-        )
-        {
+        ) {
             self.executeCommandSessionConfiguration = executeCommandSessionConfiguration
             self.sessionType = sessionType
         }
@@ -1607,8 +1554,7 @@ public struct StartDevEnvironmentSessionInput: Swift.Sendable {
         projectName: Swift.String? = nil,
         sessionConfiguration: CodeCatalystClientTypes.DevEnvironmentSessionConfiguration? = nil,
         spaceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
         self.projectName = projectName
         self.sessionConfiguration = sessionConfiguration
@@ -1630,8 +1576,7 @@ extension CodeCatalystClientTypes {
         public init(
             streamUrl: Swift.String? = nil,
             tokenValue: Swift.String? = nil
-        )
-        {
+        ) {
             self.streamUrl = streamUrl
             self.tokenValue = tokenValue
         }
@@ -1666,8 +1611,7 @@ public struct StartDevEnvironmentSessionOutput: Swift.Sendable {
         projectName: Swift.String? = nil,
         sessionId: Swift.String? = nil,
         spaceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.accessDetails = accessDetails
         self.id = id
         self.projectName = projectName
@@ -1696,8 +1640,7 @@ public struct StopDevEnvironmentInput: Swift.Sendable {
         id: Swift.String? = nil,
         projectName: Swift.String? = nil,
         spaceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
         self.projectName = projectName
         self.spaceName = spaceName
@@ -1723,8 +1666,7 @@ public struct StopDevEnvironmentOutput: Swift.Sendable {
         projectName: Swift.String? = nil,
         spaceName: Swift.String? = nil,
         status: CodeCatalystClientTypes.DevEnvironmentStatus? = nil
-    )
-    {
+    ) {
         self.id = id
         self.projectName = projectName
         self.spaceName = spaceName
@@ -1751,8 +1693,7 @@ public struct StopDevEnvironmentSessionInput: Swift.Sendable {
         projectName: Swift.String? = nil,
         sessionId: Swift.String? = nil,
         spaceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
         self.projectName = projectName
         self.sessionId = sessionId
@@ -1779,8 +1720,7 @@ public struct StopDevEnvironmentSessionOutput: Swift.Sendable {
         projectName: Swift.String? = nil,
         sessionId: Swift.String? = nil,
         spaceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
         self.projectName = projectName
         self.sessionId = sessionId
@@ -1818,8 +1758,7 @@ public struct UpdateDevEnvironmentInput: Swift.Sendable {
         instanceType: CodeCatalystClientTypes.InstanceType? = nil,
         projectName: Swift.String? = nil,
         spaceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.alias = alias
         self.clientToken = clientToken
         self.id = id
@@ -1861,8 +1800,7 @@ public struct UpdateDevEnvironmentOutput: Swift.Sendable {
         instanceType: CodeCatalystClientTypes.InstanceType? = nil,
         projectName: Swift.String? = nil,
         spaceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.alias = alias
         self.clientToken = clientToken
         self.id = id
@@ -1885,8 +1823,7 @@ public struct GetProjectInput: Swift.Sendable {
     public init(
         name: Swift.String? = nil,
         spaceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
         self.spaceName = spaceName
     }
@@ -1908,8 +1845,7 @@ public struct GetProjectOutput: Swift.Sendable {
         displayName: Swift.String? = nil,
         name: Swift.String? = nil,
         spaceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.description = description
         self.displayName = displayName
         self.name = name
@@ -2004,8 +1940,7 @@ extension CodeCatalystClientTypes {
             comparisonOperator: CodeCatalystClientTypes.ComparisonOperator? = nil,
             key: CodeCatalystClientTypes.FilterKey? = nil,
             values: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.comparisonOperator = comparisonOperator
             self.key = key
             self.values = values
@@ -2029,8 +1964,7 @@ public struct ListProjectsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         spaceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.filters = filters
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -2054,8 +1988,7 @@ extension CodeCatalystClientTypes {
             description: Swift.String? = nil,
             displayName: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.description = description
             self.displayName = displayName
             self.name = name
@@ -2072,8 +2005,7 @@ public struct ListProjectsOutput: Swift.Sendable {
     public init(
         items: [CodeCatalystClientTypes.ProjectSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
@@ -2097,8 +2029,7 @@ public struct CreateSourceRepositoryInput: Swift.Sendable {
         name: Swift.String? = nil,
         projectName: Swift.String? = nil,
         spaceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.description = description
         self.name = name
         self.projectName = projectName
@@ -2124,8 +2055,7 @@ public struct CreateSourceRepositoryOutput: Swift.Sendable {
         name: Swift.String? = nil,
         projectName: Swift.String? = nil,
         spaceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.description = description
         self.name = name
         self.projectName = projectName
@@ -2148,8 +2078,7 @@ public struct DeleteSourceRepositoryInput: Swift.Sendable {
         name: Swift.String? = nil,
         projectName: Swift.String? = nil,
         spaceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
         self.projectName = projectName
         self.spaceName = spaceName
@@ -2171,8 +2100,7 @@ public struct DeleteSourceRepositoryOutput: Swift.Sendable {
         name: Swift.String? = nil,
         projectName: Swift.String? = nil,
         spaceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
         self.projectName = projectName
         self.spaceName = spaceName
@@ -2194,8 +2122,7 @@ public struct GetSourceRepositoryInput: Swift.Sendable {
         name: Swift.String? = nil,
         projectName: Swift.String? = nil,
         spaceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
         self.projectName = projectName
         self.spaceName = spaceName
@@ -2228,8 +2155,7 @@ public struct GetSourceRepositoryOutput: Swift.Sendable {
         name: Swift.String? = nil,
         projectName: Swift.String? = nil,
         spaceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.createdTime = createdTime
         self.description = description
         self.lastUpdatedTime = lastUpdatedTime
@@ -2254,8 +2180,7 @@ public struct GetSourceRepositoryCloneUrlsInput: Swift.Sendable {
         projectName: Swift.String? = nil,
         sourceRepositoryName: Swift.String? = nil,
         spaceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.projectName = projectName
         self.sourceRepositoryName = sourceRepositoryName
         self.spaceName = spaceName
@@ -2269,8 +2194,7 @@ public struct GetSourceRepositoryCloneUrlsOutput: Swift.Sendable {
 
     public init(
         https: Swift.String? = nil
-    )
-    {
+    ) {
         self.https = https
     }
 }
@@ -2292,8 +2216,7 @@ public struct ListSourceRepositoriesInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         projectName: Swift.String? = nil,
         spaceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.projectName = projectName
@@ -2326,8 +2249,7 @@ extension CodeCatalystClientTypes {
             id: Swift.String? = nil,
             lastUpdatedTime: Foundation.Date? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.createdTime = createdTime
             self.description = description
             self.id = id
@@ -2346,8 +2268,7 @@ public struct ListSourceRepositoriesOutput: Swift.Sendable {
     public init(
         items: [CodeCatalystClientTypes.ListSourceRepositoriesItem]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
@@ -2375,8 +2296,7 @@ public struct CreateSourceRepositoryBranchInput: Swift.Sendable {
         projectName: Swift.String? = nil,
         sourceRepositoryName: Swift.String? = nil,
         spaceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.headCommitId = headCommitId
         self.name = name
         self.projectName = projectName
@@ -2400,8 +2320,7 @@ public struct CreateSourceRepositoryBranchOutput: Swift.Sendable {
         lastUpdatedTime: Foundation.Date? = nil,
         name: Swift.String? = nil,
         ref: Swift.String? = nil
-    )
-    {
+    ) {
         self.headCommitId = headCommitId
         self.lastUpdatedTime = lastUpdatedTime
         self.name = name
@@ -2430,8 +2349,7 @@ public struct ListSourceRepositoryBranchesInput: Swift.Sendable {
         projectName: Swift.String? = nil,
         sourceRepositoryName: Swift.String? = nil,
         spaceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.projectName = projectName
@@ -2458,8 +2376,7 @@ extension CodeCatalystClientTypes {
             lastUpdatedTime: Foundation.Date? = nil,
             name: Swift.String? = nil,
             ref: Swift.String? = nil
-        )
-        {
+        ) {
             self.headCommitId = headCommitId
             self.lastUpdatedTime = lastUpdatedTime
             self.name = name
@@ -2478,8 +2395,7 @@ public struct ListSourceRepositoryBranchesOutput: Swift.Sendable {
     public init(
         items: [CodeCatalystClientTypes.ListSourceRepositoryBranchesItem]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
@@ -2499,8 +2415,7 @@ public struct UpdateProjectInput: Swift.Sendable {
         description: Swift.String? = nil,
         name: Swift.String? = nil,
         spaceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.description = description
         self.name = name
         self.spaceName = spaceName
@@ -2522,8 +2437,7 @@ public struct UpdateProjectOutput: Swift.Sendable {
         displayName: Swift.String? = nil,
         name: Swift.String? = nil,
         spaceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.description = description
         self.displayName = displayName
         self.name = name
@@ -2546,8 +2460,7 @@ public struct GetWorkflowInput: Swift.Sendable {
         id: Swift.String? = nil,
         projectName: Swift.String? = nil,
         spaceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
         self.projectName = projectName
         self.spaceName = spaceName
@@ -2564,8 +2477,7 @@ extension CodeCatalystClientTypes {
 
         public init(
             path: Swift.String? = nil
-        )
-        {
+        ) {
             self.path = path
         }
     }
@@ -2677,8 +2589,7 @@ public struct GetWorkflowOutput: Swift.Sendable {
         sourceRepositoryName: Swift.String? = nil,
         spaceName: Swift.String? = nil,
         status: CodeCatalystClientTypes.WorkflowStatus? = nil
-    )
-    {
+    ) {
         self.createdTime = createdTime
         self.definition = definition
         self.id = id
@@ -2722,8 +2633,7 @@ public struct ListWorkflowsInput: Swift.Sendable {
         projectName: Swift.String? = nil,
         sortBy: [CodeCatalystClientTypes.WorkflowSortCriteria]? = nil,
         spaceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.projectName = projectName
@@ -2742,8 +2652,7 @@ extension CodeCatalystClientTypes {
 
         public init(
             path: Swift.String? = nil
-        )
-        {
+        ) {
             self.path = path
         }
     }
@@ -2791,8 +2700,7 @@ extension CodeCatalystClientTypes {
             sourceBranchName: Swift.String? = nil,
             sourceRepositoryName: Swift.String? = nil,
             status: CodeCatalystClientTypes.WorkflowStatus? = nil
-        )
-        {
+        ) {
             self.createdTime = createdTime
             self.definition = definition
             self.id = id
@@ -2815,8 +2723,7 @@ public struct ListWorkflowsOutput: Swift.Sendable {
     public init(
         items: [CodeCatalystClientTypes.WorkflowSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
@@ -2837,8 +2744,7 @@ public struct GetWorkflowRunInput: Swift.Sendable {
         id: Swift.String? = nil,
         projectName: Swift.String? = nil,
         spaceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
         self.projectName = projectName
         self.spaceName = spaceName
@@ -2947,8 +2853,7 @@ public struct GetWorkflowRunOutput: Swift.Sendable {
         status: CodeCatalystClientTypes.WorkflowRunStatus? = nil,
         statusReasons: [CodeCatalystClientTypes.WorkflowRunStatusReason]? = nil,
         workflowId: Swift.String? = nil
-    )
-    {
+    ) {
         self.endTime = endTime
         self.id = id
         self.lastUpdatedTime = lastUpdatedTime
@@ -2993,8 +2898,7 @@ public struct ListWorkflowRunsInput: Swift.Sendable {
         sortBy: [CodeCatalystClientTypes.WorkflowRunSortCriteria]? = nil,
         spaceName: Swift.String? = nil,
         workflowId: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.projectName = projectName
@@ -3040,8 +2944,7 @@ extension CodeCatalystClientTypes {
             statusReasons: [CodeCatalystClientTypes.WorkflowRunStatusReason]? = nil,
             workflowId: Swift.String? = nil,
             workflowName: Swift.String? = nil
-        )
-        {
+        ) {
             self.endTime = endTime
             self.id = id
             self.lastUpdatedTime = lastUpdatedTime
@@ -3063,8 +2966,7 @@ public struct ListWorkflowRunsOutput: Swift.Sendable {
     public init(
         items: [CodeCatalystClientTypes.WorkflowRunSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
@@ -3088,8 +2990,7 @@ public struct StartWorkflowRunInput: Swift.Sendable {
         projectName: Swift.String? = nil,
         spaceName: Swift.String? = nil,
         workflowId: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.projectName = projectName
         self.spaceName = spaceName
@@ -3116,8 +3017,7 @@ public struct StartWorkflowRunOutput: Swift.Sendable {
         projectName: Swift.String? = nil,
         spaceName: Swift.String? = nil,
         workflowId: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
         self.projectName = projectName
         self.spaceName = spaceName
@@ -3132,8 +3032,7 @@ public struct GetSubscriptionInput: Swift.Sendable {
 
     public init(
         spaceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.spaceName = spaceName
     }
 }
@@ -3153,8 +3052,7 @@ public struct GetSubscriptionOutput: Swift.Sendable {
         pendingSubscriptionStartTime: Foundation.Date? = nil,
         pendingSubscriptionType: Swift.String? = nil,
         subscriptionType: Swift.String? = nil
-    )
-    {
+    ) {
         self.awsAccountName = awsAccountName
         self.pendingSubscriptionStartTime = pendingSubscriptionStartTime
         self.pendingSubscriptionType = pendingSubscriptionType
@@ -3172,8 +3070,7 @@ public struct UpdateSpaceInput: Swift.Sendable {
     public init(
         description: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.description = description
         self.name = name
     }
@@ -3191,8 +3088,7 @@ public struct UpdateSpaceOutput: Swift.Sendable {
         description: Swift.String? = nil,
         displayName: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.description = description
         self.displayName = displayName
         self.name = name
@@ -3200,9 +3096,9 @@ public struct UpdateSpaceOutput: Swift.Sendable {
 }
 
 /// The request was denied due to request throttling.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -3212,22 +3108,21 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The request was denied because an input failed to satisfy the constraints specified by the service. Check the spelling and input requirements, and then try again.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -3237,14 +3132,13 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -3255,8 +3149,7 @@ public struct VerifySessionOutput: Swift.Sendable {
 
     public init(
         identity: Swift.String? = nil
-    )
-    {
+    ) {
         self.identity = identity
     }
 }
@@ -4574,7 +4467,7 @@ extension VerifySessionOutput {
     }
 }
 
-func httpServiceError(baseError: AWSClientRuntime.RestJSONError) throws -> Swift.Error? {
+func httpServiceError(baseError: ClientRuntime.RestJSONError) throws -> Swift.Error? {
     switch baseError.code {
         case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
         case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -4591,7 +4484,7 @@ enum CreateAccessTokenOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
@@ -4605,7 +4498,7 @@ enum CreateDevEnvironmentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
@@ -4619,7 +4512,7 @@ enum CreateProjectOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
@@ -4633,7 +4526,7 @@ enum CreateSourceRepositoryOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
@@ -4647,7 +4540,7 @@ enum CreateSourceRepositoryBranchOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
@@ -4661,7 +4554,7 @@ enum DeleteAccessTokenOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
@@ -4675,7 +4568,7 @@ enum DeleteDevEnvironmentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
@@ -4689,7 +4582,7 @@ enum DeleteProjectOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
@@ -4703,7 +4596,7 @@ enum DeleteSourceRepositoryOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
@@ -4717,7 +4610,7 @@ enum DeleteSpaceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
@@ -4731,7 +4624,7 @@ enum GetDevEnvironmentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
@@ -4745,7 +4638,7 @@ enum GetProjectOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
@@ -4759,7 +4652,7 @@ enum GetSourceRepositoryOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
@@ -4773,7 +4666,7 @@ enum GetSourceRepositoryCloneUrlsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
@@ -4787,7 +4680,7 @@ enum GetSpaceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
@@ -4801,7 +4694,7 @@ enum GetSubscriptionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
@@ -4815,7 +4708,7 @@ enum GetUserDetailsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
@@ -4829,7 +4722,7 @@ enum GetWorkflowOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
@@ -4843,7 +4736,7 @@ enum GetWorkflowRunOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
@@ -4857,7 +4750,7 @@ enum ListAccessTokensOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
@@ -4871,7 +4764,7 @@ enum ListDevEnvironmentsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
@@ -4885,7 +4778,7 @@ enum ListDevEnvironmentSessionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
@@ -4899,7 +4792,7 @@ enum ListEventLogsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
@@ -4913,7 +4806,7 @@ enum ListProjectsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
@@ -4927,7 +4820,7 @@ enum ListSourceRepositoriesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
@@ -4941,7 +4834,7 @@ enum ListSourceRepositoryBranchesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
@@ -4955,7 +4848,7 @@ enum ListSpacesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
@@ -4969,7 +4862,7 @@ enum ListWorkflowRunsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
@@ -4983,7 +4876,7 @@ enum ListWorkflowsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
@@ -4997,7 +4890,7 @@ enum StartDevEnvironmentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
@@ -5011,7 +4904,7 @@ enum StartDevEnvironmentSessionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
@@ -5025,7 +4918,7 @@ enum StartWorkflowRunOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
@@ -5039,7 +4932,7 @@ enum StopDevEnvironmentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
@@ -5053,7 +4946,7 @@ enum StopDevEnvironmentSessionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
@@ -5067,7 +4960,7 @@ enum UpdateDevEnvironmentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
@@ -5081,7 +4974,7 @@ enum UpdateProjectOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
@@ -5095,7 +4988,7 @@ enum UpdateSpaceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
@@ -5109,7 +5002,7 @@ enum VerifySessionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
@@ -5120,7 +5013,7 @@ enum VerifySessionOutputError {
 
 extension AccessDeniedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
         let reader = baseError.errorBodyReader
         var value = AccessDeniedException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -5133,7 +5026,7 @@ extension AccessDeniedException {
 
 extension ConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
         let reader = baseError.errorBodyReader
         var value = ConflictException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -5146,7 +5039,7 @@ extension ConflictException {
 
 extension ResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
         var value = ResourceNotFoundException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -5159,7 +5052,7 @@ extension ResourceNotFoundException {
 
 extension ServiceQuotaExceededException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
         let reader = baseError.errorBodyReader
         var value = ServiceQuotaExceededException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -5172,7 +5065,7 @@ extension ServiceQuotaExceededException {
 
 extension ThrottlingException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
         let reader = baseError.errorBodyReader
         var value = ThrottlingException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -5185,13 +5078,36 @@ extension ThrottlingException {
 
 extension ValidationException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
         let reader = baseError.errorBodyReader
         var value = ValidationException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
+        return value
+    }
+}
+
+extension CodeCatalystClientTypes.AccessTokenSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CodeCatalystClientTypes.AccessTokenSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CodeCatalystClientTypes.AccessTokenSummary()
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.expiresTime = try reader["expiresTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
+    }
+}
+
+extension CodeCatalystClientTypes.DevEnvironmentAccessDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CodeCatalystClientTypes.DevEnvironmentAccessDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CodeCatalystClientTypes.DevEnvironmentAccessDetails()
+        value.streamUrl = try reader["streamUrl"].readIfPresent() ?? ""
+        value.tokenValue = try reader["tokenValue"].readIfPresent() ?? ""
         return value
     }
 }
@@ -5207,64 +5123,25 @@ extension CodeCatalystClientTypes.DevEnvironmentRepositorySummary {
     }
 }
 
-extension CodeCatalystClientTypes.Ide {
+extension CodeCatalystClientTypes.DevEnvironmentSessionConfiguration {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> CodeCatalystClientTypes.Ide {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CodeCatalystClientTypes.Ide()
-        value.runtime = try reader["runtime"].readIfPresent()
-        value.name = try reader["name"].readIfPresent()
-        return value
+    static func write(value: CodeCatalystClientTypes.DevEnvironmentSessionConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["executeCommandSessionConfiguration"].write(value.executeCommandSessionConfiguration, with: CodeCatalystClientTypes.ExecuteCommandSessionConfiguration.write(value:to:))
+        try writer["sessionType"].write(value.sessionType)
     }
 }
 
-extension CodeCatalystClientTypes.PersistentStorage {
+extension CodeCatalystClientTypes.DevEnvironmentSessionSummary {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> CodeCatalystClientTypes.PersistentStorage {
+    static func read(from reader: SmithyJSON.Reader) throws -> CodeCatalystClientTypes.DevEnvironmentSessionSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CodeCatalystClientTypes.PersistentStorage()
-        value.sizeInGiB = try reader["sizeInGiB"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension CodeCatalystClientTypes.EmailAddress {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CodeCatalystClientTypes.EmailAddress {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CodeCatalystClientTypes.EmailAddress()
-        value.email = try reader["email"].readIfPresent()
-        value.verified = try reader["verified"].readIfPresent()
-        return value
-    }
-}
-
-extension CodeCatalystClientTypes.WorkflowDefinition {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CodeCatalystClientTypes.WorkflowDefinition {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CodeCatalystClientTypes.WorkflowDefinition()
-        value.path = try reader["path"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension CodeCatalystClientTypes.WorkflowRunStatusReason {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CodeCatalystClientTypes.WorkflowRunStatusReason {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        return CodeCatalystClientTypes.WorkflowRunStatusReason()
-    }
-}
-
-extension CodeCatalystClientTypes.AccessTokenSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CodeCatalystClientTypes.AccessTokenSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CodeCatalystClientTypes.AccessTokenSummary()
+        var value = CodeCatalystClientTypes.DevEnvironmentSessionSummary()
+        value.spaceName = try reader["spaceName"].readIfPresent() ?? ""
+        value.projectName = try reader["projectName"].readIfPresent() ?? ""
+        value.devEnvironmentId = try reader["devEnvironmentId"].readIfPresent() ?? ""
+        value.startedTime = try reader["startedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.id = try reader["id"].readIfPresent() ?? ""
-        value.name = try reader["name"].readIfPresent() ?? ""
-        value.expiresTime = try reader["expiresTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         return value
     }
 }
@@ -5292,16 +5169,13 @@ extension CodeCatalystClientTypes.DevEnvironmentSummary {
     }
 }
 
-extension CodeCatalystClientTypes.DevEnvironmentSessionSummary {
+extension CodeCatalystClientTypes.EmailAddress {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> CodeCatalystClientTypes.DevEnvironmentSessionSummary {
+    static func read(from reader: SmithyJSON.Reader) throws -> CodeCatalystClientTypes.EmailAddress {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CodeCatalystClientTypes.DevEnvironmentSessionSummary()
-        value.spaceName = try reader["spaceName"].readIfPresent() ?? ""
-        value.projectName = try reader["projectName"].readIfPresent() ?? ""
-        value.devEnvironmentId = try reader["devEnvironmentId"].readIfPresent() ?? ""
-        value.startedTime = try reader["startedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.id = try reader["id"].readIfPresent() ?? ""
+        var value = CodeCatalystClientTypes.EmailAddress()
+        value.email = try reader["email"].readIfPresent()
+        value.verified = try reader["verified"].readIfPresent()
         return value
     }
 }
@@ -5341,38 +5215,49 @@ extension CodeCatalystClientTypes.EventPayload {
     }
 }
 
-extension CodeCatalystClientTypes.ProjectInformation {
+extension CodeCatalystClientTypes.ExecuteCommandSessionConfiguration {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> CodeCatalystClientTypes.ProjectInformation {
+    static func write(value: CodeCatalystClientTypes.ExecuteCommandSessionConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["arguments"].writeList(value.arguments, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["command"].write(value.command)
+    }
+}
+
+extension CodeCatalystClientTypes.Filter {
+
+    static func write(value: CodeCatalystClientTypes.Filter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["comparisonOperator"].write(value.comparisonOperator)
+        try writer["key"].write(value.key)
+        try writer["values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension CodeCatalystClientTypes.Ide {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CodeCatalystClientTypes.Ide {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CodeCatalystClientTypes.ProjectInformation()
+        var value = CodeCatalystClientTypes.Ide()
+        value.runtime = try reader["runtime"].readIfPresent()
         value.name = try reader["name"].readIfPresent()
-        value.projectId = try reader["projectId"].readIfPresent()
         return value
     }
 }
 
-extension CodeCatalystClientTypes.UserIdentity {
+extension CodeCatalystClientTypes.IdeConfiguration {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> CodeCatalystClientTypes.UserIdentity {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CodeCatalystClientTypes.UserIdentity()
-        value.userType = try reader["userType"].readIfPresent() ?? .sdkUnknown("")
-        value.principalId = try reader["principalId"].readIfPresent() ?? ""
-        value.userName = try reader["userName"].readIfPresent()
-        value.awsAccountId = try reader["awsAccountId"].readIfPresent()
-        return value
+    static func write(value: CodeCatalystClientTypes.IdeConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["name"].write(value.name)
+        try writer["runtime"].write(value.runtime)
     }
-}
 
-extension CodeCatalystClientTypes.ProjectSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CodeCatalystClientTypes.ProjectSummary {
+    static func read(from reader: SmithyJSON.Reader) throws -> CodeCatalystClientTypes.IdeConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CodeCatalystClientTypes.ProjectSummary()
-        value.name = try reader["name"].readIfPresent() ?? ""
-        value.displayName = try reader["displayName"].readIfPresent()
-        value.description = try reader["description"].readIfPresent()
+        var value = CodeCatalystClientTypes.IdeConfiguration()
+        value.runtime = try reader["runtime"].readIfPresent()
+        value.name = try reader["name"].readIfPresent()
         return value
     }
 }
@@ -5404,6 +5289,66 @@ extension CodeCatalystClientTypes.ListSourceRepositoryBranchesItem {
     }
 }
 
+extension CodeCatalystClientTypes.PersistentStorage {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CodeCatalystClientTypes.PersistentStorage {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CodeCatalystClientTypes.PersistentStorage()
+        value.sizeInGiB = try reader["sizeInGiB"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension CodeCatalystClientTypes.PersistentStorageConfiguration {
+
+    static func write(value: CodeCatalystClientTypes.PersistentStorageConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["sizeInGiB"].write(value.sizeInGiB)
+    }
+}
+
+extension CodeCatalystClientTypes.ProjectInformation {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CodeCatalystClientTypes.ProjectInformation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CodeCatalystClientTypes.ProjectInformation()
+        value.name = try reader["name"].readIfPresent()
+        value.projectId = try reader["projectId"].readIfPresent()
+        return value
+    }
+}
+
+extension CodeCatalystClientTypes.ProjectListFilter {
+
+    static func write(value: CodeCatalystClientTypes.ProjectListFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["comparisonOperator"].write(value.comparisonOperator)
+        try writer["key"].write(value.key)
+        try writer["values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension CodeCatalystClientTypes.ProjectSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CodeCatalystClientTypes.ProjectSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CodeCatalystClientTypes.ProjectSummary()
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.displayName = try reader["displayName"].readIfPresent()
+        value.description = try reader["description"].readIfPresent()
+        return value
+    }
+}
+
+extension CodeCatalystClientTypes.RepositoryInput {
+
+    static func write(value: CodeCatalystClientTypes.RepositoryInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["branchName"].write(value.branchName)
+        try writer["repositoryName"].write(value.repositoryName)
+    }
+}
+
 extension CodeCatalystClientTypes.SpaceSummary {
 
     static func read(from reader: SmithyJSON.Reader) throws -> CodeCatalystClientTypes.SpaceSummary {
@@ -5414,6 +5359,55 @@ extension CodeCatalystClientTypes.SpaceSummary {
         value.displayName = try reader["displayName"].readIfPresent()
         value.description = try reader["description"].readIfPresent()
         return value
+    }
+}
+
+extension CodeCatalystClientTypes.UserIdentity {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CodeCatalystClientTypes.UserIdentity {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CodeCatalystClientTypes.UserIdentity()
+        value.userType = try reader["userType"].readIfPresent() ?? .sdkUnknown("")
+        value.principalId = try reader["principalId"].readIfPresent() ?? ""
+        value.userName = try reader["userName"].readIfPresent()
+        value.awsAccountId = try reader["awsAccountId"].readIfPresent()
+        return value
+    }
+}
+
+extension CodeCatalystClientTypes.WorkflowDefinition {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CodeCatalystClientTypes.WorkflowDefinition {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CodeCatalystClientTypes.WorkflowDefinition()
+        value.path = try reader["path"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension CodeCatalystClientTypes.WorkflowDefinitionSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CodeCatalystClientTypes.WorkflowDefinitionSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CodeCatalystClientTypes.WorkflowDefinitionSummary()
+        value.path = try reader["path"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension CodeCatalystClientTypes.WorkflowRunSortCriteria {
+
+    static func write(value: CodeCatalystClientTypes.WorkflowRunSortCriteria?, to writer: SmithyJSON.Writer) throws {
+        guard value != nil else { return }
+        _ = writer[""]  // create an empty structure
+    }
+}
+
+extension CodeCatalystClientTypes.WorkflowRunStatusReason {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CodeCatalystClientTypes.WorkflowRunStatusReason {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        return CodeCatalystClientTypes.WorkflowRunStatusReason()
     }
 }
 
@@ -5434,6 +5428,14 @@ extension CodeCatalystClientTypes.WorkflowRunSummary {
     }
 }
 
+extension CodeCatalystClientTypes.WorkflowSortCriteria {
+
+    static func write(value: CodeCatalystClientTypes.WorkflowSortCriteria?, to writer: SmithyJSON.Writer) throws {
+        guard value != nil else { return }
+        _ = writer[""]  // create an empty structure
+    }
+}
+
 extension CodeCatalystClientTypes.WorkflowSummary {
 
     static func read(from reader: SmithyJSON.Reader) throws -> CodeCatalystClientTypes.WorkflowSummary {
@@ -5449,115 +5451,6 @@ extension CodeCatalystClientTypes.WorkflowSummary {
         value.runMode = try reader["runMode"].readIfPresent() ?? .sdkUnknown("")
         value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
         return value
-    }
-}
-
-extension CodeCatalystClientTypes.WorkflowDefinitionSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CodeCatalystClientTypes.WorkflowDefinitionSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CodeCatalystClientTypes.WorkflowDefinitionSummary()
-        value.path = try reader["path"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension CodeCatalystClientTypes.DevEnvironmentAccessDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CodeCatalystClientTypes.DevEnvironmentAccessDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CodeCatalystClientTypes.DevEnvironmentAccessDetails()
-        value.streamUrl = try reader["streamUrl"].readIfPresent() ?? ""
-        value.tokenValue = try reader["tokenValue"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension CodeCatalystClientTypes.IdeConfiguration {
-
-    static func write(value: CodeCatalystClientTypes.IdeConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["name"].write(value.name)
-        try writer["runtime"].write(value.runtime)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CodeCatalystClientTypes.IdeConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CodeCatalystClientTypes.IdeConfiguration()
-        value.runtime = try reader["runtime"].readIfPresent()
-        value.name = try reader["name"].readIfPresent()
-        return value
-    }
-}
-
-extension CodeCatalystClientTypes.RepositoryInput {
-
-    static func write(value: CodeCatalystClientTypes.RepositoryInput?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["branchName"].write(value.branchName)
-        try writer["repositoryName"].write(value.repositoryName)
-    }
-}
-
-extension CodeCatalystClientTypes.PersistentStorageConfiguration {
-
-    static func write(value: CodeCatalystClientTypes.PersistentStorageConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["sizeInGiB"].write(value.sizeInGiB)
-    }
-}
-
-extension CodeCatalystClientTypes.Filter {
-
-    static func write(value: CodeCatalystClientTypes.Filter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["comparisonOperator"].write(value.comparisonOperator)
-        try writer["key"].write(value.key)
-        try writer["values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension CodeCatalystClientTypes.ProjectListFilter {
-
-    static func write(value: CodeCatalystClientTypes.ProjectListFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["comparisonOperator"].write(value.comparisonOperator)
-        try writer["key"].write(value.key)
-        try writer["values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension CodeCatalystClientTypes.WorkflowRunSortCriteria {
-
-    static func write(value: CodeCatalystClientTypes.WorkflowRunSortCriteria?, to writer: SmithyJSON.Writer) throws {
-        guard value != nil else { return }
-        _ = writer[""]  // create an empty structure
-    }
-}
-
-extension CodeCatalystClientTypes.WorkflowSortCriteria {
-
-    static func write(value: CodeCatalystClientTypes.WorkflowSortCriteria?, to writer: SmithyJSON.Writer) throws {
-        guard value != nil else { return }
-        _ = writer[""]  // create an empty structure
-    }
-}
-
-extension CodeCatalystClientTypes.DevEnvironmentSessionConfiguration {
-
-    static func write(value: CodeCatalystClientTypes.DevEnvironmentSessionConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["executeCommandSessionConfiguration"].write(value.executeCommandSessionConfiguration, with: CodeCatalystClientTypes.ExecuteCommandSessionConfiguration.write(value:to:))
-        try writer["sessionType"].write(value.sessionType)
-    }
-}
-
-extension CodeCatalystClientTypes.ExecuteCommandSessionConfiguration {
-
-    static func write(value: CodeCatalystClientTypes.ExecuteCommandSessionConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["arguments"].writeList(value.arguments, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["command"].write(value.command)
     }
 }
 

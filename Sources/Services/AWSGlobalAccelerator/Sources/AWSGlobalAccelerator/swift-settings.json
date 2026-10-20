@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.globalaccelerator#GlobalAccelerator_V20180706",
+    "modelPath": "codegen/sdk-codegen/aws-models/global-accelerator.json"
+}

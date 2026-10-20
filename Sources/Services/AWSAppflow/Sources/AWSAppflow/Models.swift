@@ -24,16 +24,16 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.ReadingClosureBox
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.WritingClosureBox
 
 /// AppFlow/Requester has invalid or missing permissions.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -42,14 +42,13 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -95,8 +94,7 @@ extension AppflowClientTypes {
         public init(
             aggregationType: AppflowClientTypes.AggregationType? = nil,
             targetFileSize: Swift.Int? = nil
-        )
-        {
+        ) {
             self.aggregationType = aggregationType
             self.targetFileSize = targetFileSize
         }
@@ -143,8 +141,7 @@ extension AppflowClientTypes {
         public init(
             apiKey: Swift.String? = nil,
             secretKey: Swift.String? = nil
-        )
-        {
+        ) {
             self.apiKey = apiKey
             self.secretKey = secretKey
         }
@@ -184,8 +181,7 @@ extension AppflowClientTypes {
 
         public init(
             object: Swift.String? = nil
-        )
-        {
+        ) {
             self.object = object
         }
     }
@@ -204,8 +200,7 @@ extension AppflowClientTypes {
         public init(
             apiKey: Swift.String? = nil,
             apiSecretKey: Swift.String? = nil
-        )
-        {
+        ) {
             self.apiKey = apiKey
             self.apiSecretKey = apiSecretKey
         }
@@ -241,8 +236,7 @@ extension AppflowClientTypes {
             isSensitiveField: Swift.Bool = false,
             key: Swift.String? = nil,
             label: Swift.String? = nil
-        )
-        {
+        ) {
             self.connectorSuppliedValues = connectorSuppliedValues
             self.description = description
             self.isRequired = isRequired
@@ -265,8 +259,7 @@ extension AppflowClientTypes {
         public init(
             authParameters: [AppflowClientTypes.AuthParameter]? = nil,
             customAuthenticationType: Swift.String? = nil
-        )
-        {
+        ) {
             self.authParameters = authParameters
             self.customAuthenticationType = customAuthenticationType
         }
@@ -329,8 +322,7 @@ extension AppflowClientTypes {
             key: Swift.String? = nil,
             label: Swift.String? = nil,
             type: AppflowClientTypes.OAuth2CustomPropType? = nil
-        )
-        {
+        ) {
             self.connectorSuppliedValues = connectorSuppliedValues
             self.description = description
             self.isRequired = isRequired
@@ -395,8 +387,7 @@ extension AppflowClientTypes {
             oauth2GrantTypesSupported: [AppflowClientTypes.OAuth2GrantType]? = nil,
             oauthScopes: [Swift.String]? = nil,
             tokenUrls: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.authCodeUrls = authCodeUrls
             self.oauth2CustomProperties = oauth2CustomProperties
             self.oauth2GrantTypesSupported = oauth2GrantTypesSupported
@@ -430,8 +421,7 @@ extension AppflowClientTypes {
             isCustomAuthSupported: Swift.Bool = false,
             isOAuth2Supported: Swift.Bool = false,
             oAuth2Defaults: AppflowClientTypes.OAuth2Defaults? = nil
-        )
-        {
+        ) {
             self.customAuthConfigs = customAuthConfigs
             self.isApiKeyAuthSupported = isApiKeyAuthSupported
             self.isBasicAuthSupported = isBasicAuthSupported
@@ -491,8 +481,7 @@ extension AppflowClientTypes {
         public init(
             password: Swift.String? = nil,
             username: Swift.String? = nil
-        )
-        {
+        ) {
             self.password = password
             self.username = username
         }
@@ -505,9 +494,9 @@ extension AppflowClientTypes.BasicAuthCredentials: Swift.CustomDebugStringConver
 }
 
 /// An internal service error occurred during the processing of your request. Try again later.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -516,22 +505,21 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The resource specified in the request (such as the source or destination connector profile) is not found.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -540,22 +528,21 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// API calls have exceeded the maximum allowed API request rate per account and per Region.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -564,22 +551,21 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The request has invalid or missing parameters.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -588,14 +574,13 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -610,8 +595,7 @@ public struct CancelFlowExecutionsInput: Swift.Sendable {
     public init(
         executionIds: [Swift.String]? = nil,
         flowName: Swift.String? = nil
-    )
-    {
+    ) {
         self.executionIds = executionIds
         self.flowName = flowName
     }
@@ -623,8 +607,7 @@ public struct CancelFlowExecutionsOutput: Swift.Sendable {
 
     public init(
         invalidExecutions: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.invalidExecutions = invalidExecutions
     }
 }
@@ -656,9 +639,9 @@ extension AppflowClientTypes {
 }
 
 /// There was a conflict when processing the request (for example, a flow with the given name already exists within the account. Check for conflicting resource names and try again.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -667,14 +650,13 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -709,9 +691,9 @@ extension AppflowClientTypes {
 }
 
 /// An error occurred when authenticating with the connector endpoint.
-public struct ConnectorAuthenticationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConnectorAuthenticationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -720,21 +702,20 @@ public struct ConnectorAuthenticationException: ClientRuntime.ModeledError, AWSC
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 extension AppflowClientTypes {
 
-    /// The connector metadata specific to Amazon Connect Customer Profiles.
+    /// The connector metadata specific to Connect Customer Customer Profiles.
     public struct CustomerProfilesMetadata: Swift.Sendable {
 
         public init() { }
@@ -777,8 +758,7 @@ extension AppflowClientTypes {
 
         public init(
             oAuthScopes: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.oAuthScopes = oAuthScopes
         }
     }
@@ -793,8 +773,7 @@ extension AppflowClientTypes {
 
         public init(
             oAuthScopes: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.oAuthScopes = oAuthScopes
         }
     }
@@ -892,8 +871,7 @@ extension AppflowClientTypes {
             dataTransferApis: [AppflowClientTypes.SalesforceDataTransferApi]? = nil,
             oAuthScopes: [Swift.String]? = nil,
             oauth2GrantTypesSupported: [AppflowClientTypes.OAuth2GrantType]? = nil
-        )
-        {
+        ) {
             self.dataTransferApis = dataTransferApis
             self.oAuthScopes = oAuthScopes
             self.oauth2GrantTypesSupported = oauth2GrantTypesSupported
@@ -937,8 +915,7 @@ extension AppflowClientTypes {
 
         public init(
             oAuthScopes: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.oAuthScopes = oAuthScopes
         }
     }
@@ -953,8 +930,7 @@ extension AppflowClientTypes {
 
         public init(
             supportedRegions: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.supportedRegions = supportedRegions
         }
     }
@@ -996,8 +972,7 @@ extension AppflowClientTypes {
 
         public init(
             oAuthScopes: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.oAuthScopes = oAuthScopes
         }
     }
@@ -1009,7 +984,7 @@ extension AppflowClientTypes {
     public struct ConnectorMetadata: Swift.Sendable {
         /// The connector metadata specific to Amplitude.
         public var amplitude: AppflowClientTypes.AmplitudeMetadata?
-        /// The connector metadata specific to Amazon Connect Customer Profiles.
+        /// The connector metadata specific to Connect Customer Customer Profiles.
         public var customerProfiles: AppflowClientTypes.CustomerProfilesMetadata?
         /// The connector metadata specific to Datadog.
         public var datadog: AppflowClientTypes.DatadogMetadata?
@@ -1075,8 +1050,7 @@ extension AppflowClientTypes {
             upsolver: AppflowClientTypes.UpsolverMetadata? = nil,
             veeva: AppflowClientTypes.VeevaMetadata? = nil,
             zendesk: AppflowClientTypes.ZendeskMetadata? = nil
-        )
-        {
+        ) {
             self.amplitude = amplitude
             self.customerProfiles = customerProfiles
             self.datadog = datadog
@@ -1113,8 +1087,7 @@ extension AppflowClientTypes {
 
         public init(
             lambdaArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.lambdaArn = lambdaArn
         }
     }
@@ -1129,8 +1102,7 @@ extension AppflowClientTypes {
 
         public init(
             lambda: AppflowClientTypes.LambdaConnectorProvisioningConfig? = nil
-        )
-        {
+        ) {
             self.lambda = lambda
         }
     }
@@ -1190,8 +1162,7 @@ extension AppflowClientTypes {
             key: Swift.String? = nil,
             label: Swift.String? = nil,
             scope: Swift.String? = nil
-        )
-        {
+        ) {
             self.connectorSuppliedValueOptions = connectorSuppliedValueOptions
             self.dataType = dataType
             self.description = description
@@ -1342,8 +1313,7 @@ extension AppflowClientTypes {
         public init(
             name: Swift.String? = nil,
             type: AppflowClientTypes.DataTransferApiType? = nil
-        )
-        {
+        ) {
             self.name = name
             self.type = type
         }
@@ -1664,8 +1634,7 @@ extension AppflowClientTypes {
             supportedSchedulingFrequencies: [AppflowClientTypes.ScheduleFrequencyType]? = nil,
             supportedTriggerTypes: [AppflowClientTypes.TriggerType]? = nil,
             supportedWriteOperations: [AppflowClientTypes.WriteOperationType]? = nil
-        )
-        {
+        ) {
             self.authenticationConfig = authenticationConfig
             self.canUseAsDestination = canUseAsDestination
             self.canUseAsSource = canUseAsSource
@@ -1740,8 +1709,7 @@ extension AppflowClientTypes {
             registeredAt: Foundation.Date? = nil,
             registeredBy: Swift.String? = nil,
             supportedDataTransferTypes: [AppflowClientTypes.SupportedDataTransferType]? = nil
-        )
-        {
+        ) {
             self.applicationType = applicationType
             self.connectorDescription = connectorDescription
             self.connectorLabel = connectorLabel
@@ -1774,8 +1742,7 @@ extension AppflowClientTypes {
             hasNestedEntities: Swift.Bool = false,
             label: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.hasNestedEntities = hasNestedEntities
             self.label = label
             self.name = name
@@ -1807,8 +1774,7 @@ extension AppflowClientTypes {
             isUpdatable: Swift.Bool = false,
             isUpsertable: Swift.Bool = false,
             supportedWriteOperations: [AppflowClientTypes.WriteOperationType]? = nil
-        )
-        {
+        ) {
             self.isCreatable = isCreatable
             self.isDefaultedOnCreate = isDefaultedOnCreate
             self.isNullable = isNullable
@@ -1834,8 +1800,7 @@ extension AppflowClientTypes {
             isQueryable: Swift.Bool = false,
             isRetrievable: Swift.Bool = false,
             isTimestampFieldForIncrementalQueries: Swift.Bool = false
-        )
-        {
+        ) {
             self.isQueryable = isQueryable
             self.isRetrievable = isRetrievable
             self.isTimestampFieldForIncrementalQueries = isTimestampFieldForIncrementalQueries
@@ -1855,8 +1820,7 @@ extension AppflowClientTypes {
         public init(
             maximum: Swift.Double = 0.0,
             minimum: Swift.Double = 0.0
-        )
-        {
+        ) {
             self.maximum = maximum
             self.minimum = minimum
         }
@@ -1978,8 +1942,7 @@ extension AppflowClientTypes {
             supportedDateFormat: Swift.String? = nil,
             supportedValues: [Swift.String]? = nil,
             valueRegexPattern: Swift.String? = nil
-        )
-        {
+        ) {
             self.fieldLengthRange = fieldLengthRange
             self.fieldType = fieldType
             self.fieldValueRange = fieldValueRange
@@ -2001,8 +1964,7 @@ extension AppflowClientTypes {
 
         public init(
             v1: AppflowClientTypes.FieldTypeDetails? = nil
-        )
-        {
+        ) {
             self.v1 = v1
         }
     }
@@ -2048,8 +2010,7 @@ extension AppflowClientTypes {
             parentIdentifier: Swift.String? = nil,
             sourceProperties: AppflowClientTypes.SourceFieldProperties? = nil,
             supportedFieldTypeDetails: AppflowClientTypes.SupportedFieldTypeDetails? = nil
-        )
-        {
+        ) {
             self.customProperties = customProperties
             self.defaultValue = defaultValue
             self.description = description
@@ -2071,18 +2032,26 @@ extension AppflowClientTypes {
     public struct ConnectorOAuthRequest: Swift.Sendable {
         /// The code provided by the connector when it has been authenticated via the connected app.
         public var authCode: Swift.String?
+        /// The code verifier used in the PKCE (Proof Key for Code Exchange) OAuth flow.
+        public var codeVerifier: Swift.String?
         /// The URL to which the authentication server redirects the browser after authorization has been granted.
         public var redirectUri: Swift.String?
 
         public init(
             authCode: Swift.String? = nil,
+            codeVerifier: Swift.String? = nil,
             redirectUri: Swift.String? = nil
-        )
-        {
+        ) {
             self.authCode = authCode
+            self.codeVerifier = codeVerifier
             self.redirectUri = redirectUri
         }
     }
+}
+
+extension AppflowClientTypes.ConnectorOAuthRequest: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "ConnectorOAuthRequest(authCode: \(Swift.String(describing: authCode)), redirectUri: \(Swift.String(describing: redirectUri)), codeVerifier: \"CONTENT_REDACTED\")"}
 }
 
 extension AppflowClientTypes {
@@ -3213,8 +3182,7 @@ extension AppflowClientTypes {
             trendmicro: AppflowClientTypes.TrendmicroConnectorOperator? = nil,
             veeva: AppflowClientTypes.VeevaConnectorOperator? = nil,
             zendesk: AppflowClientTypes.ZendeskConnectorOperator? = nil
-        )
-        {
+        ) {
             self.amplitude = amplitude
             self.customConnector = customConnector
             self.datadog = datadog
@@ -3253,8 +3221,7 @@ extension AppflowClientTypes {
             oAuth2GrantType: AppflowClientTypes.OAuth2GrantType? = nil,
             tokenUrl: Swift.String? = nil,
             tokenUrlCustomProperties: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.oAuth2GrantType = oAuth2GrantType
             self.tokenUrl = tokenUrl
             self.tokenUrlCustomProperties = tokenUrlCustomProperties
@@ -3274,8 +3241,7 @@ extension AppflowClientTypes {
         public init(
             oAuth2Properties: AppflowClientTypes.OAuth2Properties? = nil,
             profileProperties: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.oAuth2Properties = oAuth2Properties
             self.profileProperties = profileProperties
         }
@@ -3292,8 +3258,7 @@ extension AppflowClientTypes {
 
         public init(
             instanceUrl: Swift.String? = nil
-        )
-        {
+        ) {
             self.instanceUrl = instanceUrl
         }
     }
@@ -3309,8 +3274,7 @@ extension AppflowClientTypes {
 
         public init(
             instanceUrl: Swift.String? = nil
-        )
-        {
+        ) {
             self.instanceUrl = instanceUrl
         }
     }
@@ -3344,8 +3308,7 @@ extension AppflowClientTypes {
 
         public init(
             instanceUrl: Swift.String? = nil
-        )
-        {
+        ) {
             self.instanceUrl = instanceUrl
         }
     }
@@ -3361,8 +3324,7 @@ extension AppflowClientTypes {
 
         public init(
             instanceUrl: Swift.String? = nil
-        )
-        {
+        ) {
             self.instanceUrl = instanceUrl
         }
     }
@@ -3383,8 +3345,7 @@ extension AppflowClientTypes {
             businessUnitId: Swift.String? = nil,
             instanceUrl: Swift.String? = nil,
             isSandboxEnvironment: Swift.Bool = false
-        )
-        {
+        ) {
             self.businessUnitId = businessUnitId
             self.instanceUrl = instanceUrl
             self.isSandboxEnvironment = isSandboxEnvironment
@@ -3427,8 +3388,7 @@ extension AppflowClientTypes {
             isRedshiftServerless: Swift.Bool = false,
             roleArn: Swift.String? = nil,
             workgroupName: Swift.String? = nil
-        )
-        {
+        ) {
             self.bucketName = bucketName
             self.bucketPrefix = bucketPrefix
             self.clusterIdentifier = clusterIdentifier
@@ -3475,8 +3435,7 @@ extension AppflowClientTypes {
             instanceUrl: Swift.String? = nil,
             isSandboxEnvironment: Swift.Bool = false,
             usePrivateLinkForMetadataAndAuthorization: Swift.Bool = false
-        )
-        {
+        ) {
             self.instanceUrl = instanceUrl
             self.isSandboxEnvironment = isSandboxEnvironment
             self.usePrivateLinkForMetadataAndAuthorization = usePrivateLinkForMetadataAndAuthorization
@@ -3502,8 +3461,7 @@ extension AppflowClientTypes {
             authCodeUrl: Swift.String? = nil,
             oAuthScopes: [Swift.String]? = nil,
             tokenUrl: Swift.String? = nil
-        )
-        {
+        ) {
             self.authCodeUrl = authCodeUrl
             self.oAuthScopes = oAuthScopes
             self.tokenUrl = tokenUrl
@@ -3545,8 +3503,7 @@ extension AppflowClientTypes {
             oAuthProperties: AppflowClientTypes.OAuthProperties? = nil,
             portNumber: Swift.Int? = nil,
             privateLinkServiceName: Swift.String? = nil
-        )
-        {
+        ) {
             self.applicationHostUrl = applicationHostUrl
             self.applicationServicePath = applicationServicePath
             self.clientNumber = clientNumber
@@ -3569,8 +3526,7 @@ extension AppflowClientTypes {
 
         public init(
             instanceUrl: Swift.String? = nil
-        )
-        {
+        ) {
             self.instanceUrl = instanceUrl
         }
     }
@@ -3595,8 +3551,7 @@ extension AppflowClientTypes {
 
         public init(
             instanceUrl: Swift.String? = nil
-        )
-        {
+        ) {
             self.instanceUrl = instanceUrl
         }
     }
@@ -3632,8 +3587,7 @@ extension AppflowClientTypes {
             region: Swift.String? = nil,
             stage: Swift.String? = nil,
             warehouse: Swift.String? = nil
-        )
-        {
+        ) {
             self.accountName = accountName
             self.bucketName = bucketName
             self.bucketPrefix = bucketPrefix
@@ -3664,8 +3618,7 @@ extension AppflowClientTypes {
 
         public init(
             instanceUrl: Swift.String? = nil
-        )
-        {
+        ) {
             self.instanceUrl = instanceUrl
         }
     }
@@ -3681,8 +3634,7 @@ extension AppflowClientTypes {
 
         public init(
             instanceUrl: Swift.String? = nil
-        )
-        {
+        ) {
             self.instanceUrl = instanceUrl
         }
     }
@@ -3751,8 +3703,7 @@ extension AppflowClientTypes {
             trendmicro: AppflowClientTypes.TrendmicroConnectorProfileProperties? = nil,
             veeva: AppflowClientTypes.VeevaConnectorProfileProperties? = nil,
             zendesk: AppflowClientTypes.ZendeskConnectorProfileProperties? = nil
-        )
-        {
+        ) {
             self.amplitude = amplitude
             self.customConnector = customConnector
             self.datadog = datadog
@@ -3861,8 +3812,7 @@ extension AppflowClientTypes {
             failureCause: AppflowClientTypes.PrivateConnectionProvisioningFailureCause? = nil,
             failureMessage: Swift.String? = nil,
             status: AppflowClientTypes.PrivateConnectionProvisioningStatus? = nil
-        )
-        {
+        ) {
             self.failureCause = failureCause
             self.failureMessage = failureMessage
             self.status = status
@@ -3906,8 +3856,7 @@ extension AppflowClientTypes {
             credentialsArn: Swift.String? = nil,
             lastUpdatedAt: Foundation.Date? = nil,
             privateConnectionProvisioningState: AppflowClientTypes.PrivateConnectionProvisioningState? = nil
-        )
-        {
+        ) {
             self.connectionMode = connectionMode
             self.connectorLabel = connectorLabel
             self.connectorProfileArn = connectorProfileArn
@@ -3935,8 +3884,7 @@ extension AppflowClientTypes {
         public init(
             credentialsMap: [Swift.String: Swift.String]? = nil,
             customAuthenticationType: Swift.String? = nil
-        )
-        {
+        ) {
             self.credentialsMap = credentialsMap
             self.customAuthenticationType = customAuthenticationType
         }
@@ -3969,8 +3917,7 @@ extension AppflowClientTypes {
             clientSecret: Swift.String? = nil,
             oAuthRequest: AppflowClientTypes.ConnectorOAuthRequest? = nil,
             refreshToken: Swift.String? = nil
-        )
-        {
+        ) {
             self.accessToken = accessToken
             self.clientId = clientId
             self.clientSecret = clientSecret
@@ -4007,8 +3954,7 @@ extension AppflowClientTypes {
             basic: AppflowClientTypes.BasicAuthCredentials? = nil,
             custom: AppflowClientTypes.CustomAuthCredentials? = nil,
             oauth2: AppflowClientTypes.OAuth2Credentials? = nil
-        )
-        {
+        ) {
             self.apiKey = apiKey
             self.authenticationType = authenticationType
             self.basic = basic
@@ -4032,8 +3978,7 @@ extension AppflowClientTypes {
         public init(
             apiKey: Swift.String? = nil,
             applicationKey: Swift.String? = nil
-        )
-        {
+        ) {
             self.apiKey = apiKey
             self.applicationKey = applicationKey
         }
@@ -4055,8 +4000,7 @@ extension AppflowClientTypes {
 
         public init(
             apiToken: Swift.String? = nil
-        )
-        {
+        ) {
             self.apiToken = apiToken
         }
     }
@@ -4085,8 +4029,7 @@ extension AppflowClientTypes {
             clientSecret: Swift.String? = nil,
             oAuthRequest: AppflowClientTypes.ConnectorOAuthRequest? = nil,
             refreshToken: Swift.String? = nil
-        )
-        {
+        ) {
             self.accessToken = accessToken
             self.clientId = clientId
             self.clientSecret = clientSecret
@@ -4116,8 +4059,7 @@ extension AppflowClientTypes {
             accessToken: Swift.String? = nil,
             oAuthRequest: AppflowClientTypes.ConnectorOAuthRequest? = nil,
             refreshToken: Swift.String? = nil
-        )
-        {
+        ) {
             self.accessToken = accessToken
             self.oAuthRequest = oAuthRequest
             self.refreshToken = refreshToken
@@ -4152,8 +4094,7 @@ extension AppflowClientTypes {
             datakey: Swift.String? = nil,
             secretAccessKey: Swift.String? = nil,
             userId: Swift.String? = nil
-        )
-        {
+        ) {
             self.accessKeyId = accessKeyId
             self.datakey = datakey
             self.secretAccessKey = secretAccessKey
@@ -4187,8 +4128,7 @@ extension AppflowClientTypes {
             clientId: Swift.String? = nil,
             clientSecret: Swift.String? = nil,
             oAuthRequest: AppflowClientTypes.ConnectorOAuthRequest? = nil
-        )
-        {
+        ) {
             self.accessToken = accessToken
             self.clientId = clientId
             self.clientSecret = clientSecret
@@ -4220,8 +4160,7 @@ extension AppflowClientTypes {
             clientCredentialsArn: Swift.String? = nil,
             oAuthRequest: AppflowClientTypes.ConnectorOAuthRequest? = nil,
             refreshToken: Swift.String? = nil
-        )
-        {
+        ) {
             self.accessToken = accessToken
             self.clientCredentialsArn = clientCredentialsArn
             self.oAuthRequest = oAuthRequest
@@ -4247,8 +4186,7 @@ extension AppflowClientTypes {
         public init(
             password: Swift.String? = nil,
             username: Swift.String? = nil
-        )
-        {
+        ) {
             self.password = password
             self.username = username
         }
@@ -4284,8 +4222,7 @@ extension AppflowClientTypes {
             oAuth2GrantType: AppflowClientTypes.OAuth2GrantType? = nil,
             oAuthRequest: AppflowClientTypes.ConnectorOAuthRequest? = nil,
             refreshToken: Swift.String? = nil
-        )
-        {
+        ) {
             self.accessToken = accessToken
             self.clientCredentialsArn = clientCredentialsArn
             self.jwtToken = jwtToken
@@ -4324,8 +4261,7 @@ extension AppflowClientTypes {
             clientSecret: Swift.String? = nil,
             oAuthRequest: AppflowClientTypes.ConnectorOAuthRequest? = nil,
             refreshToken: Swift.String? = nil
-        )
-        {
+        ) {
             self.accessToken = accessToken
             self.clientId = clientId
             self.clientSecret = clientSecret
@@ -4352,8 +4288,7 @@ extension AppflowClientTypes {
         public init(
             basicAuthCredentials: AppflowClientTypes.BasicAuthCredentials? = nil,
             oAuthCredentials: AppflowClientTypes.OAuthCredentials? = nil
-        )
-        {
+        ) {
             self.basicAuthCredentials = basicAuthCredentials
             self.oAuthCredentials = oAuthCredentials
         }
@@ -4375,8 +4310,7 @@ extension AppflowClientTypes {
             oAuth2Credentials: AppflowClientTypes.OAuth2Credentials? = nil,
             password: Swift.String? = nil,
             username: Swift.String? = nil
-        )
-        {
+        ) {
             self.oAuth2Credentials = oAuth2Credentials
             self.password = password
             self.username = username
@@ -4399,8 +4333,7 @@ extension AppflowClientTypes {
 
         public init(
             apiKey: Swift.String? = nil
-        )
-        {
+        ) {
             self.apiKey = apiKey
         }
     }
@@ -4431,8 +4364,7 @@ extension AppflowClientTypes {
             clientId: Swift.String? = nil,
             clientSecret: Swift.String? = nil,
             oAuthRequest: AppflowClientTypes.ConnectorOAuthRequest? = nil
-        )
-        {
+        ) {
             self.accessToken = accessToken
             self.clientId = clientId
             self.clientSecret = clientSecret
@@ -4451,18 +4383,20 @@ extension AppflowClientTypes {
     /// The connector-specific profile credentials required when using Snowflake.
     public struct SnowflakeConnectorProfileCredentials: Swift.Sendable {
         /// The password that corresponds to the user name.
-        /// This member is required.
         public var password: Swift.String?
+        /// The RSA private key used for key pair authentication with Snowflake. Provide this instead of a password when your Snowflake account uses key pair authentication.
+        public var privateKey: Swift.String?
         /// The name of the user.
         /// This member is required.
         public var username: Swift.String?
 
         public init(
             password: Swift.String? = nil,
+            privateKey: Swift.String? = nil,
             username: Swift.String? = nil
-        )
-        {
+        ) {
             self.password = password
+            self.privateKey = privateKey
             self.username = username
         }
     }
@@ -4470,7 +4404,7 @@ extension AppflowClientTypes {
 
 extension AppflowClientTypes.SnowflakeConnectorProfileCredentials: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "SnowflakeConnectorProfileCredentials(username: \(Swift.String(describing: username)), password: \"CONTENT_REDACTED\")"}
+        "SnowflakeConnectorProfileCredentials(username: \(Swift.String(describing: username)), password: \"CONTENT_REDACTED\", privateKey: \"CONTENT_REDACTED\")"}
 }
 
 extension AppflowClientTypes {
@@ -4483,8 +4417,7 @@ extension AppflowClientTypes {
 
         public init(
             apiSecretKey: Swift.String? = nil
-        )
-        {
+        ) {
             self.apiSecretKey = apiSecretKey
         }
     }
@@ -4509,8 +4442,7 @@ extension AppflowClientTypes {
         public init(
             password: Swift.String? = nil,
             username: Swift.String? = nil
-        )
-        {
+        ) {
             self.password = password
             self.username = username
         }
@@ -4542,8 +4474,7 @@ extension AppflowClientTypes {
             clientId: Swift.String? = nil,
             clientSecret: Swift.String? = nil,
             oAuthRequest: AppflowClientTypes.ConnectorOAuthRequest? = nil
-        )
-        {
+        ) {
             self.accessToken = accessToken
             self.clientId = clientId
             self.clientSecret = clientSecret
@@ -4620,8 +4551,7 @@ extension AppflowClientTypes {
             trendmicro: AppflowClientTypes.TrendmicroConnectorProfileCredentials? = nil,
             veeva: AppflowClientTypes.VeevaConnectorProfileCredentials? = nil,
             zendesk: AppflowClientTypes.ZendeskConnectorProfileCredentials? = nil
-        )
-        {
+        ) {
             self.amplitude = amplitude
             self.customConnector = customConnector
             self.datadog = datadog
@@ -4658,8 +4588,7 @@ extension AppflowClientTypes {
         public init(
             connectorProfileCredentials: AppflowClientTypes.ConnectorProfileCredentials? = nil,
             connectorProfileProperties: AppflowClientTypes.ConnectorProfileProperties? = nil
-        )
-        {
+        ) {
             self.connectorProfileCredentials = connectorProfileCredentials
             self.connectorProfileProperties = connectorProfileProperties
         }
@@ -4667,9 +4596,9 @@ extension AppflowClientTypes {
 }
 
 /// An error occurred when retrieving data from the connector endpoint.
-public struct ConnectorServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConnectorServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -4678,22 +4607,21 @@ public struct ConnectorServerException: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The request would cause a service quota (such as the number of flows) to be exceeded.
-public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -4702,14 +4630,13 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -4742,8 +4669,7 @@ public struct CreateConnectorProfileInput: Swift.Sendable {
         connectorProfileName: Swift.String? = nil,
         connectorType: AppflowClientTypes.ConnectorType? = nil,
         kmsArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.connectionMode = connectionMode
         self.connectorLabel = connectorLabel
@@ -4760,8 +4686,7 @@ public struct CreateConnectorProfileOutput: Swift.Sendable {
 
     public init(
         connectorProfileArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.connectorProfileArn = connectorProfileArn
     }
 }
@@ -4781,8 +4706,7 @@ extension AppflowClientTypes {
             bucketName: Swift.String? = nil,
             bucketPrefix: Swift.String? = nil,
             failOnFirstDestinationError: Swift.Bool = false
-        )
-        {
+        ) {
             self.bucketName = bucketName
             self.bucketPrefix = bucketPrefix
             self.failOnFirstDestinationError = failOnFirstDestinationError
@@ -4812,8 +4736,7 @@ extension AppflowClientTypes {
             errorHandlingConfig: AppflowClientTypes.ErrorHandlingConfig? = nil,
             idFieldNames: [Swift.String]? = nil,
             writeOperationType: AppflowClientTypes.WriteOperationType? = nil
-        )
-        {
+        ) {
             self.customProperties = customProperties
             self.entityName = entityName
             self.errorHandlingConfig = errorHandlingConfig
@@ -4825,19 +4748,18 @@ extension AppflowClientTypes {
 
 extension AppflowClientTypes {
 
-    /// The properties that are applied when Amazon Connect Customer Profiles is used as a destination.
+    /// The properties that are applied when Connect Customer Customer Profiles is used as a destination.
     public struct CustomerProfilesDestinationProperties: Swift.Sendable {
-        /// The unique name of the Amazon Connect Customer Profiles domain.
+        /// The unique name of the Connect Customer Customer Profiles domain.
         /// This member is required.
         public var domainName: Swift.String?
-        /// The object specified in the Amazon Connect Customer Profiles flow destination.
+        /// The object specified in the Connect Customer Customer Profiles flow destination.
         public var objectTypeName: Swift.String?
 
         public init(
             domainName: Swift.String? = nil,
             objectTypeName: Swift.String? = nil
-        )
-        {
+        ) {
             self.domainName = domainName
             self.objectTypeName = objectTypeName
         }
@@ -4857,8 +4779,7 @@ extension AppflowClientTypes {
         public init(
             errorHandlingConfig: AppflowClientTypes.ErrorHandlingConfig? = nil,
             object: Swift.String? = nil
-        )
-        {
+        ) {
             self.errorHandlingConfig = errorHandlingConfig
             self.object = object
         }
@@ -4878,8 +4799,7 @@ extension AppflowClientTypes {
         public init(
             errorHandlingConfig: AppflowClientTypes.ErrorHandlingConfig? = nil,
             object: Swift.String? = nil
-        )
-        {
+        ) {
             self.errorHandlingConfig = errorHandlingConfig
             self.object = object
         }
@@ -4908,8 +4828,7 @@ extension AppflowClientTypes {
         public init(
             errorHandlingConfig: AppflowClientTypes.ErrorHandlingConfig? = nil,
             object: Swift.String? = nil
-        )
-        {
+        ) {
             self.errorHandlingConfig = errorHandlingConfig
             self.object = object
         }
@@ -4936,8 +4855,7 @@ extension AppflowClientTypes {
             errorHandlingConfig: AppflowClientTypes.ErrorHandlingConfig? = nil,
             intermediateBucketName: Swift.String? = nil,
             object: Swift.String? = nil
-        )
-        {
+        ) {
             self.bucketPrefix = bucketPrefix
             self.errorHandlingConfig = errorHandlingConfig
             self.intermediateBucketName = intermediateBucketName
@@ -5098,8 +5016,7 @@ extension AppflowClientTypes {
             pathPrefixHierarchy: [AppflowClientTypes.PathPrefix]? = nil,
             prefixFormat: AppflowClientTypes.PrefixFormat? = nil,
             prefixType: AppflowClientTypes.PrefixType? = nil
-        )
-        {
+        ) {
             self.pathPrefixHierarchy = pathPrefixHierarchy
             self.prefixFormat = prefixFormat
             self.prefixType = prefixType
@@ -5129,8 +5046,7 @@ extension AppflowClientTypes {
             fileType: AppflowClientTypes.FileType? = nil,
             prefixConfig: AppflowClientTypes.PrefixConfig? = nil,
             preserveSourceDataTyping: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.aggregationConfig = aggregationConfig
             self.fileType = fileType
             self.prefixConfig = prefixConfig
@@ -5155,8 +5071,7 @@ extension AppflowClientTypes {
             bucketName: Swift.String? = nil,
             bucketPrefix: Swift.String? = nil,
             s3OutputFormatConfig: AppflowClientTypes.S3OutputFormatConfig? = nil
-        )
-        {
+        ) {
             self.bucketName = bucketName
             self.bucketPrefix = bucketPrefix
             self.s3OutputFormatConfig = s3OutputFormatConfig
@@ -5186,8 +5101,7 @@ extension AppflowClientTypes {
             idFieldNames: [Swift.String]? = nil,
             object: Swift.String? = nil,
             writeOperationType: AppflowClientTypes.WriteOperationType? = nil
-        )
-        {
+        ) {
             self.dataTransferApi = dataTransferApi
             self.errorHandlingConfig = errorHandlingConfig
             self.idFieldNames = idFieldNames
@@ -5209,8 +5123,7 @@ extension AppflowClientTypes {
         public init(
             bucketName: Swift.String? = nil,
             bucketPrefix: Swift.String? = nil
-        )
-        {
+        ) {
             self.bucketName = bucketName
             self.bucketPrefix = bucketPrefix
         }
@@ -5239,8 +5152,7 @@ extension AppflowClientTypes {
             objectPath: Swift.String? = nil,
             successResponseHandlingConfig: AppflowClientTypes.SuccessResponseHandlingConfig? = nil,
             writeOperationType: AppflowClientTypes.WriteOperationType? = nil
-        )
-        {
+        ) {
             self.errorHandlingConfig = errorHandlingConfig
             self.idFieldNames = idFieldNames
             self.objectPath = objectPath
@@ -5270,8 +5182,7 @@ extension AppflowClientTypes {
             errorHandlingConfig: AppflowClientTypes.ErrorHandlingConfig? = nil,
             intermediateBucketName: Swift.String? = nil,
             object: Swift.String? = nil
-        )
-        {
+        ) {
             self.bucketPrefix = bucketPrefix
             self.errorHandlingConfig = errorHandlingConfig
             self.intermediateBucketName = intermediateBucketName
@@ -5296,8 +5207,7 @@ extension AppflowClientTypes {
             aggregationConfig: AppflowClientTypes.AggregationConfig? = nil,
             fileType: AppflowClientTypes.FileType? = nil,
             prefixConfig: AppflowClientTypes.PrefixConfig? = nil
-        )
-        {
+        ) {
             self.aggregationConfig = aggregationConfig
             self.fileType = fileType
             self.prefixConfig = prefixConfig
@@ -5322,8 +5232,7 @@ extension AppflowClientTypes {
             bucketName: Swift.String? = nil,
             bucketPrefix: Swift.String? = nil,
             s3OutputFormatConfig: AppflowClientTypes.UpsolverS3OutputFormatConfig? = nil
-        )
-        {
+        ) {
             self.bucketName = bucketName
             self.bucketPrefix = bucketPrefix
             self.s3OutputFormatConfig = s3OutputFormatConfig
@@ -5350,8 +5259,7 @@ extension AppflowClientTypes {
             idFieldNames: [Swift.String]? = nil,
             object: Swift.String? = nil,
             writeOperationType: AppflowClientTypes.WriteOperationType? = nil
-        )
-        {
+        ) {
             self.errorHandlingConfig = errorHandlingConfig
             self.idFieldNames = idFieldNames
             self.object = object
@@ -5366,7 +5274,7 @@ extension AppflowClientTypes {
     public struct DestinationConnectorProperties: Swift.Sendable {
         /// The properties that are required to query the custom Connector.
         public var customConnector: AppflowClientTypes.CustomConnectorDestinationProperties?
-        /// The properties required to query Amazon Connect Customer Profiles.
+        /// The properties required to query Connect Customer Customer Profiles.
         public var customerProfiles: AppflowClientTypes.CustomerProfilesDestinationProperties?
         /// The properties required to query Amazon EventBridge.
         public var eventBridge: AppflowClientTypes.EventBridgeDestinationProperties?
@@ -5405,8 +5313,7 @@ extension AppflowClientTypes {
             snowflake: AppflowClientTypes.SnowflakeDestinationProperties? = nil,
             upsolver: AppflowClientTypes.UpsolverDestinationProperties? = nil,
             zendesk: AppflowClientTypes.ZendeskDestinationProperties? = nil
-        )
-        {
+        ) {
             self.customConnector = customConnector
             self.customerProfiles = customerProfiles
             self.eventBridge = eventBridge
@@ -5444,8 +5351,7 @@ extension AppflowClientTypes {
             connectorProfileName: Swift.String? = nil,
             connectorType: AppflowClientTypes.ConnectorType? = nil,
             destinationConnectorProperties: AppflowClientTypes.DestinationConnectorProperties? = nil
-        )
-        {
+        ) {
             self.apiVersion = apiVersion
             self.connectorProfileName = connectorProfileName
             self.connectorType = connectorType
@@ -5472,8 +5378,7 @@ extension AppflowClientTypes {
             databaseName: Swift.String? = nil,
             roleArn: Swift.String? = nil,
             tablePrefix: Swift.String? = nil
-        )
-        {
+        ) {
             self.databaseName = databaseName
             self.roleArn = roleArn
             self.tablePrefix = tablePrefix
@@ -5490,8 +5395,7 @@ extension AppflowClientTypes {
 
         public init(
             glueDataCatalog: AppflowClientTypes.GlueDataCatalogConfig? = nil
-        )
-        {
+        ) {
             self.glueDataCatalog = glueDataCatalog
         }
     }
@@ -5506,8 +5410,7 @@ extension AppflowClientTypes {
 
         public init(
             datetimeTypeFieldName: Swift.String? = nil
-        )
-        {
+        ) {
             self.datetimeTypeFieldName = datetimeTypeFieldName
         }
     }
@@ -5529,8 +5432,7 @@ extension AppflowClientTypes {
             customProperties: [Swift.String: Swift.String]? = nil,
             dataTransferApi: AppflowClientTypes.DataTransferApi? = nil,
             entityName: Swift.String? = nil
-        )
-        {
+        ) {
             self.customProperties = customProperties
             self.dataTransferApi = dataTransferApi
             self.entityName = entityName
@@ -5548,8 +5450,7 @@ extension AppflowClientTypes {
 
         public init(
             object: Swift.String? = nil
-        )
-        {
+        ) {
             self.object = object
         }
     }
@@ -5565,8 +5466,7 @@ extension AppflowClientTypes {
 
         public init(
             object: Swift.String? = nil
-        )
-        {
+        ) {
             self.object = object
         }
     }
@@ -5582,8 +5482,7 @@ extension AppflowClientTypes {
 
         public init(
             object: Swift.String? = nil
-        )
-        {
+        ) {
             self.object = object
         }
     }
@@ -5599,8 +5498,7 @@ extension AppflowClientTypes {
 
         public init(
             object: Swift.String? = nil
-        )
-        {
+        ) {
             self.object = object
         }
     }
@@ -5616,8 +5514,7 @@ extension AppflowClientTypes {
 
         public init(
             object: Swift.String? = nil
-        )
-        {
+        ) {
             self.object = object
         }
     }
@@ -5633,8 +5530,7 @@ extension AppflowClientTypes {
 
         public init(
             object: Swift.String? = nil
-        )
-        {
+        ) {
             self.object = object
         }
     }
@@ -5678,8 +5574,7 @@ extension AppflowClientTypes {
 
         public init(
             s3InputFileType: AppflowClientTypes.S3InputFileType? = nil
-        )
-        {
+        ) {
             self.s3InputFileType = s3InputFileType
         }
     }
@@ -5701,8 +5596,7 @@ extension AppflowClientTypes {
             bucketName: Swift.String? = nil,
             bucketPrefix: Swift.String? = nil,
             s3InputFormatConfig: AppflowClientTypes.S3InputFormatConfig? = nil
-        )
-        {
+        ) {
             self.bucketName = bucketName
             self.bucketPrefix = bucketPrefix
             self.s3InputFormatConfig = s3InputFormatConfig
@@ -5729,8 +5623,7 @@ extension AppflowClientTypes {
             enableDynamicFieldUpdate: Swift.Bool = false,
             includeDeletedRecords: Swift.Bool = false,
             object: Swift.String? = nil
-        )
-        {
+        ) {
             self.dataTransferApi = dataTransferApi
             self.enableDynamicFieldUpdate = enableDynamicFieldUpdate
             self.includeDeletedRecords = includeDeletedRecords
@@ -5749,8 +5642,7 @@ extension AppflowClientTypes {
 
         public init(
             maxPageSize: Swift.Int? = nil
-        )
-        {
+        ) {
             self.maxPageSize = maxPageSize
         }
     }
@@ -5766,8 +5658,7 @@ extension AppflowClientTypes {
 
         public init(
             maxParallelism: Swift.Int? = nil
-        )
-        {
+        ) {
             self.maxParallelism = maxParallelism
         }
     }
@@ -5788,8 +5679,7 @@ extension AppflowClientTypes {
             objectPath: Swift.String? = nil,
             paginationConfig: AppflowClientTypes.SAPODataPaginationConfig? = nil,
             parallelismConfig: AppflowClientTypes.SAPODataParallelismConfig? = nil
-        )
-        {
+        ) {
             self.objectPath = objectPath
             self.paginationConfig = paginationConfig
             self.parallelismConfig = parallelismConfig
@@ -5807,8 +5697,7 @@ extension AppflowClientTypes {
 
         public init(
             object: Swift.String? = nil
-        )
-        {
+        ) {
             self.object = object
         }
     }
@@ -5824,8 +5713,7 @@ extension AppflowClientTypes {
 
         public init(
             object: Swift.String? = nil
-        )
-        {
+        ) {
             self.object = object
         }
     }
@@ -5841,8 +5729,7 @@ extension AppflowClientTypes {
 
         public init(
             object: Swift.String? = nil
-        )
-        {
+        ) {
             self.object = object
         }
     }
@@ -5858,8 +5745,7 @@ extension AppflowClientTypes {
 
         public init(
             object: Swift.String? = nil
-        )
-        {
+        ) {
             self.object = object
         }
     }
@@ -5887,8 +5773,7 @@ extension AppflowClientTypes {
             includeRenditions: Swift.Bool = false,
             includeSourceFiles: Swift.Bool = false,
             object: Swift.String? = nil
-        )
-        {
+        ) {
             self.documentType = documentType
             self.includeAllVersions = includeAllVersions
             self.includeRenditions = includeRenditions
@@ -5908,8 +5793,7 @@ extension AppflowClientTypes {
 
         public init(
             object: Swift.String? = nil
-        )
-        {
+        ) {
             self.object = object
         }
     }
@@ -5972,8 +5856,7 @@ extension AppflowClientTypes {
             trendmicro: AppflowClientTypes.TrendmicroSourceProperties? = nil,
             veeva: AppflowClientTypes.VeevaSourceProperties? = nil,
             zendesk: AppflowClientTypes.ZendeskSourceProperties? = nil
-        )
-        {
+        ) {
             self.amplitude = amplitude
             self.customConnector = customConnector
             self.datadog = datadog
@@ -6018,8 +5901,7 @@ extension AppflowClientTypes {
             connectorType: AppflowClientTypes.ConnectorType? = nil,
             incrementalPullConfig: AppflowClientTypes.IncrementalPullConfig? = nil,
             sourceConnectorProperties: AppflowClientTypes.SourceConnectorProperties? = nil
-        )
-        {
+        ) {
             self.apiVersion = apiVersion
             self.connectorProfileName = connectorProfileName
             self.connectorType = connectorType
@@ -6179,8 +6061,7 @@ extension AppflowClientTypes {
             sourceFields: [Swift.String]? = nil,
             taskProperties: [Swift.String: Swift.String]? = nil,
             taskType: AppflowClientTypes.TaskType? = nil
-        )
-        {
+        ) {
             self.connectorOperator = connectorOperator
             self.destinationField = destinationField
             self.sourceFields = sourceFields
@@ -6247,11 +6128,10 @@ extension AppflowClientTypes {
             flowErrorDeactivationThreshold: Swift.Int? = nil,
             scheduleEndTime: Foundation.Date? = nil,
             scheduleExpression: Swift.String? = nil,
-            scheduleOffset: Swift.Int? = 0,
+            scheduleOffset: Swift.Int? = nil,
             scheduleStartTime: Foundation.Date? = nil,
             timezone: Swift.String? = nil
-        )
-        {
+        ) {
             self.dataPullMode = dataPullMode
             self.firstExecutionFrom = firstExecutionFrom
             self.flowErrorDeactivationThreshold = flowErrorDeactivationThreshold
@@ -6273,8 +6153,7 @@ extension AppflowClientTypes {
 
         public init(
             scheduled: AppflowClientTypes.ScheduledTriggerProperties? = nil
-        )
-        {
+        ) {
             self.scheduled = scheduled
         }
     }
@@ -6293,8 +6172,7 @@ extension AppflowClientTypes {
         public init(
             triggerProperties: AppflowClientTypes.TriggerProperties? = nil,
             triggerType: AppflowClientTypes.TriggerType? = nil
-        )
-        {
+        ) {
             self.triggerProperties = triggerProperties
             self.triggerType = triggerType
         }
@@ -6339,8 +6217,7 @@ public struct CreateFlowInput: Swift.Sendable {
         tags: [Swift.String: Swift.String]? = nil,
         tasks: [AppflowClientTypes.Task]? = nil,
         triggerConfig: AppflowClientTypes.TriggerConfig? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.description = description
         self.destinationFlowConfigList = destinationFlowConfigList
@@ -6404,8 +6281,7 @@ public struct CreateFlowOutput: Swift.Sendable {
     public init(
         flowArn: Swift.String? = nil,
         flowStatus: AppflowClientTypes.FlowStatus? = nil
-    )
-    {
+    ) {
         self.flowArn = flowArn
         self.flowStatus = flowStatus
     }
@@ -6421,8 +6297,7 @@ public struct DeleteConnectorProfileInput: Swift.Sendable {
     public init(
         connectorProfileName: Swift.String? = nil,
         forceDelete: Swift.Bool? = false
-    )
-    {
+    ) {
         self.connectorProfileName = connectorProfileName
         self.forceDelete = forceDelete
     }
@@ -6443,8 +6318,7 @@ public struct DeleteFlowInput: Swift.Sendable {
     public init(
         flowName: Swift.String? = nil,
         forceDelete: Swift.Bool? = false
-    )
-    {
+    ) {
         self.flowName = flowName
         self.forceDelete = forceDelete
     }
@@ -6465,8 +6339,7 @@ public struct DescribeConnectorInput: Swift.Sendable {
     public init(
         connectorLabel: Swift.String? = nil,
         connectorType: AppflowClientTypes.ConnectorType? = nil
-    )
-    {
+    ) {
         self.connectorLabel = connectorLabel
         self.connectorType = connectorType
     }
@@ -6478,8 +6351,7 @@ public struct DescribeConnectorOutput: Swift.Sendable {
 
     public init(
         connectorConfiguration: AppflowClientTypes.ConnectorConfiguration? = nil
-    )
-    {
+    ) {
         self.connectorConfiguration = connectorConfiguration
     }
 }
@@ -6500,8 +6372,7 @@ public struct DescribeConnectorEntityInput: Swift.Sendable {
         connectorEntityName: Swift.String? = nil,
         connectorProfileName: Swift.String? = nil,
         connectorType: AppflowClientTypes.ConnectorType? = nil
-    )
-    {
+    ) {
         self.apiVersion = apiVersion
         self.connectorEntityName = connectorEntityName
         self.connectorProfileName = connectorProfileName
@@ -6516,8 +6387,7 @@ public struct DescribeConnectorEntityOutput: Swift.Sendable {
 
     public init(
         connectorEntityFields: [AppflowClientTypes.ConnectorEntityField]? = nil
-    )
-    {
+    ) {
         self.connectorEntityFields = connectorEntityFields
     }
 }
@@ -6540,8 +6410,7 @@ public struct DescribeConnectorProfilesInput: Swift.Sendable {
         connectorType: AppflowClientTypes.ConnectorType? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.connectorLabel = connectorLabel
         self.connectorProfileNames = connectorProfileNames
         self.connectorType = connectorType
@@ -6559,8 +6428,7 @@ public struct DescribeConnectorProfilesOutput: Swift.Sendable {
     public init(
         connectorProfileDetails: [AppflowClientTypes.ConnectorProfile]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.connectorProfileDetails = connectorProfileDetails
         self.nextToken = nextToken
     }
@@ -6578,8 +6446,7 @@ public struct DescribeConnectorsInput: Swift.Sendable {
         connectorTypes: [AppflowClientTypes.ConnectorType]? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.connectorTypes = connectorTypes
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -6598,8 +6465,7 @@ public struct DescribeConnectorsOutput: Swift.Sendable {
         connectorConfigurations: [Swift.String: AppflowClientTypes.ConnectorConfiguration]? = nil,
         connectors: [AppflowClientTypes.ConnectorDetail]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.connectorConfigurations = connectorConfigurations
         self.connectors = connectors
         self.nextToken = nextToken
@@ -6613,8 +6479,7 @@ public struct DescribeFlowInput: Swift.Sendable {
 
     public init(
         flowName: Swift.String? = nil
-    )
-    {
+    ) {
         self.flowName = flowName
     }
 }
@@ -6672,8 +6537,7 @@ extension AppflowClientTypes {
             mostRecentExecutionMessage: Swift.String? = nil,
             mostRecentExecutionStatus: AppflowClientTypes.ExecutionStatus? = nil,
             mostRecentExecutionTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.mostRecentExecutionMessage = mostRecentExecutionMessage
             self.mostRecentExecutionStatus = mostRecentExecutionStatus
             self.mostRecentExecutionTime = mostRecentExecutionTime
@@ -6696,8 +6560,7 @@ extension AppflowClientTypes {
             message: Swift.String? = nil,
             result: Swift.String? = nil,
             status: AppflowClientTypes.ExecutionStatus? = nil
-        )
-        {
+        ) {
             self.message = message
             self.result = result
             self.status = status
@@ -6723,8 +6586,7 @@ extension AppflowClientTypes {
             partitionRegistrationOutput: AppflowClientTypes.RegistrationOutput? = nil,
             tableName: Swift.String? = nil,
             tableRegistrationOutput: AppflowClientTypes.RegistrationOutput? = nil
-        )
-        {
+        ) {
             self.catalogType = catalogType
             self.partitionRegistrationOutput = partitionRegistrationOutput
             self.tableName = tableName
@@ -6799,8 +6661,7 @@ public struct DescribeFlowOutput: Swift.Sendable {
         tags: [Swift.String: Swift.String]? = nil,
         tasks: [AppflowClientTypes.Task]? = nil,
         triggerConfig: AppflowClientTypes.TriggerConfig? = nil
-    )
-    {
+    ) {
         self.createdAt = createdAt
         self.createdBy = createdBy
         self.description = description
@@ -6836,8 +6697,7 @@ public struct DescribeFlowExecutionRecordsInput: Swift.Sendable {
         flowName: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.flowName = flowName
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -6856,8 +6716,7 @@ extension AppflowClientTypes {
         public init(
             executionMessage: Swift.String? = nil,
             putFailuresCount: Swift.Int? = nil
-        )
-        {
+        ) {
             self.executionMessage = executionMessage
             self.putFailuresCount = putFailuresCount
         }
@@ -6888,8 +6747,7 @@ extension AppflowClientTypes {
             maxPageSize: Swift.Int? = nil,
             numParallelProcesses: Swift.Int? = nil,
             recordsProcessed: Swift.Int? = nil
-        )
-        {
+        ) {
             self.bytesProcessed = bytesProcessed
             self.bytesWritten = bytesWritten
             self.errorInfo = errorInfo
@@ -6930,8 +6788,7 @@ extension AppflowClientTypes {
             lastUpdatedAt: Foundation.Date? = nil,
             metadataCatalogDetails: [AppflowClientTypes.MetadataCatalogDetail]? = nil,
             startedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.dataPullEndTime = dataPullEndTime
             self.dataPullStartTime = dataPullStartTime
             self.executionId = executionId
@@ -6953,8 +6810,7 @@ public struct DescribeFlowExecutionRecordsOutput: Swift.Sendable {
     public init(
         flowExecutions: [AppflowClientTypes.ExecutionRecord]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.flowExecutions = flowExecutions
         self.nextToken = nextToken
     }
@@ -7011,8 +6867,7 @@ extension AppflowClientTypes {
             sourceConnectorType: AppflowClientTypes.ConnectorType? = nil,
             tags: [Swift.String: Swift.String]? = nil,
             triggerType: AppflowClientTypes.TriggerType? = nil
-        )
-        {
+        ) {
             self.createdAt = createdAt
             self.createdBy = createdBy
             self.description = description
@@ -7053,8 +6908,7 @@ public struct ListConnectorEntitiesInput: Swift.Sendable {
         entitiesPath: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiVersion = apiVersion
         self.connectorProfileName = connectorProfileName
         self.connectorType = connectorType
@@ -7074,8 +6928,7 @@ public struct ListConnectorEntitiesOutput: Swift.Sendable {
     public init(
         connectorEntityMap: [Swift.String: [AppflowClientTypes.ConnectorEntity]]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.connectorEntityMap = connectorEntityMap
         self.nextToken = nextToken
     }
@@ -7090,8 +6943,7 @@ public struct ListConnectorsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -7106,8 +6958,7 @@ public struct ListConnectorsOutput: Swift.Sendable {
     public init(
         connectors: [AppflowClientTypes.ConnectorDetail]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.connectors = connectors
         self.nextToken = nextToken
     }
@@ -7122,8 +6973,7 @@ public struct ListFlowsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -7138,8 +6988,7 @@ public struct ListFlowsOutput: Swift.Sendable {
     public init(
         flows: [AppflowClientTypes.FlowDefinition]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.flows = flows
         self.nextToken = nextToken
     }
@@ -7152,8 +7001,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -7164,8 +7012,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -7188,8 +7035,7 @@ public struct RegisterConnectorInput: Swift.Sendable {
         connectorProvisioningConfig: AppflowClientTypes.ConnectorProvisioningConfig? = nil,
         connectorProvisioningType: AppflowClientTypes.ConnectorProvisioningType? = nil,
         description: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.connectorLabel = connectorLabel
         self.connectorProvisioningConfig = connectorProvisioningConfig
@@ -7204,8 +7050,7 @@ public struct RegisterConnectorOutput: Swift.Sendable {
 
     public init(
         connectorArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.connectorArn = connectorArn
     }
 }
@@ -7215,9 +7060,9 @@ public struct ResetConnectorMetadataCacheInput: Swift.Sendable {
     public var apiVersion: Swift.String?
     /// Use this parameter if you want to reset cached metadata about the details for an individual entity. If you don't include this parameter in your request, Amazon AppFlow only resets cached metadata about entity names, not entity details.
     public var connectorEntityName: Swift.String?
-    /// The name of the connector profile that you want to reset cached metadata for. You can omit this parameter if you're resetting the cache for any of the following connectors: Amazon Connect, Amazon EventBridge, Amazon Lookout for Metrics, Amazon S3, or Upsolver. If you're resetting the cache for any other connector, you must include this parameter in your request.
+    /// The name of the connector profile that you want to reset cached metadata for. You can omit this parameter if you're resetting the cache for any of the following connectors: Connect Customer, Amazon EventBridge, Amazon Lookout for Metrics, Amazon S3, or Upsolver. If you're resetting the cache for any other connector, you must include this parameter in your request.
     public var connectorProfileName: Swift.String?
-    /// The type of connector to reset cached metadata for. You must include this parameter in your request if you're resetting the cache for any of the following connectors: Amazon Connect, Amazon EventBridge, Amazon Lookout for Metrics, Amazon S3, or Upsolver. If you're resetting the cache for any other connector, you can omit this parameter from your request.
+    /// The type of connector to reset cached metadata for. You must include this parameter in your request if you're resetting the cache for any of the following connectors: Connect Customer, Amazon EventBridge, Amazon Lookout for Metrics, Amazon S3, or Upsolver. If you're resetting the cache for any other connector, you can omit this parameter from your request.
     public var connectorType: AppflowClientTypes.ConnectorType?
     /// Use this parameter only if you’re resetting the cached metadata about a nested entity. Only some connectors support nested entities. A nested entity is one that has another entity as a parent. To use this parameter, specify the name of the parent entity. To look up the parent-child relationship of entities, you can send a ListConnectorEntities request that omits the entitiesPath parameter. Amazon AppFlow will return a list of top-level entities. For each one, it indicates whether the entity has nested entities. Then, in a subsequent ListConnectorEntities request, you can specify a parent entity name for the entitiesPath parameter. Amazon AppFlow will return a list of the child entities for that parent.
     public var entitiesPath: Swift.String?
@@ -7228,8 +7073,7 @@ public struct ResetConnectorMetadataCacheInput: Swift.Sendable {
         connectorProfileName: Swift.String? = nil,
         connectorType: AppflowClientTypes.ConnectorType? = nil,
         entitiesPath: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiVersion = apiVersion
         self.connectorEntityName = connectorEntityName
         self.connectorProfileName = connectorProfileName
@@ -7253,8 +7097,7 @@ public struct StartFlowInput: Swift.Sendable {
     public init(
         clientToken: Swift.String? = nil,
         flowName: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.flowName = flowName
     }
@@ -7272,8 +7115,7 @@ public struct StartFlowOutput: Swift.Sendable {
         executionId: Swift.String? = nil,
         flowArn: Swift.String? = nil,
         flowStatus: AppflowClientTypes.FlowStatus? = nil
-    )
-    {
+    ) {
         self.executionId = executionId
         self.flowArn = flowArn
         self.flowStatus = flowStatus
@@ -7281,9 +7123,9 @@ public struct StartFlowOutput: Swift.Sendable {
 }
 
 /// The requested operation is not supported for the current flow.
-public struct UnsupportedOperationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct UnsupportedOperationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -7292,14 +7134,13 @@ public struct UnsupportedOperationException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -7311,8 +7152,7 @@ public struct StopFlowInput: Swift.Sendable {
 
     public init(
         flowName: Swift.String? = nil
-    )
-    {
+    ) {
         self.flowName = flowName
     }
 }
@@ -7326,8 +7166,7 @@ public struct StopFlowOutput: Swift.Sendable {
     public init(
         flowArn: Swift.String? = nil,
         flowStatus: AppflowClientTypes.FlowStatus? = nil
-    )
-    {
+    ) {
         self.flowArn = flowArn
         self.flowStatus = flowStatus
     }
@@ -7344,8 +7183,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -7366,8 +7204,7 @@ public struct UnregisterConnectorInput: Swift.Sendable {
     public init(
         connectorLabel: Swift.String? = nil,
         forceDelete: Swift.Bool? = false
-    )
-    {
+    ) {
         self.connectorLabel = connectorLabel
         self.forceDelete = forceDelete
     }
@@ -7389,8 +7226,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -7419,8 +7255,7 @@ public struct UpdateConnectorProfileInput: Swift.Sendable {
         connectionMode: AppflowClientTypes.ConnectionMode? = nil,
         connectorProfileConfig: AppflowClientTypes.ConnectorProfileConfig? = nil,
         connectorProfileName: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.connectionMode = connectionMode
         self.connectorProfileConfig = connectorProfileConfig
@@ -7434,8 +7269,7 @@ public struct UpdateConnectorProfileOutput: Swift.Sendable {
 
     public init(
         connectorProfileArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.connectorProfileArn = connectorProfileArn
     }
 }
@@ -7456,8 +7290,7 @@ public struct UpdateConnectorRegistrationInput: Swift.Sendable {
         connectorLabel: Swift.String? = nil,
         connectorProvisioningConfig: AppflowClientTypes.ConnectorProvisioningConfig? = nil,
         description: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.connectorLabel = connectorLabel
         self.connectorProvisioningConfig = connectorProvisioningConfig
@@ -7471,8 +7304,7 @@ public struct UpdateConnectorRegistrationOutput: Swift.Sendable {
 
     public init(
         connectorArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.connectorArn = connectorArn
     }
 }
@@ -7509,8 +7341,7 @@ public struct UpdateFlowInput: Swift.Sendable {
         sourceFlowConfig: AppflowClientTypes.SourceFlowConfig? = nil,
         tasks: [AppflowClientTypes.Task]? = nil,
         triggerConfig: AppflowClientTypes.TriggerConfig? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.description = description
         self.destinationFlowConfigList = destinationFlowConfigList
@@ -7528,8 +7359,7 @@ public struct UpdateFlowOutput: Swift.Sendable {
 
     public init(
         flowStatus: AppflowClientTypes.FlowStatus? = nil
-    )
-    {
+    ) {
         self.flowStatus = flowStatus
     }
 }
@@ -8282,7 +8112,7 @@ enum CancelFlowExecutionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8300,7 +8130,7 @@ enum CreateConnectorProfileOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -8318,7 +8148,7 @@ enum CreateFlowOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8339,7 +8169,7 @@ enum DeleteConnectorProfileOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -8355,7 +8185,7 @@ enum DeleteFlowOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -8371,7 +8201,7 @@ enum DescribeConnectorOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -8387,7 +8217,7 @@ enum DescribeConnectorEntityOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConnectorAuthenticationException": return try ConnectorAuthenticationException.makeError(baseError: baseError)
@@ -8405,7 +8235,7 @@ enum DescribeConnectorProfilesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -8420,7 +8250,7 @@ enum DescribeConnectorsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -8435,7 +8265,7 @@ enum DescribeFlowOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -8450,7 +8280,7 @@ enum DescribeFlowExecutionRecordsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -8466,7 +8296,7 @@ enum ListConnectorEntitiesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConnectorAuthenticationException": return try ConnectorAuthenticationException.makeError(baseError: baseError)
@@ -8484,7 +8314,7 @@ enum ListConnectorsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -8499,7 +8329,7 @@ enum ListFlowsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -8514,7 +8344,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -8530,7 +8360,7 @@ enum RegisterConnectorOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8552,7 +8382,7 @@ enum ResetConnectorMetadataCacheOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -8569,7 +8399,7 @@ enum StartFlowOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -8586,7 +8416,7 @@ enum StopFlowOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -8603,7 +8433,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -8619,7 +8449,7 @@ enum UnregisterConnectorOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -8635,7 +8465,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -8651,7 +8481,7 @@ enum UpdateConnectorProfileOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -8669,7 +8499,7 @@ enum UpdateConnectorRegistrationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8691,7 +8521,7 @@ enum UpdateFlowOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8707,61 +8537,9 @@ enum UpdateFlowOutputError {
     }
 }
 
-extension ResourceNotFoundException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
-        let reader = baseError.errorBodyReader
-        var value = ResourceNotFoundException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension InternalServerException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
-        let reader = baseError.errorBodyReader
-        var value = InternalServerException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ValidationException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
-        let reader = baseError.errorBodyReader
-        var value = ValidationException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ThrottlingException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
-        let reader = baseError.errorBodyReader
-        var value = ThrottlingException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension AccessDeniedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
         let reader = baseError.errorBodyReader
         var value = AccessDeniedException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -8772,9 +8550,61 @@ extension AccessDeniedException {
     }
 }
 
+extension InternalServerException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
+        let reader = baseError.errorBodyReader
+        var value = InternalServerException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ResourceNotFoundException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+        let reader = baseError.errorBodyReader
+        var value = ResourceNotFoundException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ThrottlingException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
+        let reader = baseError.errorBodyReader
+        var value = ThrottlingException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ValidationException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
+        let reader = baseError.errorBodyReader
+        var value = ValidationException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
         let reader = baseError.errorBodyReader
         var value = ConflictException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -8785,22 +8615,9 @@ extension ConflictException {
     }
 }
 
-extension ServiceQuotaExceededException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
-        let reader = baseError.errorBodyReader
-        var value = ServiceQuotaExceededException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension ConnectorAuthenticationException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConnectorAuthenticationException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConnectorAuthenticationException {
         let reader = baseError.errorBodyReader
         var value = ConnectorAuthenticationException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -8811,9 +8628,22 @@ extension ConnectorAuthenticationException {
     }
 }
 
+extension ServiceQuotaExceededException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
+        let reader = baseError.errorBodyReader
+        var value = ServiceQuotaExceededException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ConnectorServerException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConnectorServerException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConnectorServerException {
         let reader = baseError.errorBodyReader
         var value = ConnectorServerException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -8826,7 +8656,7 @@ extension ConnectorServerException {
 
 extension UnsupportedOperationException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> UnsupportedOperationException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> UnsupportedOperationException {
         let reader = baseError.errorBodyReader
         var value = UnsupportedOperationException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -8834,6 +8664,116 @@ extension UnsupportedOperationException {
         value.requestID = baseError.requestID
         value.message = baseError.message
         return value
+    }
+}
+
+extension AppflowClientTypes.AggregationConfig {
+
+    static func write(value: AppflowClientTypes.AggregationConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["aggregationType"].write(value.aggregationType)
+        try writer["targetFileSize"].write(value.targetFileSize)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.AggregationConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.AggregationConfig()
+        value.aggregationType = try reader["aggregationType"].readIfPresent()
+        value.targetFileSize = try reader["targetFileSize"].readIfPresent()
+        return value
+    }
+}
+
+extension AppflowClientTypes.AmplitudeConnectorProfileCredentials {
+
+    static func write(value: AppflowClientTypes.AmplitudeConnectorProfileCredentials?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["apiKey"].write(value.apiKey)
+        try writer["secretKey"].write(value.secretKey)
+    }
+}
+
+extension AppflowClientTypes.AmplitudeConnectorProfileProperties {
+
+    static func write(value: AppflowClientTypes.AmplitudeConnectorProfileProperties?, to writer: SmithyJSON.Writer) throws {
+        guard value != nil else { return }
+        _ = writer[""]  // create an empty structure
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.AmplitudeConnectorProfileProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        return AppflowClientTypes.AmplitudeConnectorProfileProperties()
+    }
+}
+
+extension AppflowClientTypes.AmplitudeMetadata {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.AmplitudeMetadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        return AppflowClientTypes.AmplitudeMetadata()
+    }
+}
+
+extension AppflowClientTypes.AmplitudeSourceProperties {
+
+    static func write(value: AppflowClientTypes.AmplitudeSourceProperties?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["object"].write(value.object)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.AmplitudeSourceProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.AmplitudeSourceProperties()
+        value.object = try reader["object"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension AppflowClientTypes.ApiKeyCredentials {
+
+    static func write(value: AppflowClientTypes.ApiKeyCredentials?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["apiKey"].write(value.apiKey)
+        try writer["apiSecretKey"].write(value.apiSecretKey)
+    }
+}
+
+extension AppflowClientTypes.AuthenticationConfig {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.AuthenticationConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.AuthenticationConfig()
+        value.isBasicAuthSupported = try reader["isBasicAuthSupported"].readIfPresent() ?? false
+        value.isApiKeyAuthSupported = try reader["isApiKeyAuthSupported"].readIfPresent() ?? false
+        value.isOAuth2Supported = try reader["isOAuth2Supported"].readIfPresent() ?? false
+        value.isCustomAuthSupported = try reader["isCustomAuthSupported"].readIfPresent() ?? false
+        value.oAuth2Defaults = try reader["oAuth2Defaults"].readIfPresent(with: AppflowClientTypes.OAuth2Defaults.read(from:))
+        value.customAuthConfigs = try reader["customAuthConfigs"].readListIfPresent(memberReadingClosure: AppflowClientTypes.CustomAuthConfig.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension AppflowClientTypes.AuthParameter {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.AuthParameter {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.AuthParameter()
+        value.key = try reader["key"].readIfPresent()
+        value.isRequired = try reader["isRequired"].readIfPresent() ?? false
+        value.label = try reader["label"].readIfPresent()
+        value.description = try reader["description"].readIfPresent()
+        value.isSensitiveField = try reader["isSensitiveField"].readIfPresent() ?? false
+        value.connectorSuppliedValues = try reader["connectorSuppliedValues"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension AppflowClientTypes.BasicAuthCredentials {
+
+    static func write(value: AppflowClientTypes.BasicAuthCredentials?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["password"].write(value.password)
+        try writer["username"].write(value.username)
     }
 }
 
@@ -8874,136 +8814,55 @@ extension AppflowClientTypes.ConnectorConfiguration {
     }
 }
 
-extension AppflowClientTypes.DataTransferApi {
+extension AppflowClientTypes.ConnectorDetail {
 
-    static func write(value: AppflowClientTypes.DataTransferApi?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Name"].write(value.name)
-        try writer["Type"].write(value.type)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.DataTransferApi {
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.ConnectorDetail {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.DataTransferApi()
-        value.name = try reader["Name"].readIfPresent()
-        value.type = try reader["Type"].readIfPresent()
+        var value = AppflowClientTypes.ConnectorDetail()
+        value.connectorDescription = try reader["connectorDescription"].readIfPresent()
+        value.connectorName = try reader["connectorName"].readIfPresent()
+        value.connectorOwner = try reader["connectorOwner"].readIfPresent()
+        value.connectorVersion = try reader["connectorVersion"].readIfPresent()
+        value.applicationType = try reader["applicationType"].readIfPresent()
+        value.connectorType = try reader["connectorType"].readIfPresent()
+        value.connectorLabel = try reader["connectorLabel"].readIfPresent()
+        value.registeredAt = try reader["registeredAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.registeredBy = try reader["registeredBy"].readIfPresent()
+        value.connectorProvisioningType = try reader["connectorProvisioningType"].readIfPresent()
+        value.connectorModes = try reader["connectorModes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.supportedDataTransferTypes = try reader["supportedDataTransferTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<AppflowClientTypes.SupportedDataTransferType>().read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
 
-extension AppflowClientTypes.ConnectorProvisioningConfig {
+extension AppflowClientTypes.ConnectorEntity {
 
-    static func write(value: AppflowClientTypes.ConnectorProvisioningConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["lambda"].write(value.lambda, with: AppflowClientTypes.LambdaConnectorProvisioningConfig.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.ConnectorProvisioningConfig {
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.ConnectorEntity {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.ConnectorProvisioningConfig()
-        value.lambda = try reader["lambda"].readIfPresent(with: AppflowClientTypes.LambdaConnectorProvisioningConfig.read(from:))
-        return value
-    }
-}
-
-extension AppflowClientTypes.LambdaConnectorProvisioningConfig {
-
-    static func write(value: AppflowClientTypes.LambdaConnectorProvisioningConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["lambdaArn"].write(value.lambdaArn)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.LambdaConnectorProvisioningConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.LambdaConnectorProvisioningConfig()
-        value.lambdaArn = try reader["lambdaArn"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension AppflowClientTypes.ConnectorRuntimeSetting {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.ConnectorRuntimeSetting {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.ConnectorRuntimeSetting()
-        value.key = try reader["key"].readIfPresent()
-        value.dataType = try reader["dataType"].readIfPresent()
-        value.isRequired = try reader["isRequired"].readIfPresent() ?? false
+        var value = AppflowClientTypes.ConnectorEntity()
+        value.name = try reader["name"].readIfPresent() ?? ""
         value.label = try reader["label"].readIfPresent()
-        value.description = try reader["description"].readIfPresent()
-        value.scope = try reader["scope"].readIfPresent()
-        value.connectorSuppliedValueOptions = try reader["connectorSuppliedValueOptions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.hasNestedEntities = try reader["hasNestedEntities"].readIfPresent() ?? false
         return value
     }
 }
 
-extension AppflowClientTypes.AuthenticationConfig {
+extension AppflowClientTypes.ConnectorEntityField {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.AuthenticationConfig {
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.ConnectorEntityField {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.AuthenticationConfig()
-        value.isBasicAuthSupported = try reader["isBasicAuthSupported"].readIfPresent() ?? false
-        value.isApiKeyAuthSupported = try reader["isApiKeyAuthSupported"].readIfPresent() ?? false
-        value.isOAuth2Supported = try reader["isOAuth2Supported"].readIfPresent() ?? false
-        value.isCustomAuthSupported = try reader["isCustomAuthSupported"].readIfPresent() ?? false
-        value.oAuth2Defaults = try reader["oAuth2Defaults"].readIfPresent(with: AppflowClientTypes.OAuth2Defaults.read(from:))
-        value.customAuthConfigs = try reader["customAuthConfigs"].readListIfPresent(memberReadingClosure: AppflowClientTypes.CustomAuthConfig.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension AppflowClientTypes.CustomAuthConfig {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.CustomAuthConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.CustomAuthConfig()
-        value.customAuthenticationType = try reader["customAuthenticationType"].readIfPresent()
-        value.authParameters = try reader["authParameters"].readListIfPresent(memberReadingClosure: AppflowClientTypes.AuthParameter.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension AppflowClientTypes.AuthParameter {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.AuthParameter {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.AuthParameter()
-        value.key = try reader["key"].readIfPresent()
-        value.isRequired = try reader["isRequired"].readIfPresent() ?? false
+        var value = AppflowClientTypes.ConnectorEntityField()
+        value.identifier = try reader["identifier"].readIfPresent() ?? ""
+        value.parentIdentifier = try reader["parentIdentifier"].readIfPresent()
         value.label = try reader["label"].readIfPresent()
+        value.isPrimaryKey = try reader["isPrimaryKey"].readIfPresent() ?? false
+        value.defaultValue = try reader["defaultValue"].readIfPresent()
+        value.isDeprecated = try reader["isDeprecated"].readIfPresent() ?? false
+        value.supportedFieldTypeDetails = try reader["supportedFieldTypeDetails"].readIfPresent(with: AppflowClientTypes.SupportedFieldTypeDetails.read(from:))
         value.description = try reader["description"].readIfPresent()
-        value.isSensitiveField = try reader["isSensitiveField"].readIfPresent() ?? false
-        value.connectorSuppliedValues = try reader["connectorSuppliedValues"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension AppflowClientTypes.OAuth2Defaults {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.OAuth2Defaults {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.OAuth2Defaults()
-        value.oauthScopes = try reader["oauthScopes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.tokenUrls = try reader["tokenUrls"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.authCodeUrls = try reader["authCodeUrls"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.oauth2GrantTypesSupported = try reader["oauth2GrantTypesSupported"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<AppflowClientTypes.OAuth2GrantType>().read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.oauth2CustomProperties = try reader["oauth2CustomProperties"].readListIfPresent(memberReadingClosure: AppflowClientTypes.OAuth2CustomParameter.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension AppflowClientTypes.OAuth2CustomParameter {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.OAuth2CustomParameter {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.OAuth2CustomParameter()
-        value.key = try reader["key"].readIfPresent()
-        value.isRequired = try reader["isRequired"].readIfPresent() ?? false
-        value.label = try reader["label"].readIfPresent()
-        value.description = try reader["description"].readIfPresent()
-        value.isSensitiveField = try reader["isSensitiveField"].readIfPresent() ?? false
-        value.connectorSuppliedValues = try reader["connectorSuppliedValues"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.type = try reader["type"].readIfPresent()
+        value.sourceProperties = try reader["sourceProperties"].readIfPresent(with: AppflowClientTypes.SourceFieldProperties.read(from:))
+        value.destinationProperties = try reader["destinationProperties"].readIfPresent(with: AppflowClientTypes.DestinationFieldProperties.read(from:))
+        value.customProperties = try reader["customProperties"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
 }
@@ -9039,276 +8898,59 @@ extension AppflowClientTypes.ConnectorMetadata {
     }
 }
 
-extension AppflowClientTypes.PardotMetadata {
+extension AppflowClientTypes.ConnectorOAuthRequest {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.PardotMetadata {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        return AppflowClientTypes.PardotMetadata()
+    static func write(value: AppflowClientTypes.ConnectorOAuthRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["authCode"].write(value.authCode)
+        try writer["codeVerifier"].write(value.codeVerifier)
+        try writer["redirectUri"].write(value.redirectUri)
     }
 }
 
-extension AppflowClientTypes.SAPODataMetadata {
+extension AppflowClientTypes.ConnectorOperator {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.SAPODataMetadata {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        return AppflowClientTypes.SAPODataMetadata()
+    static func write(value: AppflowClientTypes.ConnectorOperator?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Amplitude"].write(value.amplitude)
+        try writer["CustomConnector"].write(value.customConnector)
+        try writer["Datadog"].write(value.datadog)
+        try writer["Dynatrace"].write(value.dynatrace)
+        try writer["GoogleAnalytics"].write(value.googleAnalytics)
+        try writer["InforNexus"].write(value.inforNexus)
+        try writer["Marketo"].write(value.marketo)
+        try writer["Pardot"].write(value.pardot)
+        try writer["S3"].write(value.s3)
+        try writer["SAPOData"].write(value.sapoData)
+        try writer["Salesforce"].write(value.salesforce)
+        try writer["ServiceNow"].write(value.serviceNow)
+        try writer["Singular"].write(value.singular)
+        try writer["Slack"].write(value.slack)
+        try writer["Trendmicro"].write(value.trendmicro)
+        try writer["Veeva"].write(value.veeva)
+        try writer["Zendesk"].write(value.zendesk)
     }
-}
 
-extension AppflowClientTypes.HoneycodeMetadata {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.HoneycodeMetadata {
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.ConnectorOperator {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.HoneycodeMetadata()
-        value.oAuthScopes = try reader["oAuthScopes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension AppflowClientTypes.CustomerProfilesMetadata {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.CustomerProfilesMetadata {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        return AppflowClientTypes.CustomerProfilesMetadata()
-    }
-}
-
-extension AppflowClientTypes.UpsolverMetadata {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.UpsolverMetadata {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        return AppflowClientTypes.UpsolverMetadata()
-    }
-}
-
-extension AppflowClientTypes.EventBridgeMetadata {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.EventBridgeMetadata {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        return AppflowClientTypes.EventBridgeMetadata()
-    }
-}
-
-extension AppflowClientTypes.ZendeskMetadata {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.ZendeskMetadata {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.ZendeskMetadata()
-        value.oAuthScopes = try reader["oAuthScopes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension AppflowClientTypes.VeevaMetadata {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.VeevaMetadata {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        return AppflowClientTypes.VeevaMetadata()
-    }
-}
-
-extension AppflowClientTypes.TrendmicroMetadata {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.TrendmicroMetadata {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        return AppflowClientTypes.TrendmicroMetadata()
-    }
-}
-
-extension AppflowClientTypes.SnowflakeMetadata {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.SnowflakeMetadata {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.SnowflakeMetadata()
-        value.supportedRegions = try reader["supportedRegions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension AppflowClientTypes.SlackMetadata {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.SlackMetadata {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.SlackMetadata()
-        value.oAuthScopes = try reader["oAuthScopes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension AppflowClientTypes.SingularMetadata {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.SingularMetadata {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        return AppflowClientTypes.SingularMetadata()
-    }
-}
-
-extension AppflowClientTypes.ServiceNowMetadata {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.ServiceNowMetadata {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        return AppflowClientTypes.ServiceNowMetadata()
-    }
-}
-
-extension AppflowClientTypes.SalesforceMetadata {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.SalesforceMetadata {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.SalesforceMetadata()
-        value.oAuthScopes = try reader["oAuthScopes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.dataTransferApis = try reader["dataTransferApis"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<AppflowClientTypes.SalesforceDataTransferApi>().read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.oauth2GrantTypesSupported = try reader["oauth2GrantTypesSupported"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<AppflowClientTypes.OAuth2GrantType>().read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension AppflowClientTypes.S3Metadata {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.S3Metadata {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        return AppflowClientTypes.S3Metadata()
-    }
-}
-
-extension AppflowClientTypes.RedshiftMetadata {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.RedshiftMetadata {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        return AppflowClientTypes.RedshiftMetadata()
-    }
-}
-
-extension AppflowClientTypes.MarketoMetadata {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.MarketoMetadata {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        return AppflowClientTypes.MarketoMetadata()
-    }
-}
-
-extension AppflowClientTypes.InforNexusMetadata {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.InforNexusMetadata {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        return AppflowClientTypes.InforNexusMetadata()
-    }
-}
-
-extension AppflowClientTypes.GoogleAnalyticsMetadata {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.GoogleAnalyticsMetadata {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.GoogleAnalyticsMetadata()
-        value.oAuthScopes = try reader["oAuthScopes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension AppflowClientTypes.DynatraceMetadata {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.DynatraceMetadata {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        return AppflowClientTypes.DynatraceMetadata()
-    }
-}
-
-extension AppflowClientTypes.DatadogMetadata {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.DatadogMetadata {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        return AppflowClientTypes.DatadogMetadata()
-    }
-}
-
-extension AppflowClientTypes.AmplitudeMetadata {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.AmplitudeMetadata {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        return AppflowClientTypes.AmplitudeMetadata()
-    }
-}
-
-extension AppflowClientTypes.ConnectorEntityField {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.ConnectorEntityField {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.ConnectorEntityField()
-        value.identifier = try reader["identifier"].readIfPresent() ?? ""
-        value.parentIdentifier = try reader["parentIdentifier"].readIfPresent()
-        value.label = try reader["label"].readIfPresent()
-        value.isPrimaryKey = try reader["isPrimaryKey"].readIfPresent() ?? false
-        value.defaultValue = try reader["defaultValue"].readIfPresent()
-        value.isDeprecated = try reader["isDeprecated"].readIfPresent() ?? false
-        value.supportedFieldTypeDetails = try reader["supportedFieldTypeDetails"].readIfPresent(with: AppflowClientTypes.SupportedFieldTypeDetails.read(from:))
-        value.description = try reader["description"].readIfPresent()
-        value.sourceProperties = try reader["sourceProperties"].readIfPresent(with: AppflowClientTypes.SourceFieldProperties.read(from:))
-        value.destinationProperties = try reader["destinationProperties"].readIfPresent(with: AppflowClientTypes.DestinationFieldProperties.read(from:))
-        value.customProperties = try reader["customProperties"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension AppflowClientTypes.DestinationFieldProperties {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.DestinationFieldProperties {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.DestinationFieldProperties()
-        value.isCreatable = try reader["isCreatable"].readIfPresent() ?? false
-        value.isNullable = try reader["isNullable"].readIfPresent() ?? false
-        value.isUpsertable = try reader["isUpsertable"].readIfPresent() ?? false
-        value.isUpdatable = try reader["isUpdatable"].readIfPresent() ?? false
-        value.isDefaultedOnCreate = try reader["isDefaultedOnCreate"].readIfPresent() ?? false
-        value.supportedWriteOperations = try reader["supportedWriteOperations"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<AppflowClientTypes.WriteOperationType>().read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension AppflowClientTypes.SourceFieldProperties {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.SourceFieldProperties {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.SourceFieldProperties()
-        value.isRetrievable = try reader["isRetrievable"].readIfPresent() ?? false
-        value.isQueryable = try reader["isQueryable"].readIfPresent() ?? false
-        value.isTimestampFieldForIncrementalQueries = try reader["isTimestampFieldForIncrementalQueries"].readIfPresent() ?? false
-        return value
-    }
-}
-
-extension AppflowClientTypes.SupportedFieldTypeDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.SupportedFieldTypeDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.SupportedFieldTypeDetails()
-        value.v1 = try reader["v1"].readIfPresent(with: AppflowClientTypes.FieldTypeDetails.read(from:))
-        return value
-    }
-}
-
-extension AppflowClientTypes.FieldTypeDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.FieldTypeDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.FieldTypeDetails()
-        value.fieldType = try reader["fieldType"].readIfPresent() ?? ""
-        value.filterOperators = try reader["filterOperators"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<AppflowClientTypes.Operator>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.supportedValues = try reader["supportedValues"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.valueRegexPattern = try reader["valueRegexPattern"].readIfPresent()
-        value.supportedDateFormat = try reader["supportedDateFormat"].readIfPresent()
-        value.fieldValueRange = try reader["fieldValueRange"].readIfPresent(with: AppflowClientTypes.Range.read(from:))
-        value.fieldLengthRange = try reader["fieldLengthRange"].readIfPresent(with: AppflowClientTypes.Range.read(from:))
-        return value
-    }
-}
-
-extension AppflowClientTypes.Range {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.Range {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.Range()
-        value.maximum = try reader["maximum"].readIfPresent() ?? 0
-        value.minimum = try reader["minimum"].readIfPresent() ?? 0
+        var value = AppflowClientTypes.ConnectorOperator()
+        value.amplitude = try reader["Amplitude"].readIfPresent()
+        value.datadog = try reader["Datadog"].readIfPresent()
+        value.dynatrace = try reader["Dynatrace"].readIfPresent()
+        value.googleAnalytics = try reader["GoogleAnalytics"].readIfPresent()
+        value.inforNexus = try reader["InforNexus"].readIfPresent()
+        value.marketo = try reader["Marketo"].readIfPresent()
+        value.s3 = try reader["S3"].readIfPresent()
+        value.salesforce = try reader["Salesforce"].readIfPresent()
+        value.serviceNow = try reader["ServiceNow"].readIfPresent()
+        value.singular = try reader["Singular"].readIfPresent()
+        value.slack = try reader["Slack"].readIfPresent()
+        value.trendmicro = try reader["Trendmicro"].readIfPresent()
+        value.veeva = try reader["Veeva"].readIfPresent()
+        value.zendesk = try reader["Zendesk"].readIfPresent()
+        value.sapoData = try reader["SAPOData"].readIfPresent()
+        value.customConnector = try reader["CustomConnector"].readIfPresent()
+        value.pardot = try reader["Pardot"].readIfPresent()
         return value
     }
 }
@@ -9332,15 +8974,38 @@ extension AppflowClientTypes.ConnectorProfile {
     }
 }
 
-extension AppflowClientTypes.PrivateConnectionProvisioningState {
+extension AppflowClientTypes.ConnectorProfileConfig {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.PrivateConnectionProvisioningState {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.PrivateConnectionProvisioningState()
-        value.status = try reader["status"].readIfPresent()
-        value.failureMessage = try reader["failureMessage"].readIfPresent()
-        value.failureCause = try reader["failureCause"].readIfPresent()
-        return value
+    static func write(value: AppflowClientTypes.ConnectorProfileConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["connectorProfileCredentials"].write(value.connectorProfileCredentials, with: AppflowClientTypes.ConnectorProfileCredentials.write(value:to:))
+        try writer["connectorProfileProperties"].write(value.connectorProfileProperties, with: AppflowClientTypes.ConnectorProfileProperties.write(value:to:))
+    }
+}
+
+extension AppflowClientTypes.ConnectorProfileCredentials {
+
+    static func write(value: AppflowClientTypes.ConnectorProfileCredentials?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Amplitude"].write(value.amplitude, with: AppflowClientTypes.AmplitudeConnectorProfileCredentials.write(value:to:))
+        try writer["CustomConnector"].write(value.customConnector, with: AppflowClientTypes.CustomConnectorProfileCredentials.write(value:to:))
+        try writer["Datadog"].write(value.datadog, with: AppflowClientTypes.DatadogConnectorProfileCredentials.write(value:to:))
+        try writer["Dynatrace"].write(value.dynatrace, with: AppflowClientTypes.DynatraceConnectorProfileCredentials.write(value:to:))
+        try writer["GoogleAnalytics"].write(value.googleAnalytics, with: AppflowClientTypes.GoogleAnalyticsConnectorProfileCredentials.write(value:to:))
+        try writer["Honeycode"].write(value.honeycode, with: AppflowClientTypes.HoneycodeConnectorProfileCredentials.write(value:to:))
+        try writer["InforNexus"].write(value.inforNexus, with: AppflowClientTypes.InforNexusConnectorProfileCredentials.write(value:to:))
+        try writer["Marketo"].write(value.marketo, with: AppflowClientTypes.MarketoConnectorProfileCredentials.write(value:to:))
+        try writer["Pardot"].write(value.pardot, with: AppflowClientTypes.PardotConnectorProfileCredentials.write(value:to:))
+        try writer["Redshift"].write(value.redshift, with: AppflowClientTypes.RedshiftConnectorProfileCredentials.write(value:to:))
+        try writer["SAPOData"].write(value.sapoData, with: AppflowClientTypes.SAPODataConnectorProfileCredentials.write(value:to:))
+        try writer["Salesforce"].write(value.salesforce, with: AppflowClientTypes.SalesforceConnectorProfileCredentials.write(value:to:))
+        try writer["ServiceNow"].write(value.serviceNow, with: AppflowClientTypes.ServiceNowConnectorProfileCredentials.write(value:to:))
+        try writer["Singular"].write(value.singular, with: AppflowClientTypes.SingularConnectorProfileCredentials.write(value:to:))
+        try writer["Slack"].write(value.slack, with: AppflowClientTypes.SlackConnectorProfileCredentials.write(value:to:))
+        try writer["Snowflake"].write(value.snowflake, with: AppflowClientTypes.SnowflakeConnectorProfileCredentials.write(value:to:))
+        try writer["Trendmicro"].write(value.trendmicro, with: AppflowClientTypes.TrendmicroConnectorProfileCredentials.write(value:to:))
+        try writer["Veeva"].write(value.veeva, with: AppflowClientTypes.VeevaConnectorProfileCredentials.write(value:to:))
+        try writer["Zendesk"].write(value.zendesk, with: AppflowClientTypes.ZendeskConnectorProfileCredentials.write(value:to:))
     }
 }
 
@@ -9395,22 +9060,89 @@ extension AppflowClientTypes.ConnectorProfileProperties {
     }
 }
 
-extension AppflowClientTypes.PardotConnectorProfileProperties {
+extension AppflowClientTypes.ConnectorProvisioningConfig {
 
-    static func write(value: AppflowClientTypes.PardotConnectorProfileProperties?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: AppflowClientTypes.ConnectorProvisioningConfig?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["businessUnitId"].write(value.businessUnitId)
-        try writer["instanceUrl"].write(value.instanceUrl)
-        try writer["isSandboxEnvironment"].write(value.isSandboxEnvironment)
+        try writer["lambda"].write(value.lambda, with: AppflowClientTypes.LambdaConnectorProvisioningConfig.write(value:to:))
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.PardotConnectorProfileProperties {
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.ConnectorProvisioningConfig {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.PardotConnectorProfileProperties()
-        value.instanceUrl = try reader["instanceUrl"].readIfPresent()
-        value.isSandboxEnvironment = try reader["isSandboxEnvironment"].readIfPresent() ?? false
-        value.businessUnitId = try reader["businessUnitId"].readIfPresent()
+        var value = AppflowClientTypes.ConnectorProvisioningConfig()
+        value.lambda = try reader["lambda"].readIfPresent(with: AppflowClientTypes.LambdaConnectorProvisioningConfig.read(from:))
         return value
+    }
+}
+
+extension AppflowClientTypes.ConnectorRuntimeSetting {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.ConnectorRuntimeSetting {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.ConnectorRuntimeSetting()
+        value.key = try reader["key"].readIfPresent()
+        value.dataType = try reader["dataType"].readIfPresent()
+        value.isRequired = try reader["isRequired"].readIfPresent() ?? false
+        value.label = try reader["label"].readIfPresent()
+        value.description = try reader["description"].readIfPresent()
+        value.scope = try reader["scope"].readIfPresent()
+        value.connectorSuppliedValueOptions = try reader["connectorSuppliedValueOptions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension AppflowClientTypes.CustomAuthConfig {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.CustomAuthConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.CustomAuthConfig()
+        value.customAuthenticationType = try reader["customAuthenticationType"].readIfPresent()
+        value.authParameters = try reader["authParameters"].readListIfPresent(memberReadingClosure: AppflowClientTypes.AuthParameter.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension AppflowClientTypes.CustomAuthCredentials {
+
+    static func write(value: AppflowClientTypes.CustomAuthCredentials?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["credentialsMap"].writeMap(value.credentialsMap, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["customAuthenticationType"].write(value.customAuthenticationType)
+    }
+}
+
+extension AppflowClientTypes.CustomConnectorDestinationProperties {
+
+    static func write(value: AppflowClientTypes.CustomConnectorDestinationProperties?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["customProperties"].writeMap(value.customProperties, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["entityName"].write(value.entityName)
+        try writer["errorHandlingConfig"].write(value.errorHandlingConfig, with: AppflowClientTypes.ErrorHandlingConfig.write(value:to:))
+        try writer["idFieldNames"].writeList(value.idFieldNames, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["writeOperationType"].write(value.writeOperationType)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.CustomConnectorDestinationProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.CustomConnectorDestinationProperties()
+        value.entityName = try reader["entityName"].readIfPresent() ?? ""
+        value.errorHandlingConfig = try reader["errorHandlingConfig"].readIfPresent(with: AppflowClientTypes.ErrorHandlingConfig.read(from:))
+        value.writeOperationType = try reader["writeOperationType"].readIfPresent()
+        value.idFieldNames = try reader["idFieldNames"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.customProperties = try reader["customProperties"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension AppflowClientTypes.CustomConnectorProfileCredentials {
+
+    static func write(value: AppflowClientTypes.CustomConnectorProfileCredentials?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["apiKey"].write(value.apiKey, with: AppflowClientTypes.ApiKeyCredentials.write(value:to:))
+        try writer["authenticationType"].write(value.authenticationType)
+        try writer["basic"].write(value.basic, with: AppflowClientTypes.BasicAuthCredentials.write(value:to:))
+        try writer["custom"].write(value.custom, with: AppflowClientTypes.CustomAuthCredentials.write(value:to:))
+        try writer["oauth2"].write(value.oauth2, with: AppflowClientTypes.OAuth2Credentials.write(value:to:))
     }
 }
 
@@ -9427,6 +9159,721 @@ extension AppflowClientTypes.CustomConnectorProfileProperties {
         var value = AppflowClientTypes.CustomConnectorProfileProperties()
         value.profileProperties = try reader["profileProperties"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.oAuth2Properties = try reader["oAuth2Properties"].readIfPresent(with: AppflowClientTypes.OAuth2Properties.read(from:))
+        return value
+    }
+}
+
+extension AppflowClientTypes.CustomConnectorSourceProperties {
+
+    static func write(value: AppflowClientTypes.CustomConnectorSourceProperties?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["customProperties"].writeMap(value.customProperties, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["dataTransferApi"].write(value.dataTransferApi, with: AppflowClientTypes.DataTransferApi.write(value:to:))
+        try writer["entityName"].write(value.entityName)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.CustomConnectorSourceProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.CustomConnectorSourceProperties()
+        value.entityName = try reader["entityName"].readIfPresent() ?? ""
+        value.customProperties = try reader["customProperties"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.dataTransferApi = try reader["dataTransferApi"].readIfPresent(with: AppflowClientTypes.DataTransferApi.read(from:))
+        return value
+    }
+}
+
+extension AppflowClientTypes.CustomerProfilesDestinationProperties {
+
+    static func write(value: AppflowClientTypes.CustomerProfilesDestinationProperties?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["domainName"].write(value.domainName)
+        try writer["objectTypeName"].write(value.objectTypeName)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.CustomerProfilesDestinationProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.CustomerProfilesDestinationProperties()
+        value.domainName = try reader["domainName"].readIfPresent() ?? ""
+        value.objectTypeName = try reader["objectTypeName"].readIfPresent()
+        return value
+    }
+}
+
+extension AppflowClientTypes.CustomerProfilesMetadata {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.CustomerProfilesMetadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        return AppflowClientTypes.CustomerProfilesMetadata()
+    }
+}
+
+extension AppflowClientTypes.DatadogConnectorProfileCredentials {
+
+    static func write(value: AppflowClientTypes.DatadogConnectorProfileCredentials?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["apiKey"].write(value.apiKey)
+        try writer["applicationKey"].write(value.applicationKey)
+    }
+}
+
+extension AppflowClientTypes.DatadogConnectorProfileProperties {
+
+    static func write(value: AppflowClientTypes.DatadogConnectorProfileProperties?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["instanceUrl"].write(value.instanceUrl)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.DatadogConnectorProfileProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.DatadogConnectorProfileProperties()
+        value.instanceUrl = try reader["instanceUrl"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension AppflowClientTypes.DatadogMetadata {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.DatadogMetadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        return AppflowClientTypes.DatadogMetadata()
+    }
+}
+
+extension AppflowClientTypes.DatadogSourceProperties {
+
+    static func write(value: AppflowClientTypes.DatadogSourceProperties?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["object"].write(value.object)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.DatadogSourceProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.DatadogSourceProperties()
+        value.object = try reader["object"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension AppflowClientTypes.DataTransferApi {
+
+    static func write(value: AppflowClientTypes.DataTransferApi?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Name"].write(value.name)
+        try writer["Type"].write(value.type)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.DataTransferApi {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.DataTransferApi()
+        value.name = try reader["Name"].readIfPresent()
+        value.type = try reader["Type"].readIfPresent()
+        return value
+    }
+}
+
+extension AppflowClientTypes.DestinationConnectorProperties {
+
+    static func write(value: AppflowClientTypes.DestinationConnectorProperties?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CustomConnector"].write(value.customConnector, with: AppflowClientTypes.CustomConnectorDestinationProperties.write(value:to:))
+        try writer["CustomerProfiles"].write(value.customerProfiles, with: AppflowClientTypes.CustomerProfilesDestinationProperties.write(value:to:))
+        try writer["EventBridge"].write(value.eventBridge, with: AppflowClientTypes.EventBridgeDestinationProperties.write(value:to:))
+        try writer["Honeycode"].write(value.honeycode, with: AppflowClientTypes.HoneycodeDestinationProperties.write(value:to:))
+        try writer["LookoutMetrics"].write(value.lookoutMetrics, with: AppflowClientTypes.LookoutMetricsDestinationProperties.write(value:to:))
+        try writer["Marketo"].write(value.marketo, with: AppflowClientTypes.MarketoDestinationProperties.write(value:to:))
+        try writer["Redshift"].write(value.redshift, with: AppflowClientTypes.RedshiftDestinationProperties.write(value:to:))
+        try writer["S3"].write(value.s3, with: AppflowClientTypes.S3DestinationProperties.write(value:to:))
+        try writer["SAPOData"].write(value.sapoData, with: AppflowClientTypes.SAPODataDestinationProperties.write(value:to:))
+        try writer["Salesforce"].write(value.salesforce, with: AppflowClientTypes.SalesforceDestinationProperties.write(value:to:))
+        try writer["Snowflake"].write(value.snowflake, with: AppflowClientTypes.SnowflakeDestinationProperties.write(value:to:))
+        try writer["Upsolver"].write(value.upsolver, with: AppflowClientTypes.UpsolverDestinationProperties.write(value:to:))
+        try writer["Zendesk"].write(value.zendesk, with: AppflowClientTypes.ZendeskDestinationProperties.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.DestinationConnectorProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.DestinationConnectorProperties()
+        value.redshift = try reader["Redshift"].readIfPresent(with: AppflowClientTypes.RedshiftDestinationProperties.read(from:))
+        value.s3 = try reader["S3"].readIfPresent(with: AppflowClientTypes.S3DestinationProperties.read(from:))
+        value.salesforce = try reader["Salesforce"].readIfPresent(with: AppflowClientTypes.SalesforceDestinationProperties.read(from:))
+        value.snowflake = try reader["Snowflake"].readIfPresent(with: AppflowClientTypes.SnowflakeDestinationProperties.read(from:))
+        value.eventBridge = try reader["EventBridge"].readIfPresent(with: AppflowClientTypes.EventBridgeDestinationProperties.read(from:))
+        value.lookoutMetrics = try reader["LookoutMetrics"].readIfPresent(with: AppflowClientTypes.LookoutMetricsDestinationProperties.read(from:))
+        value.upsolver = try reader["Upsolver"].readIfPresent(with: AppflowClientTypes.UpsolverDestinationProperties.read(from:))
+        value.honeycode = try reader["Honeycode"].readIfPresent(with: AppflowClientTypes.HoneycodeDestinationProperties.read(from:))
+        value.customerProfiles = try reader["CustomerProfiles"].readIfPresent(with: AppflowClientTypes.CustomerProfilesDestinationProperties.read(from:))
+        value.zendesk = try reader["Zendesk"].readIfPresent(with: AppflowClientTypes.ZendeskDestinationProperties.read(from:))
+        value.marketo = try reader["Marketo"].readIfPresent(with: AppflowClientTypes.MarketoDestinationProperties.read(from:))
+        value.customConnector = try reader["CustomConnector"].readIfPresent(with: AppflowClientTypes.CustomConnectorDestinationProperties.read(from:))
+        value.sapoData = try reader["SAPOData"].readIfPresent(with: AppflowClientTypes.SAPODataDestinationProperties.read(from:))
+        return value
+    }
+}
+
+extension AppflowClientTypes.DestinationFieldProperties {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.DestinationFieldProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.DestinationFieldProperties()
+        value.isCreatable = try reader["isCreatable"].readIfPresent() ?? false
+        value.isNullable = try reader["isNullable"].readIfPresent() ?? false
+        value.isUpsertable = try reader["isUpsertable"].readIfPresent() ?? false
+        value.isUpdatable = try reader["isUpdatable"].readIfPresent() ?? false
+        value.isDefaultedOnCreate = try reader["isDefaultedOnCreate"].readIfPresent() ?? false
+        value.supportedWriteOperations = try reader["supportedWriteOperations"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<AppflowClientTypes.WriteOperationType>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension AppflowClientTypes.DestinationFlowConfig {
+
+    static func write(value: AppflowClientTypes.DestinationFlowConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["apiVersion"].write(value.apiVersion)
+        try writer["connectorProfileName"].write(value.connectorProfileName)
+        try writer["connectorType"].write(value.connectorType)
+        try writer["destinationConnectorProperties"].write(value.destinationConnectorProperties, with: AppflowClientTypes.DestinationConnectorProperties.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.DestinationFlowConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.DestinationFlowConfig()
+        value.connectorType = try reader["connectorType"].readIfPresent() ?? .sdkUnknown("")
+        value.apiVersion = try reader["apiVersion"].readIfPresent()
+        value.connectorProfileName = try reader["connectorProfileName"].readIfPresent()
+        value.destinationConnectorProperties = try reader["destinationConnectorProperties"].readIfPresent(with: AppflowClientTypes.DestinationConnectorProperties.read(from:))
+        return value
+    }
+}
+
+extension AppflowClientTypes.DynatraceConnectorProfileCredentials {
+
+    static func write(value: AppflowClientTypes.DynatraceConnectorProfileCredentials?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["apiToken"].write(value.apiToken)
+    }
+}
+
+extension AppflowClientTypes.DynatraceConnectorProfileProperties {
+
+    static func write(value: AppflowClientTypes.DynatraceConnectorProfileProperties?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["instanceUrl"].write(value.instanceUrl)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.DynatraceConnectorProfileProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.DynatraceConnectorProfileProperties()
+        value.instanceUrl = try reader["instanceUrl"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension AppflowClientTypes.DynatraceMetadata {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.DynatraceMetadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        return AppflowClientTypes.DynatraceMetadata()
+    }
+}
+
+extension AppflowClientTypes.DynatraceSourceProperties {
+
+    static func write(value: AppflowClientTypes.DynatraceSourceProperties?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["object"].write(value.object)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.DynatraceSourceProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.DynatraceSourceProperties()
+        value.object = try reader["object"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension AppflowClientTypes.ErrorHandlingConfig {
+
+    static func write(value: AppflowClientTypes.ErrorHandlingConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["bucketName"].write(value.bucketName)
+        try writer["bucketPrefix"].write(value.bucketPrefix)
+        try writer["failOnFirstDestinationError"].write(value.failOnFirstDestinationError)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.ErrorHandlingConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.ErrorHandlingConfig()
+        value.failOnFirstDestinationError = try reader["failOnFirstDestinationError"].readIfPresent() ?? false
+        value.bucketPrefix = try reader["bucketPrefix"].readIfPresent()
+        value.bucketName = try reader["bucketName"].readIfPresent()
+        return value
+    }
+}
+
+extension AppflowClientTypes.ErrorInfo {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.ErrorInfo {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.ErrorInfo()
+        value.putFailuresCount = try reader["putFailuresCount"].readIfPresent()
+        value.executionMessage = try reader["executionMessage"].readIfPresent()
+        return value
+    }
+}
+
+extension AppflowClientTypes.EventBridgeDestinationProperties {
+
+    static func write(value: AppflowClientTypes.EventBridgeDestinationProperties?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["errorHandlingConfig"].write(value.errorHandlingConfig, with: AppflowClientTypes.ErrorHandlingConfig.write(value:to:))
+        try writer["object"].write(value.object)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.EventBridgeDestinationProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.EventBridgeDestinationProperties()
+        value.object = try reader["object"].readIfPresent() ?? ""
+        value.errorHandlingConfig = try reader["errorHandlingConfig"].readIfPresent(with: AppflowClientTypes.ErrorHandlingConfig.read(from:))
+        return value
+    }
+}
+
+extension AppflowClientTypes.EventBridgeMetadata {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.EventBridgeMetadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        return AppflowClientTypes.EventBridgeMetadata()
+    }
+}
+
+extension AppflowClientTypes.ExecutionDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.ExecutionDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.ExecutionDetails()
+        value.mostRecentExecutionMessage = try reader["mostRecentExecutionMessage"].readIfPresent()
+        value.mostRecentExecutionTime = try reader["mostRecentExecutionTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.mostRecentExecutionStatus = try reader["mostRecentExecutionStatus"].readIfPresent()
+        return value
+    }
+}
+
+extension AppflowClientTypes.ExecutionRecord {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.ExecutionRecord {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.ExecutionRecord()
+        value.executionId = try reader["executionId"].readIfPresent()
+        value.executionStatus = try reader["executionStatus"].readIfPresent()
+        value.executionResult = try reader["executionResult"].readIfPresent(with: AppflowClientTypes.ExecutionResult.read(from:))
+        value.startedAt = try reader["startedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastUpdatedAt = try reader["lastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.dataPullStartTime = try reader["dataPullStartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.dataPullEndTime = try reader["dataPullEndTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.metadataCatalogDetails = try reader["metadataCatalogDetails"].readListIfPresent(memberReadingClosure: AppflowClientTypes.MetadataCatalogDetail.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension AppflowClientTypes.ExecutionResult {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.ExecutionResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.ExecutionResult()
+        value.errorInfo = try reader["errorInfo"].readIfPresent(with: AppflowClientTypes.ErrorInfo.read(from:))
+        value.bytesProcessed = try reader["bytesProcessed"].readIfPresent()
+        value.bytesWritten = try reader["bytesWritten"].readIfPresent()
+        value.recordsProcessed = try reader["recordsProcessed"].readIfPresent()
+        value.numParallelProcesses = try reader["numParallelProcesses"].readIfPresent()
+        value.maxPageSize = try reader["maxPageSize"].readIfPresent()
+        return value
+    }
+}
+
+extension AppflowClientTypes.FieldTypeDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.FieldTypeDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.FieldTypeDetails()
+        value.fieldType = try reader["fieldType"].readIfPresent() ?? ""
+        value.filterOperators = try reader["filterOperators"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<AppflowClientTypes.Operator>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.supportedValues = try reader["supportedValues"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.valueRegexPattern = try reader["valueRegexPattern"].readIfPresent()
+        value.supportedDateFormat = try reader["supportedDateFormat"].readIfPresent()
+        value.fieldValueRange = try reader["fieldValueRange"].readIfPresent(with: AppflowClientTypes.Range.read(from:))
+        value.fieldLengthRange = try reader["fieldLengthRange"].readIfPresent(with: AppflowClientTypes.Range.read(from:))
+        return value
+    }
+}
+
+extension AppflowClientTypes.FlowDefinition {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.FlowDefinition {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.FlowDefinition()
+        value.flowArn = try reader["flowArn"].readIfPresent()
+        value.description = try reader["description"].readIfPresent()
+        value.flowName = try reader["flowName"].readIfPresent()
+        value.flowStatus = try reader["flowStatus"].readIfPresent()
+        value.sourceConnectorType = try reader["sourceConnectorType"].readIfPresent()
+        value.sourceConnectorLabel = try reader["sourceConnectorLabel"].readIfPresent()
+        value.destinationConnectorType = try reader["destinationConnectorType"].readIfPresent()
+        value.destinationConnectorLabel = try reader["destinationConnectorLabel"].readIfPresent()
+        value.triggerType = try reader["triggerType"].readIfPresent()
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastUpdatedAt = try reader["lastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.createdBy = try reader["createdBy"].readIfPresent()
+        value.lastUpdatedBy = try reader["lastUpdatedBy"].readIfPresent()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.lastRunExecutionDetails = try reader["lastRunExecutionDetails"].readIfPresent(with: AppflowClientTypes.ExecutionDetails.read(from:))
+        return value
+    }
+}
+
+extension AppflowClientTypes.GlueDataCatalogConfig {
+
+    static func write(value: AppflowClientTypes.GlueDataCatalogConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["databaseName"].write(value.databaseName)
+        try writer["roleArn"].write(value.roleArn)
+        try writer["tablePrefix"].write(value.tablePrefix)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.GlueDataCatalogConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.GlueDataCatalogConfig()
+        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
+        value.databaseName = try reader["databaseName"].readIfPresent() ?? ""
+        value.tablePrefix = try reader["tablePrefix"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension AppflowClientTypes.GoogleAnalyticsConnectorProfileCredentials {
+
+    static func write(value: AppflowClientTypes.GoogleAnalyticsConnectorProfileCredentials?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["accessToken"].write(value.accessToken)
+        try writer["clientId"].write(value.clientId)
+        try writer["clientSecret"].write(value.clientSecret)
+        try writer["oAuthRequest"].write(value.oAuthRequest, with: AppflowClientTypes.ConnectorOAuthRequest.write(value:to:))
+        try writer["refreshToken"].write(value.refreshToken)
+    }
+}
+
+extension AppflowClientTypes.GoogleAnalyticsConnectorProfileProperties {
+
+    static func write(value: AppflowClientTypes.GoogleAnalyticsConnectorProfileProperties?, to writer: SmithyJSON.Writer) throws {
+        guard value != nil else { return }
+        _ = writer[""]  // create an empty structure
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.GoogleAnalyticsConnectorProfileProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        return AppflowClientTypes.GoogleAnalyticsConnectorProfileProperties()
+    }
+}
+
+extension AppflowClientTypes.GoogleAnalyticsMetadata {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.GoogleAnalyticsMetadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.GoogleAnalyticsMetadata()
+        value.oAuthScopes = try reader["oAuthScopes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension AppflowClientTypes.GoogleAnalyticsSourceProperties {
+
+    static func write(value: AppflowClientTypes.GoogleAnalyticsSourceProperties?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["object"].write(value.object)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.GoogleAnalyticsSourceProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.GoogleAnalyticsSourceProperties()
+        value.object = try reader["object"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension AppflowClientTypes.HoneycodeConnectorProfileCredentials {
+
+    static func write(value: AppflowClientTypes.HoneycodeConnectorProfileCredentials?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["accessToken"].write(value.accessToken)
+        try writer["oAuthRequest"].write(value.oAuthRequest, with: AppflowClientTypes.ConnectorOAuthRequest.write(value:to:))
+        try writer["refreshToken"].write(value.refreshToken)
+    }
+}
+
+extension AppflowClientTypes.HoneycodeConnectorProfileProperties {
+
+    static func write(value: AppflowClientTypes.HoneycodeConnectorProfileProperties?, to writer: SmithyJSON.Writer) throws {
+        guard value != nil else { return }
+        _ = writer[""]  // create an empty structure
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.HoneycodeConnectorProfileProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        return AppflowClientTypes.HoneycodeConnectorProfileProperties()
+    }
+}
+
+extension AppflowClientTypes.HoneycodeDestinationProperties {
+
+    static func write(value: AppflowClientTypes.HoneycodeDestinationProperties?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["errorHandlingConfig"].write(value.errorHandlingConfig, with: AppflowClientTypes.ErrorHandlingConfig.write(value:to:))
+        try writer["object"].write(value.object)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.HoneycodeDestinationProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.HoneycodeDestinationProperties()
+        value.object = try reader["object"].readIfPresent() ?? ""
+        value.errorHandlingConfig = try reader["errorHandlingConfig"].readIfPresent(with: AppflowClientTypes.ErrorHandlingConfig.read(from:))
+        return value
+    }
+}
+
+extension AppflowClientTypes.HoneycodeMetadata {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.HoneycodeMetadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.HoneycodeMetadata()
+        value.oAuthScopes = try reader["oAuthScopes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension AppflowClientTypes.IncrementalPullConfig {
+
+    static func write(value: AppflowClientTypes.IncrementalPullConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["datetimeTypeFieldName"].write(value.datetimeTypeFieldName)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.IncrementalPullConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.IncrementalPullConfig()
+        value.datetimeTypeFieldName = try reader["datetimeTypeFieldName"].readIfPresent()
+        return value
+    }
+}
+
+extension AppflowClientTypes.InforNexusConnectorProfileCredentials {
+
+    static func write(value: AppflowClientTypes.InforNexusConnectorProfileCredentials?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["accessKeyId"].write(value.accessKeyId)
+        try writer["datakey"].write(value.datakey)
+        try writer["secretAccessKey"].write(value.secretAccessKey)
+        try writer["userId"].write(value.userId)
+    }
+}
+
+extension AppflowClientTypes.InforNexusConnectorProfileProperties {
+
+    static func write(value: AppflowClientTypes.InforNexusConnectorProfileProperties?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["instanceUrl"].write(value.instanceUrl)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.InforNexusConnectorProfileProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.InforNexusConnectorProfileProperties()
+        value.instanceUrl = try reader["instanceUrl"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension AppflowClientTypes.InforNexusMetadata {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.InforNexusMetadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        return AppflowClientTypes.InforNexusMetadata()
+    }
+}
+
+extension AppflowClientTypes.InforNexusSourceProperties {
+
+    static func write(value: AppflowClientTypes.InforNexusSourceProperties?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["object"].write(value.object)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.InforNexusSourceProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.InforNexusSourceProperties()
+        value.object = try reader["object"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension AppflowClientTypes.LambdaConnectorProvisioningConfig {
+
+    static func write(value: AppflowClientTypes.LambdaConnectorProvisioningConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["lambdaArn"].write(value.lambdaArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.LambdaConnectorProvisioningConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.LambdaConnectorProvisioningConfig()
+        value.lambdaArn = try reader["lambdaArn"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension AppflowClientTypes.LookoutMetricsDestinationProperties {
+
+    static func write(value: AppflowClientTypes.LookoutMetricsDestinationProperties?, to writer: SmithyJSON.Writer) throws {
+        guard value != nil else { return }
+        _ = writer[""]  // create an empty structure
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.LookoutMetricsDestinationProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        return AppflowClientTypes.LookoutMetricsDestinationProperties()
+    }
+}
+
+extension AppflowClientTypes.MarketoConnectorProfileCredentials {
+
+    static func write(value: AppflowClientTypes.MarketoConnectorProfileCredentials?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["accessToken"].write(value.accessToken)
+        try writer["clientId"].write(value.clientId)
+        try writer["clientSecret"].write(value.clientSecret)
+        try writer["oAuthRequest"].write(value.oAuthRequest, with: AppflowClientTypes.ConnectorOAuthRequest.write(value:to:))
+    }
+}
+
+extension AppflowClientTypes.MarketoConnectorProfileProperties {
+
+    static func write(value: AppflowClientTypes.MarketoConnectorProfileProperties?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["instanceUrl"].write(value.instanceUrl)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.MarketoConnectorProfileProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.MarketoConnectorProfileProperties()
+        value.instanceUrl = try reader["instanceUrl"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension AppflowClientTypes.MarketoDestinationProperties {
+
+    static func write(value: AppflowClientTypes.MarketoDestinationProperties?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["errorHandlingConfig"].write(value.errorHandlingConfig, with: AppflowClientTypes.ErrorHandlingConfig.write(value:to:))
+        try writer["object"].write(value.object)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.MarketoDestinationProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.MarketoDestinationProperties()
+        value.object = try reader["object"].readIfPresent() ?? ""
+        value.errorHandlingConfig = try reader["errorHandlingConfig"].readIfPresent(with: AppflowClientTypes.ErrorHandlingConfig.read(from:))
+        return value
+    }
+}
+
+extension AppflowClientTypes.MarketoMetadata {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.MarketoMetadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        return AppflowClientTypes.MarketoMetadata()
+    }
+}
+
+extension AppflowClientTypes.MarketoSourceProperties {
+
+    static func write(value: AppflowClientTypes.MarketoSourceProperties?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["object"].write(value.object)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.MarketoSourceProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.MarketoSourceProperties()
+        value.object = try reader["object"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension AppflowClientTypes.MetadataCatalogConfig {
+
+    static func write(value: AppflowClientTypes.MetadataCatalogConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["glueDataCatalog"].write(value.glueDataCatalog, with: AppflowClientTypes.GlueDataCatalogConfig.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.MetadataCatalogConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.MetadataCatalogConfig()
+        value.glueDataCatalog = try reader["glueDataCatalog"].readIfPresent(with: AppflowClientTypes.GlueDataCatalogConfig.read(from:))
+        return value
+    }
+}
+
+extension AppflowClientTypes.MetadataCatalogDetail {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.MetadataCatalogDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.MetadataCatalogDetail()
+        value.catalogType = try reader["catalogType"].readIfPresent()
+        value.tableName = try reader["tableName"].readIfPresent()
+        value.tableRegistrationOutput = try reader["tableRegistrationOutput"].readIfPresent(with: AppflowClientTypes.RegistrationOutput.read(from:))
+        value.partitionRegistrationOutput = try reader["partitionRegistrationOutput"].readIfPresent(with: AppflowClientTypes.RegistrationOutput.read(from:))
+        return value
+    }
+}
+
+extension AppflowClientTypes.OAuth2Credentials {
+
+    static func write(value: AppflowClientTypes.OAuth2Credentials?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["accessToken"].write(value.accessToken)
+        try writer["clientId"].write(value.clientId)
+        try writer["clientSecret"].write(value.clientSecret)
+        try writer["oAuthRequest"].write(value.oAuthRequest, with: AppflowClientTypes.ConnectorOAuthRequest.write(value:to:))
+        try writer["refreshToken"].write(value.refreshToken)
+    }
+}
+
+extension AppflowClientTypes.OAuth2CustomParameter {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.OAuth2CustomParameter {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.OAuth2CustomParameter()
+        value.key = try reader["key"].readIfPresent()
+        value.isRequired = try reader["isRequired"].readIfPresent() ?? false
+        value.label = try reader["label"].readIfPresent()
+        value.description = try reader["description"].readIfPresent()
+        value.isSensitiveField = try reader["isSensitiveField"].readIfPresent() ?? false
+        value.connectorSuppliedValues = try reader["connectorSuppliedValues"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.type = try reader["type"].readIfPresent()
+        return value
+    }
+}
+
+extension AppflowClientTypes.OAuth2Defaults {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.OAuth2Defaults {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.OAuth2Defaults()
+        value.oauthScopes = try reader["oauthScopes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.tokenUrls = try reader["tokenUrls"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.authCodeUrls = try reader["authCodeUrls"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.oauth2GrantTypesSupported = try reader["oauth2GrantTypesSupported"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<AppflowClientTypes.OAuth2GrantType>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.oauth2CustomProperties = try reader["oauth2CustomProperties"].readListIfPresent(memberReadingClosure: AppflowClientTypes.OAuth2CustomParameter.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -9450,32 +9897,15 @@ extension AppflowClientTypes.OAuth2Properties {
     }
 }
 
-extension AppflowClientTypes.SAPODataConnectorProfileProperties {
+extension AppflowClientTypes.OAuthCredentials {
 
-    static func write(value: AppflowClientTypes.SAPODataConnectorProfileProperties?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: AppflowClientTypes.OAuthCredentials?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["applicationHostUrl"].write(value.applicationHostUrl)
-        try writer["applicationServicePath"].write(value.applicationServicePath)
-        try writer["clientNumber"].write(value.clientNumber)
-        try writer["disableSSO"].write(value.disableSSO)
-        try writer["logonLanguage"].write(value.logonLanguage)
-        try writer["oAuthProperties"].write(value.oAuthProperties, with: AppflowClientTypes.OAuthProperties.write(value:to:))
-        try writer["portNumber"].write(value.portNumber)
-        try writer["privateLinkServiceName"].write(value.privateLinkServiceName)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.SAPODataConnectorProfileProperties {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.SAPODataConnectorProfileProperties()
-        value.applicationHostUrl = try reader["applicationHostUrl"].readIfPresent() ?? ""
-        value.applicationServicePath = try reader["applicationServicePath"].readIfPresent() ?? ""
-        value.portNumber = try reader["portNumber"].readIfPresent() ?? 0
-        value.clientNumber = try reader["clientNumber"].readIfPresent() ?? ""
-        value.logonLanguage = try reader["logonLanguage"].readIfPresent()
-        value.privateLinkServiceName = try reader["privateLinkServiceName"].readIfPresent()
-        value.oAuthProperties = try reader["oAuthProperties"].readIfPresent(with: AppflowClientTypes.OAuthProperties.read(from:))
-        value.disableSSO = try reader["disableSSO"].readIfPresent() ?? false
-        return value
+        try writer["accessToken"].write(value.accessToken)
+        try writer["clientId"].write(value.clientId)
+        try writer["clientSecret"].write(value.clientSecret)
+        try writer["oAuthRequest"].write(value.oAuthRequest, with: AppflowClientTypes.ConnectorOAuthRequest.write(value:to:))
+        try writer["refreshToken"].write(value.refreshToken)
     }
 }
 
@@ -9498,135 +9928,107 @@ extension AppflowClientTypes.OAuthProperties {
     }
 }
 
-extension AppflowClientTypes.ZendeskConnectorProfileProperties {
+extension AppflowClientTypes.PardotConnectorProfileCredentials {
 
-    static func write(value: AppflowClientTypes.ZendeskConnectorProfileProperties?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: AppflowClientTypes.PardotConnectorProfileCredentials?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["instanceUrl"].write(value.instanceUrl)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.ZendeskConnectorProfileProperties {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.ZendeskConnectorProfileProperties()
-        value.instanceUrl = try reader["instanceUrl"].readIfPresent() ?? ""
-        return value
+        try writer["accessToken"].write(value.accessToken)
+        try writer["clientCredentialsArn"].write(value.clientCredentialsArn)
+        try writer["oAuthRequest"].write(value.oAuthRequest, with: AppflowClientTypes.ConnectorOAuthRequest.write(value:to:))
+        try writer["refreshToken"].write(value.refreshToken)
     }
 }
 
-extension AppflowClientTypes.VeevaConnectorProfileProperties {
+extension AppflowClientTypes.PardotConnectorProfileProperties {
 
-    static func write(value: AppflowClientTypes.VeevaConnectorProfileProperties?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: AppflowClientTypes.PardotConnectorProfileProperties?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["instanceUrl"].write(value.instanceUrl)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.VeevaConnectorProfileProperties {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.VeevaConnectorProfileProperties()
-        value.instanceUrl = try reader["instanceUrl"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension AppflowClientTypes.TrendmicroConnectorProfileProperties {
-
-    static func write(value: AppflowClientTypes.TrendmicroConnectorProfileProperties?, to writer: SmithyJSON.Writer) throws {
-        guard value != nil else { return }
-        _ = writer[""]  // create an empty structure
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.TrendmicroConnectorProfileProperties {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        return AppflowClientTypes.TrendmicroConnectorProfileProperties()
-    }
-}
-
-extension AppflowClientTypes.SnowflakeConnectorProfileProperties {
-
-    static func write(value: AppflowClientTypes.SnowflakeConnectorProfileProperties?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["accountName"].write(value.accountName)
-        try writer["bucketName"].write(value.bucketName)
-        try writer["bucketPrefix"].write(value.bucketPrefix)
-        try writer["privateLinkServiceName"].write(value.privateLinkServiceName)
-        try writer["region"].write(value.region)
-        try writer["stage"].write(value.stage)
-        try writer["warehouse"].write(value.warehouse)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.SnowflakeConnectorProfileProperties {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.SnowflakeConnectorProfileProperties()
-        value.warehouse = try reader["warehouse"].readIfPresent() ?? ""
-        value.stage = try reader["stage"].readIfPresent() ?? ""
-        value.bucketName = try reader["bucketName"].readIfPresent() ?? ""
-        value.bucketPrefix = try reader["bucketPrefix"].readIfPresent()
-        value.privateLinkServiceName = try reader["privateLinkServiceName"].readIfPresent()
-        value.accountName = try reader["accountName"].readIfPresent()
-        value.region = try reader["region"].readIfPresent()
-        return value
-    }
-}
-
-extension AppflowClientTypes.SlackConnectorProfileProperties {
-
-    static func write(value: AppflowClientTypes.SlackConnectorProfileProperties?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["instanceUrl"].write(value.instanceUrl)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.SlackConnectorProfileProperties {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.SlackConnectorProfileProperties()
-        value.instanceUrl = try reader["instanceUrl"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension AppflowClientTypes.SingularConnectorProfileProperties {
-
-    static func write(value: AppflowClientTypes.SingularConnectorProfileProperties?, to writer: SmithyJSON.Writer) throws {
-        guard value != nil else { return }
-        _ = writer[""]  // create an empty structure
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.SingularConnectorProfileProperties {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        return AppflowClientTypes.SingularConnectorProfileProperties()
-    }
-}
-
-extension AppflowClientTypes.ServiceNowConnectorProfileProperties {
-
-    static func write(value: AppflowClientTypes.ServiceNowConnectorProfileProperties?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["instanceUrl"].write(value.instanceUrl)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.ServiceNowConnectorProfileProperties {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.ServiceNowConnectorProfileProperties()
-        value.instanceUrl = try reader["instanceUrl"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension AppflowClientTypes.SalesforceConnectorProfileProperties {
-
-    static func write(value: AppflowClientTypes.SalesforceConnectorProfileProperties?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
+        try writer["businessUnitId"].write(value.businessUnitId)
         try writer["instanceUrl"].write(value.instanceUrl)
         try writer["isSandboxEnvironment"].write(value.isSandboxEnvironment)
-        try writer["usePrivateLinkForMetadataAndAuthorization"].write(value.usePrivateLinkForMetadataAndAuthorization)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.SalesforceConnectorProfileProperties {
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.PardotConnectorProfileProperties {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.SalesforceConnectorProfileProperties()
+        var value = AppflowClientTypes.PardotConnectorProfileProperties()
         value.instanceUrl = try reader["instanceUrl"].readIfPresent()
         value.isSandboxEnvironment = try reader["isSandboxEnvironment"].readIfPresent() ?? false
-        value.usePrivateLinkForMetadataAndAuthorization = try reader["usePrivateLinkForMetadataAndAuthorization"].readIfPresent() ?? false
+        value.businessUnitId = try reader["businessUnitId"].readIfPresent()
         return value
+    }
+}
+
+extension AppflowClientTypes.PardotMetadata {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.PardotMetadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        return AppflowClientTypes.PardotMetadata()
+    }
+}
+
+extension AppflowClientTypes.PardotSourceProperties {
+
+    static func write(value: AppflowClientTypes.PardotSourceProperties?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["object"].write(value.object)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.PardotSourceProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.PardotSourceProperties()
+        value.object = try reader["object"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension AppflowClientTypes.PrefixConfig {
+
+    static func write(value: AppflowClientTypes.PrefixConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["pathPrefixHierarchy"].writeList(value.pathPrefixHierarchy, memberWritingClosure: SmithyReadWrite.WritingClosureBox<AppflowClientTypes.PathPrefix>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["prefixFormat"].write(value.prefixFormat)
+        try writer["prefixType"].write(value.prefixType)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.PrefixConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.PrefixConfig()
+        value.prefixType = try reader["prefixType"].readIfPresent()
+        value.prefixFormat = try reader["prefixFormat"].readIfPresent()
+        value.pathPrefixHierarchy = try reader["pathPrefixHierarchy"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<AppflowClientTypes.PathPrefix>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension AppflowClientTypes.PrivateConnectionProvisioningState {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.PrivateConnectionProvisioningState {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.PrivateConnectionProvisioningState()
+        value.status = try reader["status"].readIfPresent()
+        value.failureMessage = try reader["failureMessage"].readIfPresent()
+        value.failureCause = try reader["failureCause"].readIfPresent()
+        return value
+    }
+}
+
+extension AppflowClientTypes.Range {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.Range {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.Range()
+        value.maximum = try reader["maximum"].readIfPresent() ?? 0
+        value.minimum = try reader["minimum"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension AppflowClientTypes.RedshiftConnectorProfileCredentials {
+
+    static func write(value: AppflowClientTypes.RedshiftConnectorProfileCredentials?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["password"].write(value.password)
+        try writer["username"].write(value.username)
     }
 }
 
@@ -9661,160 +10063,571 @@ extension AppflowClientTypes.RedshiftConnectorProfileProperties {
     }
 }
 
-extension AppflowClientTypes.MarketoConnectorProfileProperties {
+extension AppflowClientTypes.RedshiftDestinationProperties {
 
-    static func write(value: AppflowClientTypes.MarketoConnectorProfileProperties?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: AppflowClientTypes.RedshiftDestinationProperties?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["bucketPrefix"].write(value.bucketPrefix)
+        try writer["errorHandlingConfig"].write(value.errorHandlingConfig, with: AppflowClientTypes.ErrorHandlingConfig.write(value:to:))
+        try writer["intermediateBucketName"].write(value.intermediateBucketName)
+        try writer["object"].write(value.object)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.RedshiftDestinationProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.RedshiftDestinationProperties()
+        value.object = try reader["object"].readIfPresent() ?? ""
+        value.intermediateBucketName = try reader["intermediateBucketName"].readIfPresent() ?? ""
+        value.bucketPrefix = try reader["bucketPrefix"].readIfPresent()
+        value.errorHandlingConfig = try reader["errorHandlingConfig"].readIfPresent(with: AppflowClientTypes.ErrorHandlingConfig.read(from:))
+        return value
+    }
+}
+
+extension AppflowClientTypes.RedshiftMetadata {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.RedshiftMetadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        return AppflowClientTypes.RedshiftMetadata()
+    }
+}
+
+extension AppflowClientTypes.RegistrationOutput {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.RegistrationOutput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.RegistrationOutput()
+        value.message = try reader["message"].readIfPresent()
+        value.result = try reader["result"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        return value
+    }
+}
+
+extension AppflowClientTypes.S3DestinationProperties {
+
+    static func write(value: AppflowClientTypes.S3DestinationProperties?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["bucketName"].write(value.bucketName)
+        try writer["bucketPrefix"].write(value.bucketPrefix)
+        try writer["s3OutputFormatConfig"].write(value.s3OutputFormatConfig, with: AppflowClientTypes.S3OutputFormatConfig.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.S3DestinationProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.S3DestinationProperties()
+        value.bucketName = try reader["bucketName"].readIfPresent() ?? ""
+        value.bucketPrefix = try reader["bucketPrefix"].readIfPresent()
+        value.s3OutputFormatConfig = try reader["s3OutputFormatConfig"].readIfPresent(with: AppflowClientTypes.S3OutputFormatConfig.read(from:))
+        return value
+    }
+}
+
+extension AppflowClientTypes.S3InputFormatConfig {
+
+    static func write(value: AppflowClientTypes.S3InputFormatConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["s3InputFileType"].write(value.s3InputFileType)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.S3InputFormatConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.S3InputFormatConfig()
+        value.s3InputFileType = try reader["s3InputFileType"].readIfPresent()
+        return value
+    }
+}
+
+extension AppflowClientTypes.S3Metadata {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.S3Metadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        return AppflowClientTypes.S3Metadata()
+    }
+}
+
+extension AppflowClientTypes.S3OutputFormatConfig {
+
+    static func write(value: AppflowClientTypes.S3OutputFormatConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["aggregationConfig"].write(value.aggregationConfig, with: AppflowClientTypes.AggregationConfig.write(value:to:))
+        try writer["fileType"].write(value.fileType)
+        try writer["prefixConfig"].write(value.prefixConfig, with: AppflowClientTypes.PrefixConfig.write(value:to:))
+        try writer["preserveSourceDataTyping"].write(value.preserveSourceDataTyping)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.S3OutputFormatConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.S3OutputFormatConfig()
+        value.fileType = try reader["fileType"].readIfPresent()
+        value.prefixConfig = try reader["prefixConfig"].readIfPresent(with: AppflowClientTypes.PrefixConfig.read(from:))
+        value.aggregationConfig = try reader["aggregationConfig"].readIfPresent(with: AppflowClientTypes.AggregationConfig.read(from:))
+        value.preserveSourceDataTyping = try reader["preserveSourceDataTyping"].readIfPresent()
+        return value
+    }
+}
+
+extension AppflowClientTypes.S3SourceProperties {
+
+    static func write(value: AppflowClientTypes.S3SourceProperties?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["bucketName"].write(value.bucketName)
+        try writer["bucketPrefix"].write(value.bucketPrefix)
+        try writer["s3InputFormatConfig"].write(value.s3InputFormatConfig, with: AppflowClientTypes.S3InputFormatConfig.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.S3SourceProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.S3SourceProperties()
+        value.bucketName = try reader["bucketName"].readIfPresent() ?? ""
+        value.bucketPrefix = try reader["bucketPrefix"].readIfPresent()
+        value.s3InputFormatConfig = try reader["s3InputFormatConfig"].readIfPresent(with: AppflowClientTypes.S3InputFormatConfig.read(from:))
+        return value
+    }
+}
+
+extension AppflowClientTypes.SalesforceConnectorProfileCredentials {
+
+    static func write(value: AppflowClientTypes.SalesforceConnectorProfileCredentials?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["accessToken"].write(value.accessToken)
+        try writer["clientCredentialsArn"].write(value.clientCredentialsArn)
+        try writer["jwtToken"].write(value.jwtToken)
+        try writer["oAuth2GrantType"].write(value.oAuth2GrantType)
+        try writer["oAuthRequest"].write(value.oAuthRequest, with: AppflowClientTypes.ConnectorOAuthRequest.write(value:to:))
+        try writer["refreshToken"].write(value.refreshToken)
+    }
+}
+
+extension AppflowClientTypes.SalesforceConnectorProfileProperties {
+
+    static func write(value: AppflowClientTypes.SalesforceConnectorProfileProperties?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["instanceUrl"].write(value.instanceUrl)
+        try writer["isSandboxEnvironment"].write(value.isSandboxEnvironment)
+        try writer["usePrivateLinkForMetadataAndAuthorization"].write(value.usePrivateLinkForMetadataAndAuthorization)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.SalesforceConnectorProfileProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.SalesforceConnectorProfileProperties()
+        value.instanceUrl = try reader["instanceUrl"].readIfPresent()
+        value.isSandboxEnvironment = try reader["isSandboxEnvironment"].readIfPresent() ?? false
+        value.usePrivateLinkForMetadataAndAuthorization = try reader["usePrivateLinkForMetadataAndAuthorization"].readIfPresent() ?? false
+        return value
+    }
+}
+
+extension AppflowClientTypes.SalesforceDestinationProperties {
+
+    static func write(value: AppflowClientTypes.SalesforceDestinationProperties?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["dataTransferApi"].write(value.dataTransferApi)
+        try writer["errorHandlingConfig"].write(value.errorHandlingConfig, with: AppflowClientTypes.ErrorHandlingConfig.write(value:to:))
+        try writer["idFieldNames"].writeList(value.idFieldNames, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["object"].write(value.object)
+        try writer["writeOperationType"].write(value.writeOperationType)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.SalesforceDestinationProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.SalesforceDestinationProperties()
+        value.object = try reader["object"].readIfPresent() ?? ""
+        value.idFieldNames = try reader["idFieldNames"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.errorHandlingConfig = try reader["errorHandlingConfig"].readIfPresent(with: AppflowClientTypes.ErrorHandlingConfig.read(from:))
+        value.writeOperationType = try reader["writeOperationType"].readIfPresent()
+        value.dataTransferApi = try reader["dataTransferApi"].readIfPresent()
+        return value
+    }
+}
+
+extension AppflowClientTypes.SalesforceMetadata {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.SalesforceMetadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.SalesforceMetadata()
+        value.oAuthScopes = try reader["oAuthScopes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.dataTransferApis = try reader["dataTransferApis"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<AppflowClientTypes.SalesforceDataTransferApi>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.oauth2GrantTypesSupported = try reader["oauth2GrantTypesSupported"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<AppflowClientTypes.OAuth2GrantType>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension AppflowClientTypes.SalesforceSourceProperties {
+
+    static func write(value: AppflowClientTypes.SalesforceSourceProperties?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["dataTransferApi"].write(value.dataTransferApi)
+        try writer["enableDynamicFieldUpdate"].write(value.enableDynamicFieldUpdate)
+        try writer["includeDeletedRecords"].write(value.includeDeletedRecords)
+        try writer["object"].write(value.object)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.SalesforceSourceProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.SalesforceSourceProperties()
+        value.object = try reader["object"].readIfPresent() ?? ""
+        value.enableDynamicFieldUpdate = try reader["enableDynamicFieldUpdate"].readIfPresent() ?? false
+        value.includeDeletedRecords = try reader["includeDeletedRecords"].readIfPresent() ?? false
+        value.dataTransferApi = try reader["dataTransferApi"].readIfPresent()
+        return value
+    }
+}
+
+extension AppflowClientTypes.SAPODataConnectorProfileCredentials {
+
+    static func write(value: AppflowClientTypes.SAPODataConnectorProfileCredentials?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["basicAuthCredentials"].write(value.basicAuthCredentials, with: AppflowClientTypes.BasicAuthCredentials.write(value:to:))
+        try writer["oAuthCredentials"].write(value.oAuthCredentials, with: AppflowClientTypes.OAuthCredentials.write(value:to:))
+    }
+}
+
+extension AppflowClientTypes.SAPODataConnectorProfileProperties {
+
+    static func write(value: AppflowClientTypes.SAPODataConnectorProfileProperties?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["applicationHostUrl"].write(value.applicationHostUrl)
+        try writer["applicationServicePath"].write(value.applicationServicePath)
+        try writer["clientNumber"].write(value.clientNumber)
+        try writer["disableSSO"].write(value.disableSSO)
+        try writer["logonLanguage"].write(value.logonLanguage)
+        try writer["oAuthProperties"].write(value.oAuthProperties, with: AppflowClientTypes.OAuthProperties.write(value:to:))
+        try writer["portNumber"].write(value.portNumber)
+        try writer["privateLinkServiceName"].write(value.privateLinkServiceName)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.SAPODataConnectorProfileProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.SAPODataConnectorProfileProperties()
+        value.applicationHostUrl = try reader["applicationHostUrl"].readIfPresent() ?? ""
+        value.applicationServicePath = try reader["applicationServicePath"].readIfPresent() ?? ""
+        value.portNumber = try reader["portNumber"].readIfPresent() ?? 0
+        value.clientNumber = try reader["clientNumber"].readIfPresent() ?? ""
+        value.logonLanguage = try reader["logonLanguage"].readIfPresent()
+        value.privateLinkServiceName = try reader["privateLinkServiceName"].readIfPresent()
+        value.oAuthProperties = try reader["oAuthProperties"].readIfPresent(with: AppflowClientTypes.OAuthProperties.read(from:))
+        value.disableSSO = try reader["disableSSO"].readIfPresent() ?? false
+        return value
+    }
+}
+
+extension AppflowClientTypes.SAPODataDestinationProperties {
+
+    static func write(value: AppflowClientTypes.SAPODataDestinationProperties?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["errorHandlingConfig"].write(value.errorHandlingConfig, with: AppflowClientTypes.ErrorHandlingConfig.write(value:to:))
+        try writer["idFieldNames"].writeList(value.idFieldNames, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["objectPath"].write(value.objectPath)
+        try writer["successResponseHandlingConfig"].write(value.successResponseHandlingConfig, with: AppflowClientTypes.SuccessResponseHandlingConfig.write(value:to:))
+        try writer["writeOperationType"].write(value.writeOperationType)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.SAPODataDestinationProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.SAPODataDestinationProperties()
+        value.objectPath = try reader["objectPath"].readIfPresent() ?? ""
+        value.successResponseHandlingConfig = try reader["successResponseHandlingConfig"].readIfPresent(with: AppflowClientTypes.SuccessResponseHandlingConfig.read(from:))
+        value.idFieldNames = try reader["idFieldNames"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.errorHandlingConfig = try reader["errorHandlingConfig"].readIfPresent(with: AppflowClientTypes.ErrorHandlingConfig.read(from:))
+        value.writeOperationType = try reader["writeOperationType"].readIfPresent()
+        return value
+    }
+}
+
+extension AppflowClientTypes.SAPODataMetadata {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.SAPODataMetadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        return AppflowClientTypes.SAPODataMetadata()
+    }
+}
+
+extension AppflowClientTypes.SAPODataPaginationConfig {
+
+    static func write(value: AppflowClientTypes.SAPODataPaginationConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["maxPageSize"].write(value.maxPageSize)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.SAPODataPaginationConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.SAPODataPaginationConfig()
+        value.maxPageSize = try reader["maxPageSize"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension AppflowClientTypes.SAPODataParallelismConfig {
+
+    static func write(value: AppflowClientTypes.SAPODataParallelismConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["maxParallelism"].write(value.maxParallelism)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.SAPODataParallelismConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.SAPODataParallelismConfig()
+        value.maxParallelism = try reader["maxParallelism"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension AppflowClientTypes.SAPODataSourceProperties {
+
+    static func write(value: AppflowClientTypes.SAPODataSourceProperties?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["objectPath"].write(value.objectPath)
+        try writer["paginationConfig"].write(value.paginationConfig, with: AppflowClientTypes.SAPODataPaginationConfig.write(value:to:))
+        try writer["parallelismConfig"].write(value.parallelismConfig, with: AppflowClientTypes.SAPODataParallelismConfig.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.SAPODataSourceProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.SAPODataSourceProperties()
+        value.objectPath = try reader["objectPath"].readIfPresent()
+        value.parallelismConfig = try reader["parallelismConfig"].readIfPresent(with: AppflowClientTypes.SAPODataParallelismConfig.read(from:))
+        value.paginationConfig = try reader["paginationConfig"].readIfPresent(with: AppflowClientTypes.SAPODataPaginationConfig.read(from:))
+        return value
+    }
+}
+
+extension AppflowClientTypes.ScheduledTriggerProperties {
+
+    static func write(value: AppflowClientTypes.ScheduledTriggerProperties?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["dataPullMode"].write(value.dataPullMode)
+        try writer["firstExecutionFrom"].writeTimestamp(value.firstExecutionFrom, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        try writer["flowErrorDeactivationThreshold"].write(value.flowErrorDeactivationThreshold)
+        try writer["scheduleEndTime"].writeTimestamp(value.scheduleEndTime, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        try writer["scheduleExpression"].write(value.scheduleExpression)
+        try writer["scheduleOffset"].write(value.scheduleOffset)
+        try writer["scheduleStartTime"].writeTimestamp(value.scheduleStartTime, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        try writer["timezone"].write(value.timezone)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.ScheduledTriggerProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.ScheduledTriggerProperties()
+        value.scheduleExpression = try reader["scheduleExpression"].readIfPresent() ?? ""
+        value.dataPullMode = try reader["dataPullMode"].readIfPresent()
+        value.scheduleStartTime = try reader["scheduleStartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.scheduleEndTime = try reader["scheduleEndTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.timezone = try reader["timezone"].readIfPresent()
+        value.scheduleOffset = try reader["scheduleOffset"].readIfPresent()
+        value.firstExecutionFrom = try reader["firstExecutionFrom"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.flowErrorDeactivationThreshold = try reader["flowErrorDeactivationThreshold"].readIfPresent()
+        return value
+    }
+}
+
+extension AppflowClientTypes.ServiceNowConnectorProfileCredentials {
+
+    static func write(value: AppflowClientTypes.ServiceNowConnectorProfileCredentials?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["oAuth2Credentials"].write(value.oAuth2Credentials, with: AppflowClientTypes.OAuth2Credentials.write(value:to:))
+        try writer["password"].write(value.password)
+        try writer["username"].write(value.username)
+    }
+}
+
+extension AppflowClientTypes.ServiceNowConnectorProfileProperties {
+
+    static func write(value: AppflowClientTypes.ServiceNowConnectorProfileProperties?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["instanceUrl"].write(value.instanceUrl)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.MarketoConnectorProfileProperties {
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.ServiceNowConnectorProfileProperties {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.MarketoConnectorProfileProperties()
+        var value = AppflowClientTypes.ServiceNowConnectorProfileProperties()
         value.instanceUrl = try reader["instanceUrl"].readIfPresent() ?? ""
         return value
     }
 }
 
-extension AppflowClientTypes.InforNexusConnectorProfileProperties {
+extension AppflowClientTypes.ServiceNowMetadata {
 
-    static func write(value: AppflowClientTypes.InforNexusConnectorProfileProperties?, to writer: SmithyJSON.Writer) throws {
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.ServiceNowMetadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        return AppflowClientTypes.ServiceNowMetadata()
+    }
+}
+
+extension AppflowClientTypes.ServiceNowSourceProperties {
+
+    static func write(value: AppflowClientTypes.ServiceNowSourceProperties?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["instanceUrl"].write(value.instanceUrl)
+        try writer["object"].write(value.object)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.InforNexusConnectorProfileProperties {
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.ServiceNowSourceProperties {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.InforNexusConnectorProfileProperties()
-        value.instanceUrl = try reader["instanceUrl"].readIfPresent() ?? ""
+        var value = AppflowClientTypes.ServiceNowSourceProperties()
+        value.object = try reader["object"].readIfPresent() ?? ""
         return value
     }
 }
 
-extension AppflowClientTypes.HoneycodeConnectorProfileProperties {
+extension AppflowClientTypes.SingularConnectorProfileCredentials {
 
-    static func write(value: AppflowClientTypes.HoneycodeConnectorProfileProperties?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: AppflowClientTypes.SingularConnectorProfileCredentials?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["apiKey"].write(value.apiKey)
+    }
+}
+
+extension AppflowClientTypes.SingularConnectorProfileProperties {
+
+    static func write(value: AppflowClientTypes.SingularConnectorProfileProperties?, to writer: SmithyJSON.Writer) throws {
         guard value != nil else { return }
         _ = writer[""]  // create an empty structure
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.HoneycodeConnectorProfileProperties {
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.SingularConnectorProfileProperties {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        return AppflowClientTypes.HoneycodeConnectorProfileProperties()
+        return AppflowClientTypes.SingularConnectorProfileProperties()
     }
 }
 
-extension AppflowClientTypes.GoogleAnalyticsConnectorProfileProperties {
+extension AppflowClientTypes.SingularMetadata {
 
-    static func write(value: AppflowClientTypes.GoogleAnalyticsConnectorProfileProperties?, to writer: SmithyJSON.Writer) throws {
-        guard value != nil else { return }
-        _ = writer[""]  // create an empty structure
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.GoogleAnalyticsConnectorProfileProperties {
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.SingularMetadata {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        return AppflowClientTypes.GoogleAnalyticsConnectorProfileProperties()
+        return AppflowClientTypes.SingularMetadata()
     }
 }
 
-extension AppflowClientTypes.DynatraceConnectorProfileProperties {
+extension AppflowClientTypes.SingularSourceProperties {
 
-    static func write(value: AppflowClientTypes.DynatraceConnectorProfileProperties?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: AppflowClientTypes.SingularSourceProperties?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["object"].write(value.object)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.SingularSourceProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.SingularSourceProperties()
+        value.object = try reader["object"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension AppflowClientTypes.SlackConnectorProfileCredentials {
+
+    static func write(value: AppflowClientTypes.SlackConnectorProfileCredentials?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["accessToken"].write(value.accessToken)
+        try writer["clientId"].write(value.clientId)
+        try writer["clientSecret"].write(value.clientSecret)
+        try writer["oAuthRequest"].write(value.oAuthRequest, with: AppflowClientTypes.ConnectorOAuthRequest.write(value:to:))
+    }
+}
+
+extension AppflowClientTypes.SlackConnectorProfileProperties {
+
+    static func write(value: AppflowClientTypes.SlackConnectorProfileProperties?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["instanceUrl"].write(value.instanceUrl)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.DynatraceConnectorProfileProperties {
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.SlackConnectorProfileProperties {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.DynatraceConnectorProfileProperties()
+        var value = AppflowClientTypes.SlackConnectorProfileProperties()
         value.instanceUrl = try reader["instanceUrl"].readIfPresent() ?? ""
         return value
     }
 }
 
-extension AppflowClientTypes.DatadogConnectorProfileProperties {
+extension AppflowClientTypes.SlackMetadata {
 
-    static func write(value: AppflowClientTypes.DatadogConnectorProfileProperties?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["instanceUrl"].write(value.instanceUrl)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.DatadogConnectorProfileProperties {
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.SlackMetadata {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.DatadogConnectorProfileProperties()
-        value.instanceUrl = try reader["instanceUrl"].readIfPresent() ?? ""
+        var value = AppflowClientTypes.SlackMetadata()
+        value.oAuthScopes = try reader["oAuthScopes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
 
-extension AppflowClientTypes.AmplitudeConnectorProfileProperties {
+extension AppflowClientTypes.SlackSourceProperties {
 
-    static func write(value: AppflowClientTypes.AmplitudeConnectorProfileProperties?, to writer: SmithyJSON.Writer) throws {
-        guard value != nil else { return }
-        _ = writer[""]  // create an empty structure
+    static func write(value: AppflowClientTypes.SlackSourceProperties?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["object"].write(value.object)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.AmplitudeConnectorProfileProperties {
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.SlackSourceProperties {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        return AppflowClientTypes.AmplitudeConnectorProfileProperties()
-    }
-}
-
-extension AppflowClientTypes.ConnectorDetail {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.ConnectorDetail {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.ConnectorDetail()
-        value.connectorDescription = try reader["connectorDescription"].readIfPresent()
-        value.connectorName = try reader["connectorName"].readIfPresent()
-        value.connectorOwner = try reader["connectorOwner"].readIfPresent()
-        value.connectorVersion = try reader["connectorVersion"].readIfPresent()
-        value.applicationType = try reader["applicationType"].readIfPresent()
-        value.connectorType = try reader["connectorType"].readIfPresent()
-        value.connectorLabel = try reader["connectorLabel"].readIfPresent()
-        value.registeredAt = try reader["registeredAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.registeredBy = try reader["registeredBy"].readIfPresent()
-        value.connectorProvisioningType = try reader["connectorProvisioningType"].readIfPresent()
-        value.connectorModes = try reader["connectorModes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.supportedDataTransferTypes = try reader["supportedDataTransferTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<AppflowClientTypes.SupportedDataTransferType>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = AppflowClientTypes.SlackSourceProperties()
+        value.object = try reader["object"].readIfPresent() ?? ""
         return value
     }
 }
 
-extension AppflowClientTypes.SourceFlowConfig {
+extension AppflowClientTypes.SnowflakeConnectorProfileCredentials {
 
-    static func write(value: AppflowClientTypes.SourceFlowConfig?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: AppflowClientTypes.SnowflakeConnectorProfileCredentials?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["apiVersion"].write(value.apiVersion)
-        try writer["connectorProfileName"].write(value.connectorProfileName)
-        try writer["connectorType"].write(value.connectorType)
-        try writer["incrementalPullConfig"].write(value.incrementalPullConfig, with: AppflowClientTypes.IncrementalPullConfig.write(value:to:))
-        try writer["sourceConnectorProperties"].write(value.sourceConnectorProperties, with: AppflowClientTypes.SourceConnectorProperties.write(value:to:))
+        try writer["password"].write(value.password)
+        try writer["privateKey"].write(value.privateKey)
+        try writer["username"].write(value.username)
+    }
+}
+
+extension AppflowClientTypes.SnowflakeConnectorProfileProperties {
+
+    static func write(value: AppflowClientTypes.SnowflakeConnectorProfileProperties?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["accountName"].write(value.accountName)
+        try writer["bucketName"].write(value.bucketName)
+        try writer["bucketPrefix"].write(value.bucketPrefix)
+        try writer["privateLinkServiceName"].write(value.privateLinkServiceName)
+        try writer["region"].write(value.region)
+        try writer["stage"].write(value.stage)
+        try writer["warehouse"].write(value.warehouse)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.SourceFlowConfig {
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.SnowflakeConnectorProfileProperties {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.SourceFlowConfig()
-        value.connectorType = try reader["connectorType"].readIfPresent() ?? .sdkUnknown("")
-        value.apiVersion = try reader["apiVersion"].readIfPresent()
-        value.connectorProfileName = try reader["connectorProfileName"].readIfPresent()
-        value.sourceConnectorProperties = try reader["sourceConnectorProperties"].readIfPresent(with: AppflowClientTypes.SourceConnectorProperties.read(from:))
-        value.incrementalPullConfig = try reader["incrementalPullConfig"].readIfPresent(with: AppflowClientTypes.IncrementalPullConfig.read(from:))
+        var value = AppflowClientTypes.SnowflakeConnectorProfileProperties()
+        value.warehouse = try reader["warehouse"].readIfPresent() ?? ""
+        value.stage = try reader["stage"].readIfPresent() ?? ""
+        value.bucketName = try reader["bucketName"].readIfPresent() ?? ""
+        value.bucketPrefix = try reader["bucketPrefix"].readIfPresent()
+        value.privateLinkServiceName = try reader["privateLinkServiceName"].readIfPresent()
+        value.accountName = try reader["accountName"].readIfPresent()
+        value.region = try reader["region"].readIfPresent()
         return value
     }
 }
 
-extension AppflowClientTypes.IncrementalPullConfig {
+extension AppflowClientTypes.SnowflakeDestinationProperties {
 
-    static func write(value: AppflowClientTypes.IncrementalPullConfig?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: AppflowClientTypes.SnowflakeDestinationProperties?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["datetimeTypeFieldName"].write(value.datetimeTypeFieldName)
+        try writer["bucketPrefix"].write(value.bucketPrefix)
+        try writer["errorHandlingConfig"].write(value.errorHandlingConfig, with: AppflowClientTypes.ErrorHandlingConfig.write(value:to:))
+        try writer["intermediateBucketName"].write(value.intermediateBucketName)
+        try writer["object"].write(value.object)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.IncrementalPullConfig {
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.SnowflakeDestinationProperties {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.IncrementalPullConfig()
-        value.datetimeTypeFieldName = try reader["datetimeTypeFieldName"].readIfPresent()
+        var value = AppflowClientTypes.SnowflakeDestinationProperties()
+        value.object = try reader["object"].readIfPresent() ?? ""
+        value.intermediateBucketName = try reader["intermediateBucketName"].readIfPresent() ?? ""
+        value.bucketPrefix = try reader["bucketPrefix"].readIfPresent()
+        value.errorHandlingConfig = try reader["errorHandlingConfig"].readIfPresent(with: AppflowClientTypes.ErrorHandlingConfig.read(from:))
+        return value
+    }
+}
+
+extension AppflowClientTypes.SnowflakeMetadata {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.SnowflakeMetadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.SnowflakeMetadata()
+        value.supportedRegions = try reader["supportedRegions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -9866,430 +10679,37 @@ extension AppflowClientTypes.SourceConnectorProperties {
     }
 }
 
-extension AppflowClientTypes.PardotSourceProperties {
+extension AppflowClientTypes.SourceFieldProperties {
 
-    static func write(value: AppflowClientTypes.PardotSourceProperties?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["object"].write(value.object)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.PardotSourceProperties {
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.SourceFieldProperties {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.PardotSourceProperties()
-        value.object = try reader["object"].readIfPresent() ?? ""
+        var value = AppflowClientTypes.SourceFieldProperties()
+        value.isRetrievable = try reader["isRetrievable"].readIfPresent() ?? false
+        value.isQueryable = try reader["isQueryable"].readIfPresent() ?? false
+        value.isTimestampFieldForIncrementalQueries = try reader["isTimestampFieldForIncrementalQueries"].readIfPresent() ?? false
         return value
     }
 }
 
-extension AppflowClientTypes.CustomConnectorSourceProperties {
+extension AppflowClientTypes.SourceFlowConfig {
 
-    static func write(value: AppflowClientTypes.CustomConnectorSourceProperties?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["customProperties"].writeMap(value.customProperties, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["dataTransferApi"].write(value.dataTransferApi, with: AppflowClientTypes.DataTransferApi.write(value:to:))
-        try writer["entityName"].write(value.entityName)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.CustomConnectorSourceProperties {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.CustomConnectorSourceProperties()
-        value.entityName = try reader["entityName"].readIfPresent() ?? ""
-        value.customProperties = try reader["customProperties"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.dataTransferApi = try reader["dataTransferApi"].readIfPresent(with: AppflowClientTypes.DataTransferApi.read(from:))
-        return value
-    }
-}
-
-extension AppflowClientTypes.SAPODataSourceProperties {
-
-    static func write(value: AppflowClientTypes.SAPODataSourceProperties?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["objectPath"].write(value.objectPath)
-        try writer["paginationConfig"].write(value.paginationConfig, with: AppflowClientTypes.SAPODataPaginationConfig.write(value:to:))
-        try writer["parallelismConfig"].write(value.parallelismConfig, with: AppflowClientTypes.SAPODataParallelismConfig.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.SAPODataSourceProperties {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.SAPODataSourceProperties()
-        value.objectPath = try reader["objectPath"].readIfPresent()
-        value.parallelismConfig = try reader["parallelismConfig"].readIfPresent(with: AppflowClientTypes.SAPODataParallelismConfig.read(from:))
-        value.paginationConfig = try reader["paginationConfig"].readIfPresent(with: AppflowClientTypes.SAPODataPaginationConfig.read(from:))
-        return value
-    }
-}
-
-extension AppflowClientTypes.SAPODataPaginationConfig {
-
-    static func write(value: AppflowClientTypes.SAPODataPaginationConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["maxPageSize"].write(value.maxPageSize)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.SAPODataPaginationConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.SAPODataPaginationConfig()
-        value.maxPageSize = try reader["maxPageSize"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension AppflowClientTypes.SAPODataParallelismConfig {
-
-    static func write(value: AppflowClientTypes.SAPODataParallelismConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["maxParallelism"].write(value.maxParallelism)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.SAPODataParallelismConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.SAPODataParallelismConfig()
-        value.maxParallelism = try reader["maxParallelism"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension AppflowClientTypes.ZendeskSourceProperties {
-
-    static func write(value: AppflowClientTypes.ZendeskSourceProperties?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["object"].write(value.object)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.ZendeskSourceProperties {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.ZendeskSourceProperties()
-        value.object = try reader["object"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension AppflowClientTypes.VeevaSourceProperties {
-
-    static func write(value: AppflowClientTypes.VeevaSourceProperties?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["documentType"].write(value.documentType)
-        try writer["includeAllVersions"].write(value.includeAllVersions)
-        try writer["includeRenditions"].write(value.includeRenditions)
-        try writer["includeSourceFiles"].write(value.includeSourceFiles)
-        try writer["object"].write(value.object)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.VeevaSourceProperties {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.VeevaSourceProperties()
-        value.object = try reader["object"].readIfPresent() ?? ""
-        value.documentType = try reader["documentType"].readIfPresent()
-        value.includeSourceFiles = try reader["includeSourceFiles"].readIfPresent() ?? false
-        value.includeRenditions = try reader["includeRenditions"].readIfPresent() ?? false
-        value.includeAllVersions = try reader["includeAllVersions"].readIfPresent() ?? false
-        return value
-    }
-}
-
-extension AppflowClientTypes.TrendmicroSourceProperties {
-
-    static func write(value: AppflowClientTypes.TrendmicroSourceProperties?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["object"].write(value.object)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.TrendmicroSourceProperties {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.TrendmicroSourceProperties()
-        value.object = try reader["object"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension AppflowClientTypes.SlackSourceProperties {
-
-    static func write(value: AppflowClientTypes.SlackSourceProperties?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["object"].write(value.object)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.SlackSourceProperties {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.SlackSourceProperties()
-        value.object = try reader["object"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension AppflowClientTypes.SingularSourceProperties {
-
-    static func write(value: AppflowClientTypes.SingularSourceProperties?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["object"].write(value.object)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.SingularSourceProperties {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.SingularSourceProperties()
-        value.object = try reader["object"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension AppflowClientTypes.ServiceNowSourceProperties {
-
-    static func write(value: AppflowClientTypes.ServiceNowSourceProperties?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["object"].write(value.object)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.ServiceNowSourceProperties {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.ServiceNowSourceProperties()
-        value.object = try reader["object"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension AppflowClientTypes.SalesforceSourceProperties {
-
-    static func write(value: AppflowClientTypes.SalesforceSourceProperties?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["dataTransferApi"].write(value.dataTransferApi)
-        try writer["enableDynamicFieldUpdate"].write(value.enableDynamicFieldUpdate)
-        try writer["includeDeletedRecords"].write(value.includeDeletedRecords)
-        try writer["object"].write(value.object)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.SalesforceSourceProperties {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.SalesforceSourceProperties()
-        value.object = try reader["object"].readIfPresent() ?? ""
-        value.enableDynamicFieldUpdate = try reader["enableDynamicFieldUpdate"].readIfPresent() ?? false
-        value.includeDeletedRecords = try reader["includeDeletedRecords"].readIfPresent() ?? false
-        value.dataTransferApi = try reader["dataTransferApi"].readIfPresent()
-        return value
-    }
-}
-
-extension AppflowClientTypes.S3SourceProperties {
-
-    static func write(value: AppflowClientTypes.S3SourceProperties?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["bucketName"].write(value.bucketName)
-        try writer["bucketPrefix"].write(value.bucketPrefix)
-        try writer["s3InputFormatConfig"].write(value.s3InputFormatConfig, with: AppflowClientTypes.S3InputFormatConfig.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.S3SourceProperties {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.S3SourceProperties()
-        value.bucketName = try reader["bucketName"].readIfPresent() ?? ""
-        value.bucketPrefix = try reader["bucketPrefix"].readIfPresent()
-        value.s3InputFormatConfig = try reader["s3InputFormatConfig"].readIfPresent(with: AppflowClientTypes.S3InputFormatConfig.read(from:))
-        return value
-    }
-}
-
-extension AppflowClientTypes.S3InputFormatConfig {
-
-    static func write(value: AppflowClientTypes.S3InputFormatConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["s3InputFileType"].write(value.s3InputFileType)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.S3InputFormatConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.S3InputFormatConfig()
-        value.s3InputFileType = try reader["s3InputFileType"].readIfPresent()
-        return value
-    }
-}
-
-extension AppflowClientTypes.MarketoSourceProperties {
-
-    static func write(value: AppflowClientTypes.MarketoSourceProperties?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["object"].write(value.object)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.MarketoSourceProperties {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.MarketoSourceProperties()
-        value.object = try reader["object"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension AppflowClientTypes.InforNexusSourceProperties {
-
-    static func write(value: AppflowClientTypes.InforNexusSourceProperties?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["object"].write(value.object)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.InforNexusSourceProperties {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.InforNexusSourceProperties()
-        value.object = try reader["object"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension AppflowClientTypes.GoogleAnalyticsSourceProperties {
-
-    static func write(value: AppflowClientTypes.GoogleAnalyticsSourceProperties?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["object"].write(value.object)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.GoogleAnalyticsSourceProperties {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.GoogleAnalyticsSourceProperties()
-        value.object = try reader["object"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension AppflowClientTypes.DynatraceSourceProperties {
-
-    static func write(value: AppflowClientTypes.DynatraceSourceProperties?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["object"].write(value.object)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.DynatraceSourceProperties {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.DynatraceSourceProperties()
-        value.object = try reader["object"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension AppflowClientTypes.DatadogSourceProperties {
-
-    static func write(value: AppflowClientTypes.DatadogSourceProperties?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["object"].write(value.object)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.DatadogSourceProperties {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.DatadogSourceProperties()
-        value.object = try reader["object"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension AppflowClientTypes.AmplitudeSourceProperties {
-
-    static func write(value: AppflowClientTypes.AmplitudeSourceProperties?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["object"].write(value.object)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.AmplitudeSourceProperties {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.AmplitudeSourceProperties()
-        value.object = try reader["object"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension AppflowClientTypes.DestinationFlowConfig {
-
-    static func write(value: AppflowClientTypes.DestinationFlowConfig?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: AppflowClientTypes.SourceFlowConfig?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["apiVersion"].write(value.apiVersion)
         try writer["connectorProfileName"].write(value.connectorProfileName)
         try writer["connectorType"].write(value.connectorType)
-        try writer["destinationConnectorProperties"].write(value.destinationConnectorProperties, with: AppflowClientTypes.DestinationConnectorProperties.write(value:to:))
+        try writer["incrementalPullConfig"].write(value.incrementalPullConfig, with: AppflowClientTypes.IncrementalPullConfig.write(value:to:))
+        try writer["sourceConnectorProperties"].write(value.sourceConnectorProperties, with: AppflowClientTypes.SourceConnectorProperties.write(value:to:))
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.DestinationFlowConfig {
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.SourceFlowConfig {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.DestinationFlowConfig()
+        var value = AppflowClientTypes.SourceFlowConfig()
         value.connectorType = try reader["connectorType"].readIfPresent() ?? .sdkUnknown("")
         value.apiVersion = try reader["apiVersion"].readIfPresent()
         value.connectorProfileName = try reader["connectorProfileName"].readIfPresent()
-        value.destinationConnectorProperties = try reader["destinationConnectorProperties"].readIfPresent(with: AppflowClientTypes.DestinationConnectorProperties.read(from:))
-        return value
-    }
-}
-
-extension AppflowClientTypes.DestinationConnectorProperties {
-
-    static func write(value: AppflowClientTypes.DestinationConnectorProperties?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["CustomConnector"].write(value.customConnector, with: AppflowClientTypes.CustomConnectorDestinationProperties.write(value:to:))
-        try writer["CustomerProfiles"].write(value.customerProfiles, with: AppflowClientTypes.CustomerProfilesDestinationProperties.write(value:to:))
-        try writer["EventBridge"].write(value.eventBridge, with: AppflowClientTypes.EventBridgeDestinationProperties.write(value:to:))
-        try writer["Honeycode"].write(value.honeycode, with: AppflowClientTypes.HoneycodeDestinationProperties.write(value:to:))
-        try writer["LookoutMetrics"].write(value.lookoutMetrics, with: AppflowClientTypes.LookoutMetricsDestinationProperties.write(value:to:))
-        try writer["Marketo"].write(value.marketo, with: AppflowClientTypes.MarketoDestinationProperties.write(value:to:))
-        try writer["Redshift"].write(value.redshift, with: AppflowClientTypes.RedshiftDestinationProperties.write(value:to:))
-        try writer["S3"].write(value.s3, with: AppflowClientTypes.S3DestinationProperties.write(value:to:))
-        try writer["SAPOData"].write(value.sapoData, with: AppflowClientTypes.SAPODataDestinationProperties.write(value:to:))
-        try writer["Salesforce"].write(value.salesforce, with: AppflowClientTypes.SalesforceDestinationProperties.write(value:to:))
-        try writer["Snowflake"].write(value.snowflake, with: AppflowClientTypes.SnowflakeDestinationProperties.write(value:to:))
-        try writer["Upsolver"].write(value.upsolver, with: AppflowClientTypes.UpsolverDestinationProperties.write(value:to:))
-        try writer["Zendesk"].write(value.zendesk, with: AppflowClientTypes.ZendeskDestinationProperties.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.DestinationConnectorProperties {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.DestinationConnectorProperties()
-        value.redshift = try reader["Redshift"].readIfPresent(with: AppflowClientTypes.RedshiftDestinationProperties.read(from:))
-        value.s3 = try reader["S3"].readIfPresent(with: AppflowClientTypes.S3DestinationProperties.read(from:))
-        value.salesforce = try reader["Salesforce"].readIfPresent(with: AppflowClientTypes.SalesforceDestinationProperties.read(from:))
-        value.snowflake = try reader["Snowflake"].readIfPresent(with: AppflowClientTypes.SnowflakeDestinationProperties.read(from:))
-        value.eventBridge = try reader["EventBridge"].readIfPresent(with: AppflowClientTypes.EventBridgeDestinationProperties.read(from:))
-        value.lookoutMetrics = try reader["LookoutMetrics"].readIfPresent(with: AppflowClientTypes.LookoutMetricsDestinationProperties.read(from:))
-        value.upsolver = try reader["Upsolver"].readIfPresent(with: AppflowClientTypes.UpsolverDestinationProperties.read(from:))
-        value.honeycode = try reader["Honeycode"].readIfPresent(with: AppflowClientTypes.HoneycodeDestinationProperties.read(from:))
-        value.customerProfiles = try reader["CustomerProfiles"].readIfPresent(with: AppflowClientTypes.CustomerProfilesDestinationProperties.read(from:))
-        value.zendesk = try reader["Zendesk"].readIfPresent(with: AppflowClientTypes.ZendeskDestinationProperties.read(from:))
-        value.marketo = try reader["Marketo"].readIfPresent(with: AppflowClientTypes.MarketoDestinationProperties.read(from:))
-        value.customConnector = try reader["CustomConnector"].readIfPresent(with: AppflowClientTypes.CustomConnectorDestinationProperties.read(from:))
-        value.sapoData = try reader["SAPOData"].readIfPresent(with: AppflowClientTypes.SAPODataDestinationProperties.read(from:))
-        return value
-    }
-}
-
-extension AppflowClientTypes.SAPODataDestinationProperties {
-
-    static func write(value: AppflowClientTypes.SAPODataDestinationProperties?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["errorHandlingConfig"].write(value.errorHandlingConfig, with: AppflowClientTypes.ErrorHandlingConfig.write(value:to:))
-        try writer["idFieldNames"].writeList(value.idFieldNames, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["objectPath"].write(value.objectPath)
-        try writer["successResponseHandlingConfig"].write(value.successResponseHandlingConfig, with: AppflowClientTypes.SuccessResponseHandlingConfig.write(value:to:))
-        try writer["writeOperationType"].write(value.writeOperationType)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.SAPODataDestinationProperties {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.SAPODataDestinationProperties()
-        value.objectPath = try reader["objectPath"].readIfPresent() ?? ""
-        value.successResponseHandlingConfig = try reader["successResponseHandlingConfig"].readIfPresent(with: AppflowClientTypes.SuccessResponseHandlingConfig.read(from:))
-        value.idFieldNames = try reader["idFieldNames"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.errorHandlingConfig = try reader["errorHandlingConfig"].readIfPresent(with: AppflowClientTypes.ErrorHandlingConfig.read(from:))
-        value.writeOperationType = try reader["writeOperationType"].readIfPresent()
-        return value
-    }
-}
-
-extension AppflowClientTypes.ErrorHandlingConfig {
-
-    static func write(value: AppflowClientTypes.ErrorHandlingConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["bucketName"].write(value.bucketName)
-        try writer["bucketPrefix"].write(value.bucketPrefix)
-        try writer["failOnFirstDestinationError"].write(value.failOnFirstDestinationError)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.ErrorHandlingConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.ErrorHandlingConfig()
-        value.failOnFirstDestinationError = try reader["failOnFirstDestinationError"].readIfPresent() ?? false
-        value.bucketPrefix = try reader["bucketPrefix"].readIfPresent()
-        value.bucketName = try reader["bucketName"].readIfPresent()
+        value.sourceConnectorProperties = try reader["sourceConnectorProperties"].readIfPresent(with: AppflowClientTypes.SourceConnectorProperties.read(from:))
+        value.incrementalPullConfig = try reader["incrementalPullConfig"].readIfPresent(with: AppflowClientTypes.IncrementalPullConfig.read(from:))
         return value
     }
 }
@@ -10311,318 +10731,79 @@ extension AppflowClientTypes.SuccessResponseHandlingConfig {
     }
 }
 
-extension AppflowClientTypes.CustomConnectorDestinationProperties {
+extension AppflowClientTypes.SupportedFieldTypeDetails {
 
-    static func write(value: AppflowClientTypes.CustomConnectorDestinationProperties?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["customProperties"].writeMap(value.customProperties, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["entityName"].write(value.entityName)
-        try writer["errorHandlingConfig"].write(value.errorHandlingConfig, with: AppflowClientTypes.ErrorHandlingConfig.write(value:to:))
-        try writer["idFieldNames"].writeList(value.idFieldNames, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["writeOperationType"].write(value.writeOperationType)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.CustomConnectorDestinationProperties {
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.SupportedFieldTypeDetails {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.CustomConnectorDestinationProperties()
-        value.entityName = try reader["entityName"].readIfPresent() ?? ""
-        value.errorHandlingConfig = try reader["errorHandlingConfig"].readIfPresent(with: AppflowClientTypes.ErrorHandlingConfig.read(from:))
-        value.writeOperationType = try reader["writeOperationType"].readIfPresent()
-        value.idFieldNames = try reader["idFieldNames"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.customProperties = try reader["customProperties"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        var value = AppflowClientTypes.SupportedFieldTypeDetails()
+        value.v1 = try reader["v1"].readIfPresent(with: AppflowClientTypes.FieldTypeDetails.read(from:))
         return value
     }
 }
 
-extension AppflowClientTypes.MarketoDestinationProperties {
+extension AppflowClientTypes.Task {
 
-    static func write(value: AppflowClientTypes.MarketoDestinationProperties?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: AppflowClientTypes.Task?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["errorHandlingConfig"].write(value.errorHandlingConfig, with: AppflowClientTypes.ErrorHandlingConfig.write(value:to:))
-        try writer["object"].write(value.object)
+        try writer["connectorOperator"].write(value.connectorOperator, with: AppflowClientTypes.ConnectorOperator.write(value:to:))
+        try writer["destinationField"].write(value.destinationField)
+        try writer["sourceFields"].writeList(value.sourceFields, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["taskProperties"].writeMap(value.taskProperties, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["taskType"].write(value.taskType)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.MarketoDestinationProperties {
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.Task {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.MarketoDestinationProperties()
-        value.object = try reader["object"].readIfPresent() ?? ""
-        value.errorHandlingConfig = try reader["errorHandlingConfig"].readIfPresent(with: AppflowClientTypes.ErrorHandlingConfig.read(from:))
+        var value = AppflowClientTypes.Task()
+        value.sourceFields = try reader["sourceFields"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.connectorOperator = try reader["connectorOperator"].readIfPresent(with: AppflowClientTypes.ConnectorOperator.read(from:))
+        value.destinationField = try reader["destinationField"].readIfPresent()
+        value.taskType = try reader["taskType"].readIfPresent() ?? .sdkUnknown("")
+        value.taskProperties = try reader["taskProperties"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
 }
 
-extension AppflowClientTypes.ZendeskDestinationProperties {
+extension AppflowClientTypes.TrendmicroConnectorProfileCredentials {
 
-    static func write(value: AppflowClientTypes.ZendeskDestinationProperties?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: AppflowClientTypes.TrendmicroConnectorProfileCredentials?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["errorHandlingConfig"].write(value.errorHandlingConfig, with: AppflowClientTypes.ErrorHandlingConfig.write(value:to:))
-        try writer["idFieldNames"].writeList(value.idFieldNames, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["object"].write(value.object)
-        try writer["writeOperationType"].write(value.writeOperationType)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.ZendeskDestinationProperties {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.ZendeskDestinationProperties()
-        value.object = try reader["object"].readIfPresent() ?? ""
-        value.idFieldNames = try reader["idFieldNames"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.errorHandlingConfig = try reader["errorHandlingConfig"].readIfPresent(with: AppflowClientTypes.ErrorHandlingConfig.read(from:))
-        value.writeOperationType = try reader["writeOperationType"].readIfPresent()
-        return value
+        try writer["apiSecretKey"].write(value.apiSecretKey)
     }
 }
 
-extension AppflowClientTypes.CustomerProfilesDestinationProperties {
+extension AppflowClientTypes.TrendmicroConnectorProfileProperties {
 
-    static func write(value: AppflowClientTypes.CustomerProfilesDestinationProperties?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["domainName"].write(value.domainName)
-        try writer["objectTypeName"].write(value.objectTypeName)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.CustomerProfilesDestinationProperties {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.CustomerProfilesDestinationProperties()
-        value.domainName = try reader["domainName"].readIfPresent() ?? ""
-        value.objectTypeName = try reader["objectTypeName"].readIfPresent()
-        return value
-    }
-}
-
-extension AppflowClientTypes.HoneycodeDestinationProperties {
-
-    static func write(value: AppflowClientTypes.HoneycodeDestinationProperties?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["errorHandlingConfig"].write(value.errorHandlingConfig, with: AppflowClientTypes.ErrorHandlingConfig.write(value:to:))
-        try writer["object"].write(value.object)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.HoneycodeDestinationProperties {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.HoneycodeDestinationProperties()
-        value.object = try reader["object"].readIfPresent() ?? ""
-        value.errorHandlingConfig = try reader["errorHandlingConfig"].readIfPresent(with: AppflowClientTypes.ErrorHandlingConfig.read(from:))
-        return value
-    }
-}
-
-extension AppflowClientTypes.UpsolverDestinationProperties {
-
-    static func write(value: AppflowClientTypes.UpsolverDestinationProperties?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["bucketName"].write(value.bucketName)
-        try writer["bucketPrefix"].write(value.bucketPrefix)
-        try writer["s3OutputFormatConfig"].write(value.s3OutputFormatConfig, with: AppflowClientTypes.UpsolverS3OutputFormatConfig.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.UpsolverDestinationProperties {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.UpsolverDestinationProperties()
-        value.bucketName = try reader["bucketName"].readIfPresent() ?? ""
-        value.bucketPrefix = try reader["bucketPrefix"].readIfPresent()
-        value.s3OutputFormatConfig = try reader["s3OutputFormatConfig"].readIfPresent(with: AppflowClientTypes.UpsolverS3OutputFormatConfig.read(from:))
-        return value
-    }
-}
-
-extension AppflowClientTypes.UpsolverS3OutputFormatConfig {
-
-    static func write(value: AppflowClientTypes.UpsolverS3OutputFormatConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["aggregationConfig"].write(value.aggregationConfig, with: AppflowClientTypes.AggregationConfig.write(value:to:))
-        try writer["fileType"].write(value.fileType)
-        try writer["prefixConfig"].write(value.prefixConfig, with: AppflowClientTypes.PrefixConfig.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.UpsolverS3OutputFormatConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.UpsolverS3OutputFormatConfig()
-        value.fileType = try reader["fileType"].readIfPresent()
-        value.prefixConfig = try reader["prefixConfig"].readIfPresent(with: AppflowClientTypes.PrefixConfig.read(from:))
-        value.aggregationConfig = try reader["aggregationConfig"].readIfPresent(with: AppflowClientTypes.AggregationConfig.read(from:))
-        return value
-    }
-}
-
-extension AppflowClientTypes.AggregationConfig {
-
-    static func write(value: AppflowClientTypes.AggregationConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["aggregationType"].write(value.aggregationType)
-        try writer["targetFileSize"].write(value.targetFileSize)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.AggregationConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.AggregationConfig()
-        value.aggregationType = try reader["aggregationType"].readIfPresent()
-        value.targetFileSize = try reader["targetFileSize"].readIfPresent()
-        return value
-    }
-}
-
-extension AppflowClientTypes.PrefixConfig {
-
-    static func write(value: AppflowClientTypes.PrefixConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["pathPrefixHierarchy"].writeList(value.pathPrefixHierarchy, memberWritingClosure: SmithyReadWrite.WritingClosureBox<AppflowClientTypes.PathPrefix>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["prefixFormat"].write(value.prefixFormat)
-        try writer["prefixType"].write(value.prefixType)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.PrefixConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.PrefixConfig()
-        value.prefixType = try reader["prefixType"].readIfPresent()
-        value.prefixFormat = try reader["prefixFormat"].readIfPresent()
-        value.pathPrefixHierarchy = try reader["pathPrefixHierarchy"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<AppflowClientTypes.PathPrefix>().read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension AppflowClientTypes.LookoutMetricsDestinationProperties {
-
-    static func write(value: AppflowClientTypes.LookoutMetricsDestinationProperties?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: AppflowClientTypes.TrendmicroConnectorProfileProperties?, to writer: SmithyJSON.Writer) throws {
         guard value != nil else { return }
         _ = writer[""]  // create an empty structure
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.LookoutMetricsDestinationProperties {
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.TrendmicroConnectorProfileProperties {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        return AppflowClientTypes.LookoutMetricsDestinationProperties()
+        return AppflowClientTypes.TrendmicroConnectorProfileProperties()
     }
 }
 
-extension AppflowClientTypes.EventBridgeDestinationProperties {
+extension AppflowClientTypes.TrendmicroMetadata {
 
-    static func write(value: AppflowClientTypes.EventBridgeDestinationProperties?, to writer: SmithyJSON.Writer) throws {
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.TrendmicroMetadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        return AppflowClientTypes.TrendmicroMetadata()
+    }
+}
+
+extension AppflowClientTypes.TrendmicroSourceProperties {
+
+    static func write(value: AppflowClientTypes.TrendmicroSourceProperties?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["errorHandlingConfig"].write(value.errorHandlingConfig, with: AppflowClientTypes.ErrorHandlingConfig.write(value:to:))
         try writer["object"].write(value.object)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.EventBridgeDestinationProperties {
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.TrendmicroSourceProperties {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.EventBridgeDestinationProperties()
+        var value = AppflowClientTypes.TrendmicroSourceProperties()
         value.object = try reader["object"].readIfPresent() ?? ""
-        value.errorHandlingConfig = try reader["errorHandlingConfig"].readIfPresent(with: AppflowClientTypes.ErrorHandlingConfig.read(from:))
-        return value
-    }
-}
-
-extension AppflowClientTypes.SnowflakeDestinationProperties {
-
-    static func write(value: AppflowClientTypes.SnowflakeDestinationProperties?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["bucketPrefix"].write(value.bucketPrefix)
-        try writer["errorHandlingConfig"].write(value.errorHandlingConfig, with: AppflowClientTypes.ErrorHandlingConfig.write(value:to:))
-        try writer["intermediateBucketName"].write(value.intermediateBucketName)
-        try writer["object"].write(value.object)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.SnowflakeDestinationProperties {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.SnowflakeDestinationProperties()
-        value.object = try reader["object"].readIfPresent() ?? ""
-        value.intermediateBucketName = try reader["intermediateBucketName"].readIfPresent() ?? ""
-        value.bucketPrefix = try reader["bucketPrefix"].readIfPresent()
-        value.errorHandlingConfig = try reader["errorHandlingConfig"].readIfPresent(with: AppflowClientTypes.ErrorHandlingConfig.read(from:))
-        return value
-    }
-}
-
-extension AppflowClientTypes.SalesforceDestinationProperties {
-
-    static func write(value: AppflowClientTypes.SalesforceDestinationProperties?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["dataTransferApi"].write(value.dataTransferApi)
-        try writer["errorHandlingConfig"].write(value.errorHandlingConfig, with: AppflowClientTypes.ErrorHandlingConfig.write(value:to:))
-        try writer["idFieldNames"].writeList(value.idFieldNames, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["object"].write(value.object)
-        try writer["writeOperationType"].write(value.writeOperationType)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.SalesforceDestinationProperties {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.SalesforceDestinationProperties()
-        value.object = try reader["object"].readIfPresent() ?? ""
-        value.idFieldNames = try reader["idFieldNames"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.errorHandlingConfig = try reader["errorHandlingConfig"].readIfPresent(with: AppflowClientTypes.ErrorHandlingConfig.read(from:))
-        value.writeOperationType = try reader["writeOperationType"].readIfPresent()
-        value.dataTransferApi = try reader["dataTransferApi"].readIfPresent()
-        return value
-    }
-}
-
-extension AppflowClientTypes.S3DestinationProperties {
-
-    static func write(value: AppflowClientTypes.S3DestinationProperties?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["bucketName"].write(value.bucketName)
-        try writer["bucketPrefix"].write(value.bucketPrefix)
-        try writer["s3OutputFormatConfig"].write(value.s3OutputFormatConfig, with: AppflowClientTypes.S3OutputFormatConfig.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.S3DestinationProperties {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.S3DestinationProperties()
-        value.bucketName = try reader["bucketName"].readIfPresent() ?? ""
-        value.bucketPrefix = try reader["bucketPrefix"].readIfPresent()
-        value.s3OutputFormatConfig = try reader["s3OutputFormatConfig"].readIfPresent(with: AppflowClientTypes.S3OutputFormatConfig.read(from:))
-        return value
-    }
-}
-
-extension AppflowClientTypes.S3OutputFormatConfig {
-
-    static func write(value: AppflowClientTypes.S3OutputFormatConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["aggregationConfig"].write(value.aggregationConfig, with: AppflowClientTypes.AggregationConfig.write(value:to:))
-        try writer["fileType"].write(value.fileType)
-        try writer["prefixConfig"].write(value.prefixConfig, with: AppflowClientTypes.PrefixConfig.write(value:to:))
-        try writer["preserveSourceDataTyping"].write(value.preserveSourceDataTyping)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.S3OutputFormatConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.S3OutputFormatConfig()
-        value.fileType = try reader["fileType"].readIfPresent()
-        value.prefixConfig = try reader["prefixConfig"].readIfPresent(with: AppflowClientTypes.PrefixConfig.read(from:))
-        value.aggregationConfig = try reader["aggregationConfig"].readIfPresent(with: AppflowClientTypes.AggregationConfig.read(from:))
-        value.preserveSourceDataTyping = try reader["preserveSourceDataTyping"].readIfPresent()
-        return value
-    }
-}
-
-extension AppflowClientTypes.RedshiftDestinationProperties {
-
-    static func write(value: AppflowClientTypes.RedshiftDestinationProperties?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["bucketPrefix"].write(value.bucketPrefix)
-        try writer["errorHandlingConfig"].write(value.errorHandlingConfig, with: AppflowClientTypes.ErrorHandlingConfig.write(value:to:))
-        try writer["intermediateBucketName"].write(value.intermediateBucketName)
-        try writer["object"].write(value.object)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.RedshiftDestinationProperties {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.RedshiftDestinationProperties()
-        value.object = try reader["object"].readIfPresent() ?? ""
-        value.intermediateBucketName = try reader["intermediateBucketName"].readIfPresent() ?? ""
-        value.bucketPrefix = try reader["bucketPrefix"].readIfPresent()
-        value.errorHandlingConfig = try reader["errorHandlingConfig"].readIfPresent(with: AppflowClientTypes.ErrorHandlingConfig.read(from:))
-        return value
-    }
-}
-
-extension AppflowClientTypes.ExecutionDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.ExecutionDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.ExecutionDetails()
-        value.mostRecentExecutionMessage = try reader["mostRecentExecutionMessage"].readIfPresent()
-        value.mostRecentExecutionTime = try reader["mostRecentExecutionTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.mostRecentExecutionStatus = try reader["mostRecentExecutionStatus"].readIfPresent()
         return value
     }
 }
@@ -10659,367 +10840,104 @@ extension AppflowClientTypes.TriggerProperties {
     }
 }
 
-extension AppflowClientTypes.ScheduledTriggerProperties {
+extension AppflowClientTypes.UpsolverDestinationProperties {
 
-    static func write(value: AppflowClientTypes.ScheduledTriggerProperties?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: AppflowClientTypes.UpsolverDestinationProperties?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["dataPullMode"].write(value.dataPullMode)
-        try writer["firstExecutionFrom"].writeTimestamp(value.firstExecutionFrom, format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        try writer["flowErrorDeactivationThreshold"].write(value.flowErrorDeactivationThreshold)
-        try writer["scheduleEndTime"].writeTimestamp(value.scheduleEndTime, format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        try writer["scheduleExpression"].write(value.scheduleExpression)
-        try writer["scheduleOffset"].write(value.scheduleOffset)
-        try writer["scheduleStartTime"].writeTimestamp(value.scheduleStartTime, format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        try writer["timezone"].write(value.timezone)
+        try writer["bucketName"].write(value.bucketName)
+        try writer["bucketPrefix"].write(value.bucketPrefix)
+        try writer["s3OutputFormatConfig"].write(value.s3OutputFormatConfig, with: AppflowClientTypes.UpsolverS3OutputFormatConfig.write(value:to:))
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.ScheduledTriggerProperties {
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.UpsolverDestinationProperties {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.ScheduledTriggerProperties()
-        value.scheduleExpression = try reader["scheduleExpression"].readIfPresent() ?? ""
-        value.dataPullMode = try reader["dataPullMode"].readIfPresent()
-        value.scheduleStartTime = try reader["scheduleStartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.scheduleEndTime = try reader["scheduleEndTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.timezone = try reader["timezone"].readIfPresent()
-        value.scheduleOffset = try reader["scheduleOffset"].readIfPresent()
-        value.firstExecutionFrom = try reader["firstExecutionFrom"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.flowErrorDeactivationThreshold = try reader["flowErrorDeactivationThreshold"].readIfPresent()
+        var value = AppflowClientTypes.UpsolverDestinationProperties()
+        value.bucketName = try reader["bucketName"].readIfPresent() ?? ""
+        value.bucketPrefix = try reader["bucketPrefix"].readIfPresent()
+        value.s3OutputFormatConfig = try reader["s3OutputFormatConfig"].readIfPresent(with: AppflowClientTypes.UpsolverS3OutputFormatConfig.read(from:))
         return value
     }
 }
 
-extension AppflowClientTypes.Task {
+extension AppflowClientTypes.UpsolverMetadata {
 
-    static func write(value: AppflowClientTypes.Task?, to writer: SmithyJSON.Writer) throws {
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.UpsolverMetadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        return AppflowClientTypes.UpsolverMetadata()
+    }
+}
+
+extension AppflowClientTypes.UpsolverS3OutputFormatConfig {
+
+    static func write(value: AppflowClientTypes.UpsolverS3OutputFormatConfig?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["connectorOperator"].write(value.connectorOperator, with: AppflowClientTypes.ConnectorOperator.write(value:to:))
-        try writer["destinationField"].write(value.destinationField)
-        try writer["sourceFields"].writeList(value.sourceFields, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["taskProperties"].writeMap(value.taskProperties, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["taskType"].write(value.taskType)
+        try writer["aggregationConfig"].write(value.aggregationConfig, with: AppflowClientTypes.AggregationConfig.write(value:to:))
+        try writer["fileType"].write(value.fileType)
+        try writer["prefixConfig"].write(value.prefixConfig, with: AppflowClientTypes.PrefixConfig.write(value:to:))
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.Task {
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.UpsolverS3OutputFormatConfig {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.Task()
-        value.sourceFields = try reader["sourceFields"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.connectorOperator = try reader["connectorOperator"].readIfPresent(with: AppflowClientTypes.ConnectorOperator.read(from:))
-        value.destinationField = try reader["destinationField"].readIfPresent()
-        value.taskType = try reader["taskType"].readIfPresent() ?? .sdkUnknown("")
-        value.taskProperties = try reader["taskProperties"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        var value = AppflowClientTypes.UpsolverS3OutputFormatConfig()
+        value.fileType = try reader["fileType"].readIfPresent()
+        value.prefixConfig = try reader["prefixConfig"].readIfPresent(with: AppflowClientTypes.PrefixConfig.read(from:))
+        value.aggregationConfig = try reader["aggregationConfig"].readIfPresent(with: AppflowClientTypes.AggregationConfig.read(from:))
         return value
     }
 }
 
-extension AppflowClientTypes.ConnectorOperator {
+extension AppflowClientTypes.VeevaConnectorProfileCredentials {
 
-    static func write(value: AppflowClientTypes.ConnectorOperator?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Amplitude"].write(value.amplitude)
-        try writer["CustomConnector"].write(value.customConnector)
-        try writer["Datadog"].write(value.datadog)
-        try writer["Dynatrace"].write(value.dynatrace)
-        try writer["GoogleAnalytics"].write(value.googleAnalytics)
-        try writer["InforNexus"].write(value.inforNexus)
-        try writer["Marketo"].write(value.marketo)
-        try writer["Pardot"].write(value.pardot)
-        try writer["S3"].write(value.s3)
-        try writer["SAPOData"].write(value.sapoData)
-        try writer["Salesforce"].write(value.salesforce)
-        try writer["ServiceNow"].write(value.serviceNow)
-        try writer["Singular"].write(value.singular)
-        try writer["Slack"].write(value.slack)
-        try writer["Trendmicro"].write(value.trendmicro)
-        try writer["Veeva"].write(value.veeva)
-        try writer["Zendesk"].write(value.zendesk)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.ConnectorOperator {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.ConnectorOperator()
-        value.amplitude = try reader["Amplitude"].readIfPresent()
-        value.datadog = try reader["Datadog"].readIfPresent()
-        value.dynatrace = try reader["Dynatrace"].readIfPresent()
-        value.googleAnalytics = try reader["GoogleAnalytics"].readIfPresent()
-        value.inforNexus = try reader["InforNexus"].readIfPresent()
-        value.marketo = try reader["Marketo"].readIfPresent()
-        value.s3 = try reader["S3"].readIfPresent()
-        value.salesforce = try reader["Salesforce"].readIfPresent()
-        value.serviceNow = try reader["ServiceNow"].readIfPresent()
-        value.singular = try reader["Singular"].readIfPresent()
-        value.slack = try reader["Slack"].readIfPresent()
-        value.trendmicro = try reader["Trendmicro"].readIfPresent()
-        value.veeva = try reader["Veeva"].readIfPresent()
-        value.zendesk = try reader["Zendesk"].readIfPresent()
-        value.sapoData = try reader["SAPOData"].readIfPresent()
-        value.customConnector = try reader["CustomConnector"].readIfPresent()
-        value.pardot = try reader["Pardot"].readIfPresent()
-        return value
-    }
-}
-
-extension AppflowClientTypes.MetadataCatalogConfig {
-
-    static func write(value: AppflowClientTypes.MetadataCatalogConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["glueDataCatalog"].write(value.glueDataCatalog, with: AppflowClientTypes.GlueDataCatalogConfig.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.MetadataCatalogConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.MetadataCatalogConfig()
-        value.glueDataCatalog = try reader["glueDataCatalog"].readIfPresent(with: AppflowClientTypes.GlueDataCatalogConfig.read(from:))
-        return value
-    }
-}
-
-extension AppflowClientTypes.GlueDataCatalogConfig {
-
-    static func write(value: AppflowClientTypes.GlueDataCatalogConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["databaseName"].write(value.databaseName)
-        try writer["roleArn"].write(value.roleArn)
-        try writer["tablePrefix"].write(value.tablePrefix)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.GlueDataCatalogConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.GlueDataCatalogConfig()
-        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
-        value.databaseName = try reader["databaseName"].readIfPresent() ?? ""
-        value.tablePrefix = try reader["tablePrefix"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension AppflowClientTypes.MetadataCatalogDetail {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.MetadataCatalogDetail {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.MetadataCatalogDetail()
-        value.catalogType = try reader["catalogType"].readIfPresent()
-        value.tableName = try reader["tableName"].readIfPresent()
-        value.tableRegistrationOutput = try reader["tableRegistrationOutput"].readIfPresent(with: AppflowClientTypes.RegistrationOutput.read(from:))
-        value.partitionRegistrationOutput = try reader["partitionRegistrationOutput"].readIfPresent(with: AppflowClientTypes.RegistrationOutput.read(from:))
-        return value
-    }
-}
-
-extension AppflowClientTypes.RegistrationOutput {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.RegistrationOutput {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.RegistrationOutput()
-        value.message = try reader["message"].readIfPresent()
-        value.result = try reader["result"].readIfPresent()
-        value.status = try reader["status"].readIfPresent()
-        return value
-    }
-}
-
-extension AppflowClientTypes.ExecutionRecord {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.ExecutionRecord {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.ExecutionRecord()
-        value.executionId = try reader["executionId"].readIfPresent()
-        value.executionStatus = try reader["executionStatus"].readIfPresent()
-        value.executionResult = try reader["executionResult"].readIfPresent(with: AppflowClientTypes.ExecutionResult.read(from:))
-        value.startedAt = try reader["startedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lastUpdatedAt = try reader["lastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.dataPullStartTime = try reader["dataPullStartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.dataPullEndTime = try reader["dataPullEndTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.metadataCatalogDetails = try reader["metadataCatalogDetails"].readListIfPresent(memberReadingClosure: AppflowClientTypes.MetadataCatalogDetail.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension AppflowClientTypes.ExecutionResult {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.ExecutionResult {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.ExecutionResult()
-        value.errorInfo = try reader["errorInfo"].readIfPresent(with: AppflowClientTypes.ErrorInfo.read(from:))
-        value.bytesProcessed = try reader["bytesProcessed"].readIfPresent()
-        value.bytesWritten = try reader["bytesWritten"].readIfPresent()
-        value.recordsProcessed = try reader["recordsProcessed"].readIfPresent()
-        value.numParallelProcesses = try reader["numParallelProcesses"].readIfPresent()
-        value.maxPageSize = try reader["maxPageSize"].readIfPresent()
-        return value
-    }
-}
-
-extension AppflowClientTypes.ErrorInfo {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.ErrorInfo {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.ErrorInfo()
-        value.putFailuresCount = try reader["putFailuresCount"].readIfPresent()
-        value.executionMessage = try reader["executionMessage"].readIfPresent()
-        return value
-    }
-}
-
-extension AppflowClientTypes.ConnectorEntity {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.ConnectorEntity {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.ConnectorEntity()
-        value.name = try reader["name"].readIfPresent() ?? ""
-        value.label = try reader["label"].readIfPresent()
-        value.hasNestedEntities = try reader["hasNestedEntities"].readIfPresent() ?? false
-        return value
-    }
-}
-
-extension AppflowClientTypes.FlowDefinition {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.FlowDefinition {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppflowClientTypes.FlowDefinition()
-        value.flowArn = try reader["flowArn"].readIfPresent()
-        value.description = try reader["description"].readIfPresent()
-        value.flowName = try reader["flowName"].readIfPresent()
-        value.flowStatus = try reader["flowStatus"].readIfPresent()
-        value.sourceConnectorType = try reader["sourceConnectorType"].readIfPresent()
-        value.sourceConnectorLabel = try reader["sourceConnectorLabel"].readIfPresent()
-        value.destinationConnectorType = try reader["destinationConnectorType"].readIfPresent()
-        value.destinationConnectorLabel = try reader["destinationConnectorLabel"].readIfPresent()
-        value.triggerType = try reader["triggerType"].readIfPresent()
-        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lastUpdatedAt = try reader["lastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.createdBy = try reader["createdBy"].readIfPresent()
-        value.lastUpdatedBy = try reader["lastUpdatedBy"].readIfPresent()
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.lastRunExecutionDetails = try reader["lastRunExecutionDetails"].readIfPresent(with: AppflowClientTypes.ExecutionDetails.read(from:))
-        return value
-    }
-}
-
-extension AppflowClientTypes.ConnectorProfileConfig {
-
-    static func write(value: AppflowClientTypes.ConnectorProfileConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["connectorProfileCredentials"].write(value.connectorProfileCredentials, with: AppflowClientTypes.ConnectorProfileCredentials.write(value:to:))
-        try writer["connectorProfileProperties"].write(value.connectorProfileProperties, with: AppflowClientTypes.ConnectorProfileProperties.write(value:to:))
-    }
-}
-
-extension AppflowClientTypes.ConnectorProfileCredentials {
-
-    static func write(value: AppflowClientTypes.ConnectorProfileCredentials?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Amplitude"].write(value.amplitude, with: AppflowClientTypes.AmplitudeConnectorProfileCredentials.write(value:to:))
-        try writer["CustomConnector"].write(value.customConnector, with: AppflowClientTypes.CustomConnectorProfileCredentials.write(value:to:))
-        try writer["Datadog"].write(value.datadog, with: AppflowClientTypes.DatadogConnectorProfileCredentials.write(value:to:))
-        try writer["Dynatrace"].write(value.dynatrace, with: AppflowClientTypes.DynatraceConnectorProfileCredentials.write(value:to:))
-        try writer["GoogleAnalytics"].write(value.googleAnalytics, with: AppflowClientTypes.GoogleAnalyticsConnectorProfileCredentials.write(value:to:))
-        try writer["Honeycode"].write(value.honeycode, with: AppflowClientTypes.HoneycodeConnectorProfileCredentials.write(value:to:))
-        try writer["InforNexus"].write(value.inforNexus, with: AppflowClientTypes.InforNexusConnectorProfileCredentials.write(value:to:))
-        try writer["Marketo"].write(value.marketo, with: AppflowClientTypes.MarketoConnectorProfileCredentials.write(value:to:))
-        try writer["Pardot"].write(value.pardot, with: AppflowClientTypes.PardotConnectorProfileCredentials.write(value:to:))
-        try writer["Redshift"].write(value.redshift, with: AppflowClientTypes.RedshiftConnectorProfileCredentials.write(value:to:))
-        try writer["SAPOData"].write(value.sapoData, with: AppflowClientTypes.SAPODataConnectorProfileCredentials.write(value:to:))
-        try writer["Salesforce"].write(value.salesforce, with: AppflowClientTypes.SalesforceConnectorProfileCredentials.write(value:to:))
-        try writer["ServiceNow"].write(value.serviceNow, with: AppflowClientTypes.ServiceNowConnectorProfileCredentials.write(value:to:))
-        try writer["Singular"].write(value.singular, with: AppflowClientTypes.SingularConnectorProfileCredentials.write(value:to:))
-        try writer["Slack"].write(value.slack, with: AppflowClientTypes.SlackConnectorProfileCredentials.write(value:to:))
-        try writer["Snowflake"].write(value.snowflake, with: AppflowClientTypes.SnowflakeConnectorProfileCredentials.write(value:to:))
-        try writer["Trendmicro"].write(value.trendmicro, with: AppflowClientTypes.TrendmicroConnectorProfileCredentials.write(value:to:))
-        try writer["Veeva"].write(value.veeva, with: AppflowClientTypes.VeevaConnectorProfileCredentials.write(value:to:))
-        try writer["Zendesk"].write(value.zendesk, with: AppflowClientTypes.ZendeskConnectorProfileCredentials.write(value:to:))
-    }
-}
-
-extension AppflowClientTypes.PardotConnectorProfileCredentials {
-
-    static func write(value: AppflowClientTypes.PardotConnectorProfileCredentials?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["accessToken"].write(value.accessToken)
-        try writer["clientCredentialsArn"].write(value.clientCredentialsArn)
-        try writer["oAuthRequest"].write(value.oAuthRequest, with: AppflowClientTypes.ConnectorOAuthRequest.write(value:to:))
-        try writer["refreshToken"].write(value.refreshToken)
-    }
-}
-
-extension AppflowClientTypes.ConnectorOAuthRequest {
-
-    static func write(value: AppflowClientTypes.ConnectorOAuthRequest?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["authCode"].write(value.authCode)
-        try writer["redirectUri"].write(value.redirectUri)
-    }
-}
-
-extension AppflowClientTypes.CustomConnectorProfileCredentials {
-
-    static func write(value: AppflowClientTypes.CustomConnectorProfileCredentials?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["apiKey"].write(value.apiKey, with: AppflowClientTypes.ApiKeyCredentials.write(value:to:))
-        try writer["authenticationType"].write(value.authenticationType)
-        try writer["basic"].write(value.basic, with: AppflowClientTypes.BasicAuthCredentials.write(value:to:))
-        try writer["custom"].write(value.custom, with: AppflowClientTypes.CustomAuthCredentials.write(value:to:))
-        try writer["oauth2"].write(value.oauth2, with: AppflowClientTypes.OAuth2Credentials.write(value:to:))
-    }
-}
-
-extension AppflowClientTypes.CustomAuthCredentials {
-
-    static func write(value: AppflowClientTypes.CustomAuthCredentials?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["credentialsMap"].writeMap(value.credentialsMap, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["customAuthenticationType"].write(value.customAuthenticationType)
-    }
-}
-
-extension AppflowClientTypes.ApiKeyCredentials {
-
-    static func write(value: AppflowClientTypes.ApiKeyCredentials?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["apiKey"].write(value.apiKey)
-        try writer["apiSecretKey"].write(value.apiSecretKey)
-    }
-}
-
-extension AppflowClientTypes.OAuth2Credentials {
-
-    static func write(value: AppflowClientTypes.OAuth2Credentials?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["accessToken"].write(value.accessToken)
-        try writer["clientId"].write(value.clientId)
-        try writer["clientSecret"].write(value.clientSecret)
-        try writer["oAuthRequest"].write(value.oAuthRequest, with: AppflowClientTypes.ConnectorOAuthRequest.write(value:to:))
-        try writer["refreshToken"].write(value.refreshToken)
-    }
-}
-
-extension AppflowClientTypes.BasicAuthCredentials {
-
-    static func write(value: AppflowClientTypes.BasicAuthCredentials?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: AppflowClientTypes.VeevaConnectorProfileCredentials?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["password"].write(value.password)
         try writer["username"].write(value.username)
     }
 }
 
-extension AppflowClientTypes.SAPODataConnectorProfileCredentials {
+extension AppflowClientTypes.VeevaConnectorProfileProperties {
 
-    static func write(value: AppflowClientTypes.SAPODataConnectorProfileCredentials?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: AppflowClientTypes.VeevaConnectorProfileProperties?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["basicAuthCredentials"].write(value.basicAuthCredentials, with: AppflowClientTypes.BasicAuthCredentials.write(value:to:))
-        try writer["oAuthCredentials"].write(value.oAuthCredentials, with: AppflowClientTypes.OAuthCredentials.write(value:to:))
+        try writer["instanceUrl"].write(value.instanceUrl)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.VeevaConnectorProfileProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.VeevaConnectorProfileProperties()
+        value.instanceUrl = try reader["instanceUrl"].readIfPresent() ?? ""
+        return value
     }
 }
 
-extension AppflowClientTypes.OAuthCredentials {
+extension AppflowClientTypes.VeevaMetadata {
 
-    static func write(value: AppflowClientTypes.OAuthCredentials?, to writer: SmithyJSON.Writer) throws {
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.VeevaMetadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        return AppflowClientTypes.VeevaMetadata()
+    }
+}
+
+extension AppflowClientTypes.VeevaSourceProperties {
+
+    static func write(value: AppflowClientTypes.VeevaSourceProperties?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["accessToken"].write(value.accessToken)
-        try writer["clientId"].write(value.clientId)
-        try writer["clientSecret"].write(value.clientSecret)
-        try writer["oAuthRequest"].write(value.oAuthRequest, with: AppflowClientTypes.ConnectorOAuthRequest.write(value:to:))
-        try writer["refreshToken"].write(value.refreshToken)
+        try writer["documentType"].write(value.documentType)
+        try writer["includeAllVersions"].write(value.includeAllVersions)
+        try writer["includeRenditions"].write(value.includeRenditions)
+        try writer["includeSourceFiles"].write(value.includeSourceFiles)
+        try writer["object"].write(value.object)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.VeevaSourceProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.VeevaSourceProperties()
+        value.object = try reader["object"].readIfPresent() ?? ""
+        value.documentType = try reader["documentType"].readIfPresent()
+        value.includeSourceFiles = try reader["includeSourceFiles"].readIfPresent() ?? false
+        value.includeRenditions = try reader["includeRenditions"].readIfPresent() ?? false
+        value.includeAllVersions = try reader["includeAllVersions"].readIfPresent() ?? false
+        return value
     }
 }
 
@@ -11034,150 +10952,64 @@ extension AppflowClientTypes.ZendeskConnectorProfileCredentials {
     }
 }
 
-extension AppflowClientTypes.VeevaConnectorProfileCredentials {
+extension AppflowClientTypes.ZendeskConnectorProfileProperties {
 
-    static func write(value: AppflowClientTypes.VeevaConnectorProfileCredentials?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: AppflowClientTypes.ZendeskConnectorProfileProperties?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["password"].write(value.password)
-        try writer["username"].write(value.username)
+        try writer["instanceUrl"].write(value.instanceUrl)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.ZendeskConnectorProfileProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.ZendeskConnectorProfileProperties()
+        value.instanceUrl = try reader["instanceUrl"].readIfPresent() ?? ""
+        return value
     }
 }
 
-extension AppflowClientTypes.TrendmicroConnectorProfileCredentials {
+extension AppflowClientTypes.ZendeskDestinationProperties {
 
-    static func write(value: AppflowClientTypes.TrendmicroConnectorProfileCredentials?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: AppflowClientTypes.ZendeskDestinationProperties?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["apiSecretKey"].write(value.apiSecretKey)
+        try writer["errorHandlingConfig"].write(value.errorHandlingConfig, with: AppflowClientTypes.ErrorHandlingConfig.write(value:to:))
+        try writer["idFieldNames"].writeList(value.idFieldNames, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["object"].write(value.object)
+        try writer["writeOperationType"].write(value.writeOperationType)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.ZendeskDestinationProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.ZendeskDestinationProperties()
+        value.object = try reader["object"].readIfPresent() ?? ""
+        value.idFieldNames = try reader["idFieldNames"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.errorHandlingConfig = try reader["errorHandlingConfig"].readIfPresent(with: AppflowClientTypes.ErrorHandlingConfig.read(from:))
+        value.writeOperationType = try reader["writeOperationType"].readIfPresent()
+        return value
     }
 }
 
-extension AppflowClientTypes.SnowflakeConnectorProfileCredentials {
+extension AppflowClientTypes.ZendeskMetadata {
 
-    static func write(value: AppflowClientTypes.SnowflakeConnectorProfileCredentials?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["password"].write(value.password)
-        try writer["username"].write(value.username)
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.ZendeskMetadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.ZendeskMetadata()
+        value.oAuthScopes = try reader["oAuthScopes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
     }
 }
 
-extension AppflowClientTypes.SlackConnectorProfileCredentials {
+extension AppflowClientTypes.ZendeskSourceProperties {
 
-    static func write(value: AppflowClientTypes.SlackConnectorProfileCredentials?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: AppflowClientTypes.ZendeskSourceProperties?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["accessToken"].write(value.accessToken)
-        try writer["clientId"].write(value.clientId)
-        try writer["clientSecret"].write(value.clientSecret)
-        try writer["oAuthRequest"].write(value.oAuthRequest, with: AppflowClientTypes.ConnectorOAuthRequest.write(value:to:))
+        try writer["object"].write(value.object)
     }
-}
 
-extension AppflowClientTypes.SingularConnectorProfileCredentials {
-
-    static func write(value: AppflowClientTypes.SingularConnectorProfileCredentials?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["apiKey"].write(value.apiKey)
-    }
-}
-
-extension AppflowClientTypes.ServiceNowConnectorProfileCredentials {
-
-    static func write(value: AppflowClientTypes.ServiceNowConnectorProfileCredentials?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["oAuth2Credentials"].write(value.oAuth2Credentials, with: AppflowClientTypes.OAuth2Credentials.write(value:to:))
-        try writer["password"].write(value.password)
-        try writer["username"].write(value.username)
-    }
-}
-
-extension AppflowClientTypes.SalesforceConnectorProfileCredentials {
-
-    static func write(value: AppflowClientTypes.SalesforceConnectorProfileCredentials?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["accessToken"].write(value.accessToken)
-        try writer["clientCredentialsArn"].write(value.clientCredentialsArn)
-        try writer["jwtToken"].write(value.jwtToken)
-        try writer["oAuth2GrantType"].write(value.oAuth2GrantType)
-        try writer["oAuthRequest"].write(value.oAuthRequest, with: AppflowClientTypes.ConnectorOAuthRequest.write(value:to:))
-        try writer["refreshToken"].write(value.refreshToken)
-    }
-}
-
-extension AppflowClientTypes.RedshiftConnectorProfileCredentials {
-
-    static func write(value: AppflowClientTypes.RedshiftConnectorProfileCredentials?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["password"].write(value.password)
-        try writer["username"].write(value.username)
-    }
-}
-
-extension AppflowClientTypes.MarketoConnectorProfileCredentials {
-
-    static func write(value: AppflowClientTypes.MarketoConnectorProfileCredentials?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["accessToken"].write(value.accessToken)
-        try writer["clientId"].write(value.clientId)
-        try writer["clientSecret"].write(value.clientSecret)
-        try writer["oAuthRequest"].write(value.oAuthRequest, with: AppflowClientTypes.ConnectorOAuthRequest.write(value:to:))
-    }
-}
-
-extension AppflowClientTypes.InforNexusConnectorProfileCredentials {
-
-    static func write(value: AppflowClientTypes.InforNexusConnectorProfileCredentials?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["accessKeyId"].write(value.accessKeyId)
-        try writer["datakey"].write(value.datakey)
-        try writer["secretAccessKey"].write(value.secretAccessKey)
-        try writer["userId"].write(value.userId)
-    }
-}
-
-extension AppflowClientTypes.HoneycodeConnectorProfileCredentials {
-
-    static func write(value: AppflowClientTypes.HoneycodeConnectorProfileCredentials?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["accessToken"].write(value.accessToken)
-        try writer["oAuthRequest"].write(value.oAuthRequest, with: AppflowClientTypes.ConnectorOAuthRequest.write(value:to:))
-        try writer["refreshToken"].write(value.refreshToken)
-    }
-}
-
-extension AppflowClientTypes.GoogleAnalyticsConnectorProfileCredentials {
-
-    static func write(value: AppflowClientTypes.GoogleAnalyticsConnectorProfileCredentials?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["accessToken"].write(value.accessToken)
-        try writer["clientId"].write(value.clientId)
-        try writer["clientSecret"].write(value.clientSecret)
-        try writer["oAuthRequest"].write(value.oAuthRequest, with: AppflowClientTypes.ConnectorOAuthRequest.write(value:to:))
-        try writer["refreshToken"].write(value.refreshToken)
-    }
-}
-
-extension AppflowClientTypes.DynatraceConnectorProfileCredentials {
-
-    static func write(value: AppflowClientTypes.DynatraceConnectorProfileCredentials?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["apiToken"].write(value.apiToken)
-    }
-}
-
-extension AppflowClientTypes.DatadogConnectorProfileCredentials {
-
-    static func write(value: AppflowClientTypes.DatadogConnectorProfileCredentials?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["apiKey"].write(value.apiKey)
-        try writer["applicationKey"].write(value.applicationKey)
-    }
-}
-
-extension AppflowClientTypes.AmplitudeConnectorProfileCredentials {
-
-    static func write(value: AppflowClientTypes.AmplitudeConnectorProfileCredentials?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["apiKey"].write(value.apiKey)
-        try writer["secretKey"].write(value.secretKey)
+    static func read(from reader: SmithyJSON.Reader) throws -> AppflowClientTypes.ZendeskSourceProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppflowClientTypes.ZendeskSourceProperties()
+        value.object = try reader["object"].readIfPresent() ?? ""
+        return value
     }
 }
 

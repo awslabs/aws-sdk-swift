@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.billing#AWSBilling",
+    "modelPath": "codegen/sdk-codegen/aws-models/billing.json"
+}

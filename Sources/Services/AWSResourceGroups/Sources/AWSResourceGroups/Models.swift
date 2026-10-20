@@ -22,8 +22,8 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 
 
@@ -116,8 +116,7 @@ extension ResourceGroupsClientTypes {
             groupLifecycleEventsDesiredStatus: ResourceGroupsClientTypes.GroupLifecycleEventsDesiredStatus? = nil,
             groupLifecycleEventsStatus: ResourceGroupsClientTypes.GroupLifecycleEventsStatus? = nil,
             groupLifecycleEventsStatusMessage: Swift.String? = nil
-        )
-        {
+        ) {
             self.groupLifecycleEventsDesiredStatus = groupLifecycleEventsDesiredStatus
             self.groupLifecycleEventsStatus = groupLifecycleEventsStatus
             self.groupLifecycleEventsStatusMessage = groupLifecycleEventsStatusMessage
@@ -126,9 +125,9 @@ extension ResourceGroupsClientTypes {
 }
 
 /// The request includes one or more parameters that violate validation rules.
-public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -137,22 +136,21 @@ public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The caller isn't authorized to make the request. Check permissions.
-public struct ForbiddenException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ForbiddenException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -161,22 +159,21 @@ public struct ForbiddenException: ClientRuntime.ModeledError, AWSClientRuntime.A
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// An internal error occurred while processing the request. Try again later.
-public struct InternalServerErrorException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerErrorException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -185,22 +182,21 @@ public struct InternalServerErrorException: ClientRuntime.ModeledError, AWSClien
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The request uses an HTTP method that isn't allowed for the specified resource.
-public struct MethodNotAllowedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct MethodNotAllowedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -209,22 +205,21 @@ public struct MethodNotAllowedException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// You've exceeded throttling limits by making too many requests in a period of time.
-public struct TooManyRequestsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TooManyRequestsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -233,22 +228,21 @@ public struct TooManyRequestsException: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The request was rejected because it doesn't have valid credentials for the target resource.
-public struct UnauthorizedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct UnauthorizedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -257,14 +251,13 @@ public struct UnauthorizedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -276,8 +269,7 @@ public struct CancelTagSyncTaskInput: Swift.Sendable {
 
     public init(
         taskArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.taskArn = taskArn
     }
 }
@@ -295,8 +287,7 @@ extension ResourceGroupsClientTypes {
         public init(
             name: Swift.String? = nil,
             values: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.name = name
             self.values = values
         }
@@ -316,8 +307,7 @@ extension ResourceGroupsClientTypes {
         public init(
             parameters: [ResourceGroupsClientTypes.GroupConfigurationParameter]? = nil,
             type: Swift.String? = nil
-        )
-        {
+        ) {
             self.parameters = parameters
             self.type = type
         }
@@ -398,8 +388,7 @@ extension ResourceGroupsClientTypes {
         public init(
             query: Swift.String? = nil,
             type: ResourceGroupsClientTypes.QueryType? = nil
-        )
-        {
+        ) {
             self.query = query
             self.type = type
         }
@@ -434,8 +423,7 @@ public struct CreateGroupInput: Swift.Sendable {
         owner: Swift.String? = nil,
         resourceQuery: ResourceGroupsClientTypes.ResourceQuery? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.configuration = configuration
         self.criticality = criticality
         self.description = description
@@ -480,8 +468,7 @@ extension ResourceGroupsClientTypes {
             groupArn: Swift.String? = nil,
             name: Swift.String? = nil,
             owner: Swift.String? = nil
-        )
-        {
+        ) {
             self.applicationTag = applicationTag
             self.criticality = criticality
             self.description = description
@@ -543,8 +530,7 @@ extension ResourceGroupsClientTypes {
             failureReason: Swift.String? = nil,
             proposedConfiguration: [ResourceGroupsClientTypes.GroupConfigurationItem]? = nil,
             status: ResourceGroupsClientTypes.GroupConfigurationStatus? = nil
-        )
-        {
+        ) {
             self.configuration = configuration
             self.failureReason = failureReason
             self.proposedConfiguration = proposedConfiguration
@@ -568,8 +554,7 @@ public struct CreateGroupOutput: Swift.Sendable {
         groupConfiguration: ResourceGroupsClientTypes.GroupConfiguration? = nil,
         resourceQuery: ResourceGroupsClientTypes.ResourceQuery? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.group = group
         self.groupConfiguration = groupConfiguration
         self.resourceQuery = resourceQuery
@@ -578,9 +563,9 @@ public struct CreateGroupOutput: Swift.Sendable {
 }
 
 /// One or more of the specified resources don't exist.
-public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -589,14 +574,13 @@ public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -611,8 +595,7 @@ public struct DeleteGroupInput: Swift.Sendable {
     public init(
         group: Swift.String? = nil,
         groupName: Swift.String? = nil
-    )
-    {
+    ) {
         self.group = group
         self.groupName = groupName
     }
@@ -624,8 +607,7 @@ public struct DeleteGroupOutput: Swift.Sendable {
 
     public init(
         group: ResourceGroupsClientTypes.Group? = nil
-    )
-    {
+    ) {
         self.group = group
     }
 }
@@ -636,8 +618,7 @@ public struct GetAccountSettingsOutput: Swift.Sendable {
 
     public init(
         accountSettings: ResourceGroupsClientTypes.AccountSettings? = nil
-    )
-    {
+    ) {
         self.accountSettings = accountSettings
     }
 }
@@ -652,8 +633,7 @@ public struct GetGroupInput: Swift.Sendable {
     public init(
         group: Swift.String? = nil,
         groupName: Swift.String? = nil
-    )
-    {
+    ) {
         self.group = group
         self.groupName = groupName
     }
@@ -665,8 +645,7 @@ public struct GetGroupOutput: Swift.Sendable {
 
     public init(
         group: ResourceGroupsClientTypes.Group? = nil
-    )
-    {
+    ) {
         self.group = group
     }
 }
@@ -677,8 +656,7 @@ public struct GetGroupConfigurationInput: Swift.Sendable {
 
     public init(
         group: Swift.String? = nil
-    )
-    {
+    ) {
         self.group = group
     }
 }
@@ -689,8 +667,7 @@ public struct GetGroupConfigurationOutput: Swift.Sendable {
 
     public init(
         groupConfiguration: ResourceGroupsClientTypes.GroupConfiguration? = nil
-    )
-    {
+    ) {
         self.groupConfiguration = groupConfiguration
     }
 }
@@ -705,8 +682,7 @@ public struct GetGroupQueryInput: Swift.Sendable {
     public init(
         group: Swift.String? = nil,
         groupName: Swift.String? = nil
-    )
-    {
+    ) {
         self.group = group
         self.groupName = groupName
     }
@@ -726,8 +702,7 @@ extension ResourceGroupsClientTypes {
         public init(
             groupName: Swift.String? = nil,
             resourceQuery: ResourceGroupsClientTypes.ResourceQuery? = nil
-        )
-        {
+        ) {
             self.groupName = groupName
             self.resourceQuery = resourceQuery
         }
@@ -740,8 +715,7 @@ public struct GetGroupQueryOutput: Swift.Sendable {
 
     public init(
         groupQuery: ResourceGroupsClientTypes.GroupQuery? = nil
-    )
-    {
+    ) {
         self.groupQuery = groupQuery
     }
 }
@@ -753,8 +727,7 @@ public struct GetTagsInput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
@@ -768,8 +741,7 @@ public struct GetTagsOutput: Swift.Sendable {
     public init(
         arn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.tags = tags
     }
@@ -782,8 +754,7 @@ public struct GetTagSyncTaskInput: Swift.Sendable {
 
     public init(
         taskArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.taskArn = taskArn
     }
 }
@@ -826,6 +797,8 @@ public struct GetTagSyncTaskOutput: Swift.Sendable {
     public var groupArn: Swift.String?
     /// The name of the application group.
     public var groupName: Swift.String?
+    /// The query you can use to define a resource group or a search for resources. A ResourceQuery specifies both a query Type and a Query string as JSON string objects. See the examples section for example JSON strings. For more information about creating a resource group with a resource query, see [Build queries and groups in Resource Groups](https://docs.aws.amazon.com/ARG/latest/userguide/gettingstarted-query.html) in the Resource Groups User Guide When you combine all of the elements together into a single string, any double quotes that are embedded inside another double quote pair must be escaped by preceding the embedded double quote with a backslash character (\). For example, a complete ResourceQuery parameter must be formatted like the following CLI parameter example: --resource-query '{"Type":"TAG_FILTERS_1_0","Query":"{\"ResourceTypeFilters\":[\"AWS::AllSupported\"],\"TagFilters\":[{\"Key\":\"Stage\",\"Values\":[\"Test\"]}]}"}' In the preceding example, all of the double quote characters in the value part of the Query element must be escaped because the value itself is surrounded by double quotes. For more information, see [Quoting strings](https://docs.aws.amazon.com/cli/latest/userguide/cli-usage-parameters-quoting-strings.html) in the Command Line Interface User Guide. For the complete list of resource types that you can use in the array value for ResourceTypeFilters, see [Resources you can use with Resource Groups and Tag Editor](https://docs.aws.amazon.com/ARG/latest/userguide/supported-resources.html) in the Resource Groups User Guide. For example: "ResourceTypeFilters":["AWS::S3::Bucket", "AWS::EC2::Instance"]
+    public var resourceQuery: ResourceGroupsClientTypes.ResourceQuery?
     /// The Amazon resource name (ARN) of the role assumed by Resource Groups to tag and untag resources on your behalf. For more information about this role, review [Tag-sync required permissions](https://docs.aws.amazon.com/servicecatalog/latest/arguide/app-tag-sync.html#tag-sync-role).
     public var roleArn: Swift.String?
     /// The status of the tag-sync task. Valid values include:
@@ -846,17 +819,18 @@ public struct GetTagSyncTaskOutput: Swift.Sendable {
         errorMessage: Swift.String? = nil,
         groupArn: Swift.String? = nil,
         groupName: Swift.String? = nil,
+        resourceQuery: ResourceGroupsClientTypes.ResourceQuery? = nil,
         roleArn: Swift.String? = nil,
         status: ResourceGroupsClientTypes.TagSyncTaskStatus? = nil,
         tagKey: Swift.String? = nil,
         tagValue: Swift.String? = nil,
         taskArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.createdAt = createdAt
         self.errorMessage = errorMessage
         self.groupArn = groupArn
         self.groupName = groupName
+        self.resourceQuery = resourceQuery
         self.roleArn = roleArn
         self.status = status
         self.tagKey = tagKey
@@ -876,8 +850,7 @@ public struct GroupResourcesInput: Swift.Sendable {
     public init(
         group: Swift.String? = nil,
         resourceArns: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.group = group
         self.resourceArns = resourceArns
     }
@@ -898,8 +871,7 @@ extension ResourceGroupsClientTypes {
             errorCode: Swift.String? = nil,
             errorMessage: Swift.String? = nil,
             resourceArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.errorCode = errorCode
             self.errorMessage = errorMessage
             self.resourceArn = resourceArn
@@ -916,8 +888,7 @@ extension ResourceGroupsClientTypes {
 
         public init(
             resourceArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.resourceArn = resourceArn
         }
     }
@@ -935,8 +906,7 @@ public struct GroupResourcesOutput: Swift.Sendable {
         failed: [ResourceGroupsClientTypes.FailedResource]? = nil,
         pending: [ResourceGroupsClientTypes.PendingResource]? = nil,
         succeeded: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.failed = failed
         self.pending = pending
         self.succeeded = succeeded
@@ -986,8 +956,7 @@ extension ResourceGroupsClientTypes {
         public init(
             name: ResourceGroupsClientTypes.ListGroupingStatusesFilterName? = nil,
             values: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.name = name
             self.values = values
         }
@@ -1010,8 +979,7 @@ public struct ListGroupingStatusesInput: Swift.Sendable {
         group: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.filters = filters
         self.group = group
         self.maxResults = maxResults
@@ -1107,8 +1075,7 @@ extension ResourceGroupsClientTypes {
             resourceArn: Swift.String? = nil,
             status: ResourceGroupsClientTypes.GroupingStatus? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.action = action
             self.errorCode = errorCode
             self.errorMessage = errorMessage
@@ -1131,8 +1098,7 @@ public struct ListGroupingStatusesOutput: Swift.Sendable {
         group: Swift.String? = nil,
         groupingStatuses: [ResourceGroupsClientTypes.GroupingStatusesItem]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.group = group
         self.groupingStatuses = groupingStatuses
         self.nextToken = nextToken
@@ -1179,8 +1145,7 @@ extension ResourceGroupsClientTypes {
         public init(
             name: ResourceGroupsClientTypes.ResourceFilterName? = nil,
             values: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.name = name
             self.values = values
         }
@@ -1211,8 +1176,7 @@ public struct ListGroupResourcesInput: Swift.Sendable {
         groupName: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.filters = filters
         self.group = group
         self.groupName = groupName
@@ -1268,8 +1232,7 @@ extension ResourceGroupsClientTypes {
         public init(
             errorCode: ResourceGroupsClientTypes.QueryErrorCode? = nil,
             message: Swift.String? = nil
-        )
-        {
+        ) {
             self.errorCode = errorCode
             self.message = message
         }
@@ -1288,8 +1251,7 @@ extension ResourceGroupsClientTypes {
         public init(
             resourceArn: Swift.String? = nil,
             resourceType: Swift.String? = nil
-        )
-        {
+        ) {
             self.resourceArn = resourceArn
             self.resourceType = resourceType
         }
@@ -1331,8 +1293,7 @@ extension ResourceGroupsClientTypes {
 
         public init(
             name: ResourceGroupsClientTypes.ResourceStatusValue? = nil
-        )
-        {
+        ) {
             self.name = name
         }
     }
@@ -1350,8 +1311,7 @@ extension ResourceGroupsClientTypes {
         public init(
             identifier: ResourceGroupsClientTypes.ResourceIdentifier? = nil,
             status: ResourceGroupsClientTypes.ResourceStatus? = nil
-        )
-        {
+        ) {
             self.identifier = identifier
             self.status = status
         }
@@ -1374,8 +1334,7 @@ public struct ListGroupResourcesOutput: Swift.Sendable {
         queryErrors: [ResourceGroupsClientTypes.QueryError]? = nil,
         resourceIdentifiers: [ResourceGroupsClientTypes.ResourceIdentifier]? = nil,
         resources: [ResourceGroupsClientTypes.ListGroupResourcesItem]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.queryErrors = queryErrors
         self.resourceIdentifiers = resourceIdentifiers
@@ -1435,8 +1394,7 @@ extension ResourceGroupsClientTypes {
         public init(
             name: ResourceGroupsClientTypes.GroupFilterName? = nil,
             values: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.name = name
             self.values = values
         }
@@ -1454,7 +1412,7 @@ public struct ListGroupsInput: Swift.Sendable {
     ///
     /// * AWS::AppRegistry::Application
     ///
-    /// * AWS::AppRegistry::ApplicationResourceGroups
+    /// * AWS::AppRegistry::ApplicationResourceGroup
     ///
     /// * AWS::CloudFormation::Stack
     ///
@@ -1473,8 +1431,7 @@ public struct ListGroupsInput: Swift.Sendable {
         filters: [ResourceGroupsClientTypes.GroupFilter]? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.filters = filters
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -1505,8 +1462,7 @@ extension ResourceGroupsClientTypes {
             groupArn: Swift.String? = nil,
             groupName: Swift.String? = nil,
             owner: Swift.String? = nil
-        )
-        {
+        ) {
             self.criticality = criticality
             self.description = description
             self.displayName = displayName
@@ -1530,8 +1486,7 @@ public struct ListGroupsOutput: Swift.Sendable {
         groupIdentifiers: [ResourceGroupsClientTypes.GroupIdentifier]? = nil,
         groups: [ResourceGroupsClientTypes.Group]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.groupIdentifiers = groupIdentifiers
         self.groups = groups
         self.nextToken = nextToken
@@ -1550,8 +1505,7 @@ extension ResourceGroupsClientTypes {
         public init(
             groupArn: Swift.String? = nil,
             groupName: Swift.String? = nil
-        )
-        {
+        ) {
             self.groupArn = groupArn
             self.groupName = groupName
         }
@@ -1570,8 +1524,7 @@ public struct ListTagSyncTasksInput: Swift.Sendable {
         filters: [ResourceGroupsClientTypes.ListTagSyncTasksFilter]? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.filters = filters
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -1590,6 +1543,8 @@ extension ResourceGroupsClientTypes {
         public var groupArn: Swift.String?
         /// The name of the application group.
         public var groupName: Swift.String?
+        /// The query you can use to define a resource group or a search for resources. A ResourceQuery specifies both a query Type and a Query string as JSON string objects. See the examples section for example JSON strings. For more information about creating a resource group with a resource query, see [Build queries and groups in Resource Groups](https://docs.aws.amazon.com/ARG/latest/userguide/gettingstarted-query.html) in the Resource Groups User Guide When you combine all of the elements together into a single string, any double quotes that are embedded inside another double quote pair must be escaped by preceding the embedded double quote with a backslash character (\). For example, a complete ResourceQuery parameter must be formatted like the following CLI parameter example: --resource-query '{"Type":"TAG_FILTERS_1_0","Query":"{\"ResourceTypeFilters\":[\"AWS::AllSupported\"],\"TagFilters\":[{\"Key\":\"Stage\",\"Values\":[\"Test\"]}]}"}' In the preceding example, all of the double quote characters in the value part of the Query element must be escaped because the value itself is surrounded by double quotes. For more information, see [Quoting strings](https://docs.aws.amazon.com/cli/latest/userguide/cli-usage-parameters-quoting-strings.html) in the Command Line Interface User Guide. For the complete list of resource types that you can use in the array value for ResourceTypeFilters, see [Resources you can use with Resource Groups and Tag Editor](https://docs.aws.amazon.com/ARG/latest/userguide/supported-resources.html) in the Resource Groups User Guide. For example: "ResourceTypeFilters":["AWS::S3::Bucket", "AWS::EC2::Instance"]
+        public var resourceQuery: ResourceGroupsClientTypes.ResourceQuery?
         /// The Amazon resource name (ARN) of the role assumed by the service to tag and untag resources on your behalf.
         public var roleArn: Swift.String?
         /// The status of the tag-sync task. Valid values include:
@@ -1610,17 +1565,18 @@ extension ResourceGroupsClientTypes {
             errorMessage: Swift.String? = nil,
             groupArn: Swift.String? = nil,
             groupName: Swift.String? = nil,
+            resourceQuery: ResourceGroupsClientTypes.ResourceQuery? = nil,
             roleArn: Swift.String? = nil,
             status: ResourceGroupsClientTypes.TagSyncTaskStatus? = nil,
             tagKey: Swift.String? = nil,
             tagValue: Swift.String? = nil,
             taskArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.createdAt = createdAt
             self.errorMessage = errorMessage
             self.groupArn = groupArn
             self.groupName = groupName
+            self.resourceQuery = resourceQuery
             self.roleArn = roleArn
             self.status = status
             self.tagKey = tagKey
@@ -1639,8 +1595,7 @@ public struct ListTagSyncTasksOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         tagSyncTasks: [ResourceGroupsClientTypes.TagSyncTaskItem]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.tagSyncTasks = tagSyncTasks
     }
@@ -1655,8 +1610,7 @@ public struct PutGroupConfigurationInput: Swift.Sendable {
     public init(
         configuration: [ResourceGroupsClientTypes.GroupConfigurationItem]? = nil,
         group: Swift.String? = nil
-    )
-    {
+    ) {
         self.configuration = configuration
         self.group = group
     }
@@ -1680,8 +1634,7 @@ public struct SearchResourcesInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         resourceQuery: ResourceGroupsClientTypes.ResourceQuery? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.resourceQuery = resourceQuery
@@ -1706,8 +1659,7 @@ public struct SearchResourcesOutput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         queryErrors: [ResourceGroupsClientTypes.QueryError]? = nil,
         resourceIdentifiers: [ResourceGroupsClientTypes.ResourceIdentifier]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.queryErrors = queryErrors
         self.resourceIdentifiers = resourceIdentifiers
@@ -1718,24 +1670,25 @@ public struct StartTagSyncTaskInput: Swift.Sendable {
     /// The Amazon resource name (ARN) or name of the application group for which you want to create a tag-sync task.
     /// This member is required.
     public var group: Swift.String?
+    /// The query you can use to create the tag-sync task. With this method, all resources matching the query are added to the specified application group. A ResourceQuery specifies both a query Type and a Query string as JSON string objects. For more information on defining a resource query for a tag-sync task, see the tag-based query type in [ Types of resource group queries](https://docs.aws.amazon.com/ARG/latest/userguide/gettingstarted-query.html#getting_started-query_types) in Resource Groups User Guide. When using the ResourceQuery parameter, you cannot use the TagKey and TagValue parameters. When you combine all of the elements together into a single string, any double quotes that are embedded inside another double quote pair must be escaped by preceding the embedded double quote with a backslash character (\). For example, a complete ResourceQuery parameter must be formatted like the following CLI parameter example: --resource-query '{"Type":"TAG_FILTERS_1_0","Query":"{\"ResourceTypeFilters\":[\"AWS::AllSupported\"],\"TagFilters\":[{\"Key\":\"Stage\",\"Values\":[\"Test\"]}]}"}' In the preceding example, all of the double quote characters in the value part of the Query element must be escaped because the value itself is surrounded by double quotes. For more information, see [Quoting strings](https://docs.aws.amazon.com/cli/latest/userguide/cli-usage-parameters-quoting-strings.html) in the Command Line Interface User Guide. For the complete list of resource types that you can use in the array value for ResourceTypeFilters, see [Resources you can use with Resource Groups and Tag Editor](https://docs.aws.amazon.com/ARG/latest/userguide/supported-resources.html) in the Resource Groups User Guide. For example: "ResourceTypeFilters":["AWS::S3::Bucket", "AWS::EC2::Instance"]
+    public var resourceQuery: ResourceGroupsClientTypes.ResourceQuery?
     /// The Amazon resource name (ARN) of the role assumed by the service to tag and untag resources on your behalf.
     /// This member is required.
     public var roleArn: Swift.String?
-    /// The tag key. Resources tagged with this tag key-value pair will be added to the application. If a resource with this tag is later untagged, the tag-sync task removes the resource from the application.
-    /// This member is required.
+    /// The tag key. Resources tagged with this tag key-value pair will be added to the application. If a resource with this tag is later untagged, the tag-sync task removes the resource from the application. When using the TagKey parameter, you must also specify the TagValue parameter. If you specify a tag key-value pair, you can't use the ResourceQuery parameter.
     public var tagKey: Swift.String?
-    /// The tag value. Resources tagged with this tag key-value pair will be added to the application. If a resource with this tag is later untagged, the tag-sync task removes the resource from the application.
-    /// This member is required.
+    /// The tag value. Resources tagged with this tag key-value pair will be added to the application. If a resource with this tag is later untagged, the tag-sync task removes the resource from the application. When using the TagValue parameter, you must also specify the TagKey parameter. If you specify a tag key-value pair, you can't use the ResourceQuery parameter.
     public var tagValue: Swift.String?
 
     public init(
         group: Swift.String? = nil,
+        resourceQuery: ResourceGroupsClientTypes.ResourceQuery? = nil,
         roleArn: Swift.String? = nil,
         tagKey: Swift.String? = nil,
         tagValue: Swift.String? = nil
-    )
-    {
+    ) {
         self.group = group
+        self.resourceQuery = resourceQuery
         self.roleArn = roleArn
         self.tagKey = tagKey
         self.tagValue = tagValue
@@ -1747,6 +1700,8 @@ public struct StartTagSyncTaskOutput: Swift.Sendable {
     public var groupArn: Swift.String?
     /// The name of the application group to onboard and sync resources.
     public var groupName: Swift.String?
+    /// The query you can use to define a resource group or a search for resources. A ResourceQuery specifies both a query Type and a Query string as JSON string objects. See the examples section for example JSON strings. For more information about creating a resource group with a resource query, see [Build queries and groups in Resource Groups](https://docs.aws.amazon.com/ARG/latest/userguide/gettingstarted-query.html) in the Resource Groups User Guide When you combine all of the elements together into a single string, any double quotes that are embedded inside another double quote pair must be escaped by preceding the embedded double quote with a backslash character (\). For example, a complete ResourceQuery parameter must be formatted like the following CLI parameter example: --resource-query '{"Type":"TAG_FILTERS_1_0","Query":"{\"ResourceTypeFilters\":[\"AWS::AllSupported\"],\"TagFilters\":[{\"Key\":\"Stage\",\"Values\":[\"Test\"]}]}"}' In the preceding example, all of the double quote characters in the value part of the Query element must be escaped because the value itself is surrounded by double quotes. For more information, see [Quoting strings](https://docs.aws.amazon.com/cli/latest/userguide/cli-usage-parameters-quoting-strings.html) in the Command Line Interface User Guide. For the complete list of resource types that you can use in the array value for ResourceTypeFilters, see [Resources you can use with Resource Groups and Tag Editor](https://docs.aws.amazon.com/ARG/latest/userguide/supported-resources.html) in the Resource Groups User Guide. For example: "ResourceTypeFilters":["AWS::S3::Bucket", "AWS::EC2::Instance"]
+    public var resourceQuery: ResourceGroupsClientTypes.ResourceQuery?
     /// The Amazon resource name (ARN) of the role assumed by the service to tag and untag resources on your behalf.
     public var roleArn: Swift.String?
     /// The tag key of the tag-sync task.
@@ -1759,14 +1714,15 @@ public struct StartTagSyncTaskOutput: Swift.Sendable {
     public init(
         groupArn: Swift.String? = nil,
         groupName: Swift.String? = nil,
+        resourceQuery: ResourceGroupsClientTypes.ResourceQuery? = nil,
         roleArn: Swift.String? = nil,
         tagKey: Swift.String? = nil,
         tagValue: Swift.String? = nil,
         taskArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.groupArn = groupArn
         self.groupName = groupName
+        self.resourceQuery = resourceQuery
         self.roleArn = roleArn
         self.tagKey = tagKey
         self.tagValue = tagValue
@@ -1785,8 +1741,7 @@ public struct TagInput: Swift.Sendable {
     public init(
         arn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.tags = tags
     }
@@ -1801,8 +1756,7 @@ public struct TagOutput: Swift.Sendable {
     public init(
         arn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.tags = tags
     }
@@ -1819,8 +1773,7 @@ public struct UngroupResourcesInput: Swift.Sendable {
     public init(
         group: Swift.String? = nil,
         resourceArns: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.group = group
         self.resourceArns = resourceArns
     }
@@ -1838,8 +1791,7 @@ public struct UngroupResourcesOutput: Swift.Sendable {
         failed: [ResourceGroupsClientTypes.FailedResource]? = nil,
         pending: [ResourceGroupsClientTypes.PendingResource]? = nil,
         succeeded: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.failed = failed
         self.pending = pending
         self.succeeded = succeeded
@@ -1857,8 +1809,7 @@ public struct UntagInput: Swift.Sendable {
     public init(
         arn: Swift.String? = nil,
         keys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.keys = keys
     }
@@ -1873,8 +1824,7 @@ public struct UntagOutput: Swift.Sendable {
     public init(
         arn: Swift.String? = nil,
         keys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.keys = keys
     }
@@ -1886,8 +1836,7 @@ public struct UpdateAccountSettingsInput: Swift.Sendable {
 
     public init(
         groupLifecycleEventsDesiredStatus: ResourceGroupsClientTypes.GroupLifecycleEventsDesiredStatus? = nil
-    )
-    {
+    ) {
         self.groupLifecycleEventsDesiredStatus = groupLifecycleEventsDesiredStatus
     }
 }
@@ -1898,8 +1847,7 @@ public struct UpdateAccountSettingsOutput: Swift.Sendable {
 
     public init(
         accountSettings: ResourceGroupsClientTypes.AccountSettings? = nil
-    )
-    {
+    ) {
         self.accountSettings = accountSettings
     }
 }
@@ -1926,8 +1874,7 @@ public struct UpdateGroupInput: Swift.Sendable {
         group: Swift.String? = nil,
         groupName: Swift.String? = nil,
         owner: Swift.String? = nil
-    )
-    {
+    ) {
         self.criticality = criticality
         self.description = description
         self.displayName = displayName
@@ -1943,8 +1890,7 @@ public struct UpdateGroupOutput: Swift.Sendable {
 
     public init(
         group: ResourceGroupsClientTypes.Group? = nil
-    )
-    {
+    ) {
         self.group = group
     }
 }
@@ -1963,8 +1909,7 @@ public struct UpdateGroupQueryInput: Swift.Sendable {
         group: Swift.String? = nil,
         groupName: Swift.String? = nil,
         resourceQuery: ResourceGroupsClientTypes.ResourceQuery? = nil
-    )
-    {
+    ) {
         self.group = group
         self.groupName = groupName
         self.resourceQuery = resourceQuery
@@ -1977,8 +1922,7 @@ public struct UpdateGroupQueryOutput: Swift.Sendable {
 
     public init(
         groupQuery: ResourceGroupsClientTypes.GroupQuery? = nil
-    )
-    {
+    ) {
         self.groupQuery = groupQuery
     }
 }
@@ -2309,6 +2253,7 @@ extension StartTagSyncTaskInput {
     static func write(value: StartTagSyncTaskInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["Group"].write(value.group)
+        try writer["ResourceQuery"].write(value.resourceQuery, with: ResourceGroupsClientTypes.ResourceQuery.write(value:to:))
         try writer["RoleArn"].write(value.roleArn)
         try writer["TagKey"].write(value.tagKey)
         try writer["TagValue"].write(value.tagValue)
@@ -2477,6 +2422,7 @@ extension GetTagSyncTaskOutput {
         value.errorMessage = try reader["ErrorMessage"].readIfPresent()
         value.groupArn = try reader["GroupArn"].readIfPresent()
         value.groupName = try reader["GroupName"].readIfPresent()
+        value.resourceQuery = try reader["ResourceQuery"].readIfPresent(with: ResourceGroupsClientTypes.ResourceQuery.read(from:))
         value.roleArn = try reader["RoleArn"].readIfPresent()
         value.status = try reader["Status"].readIfPresent()
         value.tagKey = try reader["TagKey"].readIfPresent()
@@ -2586,6 +2532,7 @@ extension StartTagSyncTaskOutput {
         var value = StartTagSyncTaskOutput()
         value.groupArn = try reader["GroupArn"].readIfPresent()
         value.groupName = try reader["GroupName"].readIfPresent()
+        value.resourceQuery = try reader["ResourceQuery"].readIfPresent(with: ResourceGroupsClientTypes.ResourceQuery.read(from:))
         value.roleArn = try reader["RoleArn"].readIfPresent()
         value.tagKey = try reader["TagKey"].readIfPresent()
         value.tagValue = try reader["TagValue"].readIfPresent()
@@ -2675,7 +2622,7 @@ enum CancelTagSyncTaskOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -2694,7 +2641,7 @@ enum CreateGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -2712,7 +2659,7 @@ enum DeleteGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -2731,7 +2678,7 @@ enum GetAccountSettingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -2749,7 +2696,7 @@ enum GetGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -2768,7 +2715,7 @@ enum GetGroupConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -2787,7 +2734,7 @@ enum GetGroupQueryOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -2806,7 +2753,7 @@ enum GetTagsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -2825,7 +2772,7 @@ enum GetTagSyncTaskOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -2845,7 +2792,7 @@ enum GroupResourcesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -2864,7 +2811,7 @@ enum ListGroupingStatusesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -2882,7 +2829,7 @@ enum ListGroupResourcesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -2902,7 +2849,7 @@ enum ListGroupsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -2920,7 +2867,7 @@ enum ListTagSyncTasksOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -2939,7 +2886,7 @@ enum PutGroupConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -2958,7 +2905,7 @@ enum SearchResourcesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -2977,7 +2924,7 @@ enum StartTagSyncTaskOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -2997,7 +2944,7 @@ enum TagOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3016,7 +2963,7 @@ enum UngroupResourcesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3035,7 +2982,7 @@ enum UntagOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3054,7 +3001,7 @@ enum UpdateAccountSettingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3072,7 +3019,7 @@ enum UpdateGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3091,7 +3038,7 @@ enum UpdateGroupQueryOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3105,35 +3052,9 @@ enum UpdateGroupQueryOutputError {
     }
 }
 
-extension ForbiddenException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ForbiddenException {
-        let reader = baseError.errorBodyReader
-        var value = ForbiddenException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension TooManyRequestsException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> TooManyRequestsException {
-        let reader = baseError.errorBodyReader
-        var value = TooManyRequestsException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension BadRequestException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> BadRequestException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> BadRequestException {
         let reader = baseError.errorBodyReader
         var value = BadRequestException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -3144,11 +3065,11 @@ extension BadRequestException {
     }
 }
 
-extension MethodNotAllowedException {
+extension ForbiddenException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> MethodNotAllowedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ForbiddenException {
         let reader = baseError.errorBodyReader
-        var value = MethodNotAllowedException()
+        var value = ForbiddenException()
         value.properties.message = try reader["Message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -3159,7 +3080,7 @@ extension MethodNotAllowedException {
 
 extension InternalServerErrorException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerErrorException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerErrorException {
         let reader = baseError.errorBodyReader
         var value = InternalServerErrorException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -3170,9 +3091,35 @@ extension InternalServerErrorException {
     }
 }
 
+extension MethodNotAllowedException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> MethodNotAllowedException {
+        let reader = baseError.errorBodyReader
+        var value = MethodNotAllowedException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension TooManyRequestsException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> TooManyRequestsException {
+        let reader = baseError.errorBodyReader
+        var value = TooManyRequestsException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension UnauthorizedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> UnauthorizedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> UnauthorizedException {
         let reader = baseError.errorBodyReader
         var value = UnauthorizedException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -3185,13 +3132,37 @@ extension UnauthorizedException {
 
 extension NotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> NotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> NotFoundException {
         let reader = baseError.errorBodyReader
         var value = NotFoundException()
         value.properties.message = try reader["Message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
+        return value
+    }
+}
+
+extension ResourceGroupsClientTypes.AccountSettings {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ResourceGroupsClientTypes.AccountSettings {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ResourceGroupsClientTypes.AccountSettings()
+        value.groupLifecycleEventsDesiredStatus = try reader["GroupLifecycleEventsDesiredStatus"].readIfPresent()
+        value.groupLifecycleEventsStatus = try reader["GroupLifecycleEventsStatus"].readIfPresent()
+        value.groupLifecycleEventsStatusMessage = try reader["GroupLifecycleEventsStatusMessage"].readIfPresent()
+        return value
+    }
+}
+
+extension ResourceGroupsClientTypes.FailedResource {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ResourceGroupsClientTypes.FailedResource {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ResourceGroupsClientTypes.FailedResource()
+        value.resourceArn = try reader["ResourceArn"].readIfPresent()
+        value.errorMessage = try reader["ErrorMessage"].readIfPresent()
+        value.errorCode = try reader["ErrorCode"].readIfPresent()
         return value
     }
 }
@@ -3208,23 +3179,6 @@ extension ResourceGroupsClientTypes.Group {
         value.owner = try reader["Owner"].readIfPresent()
         value.displayName = try reader["DisplayName"].readIfPresent()
         value.applicationTag = try reader["ApplicationTag"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension ResourceGroupsClientTypes.ResourceQuery {
-
-    static func write(value: ResourceGroupsClientTypes.ResourceQuery?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Query"].write(value.query)
-        try writer["Type"].write(value.type)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ResourceGroupsClientTypes.ResourceQuery {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ResourceGroupsClientTypes.ResourceQuery()
-        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
-        value.query = try reader["Query"].readIfPresent() ?? ""
         return value
     }
 }
@@ -3276,47 +3230,26 @@ extension ResourceGroupsClientTypes.GroupConfigurationParameter {
     }
 }
 
-extension ResourceGroupsClientTypes.AccountSettings {
+extension ResourceGroupsClientTypes.GroupFilter {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ResourceGroupsClientTypes.AccountSettings {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ResourceGroupsClientTypes.AccountSettings()
-        value.groupLifecycleEventsDesiredStatus = try reader["GroupLifecycleEventsDesiredStatus"].readIfPresent()
-        value.groupLifecycleEventsStatus = try reader["GroupLifecycleEventsStatus"].readIfPresent()
-        value.groupLifecycleEventsStatusMessage = try reader["GroupLifecycleEventsStatusMessage"].readIfPresent()
-        return value
+    static func write(value: ResourceGroupsClientTypes.GroupFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Name"].write(value.name)
+        try writer["Values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
 
-extension ResourceGroupsClientTypes.GroupQuery {
+extension ResourceGroupsClientTypes.GroupIdentifier {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ResourceGroupsClientTypes.GroupQuery {
+    static func read(from reader: SmithyJSON.Reader) throws -> ResourceGroupsClientTypes.GroupIdentifier {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ResourceGroupsClientTypes.GroupQuery()
-        value.groupName = try reader["GroupName"].readIfPresent() ?? ""
-        value.resourceQuery = try reader["ResourceQuery"].readIfPresent(with: ResourceGroupsClientTypes.ResourceQuery.read(from:))
-        return value
-    }
-}
-
-extension ResourceGroupsClientTypes.FailedResource {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ResourceGroupsClientTypes.FailedResource {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ResourceGroupsClientTypes.FailedResource()
-        value.resourceArn = try reader["ResourceArn"].readIfPresent()
-        value.errorMessage = try reader["ErrorMessage"].readIfPresent()
-        value.errorCode = try reader["ErrorCode"].readIfPresent()
-        return value
-    }
-}
-
-extension ResourceGroupsClientTypes.PendingResource {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ResourceGroupsClientTypes.PendingResource {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ResourceGroupsClientTypes.PendingResource()
-        value.resourceArn = try reader["ResourceArn"].readIfPresent()
+        var value = ResourceGroupsClientTypes.GroupIdentifier()
+        value.groupName = try reader["GroupName"].readIfPresent()
+        value.groupArn = try reader["GroupArn"].readIfPresent()
+        value.description = try reader["Description"].readIfPresent()
+        value.criticality = try reader["Criticality"].readIfPresent()
+        value.owner = try reader["Owner"].readIfPresent()
+        value.displayName = try reader["DisplayName"].readIfPresent()
         return value
     }
 }
@@ -3336,6 +3269,26 @@ extension ResourceGroupsClientTypes.GroupingStatusesItem {
     }
 }
 
+extension ResourceGroupsClientTypes.GroupQuery {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ResourceGroupsClientTypes.GroupQuery {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ResourceGroupsClientTypes.GroupQuery()
+        value.groupName = try reader["GroupName"].readIfPresent() ?? ""
+        value.resourceQuery = try reader["ResourceQuery"].readIfPresent(with: ResourceGroupsClientTypes.ResourceQuery.read(from:))
+        return value
+    }
+}
+
+extension ResourceGroupsClientTypes.ListGroupingStatusesFilter {
+
+    static func write(value: ResourceGroupsClientTypes.ListGroupingStatusesFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Name"].write(value.name)
+        try writer["Values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
 extension ResourceGroupsClientTypes.ListGroupResourcesItem {
 
     static func read(from reader: SmithyJSON.Reader) throws -> ResourceGroupsClientTypes.ListGroupResourcesItem {
@@ -3347,23 +3300,21 @@ extension ResourceGroupsClientTypes.ListGroupResourcesItem {
     }
 }
 
-extension ResourceGroupsClientTypes.ResourceStatus {
+extension ResourceGroupsClientTypes.ListTagSyncTasksFilter {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ResourceGroupsClientTypes.ResourceStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ResourceGroupsClientTypes.ResourceStatus()
-        value.name = try reader["Name"].readIfPresent()
-        return value
+    static func write(value: ResourceGroupsClientTypes.ListTagSyncTasksFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["GroupArn"].write(value.groupArn)
+        try writer["GroupName"].write(value.groupName)
     }
 }
 
-extension ResourceGroupsClientTypes.ResourceIdentifier {
+extension ResourceGroupsClientTypes.PendingResource {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ResourceGroupsClientTypes.ResourceIdentifier {
+    static func read(from reader: SmithyJSON.Reader) throws -> ResourceGroupsClientTypes.PendingResource {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ResourceGroupsClientTypes.ResourceIdentifier()
+        var value = ResourceGroupsClientTypes.PendingResource()
         value.resourceArn = try reader["ResourceArn"].readIfPresent()
-        value.resourceType = try reader["ResourceType"].readIfPresent()
         return value
     }
 }
@@ -3379,17 +3330,49 @@ extension ResourceGroupsClientTypes.QueryError {
     }
 }
 
-extension ResourceGroupsClientTypes.GroupIdentifier {
+extension ResourceGroupsClientTypes.ResourceFilter {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ResourceGroupsClientTypes.GroupIdentifier {
+    static func write(value: ResourceGroupsClientTypes.ResourceFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Name"].write(value.name)
+        try writer["Values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension ResourceGroupsClientTypes.ResourceIdentifier {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ResourceGroupsClientTypes.ResourceIdentifier {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ResourceGroupsClientTypes.GroupIdentifier()
-        value.groupName = try reader["GroupName"].readIfPresent()
-        value.groupArn = try reader["GroupArn"].readIfPresent()
-        value.description = try reader["Description"].readIfPresent()
-        value.criticality = try reader["Criticality"].readIfPresent()
-        value.owner = try reader["Owner"].readIfPresent()
-        value.displayName = try reader["DisplayName"].readIfPresent()
+        var value = ResourceGroupsClientTypes.ResourceIdentifier()
+        value.resourceArn = try reader["ResourceArn"].readIfPresent()
+        value.resourceType = try reader["ResourceType"].readIfPresent()
+        return value
+    }
+}
+
+extension ResourceGroupsClientTypes.ResourceQuery {
+
+    static func write(value: ResourceGroupsClientTypes.ResourceQuery?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Query"].write(value.query)
+        try writer["Type"].write(value.type)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ResourceGroupsClientTypes.ResourceQuery {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ResourceGroupsClientTypes.ResourceQuery()
+        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
+        value.query = try reader["Query"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension ResourceGroupsClientTypes.ResourceStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ResourceGroupsClientTypes.ResourceStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ResourceGroupsClientTypes.ResourceStatus()
+        value.name = try reader["Name"].readIfPresent()
         return value
     }
 }
@@ -3404,47 +3387,12 @@ extension ResourceGroupsClientTypes.TagSyncTaskItem {
         value.taskArn = try reader["TaskArn"].readIfPresent()
         value.tagKey = try reader["TagKey"].readIfPresent()
         value.tagValue = try reader["TagValue"].readIfPresent()
+        value.resourceQuery = try reader["ResourceQuery"].readIfPresent(with: ResourceGroupsClientTypes.ResourceQuery.read(from:))
         value.roleArn = try reader["RoleArn"].readIfPresent()
         value.status = try reader["Status"].readIfPresent()
         value.errorMessage = try reader["ErrorMessage"].readIfPresent()
         value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         return value
-    }
-}
-
-extension ResourceGroupsClientTypes.ListGroupingStatusesFilter {
-
-    static func write(value: ResourceGroupsClientTypes.ListGroupingStatusesFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Name"].write(value.name)
-        try writer["Values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension ResourceGroupsClientTypes.ResourceFilter {
-
-    static func write(value: ResourceGroupsClientTypes.ResourceFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Name"].write(value.name)
-        try writer["Values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension ResourceGroupsClientTypes.GroupFilter {
-
-    static func write(value: ResourceGroupsClientTypes.GroupFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Name"].write(value.name)
-        try writer["Values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension ResourceGroupsClientTypes.ListTagSyncTasksFilter {
-
-    static func write(value: ResourceGroupsClientTypes.ListTagSyncTasksFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["GroupArn"].write(value.groupArn)
-        try writer["GroupName"].write(value.groupName)
     }
 }
 

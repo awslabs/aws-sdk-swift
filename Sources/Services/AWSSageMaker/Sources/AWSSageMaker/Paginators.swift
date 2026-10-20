@@ -12,6 +12,72 @@ import protocol ClientRuntime.PaginateToken
 import struct ClientRuntime.PaginatorSequence
 
 extension SageMakerClient {
+    /// Paginate over `[CreateHubContentPresignedUrlsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[CreateHubContentPresignedUrlsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `CreateHubContentPresignedUrlsOutput`
+    public func createHubContentPresignedUrlsPaginated(input: CreateHubContentPresignedUrlsInput) -> ClientRuntime.PaginatorSequence<CreateHubContentPresignedUrlsInput, CreateHubContentPresignedUrlsOutput> {
+        return ClientRuntime.PaginatorSequence<CreateHubContentPresignedUrlsInput, CreateHubContentPresignedUrlsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.createHubContentPresignedUrls(input:))
+    }
+}
+
+extension CreateHubContentPresignedUrlsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> CreateHubContentPresignedUrlsInput {
+        return CreateHubContentPresignedUrlsInput(
+            accessConfig: self.accessConfig,
+            hubContentName: self.hubContentName,
+            hubContentType: self.hubContentType,
+            hubContentVersion: self.hubContentVersion,
+            hubName: self.hubName,
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == CreateHubContentPresignedUrlsInput, OperationStackOutput == CreateHubContentPresignedUrlsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `createHubContentPresignedUrlsPaginated`
+    /// to access the nested member `[SageMakerClientTypes.AuthorizedUrl]`
+    /// - Returns: `[SageMakerClientTypes.AuthorizedUrl]`
+    public func authorizedUrlConfigs() async throws -> [SageMakerClientTypes.AuthorizedUrl] {
+        return try await self.asyncCompactMap { item in item.authorizedUrlConfigs }
+    }
+}
+extension SageMakerClient {
+    /// Paginate over `[DescribeTrainingPlanExtensionHistoryOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[DescribeTrainingPlanExtensionHistoryInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `DescribeTrainingPlanExtensionHistoryOutput`
+    public func describeTrainingPlanExtensionHistoryPaginated(input: DescribeTrainingPlanExtensionHistoryInput) -> ClientRuntime.PaginatorSequence<DescribeTrainingPlanExtensionHistoryInput, DescribeTrainingPlanExtensionHistoryOutput> {
+        return ClientRuntime.PaginatorSequence<DescribeTrainingPlanExtensionHistoryInput, DescribeTrainingPlanExtensionHistoryOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.describeTrainingPlanExtensionHistory(input:))
+    }
+}
+
+extension DescribeTrainingPlanExtensionHistoryInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> DescribeTrainingPlanExtensionHistoryInput {
+        return DescribeTrainingPlanExtensionHistoryInput(
+            maxResults: self.maxResults,
+            nextToken: token,
+            trainingPlanArn: self.trainingPlanArn
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == DescribeTrainingPlanExtensionHistoryInput, OperationStackOutput == DescribeTrainingPlanExtensionHistoryOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `describeTrainingPlanExtensionHistoryPaginated`
+    /// to access the nested member `[SageMakerClientTypes.TrainingPlanExtension]`
+    /// - Returns: `[SageMakerClientTypes.TrainingPlanExtension]`
+    public func trainingPlanExtensions() async throws -> [SageMakerClientTypes.TrainingPlanExtension] {
+        return try await self.asyncCompactMap { item in item.trainingPlanExtensions }
+    }
+}
+extension SageMakerClient {
     /// Paginate over `[ListActionsOutput]` results.
     ///
     /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
@@ -45,6 +111,113 @@ extension PaginatorSequence where OperationStackInput == ListActionsInput, Opera
     /// - Returns: `[SageMakerClientTypes.ActionSummary]`
     public func actionSummaries() async throws -> [SageMakerClientTypes.ActionSummary] {
         return try await self.asyncCompactMap { item in item.actionSummaries }
+    }
+}
+extension SageMakerClient {
+    /// Paginate over `[ListAIBenchmarkJobsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListAIBenchmarkJobsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListAIBenchmarkJobsOutput`
+    public func listAIBenchmarkJobsPaginated(input: ListAIBenchmarkJobsInput) -> ClientRuntime.PaginatorSequence<ListAIBenchmarkJobsInput, ListAIBenchmarkJobsOutput> {
+        return ClientRuntime.PaginatorSequence<ListAIBenchmarkJobsInput, ListAIBenchmarkJobsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listAIBenchmarkJobs(input:))
+    }
+}
+
+extension ListAIBenchmarkJobsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListAIBenchmarkJobsInput {
+        return ListAIBenchmarkJobsInput(
+            creationTimeAfter: self.creationTimeAfter,
+            creationTimeBefore: self.creationTimeBefore,
+            maxResults: self.maxResults,
+            nameContains: self.nameContains,
+            nextToken: token,
+            sortBy: self.sortBy,
+            sortOrder: self.sortOrder,
+            statusEquals: self.statusEquals
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListAIBenchmarkJobsInput, OperationStackOutput == ListAIBenchmarkJobsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listAIBenchmarkJobsPaginated`
+    /// to access the nested member `[SageMakerClientTypes.AIBenchmarkJobSummary]`
+    /// - Returns: `[SageMakerClientTypes.AIBenchmarkJobSummary]`
+    public func aiBenchmarkJobs() async throws -> [SageMakerClientTypes.AIBenchmarkJobSummary] {
+        return try await self.asyncCompactMap { item in item.aiBenchmarkJobs }
+    }
+}
+extension SageMakerClient {
+    /// Paginate over `[ListAIRecommendationJobsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListAIRecommendationJobsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListAIRecommendationJobsOutput`
+    public func listAIRecommendationJobsPaginated(input: ListAIRecommendationJobsInput) -> ClientRuntime.PaginatorSequence<ListAIRecommendationJobsInput, ListAIRecommendationJobsOutput> {
+        return ClientRuntime.PaginatorSequence<ListAIRecommendationJobsInput, ListAIRecommendationJobsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listAIRecommendationJobs(input:))
+    }
+}
+
+extension ListAIRecommendationJobsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListAIRecommendationJobsInput {
+        return ListAIRecommendationJobsInput(
+            creationTimeAfter: self.creationTimeAfter,
+            creationTimeBefore: self.creationTimeBefore,
+            maxResults: self.maxResults,
+            nameContains: self.nameContains,
+            nextToken: token,
+            sortBy: self.sortBy,
+            sortOrder: self.sortOrder,
+            statusEquals: self.statusEquals
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListAIRecommendationJobsInput, OperationStackOutput == ListAIRecommendationJobsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listAIRecommendationJobsPaginated`
+    /// to access the nested member `[SageMakerClientTypes.AIRecommendationJobSummary]`
+    /// - Returns: `[SageMakerClientTypes.AIRecommendationJobSummary]`
+    public func aiRecommendationJobs() async throws -> [SageMakerClientTypes.AIRecommendationJobSummary] {
+        return try await self.asyncCompactMap { item in item.aiRecommendationJobs }
+    }
+}
+extension SageMakerClient {
+    /// Paginate over `[ListAIWorkloadConfigsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListAIWorkloadConfigsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListAIWorkloadConfigsOutput`
+    public func listAIWorkloadConfigsPaginated(input: ListAIWorkloadConfigsInput) -> ClientRuntime.PaginatorSequence<ListAIWorkloadConfigsInput, ListAIWorkloadConfigsOutput> {
+        return ClientRuntime.PaginatorSequence<ListAIWorkloadConfigsInput, ListAIWorkloadConfigsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listAIWorkloadConfigs(input:))
+    }
+}
+
+extension ListAIWorkloadConfigsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListAIWorkloadConfigsInput {
+        return ListAIWorkloadConfigsInput(
+            creationTimeAfter: self.creationTimeAfter,
+            creationTimeBefore: self.creationTimeBefore,
+            maxResults: self.maxResults,
+            nameContains: self.nameContains,
+            nextToken: token,
+            sortBy: self.sortBy,
+            sortOrder: self.sortOrder
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListAIWorkloadConfigsInput, OperationStackOutput == ListAIWorkloadConfigsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listAIWorkloadConfigsPaginated`
+    /// to access the nested member `[SageMakerClientTypes.AIWorkloadConfigSummary]`
+    /// - Returns: `[SageMakerClientTypes.AIWorkloadConfigSummary]`
+    public func aiWorkloadConfigs() async throws -> [SageMakerClientTypes.AIWorkloadConfigSummary] {
+        return try await self.asyncCompactMap { item in item.aiWorkloadConfigs }
     }
 }
 extension SageMakerClient {
@@ -336,6 +509,154 @@ extension PaginatorSequence where OperationStackInput == ListCandidatesForAutoML
     }
 }
 extension SageMakerClient {
+    /// Paginate over `[ListClusterEventsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListClusterEventsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListClusterEventsOutput`
+    public func listClusterEventsPaginated(input: ListClusterEventsInput) -> ClientRuntime.PaginatorSequence<ListClusterEventsInput, ListClusterEventsOutput> {
+        return ClientRuntime.PaginatorSequence<ListClusterEventsInput, ListClusterEventsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listClusterEvents(input:))
+    }
+}
+
+extension ListClusterEventsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListClusterEventsInput {
+        return ListClusterEventsInput(
+            clusterName: self.clusterName,
+            eventTimeAfter: self.eventTimeAfter,
+            eventTimeBefore: self.eventTimeBefore,
+            instanceGroupName: self.instanceGroupName,
+            maxResults: self.maxResults,
+            nextToken: token,
+            nodeId: self.nodeId,
+            resourceType: self.resourceType,
+            sortBy: self.sortBy,
+            sortOrder: self.sortOrder
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListClusterEventsInput, OperationStackOutput == ListClusterEventsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listClusterEventsPaginated`
+    /// to access the nested member `[SageMakerClientTypes.ClusterEventSummary]`
+    /// - Returns: `[SageMakerClientTypes.ClusterEventSummary]`
+    public func events() async throws -> [SageMakerClientTypes.ClusterEventSummary] {
+        return try await self.asyncCompactMap { item in item.events }
+    }
+}
+extension SageMakerClient {
+    /// Paginate over `[ListClusterNodesOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListClusterNodesInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListClusterNodesOutput`
+    public func listClusterNodesPaginated(input: ListClusterNodesInput) -> ClientRuntime.PaginatorSequence<ListClusterNodesInput, ListClusterNodesOutput> {
+        return ClientRuntime.PaginatorSequence<ListClusterNodesInput, ListClusterNodesOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listClusterNodes(input:))
+    }
+}
+
+extension ListClusterNodesInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListClusterNodesInput {
+        return ListClusterNodesInput(
+            clusterName: self.clusterName,
+            creationTimeAfter: self.creationTimeAfter,
+            creationTimeBefore: self.creationTimeBefore,
+            includeNodeLogicalIds: self.includeNodeLogicalIds,
+            instanceGroupNameContains: self.instanceGroupNameContains,
+            maxResults: self.maxResults,
+            nextToken: token,
+            sortBy: self.sortBy,
+            sortOrder: self.sortOrder
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListClusterNodesInput, OperationStackOutput == ListClusterNodesOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listClusterNodesPaginated`
+    /// to access the nested member `[SageMakerClientTypes.ClusterNodeSummary]`
+    /// - Returns: `[SageMakerClientTypes.ClusterNodeSummary]`
+    public func clusterNodeSummaries() async throws -> [SageMakerClientTypes.ClusterNodeSummary] {
+        return try await self.asyncCompactMap { item in item.clusterNodeSummaries }
+    }
+}
+extension SageMakerClient {
+    /// Paginate over `[ListClustersOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListClustersInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListClustersOutput`
+    public func listClustersPaginated(input: ListClustersInput) -> ClientRuntime.PaginatorSequence<ListClustersInput, ListClustersOutput> {
+        return ClientRuntime.PaginatorSequence<ListClustersInput, ListClustersOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listClusters(input:))
+    }
+}
+
+extension ListClustersInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListClustersInput {
+        return ListClustersInput(
+            creationTimeAfter: self.creationTimeAfter,
+            creationTimeBefore: self.creationTimeBefore,
+            maxResults: self.maxResults,
+            nameContains: self.nameContains,
+            nextToken: token,
+            sortBy: self.sortBy,
+            sortOrder: self.sortOrder,
+            trainingPlanArn: self.trainingPlanArn
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListClustersInput, OperationStackOutput == ListClustersOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listClustersPaginated`
+    /// to access the nested member `[SageMakerClientTypes.ClusterSummary]`
+    /// - Returns: `[SageMakerClientTypes.ClusterSummary]`
+    public func clusterSummaries() async throws -> [SageMakerClientTypes.ClusterSummary] {
+        return try await self.asyncCompactMap { item in item.clusterSummaries }
+    }
+}
+extension SageMakerClient {
+    /// Paginate over `[ListClusterSchedulerConfigsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListClusterSchedulerConfigsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListClusterSchedulerConfigsOutput`
+    public func listClusterSchedulerConfigsPaginated(input: ListClusterSchedulerConfigsInput) -> ClientRuntime.PaginatorSequence<ListClusterSchedulerConfigsInput, ListClusterSchedulerConfigsOutput> {
+        return ClientRuntime.PaginatorSequence<ListClusterSchedulerConfigsInput, ListClusterSchedulerConfigsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listClusterSchedulerConfigs(input:))
+    }
+}
+
+extension ListClusterSchedulerConfigsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListClusterSchedulerConfigsInput {
+        return ListClusterSchedulerConfigsInput(
+            clusterArn: self.clusterArn,
+            createdAfter: self.createdAfter,
+            createdBefore: self.createdBefore,
+            maxResults: self.maxResults,
+            nameContains: self.nameContains,
+            nextToken: token,
+            sortBy: self.sortBy,
+            sortOrder: self.sortOrder,
+            status: self.status
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListClusterSchedulerConfigsInput, OperationStackOutput == ListClusterSchedulerConfigsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listClusterSchedulerConfigsPaginated`
+    /// to access the nested member `[SageMakerClientTypes.ClusterSchedulerConfigSummary]`
+    /// - Returns: `[SageMakerClientTypes.ClusterSchedulerConfigSummary]`
+    public func clusterSchedulerConfigSummaries() async throws -> [SageMakerClientTypes.ClusterSchedulerConfigSummary] {
+        return try await self.asyncCompactMap { item in item.clusterSchedulerConfigSummaries }
+    }
+}
+extension SageMakerClient {
     /// Paginate over `[ListCodeRepositoriesOutput]` results.
     ///
     /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
@@ -408,6 +729,43 @@ extension PaginatorSequence where OperationStackInput == ListCompilationJobsInpu
     /// - Returns: `[SageMakerClientTypes.CompilationJobSummary]`
     public func compilationJobSummaries() async throws -> [SageMakerClientTypes.CompilationJobSummary] {
         return try await self.asyncCompactMap { item in item.compilationJobSummaries }
+    }
+}
+extension SageMakerClient {
+    /// Paginate over `[ListComputeQuotasOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListComputeQuotasInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListComputeQuotasOutput`
+    public func listComputeQuotasPaginated(input: ListComputeQuotasInput) -> ClientRuntime.PaginatorSequence<ListComputeQuotasInput, ListComputeQuotasOutput> {
+        return ClientRuntime.PaginatorSequence<ListComputeQuotasInput, ListComputeQuotasOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listComputeQuotas(input:))
+    }
+}
+
+extension ListComputeQuotasInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListComputeQuotasInput {
+        return ListComputeQuotasInput(
+            clusterArn: self.clusterArn,
+            createdAfter: self.createdAfter,
+            createdBefore: self.createdBefore,
+            maxResults: self.maxResults,
+            nameContains: self.nameContains,
+            nextToken: token,
+            sortBy: self.sortBy,
+            sortOrder: self.sortOrder,
+            status: self.status
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListComputeQuotasInput, OperationStackOutput == ListComputeQuotasOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listComputeQuotasPaginated`
+    /// to access the nested member `[SageMakerClientTypes.ComputeQuotaSummary]`
+    /// - Returns: `[SageMakerClientTypes.ComputeQuotaSummary]`
+    public func computeQuotaSummaries() async throws -> [SageMakerClientTypes.ComputeQuotaSummary] {
+        return try await self.asyncCompactMap { item in item.computeQuotaSummaries }
     }
 }
 extension SageMakerClient {
@@ -1134,6 +1492,76 @@ extension PaginatorSequence where OperationStackInput == ListInferenceRecommenda
     }
 }
 extension SageMakerClient {
+    /// Paginate over `[ListJobsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListJobsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListJobsOutput`
+    public func listJobsPaginated(input: ListJobsInput) -> ClientRuntime.PaginatorSequence<ListJobsInput, ListJobsOutput> {
+        return ClientRuntime.PaginatorSequence<ListJobsInput, ListJobsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listJobs(input:))
+    }
+}
+
+extension ListJobsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListJobsInput {
+        return ListJobsInput(
+            creationTimeAfter: self.creationTimeAfter,
+            creationTimeBefore: self.creationTimeBefore,
+            jobCategory: self.jobCategory,
+            lastModifiedTimeAfter: self.lastModifiedTimeAfter,
+            lastModifiedTimeBefore: self.lastModifiedTimeBefore,
+            maxResults: self.maxResults,
+            nameContains: self.nameContains,
+            nextToken: token,
+            sortBy: self.sortBy,
+            sortOrder: self.sortOrder,
+            statusEquals: self.statusEquals
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListJobsInput, OperationStackOutput == ListJobsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listJobsPaginated`
+    /// to access the nested member `[SageMakerClientTypes.JobSummary]`
+    /// - Returns: `[SageMakerClientTypes.JobSummary]`
+    public func jobSummaries() async throws -> [SageMakerClientTypes.JobSummary] {
+        return try await self.asyncCompactMap { item in item.jobSummaries }
+    }
+}
+extension SageMakerClient {
+    /// Paginate over `[ListJobSchemaVersionsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListJobSchemaVersionsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListJobSchemaVersionsOutput`
+    public func listJobSchemaVersionsPaginated(input: ListJobSchemaVersionsInput) -> ClientRuntime.PaginatorSequence<ListJobSchemaVersionsInput, ListJobSchemaVersionsOutput> {
+        return ClientRuntime.PaginatorSequence<ListJobSchemaVersionsInput, ListJobSchemaVersionsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listJobSchemaVersions(input:))
+    }
+}
+
+extension ListJobSchemaVersionsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListJobSchemaVersionsInput {
+        return ListJobSchemaVersionsInput(
+            jobCategory: self.jobCategory,
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListJobSchemaVersionsInput, OperationStackOutput == ListJobSchemaVersionsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listJobSchemaVersionsPaginated`
+    /// to access the nested member `[SageMakerClientTypes.JobConfigSchemaVersionSummary]`
+    /// - Returns: `[SageMakerClientTypes.JobConfigSchemaVersionSummary]`
+    public func jobConfigSchemas() async throws -> [SageMakerClientTypes.JobConfigSchemaVersionSummary] {
+        return try await self.asyncCompactMap { item in item.jobConfigSchemas }
+    }
+}
+extension SageMakerClient {
     /// Paginate over `[ListLabelingJobsOutput]` results.
     ///
     /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
@@ -1239,6 +1667,44 @@ extension PaginatorSequence where OperationStackInput == ListLineageGroupsInput,
     /// - Returns: `[SageMakerClientTypes.LineageGroupSummary]`
     public func lineageGroupSummaries() async throws -> [SageMakerClientTypes.LineageGroupSummary] {
         return try await self.asyncCompactMap { item in item.lineageGroupSummaries }
+    }
+}
+extension SageMakerClient {
+    /// Paginate over `[ListMlflowAppsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListMlflowAppsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListMlflowAppsOutput`
+    public func listMlflowAppsPaginated(input: ListMlflowAppsInput) -> ClientRuntime.PaginatorSequence<ListMlflowAppsInput, ListMlflowAppsOutput> {
+        return ClientRuntime.PaginatorSequence<ListMlflowAppsInput, ListMlflowAppsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listMlflowApps(input:))
+    }
+}
+
+extension ListMlflowAppsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListMlflowAppsInput {
+        return ListMlflowAppsInput(
+            accountDefaultStatus: self.accountDefaultStatus,
+            createdAfter: self.createdAfter,
+            createdBefore: self.createdBefore,
+            defaultForDomainId: self.defaultForDomainId,
+            maxResults: self.maxResults,
+            mlflowVersion: self.mlflowVersion,
+            nextToken: token,
+            sortBy: self.sortBy,
+            sortOrder: self.sortOrder,
+            status: self.status
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListMlflowAppsInput, OperationStackOutput == ListMlflowAppsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listMlflowAppsPaginated`
+    /// to access the nested member `[SageMakerClientTypes.MlflowAppSummary]`
+    /// - Returns: `[SageMakerClientTypes.MlflowAppSummary]`
+    public func summaries() async throws -> [SageMakerClientTypes.MlflowAppSummary] {
+        return try await self.asyncCompactMap { item in item.summaries }
     }
 }
 extension SageMakerClient {
@@ -1905,6 +2371,36 @@ extension PaginatorSequence where OperationStackInput == ListOptimizationJobsInp
     }
 }
 extension SageMakerClient {
+    /// Paginate over `[ListPartnerAppsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListPartnerAppsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListPartnerAppsOutput`
+    public func listPartnerAppsPaginated(input: ListPartnerAppsInput) -> ClientRuntime.PaginatorSequence<ListPartnerAppsInput, ListPartnerAppsOutput> {
+        return ClientRuntime.PaginatorSequence<ListPartnerAppsInput, ListPartnerAppsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listPartnerApps(input:))
+    }
+}
+
+extension ListPartnerAppsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListPartnerAppsInput {
+        return ListPartnerAppsInput(
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListPartnerAppsInput, OperationStackOutput == ListPartnerAppsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listPartnerAppsPaginated`
+    /// to access the nested member `[SageMakerClientTypes.PartnerAppSummary]`
+    /// - Returns: `[SageMakerClientTypes.PartnerAppSummary]`
+    public func summaries() async throws -> [SageMakerClientTypes.PartnerAppSummary] {
+        return try await self.asyncCompactMap { item in item.summaries }
+    }
+}
+extension SageMakerClient {
     /// Paginate over `[ListPipelineExecutionsOutput]` results.
     ///
     /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
@@ -2035,6 +2531,40 @@ extension PaginatorSequence where OperationStackInput == ListPipelinesInput, Ope
     /// - Returns: `[SageMakerClientTypes.PipelineSummary]`
     public func pipelineSummaries() async throws -> [SageMakerClientTypes.PipelineSummary] {
         return try await self.asyncCompactMap { item in item.pipelineSummaries }
+    }
+}
+extension SageMakerClient {
+    /// Paginate over `[ListPipelineVersionsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListPipelineVersionsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListPipelineVersionsOutput`
+    public func listPipelineVersionsPaginated(input: ListPipelineVersionsInput) -> ClientRuntime.PaginatorSequence<ListPipelineVersionsInput, ListPipelineVersionsOutput> {
+        return ClientRuntime.PaginatorSequence<ListPipelineVersionsInput, ListPipelineVersionsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listPipelineVersions(input:))
+    }
+}
+
+extension ListPipelineVersionsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListPipelineVersionsInput {
+        return ListPipelineVersionsInput(
+            createdAfter: self.createdAfter,
+            createdBefore: self.createdBefore,
+            maxResults: self.maxResults,
+            nextToken: token,
+            pipelineName: self.pipelineName,
+            sortOrder: self.sortOrder
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListPipelineVersionsInput, OperationStackOutput == ListPipelineVersionsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listPipelineVersionsPaginated`
+    /// to access the nested member `[SageMakerClientTypes.PipelineVersionSummary]`
+    /// - Returns: `[SageMakerClientTypes.PipelineVersionSummary]`
+    public func pipelineVersionSummaries() async throws -> [SageMakerClientTypes.PipelineVersionSummary] {
+        return try await self.asyncCompactMap { item in item.pipelineVersionSummaries }
     }
 }
 extension SageMakerClient {
@@ -2330,6 +2860,7 @@ extension ListTrainingJobsInput: ClientRuntime.PaginateToken {
             sortBy: self.sortBy,
             sortOrder: self.sortOrder,
             statusEquals: self.statusEquals,
+            trainingPlanArnEquals: self.trainingPlanArnEquals,
             warmPoolStatusEquals: self.warmPoolStatusEquals
         )}
 }
@@ -2374,6 +2905,75 @@ extension PaginatorSequence where OperationStackInput == ListTrainingJobsForHype
     /// - Returns: `[SageMakerClientTypes.HyperParameterTrainingJobSummary]`
     public func trainingJobSummaries() async throws -> [SageMakerClientTypes.HyperParameterTrainingJobSummary] {
         return try await self.asyncCompactMap { item in item.trainingJobSummaries }
+    }
+}
+extension SageMakerClient {
+    /// Paginate over `[ListTrainingPlansOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListTrainingPlansInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListTrainingPlansOutput`
+    public func listTrainingPlansPaginated(input: ListTrainingPlansInput) -> ClientRuntime.PaginatorSequence<ListTrainingPlansInput, ListTrainingPlansOutput> {
+        return ClientRuntime.PaginatorSequence<ListTrainingPlansInput, ListTrainingPlansOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listTrainingPlans(input:))
+    }
+}
+
+extension ListTrainingPlansInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListTrainingPlansInput {
+        return ListTrainingPlansInput(
+            filters: self.filters,
+            maxResults: self.maxResults,
+            nextToken: token,
+            sortBy: self.sortBy,
+            sortOrder: self.sortOrder,
+            startTimeAfter: self.startTimeAfter,
+            startTimeBefore: self.startTimeBefore
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListTrainingPlansInput, OperationStackOutput == ListTrainingPlansOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listTrainingPlansPaginated`
+    /// to access the nested member `[SageMakerClientTypes.TrainingPlanSummary]`
+    /// - Returns: `[SageMakerClientTypes.TrainingPlanSummary]`
+    public func trainingPlanSummaries() async throws -> [SageMakerClientTypes.TrainingPlanSummary] {
+        return try await self.asyncCompactMap { item in item.trainingPlanSummaries }
+    }
+}
+extension SageMakerClient {
+    /// Paginate over `[ListTrainingSessionsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListTrainingSessionsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListTrainingSessionsOutput`
+    public func listTrainingSessionsPaginated(input: ListTrainingSessionsInput) -> ClientRuntime.PaginatorSequence<ListTrainingSessionsInput, ListTrainingSessionsOutput> {
+        return ClientRuntime.PaginatorSequence<ListTrainingSessionsInput, ListTrainingSessionsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listTrainingSessions(input:))
+    }
+}
+
+extension ListTrainingSessionsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListTrainingSessionsInput {
+        return ListTrainingSessionsInput(
+            creationTimeAfter: self.creationTimeAfter,
+            creationTimeBefore: self.creationTimeBefore,
+            maxResults: self.maxResults,
+            nameContains: self.nameContains,
+            nextToken: token,
+            statusEquals: self.statusEquals
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListTrainingSessionsInput, OperationStackOutput == ListTrainingSessionsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listTrainingSessionsPaginated`
+    /// to access the nested member `[SageMakerClientTypes.TrainingSessionSummary]`
+    /// - Returns: `[SageMakerClientTypes.TrainingSessionSummary]`
+    public func trainingSessionSummaries() async throws -> [SageMakerClientTypes.TrainingSessionSummary] {
+        return try await self.asyncCompactMap { item in item.trainingSessionSummaries }
     }
 }
 extension SageMakerClient {
@@ -2485,6 +3085,37 @@ extension PaginatorSequence where OperationStackInput == ListTrialsInput, Operat
     /// - Returns: `[SageMakerClientTypes.TrialSummary]`
     public func trialSummaries() async throws -> [SageMakerClientTypes.TrialSummary] {
         return try await self.asyncCompactMap { item in item.trialSummaries }
+    }
+}
+extension SageMakerClient {
+    /// Paginate over `[ListUltraServersByReservedCapacityOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListUltraServersByReservedCapacityInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListUltraServersByReservedCapacityOutput`
+    public func listUltraServersByReservedCapacityPaginated(input: ListUltraServersByReservedCapacityInput) -> ClientRuntime.PaginatorSequence<ListUltraServersByReservedCapacityInput, ListUltraServersByReservedCapacityOutput> {
+        return ClientRuntime.PaginatorSequence<ListUltraServersByReservedCapacityInput, ListUltraServersByReservedCapacityOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listUltraServersByReservedCapacity(input:))
+    }
+}
+
+extension ListUltraServersByReservedCapacityInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListUltraServersByReservedCapacityInput {
+        return ListUltraServersByReservedCapacityInput(
+            maxResults: self.maxResults,
+            nextToken: token,
+            reservedCapacityArn: self.reservedCapacityArn
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListUltraServersByReservedCapacityInput, OperationStackOutput == ListUltraServersByReservedCapacityOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listUltraServersByReservedCapacityPaginated`
+    /// to access the nested member `[SageMakerClientTypes.UltraServer]`
+    /// - Returns: `[SageMakerClientTypes.UltraServer]`
+    public func ultraServers() async throws -> [SageMakerClientTypes.UltraServer] {
+        return try await self.asyncCompactMap { item in item.ultraServers }
     }
 }
 extension SageMakerClient {

@@ -22,13 +22,13 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 
 /// Kinesis Video Streams has throttled the request because you have exceeded a limit. Try making the call later. For information about limits, see [Kinesis Video Streams Limits](http://docs.aws.amazon.com/kinesisvideostreams/latest/dg/limits.html).
-public struct ClientLimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ClientLimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -37,22 +37,21 @@ public struct ClientLimitExceededException: ClientRuntime.ModeledError, AWSClien
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// A specified parameter exceeds its restrictions, is not supported, or can't be used.
-public struct InvalidArgumentException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidArgumentException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -61,22 +60,21 @@ public struct InvalidArgumentException: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The codec private data in at least one of the tracks of the video stream is not valid for this operation.
-public struct InvalidCodecPrivateDataException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidCodecPrivateDataException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -85,22 +83,21 @@ public struct InvalidCodecPrivateDataException: ClientRuntime.ModeledError, AWSC
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// One or more frames in the requested clip could not be parsed based on the specified codec.
-public struct InvalidMediaFrameException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidMediaFrameException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -109,22 +106,21 @@ public struct InvalidMediaFrameException: ClientRuntime.ModeledError, AWSClientR
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// No codec private data was found in at least one of tracks of the video stream.
-public struct MissingCodecPrivateDataException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct MissingCodecPrivateDataException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -133,22 +129,21 @@ public struct MissingCodecPrivateDataException: ClientRuntime.ModeledError, AWSC
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// GetImages was requested for a stream that does not retain data (that is, has a DataRetentionInHours of 0).
-public struct NoDataRetentionException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct NoDataRetentionException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -157,22 +152,21 @@ public struct NoDataRetentionException: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// Status Code: 403, The caller is not authorized to perform an operation on the given stream, or the token has expired.
-public struct NotAuthorizedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct NotAuthorizedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -181,22 +175,21 @@ public struct NotAuthorizedException: ClientRuntime.ModeledError, AWSClientRunti
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// GetImages will throw this error when Kinesis Video Streams can't find the stream that you specified. GetHLSStreamingSessionURL and GetDASHStreamingSessionURL throw this error if a session with a PlaybackMode of ON_DEMAND or LIVE_REPLAYis requested for a stream that has no fragments within the requested time range, or if a session with a PlaybackMode of LIVE is requested for a stream that has no fragments within the last 30 seconds.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -205,22 +198,21 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The type of the media (for example, h.264 or h.265 video or ACC or G.711 audio) could not be determined from the codec IDs of the tracks in the first fragment for a playback session. The codec ID for track 1 should be V_MPEG/ISO/AVC and, optionally, the codec ID for track 2 should be A_AAC.
-public struct UnsupportedStreamMediaTypeException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct UnsupportedStreamMediaTypeException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -229,14 +221,13 @@ public struct UnsupportedStreamMediaTypeException: ClientRuntime.ModeledError, A
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -284,8 +275,7 @@ extension KinesisVideoArchivedMediaClientTypes {
         public init(
             endTimestamp: Foundation.Date? = nil,
             startTimestamp: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.endTimestamp = endTimestamp
             self.startTimestamp = startTimestamp
         }
@@ -306,8 +296,7 @@ extension KinesisVideoArchivedMediaClientTypes {
         public init(
             fragmentSelectorType: KinesisVideoArchivedMediaClientTypes.ClipFragmentSelectorType? = nil,
             timestampRange: KinesisVideoArchivedMediaClientTypes.ClipTimestampRange? = nil
-        )
-        {
+        ) {
             self.fragmentSelectorType = fragmentSelectorType
             self.timestampRange = timestampRange
         }
@@ -327,8 +316,7 @@ public struct GetClipInput: Swift.Sendable {
         clipFragmentSelector: KinesisVideoArchivedMediaClientTypes.ClipFragmentSelector? = nil,
         streamARN: Swift.String? = nil,
         streamName: Swift.String? = nil
-    )
-    {
+    ) {
         self.clipFragmentSelector = clipFragmentSelector
         self.streamARN = streamARN
         self.streamName = streamName
@@ -343,9 +331,8 @@ public struct GetClipOutput: Swift.Sendable {
 
     public init(
         contentType: Swift.String? = nil,
-        payload: Smithy.ByteStream? = Smithy.ByteStream.data(Foundation.Data("".utf8))
-    )
-    {
+        payload: Smithy.ByteStream? = Smithy.ByteStream.data(Foundation.Data(base64Encoded: ""))
+    ) {
         self.contentType = contentType
         self.payload = payload
     }
@@ -392,8 +379,7 @@ extension KinesisVideoArchivedMediaClientTypes {
         public init(
             endTimestamp: Foundation.Date? = nil,
             startTimestamp: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.endTimestamp = endTimestamp
             self.startTimestamp = startTimestamp
         }
@@ -412,8 +398,7 @@ extension KinesisVideoArchivedMediaClientTypes {
         public init(
             fragmentSelectorType: KinesisVideoArchivedMediaClientTypes.DASHFragmentSelectorType? = nil,
             timestampRange: KinesisVideoArchivedMediaClientTypes.DASHTimestampRange? = nil
-        )
-        {
+        ) {
             self.fragmentSelectorType = fragmentSelectorType
             self.timestampRange = timestampRange
         }
@@ -546,8 +531,7 @@ public struct GetDASHStreamingSessionURLInput: Swift.Sendable {
         playbackMode: KinesisVideoArchivedMediaClientTypes.DASHPlaybackMode? = nil,
         streamARN: Swift.String? = nil,
         streamName: Swift.String? = nil
-    )
-    {
+    ) {
         self.dashFragmentSelector = dashFragmentSelector
         self.displayFragmentNumber = displayFragmentNumber
         self.displayFragmentTimestamp = displayFragmentTimestamp
@@ -565,8 +549,7 @@ public struct GetDASHStreamingSessionURLOutput: Swift.Sendable {
 
     public init(
         dashStreamingSessionURL: Swift.String? = nil
-    )
-    {
+    ) {
         self.dashStreamingSessionURL = dashStreamingSessionURL
     }
 }
@@ -702,8 +685,7 @@ extension KinesisVideoArchivedMediaClientTypes {
         public init(
             endTimestamp: Foundation.Date? = nil,
             startTimestamp: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.endTimestamp = endTimestamp
             self.startTimestamp = startTimestamp
         }
@@ -722,8 +704,7 @@ extension KinesisVideoArchivedMediaClientTypes {
         public init(
             fragmentSelectorType: KinesisVideoArchivedMediaClientTypes.HLSFragmentSelectorType? = nil,
             timestampRange: KinesisVideoArchivedMediaClientTypes.HLSTimestampRange? = nil
-        )
-        {
+        ) {
             self.fragmentSelectorType = fragmentSelectorType
             self.timestampRange = timestampRange
         }
@@ -810,8 +791,7 @@ public struct GetHLSStreamingSessionURLInput: Swift.Sendable {
         playbackMode: KinesisVideoArchivedMediaClientTypes.HLSPlaybackMode? = nil,
         streamARN: Swift.String? = nil,
         streamName: Swift.String? = nil
-    )
-    {
+    ) {
         self.containerFormat = containerFormat
         self.discontinuityMode = discontinuityMode
         self.displayFragmentTimestamp = displayFragmentTimestamp
@@ -830,8 +810,7 @@ public struct GetHLSStreamingSessionURLOutput: Swift.Sendable {
 
     public init(
         hlsStreamingSessionURL: Swift.String? = nil
-    )
-    {
+    ) {
         self.hlsStreamingSessionURL = hlsStreamingSessionURL
     }
 }
@@ -963,8 +942,7 @@ public struct GetImagesInput: Swift.Sendable {
         streamARN: Swift.String? = nil,
         streamName: Swift.String? = nil,
         widthPixels: Swift.Int? = nil
-    )
-    {
+    ) {
         self.endTimestamp = endTimestamp
         self.format = format
         self.formatConfig = formatConfig
@@ -1031,8 +1009,7 @@ extension KinesisVideoArchivedMediaClientTypes {
             error: KinesisVideoArchivedMediaClientTypes.ImageError? = nil,
             imageContent: Swift.String? = nil,
             timeStamp: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.error = error
             self.imageContent = imageContent
             self.timeStamp = timeStamp
@@ -1049,8 +1026,7 @@ public struct GetImagesOutput: Swift.Sendable {
     public init(
         images: [KinesisVideoArchivedMediaClientTypes.Image]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.images = images
         self.nextToken = nextToken
     }
@@ -1069,8 +1045,7 @@ public struct GetMediaForFragmentListInput: Swift.Sendable {
         fragments: [Swift.String]? = nil,
         streamARN: Swift.String? = nil,
         streamName: Swift.String? = nil
-    )
-    {
+    ) {
         self.fragments = fragments
         self.streamARN = streamARN
         self.streamName = streamName
@@ -1100,9 +1075,8 @@ public struct GetMediaForFragmentListOutput: Swift.Sendable {
 
     public init(
         contentType: Swift.String? = nil,
-        payload: Smithy.ByteStream? = Smithy.ByteStream.data(Foundation.Data("".utf8))
-    )
-    {
+        payload: Smithy.ByteStream? = Smithy.ByteStream.data(Foundation.Data(base64Encoded: ""))
+    ) {
         self.contentType = contentType
         self.payload = payload
     }
@@ -1151,8 +1125,7 @@ extension KinesisVideoArchivedMediaClientTypes {
         public init(
             endTimestamp: Foundation.Date? = nil,
             startTimestamp: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.endTimestamp = endTimestamp
             self.startTimestamp = startTimestamp
         }
@@ -1184,8 +1157,7 @@ extension KinesisVideoArchivedMediaClientTypes {
         public init(
             fragmentSelectorType: KinesisVideoArchivedMediaClientTypes.FragmentSelectorType? = nil,
             timestampRange: KinesisVideoArchivedMediaClientTypes.TimestampRange? = nil
-        )
-        {
+        ) {
             self.fragmentSelectorType = fragmentSelectorType
             self.timestampRange = timestampRange
         }
@@ -1210,8 +1182,7 @@ public struct ListFragmentsInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         streamARN: Swift.String? = nil,
         streamName: Swift.String? = nil
-    )
-    {
+    ) {
         self.fragmentSelector = fragmentSelector
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -1241,8 +1212,7 @@ extension KinesisVideoArchivedMediaClientTypes {
             fragmentSizeInBytes: Swift.Int = 0,
             producerTimestamp: Foundation.Date? = nil,
             serverTimestamp: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.fragmentLengthInMilliseconds = fragmentLengthInMilliseconds
             self.fragmentNumber = fragmentNumber
             self.fragmentSizeInBytes = fragmentSizeInBytes
@@ -1261,8 +1231,7 @@ public struct ListFragmentsOutput: Swift.Sendable {
     public init(
         fragments: [KinesisVideoArchivedMediaClientTypes.Fragment]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.fragments = fragments
         self.nextToken = nextToken
     }
@@ -1485,7 +1454,7 @@ enum GetClipOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientLimitExceededException": return try ClientLimitExceededException.makeError(baseError: baseError)
@@ -1507,7 +1476,7 @@ enum GetDASHStreamingSessionURLOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientLimitExceededException": return try ClientLimitExceededException.makeError(baseError: baseError)
@@ -1528,7 +1497,7 @@ enum GetHLSStreamingSessionURLOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientLimitExceededException": return try ClientLimitExceededException.makeError(baseError: baseError)
@@ -1549,7 +1518,7 @@ enum GetImagesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientLimitExceededException": return try ClientLimitExceededException.makeError(baseError: baseError)
@@ -1567,7 +1536,7 @@ enum GetMediaForFragmentListOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientLimitExceededException": return try ClientLimitExceededException.makeError(baseError: baseError)
@@ -1584,7 +1553,7 @@ enum ListFragmentsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientLimitExceededException": return try ClientLimitExceededException.makeError(baseError: baseError)
@@ -1598,7 +1567,7 @@ enum ListFragmentsOutputError {
 
 extension ClientLimitExceededException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ClientLimitExceededException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ClientLimitExceededException {
         let reader = baseError.errorBodyReader
         var value = ClientLimitExceededException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -1609,35 +1578,9 @@ extension ClientLimitExceededException {
     }
 }
 
-extension InvalidCodecPrivateDataException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidCodecPrivateDataException {
-        let reader = baseError.errorBodyReader
-        var value = InvalidCodecPrivateDataException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension UnsupportedStreamMediaTypeException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> UnsupportedStreamMediaTypeException {
-        let reader = baseError.errorBodyReader
-        var value = UnsupportedStreamMediaTypeException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension InvalidArgumentException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidArgumentException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidArgumentException {
         let reader = baseError.errorBodyReader
         var value = InvalidArgumentException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -1648,11 +1591,11 @@ extension InvalidArgumentException {
     }
 }
 
-extension ResourceNotFoundException {
+extension InvalidCodecPrivateDataException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidCodecPrivateDataException {
         let reader = baseError.errorBodyReader
-        var value = ResourceNotFoundException()
+        var value = InvalidCodecPrivateDataException()
         value.properties.message = try reader["Message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -1663,7 +1606,7 @@ extension ResourceNotFoundException {
 
 extension InvalidMediaFrameException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidMediaFrameException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidMediaFrameException {
         let reader = baseError.errorBodyReader
         var value = InvalidMediaFrameException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -1674,35 +1617,9 @@ extension InvalidMediaFrameException {
     }
 }
 
-extension NotAuthorizedException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> NotAuthorizedException {
-        let reader = baseError.errorBodyReader
-        var value = NotAuthorizedException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension NoDataRetentionException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> NoDataRetentionException {
-        let reader = baseError.errorBodyReader
-        var value = NoDataRetentionException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension MissingCodecPrivateDataException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> MissingCodecPrivateDataException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> MissingCodecPrivateDataException {
         let reader = baseError.errorBodyReader
         var value = MissingCodecPrivateDataException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -1713,28 +1630,54 @@ extension MissingCodecPrivateDataException {
     }
 }
 
-extension KinesisVideoArchivedMediaClientTypes.Image {
+extension NoDataRetentionException {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> KinesisVideoArchivedMediaClientTypes.Image {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = KinesisVideoArchivedMediaClientTypes.Image()
-        value.timeStamp = try reader["TimeStamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.error = try reader["Error"].readIfPresent()
-        value.imageContent = try reader["ImageContent"].readIfPresent()
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> NoDataRetentionException {
+        let reader = baseError.errorBodyReader
+        var value = NoDataRetentionException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
         return value
     }
 }
 
-extension KinesisVideoArchivedMediaClientTypes.Fragment {
+extension NotAuthorizedException {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> KinesisVideoArchivedMediaClientTypes.Fragment {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = KinesisVideoArchivedMediaClientTypes.Fragment()
-        value.fragmentNumber = try reader["FragmentNumber"].readIfPresent()
-        value.fragmentSizeInBytes = try reader["FragmentSizeInBytes"].readIfPresent() ?? 0
-        value.producerTimestamp = try reader["ProducerTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.serverTimestamp = try reader["ServerTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.fragmentLengthInMilliseconds = try reader["FragmentLengthInMilliseconds"].readIfPresent() ?? 0
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> NotAuthorizedException {
+        let reader = baseError.errorBodyReader
+        var value = NotAuthorizedException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ResourceNotFoundException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+        let reader = baseError.errorBodyReader
+        var value = ResourceNotFoundException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension UnsupportedStreamMediaTypeException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> UnsupportedStreamMediaTypeException {
+        let reader = baseError.errorBodyReader
+        var value = UnsupportedStreamMediaTypeException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
         return value
     }
 }
@@ -1775,6 +1718,29 @@ extension KinesisVideoArchivedMediaClientTypes.DASHTimestampRange {
     }
 }
 
+extension KinesisVideoArchivedMediaClientTypes.Fragment {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> KinesisVideoArchivedMediaClientTypes.Fragment {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = KinesisVideoArchivedMediaClientTypes.Fragment()
+        value.fragmentNumber = try reader["FragmentNumber"].readIfPresent()
+        value.fragmentSizeInBytes = try reader["FragmentSizeInBytes"].readIfPresent() ?? 0
+        value.producerTimestamp = try reader["ProducerTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.serverTimestamp = try reader["ServerTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.fragmentLengthInMilliseconds = try reader["FragmentLengthInMilliseconds"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension KinesisVideoArchivedMediaClientTypes.FragmentSelector {
+
+    static func write(value: KinesisVideoArchivedMediaClientTypes.FragmentSelector?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["FragmentSelectorType"].write(value.fragmentSelectorType)
+        try writer["TimestampRange"].write(value.timestampRange, with: KinesisVideoArchivedMediaClientTypes.TimestampRange.write(value:to:))
+    }
+}
+
 extension KinesisVideoArchivedMediaClientTypes.HLSFragmentSelector {
 
     static func write(value: KinesisVideoArchivedMediaClientTypes.HLSFragmentSelector?, to writer: SmithyJSON.Writer) throws {
@@ -1793,12 +1759,15 @@ extension KinesisVideoArchivedMediaClientTypes.HLSTimestampRange {
     }
 }
 
-extension KinesisVideoArchivedMediaClientTypes.FragmentSelector {
+extension KinesisVideoArchivedMediaClientTypes.Image {
 
-    static func write(value: KinesisVideoArchivedMediaClientTypes.FragmentSelector?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["FragmentSelectorType"].write(value.fragmentSelectorType)
-        try writer["TimestampRange"].write(value.timestampRange, with: KinesisVideoArchivedMediaClientTypes.TimestampRange.write(value:to:))
+    static func read(from reader: SmithyJSON.Reader) throws -> KinesisVideoArchivedMediaClientTypes.Image {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = KinesisVideoArchivedMediaClientTypes.Image()
+        value.timeStamp = try reader["TimeStamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.error = try reader["Error"].readIfPresent()
+        value.imageContent = try reader["ImageContent"].readIfPresent()
+        return value
     }
 }
 

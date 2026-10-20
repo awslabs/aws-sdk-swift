@@ -26,8 +26,8 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 import struct SmithyHTTPAPI.Header
 import struct SmithyHTTPAPI.Headers
@@ -66,6 +66,11 @@ public struct DeleteDocumentationPartOutput: Swift.Sendable {
 }
 
 public struct DeleteDocumentationVersionOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct DeleteDomainNameAccessAssociationOutput: Swift.Sendable {
 
     public init() { }
 }
@@ -150,6 +155,11 @@ public struct FlushStageCacheOutput: Swift.Sendable {
     public init() { }
 }
 
+public struct RejectDomainNameAccessAssociationOutput: Swift.Sendable {
+
+    public init() { }
+}
+
 public struct TagResourceOutput: Swift.Sendable {
 
     public init() { }
@@ -158,6 +168,32 @@ public struct TagResourceOutput: Swift.Sendable {
 public struct UntagResourceOutput: Swift.Sendable {
 
     public init() { }
+}
+
+extension APIGatewayClientTypes {
+
+    public enum AccessAssociationSourceType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case vpce
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AccessAssociationSourceType] {
+            return [
+                .vpce
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .vpce: return "VPCE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
 }
 
 extension APIGatewayClientTypes {
@@ -172,8 +208,7 @@ extension APIGatewayClientTypes {
         public init(
             destinationArn: Swift.String? = nil,
             format: Swift.String? = nil
-        )
-        {
+        ) {
             self.destinationArn = destinationArn
             self.format = format
         }
@@ -192,8 +227,7 @@ extension APIGatewayClientTypes {
         public init(
             burstLimit: Swift.Int = 0,
             rateLimit: Swift.Double = 0.0
-        )
-        {
+        ) {
             self.burstLimit = burstLimit
             self.rateLimit = rateLimit
         }
@@ -236,8 +270,7 @@ extension APIGatewayClientTypes {
             stageKeys: [Swift.String]? = nil,
             tags: [Swift.String: Swift.String]? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.createdDate = createdDate
             self.customerId = customerId
             self.description = description
@@ -322,11 +355,45 @@ extension APIGatewayClientTypes {
             apiId: Swift.String? = nil,
             stage: Swift.String? = nil,
             throttle: [Swift.String: APIGatewayClientTypes.ThrottleSettings]? = nil
-        )
-        {
+        ) {
             self.apiId = apiId
             self.stage = stage
             self.throttle = throttle
+        }
+    }
+}
+
+extension APIGatewayClientTypes {
+
+    public enum ApiStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case available
+        case failed
+        case pending
+        case updating
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ApiStatus] {
+            return [
+                .available,
+                .failed,
+                .pending,
+                .updating
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .available: return "AVAILABLE"
+            case .failed: return "FAILED"
+            case .pending: return "PENDING"
+            case .updating: return "UPDATING"
+            case let .sdkUnknown(s): return s
+            }
         }
     }
 }
@@ -400,8 +467,7 @@ extension APIGatewayClientTypes {
             name: Swift.String? = nil,
             providerARNs: [Swift.String]? = nil,
             type: APIGatewayClientTypes.AuthorizerType? = nil
-        )
-        {
+        ) {
             self.authType = authType
             self.authorizerCredentials = authorizerCredentials
             self.authorizerResultTtlInSeconds = authorizerResultTtlInSeconds
@@ -417,9 +483,9 @@ extension APIGatewayClientTypes {
 }
 
 /// The submitted request is not valid, for example, the input is incomplete or incorrect. See the accompanying error message for details.
-public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -428,22 +494,21 @@ public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The request configuration has conflicts. For details, see the accompanying error message.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -452,22 +517,21 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The request exceeded the rate limit. Retry after the specified time period.
-public struct LimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct LimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         public internal(set) var retryAfterSeconds: Swift.String? = nil
     }
@@ -477,24 +541,23 @@ public struct LimitExceededException: ClientRuntime.ModeledError, AWSClientRunti
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         retryAfterSeconds: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.retryAfterSeconds = retryAfterSeconds
     }
 }
 
 /// The requested resource is not found. Make sure that the request URI is correct.
-public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -503,22 +566,21 @@ public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The request has reached its throttling limit. Retry after the specified time period.
-public struct TooManyRequestsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TooManyRequestsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         public internal(set) var retryAfterSeconds: Swift.String? = nil
     }
@@ -528,24 +590,23 @@ public struct TooManyRequestsException: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         retryAfterSeconds: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.retryAfterSeconds = retryAfterSeconds
     }
 }
 
 /// The request is denied because the caller has insufficient permissions.
-public struct UnauthorizedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct UnauthorizedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -554,14 +615,13 @@ public struct UnauthorizedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -578,8 +638,7 @@ extension APIGatewayClientTypes {
         public init(
             restApiId: Swift.String? = nil,
             stageName: Swift.String? = nil
-        )
-        {
+        ) {
             self.restApiId = restApiId
             self.stageName = stageName
         }
@@ -614,8 +673,7 @@ public struct CreateApiKeyInput: Swift.Sendable {
         stageKeys: [APIGatewayClientTypes.StageKey]? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         value: Swift.String? = nil
-    )
-    {
+    ) {
         self.customerId = customerId
         self.description = description
         self.enabled = enabled
@@ -661,8 +719,7 @@ public struct CreateApiKeyOutput: Swift.Sendable {
         stageKeys: [Swift.String]? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         value: Swift.String? = nil
-    )
-    {
+    ) {
         self.createdDate = createdDate
         self.customerId = customerId
         self.description = description
@@ -713,8 +770,7 @@ public struct CreateAuthorizerInput: Swift.Sendable {
         providerARNs: [Swift.String]? = nil,
         restApiId: Swift.String? = nil,
         type: APIGatewayClientTypes.AuthorizerType? = nil
-    )
-    {
+    ) {
         self.authType = authType
         self.authorizerCredentials = authorizerCredentials
         self.authorizerResultTtlInSeconds = authorizerResultTtlInSeconds
@@ -762,8 +818,7 @@ public struct CreateAuthorizerOutput: Swift.Sendable {
         name: Swift.String? = nil,
         providerARNs: [Swift.String]? = nil,
         type: APIGatewayClientTypes.AuthorizerType? = nil
-    )
-    {
+    ) {
         self.authType = authType
         self.authorizerCredentials = authorizerCredentials
         self.authorizerResultTtlInSeconds = authorizerResultTtlInSeconds
@@ -784,6 +839,8 @@ public struct CreateBasePathMappingInput: Swift.Sendable {
     /// The domain name of the BasePathMapping resource to create.
     /// This member is required.
     public var domainName: Swift.String?
+    /// The identifier for the domain name resource. Required for private custom domain names.
+    public var domainNameId: Swift.String?
     /// The string identifier of the associated RestApi.
     /// This member is required.
     public var restApiId: Swift.String?
@@ -793,12 +850,13 @@ public struct CreateBasePathMappingInput: Swift.Sendable {
     public init(
         basePath: Swift.String? = nil,
         domainName: Swift.String? = nil,
+        domainNameId: Swift.String? = nil,
         restApiId: Swift.String? = nil,
         stage: Swift.String? = nil
-    )
-    {
+    ) {
         self.basePath = basePath
         self.domainName = domainName
+        self.domainNameId = domainNameId
         self.restApiId = restApiId
         self.stage = stage
     }
@@ -817,8 +875,7 @@ public struct CreateBasePathMappingOutput: Swift.Sendable {
         basePath: Swift.String? = nil,
         restApiId: Swift.String? = nil,
         stage: Swift.String? = nil
-    )
-    {
+    ) {
         self.basePath = basePath
         self.restApiId = restApiId
         self.stage = stage
@@ -826,9 +883,9 @@ public struct CreateBasePathMappingOutput: Swift.Sendable {
 }
 
 /// The requested service is not available. For details see the accompanying error message. Retry after the specified time period.
-public struct ServiceUnavailableException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceUnavailableException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         public internal(set) var retryAfterSeconds: Swift.String? = nil
     }
@@ -838,15 +895,14 @@ public struct ServiceUnavailableException: ClientRuntime.ModeledError, AWSClient
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         retryAfterSeconds: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.retryAfterSeconds = retryAfterSeconds
     }
@@ -915,8 +971,7 @@ extension APIGatewayClientTypes {
             percentTraffic: Swift.Double = 0.0,
             stageVariableOverrides: [Swift.String: Swift.String]? = nil,
             useStageCache: Swift.Bool = false
-        )
-        {
+        ) {
             self.percentTraffic = percentTraffic
             self.stageVariableOverrides = stageVariableOverrides
             self.useStageCache = useStageCache
@@ -956,8 +1011,7 @@ public struct CreateDeploymentInput: Swift.Sendable {
         stageName: Swift.String? = nil,
         tracingEnabled: Swift.Bool? = nil,
         variables: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.cacheClusterEnabled = cacheClusterEnabled
         self.cacheClusterSize = cacheClusterSize
         self.canarySettings = canarySettings
@@ -982,8 +1036,7 @@ extension APIGatewayClientTypes {
         public init(
             apiKeyRequired: Swift.Bool = false,
             authorizationType: Swift.String? = nil
-        )
-        {
+        ) {
             self.apiKeyRequired = apiKeyRequired
             self.authorizationType = authorizationType
         }
@@ -1006,8 +1059,7 @@ public struct CreateDeploymentOutput: Swift.Sendable {
         createdDate: Foundation.Date? = nil,
         description: Swift.String? = nil,
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiSummary = apiSummary
         self.createdDate = createdDate
         self.description = description
@@ -1096,8 +1148,7 @@ extension APIGatewayClientTypes {
             path: Swift.String? = nil,
             statusCode: Swift.String? = nil,
             type: APIGatewayClientTypes.DocumentationPartType? = nil
-        )
-        {
+        ) {
             self.method = method
             self.name = name
             self.path = path
@@ -1123,8 +1174,7 @@ public struct CreateDocumentationPartInput: Swift.Sendable {
         location: APIGatewayClientTypes.DocumentationPartLocation? = nil,
         properties: Swift.String? = nil,
         restApiId: Swift.String? = nil
-    )
-    {
+    ) {
         self.location = location
         self.properties = properties
         self.restApiId = restApiId
@@ -1144,8 +1194,7 @@ public struct CreateDocumentationPartOutput: Swift.Sendable {
         id: Swift.String? = nil,
         location: APIGatewayClientTypes.DocumentationPartLocation? = nil,
         properties: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
         self.location = location
         self.properties = properties
@@ -1170,8 +1219,7 @@ public struct CreateDocumentationVersionInput: Swift.Sendable {
         documentationVersion: Swift.String? = nil,
         restApiId: Swift.String? = nil,
         stageName: Swift.String? = nil
-    )
-    {
+    ) {
         self.description = description
         self.documentationVersion = documentationVersion
         self.restApiId = restApiId
@@ -1192,11 +1240,68 @@ public struct CreateDocumentationVersionOutput: Swift.Sendable {
         createdDate: Foundation.Date? = nil,
         description: Swift.String? = nil,
         version: Swift.String? = nil
-    )
-    {
+    ) {
         self.createdDate = createdDate
         self.description = description
         self.version = version
+    }
+}
+
+extension APIGatewayClientTypes {
+
+    public enum EndpointAccessMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case basic
+        case strict
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [EndpointAccessMode] {
+            return [
+                .basic,
+                .strict
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .basic: return "BASIC"
+            case .strict: return "STRICT"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension APIGatewayClientTypes {
+
+    public enum IpAddressType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case dualstack
+        case ipv4
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [IpAddressType] {
+            return [
+                .dualstack,
+                .ipv4
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .dualstack: return "dualstack"
+            case .ipv4: return "ipv4"
+            case let .sdkUnknown(s): return s
+            }
+        }
     }
 }
 
@@ -1235,18 +1340,21 @@ extension APIGatewayClientTypes {
 
 extension APIGatewayClientTypes {
 
-    /// The endpoint configuration to indicate the types of endpoints an API (RestApi) or its custom domain name (DomainName) has.
+    /// The endpoint configuration to indicate the types of endpoints an API (RestApi) or its custom domain name (DomainName) has and the IP address types that can invoke it.
     public struct EndpointConfiguration: Swift.Sendable {
+        /// The IP address types that can invoke an API (RestApi) or a DomainName. Use ipv4 to allow only IPv4 addresses to invoke an API or DomainName, or use dualstack to allow both IPv4 and IPv6 addresses to invoke an API or a DomainName. For the PRIVATE endpoint type, only dualstack is supported.
+        public var ipAddressType: APIGatewayClientTypes.IpAddressType?
         /// A list of endpoint types of an API (RestApi) or its custom domain name (DomainName). For an edge-optimized API and its custom domain name, the endpoint type is "EDGE". For a regional API and its custom domain name, the endpoint type is REGIONAL. For a private API, the endpoint type is PRIVATE.
         public var types: [APIGatewayClientTypes.EndpointType]?
         /// A list of VpcEndpointIds of an API (RestApi) against which to create Route53 ALIASes. It is only supported for PRIVATE endpoint type.
         public var vpcEndpointIds: [Swift.String]?
 
         public init(
+            ipAddressType: APIGatewayClientTypes.IpAddressType? = nil,
             types: [APIGatewayClientTypes.EndpointType]? = nil,
             vpcEndpointIds: [Swift.String]? = nil
-        )
-        {
+        ) {
+            self.ipAddressType = ipAddressType
             self.types = types
             self.vpcEndpointIds = vpcEndpointIds
         }
@@ -1265,8 +1373,7 @@ extension APIGatewayClientTypes {
         public init(
             truststoreUri: Swift.String? = nil,
             truststoreVersion: Swift.String? = nil
-        )
-        {
+        ) {
             self.truststoreUri = truststoreUri
             self.truststoreVersion = truststoreVersion
         }
@@ -1275,13 +1382,69 @@ extension APIGatewayClientTypes {
 
 extension APIGatewayClientTypes {
 
+    public enum RoutingMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case basePathMappingOnly
+        case routingRuleOnly
+        case routingRuleThenBasePathMapping
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RoutingMode] {
+            return [
+                .basePathMappingOnly,
+                .routingRuleOnly,
+                .routingRuleThenBasePathMapping
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .basePathMappingOnly: return "BASE_PATH_MAPPING_ONLY"
+            case .routingRuleOnly: return "ROUTING_RULE_ONLY"
+            case .routingRuleThenBasePathMapping: return "ROUTING_RULE_THEN_BASE_PATH_MAPPING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension APIGatewayClientTypes {
+
     public enum SecurityPolicy: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case securitypolicyTls122018Edge
+        case securitypolicyTls12Pfs2025Edge
+        case securitypolicyTls1312202106
+        case securitypolicyTls1312Ext2FipsPq202509
+        case securitypolicyTls1312Ext2Pq202509
+        case securitypolicyTls1312FipsPfsPq202509
+        case securitypolicyTls1312FipsPq202509
+        case securitypolicyTls1312PfsPq202509
+        case securitypolicyTls1312Pq202509
+        case securitypolicyTls1313202509
+        case securitypolicyTls1313Fips202509
+        case securitypolicyTls132025Edge
         case tls10
         case tls12
         case sdkUnknown(Swift.String)
 
         public static var allCases: [SecurityPolicy] {
             return [
+                .securitypolicyTls122018Edge,
+                .securitypolicyTls12Pfs2025Edge,
+                .securitypolicyTls1312202106,
+                .securitypolicyTls1312Ext2FipsPq202509,
+                .securitypolicyTls1312Ext2Pq202509,
+                .securitypolicyTls1312FipsPfsPq202509,
+                .securitypolicyTls1312FipsPq202509,
+                .securitypolicyTls1312PfsPq202509,
+                .securitypolicyTls1312Pq202509,
+                .securitypolicyTls1313202509,
+                .securitypolicyTls1313Fips202509,
+                .securitypolicyTls132025Edge,
                 .tls10,
                 .tls12
             ]
@@ -1294,6 +1457,18 @@ extension APIGatewayClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .securitypolicyTls122018Edge: return "SecurityPolicy_TLS12_2018_EDGE"
+            case .securitypolicyTls12Pfs2025Edge: return "SecurityPolicy_TLS12_PFS_2025_EDGE"
+            case .securitypolicyTls1312202106: return "SecurityPolicy_TLS13_1_2_2021_06"
+            case .securitypolicyTls1312Ext2FipsPq202509: return "SecurityPolicy_TLS13_1_2_Ext2_FIPS_PQ_2025_09"
+            case .securitypolicyTls1312Ext2Pq202509: return "SecurityPolicy_TLS13_1_2_Ext2_PQ_2025_09"
+            case .securitypolicyTls1312FipsPfsPq202509: return "SecurityPolicy_TLS13_1_2_FIPS_PFS_PQ_2025_09"
+            case .securitypolicyTls1312FipsPq202509: return "SecurityPolicy_TLS13_1_2_FIPS_PQ_2025_09"
+            case .securitypolicyTls1312PfsPq202509: return "SecurityPolicy_TLS13_1_2_PFS_PQ_2025_09"
+            case .securitypolicyTls1312Pq202509: return "SecurityPolicy_TLS13_1_2_PQ_2025_09"
+            case .securitypolicyTls1313202509: return "SecurityPolicy_TLS13_1_3_2025_09"
+            case .securitypolicyTls1313Fips202509: return "SecurityPolicy_TLS13_1_3_FIPS_2025_09"
+            case .securitypolicyTls132025Edge: return "SecurityPolicy_TLS13_2025_EDGE"
             case .tls10: return "TLS_1_0"
             case .tls12: return "TLS_1_2"
             case let .sdkUnknown(s): return s
@@ -1304,30 +1479,36 @@ extension APIGatewayClientTypes {
 
 /// A request to create a new domain name.
 public struct CreateDomainNameInput: Swift.Sendable {
-    /// The reference to an Amazon Web Services-managed certificate that will be used by edge-optimized endpoint for this domain name. Certificate Manager is the only supported source.
+    /// The reference to an Amazon Web Services-managed certificate that will be used by edge-optimized endpoint or private endpoint for this domain name. Certificate Manager is the only supported source.
     public var certificateArn: Swift.String?
-    /// [Deprecated] The body of the server certificate that will be used by edge-optimized endpoint for this domain name provided by your certificate authority.
+    /// [Deprecated] The body of the server certificate that will be used by edge-optimized endpoint or private endpoint for this domain name provided by your certificate authority.
     public var certificateBody: Swift.String?
     /// [Deprecated] The intermediate certificates and optionally the root certificate, one after the other without any blank lines, used by an edge-optimized endpoint for this domain name. If you include the root certificate, your certificate chain must start with intermediate certificates and end with the root certificate. Use the intermediate certificates that were provided by your certificate authority. Do not include any intermediaries that are not in the chain of trust path.
     public var certificateChain: Swift.String?
-    /// The user-friendly name of the certificate that will be used by edge-optimized endpoint for this domain name.
+    /// The user-friendly name of the certificate that will be used by edge-optimized endpoint or private endpoint for this domain name.
     public var certificateName: Swift.String?
     /// [Deprecated] Your edge-optimized endpoint's domain name certificate's private key.
     public var certificatePrivateKey: Swift.String?
     /// The name of the DomainName resource.
     /// This member is required.
     public var domainName: Swift.String?
-    /// The endpoint configuration of this DomainName showing the endpoint types of the domain name.
+    /// The endpoint access mode of the DomainName. Only available for DomainNames that use security policies that start with SecurityPolicy_.
+    public var endpointAccessMode: APIGatewayClientTypes.EndpointAccessMode?
+    /// The endpoint configuration of this DomainName showing the endpoint types and IP address types of the domain name.
     public var endpointConfiguration: APIGatewayClientTypes.EndpointConfiguration?
     /// The mutual TLS authentication configuration for a custom domain name. If specified, API Gateway performs two-way authentication between the client and the server. Clients must present a trusted certificate to access your API.
     public var mutualTlsAuthentication: APIGatewayClientTypes.MutualTlsAuthenticationInput?
     /// The ARN of the public certificate issued by ACM to validate ownership of your custom domain. Only required when configuring mutual TLS and using an ACM imported or private CA certificate ARN as the regionalCertificateArn.
     public var ownershipVerificationCertificateArn: Swift.String?
+    /// A stringified JSON policy document that applies to the execute-api service for this DomainName regardless of the caller and Method configuration. Supported only for private custom domain names.
+    public var policy: Swift.String?
     /// The reference to an Amazon Web Services-managed certificate that will be used by regional endpoint for this domain name. Certificate Manager is the only supported source.
     public var regionalCertificateArn: Swift.String?
     /// The user-friendly name of the certificate that will be used by regional endpoint for this domain name.
     public var regionalCertificateName: Swift.String?
-    /// The Transport Layer Security (TLS) version + cipher suite for this DomainName. The valid values are TLS_1_0 and TLS_1_2.
+    /// The routing mode for this domain name. The routing mode determines how API Gateway sends traffic from your custom domain name to your private APIs.
+    public var routingMode: APIGatewayClientTypes.RoutingMode?
+    /// The Transport Layer Security (TLS) version + cipher suite for this DomainName.
     public var securityPolicy: APIGatewayClientTypes.SecurityPolicy?
     /// The key-value map of strings. The valid character set is [a-zA-Z+-=._:/]. The tag key can be up to 128 characters and must not start with aws:. The tag value can be up to 256 characters.
     public var tags: [Swift.String: Swift.String]?
@@ -1339,26 +1520,31 @@ public struct CreateDomainNameInput: Swift.Sendable {
         certificateName: Swift.String? = nil,
         certificatePrivateKey: Swift.String? = nil,
         domainName: Swift.String? = nil,
+        endpointAccessMode: APIGatewayClientTypes.EndpointAccessMode? = nil,
         endpointConfiguration: APIGatewayClientTypes.EndpointConfiguration? = nil,
         mutualTlsAuthentication: APIGatewayClientTypes.MutualTlsAuthenticationInput? = nil,
         ownershipVerificationCertificateArn: Swift.String? = nil,
+        policy: Swift.String? = nil,
         regionalCertificateArn: Swift.String? = nil,
         regionalCertificateName: Swift.String? = nil,
+        routingMode: APIGatewayClientTypes.RoutingMode? = nil,
         securityPolicy: APIGatewayClientTypes.SecurityPolicy? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.certificateArn = certificateArn
         self.certificateBody = certificateBody
         self.certificateChain = certificateChain
         self.certificateName = certificateName
         self.certificatePrivateKey = certificatePrivateKey
         self.domainName = domainName
+        self.endpointAccessMode = endpointAccessMode
         self.endpointConfiguration = endpointConfiguration
         self.mutualTlsAuthentication = mutualTlsAuthentication
         self.ownershipVerificationCertificateArn = ownershipVerificationCertificateArn
+        self.policy = policy
         self.regionalCertificateArn = regionalCertificateArn
         self.regionalCertificateName = regionalCertificateName
+        self.routingMode = routingMode
         self.securityPolicy = securityPolicy
         self.tags = tags
     }
@@ -1368,6 +1554,7 @@ extension APIGatewayClientTypes {
 
     public enum DomainNameStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case available
+        case failed
         case pending
         case pendingCertificateReimport
         case pendingOwnershipVerification
@@ -1377,6 +1564,7 @@ extension APIGatewayClientTypes {
         public static var allCases: [DomainNameStatus] {
             return [
                 .available,
+                .failed,
                 .pending,
                 .pendingCertificateReimport,
                 .pendingOwnershipVerification,
@@ -1392,6 +1580,7 @@ extension APIGatewayClientTypes {
         public var rawValue: Swift.String {
             switch self {
             case .available: return "AVAILABLE"
+            case .failed: return "FAILED"
             case .pending: return "PENDING"
             case .pendingCertificateReimport: return "PENDING_CERTIFICATE_REIMPORT"
             case .pendingOwnershipVerification: return "PENDING_OWNERSHIP_VERIFICATION"
@@ -1417,8 +1606,7 @@ extension APIGatewayClientTypes {
             truststoreUri: Swift.String? = nil,
             truststoreVersion: Swift.String? = nil,
             truststoreWarnings: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.truststoreUri = truststoreUri
             self.truststoreVersion = truststoreVersion
             self.truststoreWarnings = truststoreWarnings
@@ -1428,11 +1616,11 @@ extension APIGatewayClientTypes {
 
 /// Represents a custom domain name as a user-friendly host name of an API (RestApi).
 public struct CreateDomainNameOutput: Swift.Sendable {
-    /// The reference to an Amazon Web Services-managed certificate that will be used by edge-optimized endpoint for this domain name. Certificate Manager is the only supported source.
+    /// The reference to an Amazon Web Services-managed certificate that will be used by edge-optimized endpoint or private endpoint for this domain name. Certificate Manager is the only supported source.
     public var certificateArn: Swift.String?
-    /// The name of the certificate that will be used by edge-optimized endpoint for this domain name.
+    /// The name of the certificate that will be used by edge-optimized endpoint or private endpoint for this domain name.
     public var certificateName: Swift.String?
-    /// The timestamp when the certificate that was used by edge-optimized endpoint for this domain name was uploaded. API Gateway doesn't change this value if you update the certificate.
+    /// The timestamp when the certificate that was used by edge-optimized endpoint or private endpoint for this domain name was uploaded.
     public var certificateUploadDate: Foundation.Date?
     /// The domain name of the Amazon CloudFront distribution associated with this custom domain name for an edge-optimized endpoint. You set up this association when adding a DNS record pointing the custom domain name to this distribution name. For more information about CloudFront distributions, see the Amazon CloudFront documentation.
     public var distributionDomainName: Swift.String?
@@ -1440,16 +1628,26 @@ public struct CreateDomainNameOutput: Swift.Sendable {
     public var distributionHostedZoneId: Swift.String?
     /// The custom domain name as an API host name, for example, my-api.example.com.
     public var domainName: Swift.String?
+    /// The ARN of the domain name.
+    public var domainNameArn: Swift.String?
+    /// The identifier for the domain name resource. Supported only for private custom domain names.
+    public var domainNameId: Swift.String?
     /// The status of the DomainName migration. The valid values are AVAILABLE and UPDATING. If the status is UPDATING, the domain cannot be modified further until the existing operation is complete. If it is AVAILABLE, the domain can be updated.
     public var domainNameStatus: APIGatewayClientTypes.DomainNameStatus?
     /// An optional text message containing detailed information about status of the DomainName migration.
     public var domainNameStatusMessage: Swift.String?
-    /// The endpoint configuration of this DomainName showing the endpoint types of the domain name.
+    /// The endpoint access mode of the DomainName.
+    public var endpointAccessMode: APIGatewayClientTypes.EndpointAccessMode?
+    /// The endpoint configuration of this DomainName showing the endpoint types and IP address types of the domain name.
     public var endpointConfiguration: APIGatewayClientTypes.EndpointConfiguration?
+    /// A stringified JSON policy document that applies to the API Gateway Management service for this DomainName. This policy document controls access for access association sources to create domain name access associations with this DomainName. Supported only for private custom domain names.
+    public var managementPolicy: Swift.String?
     /// The mutual TLS authentication configuration for a custom domain name. If specified, API Gateway performs two-way authentication between the client and the server. Clients must present a trusted certificate to access your API.
     public var mutualTlsAuthentication: APIGatewayClientTypes.MutualTlsAuthentication?
     /// The ARN of the public certificate issued by ACM to validate ownership of your custom domain. Only required when configuring mutual TLS and using an ACM imported or private CA certificate ARN as the regionalCertificateArn.
     public var ownershipVerificationCertificateArn: Swift.String?
+    /// A stringified JSON policy document that applies to the execute-api service for this DomainName regardless of the caller and Method configuration. Supported only for private custom domain names.
+    public var policy: Swift.String?
     /// The reference to an Amazon Web Services-managed certificate that will be used for validating the regional domain name. Certificate Manager is the only supported source.
     public var regionalCertificateArn: Swift.String?
     /// The name of the certificate that will be used for validating the regional domain name.
@@ -1458,7 +1656,9 @@ public struct CreateDomainNameOutput: Swift.Sendable {
     public var regionalDomainName: Swift.String?
     /// The region-specific Amazon Route 53 Hosted Zone ID of the regional endpoint. For more information, see Set up a Regional Custom Domain Name and AWS Regions and Endpoints for API Gateway.
     public var regionalHostedZoneId: Swift.String?
-    /// The Transport Layer Security (TLS) version + cipher suite for this DomainName. The valid values are TLS_1_0 and TLS_1_2.
+    /// The routing mode for this domain name. The routing mode determines how API Gateway sends traffic from your custom domain name to your private APIs.
+    public var routingMode: APIGatewayClientTypes.RoutingMode?
+    /// The Transport Layer Security (TLS) version + cipher suite for this DomainName.
     public var securityPolicy: APIGatewayClientTypes.SecurityPolicy?
     /// The collection of tags. Each tag element is associated with a given resource.
     public var tags: [Swift.String: Swift.String]?
@@ -1470,35 +1670,100 @@ public struct CreateDomainNameOutput: Swift.Sendable {
         distributionDomainName: Swift.String? = nil,
         distributionHostedZoneId: Swift.String? = nil,
         domainName: Swift.String? = nil,
+        domainNameArn: Swift.String? = nil,
+        domainNameId: Swift.String? = nil,
         domainNameStatus: APIGatewayClientTypes.DomainNameStatus? = nil,
         domainNameStatusMessage: Swift.String? = nil,
+        endpointAccessMode: APIGatewayClientTypes.EndpointAccessMode? = nil,
         endpointConfiguration: APIGatewayClientTypes.EndpointConfiguration? = nil,
+        managementPolicy: Swift.String? = nil,
         mutualTlsAuthentication: APIGatewayClientTypes.MutualTlsAuthentication? = nil,
         ownershipVerificationCertificateArn: Swift.String? = nil,
+        policy: Swift.String? = nil,
         regionalCertificateArn: Swift.String? = nil,
         regionalCertificateName: Swift.String? = nil,
         regionalDomainName: Swift.String? = nil,
         regionalHostedZoneId: Swift.String? = nil,
+        routingMode: APIGatewayClientTypes.RoutingMode? = nil,
         securityPolicy: APIGatewayClientTypes.SecurityPolicy? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.certificateArn = certificateArn
         self.certificateName = certificateName
         self.certificateUploadDate = certificateUploadDate
         self.distributionDomainName = distributionDomainName
         self.distributionHostedZoneId = distributionHostedZoneId
         self.domainName = domainName
+        self.domainNameArn = domainNameArn
+        self.domainNameId = domainNameId
         self.domainNameStatus = domainNameStatus
         self.domainNameStatusMessage = domainNameStatusMessage
+        self.endpointAccessMode = endpointAccessMode
         self.endpointConfiguration = endpointConfiguration
+        self.managementPolicy = managementPolicy
         self.mutualTlsAuthentication = mutualTlsAuthentication
         self.ownershipVerificationCertificateArn = ownershipVerificationCertificateArn
+        self.policy = policy
         self.regionalCertificateArn = regionalCertificateArn
         self.regionalCertificateName = regionalCertificateName
         self.regionalDomainName = regionalDomainName
         self.regionalHostedZoneId = regionalHostedZoneId
+        self.routingMode = routingMode
         self.securityPolicy = securityPolicy
+        self.tags = tags
+    }
+}
+
+public struct CreateDomainNameAccessAssociationInput: Swift.Sendable {
+    /// The identifier of the domain name access association source. For a VPCE, the value is the VPC endpoint ID.
+    /// This member is required.
+    public var accessAssociationSource: Swift.String?
+    /// The type of the domain name access association source.
+    /// This member is required.
+    public var accessAssociationSourceType: APIGatewayClientTypes.AccessAssociationSourceType?
+    /// The ARN of the domain name.
+    /// This member is required.
+    public var domainNameArn: Swift.String?
+    /// The key-value map of strings. The valid character set is [a-zA-Z+-=._:/]. The tag key can be up to 128 characters and must not start with aws:. The tag value can be up to 256 characters.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        accessAssociationSource: Swift.String? = nil,
+        accessAssociationSourceType: APIGatewayClientTypes.AccessAssociationSourceType? = nil,
+        domainNameArn: Swift.String? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.accessAssociationSource = accessAssociationSource
+        self.accessAssociationSourceType = accessAssociationSourceType
+        self.domainNameArn = domainNameArn
+        self.tags = tags
+    }
+}
+
+/// Represents a domain name access association between an access association source and a private custom domain name. With a domain name access association, an access association source can invoke a private custom domain name while isolated from the public internet.
+public struct CreateDomainNameAccessAssociationOutput: Swift.Sendable {
+    /// The ARN of the domain name access association source. For a VPCE, the ARN must be a VPC endpoint.
+    public var accessAssociationSource: Swift.String?
+    /// The type of the domain name access association source.
+    public var accessAssociationSourceType: APIGatewayClientTypes.AccessAssociationSourceType?
+    /// The ARN of the domain name access association resource.
+    public var domainNameAccessAssociationArn: Swift.String?
+    /// The ARN of the domain name.
+    public var domainNameArn: Swift.String?
+    /// The collection of tags. Each tag element is associated with a given resource.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        accessAssociationSource: Swift.String? = nil,
+        accessAssociationSourceType: APIGatewayClientTypes.AccessAssociationSourceType? = nil,
+        domainNameAccessAssociationArn: Swift.String? = nil,
+        domainNameArn: Swift.String? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.accessAssociationSource = accessAssociationSource
+        self.accessAssociationSourceType = accessAssociationSourceType
+        self.domainNameAccessAssociationArn = domainNameAccessAssociationArn
+        self.domainNameArn = domainNameArn
         self.tags = tags
     }
 }
@@ -1525,8 +1790,7 @@ public struct CreateModelInput: Swift.Sendable {
         name: Swift.String? = nil,
         restApiId: Swift.String? = nil,
         schema: Swift.String? = nil
-    )
-    {
+    ) {
         self.contentType = contentType
         self.description = description
         self.name = name
@@ -1554,8 +1818,7 @@ public struct CreateModelOutput: Swift.Sendable {
         id: Swift.String? = nil,
         name: Swift.String? = nil,
         schema: Swift.String? = nil
-    )
-    {
+    ) {
         self.contentType = contentType
         self.description = description
         self.id = id
@@ -1581,8 +1844,7 @@ public struct CreateRequestValidatorInput: Swift.Sendable {
         restApiId: Swift.String? = nil,
         validateRequestBody: Swift.Bool? = false,
         validateRequestParameters: Swift.Bool? = false
-    )
-    {
+    ) {
         self.name = name
         self.restApiId = restApiId
         self.validateRequestBody = validateRequestBody
@@ -1606,8 +1868,7 @@ public struct CreateRequestValidatorOutput: Swift.Sendable {
         name: Swift.String? = nil,
         validateRequestBody: Swift.Bool = false,
         validateRequestParameters: Swift.Bool = false
-    )
-    {
+    ) {
         self.id = id
         self.name = name
         self.validateRequestBody = validateRequestBody
@@ -1631,8 +1892,7 @@ public struct CreateResourceInput: Swift.Sendable {
         parentId: Swift.String? = nil,
         pathPart: Swift.String? = nil,
         restApiId: Swift.String? = nil
-    )
-    {
+    ) {
         self.parentId = parentId
         self.pathPart = pathPart
         self.restApiId = restApiId
@@ -1718,13 +1978,41 @@ extension APIGatewayClientTypes {
             responseTemplates: [Swift.String: Swift.String]? = nil,
             selectionPattern: Swift.String? = nil,
             statusCode: Swift.String? = nil
-        )
-        {
+        ) {
             self.contentHandling = contentHandling
             self.responseParameters = responseParameters
             self.responseTemplates = responseTemplates
             self.selectionPattern = selectionPattern
             self.statusCode = statusCode
+        }
+    }
+}
+
+extension APIGatewayClientTypes {
+
+    public enum ResponseTransferMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case buffered
+        case stream
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ResponseTransferMode] {
+            return [
+                .buffered,
+                .stream
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .buffered: return "BUFFERED"
+            case .stream: return "STREAM"
+            case let .sdkUnknown(s): return s
+            }
         }
     }
 }
@@ -1738,8 +2026,7 @@ extension APIGatewayClientTypes {
 
         public init(
             insecureSkipVerification: Swift.Bool = false
-        )
-        {
+        ) {
             self.insecureSkipVerification = insecureSkipVerification
         }
     }
@@ -1804,13 +2091,17 @@ extension APIGatewayClientTypes {
         public var httpMethod: Swift.String?
         /// Specifies the integration's responses.
         public var integrationResponses: [Swift.String: APIGatewayClientTypes.IntegrationResponse]?
+        /// The ALB or NLB listener to send the request to.
+        public var integrationTarget: Swift.String?
         /// Specifies how the method request body of an unmapped content type will be passed through the integration request to the back end without transformation. A content type is unmapped if no mapping template is defined in the integration or the content type does not match any of the mapped content types, as specified in requestTemplates. The valid value is one of the following: WHEN_NO_MATCH: passes the method request body through the integration request to the back end without transformation when the method request content type does not match any content type associated with the mapping templates defined in the integration request. WHEN_NO_TEMPLATES: passes the method request body through the integration request to the back end without transformation when no mapping template is defined in the integration request. If a template is defined when this option is selected, the method request of an unmapped content-type will be rejected with an HTTP 415 Unsupported Media Type response. NEVER: rejects the method request with an HTTP 415 Unsupported Media Type response when either the method request content type does not match any content type associated with the mapping templates defined in the integration request or no mapping template is defined in the integration request.
         public var passthroughBehavior: Swift.String?
         /// A key-value map specifying request parameters that are passed from the method request to the back end. The key is an integration request parameter name and the associated value is a method request parameter value or static value that must be enclosed within single quotes and pre-encoded as required by the back end. The method request parameter value must match the pattern of method.request.{location}.{name}, where location is querystring, path, or header and name must be a valid and unique method request parameter name.
         public var requestParameters: [Swift.String: Swift.String]?
         /// Represents a map of Velocity templates that are applied on the request payload based on the value of the Content-Type header sent by the client. The content type value is the key in this map, and the template (as a String) is the value.
         public var requestTemplates: [Swift.String: Swift.String]?
-        /// Custom timeout between 50 and 29,000 milliseconds. The default value is 29,000 milliseconds or 29 seconds.
+        /// The response transfer mode of the integration.
+        public var responseTransferMode: APIGatewayClientTypes.ResponseTransferMode?
+        /// Custom timeout between 50 and 29,000 milliseconds. The default value is 29,000 milliseconds or 29 seconds. You can increase the default value to longer than 29 seconds for Regional or private APIs only.
         public var timeoutInMillis: Swift.Int
         /// Specifies the TLS configuration for an integration.
         public var tlsConfig: APIGatewayClientTypes.TlsConfig?
@@ -1828,15 +2119,16 @@ extension APIGatewayClientTypes {
             credentials: Swift.String? = nil,
             httpMethod: Swift.String? = nil,
             integrationResponses: [Swift.String: APIGatewayClientTypes.IntegrationResponse]? = nil,
+            integrationTarget: Swift.String? = nil,
             passthroughBehavior: Swift.String? = nil,
             requestParameters: [Swift.String: Swift.String]? = nil,
             requestTemplates: [Swift.String: Swift.String]? = nil,
+            responseTransferMode: APIGatewayClientTypes.ResponseTransferMode? = nil,
             timeoutInMillis: Swift.Int = 0,
             tlsConfig: APIGatewayClientTypes.TlsConfig? = nil,
             type: APIGatewayClientTypes.IntegrationType? = nil,
             uri: Swift.String? = nil
-        )
-        {
+        ) {
             self.cacheKeyParameters = cacheKeyParameters
             self.cacheNamespace = cacheNamespace
             self.connectionId = connectionId
@@ -1845,9 +2137,11 @@ extension APIGatewayClientTypes {
             self.credentials = credentials
             self.httpMethod = httpMethod
             self.integrationResponses = integrationResponses
+            self.integrationTarget = integrationTarget
             self.passthroughBehavior = passthroughBehavior
             self.requestParameters = requestParameters
             self.requestTemplates = requestTemplates
+            self.responseTransferMode = responseTransferMode
             self.timeoutInMillis = timeoutInMillis
             self.tlsConfig = tlsConfig
             self.type = type
@@ -1871,8 +2165,7 @@ extension APIGatewayClientTypes {
             responseModels: [Swift.String: Swift.String]? = nil,
             responseParameters: [Swift.String: Swift.Bool]? = nil,
             statusCode: Swift.String? = nil
-        )
-        {
+        ) {
             self.responseModels = responseModels
             self.responseParameters = responseParameters
             self.statusCode = statusCode
@@ -1919,8 +2212,7 @@ extension APIGatewayClientTypes {
             requestModels: [Swift.String: Swift.String]? = nil,
             requestParameters: [Swift.String: Swift.Bool]? = nil,
             requestValidatorId: Swift.String? = nil
-        )
-        {
+        ) {
             self.apiKeyRequired = apiKeyRequired
             self.authorizationScopes = authorizationScopes
             self.authorizationType = authorizationType
@@ -1955,8 +2247,7 @@ public struct CreateResourceOutput: Swift.Sendable {
         path: Swift.String? = nil,
         pathPart: Swift.String? = nil,
         resourceMethods: [Swift.String: APIGatewayClientTypes.Method]? = nil
-    )
-    {
+    ) {
         self.id = id
         self.parentId = parentId
         self.path = path
@@ -1977,7 +2268,9 @@ public struct CreateRestApiInput: Swift.Sendable {
     public var description: Swift.String?
     /// Specifies whether clients can invoke your API by using the default execute-api endpoint. By default, clients can invoke your API with the default https://{api_id}.execute-api.{region}.amazonaws.com endpoint. To require that clients use a custom domain name to invoke your API, disable the default endpoint
     public var disableExecuteApiEndpoint: Swift.Bool?
-    /// The endpoint configuration of this RestApi showing the endpoint types of the API.
+    /// The endpoint access mode of the RestApi. Only available for RestApis that use security policies that start with SecurityPolicy_.
+    public var endpointAccessMode: APIGatewayClientTypes.EndpointAccessMode?
+    /// The endpoint configuration of this RestApi showing the endpoint types and IP address types of the API.
     public var endpointConfiguration: APIGatewayClientTypes.EndpointConfiguration?
     /// A nullable integer that is used to enable compression (with non-negative between 0 and 10485760 (10M) bytes, inclusive) or disable compression (with a null value) on an API. When compression is enabled, compression or decompression is not applied on the payload if the payload size is smaller than this value. Setting it to zero allows compression for any payload size.
     public var minimumCompressionSize: Swift.Int?
@@ -1986,6 +2279,8 @@ public struct CreateRestApiInput: Swift.Sendable {
     public var name: Swift.String?
     /// A stringified JSON policy document that applies to this RestApi regardless of the caller and Method configuration.
     public var policy: Swift.String?
+    /// The Transport Layer Security (TLS) version + cipher suite for this RestApi.
+    public var securityPolicy: APIGatewayClientTypes.SecurityPolicy?
     /// The key-value map of strings. The valid character set is [a-zA-Z+-=._:/]. The tag key can be up to 128 characters and must not start with aws:. The tag value can be up to 256 characters.
     public var tags: [Swift.String: Swift.String]?
     /// A version identifier for the API.
@@ -1997,23 +2292,26 @@ public struct CreateRestApiInput: Swift.Sendable {
         cloneFrom: Swift.String? = nil,
         description: Swift.String? = nil,
         disableExecuteApiEndpoint: Swift.Bool? = false,
+        endpointAccessMode: APIGatewayClientTypes.EndpointAccessMode? = nil,
         endpointConfiguration: APIGatewayClientTypes.EndpointConfiguration? = nil,
         minimumCompressionSize: Swift.Int? = nil,
         name: Swift.String? = nil,
         policy: Swift.String? = nil,
+        securityPolicy: APIGatewayClientTypes.SecurityPolicy? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         version: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiKeySource = apiKeySource
         self.binaryMediaTypes = binaryMediaTypes
         self.cloneFrom = cloneFrom
         self.description = description
         self.disableExecuteApiEndpoint = disableExecuteApiEndpoint
+        self.endpointAccessMode = endpointAccessMode
         self.endpointConfiguration = endpointConfiguration
         self.minimumCompressionSize = minimumCompressionSize
         self.name = name
         self.policy = policy
+        self.securityPolicy = securityPolicy
         self.tags = tags
         self.version = version
     }
@@ -2023,6 +2321,10 @@ public struct CreateRestApiInput: Swift.Sendable {
 public struct CreateRestApiOutput: Swift.Sendable {
     /// The source of the API key for metering requests according to a usage plan. Valid values are: >HEADER to read the API key from the X-API-Key header of a request. AUTHORIZER to read the API key from the UsageIdentifierKey from a custom authorizer.
     public var apiKeySource: APIGatewayClientTypes.ApiKeySourceType?
+    /// The ApiStatus of the RestApi.
+    public var apiStatus: APIGatewayClientTypes.ApiStatus?
+    /// The status message of the RestApi. When the status message is UPDATING you can still invoke it.
+    public var apiStatusMessage: Swift.String?
     /// The list of binary media types supported by the RestApi. By default, the RestApi supports only UTF-8-encoded text payloads.
     public var binaryMediaTypes: [Swift.String]?
     /// The timestamp when the API was created.
@@ -2031,7 +2333,9 @@ public struct CreateRestApiOutput: Swift.Sendable {
     public var description: Swift.String?
     /// Specifies whether clients can invoke your API by using the default execute-api endpoint. By default, clients can invoke your API with the default https://{api_id}.execute-api.{region}.amazonaws.com endpoint. To require that clients use a custom domain name to invoke your API, disable the default endpoint.
     public var disableExecuteApiEndpoint: Swift.Bool
-    /// The endpoint configuration of this RestApi showing the endpoint types of the API.
+    /// The endpoint access mode of the RestApi.
+    public var endpointAccessMode: APIGatewayClientTypes.EndpointAccessMode?
+    /// The endpoint configuration of this RestApi showing the endpoint types and IP address types of the API.
     public var endpointConfiguration: APIGatewayClientTypes.EndpointConfiguration?
     /// The API's identifier. This identifier is unique across all of your APIs in API Gateway.
     public var id: Swift.String?
@@ -2043,6 +2347,8 @@ public struct CreateRestApiOutput: Swift.Sendable {
     public var policy: Swift.String?
     /// The API's root resource ID.
     public var rootResourceId: Swift.String?
+    /// The Transport Layer Security (TLS) version + cipher suite for this RestApi.
+    public var securityPolicy: APIGatewayClientTypes.SecurityPolicy?
     /// The collection of tags. Each tag element is associated with a given resource.
     public var tags: [Swift.String: Swift.String]?
     /// A version identifier for the API.
@@ -2052,32 +2358,39 @@ public struct CreateRestApiOutput: Swift.Sendable {
 
     public init(
         apiKeySource: APIGatewayClientTypes.ApiKeySourceType? = nil,
+        apiStatus: APIGatewayClientTypes.ApiStatus? = nil,
+        apiStatusMessage: Swift.String? = nil,
         binaryMediaTypes: [Swift.String]? = nil,
         createdDate: Foundation.Date? = nil,
         description: Swift.String? = nil,
         disableExecuteApiEndpoint: Swift.Bool = false,
+        endpointAccessMode: APIGatewayClientTypes.EndpointAccessMode? = nil,
         endpointConfiguration: APIGatewayClientTypes.EndpointConfiguration? = nil,
         id: Swift.String? = nil,
         minimumCompressionSize: Swift.Int? = nil,
         name: Swift.String? = nil,
         policy: Swift.String? = nil,
         rootResourceId: Swift.String? = nil,
+        securityPolicy: APIGatewayClientTypes.SecurityPolicy? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         version: Swift.String? = nil,
         warnings: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.apiKeySource = apiKeySource
+        self.apiStatus = apiStatus
+        self.apiStatusMessage = apiStatusMessage
         self.binaryMediaTypes = binaryMediaTypes
         self.createdDate = createdDate
         self.description = description
         self.disableExecuteApiEndpoint = disableExecuteApiEndpoint
+        self.endpointAccessMode = endpointAccessMode
         self.endpointConfiguration = endpointConfiguration
         self.id = id
         self.minimumCompressionSize = minimumCompressionSize
         self.name = name
         self.policy = policy
         self.rootResourceId = rootResourceId
+        self.securityPolicy = securityPolicy
         self.tags = tags
         self.version = version
         self.warnings = warnings
@@ -2102,8 +2415,7 @@ extension APIGatewayClientTypes {
             percentTraffic: Swift.Double = 0.0,
             stageVariableOverrides: [Swift.String: Swift.String]? = nil,
             useStageCache: Swift.Bool = false
-        )
-        {
+        ) {
             self.deploymentId = deploymentId
             self.percentTraffic = percentTraffic
             self.stageVariableOverrides = stageVariableOverrides
@@ -2152,8 +2464,7 @@ public struct CreateStageInput: Swift.Sendable {
         tags: [Swift.String: Swift.String]? = nil,
         tracingEnabled: Swift.Bool? = false,
         variables: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.cacheClusterEnabled = cacheClusterEnabled
         self.cacheClusterSize = cacheClusterSize
         self.canarySettings = canarySettings
@@ -2275,8 +2586,7 @@ extension APIGatewayClientTypes {
             throttlingBurstLimit: Swift.Int = 0,
             throttlingRateLimit: Swift.Double = 0.0,
             unauthorizedCacheControlHeaderStrategy: APIGatewayClientTypes.UnauthorizedCacheControlHeaderStrategy? = nil
-        )
-        {
+        ) {
             self.cacheDataEncrypted = cacheDataEncrypted
             self.cacheTtlInSeconds = cacheTtlInSeconds
             self.cachingEnabled = cachingEnabled
@@ -2346,8 +2656,7 @@ public struct CreateStageOutput: Swift.Sendable {
         tracingEnabled: Swift.Bool = false,
         variables: [Swift.String: Swift.String]? = nil,
         webAclArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.accessLogSettings = accessLogSettings
         self.cacheClusterEnabled = cacheClusterEnabled
         self.cacheClusterSize = cacheClusterSize
@@ -2415,8 +2724,7 @@ extension APIGatewayClientTypes {
             limit: Swift.Int = 0,
             offset: Swift.Int = 0,
             period: APIGatewayClientTypes.QuotaPeriodType? = nil
-        )
-        {
+        ) {
             self.limit = limit
             self.offset = offset
             self.period = period
@@ -2447,8 +2755,7 @@ public struct CreateUsagePlanInput: Swift.Sendable {
         quota: APIGatewayClientTypes.QuotaSettings? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         throttle: APIGatewayClientTypes.ThrottleSettings? = nil
-    )
-    {
+    ) {
         self.apiStages = apiStages
         self.description = description
         self.name = name
@@ -2486,8 +2793,7 @@ public struct CreateUsagePlanOutput: Swift.Sendable {
         quota: APIGatewayClientTypes.QuotaSettings? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         throttle: APIGatewayClientTypes.ThrottleSettings? = nil
-    )
-    {
+    ) {
         self.apiStages = apiStages
         self.description = description
         self.id = id
@@ -2515,8 +2821,7 @@ public struct CreateUsagePlanKeyInput: Swift.Sendable {
         keyId: Swift.String? = nil,
         keyType: Swift.String? = nil,
         usagePlanId: Swift.String? = nil
-    )
-    {
+    ) {
         self.keyId = keyId
         self.keyType = keyType
         self.usagePlanId = usagePlanId
@@ -2539,8 +2844,7 @@ public struct CreateUsagePlanKeyOutput: Swift.Sendable {
         name: Swift.String? = nil,
         type: Swift.String? = nil,
         value: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
         self.name = name
         self.type = type
@@ -2566,8 +2870,7 @@ public struct CreateVpcLinkInput: Swift.Sendable {
         name: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         targetArns: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.description = description
         self.name = name
         self.tags = tags
@@ -2635,8 +2938,7 @@ public struct CreateVpcLinkOutput: Swift.Sendable {
         statusMessage: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         targetArns: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.description = description
         self.id = id
         self.name = name
@@ -2655,8 +2957,7 @@ public struct DeleteApiKeyInput: Swift.Sendable {
 
     public init(
         apiKey: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiKey = apiKey
     }
 }
@@ -2673,8 +2974,7 @@ public struct DeleteAuthorizerInput: Swift.Sendable {
     public init(
         authorizerId: Swift.String? = nil,
         restApiId: Swift.String? = nil
-    )
-    {
+    ) {
         self.authorizerId = authorizerId
         self.restApiId = restApiId
     }
@@ -2688,14 +2988,17 @@ public struct DeleteBasePathMappingInput: Swift.Sendable {
     /// The domain name of the BasePathMapping resource to delete.
     /// This member is required.
     public var domainName: Swift.String?
+    /// The identifier for the domain name resource. Supported only for private custom domain names.
+    public var domainNameId: Swift.String?
 
     public init(
         basePath: Swift.String? = nil,
-        domainName: Swift.String? = nil
-    )
-    {
+        domainName: Swift.String? = nil,
+        domainNameId: Swift.String? = nil
+    ) {
         self.basePath = basePath
         self.domainName = domainName
+        self.domainNameId = domainNameId
     }
 }
 
@@ -2707,8 +3010,7 @@ public struct DeleteClientCertificateInput: Swift.Sendable {
 
     public init(
         clientCertificateId: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientCertificateId = clientCertificateId
     }
 }
@@ -2725,8 +3027,7 @@ public struct DeleteDeploymentInput: Swift.Sendable {
     public init(
         deploymentId: Swift.String? = nil,
         restApiId: Swift.String? = nil
-    )
-    {
+    ) {
         self.deploymentId = deploymentId
         self.restApiId = restApiId
     }
@@ -2744,8 +3045,7 @@ public struct DeleteDocumentationPartInput: Swift.Sendable {
     public init(
         documentationPartId: Swift.String? = nil,
         restApiId: Swift.String? = nil
-    )
-    {
+    ) {
         self.documentationPartId = documentationPartId
         self.restApiId = restApiId
     }
@@ -2763,8 +3063,7 @@ public struct DeleteDocumentationVersionInput: Swift.Sendable {
     public init(
         documentationVersion: Swift.String? = nil,
         restApiId: Swift.String? = nil
-    )
-    {
+    ) {
         self.documentationVersion = documentationVersion
         self.restApiId = restApiId
     }
@@ -2775,12 +3074,27 @@ public struct DeleteDomainNameInput: Swift.Sendable {
     /// The name of the DomainName resource to be deleted.
     /// This member is required.
     public var domainName: Swift.String?
+    /// The identifier for the domain name resource. Supported only for private custom domain names.
+    public var domainNameId: Swift.String?
 
     public init(
-        domainName: Swift.String? = nil
-    )
-    {
+        domainName: Swift.String? = nil,
+        domainNameId: Swift.String? = nil
+    ) {
         self.domainName = domainName
+        self.domainNameId = domainNameId
+    }
+}
+
+public struct DeleteDomainNameAccessAssociationInput: Swift.Sendable {
+    /// The ARN of the domain name access association resource.
+    /// This member is required.
+    public var domainNameAccessAssociationArn: Swift.String?
+
+    public init(
+        domainNameAccessAssociationArn: Swift.String? = nil
+    ) {
+        self.domainNameAccessAssociationArn = domainNameAccessAssociationArn
     }
 }
 
@@ -2882,8 +3196,7 @@ public struct DeleteGatewayResponseInput: Swift.Sendable {
     public init(
         responseType: APIGatewayClientTypes.GatewayResponseType? = nil,
         restApiId: Swift.String? = nil
-    )
-    {
+    ) {
         self.responseType = responseType
         self.restApiId = restApiId
     }
@@ -2905,8 +3218,7 @@ public struct DeleteIntegrationInput: Swift.Sendable {
         httpMethod: Swift.String? = nil,
         resourceId: Swift.String? = nil,
         restApiId: Swift.String? = nil
-    )
-    {
+    ) {
         self.httpMethod = httpMethod
         self.resourceId = resourceId
         self.restApiId = restApiId
@@ -2933,8 +3245,7 @@ public struct DeleteIntegrationResponseInput: Swift.Sendable {
         resourceId: Swift.String? = nil,
         restApiId: Swift.String? = nil,
         statusCode: Swift.String? = nil
-    )
-    {
+    ) {
         self.httpMethod = httpMethod
         self.resourceId = resourceId
         self.restApiId = restApiId
@@ -2958,8 +3269,7 @@ public struct DeleteMethodInput: Swift.Sendable {
         httpMethod: Swift.String? = nil,
         resourceId: Swift.String? = nil,
         restApiId: Swift.String? = nil
-    )
-    {
+    ) {
         self.httpMethod = httpMethod
         self.resourceId = resourceId
         self.restApiId = restApiId
@@ -2986,8 +3296,7 @@ public struct DeleteMethodResponseInput: Swift.Sendable {
         resourceId: Swift.String? = nil,
         restApiId: Swift.String? = nil,
         statusCode: Swift.String? = nil
-    )
-    {
+    ) {
         self.httpMethod = httpMethod
         self.resourceId = resourceId
         self.restApiId = restApiId
@@ -3007,8 +3316,7 @@ public struct DeleteModelInput: Swift.Sendable {
     public init(
         modelName: Swift.String? = nil,
         restApiId: Swift.String? = nil
-    )
-    {
+    ) {
         self.modelName = modelName
         self.restApiId = restApiId
     }
@@ -3026,8 +3334,7 @@ public struct DeleteRequestValidatorInput: Swift.Sendable {
     public init(
         requestValidatorId: Swift.String? = nil,
         restApiId: Swift.String? = nil
-    )
-    {
+    ) {
         self.requestValidatorId = requestValidatorId
         self.restApiId = restApiId
     }
@@ -3045,8 +3352,7 @@ public struct DeleteResourceInput: Swift.Sendable {
     public init(
         resourceId: Swift.String? = nil,
         restApiId: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceId = resourceId
         self.restApiId = restApiId
     }
@@ -3060,8 +3366,7 @@ public struct DeleteRestApiInput: Swift.Sendable {
 
     public init(
         restApiId: Swift.String? = nil
-    )
-    {
+    ) {
         self.restApiId = restApiId
     }
 }
@@ -3078,8 +3383,7 @@ public struct DeleteStageInput: Swift.Sendable {
     public init(
         restApiId: Swift.String? = nil,
         stageName: Swift.String? = nil
-    )
-    {
+    ) {
         self.restApiId = restApiId
         self.stageName = stageName
     }
@@ -3093,8 +3397,7 @@ public struct DeleteUsagePlanInput: Swift.Sendable {
 
     public init(
         usagePlanId: Swift.String? = nil
-    )
-    {
+    ) {
         self.usagePlanId = usagePlanId
     }
 }
@@ -3111,8 +3414,7 @@ public struct DeleteUsagePlanKeyInput: Swift.Sendable {
     public init(
         keyId: Swift.String? = nil,
         usagePlanId: Swift.String? = nil
-    )
-    {
+    ) {
         self.keyId = keyId
         self.usagePlanId = usagePlanId
     }
@@ -3126,8 +3428,7 @@ public struct DeleteVpcLinkInput: Swift.Sendable {
 
     public init(
         vpcLinkId: Swift.String? = nil
-    )
-    {
+    ) {
         self.vpcLinkId = vpcLinkId
     }
 }
@@ -3144,8 +3445,7 @@ public struct FlushStageAuthorizersCacheInput: Swift.Sendable {
     public init(
         restApiId: Swift.String? = nil,
         stageName: Swift.String? = nil
-    )
-    {
+    ) {
         self.restApiId = restApiId
         self.stageName = stageName
     }
@@ -3163,8 +3463,7 @@ public struct FlushStageCacheInput: Swift.Sendable {
     public init(
         restApiId: Swift.String? = nil,
         stageName: Swift.String? = nil
-    )
-    {
+    ) {
         self.restApiId = restApiId
         self.stageName = stageName
     }
@@ -3180,8 +3479,7 @@ public struct GenerateClientCertificateInput: Swift.Sendable {
     public init(
         description: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.description = description
         self.tags = tags
     }
@@ -3209,8 +3507,7 @@ public struct GenerateClientCertificateOutput: Swift.Sendable {
         expirationDate: Foundation.Date? = nil,
         pemEncodedCertificate: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.clientCertificateId = clientCertificateId
         self.createdDate = createdDate
         self.description = description
@@ -3242,8 +3539,7 @@ public struct GetAccountOutput: Swift.Sendable {
         cloudwatchRoleArn: Swift.String? = nil,
         features: [Swift.String]? = nil,
         throttleSettings: APIGatewayClientTypes.ThrottleSettings? = nil
-    )
-    {
+    ) {
         self.apiKeyVersion = apiKeyVersion
         self.cloudwatchRoleArn = cloudwatchRoleArn
         self.features = features
@@ -3262,8 +3558,7 @@ public struct GetApiKeyInput: Swift.Sendable {
     public init(
         apiKey: Swift.String? = nil,
         includeValue: Swift.Bool? = nil
-    )
-    {
+    ) {
         self.apiKey = apiKey
         self.includeValue = includeValue
     }
@@ -3303,8 +3598,7 @@ public struct GetApiKeyOutput: Swift.Sendable {
         stageKeys: [Swift.String]? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         value: Swift.String? = nil
-    )
-    {
+    ) {
         self.createdDate = createdDate
         self.customerId = customerId
         self.description = description
@@ -3337,8 +3631,7 @@ public struct GetApiKeysInput: Swift.Sendable {
         limit: Swift.Int? = nil,
         nameQuery: Swift.String? = nil,
         position: Swift.String? = nil
-    )
-    {
+    ) {
         self.customerId = customerId
         self.includeValues = includeValues
         self.limit = limit
@@ -3360,8 +3653,7 @@ public struct GetApiKeysOutput: Swift.Sendable {
         items: [APIGatewayClientTypes.ApiKey]? = nil,
         position: Swift.String? = nil,
         warnings: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.items = items
         self.position = position
         self.warnings = warnings
@@ -3380,8 +3672,7 @@ public struct GetAuthorizerInput: Swift.Sendable {
     public init(
         authorizerId: Swift.String? = nil,
         restApiId: Swift.String? = nil
-    )
-    {
+    ) {
         self.authorizerId = authorizerId
         self.restApiId = restApiId
     }
@@ -3421,8 +3712,7 @@ public struct GetAuthorizerOutput: Swift.Sendable {
         name: Swift.String? = nil,
         providerARNs: [Swift.String]? = nil,
         type: APIGatewayClientTypes.AuthorizerType? = nil
-    )
-    {
+    ) {
         self.authType = authType
         self.authorizerCredentials = authorizerCredentials
         self.authorizerResultTtlInSeconds = authorizerResultTtlInSeconds
@@ -3450,8 +3740,7 @@ public struct GetAuthorizersInput: Swift.Sendable {
         limit: Swift.Int? = nil,
         position: Swift.String? = nil,
         restApiId: Swift.String? = nil
-    )
-    {
+    ) {
         self.limit = limit
         self.position = position
         self.restApiId = restApiId
@@ -3468,8 +3757,7 @@ public struct GetAuthorizersOutput: Swift.Sendable {
     public init(
         items: [APIGatewayClientTypes.Authorizer]? = nil,
         position: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.position = position
     }
@@ -3483,14 +3771,17 @@ public struct GetBasePathMappingInput: Swift.Sendable {
     /// The domain name of the BasePathMapping resource to be described.
     /// This member is required.
     public var domainName: Swift.String?
+    /// The identifier for the domain name resource. Supported only for private custom domain names.
+    public var domainNameId: Swift.String?
 
     public init(
         basePath: Swift.String? = nil,
-        domainName: Swift.String? = nil
-    )
-    {
+        domainName: Swift.String? = nil,
+        domainNameId: Swift.String? = nil
+    ) {
         self.basePath = basePath
         self.domainName = domainName
+        self.domainNameId = domainNameId
     }
 }
 
@@ -3507,8 +3798,7 @@ public struct GetBasePathMappingOutput: Swift.Sendable {
         basePath: Swift.String? = nil,
         restApiId: Swift.String? = nil,
         stage: Swift.String? = nil
-    )
-    {
+    ) {
         self.basePath = basePath
         self.restApiId = restApiId
         self.stage = stage
@@ -3520,6 +3810,8 @@ public struct GetBasePathMappingsInput: Swift.Sendable {
     /// The domain name of a BasePathMapping resource.
     /// This member is required.
     public var domainName: Swift.String?
+    /// The identifier for the domain name resource. Supported only for private custom domain names.
+    public var domainNameId: Swift.String?
     /// The maximum number of returned results per page. The default value is 25 and the maximum value is 500.
     public var limit: Swift.Int?
     /// The current pagination position in the paged result set.
@@ -3527,11 +3819,12 @@ public struct GetBasePathMappingsInput: Swift.Sendable {
 
     public init(
         domainName: Swift.String? = nil,
+        domainNameId: Swift.String? = nil,
         limit: Swift.Int? = nil,
         position: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
+        self.domainNameId = domainNameId
         self.limit = limit
         self.position = position
     }
@@ -3552,8 +3845,7 @@ extension APIGatewayClientTypes {
             basePath: Swift.String? = nil,
             restApiId: Swift.String? = nil,
             stage: Swift.String? = nil
-        )
-        {
+        ) {
             self.basePath = basePath
             self.restApiId = restApiId
             self.stage = stage
@@ -3571,8 +3863,7 @@ public struct GetBasePathMappingsOutput: Swift.Sendable {
     public init(
         items: [APIGatewayClientTypes.BasePathMapping]? = nil,
         position: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.position = position
     }
@@ -3586,8 +3877,7 @@ public struct GetClientCertificateInput: Swift.Sendable {
 
     public init(
         clientCertificateId: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientCertificateId = clientCertificateId
     }
 }
@@ -3614,8 +3904,7 @@ public struct GetClientCertificateOutput: Swift.Sendable {
         expirationDate: Foundation.Date? = nil,
         pemEncodedCertificate: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.clientCertificateId = clientCertificateId
         self.createdDate = createdDate
         self.description = description
@@ -3635,8 +3924,7 @@ public struct GetClientCertificatesInput: Swift.Sendable {
     public init(
         limit: Swift.Int? = nil,
         position: Swift.String? = nil
-    )
-    {
+    ) {
         self.limit = limit
         self.position = position
     }
@@ -3666,8 +3954,7 @@ extension APIGatewayClientTypes {
             expirationDate: Foundation.Date? = nil,
             pemEncodedCertificate: Swift.String? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.clientCertificateId = clientCertificateId
             self.createdDate = createdDate
             self.description = description
@@ -3688,8 +3975,7 @@ public struct GetClientCertificatesOutput: Swift.Sendable {
     public init(
         items: [APIGatewayClientTypes.ClientCertificate]? = nil,
         position: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.position = position
     }
@@ -3710,8 +3996,7 @@ public struct GetDeploymentInput: Swift.Sendable {
         deploymentId: Swift.String? = nil,
         embed: [Swift.String]? = nil,
         restApiId: Swift.String? = nil
-    )
-    {
+    ) {
         self.deploymentId = deploymentId
         self.embed = embed
         self.restApiId = restApiId
@@ -3734,8 +4019,7 @@ public struct GetDeploymentOutput: Swift.Sendable {
         createdDate: Foundation.Date? = nil,
         description: Swift.String? = nil,
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiSummary = apiSummary
         self.createdDate = createdDate
         self.description = description
@@ -3757,8 +4041,7 @@ public struct GetDeploymentsInput: Swift.Sendable {
         limit: Swift.Int? = nil,
         position: Swift.String? = nil,
         restApiId: Swift.String? = nil
-    )
-    {
+    ) {
         self.limit = limit
         self.position = position
         self.restApiId = restApiId
@@ -3783,8 +4066,7 @@ extension APIGatewayClientTypes {
             createdDate: Foundation.Date? = nil,
             description: Swift.String? = nil,
             id: Swift.String? = nil
-        )
-        {
+        ) {
             self.apiSummary = apiSummary
             self.createdDate = createdDate
             self.description = description
@@ -3803,8 +4085,7 @@ public struct GetDeploymentsOutput: Swift.Sendable {
     public init(
         items: [APIGatewayClientTypes.Deployment]? = nil,
         position: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.position = position
     }
@@ -3822,8 +4103,7 @@ public struct GetDocumentationPartInput: Swift.Sendable {
     public init(
         documentationPartId: Swift.String? = nil,
         restApiId: Swift.String? = nil
-    )
-    {
+    ) {
         self.documentationPartId = documentationPartId
         self.restApiId = restApiId
     }
@@ -3842,8 +4122,7 @@ public struct GetDocumentationPartOutput: Swift.Sendable {
         id: Swift.String? = nil,
         location: APIGatewayClientTypes.DocumentationPartLocation? = nil,
         properties: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
         self.location = location
         self.properties = properties
@@ -3905,8 +4184,7 @@ public struct GetDocumentationPartsInput: Swift.Sendable {
         position: Swift.String? = nil,
         restApiId: Swift.String? = nil,
         type: APIGatewayClientTypes.DocumentationPartType? = nil
-    )
-    {
+    ) {
         self.limit = limit
         self.locationStatus = locationStatus
         self.nameQuery = nameQuery
@@ -3932,8 +4210,7 @@ extension APIGatewayClientTypes {
             id: Swift.String? = nil,
             location: APIGatewayClientTypes.DocumentationPartLocation? = nil,
             properties: Swift.String? = nil
-        )
-        {
+        ) {
             self.id = id
             self.location = location
             self.properties = properties
@@ -3951,8 +4228,7 @@ public struct GetDocumentationPartsOutput: Swift.Sendable {
     public init(
         items: [APIGatewayClientTypes.DocumentationPart]? = nil,
         position: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.position = position
     }
@@ -3970,8 +4246,7 @@ public struct GetDocumentationVersionInput: Swift.Sendable {
     public init(
         documentationVersion: Swift.String? = nil,
         restApiId: Swift.String? = nil
-    )
-    {
+    ) {
         self.documentationVersion = documentationVersion
         self.restApiId = restApiId
     }
@@ -3990,8 +4265,7 @@ public struct GetDocumentationVersionOutput: Swift.Sendable {
         createdDate: Foundation.Date? = nil,
         description: Swift.String? = nil,
         version: Swift.String? = nil
-    )
-    {
+    ) {
         self.createdDate = createdDate
         self.description = description
         self.version = version
@@ -4012,8 +4286,7 @@ public struct GetDocumentationVersionsInput: Swift.Sendable {
         limit: Swift.Int? = nil,
         position: Swift.String? = nil,
         restApiId: Swift.String? = nil
-    )
-    {
+    ) {
         self.limit = limit
         self.position = position
         self.restApiId = restApiId
@@ -4035,8 +4308,7 @@ extension APIGatewayClientTypes {
             createdDate: Foundation.Date? = nil,
             description: Swift.String? = nil,
             version: Swift.String? = nil
-        )
-        {
+        ) {
             self.createdDate = createdDate
             self.description = description
             self.version = version
@@ -4054,8 +4326,7 @@ public struct GetDocumentationVersionsOutput: Swift.Sendable {
     public init(
         items: [APIGatewayClientTypes.DocumentationVersion]? = nil,
         position: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.position = position
     }
@@ -4066,22 +4337,25 @@ public struct GetDomainNameInput: Swift.Sendable {
     /// The name of the DomainName resource.
     /// This member is required.
     public var domainName: Swift.String?
+    /// The identifier for the domain name resource. Required for private custom domain names.
+    public var domainNameId: Swift.String?
 
     public init(
-        domainName: Swift.String? = nil
-    )
-    {
+        domainName: Swift.String? = nil,
+        domainNameId: Swift.String? = nil
+    ) {
         self.domainName = domainName
+        self.domainNameId = domainNameId
     }
 }
 
 /// Represents a custom domain name as a user-friendly host name of an API (RestApi).
 public struct GetDomainNameOutput: Swift.Sendable {
-    /// The reference to an Amazon Web Services-managed certificate that will be used by edge-optimized endpoint for this domain name. Certificate Manager is the only supported source.
+    /// The reference to an Amazon Web Services-managed certificate that will be used by edge-optimized endpoint or private endpoint for this domain name. Certificate Manager is the only supported source.
     public var certificateArn: Swift.String?
-    /// The name of the certificate that will be used by edge-optimized endpoint for this domain name.
+    /// The name of the certificate that will be used by edge-optimized endpoint or private endpoint for this domain name.
     public var certificateName: Swift.String?
-    /// The timestamp when the certificate that was used by edge-optimized endpoint for this domain name was uploaded. API Gateway doesn't change this value if you update the certificate.
+    /// The timestamp when the certificate that was used by edge-optimized endpoint or private endpoint for this domain name was uploaded.
     public var certificateUploadDate: Foundation.Date?
     /// The domain name of the Amazon CloudFront distribution associated with this custom domain name for an edge-optimized endpoint. You set up this association when adding a DNS record pointing the custom domain name to this distribution name. For more information about CloudFront distributions, see the Amazon CloudFront documentation.
     public var distributionDomainName: Swift.String?
@@ -4089,16 +4363,26 @@ public struct GetDomainNameOutput: Swift.Sendable {
     public var distributionHostedZoneId: Swift.String?
     /// The custom domain name as an API host name, for example, my-api.example.com.
     public var domainName: Swift.String?
+    /// The ARN of the domain name.
+    public var domainNameArn: Swift.String?
+    /// The identifier for the domain name resource. Supported only for private custom domain names.
+    public var domainNameId: Swift.String?
     /// The status of the DomainName migration. The valid values are AVAILABLE and UPDATING. If the status is UPDATING, the domain cannot be modified further until the existing operation is complete. If it is AVAILABLE, the domain can be updated.
     public var domainNameStatus: APIGatewayClientTypes.DomainNameStatus?
     /// An optional text message containing detailed information about status of the DomainName migration.
     public var domainNameStatusMessage: Swift.String?
-    /// The endpoint configuration of this DomainName showing the endpoint types of the domain name.
+    /// The endpoint access mode of the DomainName.
+    public var endpointAccessMode: APIGatewayClientTypes.EndpointAccessMode?
+    /// The endpoint configuration of this DomainName showing the endpoint types and IP address types of the domain name.
     public var endpointConfiguration: APIGatewayClientTypes.EndpointConfiguration?
+    /// A stringified JSON policy document that applies to the API Gateway Management service for this DomainName. This policy document controls access for access association sources to create domain name access associations with this DomainName. Supported only for private custom domain names.
+    public var managementPolicy: Swift.String?
     /// The mutual TLS authentication configuration for a custom domain name. If specified, API Gateway performs two-way authentication between the client and the server. Clients must present a trusted certificate to access your API.
     public var mutualTlsAuthentication: APIGatewayClientTypes.MutualTlsAuthentication?
     /// The ARN of the public certificate issued by ACM to validate ownership of your custom domain. Only required when configuring mutual TLS and using an ACM imported or private CA certificate ARN as the regionalCertificateArn.
     public var ownershipVerificationCertificateArn: Swift.String?
+    /// A stringified JSON policy document that applies to the execute-api service for this DomainName regardless of the caller and Method configuration. Supported only for private custom domain names.
+    public var policy: Swift.String?
     /// The reference to an Amazon Web Services-managed certificate that will be used for validating the regional domain name. Certificate Manager is the only supported source.
     public var regionalCertificateArn: Swift.String?
     /// The name of the certificate that will be used for validating the regional domain name.
@@ -4107,7 +4391,9 @@ public struct GetDomainNameOutput: Swift.Sendable {
     public var regionalDomainName: Swift.String?
     /// The region-specific Amazon Route 53 Hosted Zone ID of the regional endpoint. For more information, see Set up a Regional Custom Domain Name and AWS Regions and Endpoints for API Gateway.
     public var regionalHostedZoneId: Swift.String?
-    /// The Transport Layer Security (TLS) version + cipher suite for this DomainName. The valid values are TLS_1_0 and TLS_1_2.
+    /// The routing mode for this domain name. The routing mode determines how API Gateway sends traffic from your custom domain name to your private APIs.
+    public var routingMode: APIGatewayClientTypes.RoutingMode?
+    /// The Transport Layer Security (TLS) version + cipher suite for this DomainName.
     public var securityPolicy: APIGatewayClientTypes.SecurityPolicy?
     /// The collection of tags. Each tag element is associated with a given resource.
     public var tags: [Swift.String: Swift.String]?
@@ -4119,36 +4405,141 @@ public struct GetDomainNameOutput: Swift.Sendable {
         distributionDomainName: Swift.String? = nil,
         distributionHostedZoneId: Swift.String? = nil,
         domainName: Swift.String? = nil,
+        domainNameArn: Swift.String? = nil,
+        domainNameId: Swift.String? = nil,
         domainNameStatus: APIGatewayClientTypes.DomainNameStatus? = nil,
         domainNameStatusMessage: Swift.String? = nil,
+        endpointAccessMode: APIGatewayClientTypes.EndpointAccessMode? = nil,
         endpointConfiguration: APIGatewayClientTypes.EndpointConfiguration? = nil,
+        managementPolicy: Swift.String? = nil,
         mutualTlsAuthentication: APIGatewayClientTypes.MutualTlsAuthentication? = nil,
         ownershipVerificationCertificateArn: Swift.String? = nil,
+        policy: Swift.String? = nil,
         regionalCertificateArn: Swift.String? = nil,
         regionalCertificateName: Swift.String? = nil,
         regionalDomainName: Swift.String? = nil,
         regionalHostedZoneId: Swift.String? = nil,
+        routingMode: APIGatewayClientTypes.RoutingMode? = nil,
         securityPolicy: APIGatewayClientTypes.SecurityPolicy? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.certificateArn = certificateArn
         self.certificateName = certificateName
         self.certificateUploadDate = certificateUploadDate
         self.distributionDomainName = distributionDomainName
         self.distributionHostedZoneId = distributionHostedZoneId
         self.domainName = domainName
+        self.domainNameArn = domainNameArn
+        self.domainNameId = domainNameId
         self.domainNameStatus = domainNameStatus
         self.domainNameStatusMessage = domainNameStatusMessage
+        self.endpointAccessMode = endpointAccessMode
         self.endpointConfiguration = endpointConfiguration
+        self.managementPolicy = managementPolicy
         self.mutualTlsAuthentication = mutualTlsAuthentication
         self.ownershipVerificationCertificateArn = ownershipVerificationCertificateArn
+        self.policy = policy
         self.regionalCertificateArn = regionalCertificateArn
         self.regionalCertificateName = regionalCertificateName
         self.regionalDomainName = regionalDomainName
         self.regionalHostedZoneId = regionalHostedZoneId
+        self.routingMode = routingMode
         self.securityPolicy = securityPolicy
         self.tags = tags
+    }
+}
+
+extension APIGatewayClientTypes {
+
+    public enum ResourceOwner: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case otherAccounts
+        case `self`
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ResourceOwner] {
+            return [
+                .otherAccounts,
+                .self
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .otherAccounts: return "OTHER_ACCOUNTS"
+            case .self: return "SELF"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct GetDomainNameAccessAssociationsInput: Swift.Sendable {
+    /// The maximum number of returned results per page. The default value is 25 and the maximum value is 500.
+    public var limit: Swift.Int?
+    /// The current pagination position in the paged result set.
+    public var position: Swift.String?
+    /// The owner of the domain name access association. Use SELF to only list the domain name access associations owned by your own account. Use OTHER_ACCOUNTS to list the domain name access associations with your private custom domain names that are owned by other AWS accounts.
+    public var resourceOwner: APIGatewayClientTypes.ResourceOwner?
+
+    public init(
+        limit: Swift.Int? = nil,
+        position: Swift.String? = nil,
+        resourceOwner: APIGatewayClientTypes.ResourceOwner? = nil
+    ) {
+        self.limit = limit
+        self.position = position
+        self.resourceOwner = resourceOwner
+    }
+}
+
+extension APIGatewayClientTypes {
+
+    /// Represents a domain name access association between an access association source and a private custom domain name. With a domain name access association, an access association source can invoke a private custom domain name while isolated from the public internet.
+    public struct DomainNameAccessAssociation: Swift.Sendable {
+        /// The ARN of the domain name access association source. For a VPCE, the ARN must be a VPC endpoint.
+        public var accessAssociationSource: Swift.String?
+        /// The type of the domain name access association source.
+        public var accessAssociationSourceType: APIGatewayClientTypes.AccessAssociationSourceType?
+        /// The ARN of the domain name access association resource.
+        public var domainNameAccessAssociationArn: Swift.String?
+        /// The ARN of the domain name.
+        public var domainNameArn: Swift.String?
+        /// The collection of tags. Each tag element is associated with a given resource.
+        public var tags: [Swift.String: Swift.String]?
+
+        public init(
+            accessAssociationSource: Swift.String? = nil,
+            accessAssociationSourceType: APIGatewayClientTypes.AccessAssociationSourceType? = nil,
+            domainNameAccessAssociationArn: Swift.String? = nil,
+            domainNameArn: Swift.String? = nil,
+            tags: [Swift.String: Swift.String]? = nil
+        ) {
+            self.accessAssociationSource = accessAssociationSource
+            self.accessAssociationSourceType = accessAssociationSourceType
+            self.domainNameAccessAssociationArn = domainNameAccessAssociationArn
+            self.domainNameArn = domainNameArn
+            self.tags = tags
+        }
+    }
+}
+
+public struct GetDomainNameAccessAssociationsOutput: Swift.Sendable {
+    /// The current page of elements from this collection.
+    public var items: [APIGatewayClientTypes.DomainNameAccessAssociation]?
+    /// The current pagination position in the paged result set.
+    public var position: Swift.String?
+
+    public init(
+        items: [APIGatewayClientTypes.DomainNameAccessAssociation]? = nil,
+        position: Swift.String? = nil
+    ) {
+        self.items = items
+        self.position = position
     }
 }
 
@@ -4158,14 +4549,17 @@ public struct GetDomainNamesInput: Swift.Sendable {
     public var limit: Swift.Int?
     /// The current pagination position in the paged result set.
     public var position: Swift.String?
+    /// The owner of the domain name access association.
+    public var resourceOwner: APIGatewayClientTypes.ResourceOwner?
 
     public init(
         limit: Swift.Int? = nil,
-        position: Swift.String? = nil
-    )
-    {
+        position: Swift.String? = nil,
+        resourceOwner: APIGatewayClientTypes.ResourceOwner? = nil
+    ) {
         self.limit = limit
         self.position = position
+        self.resourceOwner = resourceOwner
     }
 }
 
@@ -4173,11 +4567,11 @@ extension APIGatewayClientTypes {
 
     /// Represents a custom domain name as a user-friendly host name of an API (RestApi).
     public struct DomainName: Swift.Sendable {
-        /// The reference to an Amazon Web Services-managed certificate that will be used by edge-optimized endpoint for this domain name. Certificate Manager is the only supported source.
+        /// The reference to an Amazon Web Services-managed certificate that will be used by edge-optimized endpoint or private endpoint for this domain name. Certificate Manager is the only supported source.
         public var certificateArn: Swift.String?
-        /// The name of the certificate that will be used by edge-optimized endpoint for this domain name.
+        /// The name of the certificate that will be used by edge-optimized endpoint or private endpoint for this domain name.
         public var certificateName: Swift.String?
-        /// The timestamp when the certificate that was used by edge-optimized endpoint for this domain name was uploaded. API Gateway doesn't change this value if you update the certificate.
+        /// The timestamp when the certificate that was used by edge-optimized endpoint or private endpoint for this domain name was uploaded.
         public var certificateUploadDate: Foundation.Date?
         /// The domain name of the Amazon CloudFront distribution associated with this custom domain name for an edge-optimized endpoint. You set up this association when adding a DNS record pointing the custom domain name to this distribution name. For more information about CloudFront distributions, see the Amazon CloudFront documentation.
         public var distributionDomainName: Swift.String?
@@ -4185,16 +4579,26 @@ extension APIGatewayClientTypes {
         public var distributionHostedZoneId: Swift.String?
         /// The custom domain name as an API host name, for example, my-api.example.com.
         public var domainName: Swift.String?
+        /// The ARN of the domain name.
+        public var domainNameArn: Swift.String?
+        /// The identifier for the domain name resource. Supported only for private custom domain names.
+        public var domainNameId: Swift.String?
         /// The status of the DomainName migration. The valid values are AVAILABLE and UPDATING. If the status is UPDATING, the domain cannot be modified further until the existing operation is complete. If it is AVAILABLE, the domain can be updated.
         public var domainNameStatus: APIGatewayClientTypes.DomainNameStatus?
         /// An optional text message containing detailed information about status of the DomainName migration.
         public var domainNameStatusMessage: Swift.String?
-        /// The endpoint configuration of this DomainName showing the endpoint types of the domain name.
+        /// The endpoint access mode of the DomainName.
+        public var endpointAccessMode: APIGatewayClientTypes.EndpointAccessMode?
+        /// The endpoint configuration of this DomainName showing the endpoint types and IP address types of the domain name.
         public var endpointConfiguration: APIGatewayClientTypes.EndpointConfiguration?
+        /// A stringified JSON policy document that applies to the API Gateway Management service for this DomainName. This policy document controls access for access association sources to create domain name access associations with this DomainName. Supported only for private custom domain names.
+        public var managementPolicy: Swift.String?
         /// The mutual TLS authentication configuration for a custom domain name. If specified, API Gateway performs two-way authentication between the client and the server. Clients must present a trusted certificate to access your API.
         public var mutualTlsAuthentication: APIGatewayClientTypes.MutualTlsAuthentication?
         /// The ARN of the public certificate issued by ACM to validate ownership of your custom domain. Only required when configuring mutual TLS and using an ACM imported or private CA certificate ARN as the regionalCertificateArn.
         public var ownershipVerificationCertificateArn: Swift.String?
+        /// A stringified JSON policy document that applies to the execute-api service for this DomainName regardless of the caller and Method configuration. Supported only for private custom domain names.
+        public var policy: Swift.String?
         /// The reference to an Amazon Web Services-managed certificate that will be used for validating the regional domain name. Certificate Manager is the only supported source.
         public var regionalCertificateArn: Swift.String?
         /// The name of the certificate that will be used for validating the regional domain name.
@@ -4203,7 +4607,9 @@ extension APIGatewayClientTypes {
         public var regionalDomainName: Swift.String?
         /// The region-specific Amazon Route 53 Hosted Zone ID of the regional endpoint. For more information, see Set up a Regional Custom Domain Name and AWS Regions and Endpoints for API Gateway.
         public var regionalHostedZoneId: Swift.String?
-        /// The Transport Layer Security (TLS) version + cipher suite for this DomainName. The valid values are TLS_1_0 and TLS_1_2.
+        /// The routing mode for this domain name. The routing mode determines how API Gateway sends traffic from your custom domain name to your private APIs.
+        public var routingMode: APIGatewayClientTypes.RoutingMode?
+        /// The Transport Layer Security (TLS) version + cipher suite for this DomainName.
         public var securityPolicy: APIGatewayClientTypes.SecurityPolicy?
         /// The collection of tags. Each tag element is associated with a given resource.
         public var tags: [Swift.String: Swift.String]?
@@ -4215,34 +4621,45 @@ extension APIGatewayClientTypes {
             distributionDomainName: Swift.String? = nil,
             distributionHostedZoneId: Swift.String? = nil,
             domainName: Swift.String? = nil,
+            domainNameArn: Swift.String? = nil,
+            domainNameId: Swift.String? = nil,
             domainNameStatus: APIGatewayClientTypes.DomainNameStatus? = nil,
             domainNameStatusMessage: Swift.String? = nil,
+            endpointAccessMode: APIGatewayClientTypes.EndpointAccessMode? = nil,
             endpointConfiguration: APIGatewayClientTypes.EndpointConfiguration? = nil,
+            managementPolicy: Swift.String? = nil,
             mutualTlsAuthentication: APIGatewayClientTypes.MutualTlsAuthentication? = nil,
             ownershipVerificationCertificateArn: Swift.String? = nil,
+            policy: Swift.String? = nil,
             regionalCertificateArn: Swift.String? = nil,
             regionalCertificateName: Swift.String? = nil,
             regionalDomainName: Swift.String? = nil,
             regionalHostedZoneId: Swift.String? = nil,
+            routingMode: APIGatewayClientTypes.RoutingMode? = nil,
             securityPolicy: APIGatewayClientTypes.SecurityPolicy? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.certificateArn = certificateArn
             self.certificateName = certificateName
             self.certificateUploadDate = certificateUploadDate
             self.distributionDomainName = distributionDomainName
             self.distributionHostedZoneId = distributionHostedZoneId
             self.domainName = domainName
+            self.domainNameArn = domainNameArn
+            self.domainNameId = domainNameId
             self.domainNameStatus = domainNameStatus
             self.domainNameStatusMessage = domainNameStatusMessage
+            self.endpointAccessMode = endpointAccessMode
             self.endpointConfiguration = endpointConfiguration
+            self.managementPolicy = managementPolicy
             self.mutualTlsAuthentication = mutualTlsAuthentication
             self.ownershipVerificationCertificateArn = ownershipVerificationCertificateArn
+            self.policy = policy
             self.regionalCertificateArn = regionalCertificateArn
             self.regionalCertificateName = regionalCertificateName
             self.regionalDomainName = regionalDomainName
             self.regionalHostedZoneId = regionalHostedZoneId
+            self.routingMode = routingMode
             self.securityPolicy = securityPolicy
             self.tags = tags
         }
@@ -4259,8 +4676,7 @@ public struct GetDomainNamesOutput: Swift.Sendable {
     public init(
         items: [APIGatewayClientTypes.DomainName]? = nil,
         position: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.position = position
     }
@@ -4288,8 +4704,7 @@ public struct GetExportInput: Swift.Sendable {
         parameters: [Swift.String: Swift.String]? = nil,
         restApiId: Swift.String? = nil,
         stageName: Swift.String? = nil
-    )
-    {
+    ) {
         self.accepts = accepts
         self.exportType = exportType
         self.parameters = parameters
@@ -4311,8 +4726,7 @@ public struct GetExportOutput: Swift.Sendable {
         body: Foundation.Data? = nil,
         contentDisposition: Swift.String? = nil,
         contentType: Swift.String? = nil
-    )
-    {
+    ) {
         self.body = body
         self.contentDisposition = contentDisposition
         self.contentType = contentType
@@ -4331,8 +4745,7 @@ public struct GetGatewayResponseInput: Swift.Sendable {
     public init(
         responseType: APIGatewayClientTypes.GatewayResponseType? = nil,
         restApiId: Swift.String? = nil
-    )
-    {
+    ) {
         self.responseType = responseType
         self.restApiId = restApiId
     }
@@ -4357,8 +4770,7 @@ public struct GetGatewayResponseOutput: Swift.Sendable {
         responseTemplates: [Swift.String: Swift.String]? = nil,
         responseType: APIGatewayClientTypes.GatewayResponseType? = nil,
         statusCode: Swift.String? = nil
-    )
-    {
+    ) {
         self.defaultResponse = defaultResponse
         self.responseParameters = responseParameters
         self.responseTemplates = responseTemplates
@@ -4381,8 +4793,7 @@ public struct GetGatewayResponsesInput: Swift.Sendable {
         limit: Swift.Int? = nil,
         position: Swift.String? = nil,
         restApiId: Swift.String? = nil
-    )
-    {
+    ) {
         self.limit = limit
         self.position = position
         self.restApiId = restApiId
@@ -4410,8 +4821,7 @@ extension APIGatewayClientTypes {
             responseTemplates: [Swift.String: Swift.String]? = nil,
             responseType: APIGatewayClientTypes.GatewayResponseType? = nil,
             statusCode: Swift.String? = nil
-        )
-        {
+        ) {
             self.defaultResponse = defaultResponse
             self.responseParameters = responseParameters
             self.responseTemplates = responseTemplates
@@ -4431,8 +4841,7 @@ public struct GetGatewayResponsesOutput: Swift.Sendable {
     public init(
         items: [APIGatewayClientTypes.GatewayResponse]? = nil,
         position: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.position = position
     }
@@ -4454,8 +4863,7 @@ public struct GetIntegrationInput: Swift.Sendable {
         httpMethod: Swift.String? = nil,
         resourceId: Swift.String? = nil,
         restApiId: Swift.String? = nil
-    )
-    {
+    ) {
         self.httpMethod = httpMethod
         self.resourceId = resourceId
         self.restApiId = restApiId
@@ -4480,13 +4888,17 @@ public struct GetIntegrationOutput: Swift.Sendable {
     public var httpMethod: Swift.String?
     /// Specifies the integration's responses.
     public var integrationResponses: [Swift.String: APIGatewayClientTypes.IntegrationResponse]?
+    /// The ALB or NLB listener to send the request to.
+    public var integrationTarget: Swift.String?
     /// Specifies how the method request body of an unmapped content type will be passed through the integration request to the back end without transformation. A content type is unmapped if no mapping template is defined in the integration or the content type does not match any of the mapped content types, as specified in requestTemplates. The valid value is one of the following: WHEN_NO_MATCH: passes the method request body through the integration request to the back end without transformation when the method request content type does not match any content type associated with the mapping templates defined in the integration request. WHEN_NO_TEMPLATES: passes the method request body through the integration request to the back end without transformation when no mapping template is defined in the integration request. If a template is defined when this option is selected, the method request of an unmapped content-type will be rejected with an HTTP 415 Unsupported Media Type response. NEVER: rejects the method request with an HTTP 415 Unsupported Media Type response when either the method request content type does not match any content type associated with the mapping templates defined in the integration request or no mapping template is defined in the integration request.
     public var passthroughBehavior: Swift.String?
     /// A key-value map specifying request parameters that are passed from the method request to the back end. The key is an integration request parameter name and the associated value is a method request parameter value or static value that must be enclosed within single quotes and pre-encoded as required by the back end. The method request parameter value must match the pattern of method.request.{location}.{name}, where location is querystring, path, or header and name must be a valid and unique method request parameter name.
     public var requestParameters: [Swift.String: Swift.String]?
     /// Represents a map of Velocity templates that are applied on the request payload based on the value of the Content-Type header sent by the client. The content type value is the key in this map, and the template (as a String) is the value.
     public var requestTemplates: [Swift.String: Swift.String]?
-    /// Custom timeout between 50 and 29,000 milliseconds. The default value is 29,000 milliseconds or 29 seconds.
+    /// The response transfer mode of the integration.
+    public var responseTransferMode: APIGatewayClientTypes.ResponseTransferMode?
+    /// Custom timeout between 50 and 29,000 milliseconds. The default value is 29,000 milliseconds or 29 seconds. You can increase the default value to longer than 29 seconds for Regional or private APIs only.
     public var timeoutInMillis: Swift.Int
     /// Specifies the TLS configuration for an integration.
     public var tlsConfig: APIGatewayClientTypes.TlsConfig?
@@ -4504,15 +4916,16 @@ public struct GetIntegrationOutput: Swift.Sendable {
         credentials: Swift.String? = nil,
         httpMethod: Swift.String? = nil,
         integrationResponses: [Swift.String: APIGatewayClientTypes.IntegrationResponse]? = nil,
+        integrationTarget: Swift.String? = nil,
         passthroughBehavior: Swift.String? = nil,
         requestParameters: [Swift.String: Swift.String]? = nil,
         requestTemplates: [Swift.String: Swift.String]? = nil,
+        responseTransferMode: APIGatewayClientTypes.ResponseTransferMode? = nil,
         timeoutInMillis: Swift.Int = 0,
         tlsConfig: APIGatewayClientTypes.TlsConfig? = nil,
         type: APIGatewayClientTypes.IntegrationType? = nil,
         uri: Swift.String? = nil
-    )
-    {
+    ) {
         self.cacheKeyParameters = cacheKeyParameters
         self.cacheNamespace = cacheNamespace
         self.connectionId = connectionId
@@ -4521,9 +4934,11 @@ public struct GetIntegrationOutput: Swift.Sendable {
         self.credentials = credentials
         self.httpMethod = httpMethod
         self.integrationResponses = integrationResponses
+        self.integrationTarget = integrationTarget
         self.passthroughBehavior = passthroughBehavior
         self.requestParameters = requestParameters
         self.requestTemplates = requestTemplates
+        self.responseTransferMode = responseTransferMode
         self.timeoutInMillis = timeoutInMillis
         self.tlsConfig = tlsConfig
         self.type = type
@@ -4551,8 +4966,7 @@ public struct GetIntegrationResponseInput: Swift.Sendable {
         resourceId: Swift.String? = nil,
         restApiId: Swift.String? = nil,
         statusCode: Swift.String? = nil
-    )
-    {
+    ) {
         self.httpMethod = httpMethod
         self.resourceId = resourceId
         self.restApiId = restApiId
@@ -4579,8 +4993,7 @@ public struct GetIntegrationResponseOutput: Swift.Sendable {
         responseTemplates: [Swift.String: Swift.String]? = nil,
         selectionPattern: Swift.String? = nil,
         statusCode: Swift.String? = nil
-    )
-    {
+    ) {
         self.contentHandling = contentHandling
         self.responseParameters = responseParameters
         self.responseTemplates = responseTemplates
@@ -4605,8 +5018,7 @@ public struct GetMethodInput: Swift.Sendable {
         httpMethod: Swift.String? = nil,
         resourceId: Swift.String? = nil,
         restApiId: Swift.String? = nil
-    )
-    {
+    ) {
         self.httpMethod = httpMethod
         self.resourceId = resourceId
         self.restApiId = restApiId
@@ -4650,8 +5062,7 @@ public struct GetMethodOutput: Swift.Sendable {
         requestModels: [Swift.String: Swift.String]? = nil,
         requestParameters: [Swift.String: Swift.Bool]? = nil,
         requestValidatorId: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiKeyRequired = apiKeyRequired
         self.authorizationScopes = authorizationScopes
         self.authorizationType = authorizationType
@@ -4686,8 +5097,7 @@ public struct GetMethodResponseInput: Swift.Sendable {
         resourceId: Swift.String? = nil,
         restApiId: Swift.String? = nil,
         statusCode: Swift.String? = nil
-    )
-    {
+    ) {
         self.httpMethod = httpMethod
         self.resourceId = resourceId
         self.restApiId = restApiId
@@ -4708,8 +5118,7 @@ public struct GetMethodResponseOutput: Swift.Sendable {
         responseModels: [Swift.String: Swift.String]? = nil,
         responseParameters: [Swift.String: Swift.Bool]? = nil,
         statusCode: Swift.String? = nil
-    )
-    {
+    ) {
         self.responseModels = responseModels
         self.responseParameters = responseParameters
         self.statusCode = statusCode
@@ -4731,8 +5140,7 @@ public struct GetModelInput: Swift.Sendable {
         flatten: Swift.Bool? = false,
         modelName: Swift.String? = nil,
         restApiId: Swift.String? = nil
-    )
-    {
+    ) {
         self.flatten = flatten
         self.modelName = modelName
         self.restApiId = restApiId
@@ -4758,8 +5166,7 @@ public struct GetModelOutput: Swift.Sendable {
         id: Swift.String? = nil,
         name: Swift.String? = nil,
         schema: Swift.String? = nil
-    )
-    {
+    ) {
         self.contentType = contentType
         self.description = description
         self.id = id
@@ -4782,8 +5189,7 @@ public struct GetModelsInput: Swift.Sendable {
         limit: Swift.Int? = nil,
         position: Swift.String? = nil,
         restApiId: Swift.String? = nil
-    )
-    {
+    ) {
         self.limit = limit
         self.position = position
         self.restApiId = restApiId
@@ -4811,8 +5217,7 @@ extension APIGatewayClientTypes {
             id: Swift.String? = nil,
             name: Swift.String? = nil,
             schema: Swift.String? = nil
-        )
-        {
+        ) {
             self.contentType = contentType
             self.description = description
             self.id = id
@@ -4832,8 +5237,7 @@ public struct GetModelsOutput: Swift.Sendable {
     public init(
         items: [APIGatewayClientTypes.Model]? = nil,
         position: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.position = position
     }
@@ -4851,8 +5255,7 @@ public struct GetModelTemplateInput: Swift.Sendable {
     public init(
         modelName: Swift.String? = nil,
         restApiId: Swift.String? = nil
-    )
-    {
+    ) {
         self.modelName = modelName
         self.restApiId = restApiId
     }
@@ -4865,8 +5268,7 @@ public struct GetModelTemplateOutput: Swift.Sendable {
 
     public init(
         value: Swift.String? = nil
-    )
-    {
+    ) {
         self.value = value
     }
 }
@@ -4883,8 +5285,7 @@ public struct GetRequestValidatorInput: Swift.Sendable {
     public init(
         requestValidatorId: Swift.String? = nil,
         restApiId: Swift.String? = nil
-    )
-    {
+    ) {
         self.requestValidatorId = requestValidatorId
         self.restApiId = restApiId
     }
@@ -4906,8 +5307,7 @@ public struct GetRequestValidatorOutput: Swift.Sendable {
         name: Swift.String? = nil,
         validateRequestBody: Swift.Bool = false,
         validateRequestParameters: Swift.Bool = false
-    )
-    {
+    ) {
         self.id = id
         self.name = name
         self.validateRequestBody = validateRequestBody
@@ -4929,8 +5329,7 @@ public struct GetRequestValidatorsInput: Swift.Sendable {
         limit: Swift.Int? = nil,
         position: Swift.String? = nil,
         restApiId: Swift.String? = nil
-    )
-    {
+    ) {
         self.limit = limit
         self.position = position
         self.restApiId = restApiId
@@ -4955,8 +5354,7 @@ extension APIGatewayClientTypes {
             name: Swift.String? = nil,
             validateRequestBody: Swift.Bool = false,
             validateRequestParameters: Swift.Bool = false
-        )
-        {
+        ) {
             self.id = id
             self.name = name
             self.validateRequestBody = validateRequestBody
@@ -4975,8 +5373,7 @@ public struct GetRequestValidatorsOutput: Swift.Sendable {
     public init(
         items: [APIGatewayClientTypes.RequestValidator]? = nil,
         position: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.position = position
     }
@@ -4997,8 +5394,7 @@ public struct GetResourceInput: Swift.Sendable {
         embed: [Swift.String]? = nil,
         resourceId: Swift.String? = nil,
         restApiId: Swift.String? = nil
-    )
-    {
+    ) {
         self.embed = embed
         self.resourceId = resourceId
         self.restApiId = restApiId
@@ -5024,8 +5420,7 @@ public struct GetResourceOutput: Swift.Sendable {
         path: Swift.String? = nil,
         pathPart: Swift.String? = nil,
         resourceMethods: [Swift.String: APIGatewayClientTypes.Method]? = nil
-    )
-    {
+    ) {
         self.id = id
         self.parentId = parentId
         self.path = path
@@ -5051,8 +5446,7 @@ public struct GetResourcesInput: Swift.Sendable {
         limit: Swift.Int? = nil,
         position: Swift.String? = nil,
         restApiId: Swift.String? = nil
-    )
-    {
+    ) {
         self.embed = embed
         self.limit = limit
         self.position = position
@@ -5081,8 +5475,7 @@ extension APIGatewayClientTypes {
             path: Swift.String? = nil,
             pathPart: Swift.String? = nil,
             resourceMethods: [Swift.String: APIGatewayClientTypes.Method]? = nil
-        )
-        {
+        ) {
             self.id = id
             self.parentId = parentId
             self.path = path
@@ -5102,8 +5495,7 @@ public struct GetResourcesOutput: Swift.Sendable {
     public init(
         items: [APIGatewayClientTypes.Resource]? = nil,
         position: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.position = position
     }
@@ -5117,8 +5509,7 @@ public struct GetRestApiInput: Swift.Sendable {
 
     public init(
         restApiId: Swift.String? = nil
-    )
-    {
+    ) {
         self.restApiId = restApiId
     }
 }
@@ -5127,6 +5518,10 @@ public struct GetRestApiInput: Swift.Sendable {
 public struct GetRestApiOutput: Swift.Sendable {
     /// The source of the API key for metering requests according to a usage plan. Valid values are: >HEADER to read the API key from the X-API-Key header of a request. AUTHORIZER to read the API key from the UsageIdentifierKey from a custom authorizer.
     public var apiKeySource: APIGatewayClientTypes.ApiKeySourceType?
+    /// The ApiStatus of the RestApi.
+    public var apiStatus: APIGatewayClientTypes.ApiStatus?
+    /// The status message of the RestApi. When the status message is UPDATING you can still invoke it.
+    public var apiStatusMessage: Swift.String?
     /// The list of binary media types supported by the RestApi. By default, the RestApi supports only UTF-8-encoded text payloads.
     public var binaryMediaTypes: [Swift.String]?
     /// The timestamp when the API was created.
@@ -5135,7 +5530,9 @@ public struct GetRestApiOutput: Swift.Sendable {
     public var description: Swift.String?
     /// Specifies whether clients can invoke your API by using the default execute-api endpoint. By default, clients can invoke your API with the default https://{api_id}.execute-api.{region}.amazonaws.com endpoint. To require that clients use a custom domain name to invoke your API, disable the default endpoint.
     public var disableExecuteApiEndpoint: Swift.Bool
-    /// The endpoint configuration of this RestApi showing the endpoint types of the API.
+    /// The endpoint access mode of the RestApi.
+    public var endpointAccessMode: APIGatewayClientTypes.EndpointAccessMode?
+    /// The endpoint configuration of this RestApi showing the endpoint types and IP address types of the API.
     public var endpointConfiguration: APIGatewayClientTypes.EndpointConfiguration?
     /// The API's identifier. This identifier is unique across all of your APIs in API Gateway.
     public var id: Swift.String?
@@ -5147,6 +5544,8 @@ public struct GetRestApiOutput: Swift.Sendable {
     public var policy: Swift.String?
     /// The API's root resource ID.
     public var rootResourceId: Swift.String?
+    /// The Transport Layer Security (TLS) version + cipher suite for this RestApi.
+    public var securityPolicy: APIGatewayClientTypes.SecurityPolicy?
     /// The collection of tags. Each tag element is associated with a given resource.
     public var tags: [Swift.String: Swift.String]?
     /// A version identifier for the API.
@@ -5156,32 +5555,39 @@ public struct GetRestApiOutput: Swift.Sendable {
 
     public init(
         apiKeySource: APIGatewayClientTypes.ApiKeySourceType? = nil,
+        apiStatus: APIGatewayClientTypes.ApiStatus? = nil,
+        apiStatusMessage: Swift.String? = nil,
         binaryMediaTypes: [Swift.String]? = nil,
         createdDate: Foundation.Date? = nil,
         description: Swift.String? = nil,
         disableExecuteApiEndpoint: Swift.Bool = false,
+        endpointAccessMode: APIGatewayClientTypes.EndpointAccessMode? = nil,
         endpointConfiguration: APIGatewayClientTypes.EndpointConfiguration? = nil,
         id: Swift.String? = nil,
         minimumCompressionSize: Swift.Int? = nil,
         name: Swift.String? = nil,
         policy: Swift.String? = nil,
         rootResourceId: Swift.String? = nil,
+        securityPolicy: APIGatewayClientTypes.SecurityPolicy? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         version: Swift.String? = nil,
         warnings: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.apiKeySource = apiKeySource
+        self.apiStatus = apiStatus
+        self.apiStatusMessage = apiStatusMessage
         self.binaryMediaTypes = binaryMediaTypes
         self.createdDate = createdDate
         self.description = description
         self.disableExecuteApiEndpoint = disableExecuteApiEndpoint
+        self.endpointAccessMode = endpointAccessMode
         self.endpointConfiguration = endpointConfiguration
         self.id = id
         self.minimumCompressionSize = minimumCompressionSize
         self.name = name
         self.policy = policy
         self.rootResourceId = rootResourceId
+        self.securityPolicy = securityPolicy
         self.tags = tags
         self.version = version
         self.warnings = warnings
@@ -5198,8 +5604,7 @@ public struct GetRestApisInput: Swift.Sendable {
     public init(
         limit: Swift.Int? = nil,
         position: Swift.String? = nil
-    )
-    {
+    ) {
         self.limit = limit
         self.position = position
     }
@@ -5211,6 +5616,10 @@ extension APIGatewayClientTypes {
     public struct RestApi: Swift.Sendable {
         /// The source of the API key for metering requests according to a usage plan. Valid values are: >HEADER to read the API key from the X-API-Key header of a request. AUTHORIZER to read the API key from the UsageIdentifierKey from a custom authorizer.
         public var apiKeySource: APIGatewayClientTypes.ApiKeySourceType?
+        /// The ApiStatus of the RestApi.
+        public var apiStatus: APIGatewayClientTypes.ApiStatus?
+        /// The status message of the RestApi. When the status message is UPDATING you can still invoke it.
+        public var apiStatusMessage: Swift.String?
         /// The list of binary media types supported by the RestApi. By default, the RestApi supports only UTF-8-encoded text payloads.
         public var binaryMediaTypes: [Swift.String]?
         /// The timestamp when the API was created.
@@ -5219,7 +5628,9 @@ extension APIGatewayClientTypes {
         public var description: Swift.String?
         /// Specifies whether clients can invoke your API by using the default execute-api endpoint. By default, clients can invoke your API with the default https://{api_id}.execute-api.{region}.amazonaws.com endpoint. To require that clients use a custom domain name to invoke your API, disable the default endpoint.
         public var disableExecuteApiEndpoint: Swift.Bool
-        /// The endpoint configuration of this RestApi showing the endpoint types of the API.
+        /// The endpoint access mode of the RestApi.
+        public var endpointAccessMode: APIGatewayClientTypes.EndpointAccessMode?
+        /// The endpoint configuration of this RestApi showing the endpoint types and IP address types of the API.
         public var endpointConfiguration: APIGatewayClientTypes.EndpointConfiguration?
         /// The API's identifier. This identifier is unique across all of your APIs in API Gateway.
         public var id: Swift.String?
@@ -5231,6 +5642,8 @@ extension APIGatewayClientTypes {
         public var policy: Swift.String?
         /// The API's root resource ID.
         public var rootResourceId: Swift.String?
+        /// The Transport Layer Security (TLS) version + cipher suite for this RestApi.
+        public var securityPolicy: APIGatewayClientTypes.SecurityPolicy?
         /// The collection of tags. Each tag element is associated with a given resource.
         public var tags: [Swift.String: Swift.String]?
         /// A version identifier for the API.
@@ -5240,32 +5653,39 @@ extension APIGatewayClientTypes {
 
         public init(
             apiKeySource: APIGatewayClientTypes.ApiKeySourceType? = nil,
+            apiStatus: APIGatewayClientTypes.ApiStatus? = nil,
+            apiStatusMessage: Swift.String? = nil,
             binaryMediaTypes: [Swift.String]? = nil,
             createdDate: Foundation.Date? = nil,
             description: Swift.String? = nil,
             disableExecuteApiEndpoint: Swift.Bool = false,
+            endpointAccessMode: APIGatewayClientTypes.EndpointAccessMode? = nil,
             endpointConfiguration: APIGatewayClientTypes.EndpointConfiguration? = nil,
             id: Swift.String? = nil,
             minimumCompressionSize: Swift.Int? = nil,
             name: Swift.String? = nil,
             policy: Swift.String? = nil,
             rootResourceId: Swift.String? = nil,
+            securityPolicy: APIGatewayClientTypes.SecurityPolicy? = nil,
             tags: [Swift.String: Swift.String]? = nil,
             version: Swift.String? = nil,
             warnings: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.apiKeySource = apiKeySource
+            self.apiStatus = apiStatus
+            self.apiStatusMessage = apiStatusMessage
             self.binaryMediaTypes = binaryMediaTypes
             self.createdDate = createdDate
             self.description = description
             self.disableExecuteApiEndpoint = disableExecuteApiEndpoint
+            self.endpointAccessMode = endpointAccessMode
             self.endpointConfiguration = endpointConfiguration
             self.id = id
             self.minimumCompressionSize = minimumCompressionSize
             self.name = name
             self.policy = policy
             self.rootResourceId = rootResourceId
+            self.securityPolicy = securityPolicy
             self.tags = tags
             self.version = version
             self.warnings = warnings
@@ -5283,8 +5703,7 @@ public struct GetRestApisOutput: Swift.Sendable {
     public init(
         items: [APIGatewayClientTypes.RestApi]? = nil,
         position: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.position = position
     }
@@ -5309,8 +5728,7 @@ public struct GetSdkInput: Swift.Sendable {
         restApiId: Swift.String? = nil,
         sdkType: Swift.String? = nil,
         stageName: Swift.String? = nil
-    )
-    {
+    ) {
         self.parameters = parameters
         self.restApiId = restApiId
         self.sdkType = sdkType
@@ -5331,8 +5749,7 @@ public struct GetSdkOutput: Swift.Sendable {
         body: Foundation.Data? = nil,
         contentDisposition: Swift.String? = nil,
         contentType: Swift.String? = nil
-    )
-    {
+    ) {
         self.body = body
         self.contentDisposition = contentDisposition
         self.contentType = contentType
@@ -5347,8 +5764,7 @@ public struct GetSdkTypeInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -5374,8 +5790,7 @@ extension APIGatewayClientTypes {
             friendlyName: Swift.String? = nil,
             name: Swift.String? = nil,
             `required`: Swift.Bool = false
-        )
-        {
+        ) {
             self.defaultValue = defaultValue
             self.description = description
             self.friendlyName = friendlyName
@@ -5401,8 +5816,7 @@ public struct GetSdkTypeOutput: Swift.Sendable {
         description: Swift.String? = nil,
         friendlyName: Swift.String? = nil,
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.configurationProperties = configurationProperties
         self.description = description
         self.friendlyName = friendlyName
@@ -5420,8 +5834,7 @@ public struct GetSdkTypesInput: Swift.Sendable {
     public init(
         limit: Swift.Int? = nil,
         position: Swift.String? = nil
-    )
-    {
+    ) {
         self.limit = limit
         self.position = position
     }
@@ -5445,8 +5858,7 @@ extension APIGatewayClientTypes {
             description: Swift.String? = nil,
             friendlyName: Swift.String? = nil,
             id: Swift.String? = nil
-        )
-        {
+        ) {
             self.configurationProperties = configurationProperties
             self.description = description
             self.friendlyName = friendlyName
@@ -5462,8 +5874,7 @@ public struct GetSdkTypesOutput: Swift.Sendable {
 
     public init(
         items: [APIGatewayClientTypes.SdkType]? = nil
-    )
-    {
+    ) {
         self.items = items
     }
 }
@@ -5480,8 +5891,7 @@ public struct GetStageInput: Swift.Sendable {
     public init(
         restApiId: Swift.String? = nil,
         stageName: Swift.String? = nil
-    )
-    {
+    ) {
         self.restApiId = restApiId
         self.stageName = stageName
     }
@@ -5542,8 +5952,7 @@ public struct GetStageOutput: Swift.Sendable {
         tracingEnabled: Swift.Bool = false,
         variables: [Swift.String: Swift.String]? = nil,
         webAclArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.accessLogSettings = accessLogSettings
         self.cacheClusterEnabled = cacheClusterEnabled
         self.cacheClusterSize = cacheClusterSize
@@ -5575,8 +5984,7 @@ public struct GetStagesInput: Swift.Sendable {
     public init(
         deploymentId: Swift.String? = nil,
         restApiId: Swift.String? = nil
-    )
-    {
+    ) {
         self.deploymentId = deploymentId
         self.restApiId = restApiId
     }
@@ -5639,8 +6047,7 @@ extension APIGatewayClientTypes {
             tracingEnabled: Swift.Bool = false,
             variables: [Swift.String: Swift.String]? = nil,
             webAclArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.accessLogSettings = accessLogSettings
             self.cacheClusterEnabled = cacheClusterEnabled
             self.cacheClusterSize = cacheClusterSize
@@ -5669,8 +6076,7 @@ public struct GetStagesOutput: Swift.Sendable {
 
     public init(
         item: [APIGatewayClientTypes.Stage]? = nil
-    )
-    {
+    ) {
         self.item = item
     }
 }
@@ -5689,8 +6095,7 @@ public struct GetTagsInput: Swift.Sendable {
         limit: Swift.Int? = nil,
         position: Swift.String? = nil,
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.limit = limit
         self.position = position
         self.resourceArn = resourceArn
@@ -5704,8 +6109,7 @@ public struct GetTagsOutput: Swift.Sendable {
 
     public init(
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -5735,8 +6139,7 @@ public struct GetUsageInput: Swift.Sendable {
         position: Swift.String? = nil,
         startDate: Swift.String? = nil,
         usagePlanId: Swift.String? = nil
-    )
-    {
+    ) {
         self.endDate = endDate
         self.keyId = keyId
         self.limit = limit
@@ -5765,8 +6168,7 @@ public struct GetUsageOutput: Swift.Sendable {
         position: Swift.String? = nil,
         startDate: Swift.String? = nil,
         usagePlanId: Swift.String? = nil
-    )
-    {
+    ) {
         self.endDate = endDate
         self.items = items
         self.position = position
@@ -5783,8 +6185,7 @@ public struct GetUsagePlanInput: Swift.Sendable {
 
     public init(
         usagePlanId: Swift.String? = nil
-    )
-    {
+    ) {
         self.usagePlanId = usagePlanId
     }
 }
@@ -5817,8 +6218,7 @@ public struct GetUsagePlanOutput: Swift.Sendable {
         quota: APIGatewayClientTypes.QuotaSettings? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         throttle: APIGatewayClientTypes.ThrottleSettings? = nil
-    )
-    {
+    ) {
         self.apiStages = apiStages
         self.description = description
         self.id = id
@@ -5842,8 +6242,7 @@ public struct GetUsagePlanKeyInput: Swift.Sendable {
     public init(
         keyId: Swift.String? = nil,
         usagePlanId: Swift.String? = nil
-    )
-    {
+    ) {
         self.keyId = keyId
         self.usagePlanId = usagePlanId
     }
@@ -5865,8 +6264,7 @@ public struct GetUsagePlanKeyOutput: Swift.Sendable {
         name: Swift.String? = nil,
         type: Swift.String? = nil,
         value: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
         self.name = name
         self.type = type
@@ -5891,8 +6289,7 @@ public struct GetUsagePlanKeysInput: Swift.Sendable {
         nameQuery: Swift.String? = nil,
         position: Swift.String? = nil,
         usagePlanId: Swift.String? = nil
-    )
-    {
+    ) {
         self.limit = limit
         self.nameQuery = nameQuery
         self.position = position
@@ -5918,8 +6315,7 @@ extension APIGatewayClientTypes {
             name: Swift.String? = nil,
             type: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.id = id
             self.name = name
             self.type = type
@@ -5938,8 +6334,7 @@ public struct GetUsagePlanKeysOutput: Swift.Sendable {
     public init(
         items: [APIGatewayClientTypes.UsagePlanKey]? = nil,
         position: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.position = position
     }
@@ -5958,8 +6353,7 @@ public struct GetUsagePlansInput: Swift.Sendable {
         keyId: Swift.String? = nil,
         limit: Swift.Int? = nil,
         position: Swift.String? = nil
-    )
-    {
+    ) {
         self.keyId = keyId
         self.limit = limit
         self.position = position
@@ -5996,8 +6390,7 @@ extension APIGatewayClientTypes {
             quota: APIGatewayClientTypes.QuotaSettings? = nil,
             tags: [Swift.String: Swift.String]? = nil,
             throttle: APIGatewayClientTypes.ThrottleSettings? = nil
-        )
-        {
+        ) {
             self.apiStages = apiStages
             self.description = description
             self.id = id
@@ -6020,8 +6413,7 @@ public struct GetUsagePlansOutput: Swift.Sendable {
     public init(
         items: [APIGatewayClientTypes.UsagePlan]? = nil,
         position: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.position = position
     }
@@ -6035,8 +6427,7 @@ public struct GetVpcLinkInput: Swift.Sendable {
 
     public init(
         vpcLinkId: Swift.String? = nil
-    )
-    {
+    ) {
         self.vpcLinkId = vpcLinkId
     }
 }
@@ -6066,8 +6457,7 @@ public struct GetVpcLinkOutput: Swift.Sendable {
         statusMessage: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         targetArns: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.description = description
         self.id = id
         self.name = name
@@ -6088,8 +6478,7 @@ public struct GetVpcLinksInput: Swift.Sendable {
     public init(
         limit: Swift.Int? = nil,
         position: Swift.String? = nil
-    )
-    {
+    ) {
         self.limit = limit
         self.position = position
     }
@@ -6122,8 +6511,7 @@ extension APIGatewayClientTypes {
             statusMessage: Swift.String? = nil,
             tags: [Swift.String: Swift.String]? = nil,
             targetArns: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.description = description
             self.id = id
             self.name = name
@@ -6145,8 +6533,7 @@ public struct GetVpcLinksOutput: Swift.Sendable {
     public init(
         items: [APIGatewayClientTypes.VpcLink]? = nil,
         position: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.position = position
     }
@@ -6167,8 +6554,7 @@ public struct ImportApiKeysInput: Swift.Sendable {
         body: Foundation.Data? = nil,
         failOnWarnings: Swift.Bool? = false,
         format: APIGatewayClientTypes.ApiKeysFormat? = nil
-    )
-    {
+    ) {
         self.body = body
         self.failOnWarnings = failOnWarnings
         self.format = format
@@ -6185,8 +6571,7 @@ public struct ImportApiKeysOutput: Swift.Sendable {
     public init(
         ids: [Swift.String]? = nil,
         warnings: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.ids = ids
         self.warnings = warnings
     }
@@ -6239,8 +6624,7 @@ public struct ImportDocumentationPartsInput: Swift.Sendable {
         failOnWarnings: Swift.Bool? = false,
         mode: APIGatewayClientTypes.PutMode? = nil,
         restApiId: Swift.String? = nil
-    )
-    {
+    ) {
         self.body = body
         self.failOnWarnings = failOnWarnings
         self.mode = mode
@@ -6258,8 +6642,7 @@ public struct ImportDocumentationPartsOutput: Swift.Sendable {
     public init(
         ids: [Swift.String]? = nil,
         warnings: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.ids = ids
         self.warnings = warnings
     }
@@ -6279,8 +6662,7 @@ public struct ImportRestApiInput: Swift.Sendable {
         body: Foundation.Data? = nil,
         failOnWarnings: Swift.Bool? = false,
         parameters: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.body = body
         self.failOnWarnings = failOnWarnings
         self.parameters = parameters
@@ -6291,6 +6673,10 @@ public struct ImportRestApiInput: Swift.Sendable {
 public struct ImportRestApiOutput: Swift.Sendable {
     /// The source of the API key for metering requests according to a usage plan. Valid values are: >HEADER to read the API key from the X-API-Key header of a request. AUTHORIZER to read the API key from the UsageIdentifierKey from a custom authorizer.
     public var apiKeySource: APIGatewayClientTypes.ApiKeySourceType?
+    /// The ApiStatus of the RestApi.
+    public var apiStatus: APIGatewayClientTypes.ApiStatus?
+    /// The status message of the RestApi. When the status message is UPDATING you can still invoke it.
+    public var apiStatusMessage: Swift.String?
     /// The list of binary media types supported by the RestApi. By default, the RestApi supports only UTF-8-encoded text payloads.
     public var binaryMediaTypes: [Swift.String]?
     /// The timestamp when the API was created.
@@ -6299,7 +6685,9 @@ public struct ImportRestApiOutput: Swift.Sendable {
     public var description: Swift.String?
     /// Specifies whether clients can invoke your API by using the default execute-api endpoint. By default, clients can invoke your API with the default https://{api_id}.execute-api.{region}.amazonaws.com endpoint. To require that clients use a custom domain name to invoke your API, disable the default endpoint.
     public var disableExecuteApiEndpoint: Swift.Bool
-    /// The endpoint configuration of this RestApi showing the endpoint types of the API.
+    /// The endpoint access mode of the RestApi.
+    public var endpointAccessMode: APIGatewayClientTypes.EndpointAccessMode?
+    /// The endpoint configuration of this RestApi showing the endpoint types and IP address types of the API.
     public var endpointConfiguration: APIGatewayClientTypes.EndpointConfiguration?
     /// The API's identifier. This identifier is unique across all of your APIs in API Gateway.
     public var id: Swift.String?
@@ -6311,6 +6699,8 @@ public struct ImportRestApiOutput: Swift.Sendable {
     public var policy: Swift.String?
     /// The API's root resource ID.
     public var rootResourceId: Swift.String?
+    /// The Transport Layer Security (TLS) version + cipher suite for this RestApi.
+    public var securityPolicy: APIGatewayClientTypes.SecurityPolicy?
     /// The collection of tags. Each tag element is associated with a given resource.
     public var tags: [Swift.String: Swift.String]?
     /// A version identifier for the API.
@@ -6320,32 +6710,39 @@ public struct ImportRestApiOutput: Swift.Sendable {
 
     public init(
         apiKeySource: APIGatewayClientTypes.ApiKeySourceType? = nil,
+        apiStatus: APIGatewayClientTypes.ApiStatus? = nil,
+        apiStatusMessage: Swift.String? = nil,
         binaryMediaTypes: [Swift.String]? = nil,
         createdDate: Foundation.Date? = nil,
         description: Swift.String? = nil,
         disableExecuteApiEndpoint: Swift.Bool = false,
+        endpointAccessMode: APIGatewayClientTypes.EndpointAccessMode? = nil,
         endpointConfiguration: APIGatewayClientTypes.EndpointConfiguration? = nil,
         id: Swift.String? = nil,
         minimumCompressionSize: Swift.Int? = nil,
         name: Swift.String? = nil,
         policy: Swift.String? = nil,
         rootResourceId: Swift.String? = nil,
+        securityPolicy: APIGatewayClientTypes.SecurityPolicy? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         version: Swift.String? = nil,
         warnings: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.apiKeySource = apiKeySource
+        self.apiStatus = apiStatus
+        self.apiStatusMessage = apiStatusMessage
         self.binaryMediaTypes = binaryMediaTypes
         self.createdDate = createdDate
         self.description = description
         self.disableExecuteApiEndpoint = disableExecuteApiEndpoint
+        self.endpointAccessMode = endpointAccessMode
         self.endpointConfiguration = endpointConfiguration
         self.id = id
         self.minimumCompressionSize = minimumCompressionSize
         self.name = name
         self.policy = policy
         self.rootResourceId = rootResourceId
+        self.securityPolicy = securityPolicy
         self.tags = tags
         self.version = version
         self.warnings = warnings
@@ -6373,8 +6770,7 @@ public struct PutGatewayResponseInput: Swift.Sendable {
         responseType: APIGatewayClientTypes.GatewayResponseType? = nil,
         restApiId: Swift.String? = nil,
         statusCode: Swift.String? = nil
-    )
-    {
+    ) {
         self.responseParameters = responseParameters
         self.responseTemplates = responseTemplates
         self.responseType = responseType
@@ -6402,8 +6798,7 @@ public struct PutGatewayResponseOutput: Swift.Sendable {
         responseTemplates: [Swift.String: Swift.String]? = nil,
         responseType: APIGatewayClientTypes.GatewayResponseType? = nil,
         statusCode: Swift.String? = nil
-    )
-    {
+    ) {
         self.defaultResponse = defaultResponse
         self.responseParameters = responseParameters
         self.responseTemplates = responseTemplates
@@ -6431,6 +6826,8 @@ public struct PutIntegrationInput: Swift.Sendable {
     public var httpMethod: Swift.String?
     /// The HTTP method for the integration.
     public var integrationHttpMethod: Swift.String?
+    /// The ALB or NLB listener to send the request to.
+    public var integrationTarget: Swift.String?
     /// Specifies the pass-through behavior for incoming requests based on the Content-Type header in the request, and the available mapping templates specified as the requestTemplates property on the Integration resource. There are three valid values: WHEN_NO_MATCH, WHEN_NO_TEMPLATES, and NEVER.
     public var passthroughBehavior: Swift.String?
     /// A key-value map specifying request parameters that are passed from the method request to the back end. The key is an integration request parameter name and the associated value is a method request parameter value or static value that must be enclosed within single quotes and pre-encoded as required by the back end. The method request parameter value must match the pattern of method.request.{location}.{name}, where location is querystring, path, or header and name must be a valid and unique method request parameter name.
@@ -6440,10 +6837,12 @@ public struct PutIntegrationInput: Swift.Sendable {
     /// Specifies a put integration request's resource ID.
     /// This member is required.
     public var resourceId: Swift.String?
+    /// The response transfer mode of the integration.
+    public var responseTransferMode: APIGatewayClientTypes.ResponseTransferMode?
     /// The string identifier of the associated RestApi.
     /// This member is required.
     public var restApiId: Swift.String?
-    /// Custom timeout between 50 and 29,000 milliseconds. The default value is 29,000 milliseconds or 29 seconds.
+    /// Custom timeout between 50 and 29,000 milliseconds. The default value is 29,000 milliseconds or 29 seconds. You can increase the default value to longer than 29 seconds for Regional or private APIs only.
     public var timeoutInMillis: Swift.Int?
     /// Specifies the TLS configuration for an integration.
     public var tlsConfig: APIGatewayClientTypes.TlsConfig?
@@ -6462,17 +6861,18 @@ public struct PutIntegrationInput: Swift.Sendable {
         credentials: Swift.String? = nil,
         httpMethod: Swift.String? = nil,
         integrationHttpMethod: Swift.String? = nil,
+        integrationTarget: Swift.String? = nil,
         passthroughBehavior: Swift.String? = nil,
         requestParameters: [Swift.String: Swift.String]? = nil,
         requestTemplates: [Swift.String: Swift.String]? = nil,
         resourceId: Swift.String? = nil,
+        responseTransferMode: APIGatewayClientTypes.ResponseTransferMode? = nil,
         restApiId: Swift.String? = nil,
         timeoutInMillis: Swift.Int? = nil,
         tlsConfig: APIGatewayClientTypes.TlsConfig? = nil,
         type: APIGatewayClientTypes.IntegrationType? = nil,
         uri: Swift.String? = nil
-    )
-    {
+    ) {
         self.cacheKeyParameters = cacheKeyParameters
         self.cacheNamespace = cacheNamespace
         self.connectionId = connectionId
@@ -6481,10 +6881,12 @@ public struct PutIntegrationInput: Swift.Sendable {
         self.credentials = credentials
         self.httpMethod = httpMethod
         self.integrationHttpMethod = integrationHttpMethod
+        self.integrationTarget = integrationTarget
         self.passthroughBehavior = passthroughBehavior
         self.requestParameters = requestParameters
         self.requestTemplates = requestTemplates
         self.resourceId = resourceId
+        self.responseTransferMode = responseTransferMode
         self.restApiId = restApiId
         self.timeoutInMillis = timeoutInMillis
         self.tlsConfig = tlsConfig
@@ -6511,13 +6913,17 @@ public struct PutIntegrationOutput: Swift.Sendable {
     public var httpMethod: Swift.String?
     /// Specifies the integration's responses.
     public var integrationResponses: [Swift.String: APIGatewayClientTypes.IntegrationResponse]?
+    /// The ALB or NLB listener to send the request to.
+    public var integrationTarget: Swift.String?
     /// Specifies how the method request body of an unmapped content type will be passed through the integration request to the back end without transformation. A content type is unmapped if no mapping template is defined in the integration or the content type does not match any of the mapped content types, as specified in requestTemplates. The valid value is one of the following: WHEN_NO_MATCH: passes the method request body through the integration request to the back end without transformation when the method request content type does not match any content type associated with the mapping templates defined in the integration request. WHEN_NO_TEMPLATES: passes the method request body through the integration request to the back end without transformation when no mapping template is defined in the integration request. If a template is defined when this option is selected, the method request of an unmapped content-type will be rejected with an HTTP 415 Unsupported Media Type response. NEVER: rejects the method request with an HTTP 415 Unsupported Media Type response when either the method request content type does not match any content type associated with the mapping templates defined in the integration request or no mapping template is defined in the integration request.
     public var passthroughBehavior: Swift.String?
     /// A key-value map specifying request parameters that are passed from the method request to the back end. The key is an integration request parameter name and the associated value is a method request parameter value or static value that must be enclosed within single quotes and pre-encoded as required by the back end. The method request parameter value must match the pattern of method.request.{location}.{name}, where location is querystring, path, or header and name must be a valid and unique method request parameter name.
     public var requestParameters: [Swift.String: Swift.String]?
     /// Represents a map of Velocity templates that are applied on the request payload based on the value of the Content-Type header sent by the client. The content type value is the key in this map, and the template (as a String) is the value.
     public var requestTemplates: [Swift.String: Swift.String]?
-    /// Custom timeout between 50 and 29,000 milliseconds. The default value is 29,000 milliseconds or 29 seconds.
+    /// The response transfer mode of the integration.
+    public var responseTransferMode: APIGatewayClientTypes.ResponseTransferMode?
+    /// Custom timeout between 50 and 29,000 milliseconds. The default value is 29,000 milliseconds or 29 seconds. You can increase the default value to longer than 29 seconds for Regional or private APIs only.
     public var timeoutInMillis: Swift.Int
     /// Specifies the TLS configuration for an integration.
     public var tlsConfig: APIGatewayClientTypes.TlsConfig?
@@ -6535,15 +6941,16 @@ public struct PutIntegrationOutput: Swift.Sendable {
         credentials: Swift.String? = nil,
         httpMethod: Swift.String? = nil,
         integrationResponses: [Swift.String: APIGatewayClientTypes.IntegrationResponse]? = nil,
+        integrationTarget: Swift.String? = nil,
         passthroughBehavior: Swift.String? = nil,
         requestParameters: [Swift.String: Swift.String]? = nil,
         requestTemplates: [Swift.String: Swift.String]? = nil,
+        responseTransferMode: APIGatewayClientTypes.ResponseTransferMode? = nil,
         timeoutInMillis: Swift.Int = 0,
         tlsConfig: APIGatewayClientTypes.TlsConfig? = nil,
         type: APIGatewayClientTypes.IntegrationType? = nil,
         uri: Swift.String? = nil
-    )
-    {
+    ) {
         self.cacheKeyParameters = cacheKeyParameters
         self.cacheNamespace = cacheNamespace
         self.connectionId = connectionId
@@ -6552,9 +6959,11 @@ public struct PutIntegrationOutput: Swift.Sendable {
         self.credentials = credentials
         self.httpMethod = httpMethod
         self.integrationResponses = integrationResponses
+        self.integrationTarget = integrationTarget
         self.passthroughBehavior = passthroughBehavior
         self.requestParameters = requestParameters
         self.requestTemplates = requestTemplates
+        self.responseTransferMode = responseTransferMode
         self.timeoutInMillis = timeoutInMillis
         self.tlsConfig = tlsConfig
         self.type = type
@@ -6594,8 +7003,7 @@ public struct PutIntegrationResponseInput: Swift.Sendable {
         restApiId: Swift.String? = nil,
         selectionPattern: Swift.String? = nil,
         statusCode: Swift.String? = nil
-    )
-    {
+    ) {
         self.contentHandling = contentHandling
         self.httpMethod = httpMethod
         self.resourceId = resourceId
@@ -6626,8 +7034,7 @@ public struct PutIntegrationResponseOutput: Swift.Sendable {
         responseTemplates: [Swift.String: Swift.String]? = nil,
         selectionPattern: Swift.String? = nil,
         statusCode: Swift.String? = nil
-    )
-    {
+    ) {
         self.contentHandling = contentHandling
         self.responseParameters = responseParameters
         self.responseTemplates = responseTemplates
@@ -6677,8 +7084,7 @@ public struct PutMethodInput: Swift.Sendable {
         requestValidatorId: Swift.String? = nil,
         resourceId: Swift.String? = nil,
         restApiId: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiKeyRequired = apiKeyRequired
         self.authorizationScopes = authorizationScopes
         self.authorizationType = authorizationType
@@ -6730,8 +7136,7 @@ public struct PutMethodOutput: Swift.Sendable {
         requestModels: [Swift.String: Swift.String]? = nil,
         requestParameters: [Swift.String: Swift.Bool]? = nil,
         requestValidatorId: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiKeyRequired = apiKeyRequired
         self.authorizationScopes = authorizationScopes
         self.authorizationType = authorizationType
@@ -6772,8 +7177,7 @@ public struct PutMethodResponseInput: Swift.Sendable {
         responseParameters: [Swift.String: Swift.Bool]? = nil,
         restApiId: Swift.String? = nil,
         statusCode: Swift.String? = nil
-    )
-    {
+    ) {
         self.httpMethod = httpMethod
         self.resourceId = resourceId
         self.responseModels = responseModels
@@ -6796,8 +7200,7 @@ public struct PutMethodResponseOutput: Swift.Sendable {
         responseModels: [Swift.String: Swift.String]? = nil,
         responseParameters: [Swift.String: Swift.Bool]? = nil,
         statusCode: Swift.String? = nil
-    )
-    {
+    ) {
         self.responseModels = responseModels
         self.responseParameters = responseParameters
         self.statusCode = statusCode
@@ -6825,8 +7228,7 @@ public struct PutRestApiInput: Swift.Sendable {
         mode: APIGatewayClientTypes.PutMode? = nil,
         parameters: [Swift.String: Swift.String]? = nil,
         restApiId: Swift.String? = nil
-    )
-    {
+    ) {
         self.body = body
         self.failOnWarnings = failOnWarnings
         self.mode = mode
@@ -6839,6 +7241,10 @@ public struct PutRestApiInput: Swift.Sendable {
 public struct PutRestApiOutput: Swift.Sendable {
     /// The source of the API key for metering requests according to a usage plan. Valid values are: >HEADER to read the API key from the X-API-Key header of a request. AUTHORIZER to read the API key from the UsageIdentifierKey from a custom authorizer.
     public var apiKeySource: APIGatewayClientTypes.ApiKeySourceType?
+    /// The ApiStatus of the RestApi.
+    public var apiStatus: APIGatewayClientTypes.ApiStatus?
+    /// The status message of the RestApi. When the status message is UPDATING you can still invoke it.
+    public var apiStatusMessage: Swift.String?
     /// The list of binary media types supported by the RestApi. By default, the RestApi supports only UTF-8-encoded text payloads.
     public var binaryMediaTypes: [Swift.String]?
     /// The timestamp when the API was created.
@@ -6847,7 +7253,9 @@ public struct PutRestApiOutput: Swift.Sendable {
     public var description: Swift.String?
     /// Specifies whether clients can invoke your API by using the default execute-api endpoint. By default, clients can invoke your API with the default https://{api_id}.execute-api.{region}.amazonaws.com endpoint. To require that clients use a custom domain name to invoke your API, disable the default endpoint.
     public var disableExecuteApiEndpoint: Swift.Bool
-    /// The endpoint configuration of this RestApi showing the endpoint types of the API.
+    /// The endpoint access mode of the RestApi.
+    public var endpointAccessMode: APIGatewayClientTypes.EndpointAccessMode?
+    /// The endpoint configuration of this RestApi showing the endpoint types and IP address types of the API.
     public var endpointConfiguration: APIGatewayClientTypes.EndpointConfiguration?
     /// The API's identifier. This identifier is unique across all of your APIs in API Gateway.
     public var id: Swift.String?
@@ -6859,6 +7267,8 @@ public struct PutRestApiOutput: Swift.Sendable {
     public var policy: Swift.String?
     /// The API's root resource ID.
     public var rootResourceId: Swift.String?
+    /// The Transport Layer Security (TLS) version + cipher suite for this RestApi.
+    public var securityPolicy: APIGatewayClientTypes.SecurityPolicy?
     /// The collection of tags. Each tag element is associated with a given resource.
     public var tags: [Swift.String: Swift.String]?
     /// A version identifier for the API.
@@ -6868,35 +7278,59 @@ public struct PutRestApiOutput: Swift.Sendable {
 
     public init(
         apiKeySource: APIGatewayClientTypes.ApiKeySourceType? = nil,
+        apiStatus: APIGatewayClientTypes.ApiStatus? = nil,
+        apiStatusMessage: Swift.String? = nil,
         binaryMediaTypes: [Swift.String]? = nil,
         createdDate: Foundation.Date? = nil,
         description: Swift.String? = nil,
         disableExecuteApiEndpoint: Swift.Bool = false,
+        endpointAccessMode: APIGatewayClientTypes.EndpointAccessMode? = nil,
         endpointConfiguration: APIGatewayClientTypes.EndpointConfiguration? = nil,
         id: Swift.String? = nil,
         minimumCompressionSize: Swift.Int? = nil,
         name: Swift.String? = nil,
         policy: Swift.String? = nil,
         rootResourceId: Swift.String? = nil,
+        securityPolicy: APIGatewayClientTypes.SecurityPolicy? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         version: Swift.String? = nil,
         warnings: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.apiKeySource = apiKeySource
+        self.apiStatus = apiStatus
+        self.apiStatusMessage = apiStatusMessage
         self.binaryMediaTypes = binaryMediaTypes
         self.createdDate = createdDate
         self.description = description
         self.disableExecuteApiEndpoint = disableExecuteApiEndpoint
+        self.endpointAccessMode = endpointAccessMode
         self.endpointConfiguration = endpointConfiguration
         self.id = id
         self.minimumCompressionSize = minimumCompressionSize
         self.name = name
         self.policy = policy
         self.rootResourceId = rootResourceId
+        self.securityPolicy = securityPolicy
         self.tags = tags
         self.version = version
         self.warnings = warnings
+    }
+}
+
+public struct RejectDomainNameAccessAssociationInput: Swift.Sendable {
+    /// The ARN of the domain name access association resource.
+    /// This member is required.
+    public var domainNameAccessAssociationArn: Swift.String?
+    /// The ARN of the domain name.
+    /// This member is required.
+    public var domainNameArn: Swift.String?
+
+    public init(
+        domainNameAccessAssociationArn: Swift.String? = nil,
+        domainNameArn: Swift.String? = nil
+    ) {
+        self.domainNameAccessAssociationArn = domainNameAccessAssociationArn
+        self.domainNameArn = domainNameArn
     }
 }
 
@@ -6912,8 +7346,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -6949,8 +7382,7 @@ public struct TestInvokeAuthorizerInput: Swift.Sendable {
         pathWithQueryString: Swift.String? = nil,
         restApiId: Swift.String? = nil,
         stageVariables: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.additionalContext = additionalContext
         self.authorizerId = authorizerId
         self.body = body
@@ -6987,8 +7419,7 @@ public struct TestInvokeAuthorizerOutput: Swift.Sendable {
         log: Swift.String? = nil,
         policy: Swift.String? = nil,
         principalId: Swift.String? = nil
-    )
-    {
+    ) {
         self.authorization = authorization
         self.claims = claims
         self.clientStatus = clientStatus
@@ -7033,8 +7464,7 @@ public struct TestInvokeMethodInput: Swift.Sendable {
         resourceId: Swift.String? = nil,
         restApiId: Swift.String? = nil,
         stageVariables: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.body = body
         self.clientCertificateId = clientCertificateId
         self.headers = headers
@@ -7069,8 +7499,7 @@ public struct TestInvokeMethodOutput: Swift.Sendable {
         log: Swift.String? = nil,
         multiValueHeaders: [Swift.String: [Swift.String]]? = nil,
         status: Swift.Int = 0
-    )
-    {
+    ) {
         self.body = body
         self.headers = headers
         self.latency = latency
@@ -7092,8 +7521,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -7158,8 +7586,7 @@ extension APIGatewayClientTypes {
             op: APIGatewayClientTypes.Op? = nil,
             path: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.from = from
             self.op = op
             self.path = path
@@ -7175,8 +7602,7 @@ public struct UpdateAccountInput: Swift.Sendable {
 
     public init(
         patchOperations: [APIGatewayClientTypes.PatchOperation]? = nil
-    )
-    {
+    ) {
         self.patchOperations = patchOperations
     }
 }
@@ -7197,8 +7623,7 @@ public struct UpdateAccountOutput: Swift.Sendable {
         cloudwatchRoleArn: Swift.String? = nil,
         features: [Swift.String]? = nil,
         throttleSettings: APIGatewayClientTypes.ThrottleSettings? = nil
-    )
-    {
+    ) {
         self.apiKeyVersion = apiKeyVersion
         self.cloudwatchRoleArn = cloudwatchRoleArn
         self.features = features
@@ -7217,8 +7642,7 @@ public struct UpdateApiKeyInput: Swift.Sendable {
     public init(
         apiKey: Swift.String? = nil,
         patchOperations: [APIGatewayClientTypes.PatchOperation]? = nil
-    )
-    {
+    ) {
         self.apiKey = apiKey
         self.patchOperations = patchOperations
     }
@@ -7258,8 +7682,7 @@ public struct UpdateApiKeyOutput: Swift.Sendable {
         stageKeys: [Swift.String]? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         value: Swift.String? = nil
-    )
-    {
+    ) {
         self.createdDate = createdDate
         self.customerId = customerId
         self.description = description
@@ -7288,8 +7711,7 @@ public struct UpdateAuthorizerInput: Swift.Sendable {
         authorizerId: Swift.String? = nil,
         patchOperations: [APIGatewayClientTypes.PatchOperation]? = nil,
         restApiId: Swift.String? = nil
-    )
-    {
+    ) {
         self.authorizerId = authorizerId
         self.patchOperations = patchOperations
         self.restApiId = restApiId
@@ -7330,8 +7752,7 @@ public struct UpdateAuthorizerOutput: Swift.Sendable {
         name: Swift.String? = nil,
         providerARNs: [Swift.String]? = nil,
         type: APIGatewayClientTypes.AuthorizerType? = nil
-    )
-    {
+    ) {
         self.authType = authType
         self.authorizerCredentials = authorizerCredentials
         self.authorizerResultTtlInSeconds = authorizerResultTtlInSeconds
@@ -7353,17 +7774,20 @@ public struct UpdateBasePathMappingInput: Swift.Sendable {
     /// The domain name of the BasePathMapping resource to change.
     /// This member is required.
     public var domainName: Swift.String?
+    /// The identifier for the domain name resource. Supported only for private custom domain names.
+    public var domainNameId: Swift.String?
     /// For more information about supported patch operations, see [Patch Operations](https://docs.aws.amazon.com/apigateway/latest/api/patch-operations.html).
     public var patchOperations: [APIGatewayClientTypes.PatchOperation]?
 
     public init(
         basePath: Swift.String? = nil,
         domainName: Swift.String? = nil,
+        domainNameId: Swift.String? = nil,
         patchOperations: [APIGatewayClientTypes.PatchOperation]? = nil
-    )
-    {
+    ) {
         self.basePath = basePath
         self.domainName = domainName
+        self.domainNameId = domainNameId
         self.patchOperations = patchOperations
     }
 }
@@ -7381,8 +7805,7 @@ public struct UpdateBasePathMappingOutput: Swift.Sendable {
         basePath: Swift.String? = nil,
         restApiId: Swift.String? = nil,
         stage: Swift.String? = nil
-    )
-    {
+    ) {
         self.basePath = basePath
         self.restApiId = restApiId
         self.stage = stage
@@ -7400,8 +7823,7 @@ public struct UpdateClientCertificateInput: Swift.Sendable {
     public init(
         clientCertificateId: Swift.String? = nil,
         patchOperations: [APIGatewayClientTypes.PatchOperation]? = nil
-    )
-    {
+    ) {
         self.clientCertificateId = clientCertificateId
         self.patchOperations = patchOperations
     }
@@ -7429,8 +7851,7 @@ public struct UpdateClientCertificateOutput: Swift.Sendable {
         expirationDate: Foundation.Date? = nil,
         pemEncodedCertificate: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.clientCertificateId = clientCertificateId
         self.createdDate = createdDate
         self.description = description
@@ -7455,8 +7876,7 @@ public struct UpdateDeploymentInput: Swift.Sendable {
         deploymentId: Swift.String? = nil,
         patchOperations: [APIGatewayClientTypes.PatchOperation]? = nil,
         restApiId: Swift.String? = nil
-    )
-    {
+    ) {
         self.deploymentId = deploymentId
         self.patchOperations = patchOperations
         self.restApiId = restApiId
@@ -7479,8 +7899,7 @@ public struct UpdateDeploymentOutput: Swift.Sendable {
         createdDate: Foundation.Date? = nil,
         description: Swift.String? = nil,
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiSummary = apiSummary
         self.createdDate = createdDate
         self.description = description
@@ -7503,8 +7922,7 @@ public struct UpdateDocumentationPartInput: Swift.Sendable {
         documentationPartId: Swift.String? = nil,
         patchOperations: [APIGatewayClientTypes.PatchOperation]? = nil,
         restApiId: Swift.String? = nil
-    )
-    {
+    ) {
         self.documentationPartId = documentationPartId
         self.patchOperations = patchOperations
         self.restApiId = restApiId
@@ -7524,8 +7942,7 @@ public struct UpdateDocumentationPartOutput: Swift.Sendable {
         id: Swift.String? = nil,
         location: APIGatewayClientTypes.DocumentationPartLocation? = nil,
         properties: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
         self.location = location
         self.properties = properties
@@ -7547,8 +7964,7 @@ public struct UpdateDocumentationVersionInput: Swift.Sendable {
         documentationVersion: Swift.String? = nil,
         patchOperations: [APIGatewayClientTypes.PatchOperation]? = nil,
         restApiId: Swift.String? = nil
-    )
-    {
+    ) {
         self.documentationVersion = documentationVersion
         self.patchOperations = patchOperations
         self.restApiId = restApiId
@@ -7568,8 +7984,7 @@ public struct UpdateDocumentationVersionOutput: Swift.Sendable {
         createdDate: Foundation.Date? = nil,
         description: Swift.String? = nil,
         version: Swift.String? = nil
-    )
-    {
+    ) {
         self.createdDate = createdDate
         self.description = description
         self.version = version
@@ -7581,26 +7996,29 @@ public struct UpdateDomainNameInput: Swift.Sendable {
     /// The name of the DomainName resource to be changed.
     /// This member is required.
     public var domainName: Swift.String?
+    /// The identifier for the domain name resource. Supported only for private custom domain names.
+    public var domainNameId: Swift.String?
     /// For more information about supported patch operations, see [Patch Operations](https://docs.aws.amazon.com/apigateway/latest/api/patch-operations.html).
     public var patchOperations: [APIGatewayClientTypes.PatchOperation]?
 
     public init(
         domainName: Swift.String? = nil,
+        domainNameId: Swift.String? = nil,
         patchOperations: [APIGatewayClientTypes.PatchOperation]? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
+        self.domainNameId = domainNameId
         self.patchOperations = patchOperations
     }
 }
 
 /// Represents a custom domain name as a user-friendly host name of an API (RestApi).
 public struct UpdateDomainNameOutput: Swift.Sendable {
-    /// The reference to an Amazon Web Services-managed certificate that will be used by edge-optimized endpoint for this domain name. Certificate Manager is the only supported source.
+    /// The reference to an Amazon Web Services-managed certificate that will be used by edge-optimized endpoint or private endpoint for this domain name. Certificate Manager is the only supported source.
     public var certificateArn: Swift.String?
-    /// The name of the certificate that will be used by edge-optimized endpoint for this domain name.
+    /// The name of the certificate that will be used by edge-optimized endpoint or private endpoint for this domain name.
     public var certificateName: Swift.String?
-    /// The timestamp when the certificate that was used by edge-optimized endpoint for this domain name was uploaded. API Gateway doesn't change this value if you update the certificate.
+    /// The timestamp when the certificate that was used by edge-optimized endpoint or private endpoint for this domain name was uploaded.
     public var certificateUploadDate: Foundation.Date?
     /// The domain name of the Amazon CloudFront distribution associated with this custom domain name for an edge-optimized endpoint. You set up this association when adding a DNS record pointing the custom domain name to this distribution name. For more information about CloudFront distributions, see the Amazon CloudFront documentation.
     public var distributionDomainName: Swift.String?
@@ -7608,16 +8026,26 @@ public struct UpdateDomainNameOutput: Swift.Sendable {
     public var distributionHostedZoneId: Swift.String?
     /// The custom domain name as an API host name, for example, my-api.example.com.
     public var domainName: Swift.String?
+    /// The ARN of the domain name.
+    public var domainNameArn: Swift.String?
+    /// The identifier for the domain name resource. Supported only for private custom domain names.
+    public var domainNameId: Swift.String?
     /// The status of the DomainName migration. The valid values are AVAILABLE and UPDATING. If the status is UPDATING, the domain cannot be modified further until the existing operation is complete. If it is AVAILABLE, the domain can be updated.
     public var domainNameStatus: APIGatewayClientTypes.DomainNameStatus?
     /// An optional text message containing detailed information about status of the DomainName migration.
     public var domainNameStatusMessage: Swift.String?
-    /// The endpoint configuration of this DomainName showing the endpoint types of the domain name.
+    /// The endpoint access mode of the DomainName.
+    public var endpointAccessMode: APIGatewayClientTypes.EndpointAccessMode?
+    /// The endpoint configuration of this DomainName showing the endpoint types and IP address types of the domain name.
     public var endpointConfiguration: APIGatewayClientTypes.EndpointConfiguration?
+    /// A stringified JSON policy document that applies to the API Gateway Management service for this DomainName. This policy document controls access for access association sources to create domain name access associations with this DomainName. Supported only for private custom domain names.
+    public var managementPolicy: Swift.String?
     /// The mutual TLS authentication configuration for a custom domain name. If specified, API Gateway performs two-way authentication between the client and the server. Clients must present a trusted certificate to access your API.
     public var mutualTlsAuthentication: APIGatewayClientTypes.MutualTlsAuthentication?
     /// The ARN of the public certificate issued by ACM to validate ownership of your custom domain. Only required when configuring mutual TLS and using an ACM imported or private CA certificate ARN as the regionalCertificateArn.
     public var ownershipVerificationCertificateArn: Swift.String?
+    /// A stringified JSON policy document that applies to the execute-api service for this DomainName regardless of the caller and Method configuration. Supported only for private custom domain names.
+    public var policy: Swift.String?
     /// The reference to an Amazon Web Services-managed certificate that will be used for validating the regional domain name. Certificate Manager is the only supported source.
     public var regionalCertificateArn: Swift.String?
     /// The name of the certificate that will be used for validating the regional domain name.
@@ -7626,7 +8054,9 @@ public struct UpdateDomainNameOutput: Swift.Sendable {
     public var regionalDomainName: Swift.String?
     /// The region-specific Amazon Route 53 Hosted Zone ID of the regional endpoint. For more information, see Set up a Regional Custom Domain Name and AWS Regions and Endpoints for API Gateway.
     public var regionalHostedZoneId: Swift.String?
-    /// The Transport Layer Security (TLS) version + cipher suite for this DomainName. The valid values are TLS_1_0 and TLS_1_2.
+    /// The routing mode for this domain name. The routing mode determines how API Gateway sends traffic from your custom domain name to your private APIs.
+    public var routingMode: APIGatewayClientTypes.RoutingMode?
+    /// The Transport Layer Security (TLS) version + cipher suite for this DomainName.
     public var securityPolicy: APIGatewayClientTypes.SecurityPolicy?
     /// The collection of tags. Each tag element is associated with a given resource.
     public var tags: [Swift.String: Swift.String]?
@@ -7638,34 +8068,45 @@ public struct UpdateDomainNameOutput: Swift.Sendable {
         distributionDomainName: Swift.String? = nil,
         distributionHostedZoneId: Swift.String? = nil,
         domainName: Swift.String? = nil,
+        domainNameArn: Swift.String? = nil,
+        domainNameId: Swift.String? = nil,
         domainNameStatus: APIGatewayClientTypes.DomainNameStatus? = nil,
         domainNameStatusMessage: Swift.String? = nil,
+        endpointAccessMode: APIGatewayClientTypes.EndpointAccessMode? = nil,
         endpointConfiguration: APIGatewayClientTypes.EndpointConfiguration? = nil,
+        managementPolicy: Swift.String? = nil,
         mutualTlsAuthentication: APIGatewayClientTypes.MutualTlsAuthentication? = nil,
         ownershipVerificationCertificateArn: Swift.String? = nil,
+        policy: Swift.String? = nil,
         regionalCertificateArn: Swift.String? = nil,
         regionalCertificateName: Swift.String? = nil,
         regionalDomainName: Swift.String? = nil,
         regionalHostedZoneId: Swift.String? = nil,
+        routingMode: APIGatewayClientTypes.RoutingMode? = nil,
         securityPolicy: APIGatewayClientTypes.SecurityPolicy? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.certificateArn = certificateArn
         self.certificateName = certificateName
         self.certificateUploadDate = certificateUploadDate
         self.distributionDomainName = distributionDomainName
         self.distributionHostedZoneId = distributionHostedZoneId
         self.domainName = domainName
+        self.domainNameArn = domainNameArn
+        self.domainNameId = domainNameId
         self.domainNameStatus = domainNameStatus
         self.domainNameStatusMessage = domainNameStatusMessage
+        self.endpointAccessMode = endpointAccessMode
         self.endpointConfiguration = endpointConfiguration
+        self.managementPolicy = managementPolicy
         self.mutualTlsAuthentication = mutualTlsAuthentication
         self.ownershipVerificationCertificateArn = ownershipVerificationCertificateArn
+        self.policy = policy
         self.regionalCertificateArn = regionalCertificateArn
         self.regionalCertificateName = regionalCertificateName
         self.regionalDomainName = regionalDomainName
         self.regionalHostedZoneId = regionalHostedZoneId
+        self.routingMode = routingMode
         self.securityPolicy = securityPolicy
         self.tags = tags
     }
@@ -7686,8 +8127,7 @@ public struct UpdateGatewayResponseInput: Swift.Sendable {
         patchOperations: [APIGatewayClientTypes.PatchOperation]? = nil,
         responseType: APIGatewayClientTypes.GatewayResponseType? = nil,
         restApiId: Swift.String? = nil
-    )
-    {
+    ) {
         self.patchOperations = patchOperations
         self.responseType = responseType
         self.restApiId = restApiId
@@ -7713,8 +8153,7 @@ public struct UpdateGatewayResponseOutput: Swift.Sendable {
         responseTemplates: [Swift.String: Swift.String]? = nil,
         responseType: APIGatewayClientTypes.GatewayResponseType? = nil,
         statusCode: Swift.String? = nil
-    )
-    {
+    ) {
         self.defaultResponse = defaultResponse
         self.responseParameters = responseParameters
         self.responseTemplates = responseTemplates
@@ -7742,8 +8181,7 @@ public struct UpdateIntegrationInput: Swift.Sendable {
         patchOperations: [APIGatewayClientTypes.PatchOperation]? = nil,
         resourceId: Swift.String? = nil,
         restApiId: Swift.String? = nil
-    )
-    {
+    ) {
         self.httpMethod = httpMethod
         self.patchOperations = patchOperations
         self.resourceId = resourceId
@@ -7769,13 +8207,17 @@ public struct UpdateIntegrationOutput: Swift.Sendable {
     public var httpMethod: Swift.String?
     /// Specifies the integration's responses.
     public var integrationResponses: [Swift.String: APIGatewayClientTypes.IntegrationResponse]?
+    /// The ALB or NLB listener to send the request to.
+    public var integrationTarget: Swift.String?
     /// Specifies how the method request body of an unmapped content type will be passed through the integration request to the back end without transformation. A content type is unmapped if no mapping template is defined in the integration or the content type does not match any of the mapped content types, as specified in requestTemplates. The valid value is one of the following: WHEN_NO_MATCH: passes the method request body through the integration request to the back end without transformation when the method request content type does not match any content type associated with the mapping templates defined in the integration request. WHEN_NO_TEMPLATES: passes the method request body through the integration request to the back end without transformation when no mapping template is defined in the integration request. If a template is defined when this option is selected, the method request of an unmapped content-type will be rejected with an HTTP 415 Unsupported Media Type response. NEVER: rejects the method request with an HTTP 415 Unsupported Media Type response when either the method request content type does not match any content type associated with the mapping templates defined in the integration request or no mapping template is defined in the integration request.
     public var passthroughBehavior: Swift.String?
     /// A key-value map specifying request parameters that are passed from the method request to the back end. The key is an integration request parameter name and the associated value is a method request parameter value or static value that must be enclosed within single quotes and pre-encoded as required by the back end. The method request parameter value must match the pattern of method.request.{location}.{name}, where location is querystring, path, or header and name must be a valid and unique method request parameter name.
     public var requestParameters: [Swift.String: Swift.String]?
     /// Represents a map of Velocity templates that are applied on the request payload based on the value of the Content-Type header sent by the client. The content type value is the key in this map, and the template (as a String) is the value.
     public var requestTemplates: [Swift.String: Swift.String]?
-    /// Custom timeout between 50 and 29,000 milliseconds. The default value is 29,000 milliseconds or 29 seconds.
+    /// The response transfer mode of the integration.
+    public var responseTransferMode: APIGatewayClientTypes.ResponseTransferMode?
+    /// Custom timeout between 50 and 29,000 milliseconds. The default value is 29,000 milliseconds or 29 seconds. You can increase the default value to longer than 29 seconds for Regional or private APIs only.
     public var timeoutInMillis: Swift.Int
     /// Specifies the TLS configuration for an integration.
     public var tlsConfig: APIGatewayClientTypes.TlsConfig?
@@ -7793,15 +8235,16 @@ public struct UpdateIntegrationOutput: Swift.Sendable {
         credentials: Swift.String? = nil,
         httpMethod: Swift.String? = nil,
         integrationResponses: [Swift.String: APIGatewayClientTypes.IntegrationResponse]? = nil,
+        integrationTarget: Swift.String? = nil,
         passthroughBehavior: Swift.String? = nil,
         requestParameters: [Swift.String: Swift.String]? = nil,
         requestTemplates: [Swift.String: Swift.String]? = nil,
+        responseTransferMode: APIGatewayClientTypes.ResponseTransferMode? = nil,
         timeoutInMillis: Swift.Int = 0,
         tlsConfig: APIGatewayClientTypes.TlsConfig? = nil,
         type: APIGatewayClientTypes.IntegrationType? = nil,
         uri: Swift.String? = nil
-    )
-    {
+    ) {
         self.cacheKeyParameters = cacheKeyParameters
         self.cacheNamespace = cacheNamespace
         self.connectionId = connectionId
@@ -7810,9 +8253,11 @@ public struct UpdateIntegrationOutput: Swift.Sendable {
         self.credentials = credentials
         self.httpMethod = httpMethod
         self.integrationResponses = integrationResponses
+        self.integrationTarget = integrationTarget
         self.passthroughBehavior = passthroughBehavior
         self.requestParameters = requestParameters
         self.requestTemplates = requestTemplates
+        self.responseTransferMode = responseTransferMode
         self.timeoutInMillis = timeoutInMillis
         self.tlsConfig = tlsConfig
         self.type = type
@@ -7843,8 +8288,7 @@ public struct UpdateIntegrationResponseInput: Swift.Sendable {
         resourceId: Swift.String? = nil,
         restApiId: Swift.String? = nil,
         statusCode: Swift.String? = nil
-    )
-    {
+    ) {
         self.httpMethod = httpMethod
         self.patchOperations = patchOperations
         self.resourceId = resourceId
@@ -7872,8 +8316,7 @@ public struct UpdateIntegrationResponseOutput: Swift.Sendable {
         responseTemplates: [Swift.String: Swift.String]? = nil,
         selectionPattern: Swift.String? = nil,
         statusCode: Swift.String? = nil
-    )
-    {
+    ) {
         self.contentHandling = contentHandling
         self.responseParameters = responseParameters
         self.responseTemplates = responseTemplates
@@ -7901,8 +8344,7 @@ public struct UpdateMethodInput: Swift.Sendable {
         patchOperations: [APIGatewayClientTypes.PatchOperation]? = nil,
         resourceId: Swift.String? = nil,
         restApiId: Swift.String? = nil
-    )
-    {
+    ) {
         self.httpMethod = httpMethod
         self.patchOperations = patchOperations
         self.resourceId = resourceId
@@ -7947,8 +8389,7 @@ public struct UpdateMethodOutput: Swift.Sendable {
         requestModels: [Swift.String: Swift.String]? = nil,
         requestParameters: [Swift.String: Swift.Bool]? = nil,
         requestValidatorId: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiKeyRequired = apiKeyRequired
         self.authorizationScopes = authorizationScopes
         self.authorizationType = authorizationType
@@ -7986,8 +8427,7 @@ public struct UpdateMethodResponseInput: Swift.Sendable {
         resourceId: Swift.String? = nil,
         restApiId: Swift.String? = nil,
         statusCode: Swift.String? = nil
-    )
-    {
+    ) {
         self.httpMethod = httpMethod
         self.patchOperations = patchOperations
         self.resourceId = resourceId
@@ -8009,8 +8449,7 @@ public struct UpdateMethodResponseOutput: Swift.Sendable {
         responseModels: [Swift.String: Swift.String]? = nil,
         responseParameters: [Swift.String: Swift.Bool]? = nil,
         statusCode: Swift.String? = nil
-    )
-    {
+    ) {
         self.responseModels = responseModels
         self.responseParameters = responseParameters
         self.statusCode = statusCode
@@ -8032,8 +8471,7 @@ public struct UpdateModelInput: Swift.Sendable {
         modelName: Swift.String? = nil,
         patchOperations: [APIGatewayClientTypes.PatchOperation]? = nil,
         restApiId: Swift.String? = nil
-    )
-    {
+    ) {
         self.modelName = modelName
         self.patchOperations = patchOperations
         self.restApiId = restApiId
@@ -8059,8 +8497,7 @@ public struct UpdateModelOutput: Swift.Sendable {
         id: Swift.String? = nil,
         name: Swift.String? = nil,
         schema: Swift.String? = nil
-    )
-    {
+    ) {
         self.contentType = contentType
         self.description = description
         self.id = id
@@ -8084,8 +8521,7 @@ public struct UpdateRequestValidatorInput: Swift.Sendable {
         patchOperations: [APIGatewayClientTypes.PatchOperation]? = nil,
         requestValidatorId: Swift.String? = nil,
         restApiId: Swift.String? = nil
-    )
-    {
+    ) {
         self.patchOperations = patchOperations
         self.requestValidatorId = requestValidatorId
         self.restApiId = restApiId
@@ -8108,8 +8544,7 @@ public struct UpdateRequestValidatorOutput: Swift.Sendable {
         name: Swift.String? = nil,
         validateRequestBody: Swift.Bool = false,
         validateRequestParameters: Swift.Bool = false
-    )
-    {
+    ) {
         self.id = id
         self.name = name
         self.validateRequestBody = validateRequestBody
@@ -8132,8 +8567,7 @@ public struct UpdateResourceInput: Swift.Sendable {
         patchOperations: [APIGatewayClientTypes.PatchOperation]? = nil,
         resourceId: Swift.String? = nil,
         restApiId: Swift.String? = nil
-    )
-    {
+    ) {
         self.patchOperations = patchOperations
         self.resourceId = resourceId
         self.restApiId = restApiId
@@ -8159,8 +8593,7 @@ public struct UpdateResourceOutput: Swift.Sendable {
         path: Swift.String? = nil,
         pathPart: Swift.String? = nil,
         resourceMethods: [Swift.String: APIGatewayClientTypes.Method]? = nil
-    )
-    {
+    ) {
         self.id = id
         self.parentId = parentId
         self.path = path
@@ -8180,8 +8613,7 @@ public struct UpdateRestApiInput: Swift.Sendable {
     public init(
         patchOperations: [APIGatewayClientTypes.PatchOperation]? = nil,
         restApiId: Swift.String? = nil
-    )
-    {
+    ) {
         self.patchOperations = patchOperations
         self.restApiId = restApiId
     }
@@ -8191,6 +8623,10 @@ public struct UpdateRestApiInput: Swift.Sendable {
 public struct UpdateRestApiOutput: Swift.Sendable {
     /// The source of the API key for metering requests according to a usage plan. Valid values are: >HEADER to read the API key from the X-API-Key header of a request. AUTHORIZER to read the API key from the UsageIdentifierKey from a custom authorizer.
     public var apiKeySource: APIGatewayClientTypes.ApiKeySourceType?
+    /// The ApiStatus of the RestApi.
+    public var apiStatus: APIGatewayClientTypes.ApiStatus?
+    /// The status message of the RestApi. When the status message is UPDATING you can still invoke it.
+    public var apiStatusMessage: Swift.String?
     /// The list of binary media types supported by the RestApi. By default, the RestApi supports only UTF-8-encoded text payloads.
     public var binaryMediaTypes: [Swift.String]?
     /// The timestamp when the API was created.
@@ -8199,7 +8635,9 @@ public struct UpdateRestApiOutput: Swift.Sendable {
     public var description: Swift.String?
     /// Specifies whether clients can invoke your API by using the default execute-api endpoint. By default, clients can invoke your API with the default https://{api_id}.execute-api.{region}.amazonaws.com endpoint. To require that clients use a custom domain name to invoke your API, disable the default endpoint.
     public var disableExecuteApiEndpoint: Swift.Bool
-    /// The endpoint configuration of this RestApi showing the endpoint types of the API.
+    /// The endpoint access mode of the RestApi.
+    public var endpointAccessMode: APIGatewayClientTypes.EndpointAccessMode?
+    /// The endpoint configuration of this RestApi showing the endpoint types and IP address types of the API.
     public var endpointConfiguration: APIGatewayClientTypes.EndpointConfiguration?
     /// The API's identifier. This identifier is unique across all of your APIs in API Gateway.
     public var id: Swift.String?
@@ -8211,6 +8649,8 @@ public struct UpdateRestApiOutput: Swift.Sendable {
     public var policy: Swift.String?
     /// The API's root resource ID.
     public var rootResourceId: Swift.String?
+    /// The Transport Layer Security (TLS) version + cipher suite for this RestApi.
+    public var securityPolicy: APIGatewayClientTypes.SecurityPolicy?
     /// The collection of tags. Each tag element is associated with a given resource.
     public var tags: [Swift.String: Swift.String]?
     /// A version identifier for the API.
@@ -8220,32 +8660,39 @@ public struct UpdateRestApiOutput: Swift.Sendable {
 
     public init(
         apiKeySource: APIGatewayClientTypes.ApiKeySourceType? = nil,
+        apiStatus: APIGatewayClientTypes.ApiStatus? = nil,
+        apiStatusMessage: Swift.String? = nil,
         binaryMediaTypes: [Swift.String]? = nil,
         createdDate: Foundation.Date? = nil,
         description: Swift.String? = nil,
         disableExecuteApiEndpoint: Swift.Bool = false,
+        endpointAccessMode: APIGatewayClientTypes.EndpointAccessMode? = nil,
         endpointConfiguration: APIGatewayClientTypes.EndpointConfiguration? = nil,
         id: Swift.String? = nil,
         minimumCompressionSize: Swift.Int? = nil,
         name: Swift.String? = nil,
         policy: Swift.String? = nil,
         rootResourceId: Swift.String? = nil,
+        securityPolicy: APIGatewayClientTypes.SecurityPolicy? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         version: Swift.String? = nil,
         warnings: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.apiKeySource = apiKeySource
+        self.apiStatus = apiStatus
+        self.apiStatusMessage = apiStatusMessage
         self.binaryMediaTypes = binaryMediaTypes
         self.createdDate = createdDate
         self.description = description
         self.disableExecuteApiEndpoint = disableExecuteApiEndpoint
+        self.endpointAccessMode = endpointAccessMode
         self.endpointConfiguration = endpointConfiguration
         self.id = id
         self.minimumCompressionSize = minimumCompressionSize
         self.name = name
         self.policy = policy
         self.rootResourceId = rootResourceId
+        self.securityPolicy = securityPolicy
         self.tags = tags
         self.version = version
         self.warnings = warnings
@@ -8267,8 +8714,7 @@ public struct UpdateStageInput: Swift.Sendable {
         patchOperations: [APIGatewayClientTypes.PatchOperation]? = nil,
         restApiId: Swift.String? = nil,
         stageName: Swift.String? = nil
-    )
-    {
+    ) {
         self.patchOperations = patchOperations
         self.restApiId = restApiId
         self.stageName = stageName
@@ -8330,8 +8776,7 @@ public struct UpdateStageOutput: Swift.Sendable {
         tracingEnabled: Swift.Bool = false,
         variables: [Swift.String: Swift.String]? = nil,
         webAclArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.accessLogSettings = accessLogSettings
         self.cacheClusterEnabled = cacheClusterEnabled
         self.cacheClusterSize = cacheClusterSize
@@ -8367,8 +8812,7 @@ public struct UpdateUsageInput: Swift.Sendable {
         keyId: Swift.String? = nil,
         patchOperations: [APIGatewayClientTypes.PatchOperation]? = nil,
         usagePlanId: Swift.String? = nil
-    )
-    {
+    ) {
         self.keyId = keyId
         self.patchOperations = patchOperations
         self.usagePlanId = usagePlanId
@@ -8394,8 +8838,7 @@ public struct UpdateUsageOutput: Swift.Sendable {
         position: Swift.String? = nil,
         startDate: Swift.String? = nil,
         usagePlanId: Swift.String? = nil
-    )
-    {
+    ) {
         self.endDate = endDate
         self.items = items
         self.position = position
@@ -8415,8 +8858,7 @@ public struct UpdateUsagePlanInput: Swift.Sendable {
     public init(
         patchOperations: [APIGatewayClientTypes.PatchOperation]? = nil,
         usagePlanId: Swift.String? = nil
-    )
-    {
+    ) {
         self.patchOperations = patchOperations
         self.usagePlanId = usagePlanId
     }
@@ -8450,8 +8892,7 @@ public struct UpdateUsagePlanOutput: Swift.Sendable {
         quota: APIGatewayClientTypes.QuotaSettings? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         throttle: APIGatewayClientTypes.ThrottleSettings? = nil
-    )
-    {
+    ) {
         self.apiStages = apiStages
         self.description = description
         self.id = id
@@ -8474,8 +8915,7 @@ public struct UpdateVpcLinkInput: Swift.Sendable {
     public init(
         patchOperations: [APIGatewayClientTypes.PatchOperation]? = nil,
         vpcLinkId: Swift.String? = nil
-    )
-    {
+    ) {
         self.patchOperations = patchOperations
         self.vpcLinkId = vpcLinkId
     }
@@ -8506,8 +8946,7 @@ public struct UpdateVpcLinkOutput: Swift.Sendable {
         statusMessage: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         targetArns: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.description = description
         self.id = id
         self.name = name
@@ -8545,6 +8984,18 @@ extension CreateBasePathMappingInput {
     }
 }
 
+extension CreateBasePathMappingInput {
+
+    static func queryItemProvider(_ value: CreateBasePathMappingInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let domainNameId = value.domainNameId {
+            let domainNameIdQueryItem = Smithy.URIQueryItem(name: "domainNameId".urlPercentEncoding(), value: Swift.String(domainNameId).urlPercentEncoding())
+            items.append(domainNameIdQueryItem)
+        }
+        return items
+    }
+}
+
 extension CreateDeploymentInput {
 
     static func urlPathProvider(_ value: CreateDeploymentInput) -> Swift.String? {
@@ -8579,6 +9030,13 @@ extension CreateDomainNameInput {
 
     static func urlPathProvider(_ value: CreateDomainNameInput) -> Swift.String? {
         return "/domainnames"
+    }
+}
+
+extension CreateDomainNameAccessAssociationInput {
+
+    static func urlPathProvider(_ value: CreateDomainNameAccessAssociationInput) -> Swift.String? {
+        return "/domainnameaccessassociations"
     }
 }
 
@@ -8692,6 +9150,18 @@ extension DeleteBasePathMappingInput {
     }
 }
 
+extension DeleteBasePathMappingInput {
+
+    static func queryItemProvider(_ value: DeleteBasePathMappingInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let domainNameId = value.domainNameId {
+            let domainNameIdQueryItem = Smithy.URIQueryItem(name: "domainNameId".urlPercentEncoding(), value: Swift.String(domainNameId).urlPercentEncoding())
+            items.append(domainNameIdQueryItem)
+        }
+        return items
+    }
+}
+
 extension DeleteClientCertificateInput {
 
     static func urlPathProvider(_ value: DeleteClientCertificateInput) -> Swift.String? {
@@ -8748,6 +9218,28 @@ extension DeleteDomainNameInput {
             return nil
         }
         return "/domainnames/\(domainName.urlPercentEncoding())"
+    }
+}
+
+extension DeleteDomainNameInput {
+
+    static func queryItemProvider(_ value: DeleteDomainNameInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let domainNameId = value.domainNameId {
+            let domainNameIdQueryItem = Smithy.URIQueryItem(name: "domainNameId".urlPercentEncoding(), value: Swift.String(domainNameId).urlPercentEncoding())
+            items.append(domainNameIdQueryItem)
+        }
+        return items
+    }
+}
+
+extension DeleteDomainNameAccessAssociationInput {
+
+    static func urlPathProvider(_ value: DeleteDomainNameAccessAssociationInput) -> Swift.String? {
+        guard let domainNameAccessAssociationArn = value.domainNameAccessAssociationArn else {
+            return nil
+        }
+        return "/domainnameaccessassociations/\(domainNameAccessAssociationArn.urlPercentEncoding())"
     }
 }
 
@@ -9078,6 +9570,18 @@ extension GetBasePathMappingInput {
     }
 }
 
+extension GetBasePathMappingInput {
+
+    static func queryItemProvider(_ value: GetBasePathMappingInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let domainNameId = value.domainNameId {
+            let domainNameIdQueryItem = Smithy.URIQueryItem(name: "domainNameId".urlPercentEncoding(), value: Swift.String(domainNameId).urlPercentEncoding())
+            items.append(domainNameIdQueryItem)
+        }
+        return items
+    }
+}
+
 extension GetBasePathMappingsInput {
 
     static func urlPathProvider(_ value: GetBasePathMappingsInput) -> Swift.String? {
@@ -9092,6 +9596,10 @@ extension GetBasePathMappingsInput {
 
     static func queryItemProvider(_ value: GetBasePathMappingsInput) throws -> [Smithy.URIQueryItem] {
         var items = [Smithy.URIQueryItem]()
+        if let domainNameId = value.domainNameId {
+            let domainNameIdQueryItem = Smithy.URIQueryItem(name: "domainNameId".urlPercentEncoding(), value: Swift.String(domainNameId).urlPercentEncoding())
+            items.append(domainNameIdQueryItem)
+        }
         if let limit = value.limit {
             let limitQueryItem = Smithy.URIQueryItem(name: "limit".urlPercentEncoding(), value: Swift.String(limit).urlPercentEncoding())
             items.append(limitQueryItem)
@@ -9294,6 +9802,45 @@ extension GetDomainNameInput {
     }
 }
 
+extension GetDomainNameInput {
+
+    static func queryItemProvider(_ value: GetDomainNameInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let domainNameId = value.domainNameId {
+            let domainNameIdQueryItem = Smithy.URIQueryItem(name: "domainNameId".urlPercentEncoding(), value: Swift.String(domainNameId).urlPercentEncoding())
+            items.append(domainNameIdQueryItem)
+        }
+        return items
+    }
+}
+
+extension GetDomainNameAccessAssociationsInput {
+
+    static func urlPathProvider(_ value: GetDomainNameAccessAssociationsInput) -> Swift.String? {
+        return "/domainnameaccessassociations"
+    }
+}
+
+extension GetDomainNameAccessAssociationsInput {
+
+    static func queryItemProvider(_ value: GetDomainNameAccessAssociationsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let resourceOwner = value.resourceOwner {
+            let resourceOwnerQueryItem = Smithy.URIQueryItem(name: "resourceOwner".urlPercentEncoding(), value: Swift.String(resourceOwner.rawValue).urlPercentEncoding())
+            items.append(resourceOwnerQueryItem)
+        }
+        if let limit = value.limit {
+            let limitQueryItem = Smithy.URIQueryItem(name: "limit".urlPercentEncoding(), value: Swift.String(limit).urlPercentEncoding())
+            items.append(limitQueryItem)
+        }
+        if let position = value.position {
+            let positionQueryItem = Smithy.URIQueryItem(name: "position".urlPercentEncoding(), value: Swift.String(position).urlPercentEncoding())
+            items.append(positionQueryItem)
+        }
+        return items
+    }
+}
+
 extension GetDomainNamesInput {
 
     static func urlPathProvider(_ value: GetDomainNamesInput) -> Swift.String? {
@@ -9305,6 +9852,10 @@ extension GetDomainNamesInput {
 
     static func queryItemProvider(_ value: GetDomainNamesInput) throws -> [Smithy.URIQueryItem] {
         var items = [Smithy.URIQueryItem]()
+        if let resourceOwner = value.resourceOwner {
+            let resourceOwnerQueryItem = Smithy.URIQueryItem(name: "resourceOwner".urlPercentEncoding(), value: Swift.String(resourceOwner.rawValue).urlPercentEncoding())
+            items.append(resourceOwnerQueryItem)
+        }
         if let limit = value.limit {
             let limitQueryItem = Smithy.URIQueryItem(name: "limit".urlPercentEncoding(), value: Swift.String(limit).urlPercentEncoding())
             items.append(limitQueryItem)
@@ -10146,6 +10697,33 @@ extension PutRestApiInput {
     }
 }
 
+extension RejectDomainNameAccessAssociationInput {
+
+    static func urlPathProvider(_ value: RejectDomainNameAccessAssociationInput) -> Swift.String? {
+        return "/rejectdomainnameaccessassociations"
+    }
+}
+
+extension RejectDomainNameAccessAssociationInput {
+
+    static func queryItemProvider(_ value: RejectDomainNameAccessAssociationInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        guard let domainNameAccessAssociationArn = value.domainNameAccessAssociationArn else {
+            let message = "Creating a URL Query Item failed. domainNameAccessAssociationArn is required and must not be nil."
+            throw Smithy.ClientError.unknownError(message)
+        }
+        let domainNameAccessAssociationArnQueryItem = Smithy.URIQueryItem(name: "domainNameAccessAssociationArn".urlPercentEncoding(), value: Swift.String(domainNameAccessAssociationArn).urlPercentEncoding())
+        items.append(domainNameAccessAssociationArnQueryItem)
+        guard let domainNameArn = value.domainNameArn else {
+            let message = "Creating a URL Query Item failed. domainNameArn is required and must not be nil."
+            throw Smithy.ClientError.unknownError(message)
+        }
+        let domainNameArnQueryItem = Smithy.URIQueryItem(name: "domainNameArn".urlPercentEncoding(), value: Swift.String(domainNameArn).urlPercentEncoding())
+        items.append(domainNameArnQueryItem)
+        return items
+    }
+}
+
 extension TagResourceInput {
 
     static func urlPathProvider(_ value: TagResourceInput) -> Swift.String? {
@@ -10254,6 +10832,18 @@ extension UpdateBasePathMappingInput {
     }
 }
 
+extension UpdateBasePathMappingInput {
+
+    static func queryItemProvider(_ value: UpdateBasePathMappingInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let domainNameId = value.domainNameId {
+            let domainNameIdQueryItem = Smithy.URIQueryItem(name: "domainNameId".urlPercentEncoding(), value: Swift.String(domainNameId).urlPercentEncoding())
+            items.append(domainNameIdQueryItem)
+        }
+        return items
+    }
+}
+
 extension UpdateClientCertificateInput {
 
     static func urlPathProvider(_ value: UpdateClientCertificateInput) -> Swift.String? {
@@ -10310,6 +10900,18 @@ extension UpdateDomainNameInput {
             return nil
         }
         return "/domainnames/\(domainName.urlPercentEncoding())"
+    }
+}
+
+extension UpdateDomainNameInput {
+
+    static func queryItemProvider(_ value: UpdateDomainNameInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let domainNameId = value.domainNameId {
+            let domainNameIdQueryItem = Smithy.URIQueryItem(name: "domainNameId".urlPercentEncoding(), value: Swift.String(domainNameId).urlPercentEncoding())
+            items.append(domainNameIdQueryItem)
+        }
+        return items
     }
 }
 
@@ -10576,12 +11178,26 @@ extension CreateDomainNameInput {
         try writer["certificateName"].write(value.certificateName)
         try writer["certificatePrivateKey"].write(value.certificatePrivateKey)
         try writer["domainName"].write(value.domainName)
+        try writer["endpointAccessMode"].write(value.endpointAccessMode)
         try writer["endpointConfiguration"].write(value.endpointConfiguration, with: APIGatewayClientTypes.EndpointConfiguration.write(value:to:))
         try writer["mutualTlsAuthentication"].write(value.mutualTlsAuthentication, with: APIGatewayClientTypes.MutualTlsAuthenticationInput.write(value:to:))
         try writer["ownershipVerificationCertificateArn"].write(value.ownershipVerificationCertificateArn)
+        try writer["policy"].write(value.policy)
         try writer["regionalCertificateArn"].write(value.regionalCertificateArn)
         try writer["regionalCertificateName"].write(value.regionalCertificateName)
+        try writer["routingMode"].write(value.routingMode)
         try writer["securityPolicy"].write(value.securityPolicy)
+        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension CreateDomainNameAccessAssociationInput {
+
+    static func write(value: CreateDomainNameAccessAssociationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["accessAssociationSource"].write(value.accessAssociationSource)
+        try writer["accessAssociationSourceType"].write(value.accessAssociationSourceType)
+        try writer["domainNameArn"].write(value.domainNameArn)
         try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
     }
 }
@@ -10624,10 +11240,12 @@ extension CreateRestApiInput {
         try writer["cloneFrom"].write(value.cloneFrom)
         try writer["description"].write(value.description)
         try writer["disableExecuteApiEndpoint"].write(value.disableExecuteApiEndpoint)
+        try writer["endpointAccessMode"].write(value.endpointAccessMode)
         try writer["endpointConfiguration"].write(value.endpointConfiguration, with: APIGatewayClientTypes.EndpointConfiguration.write(value:to:))
         try writer["minimumCompressionSize"].write(value.minimumCompressionSize)
         try writer["name"].write(value.name)
         try writer["policy"].write(value.policy)
+        try writer["securityPolicy"].write(value.securityPolicy)
         try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["version"].write(value.version)
     }
@@ -10737,9 +11355,11 @@ extension PutIntegrationInput {
         try writer["contentHandling"].write(value.contentHandling)
         try writer["credentials"].write(value.credentials)
         try writer["httpMethod"].write(value.integrationHttpMethod)
+        try writer["integrationTarget"].write(value.integrationTarget)
         try writer["passthroughBehavior"].write(value.passthroughBehavior)
         try writer["requestParameters"].writeMap(value.requestParameters, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["requestTemplates"].writeMap(value.requestTemplates, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["responseTransferMode"].write(value.responseTransferMode)
         try writer["timeoutInMillis"].write(value.timeoutInMillis)
         try writer["tlsConfig"].write(value.tlsConfig, with: APIGatewayClientTypes.TlsConfig.write(value:to:))
         try writer["type"].write(value.type)
@@ -11112,16 +11732,38 @@ extension CreateDomainNameOutput {
         value.distributionDomainName = try reader["distributionDomainName"].readIfPresent()
         value.distributionHostedZoneId = try reader["distributionHostedZoneId"].readIfPresent()
         value.domainName = try reader["domainName"].readIfPresent()
+        value.domainNameArn = try reader["domainNameArn"].readIfPresent()
+        value.domainNameId = try reader["domainNameId"].readIfPresent()
         value.domainNameStatus = try reader["domainNameStatus"].readIfPresent()
         value.domainNameStatusMessage = try reader["domainNameStatusMessage"].readIfPresent()
+        value.endpointAccessMode = try reader["endpointAccessMode"].readIfPresent()
         value.endpointConfiguration = try reader["endpointConfiguration"].readIfPresent(with: APIGatewayClientTypes.EndpointConfiguration.read(from:))
+        value.managementPolicy = try reader["managementPolicy"].readIfPresent()
         value.mutualTlsAuthentication = try reader["mutualTlsAuthentication"].readIfPresent(with: APIGatewayClientTypes.MutualTlsAuthentication.read(from:))
         value.ownershipVerificationCertificateArn = try reader["ownershipVerificationCertificateArn"].readIfPresent()
+        value.policy = try reader["policy"].readIfPresent()
         value.regionalCertificateArn = try reader["regionalCertificateArn"].readIfPresent()
         value.regionalCertificateName = try reader["regionalCertificateName"].readIfPresent()
         value.regionalDomainName = try reader["regionalDomainName"].readIfPresent()
         value.regionalHostedZoneId = try reader["regionalHostedZoneId"].readIfPresent()
+        value.routingMode = try reader["routingMode"].readIfPresent()
         value.securityPolicy = try reader["securityPolicy"].readIfPresent()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension CreateDomainNameAccessAssociationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateDomainNameAccessAssociationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateDomainNameAccessAssociationOutput()
+        value.accessAssociationSource = try reader["accessAssociationSource"].readIfPresent()
+        value.accessAssociationSourceType = try reader["accessAssociationSourceType"].readIfPresent()
+        value.domainNameAccessAssociationArn = try reader["domainNameAccessAssociationArn"].readIfPresent()
+        value.domainNameArn = try reader["domainNameArn"].readIfPresent()
         value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
@@ -11182,16 +11824,20 @@ extension CreateRestApiOutput {
         let reader = responseReader
         var value = CreateRestApiOutput()
         value.apiKeySource = try reader["apiKeySource"].readIfPresent()
+        value.apiStatus = try reader["apiStatus"].readIfPresent()
+        value.apiStatusMessage = try reader["apiStatusMessage"].readIfPresent()
         value.binaryMediaTypes = try reader["binaryMediaTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         value.createdDate = try reader["createdDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.description = try reader["description"].readIfPresent()
         value.disableExecuteApiEndpoint = try reader["disableExecuteApiEndpoint"].readIfPresent() ?? false
+        value.endpointAccessMode = try reader["endpointAccessMode"].readIfPresent()
         value.endpointConfiguration = try reader["endpointConfiguration"].readIfPresent(with: APIGatewayClientTypes.EndpointConfiguration.read(from:))
         value.id = try reader["id"].readIfPresent()
         value.minimumCompressionSize = try reader["minimumCompressionSize"].readIfPresent()
         value.name = try reader["name"].readIfPresent()
         value.policy = try reader["policy"].readIfPresent()
         value.rootResourceId = try reader["rootResourceId"].readIfPresent()
+        value.securityPolicy = try reader["securityPolicy"].readIfPresent()
         value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.version = try reader["version"].readIfPresent()
         value.warnings = try reader["warnings"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
@@ -11332,6 +11978,13 @@ extension DeleteDomainNameOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteDomainNameOutput {
         return DeleteDomainNameOutput()
+    }
+}
+
+extension DeleteDomainNameAccessAssociationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteDomainNameAccessAssociationOutput {
+        return DeleteDomainNameAccessAssociationOutput()
     }
 }
 
@@ -11693,17 +12346,36 @@ extension GetDomainNameOutput {
         value.distributionDomainName = try reader["distributionDomainName"].readIfPresent()
         value.distributionHostedZoneId = try reader["distributionHostedZoneId"].readIfPresent()
         value.domainName = try reader["domainName"].readIfPresent()
+        value.domainNameArn = try reader["domainNameArn"].readIfPresent()
+        value.domainNameId = try reader["domainNameId"].readIfPresent()
         value.domainNameStatus = try reader["domainNameStatus"].readIfPresent()
         value.domainNameStatusMessage = try reader["domainNameStatusMessage"].readIfPresent()
+        value.endpointAccessMode = try reader["endpointAccessMode"].readIfPresent()
         value.endpointConfiguration = try reader["endpointConfiguration"].readIfPresent(with: APIGatewayClientTypes.EndpointConfiguration.read(from:))
+        value.managementPolicy = try reader["managementPolicy"].readIfPresent()
         value.mutualTlsAuthentication = try reader["mutualTlsAuthentication"].readIfPresent(with: APIGatewayClientTypes.MutualTlsAuthentication.read(from:))
         value.ownershipVerificationCertificateArn = try reader["ownershipVerificationCertificateArn"].readIfPresent()
+        value.policy = try reader["policy"].readIfPresent()
         value.regionalCertificateArn = try reader["regionalCertificateArn"].readIfPresent()
         value.regionalCertificateName = try reader["regionalCertificateName"].readIfPresent()
         value.regionalDomainName = try reader["regionalDomainName"].readIfPresent()
         value.regionalHostedZoneId = try reader["regionalHostedZoneId"].readIfPresent()
+        value.routingMode = try reader["routingMode"].readIfPresent()
         value.securityPolicy = try reader["securityPolicy"].readIfPresent()
         value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension GetDomainNameAccessAssociationsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetDomainNameAccessAssociationsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetDomainNameAccessAssociationsOutput()
+        value.items = try reader["item"].readListIfPresent(memberReadingClosure: APIGatewayClientTypes.DomainNameAccessAssociation.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.position = try reader["position"].readIfPresent()
         return value
     }
 }
@@ -11787,9 +12459,11 @@ extension GetIntegrationOutput {
         value.credentials = try reader["credentials"].readIfPresent()
         value.httpMethod = try reader["httpMethod"].readIfPresent()
         value.integrationResponses = try reader["integrationResponses"].readMapIfPresent(valueReadingClosure: APIGatewayClientTypes.IntegrationResponse.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.integrationTarget = try reader["integrationTarget"].readIfPresent()
         value.passthroughBehavior = try reader["passthroughBehavior"].readIfPresent()
         value.requestParameters = try reader["requestParameters"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.requestTemplates = try reader["requestTemplates"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.responseTransferMode = try reader["responseTransferMode"].readIfPresent()
         value.timeoutInMillis = try reader["timeoutInMillis"].readIfPresent() ?? 0
         value.tlsConfig = try reader["tlsConfig"].readIfPresent(with: APIGatewayClientTypes.TlsConfig.read(from:))
         value.type = try reader["type"].readIfPresent()
@@ -11956,16 +12630,20 @@ extension GetRestApiOutput {
         let reader = responseReader
         var value = GetRestApiOutput()
         value.apiKeySource = try reader["apiKeySource"].readIfPresent()
+        value.apiStatus = try reader["apiStatus"].readIfPresent()
+        value.apiStatusMessage = try reader["apiStatusMessage"].readIfPresent()
         value.binaryMediaTypes = try reader["binaryMediaTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         value.createdDate = try reader["createdDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.description = try reader["description"].readIfPresent()
         value.disableExecuteApiEndpoint = try reader["disableExecuteApiEndpoint"].readIfPresent() ?? false
+        value.endpointAccessMode = try reader["endpointAccessMode"].readIfPresent()
         value.endpointConfiguration = try reader["endpointConfiguration"].readIfPresent(with: APIGatewayClientTypes.EndpointConfiguration.read(from:))
         value.id = try reader["id"].readIfPresent()
         value.minimumCompressionSize = try reader["minimumCompressionSize"].readIfPresent()
         value.name = try reader["name"].readIfPresent()
         value.policy = try reader["policy"].readIfPresent()
         value.rootResourceId = try reader["rootResourceId"].readIfPresent()
+        value.securityPolicy = try reader["securityPolicy"].readIfPresent()
         value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.version = try reader["version"].readIfPresent()
         value.warnings = try reader["warnings"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
@@ -12228,16 +12906,20 @@ extension ImportRestApiOutput {
         let reader = responseReader
         var value = ImportRestApiOutput()
         value.apiKeySource = try reader["apiKeySource"].readIfPresent()
+        value.apiStatus = try reader["apiStatus"].readIfPresent()
+        value.apiStatusMessage = try reader["apiStatusMessage"].readIfPresent()
         value.binaryMediaTypes = try reader["binaryMediaTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         value.createdDate = try reader["createdDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.description = try reader["description"].readIfPresent()
         value.disableExecuteApiEndpoint = try reader["disableExecuteApiEndpoint"].readIfPresent() ?? false
+        value.endpointAccessMode = try reader["endpointAccessMode"].readIfPresent()
         value.endpointConfiguration = try reader["endpointConfiguration"].readIfPresent(with: APIGatewayClientTypes.EndpointConfiguration.read(from:))
         value.id = try reader["id"].readIfPresent()
         value.minimumCompressionSize = try reader["minimumCompressionSize"].readIfPresent()
         value.name = try reader["name"].readIfPresent()
         value.policy = try reader["policy"].readIfPresent()
         value.rootResourceId = try reader["rootResourceId"].readIfPresent()
+        value.securityPolicy = try reader["securityPolicy"].readIfPresent()
         value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.version = try reader["version"].readIfPresent()
         value.warnings = try reader["warnings"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
@@ -12276,9 +12958,11 @@ extension PutIntegrationOutput {
         value.credentials = try reader["credentials"].readIfPresent()
         value.httpMethod = try reader["httpMethod"].readIfPresent()
         value.integrationResponses = try reader["integrationResponses"].readMapIfPresent(valueReadingClosure: APIGatewayClientTypes.IntegrationResponse.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.integrationTarget = try reader["integrationTarget"].readIfPresent()
         value.passthroughBehavior = try reader["passthroughBehavior"].readIfPresent()
         value.requestParameters = try reader["requestParameters"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.requestTemplates = try reader["requestTemplates"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.responseTransferMode = try reader["responseTransferMode"].readIfPresent()
         value.timeoutInMillis = try reader["timeoutInMillis"].readIfPresent() ?? 0
         value.tlsConfig = try reader["tlsConfig"].readIfPresent(with: APIGatewayClientTypes.TlsConfig.read(from:))
         value.type = try reader["type"].readIfPresent()
@@ -12347,20 +13031,31 @@ extension PutRestApiOutput {
         let reader = responseReader
         var value = PutRestApiOutput()
         value.apiKeySource = try reader["apiKeySource"].readIfPresent()
+        value.apiStatus = try reader["apiStatus"].readIfPresent()
+        value.apiStatusMessage = try reader["apiStatusMessage"].readIfPresent()
         value.binaryMediaTypes = try reader["binaryMediaTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         value.createdDate = try reader["createdDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.description = try reader["description"].readIfPresent()
         value.disableExecuteApiEndpoint = try reader["disableExecuteApiEndpoint"].readIfPresent() ?? false
+        value.endpointAccessMode = try reader["endpointAccessMode"].readIfPresent()
         value.endpointConfiguration = try reader["endpointConfiguration"].readIfPresent(with: APIGatewayClientTypes.EndpointConfiguration.read(from:))
         value.id = try reader["id"].readIfPresent()
         value.minimumCompressionSize = try reader["minimumCompressionSize"].readIfPresent()
         value.name = try reader["name"].readIfPresent()
         value.policy = try reader["policy"].readIfPresent()
         value.rootResourceId = try reader["rootResourceId"].readIfPresent()
+        value.securityPolicy = try reader["securityPolicy"].readIfPresent()
         value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.version = try reader["version"].readIfPresent()
         value.warnings = try reader["warnings"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         return value
+    }
+}
+
+extension RejectDomainNameAccessAssociationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> RejectDomainNameAccessAssociationOutput {
+        return RejectDomainNameAccessAssociationOutput()
     }
 }
 
@@ -12557,15 +13252,21 @@ extension UpdateDomainNameOutput {
         value.distributionDomainName = try reader["distributionDomainName"].readIfPresent()
         value.distributionHostedZoneId = try reader["distributionHostedZoneId"].readIfPresent()
         value.domainName = try reader["domainName"].readIfPresent()
+        value.domainNameArn = try reader["domainNameArn"].readIfPresent()
+        value.domainNameId = try reader["domainNameId"].readIfPresent()
         value.domainNameStatus = try reader["domainNameStatus"].readIfPresent()
         value.domainNameStatusMessage = try reader["domainNameStatusMessage"].readIfPresent()
+        value.endpointAccessMode = try reader["endpointAccessMode"].readIfPresent()
         value.endpointConfiguration = try reader["endpointConfiguration"].readIfPresent(with: APIGatewayClientTypes.EndpointConfiguration.read(from:))
+        value.managementPolicy = try reader["managementPolicy"].readIfPresent()
         value.mutualTlsAuthentication = try reader["mutualTlsAuthentication"].readIfPresent(with: APIGatewayClientTypes.MutualTlsAuthentication.read(from:))
         value.ownershipVerificationCertificateArn = try reader["ownershipVerificationCertificateArn"].readIfPresent()
+        value.policy = try reader["policy"].readIfPresent()
         value.regionalCertificateArn = try reader["regionalCertificateArn"].readIfPresent()
         value.regionalCertificateName = try reader["regionalCertificateName"].readIfPresent()
         value.regionalDomainName = try reader["regionalDomainName"].readIfPresent()
         value.regionalHostedZoneId = try reader["regionalHostedZoneId"].readIfPresent()
+        value.routingMode = try reader["routingMode"].readIfPresent()
         value.securityPolicy = try reader["securityPolicy"].readIfPresent()
         value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
@@ -12603,9 +13304,11 @@ extension UpdateIntegrationOutput {
         value.credentials = try reader["credentials"].readIfPresent()
         value.httpMethod = try reader["httpMethod"].readIfPresent()
         value.integrationResponses = try reader["integrationResponses"].readMapIfPresent(valueReadingClosure: APIGatewayClientTypes.IntegrationResponse.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.integrationTarget = try reader["integrationTarget"].readIfPresent()
         value.passthroughBehavior = try reader["passthroughBehavior"].readIfPresent()
         value.requestParameters = try reader["requestParameters"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.requestTemplates = try reader["requestTemplates"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.responseTransferMode = try reader["responseTransferMode"].readIfPresent()
         value.timeoutInMillis = try reader["timeoutInMillis"].readIfPresent() ?? 0
         value.tlsConfig = try reader["tlsConfig"].readIfPresent(with: APIGatewayClientTypes.TlsConfig.read(from:))
         value.type = try reader["type"].readIfPresent()
@@ -12721,16 +13424,20 @@ extension UpdateRestApiOutput {
         let reader = responseReader
         var value = UpdateRestApiOutput()
         value.apiKeySource = try reader["apiKeySource"].readIfPresent()
+        value.apiStatus = try reader["apiStatus"].readIfPresent()
+        value.apiStatusMessage = try reader["apiStatusMessage"].readIfPresent()
         value.binaryMediaTypes = try reader["binaryMediaTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         value.createdDate = try reader["createdDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.description = try reader["description"].readIfPresent()
         value.disableExecuteApiEndpoint = try reader["disableExecuteApiEndpoint"].readIfPresent() ?? false
+        value.endpointAccessMode = try reader["endpointAccessMode"].readIfPresent()
         value.endpointConfiguration = try reader["endpointConfiguration"].readIfPresent(with: APIGatewayClientTypes.EndpointConfiguration.read(from:))
         value.id = try reader["id"].readIfPresent()
         value.minimumCompressionSize = try reader["minimumCompressionSize"].readIfPresent()
         value.name = try reader["name"].readIfPresent()
         value.policy = try reader["policy"].readIfPresent()
         value.rootResourceId = try reader["rootResourceId"].readIfPresent()
+        value.securityPolicy = try reader["securityPolicy"].readIfPresent()
         value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.version = try reader["version"].readIfPresent()
         value.warnings = try reader["warnings"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
@@ -12824,7 +13531,7 @@ enum CreateApiKeyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -12843,7 +13550,7 @@ enum CreateAuthorizerOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -12862,7 +13569,7 @@ enum CreateBasePathMappingOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -12881,7 +13588,7 @@ enum CreateDeploymentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -12901,7 +13608,7 @@ enum CreateDocumentationPartOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -12920,7 +13627,7 @@ enum CreateDocumentationVersionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -12939,7 +13646,25 @@ enum CreateDomainNameOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "LimitExceededException": return try LimitExceededException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            case "UnauthorizedException": return try UnauthorizedException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateDomainNameAccessAssociationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -12957,7 +13682,7 @@ enum CreateModelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -12976,7 +13701,7 @@ enum CreateRequestValidatorOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -12995,7 +13720,7 @@ enum CreateResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -13014,7 +13739,7 @@ enum CreateRestApiOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -13032,7 +13757,7 @@ enum CreateStageOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -13051,7 +13776,7 @@ enum CreateUsagePlanOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -13070,7 +13795,7 @@ enum CreateUsagePlanKeyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -13089,7 +13814,7 @@ enum CreateVpcLinkOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -13107,7 +13832,7 @@ enum DeleteApiKeyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -13125,7 +13850,7 @@ enum DeleteAuthorizerOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -13143,7 +13868,7 @@ enum DeleteBasePathMappingOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -13161,7 +13886,7 @@ enum DeleteClientCertificateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -13179,7 +13904,7 @@ enum DeleteDeploymentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -13198,7 +13923,7 @@ enum DeleteDocumentationPartOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -13216,7 +13941,7 @@ enum DeleteDocumentationVersionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -13234,7 +13959,25 @@ enum DeleteDomainNameOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            case "UnauthorizedException": return try UnauthorizedException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteDomainNameAccessAssociationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -13252,7 +13995,7 @@ enum DeleteGatewayResponseOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -13270,7 +14013,7 @@ enum DeleteIntegrationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -13288,7 +14031,7 @@ enum DeleteIntegrationResponseOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -13306,7 +14049,7 @@ enum DeleteMethodOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -13323,7 +14066,7 @@ enum DeleteMethodResponseOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -13341,7 +14084,7 @@ enum DeleteModelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -13359,7 +14102,7 @@ enum DeleteRequestValidatorOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -13377,7 +14120,7 @@ enum DeleteResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -13395,7 +14138,7 @@ enum DeleteRestApiOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -13413,7 +14156,7 @@ enum DeleteStageOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -13432,7 +14175,7 @@ enum DeleteUsagePlanOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -13450,7 +14193,7 @@ enum DeleteUsagePlanKeyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -13468,7 +14211,7 @@ enum DeleteVpcLinkOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -13486,7 +14229,7 @@ enum FlushStageAuthorizersCacheOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -13505,7 +14248,7 @@ enum FlushStageCacheOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -13524,7 +14267,7 @@ enum GenerateClientCertificateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -13542,7 +14285,7 @@ enum GetAccountOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -13559,7 +14302,7 @@ enum GetApiKeyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -13576,7 +14319,7 @@ enum GetApiKeysOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -13593,7 +14336,7 @@ enum GetAuthorizerOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -13610,7 +14353,7 @@ enum GetAuthorizersOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -13627,7 +14370,7 @@ enum GetBasePathMappingOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -13644,7 +14387,7 @@ enum GetBasePathMappingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -13661,7 +14404,7 @@ enum GetClientCertificateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -13678,7 +14421,7 @@ enum GetClientCertificatesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -13695,7 +14438,7 @@ enum GetDeploymentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -13713,7 +14456,7 @@ enum GetDeploymentsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -13731,7 +14474,7 @@ enum GetDocumentationPartOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -13748,7 +14491,7 @@ enum GetDocumentationPartsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -13765,7 +14508,7 @@ enum GetDocumentationVersionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
@@ -13781,7 +14524,7 @@ enum GetDocumentationVersionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -13798,7 +14541,24 @@ enum GetDomainNameOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            case "UnauthorizedException": return try UnauthorizedException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetDomainNameAccessAssociationsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -13815,7 +14575,7 @@ enum GetDomainNamesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -13832,7 +14592,7 @@ enum GetExportOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -13851,7 +14611,7 @@ enum GetGatewayResponseOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -13868,7 +14628,7 @@ enum GetGatewayResponsesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -13885,7 +14645,7 @@ enum GetIntegrationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -13902,7 +14662,7 @@ enum GetIntegrationResponseOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -13919,7 +14679,7 @@ enum GetMethodOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
@@ -13935,7 +14695,7 @@ enum GetMethodResponseOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
@@ -13951,7 +14711,7 @@ enum GetModelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -13968,7 +14728,7 @@ enum GetModelsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -13985,7 +14745,7 @@ enum GetModelTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -14002,7 +14762,7 @@ enum GetRequestValidatorOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -14019,7 +14779,7 @@ enum GetRequestValidatorsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -14036,7 +14796,7 @@ enum GetResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
@@ -14052,7 +14812,7 @@ enum GetResourcesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -14069,7 +14829,7 @@ enum GetRestApiOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -14086,7 +14846,7 @@ enum GetRestApisOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -14103,7 +14863,7 @@ enum GetSdkOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -14122,7 +14882,7 @@ enum GetSdkTypeOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -14139,7 +14899,7 @@ enum GetSdkTypesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -14156,7 +14916,7 @@ enum GetStageOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -14175,7 +14935,7 @@ enum GetStagesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -14194,7 +14954,7 @@ enum GetTagsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -14211,7 +14971,7 @@ enum GetUsageOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -14228,7 +14988,7 @@ enum GetUsagePlanOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -14245,7 +15005,7 @@ enum GetUsagePlanKeyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -14262,7 +15022,7 @@ enum GetUsagePlanKeysOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -14279,7 +15039,7 @@ enum GetUsagePlansOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -14296,7 +15056,7 @@ enum GetVpcLinkOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -14313,7 +15073,7 @@ enum GetVpcLinksOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -14330,7 +15090,7 @@ enum ImportApiKeysOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -14349,7 +15109,7 @@ enum ImportDocumentationPartsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -14368,7 +15128,7 @@ enum ImportRestApiOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -14387,7 +15147,7 @@ enum PutGatewayResponseOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -14406,7 +15166,7 @@ enum PutIntegrationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -14425,7 +15185,7 @@ enum PutIntegrationResponseOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -14444,7 +15204,7 @@ enum PutMethodOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -14463,7 +15223,7 @@ enum PutMethodResponseOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -14482,7 +15242,7 @@ enum PutRestApiOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -14496,12 +15256,30 @@ enum PutRestApiOutputError {
     }
 }
 
+enum RejectDomainNameAccessAssociationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            case "UnauthorizedException": return try UnauthorizedException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum TagResourceOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -14520,7 +15298,7 @@ enum TestInvokeAuthorizerOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -14537,7 +15315,7 @@ enum TestInvokeMethodOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -14554,7 +15332,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -14573,7 +15351,7 @@ enum UpdateAccountOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -14592,7 +15370,7 @@ enum UpdateApiKeyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -14611,7 +15389,7 @@ enum UpdateAuthorizerOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -14630,7 +15408,7 @@ enum UpdateBasePathMappingOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -14649,7 +15427,7 @@ enum UpdateClientCertificateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -14668,7 +15446,7 @@ enum UpdateDeploymentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -14688,7 +15466,7 @@ enum UpdateDocumentationPartOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -14707,7 +15485,7 @@ enum UpdateDocumentationVersionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -14726,7 +15504,7 @@ enum UpdateDomainNameOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -14745,7 +15523,7 @@ enum UpdateGatewayResponseOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -14764,7 +15542,7 @@ enum UpdateIntegrationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -14783,7 +15561,7 @@ enum UpdateIntegrationResponseOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -14802,7 +15580,7 @@ enum UpdateMethodOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -14820,7 +15598,7 @@ enum UpdateMethodResponseOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -14839,7 +15617,7 @@ enum UpdateModelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -14858,7 +15636,7 @@ enum UpdateRequestValidatorOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -14877,7 +15655,7 @@ enum UpdateResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -14895,7 +15673,7 @@ enum UpdateRestApiOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -14914,7 +15692,7 @@ enum UpdateStageOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -14933,7 +15711,7 @@ enum UpdateUsageOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -14952,7 +15730,7 @@ enum UpdateUsagePlanOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -14971,7 +15749,7 @@ enum UpdateVpcLinkOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -14985,11 +15763,11 @@ enum UpdateVpcLinkOutputError {
     }
 }
 
-extension NotFoundException {
+extension BadRequestException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> NotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> BadRequestException {
         let reader = baseError.errorBodyReader
-        var value = NotFoundException()
+        var value = BadRequestException()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -15000,7 +15778,7 @@ extension NotFoundException {
 
 extension ConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
         let reader = baseError.errorBodyReader
         var value = ConflictException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -15013,7 +15791,7 @@ extension ConflictException {
 
 extension LimitExceededException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> LimitExceededException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> LimitExceededException {
         let reader = baseError.errorBodyReader
         let httpResponse = baseError.httpResponse
         var value = LimitExceededException()
@@ -15028,9 +15806,22 @@ extension LimitExceededException {
     }
 }
 
+extension NotFoundException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> NotFoundException {
+        let reader = baseError.errorBodyReader
+        var value = NotFoundException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension TooManyRequestsException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> TooManyRequestsException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> TooManyRequestsException {
         let reader = baseError.errorBodyReader
         let httpResponse = baseError.httpResponse
         var value = TooManyRequestsException()
@@ -15047,7 +15838,7 @@ extension TooManyRequestsException {
 
 extension UnauthorizedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> UnauthorizedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> UnauthorizedException {
         let reader = baseError.errorBodyReader
         var value = UnauthorizedException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -15058,22 +15849,9 @@ extension UnauthorizedException {
     }
 }
 
-extension BadRequestException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> BadRequestException {
-        let reader = baseError.errorBodyReader
-        var value = BadRequestException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension ServiceUnavailableException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceUnavailableException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceUnavailableException {
         let reader = baseError.errorBodyReader
         let httpResponse = baseError.httpResponse
         var value = ServiceUnavailableException()
@@ -15088,173 +15866,6 @@ extension ServiceUnavailableException {
     }
 }
 
-extension APIGatewayClientTypes.MethodSnapshot {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> APIGatewayClientTypes.MethodSnapshot {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = APIGatewayClientTypes.MethodSnapshot()
-        value.authorizationType = try reader["authorizationType"].readIfPresent()
-        value.apiKeyRequired = try reader["apiKeyRequired"].readIfPresent() ?? false
-        return value
-    }
-}
-
-extension APIGatewayClientTypes.DocumentationPartLocation {
-
-    static func write(value: APIGatewayClientTypes.DocumentationPartLocation?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["method"].write(value.method)
-        try writer["name"].write(value.name)
-        try writer["path"].write(value.path)
-        try writer["statusCode"].write(value.statusCode)
-        try writer["type"].write(value.type)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> APIGatewayClientTypes.DocumentationPartLocation {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = APIGatewayClientTypes.DocumentationPartLocation()
-        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
-        value.path = try reader["path"].readIfPresent()
-        value.method = try reader["method"].readIfPresent()
-        value.statusCode = try reader["statusCode"].readIfPresent()
-        value.name = try reader["name"].readIfPresent()
-        return value
-    }
-}
-
-extension APIGatewayClientTypes.EndpointConfiguration {
-
-    static func write(value: APIGatewayClientTypes.EndpointConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["types"].writeList(value.types, memberWritingClosure: SmithyReadWrite.WritingClosureBox<APIGatewayClientTypes.EndpointType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["vpcEndpointIds"].writeList(value.vpcEndpointIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> APIGatewayClientTypes.EndpointConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = APIGatewayClientTypes.EndpointConfiguration()
-        value.types = try reader["types"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<APIGatewayClientTypes.EndpointType>().read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.vpcEndpointIds = try reader["vpcEndpointIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension APIGatewayClientTypes.MutualTlsAuthentication {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> APIGatewayClientTypes.MutualTlsAuthentication {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = APIGatewayClientTypes.MutualTlsAuthentication()
-        value.truststoreUri = try reader["truststoreUri"].readIfPresent()
-        value.truststoreVersion = try reader["truststoreVersion"].readIfPresent()
-        value.truststoreWarnings = try reader["truststoreWarnings"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension APIGatewayClientTypes.Method {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> APIGatewayClientTypes.Method {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = APIGatewayClientTypes.Method()
-        value.httpMethod = try reader["httpMethod"].readIfPresent()
-        value.authorizationType = try reader["authorizationType"].readIfPresent()
-        value.authorizerId = try reader["authorizerId"].readIfPresent()
-        value.apiKeyRequired = try reader["apiKeyRequired"].readIfPresent()
-        value.requestValidatorId = try reader["requestValidatorId"].readIfPresent()
-        value.operationName = try reader["operationName"].readIfPresent()
-        value.requestParameters = try reader["requestParameters"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readBool(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.requestModels = try reader["requestModels"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.methodResponses = try reader["methodResponses"].readMapIfPresent(valueReadingClosure: APIGatewayClientTypes.MethodResponse.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.methodIntegration = try reader["methodIntegration"].readIfPresent(with: APIGatewayClientTypes.Integration.read(from:))
-        value.authorizationScopes = try reader["authorizationScopes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension APIGatewayClientTypes.Integration {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> APIGatewayClientTypes.Integration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = APIGatewayClientTypes.Integration()
-        value.type = try reader["type"].readIfPresent()
-        value.httpMethod = try reader["httpMethod"].readIfPresent()
-        value.uri = try reader["uri"].readIfPresent()
-        value.connectionType = try reader["connectionType"].readIfPresent()
-        value.connectionId = try reader["connectionId"].readIfPresent()
-        value.credentials = try reader["credentials"].readIfPresent()
-        value.requestParameters = try reader["requestParameters"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.requestTemplates = try reader["requestTemplates"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.passthroughBehavior = try reader["passthroughBehavior"].readIfPresent()
-        value.contentHandling = try reader["contentHandling"].readIfPresent()
-        value.timeoutInMillis = try reader["timeoutInMillis"].readIfPresent() ?? 0
-        value.cacheNamespace = try reader["cacheNamespace"].readIfPresent()
-        value.cacheKeyParameters = try reader["cacheKeyParameters"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.integrationResponses = try reader["integrationResponses"].readMapIfPresent(valueReadingClosure: APIGatewayClientTypes.IntegrationResponse.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.tlsConfig = try reader["tlsConfig"].readIfPresent(with: APIGatewayClientTypes.TlsConfig.read(from:))
-        return value
-    }
-}
-
-extension APIGatewayClientTypes.TlsConfig {
-
-    static func write(value: APIGatewayClientTypes.TlsConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["insecureSkipVerification"].write(value.insecureSkipVerification)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> APIGatewayClientTypes.TlsConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = APIGatewayClientTypes.TlsConfig()
-        value.insecureSkipVerification = try reader["insecureSkipVerification"].readIfPresent() ?? false
-        return value
-    }
-}
-
-extension APIGatewayClientTypes.IntegrationResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> APIGatewayClientTypes.IntegrationResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = APIGatewayClientTypes.IntegrationResponse()
-        value.statusCode = try reader["statusCode"].readIfPresent()
-        value.selectionPattern = try reader["selectionPattern"].readIfPresent()
-        value.responseParameters = try reader["responseParameters"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.responseTemplates = try reader["responseTemplates"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.contentHandling = try reader["contentHandling"].readIfPresent()
-        return value
-    }
-}
-
-extension APIGatewayClientTypes.MethodResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> APIGatewayClientTypes.MethodResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = APIGatewayClientTypes.MethodResponse()
-        value.statusCode = try reader["statusCode"].readIfPresent()
-        value.responseParameters = try reader["responseParameters"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readBool(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.responseModels = try reader["responseModels"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension APIGatewayClientTypes.MethodSetting {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> APIGatewayClientTypes.MethodSetting {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = APIGatewayClientTypes.MethodSetting()
-        value.metricsEnabled = try reader["metricsEnabled"].readIfPresent() ?? false
-        value.loggingLevel = try reader["loggingLevel"].readIfPresent()
-        value.dataTraceEnabled = try reader["dataTraceEnabled"].readIfPresent() ?? false
-        value.throttlingBurstLimit = try reader["throttlingBurstLimit"].readIfPresent() ?? 0
-        value.throttlingRateLimit = try reader["throttlingRateLimit"].readIfPresent() ?? 0
-        value.cachingEnabled = try reader["cachingEnabled"].readIfPresent() ?? false
-        value.cacheTtlInSeconds = try reader["cacheTtlInSeconds"].readIfPresent() ?? 0
-        value.cacheDataEncrypted = try reader["cacheDataEncrypted"].readIfPresent() ?? false
-        value.requireAuthorizationForCacheControl = try reader["requireAuthorizationForCacheControl"].readIfPresent() ?? false
-        value.unauthorizedCacheControlHeaderStrategy = try reader["unauthorizedCacheControlHeaderStrategy"].readIfPresent()
-        return value
-    }
-}
-
 extension APIGatewayClientTypes.AccessLogSettings {
 
     static func read(from reader: SmithyJSON.Reader) throws -> APIGatewayClientTypes.AccessLogSettings {
@@ -15262,82 +15873,6 @@ extension APIGatewayClientTypes.AccessLogSettings {
         var value = APIGatewayClientTypes.AccessLogSettings()
         value.format = try reader["format"].readIfPresent()
         value.destinationArn = try reader["destinationArn"].readIfPresent()
-        return value
-    }
-}
-
-extension APIGatewayClientTypes.CanarySettings {
-
-    static func write(value: APIGatewayClientTypes.CanarySettings?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["deploymentId"].write(value.deploymentId)
-        try writer["percentTraffic"].write(value.percentTraffic)
-        try writer["stageVariableOverrides"].writeMap(value.stageVariableOverrides, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["useStageCache"].write(value.useStageCache)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> APIGatewayClientTypes.CanarySettings {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = APIGatewayClientTypes.CanarySettings()
-        value.percentTraffic = try reader["percentTraffic"].readIfPresent() ?? 0
-        value.deploymentId = try reader["deploymentId"].readIfPresent()
-        value.stageVariableOverrides = try reader["stageVariableOverrides"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.useStageCache = try reader["useStageCache"].readIfPresent() ?? false
-        return value
-    }
-}
-
-extension APIGatewayClientTypes.ApiStage {
-
-    static func write(value: APIGatewayClientTypes.ApiStage?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["apiId"].write(value.apiId)
-        try writer["stage"].write(value.stage)
-        try writer["throttle"].writeMap(value.throttle, valueWritingClosure: APIGatewayClientTypes.ThrottleSettings.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> APIGatewayClientTypes.ApiStage {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = APIGatewayClientTypes.ApiStage()
-        value.apiId = try reader["apiId"].readIfPresent()
-        value.stage = try reader["stage"].readIfPresent()
-        value.throttle = try reader["throttle"].readMapIfPresent(valueReadingClosure: APIGatewayClientTypes.ThrottleSettings.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension APIGatewayClientTypes.ThrottleSettings {
-
-    static func write(value: APIGatewayClientTypes.ThrottleSettings?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["burstLimit"].write(value.burstLimit)
-        try writer["rateLimit"].write(value.rateLimit)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> APIGatewayClientTypes.ThrottleSettings {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = APIGatewayClientTypes.ThrottleSettings()
-        value.burstLimit = try reader["burstLimit"].readIfPresent() ?? 0
-        value.rateLimit = try reader["rateLimit"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension APIGatewayClientTypes.QuotaSettings {
-
-    static func write(value: APIGatewayClientTypes.QuotaSettings?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["limit"].write(value.limit)
-        try writer["offset"].write(value.offset)
-        try writer["period"].write(value.period)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> APIGatewayClientTypes.QuotaSettings {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = APIGatewayClientTypes.QuotaSettings()
-        value.limit = try reader["limit"].readIfPresent() ?? 0
-        value.offset = try reader["offset"].readIfPresent() ?? 0
-        value.period = try reader["period"].readIfPresent()
         return value
     }
 }
@@ -15357,6 +15892,25 @@ extension APIGatewayClientTypes.ApiKey {
         value.lastUpdatedDate = try reader["lastUpdatedDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.stageKeys = try reader["stageKeys"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension APIGatewayClientTypes.ApiStage {
+
+    static func write(value: APIGatewayClientTypes.ApiStage?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["apiId"].write(value.apiId)
+        try writer["stage"].write(value.stage)
+        try writer["throttle"].writeMap(value.throttle, valueWritingClosure: APIGatewayClientTypes.ThrottleSettings.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> APIGatewayClientTypes.ApiStage {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = APIGatewayClientTypes.ApiStage()
+        value.apiId = try reader["apiId"].readIfPresent()
+        value.stage = try reader["stage"].readIfPresent()
+        value.throttle = try reader["throttle"].readMapIfPresent(valueReadingClosure: APIGatewayClientTypes.ThrottleSettings.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
 }
@@ -15392,6 +15946,27 @@ extension APIGatewayClientTypes.BasePathMapping {
     }
 }
 
+extension APIGatewayClientTypes.CanarySettings {
+
+    static func write(value: APIGatewayClientTypes.CanarySettings?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["deploymentId"].write(value.deploymentId)
+        try writer["percentTraffic"].write(value.percentTraffic)
+        try writer["stageVariableOverrides"].writeMap(value.stageVariableOverrides, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["useStageCache"].write(value.useStageCache)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> APIGatewayClientTypes.CanarySettings {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = APIGatewayClientTypes.CanarySettings()
+        value.percentTraffic = try reader["percentTraffic"].readIfPresent() ?? 0
+        value.deploymentId = try reader["deploymentId"].readIfPresent()
+        value.stageVariableOverrides = try reader["stageVariableOverrides"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.useStageCache = try reader["useStageCache"].readIfPresent() ?? false
+        return value
+    }
+}
+
 extension APIGatewayClientTypes.ClientCertificate {
 
     static func read(from reader: SmithyJSON.Reader) throws -> APIGatewayClientTypes.ClientCertificate {
@@ -15420,6 +15995,16 @@ extension APIGatewayClientTypes.Deployment {
     }
 }
 
+extension APIGatewayClientTypes.DeploymentCanarySettings {
+
+    static func write(value: APIGatewayClientTypes.DeploymentCanarySettings?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["percentTraffic"].write(value.percentTraffic)
+        try writer["stageVariableOverrides"].writeMap(value.stageVariableOverrides, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["useStageCache"].write(value.useStageCache)
+    }
+}
+
 extension APIGatewayClientTypes.DocumentationPart {
 
     static func read(from reader: SmithyJSON.Reader) throws -> APIGatewayClientTypes.DocumentationPart {
@@ -15428,6 +16013,29 @@ extension APIGatewayClientTypes.DocumentationPart {
         value.id = try reader["id"].readIfPresent()
         value.location = try reader["location"].readIfPresent(with: APIGatewayClientTypes.DocumentationPartLocation.read(from:))
         value.properties = try reader["properties"].readIfPresent()
+        return value
+    }
+}
+
+extension APIGatewayClientTypes.DocumentationPartLocation {
+
+    static func write(value: APIGatewayClientTypes.DocumentationPartLocation?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["method"].write(value.method)
+        try writer["name"].write(value.name)
+        try writer["path"].write(value.path)
+        try writer["statusCode"].write(value.statusCode)
+        try writer["type"].write(value.type)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> APIGatewayClientTypes.DocumentationPartLocation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = APIGatewayClientTypes.DocumentationPartLocation()
+        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
+        value.path = try reader["path"].readIfPresent()
+        value.method = try reader["method"].readIfPresent()
+        value.statusCode = try reader["statusCode"].readIfPresent()
+        value.name = try reader["name"].readIfPresent()
         return value
     }
 }
@@ -15450,6 +16058,8 @@ extension APIGatewayClientTypes.DomainName {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         var value = APIGatewayClientTypes.DomainName()
         value.domainName = try reader["domainName"].readIfPresent()
+        value.domainNameId = try reader["domainNameId"].readIfPresent()
+        value.domainNameArn = try reader["domainNameArn"].readIfPresent()
         value.certificateName = try reader["certificateName"].readIfPresent()
         value.certificateArn = try reader["certificateArn"].readIfPresent()
         value.certificateUploadDate = try reader["certificateUploadDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
@@ -15463,9 +16073,46 @@ extension APIGatewayClientTypes.DomainName {
         value.domainNameStatus = try reader["domainNameStatus"].readIfPresent()
         value.domainNameStatusMessage = try reader["domainNameStatusMessage"].readIfPresent()
         value.securityPolicy = try reader["securityPolicy"].readIfPresent()
+        value.endpointAccessMode = try reader["endpointAccessMode"].readIfPresent()
         value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.mutualTlsAuthentication = try reader["mutualTlsAuthentication"].readIfPresent(with: APIGatewayClientTypes.MutualTlsAuthentication.read(from:))
         value.ownershipVerificationCertificateArn = try reader["ownershipVerificationCertificateArn"].readIfPresent()
+        value.managementPolicy = try reader["managementPolicy"].readIfPresent()
+        value.policy = try reader["policy"].readIfPresent()
+        value.routingMode = try reader["routingMode"].readIfPresent()
+        return value
+    }
+}
+
+extension APIGatewayClientTypes.DomainNameAccessAssociation {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> APIGatewayClientTypes.DomainNameAccessAssociation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = APIGatewayClientTypes.DomainNameAccessAssociation()
+        value.domainNameAccessAssociationArn = try reader["domainNameAccessAssociationArn"].readIfPresent()
+        value.domainNameArn = try reader["domainNameArn"].readIfPresent()
+        value.accessAssociationSourceType = try reader["accessAssociationSourceType"].readIfPresent()
+        value.accessAssociationSource = try reader["accessAssociationSource"].readIfPresent()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension APIGatewayClientTypes.EndpointConfiguration {
+
+    static func write(value: APIGatewayClientTypes.EndpointConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ipAddressType"].write(value.ipAddressType)
+        try writer["types"].writeList(value.types, memberWritingClosure: SmithyReadWrite.WritingClosureBox<APIGatewayClientTypes.EndpointType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["vpcEndpointIds"].writeList(value.vpcEndpointIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> APIGatewayClientTypes.EndpointConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = APIGatewayClientTypes.EndpointConfiguration()
+        value.types = try reader["types"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<APIGatewayClientTypes.EndpointType>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.ipAddressType = try reader["ipAddressType"].readIfPresent()
+        value.vpcEndpointIds = try reader["vpcEndpointIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -15484,6 +16131,108 @@ extension APIGatewayClientTypes.GatewayResponse {
     }
 }
 
+extension APIGatewayClientTypes.Integration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> APIGatewayClientTypes.Integration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = APIGatewayClientTypes.Integration()
+        value.type = try reader["type"].readIfPresent()
+        value.httpMethod = try reader["httpMethod"].readIfPresent()
+        value.uri = try reader["uri"].readIfPresent()
+        value.connectionType = try reader["connectionType"].readIfPresent()
+        value.connectionId = try reader["connectionId"].readIfPresent()
+        value.credentials = try reader["credentials"].readIfPresent()
+        value.requestParameters = try reader["requestParameters"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.requestTemplates = try reader["requestTemplates"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.passthroughBehavior = try reader["passthroughBehavior"].readIfPresent()
+        value.contentHandling = try reader["contentHandling"].readIfPresent()
+        value.timeoutInMillis = try reader["timeoutInMillis"].readIfPresent() ?? 0
+        value.cacheNamespace = try reader["cacheNamespace"].readIfPresent()
+        value.cacheKeyParameters = try reader["cacheKeyParameters"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.integrationResponses = try reader["integrationResponses"].readMapIfPresent(valueReadingClosure: APIGatewayClientTypes.IntegrationResponse.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.tlsConfig = try reader["tlsConfig"].readIfPresent(with: APIGatewayClientTypes.TlsConfig.read(from:))
+        value.responseTransferMode = try reader["responseTransferMode"].readIfPresent()
+        value.integrationTarget = try reader["integrationTarget"].readIfPresent()
+        return value
+    }
+}
+
+extension APIGatewayClientTypes.IntegrationResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> APIGatewayClientTypes.IntegrationResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = APIGatewayClientTypes.IntegrationResponse()
+        value.statusCode = try reader["statusCode"].readIfPresent()
+        value.selectionPattern = try reader["selectionPattern"].readIfPresent()
+        value.responseParameters = try reader["responseParameters"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.responseTemplates = try reader["responseTemplates"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.contentHandling = try reader["contentHandling"].readIfPresent()
+        return value
+    }
+}
+
+extension APIGatewayClientTypes.Method {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> APIGatewayClientTypes.Method {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = APIGatewayClientTypes.Method()
+        value.httpMethod = try reader["httpMethod"].readIfPresent()
+        value.authorizationType = try reader["authorizationType"].readIfPresent()
+        value.authorizerId = try reader["authorizerId"].readIfPresent()
+        value.apiKeyRequired = try reader["apiKeyRequired"].readIfPresent()
+        value.requestValidatorId = try reader["requestValidatorId"].readIfPresent()
+        value.operationName = try reader["operationName"].readIfPresent()
+        value.requestParameters = try reader["requestParameters"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readBool(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.requestModels = try reader["requestModels"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.methodResponses = try reader["methodResponses"].readMapIfPresent(valueReadingClosure: APIGatewayClientTypes.MethodResponse.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.methodIntegration = try reader["methodIntegration"].readIfPresent(with: APIGatewayClientTypes.Integration.read(from:))
+        value.authorizationScopes = try reader["authorizationScopes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension APIGatewayClientTypes.MethodResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> APIGatewayClientTypes.MethodResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = APIGatewayClientTypes.MethodResponse()
+        value.statusCode = try reader["statusCode"].readIfPresent()
+        value.responseParameters = try reader["responseParameters"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readBool(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.responseModels = try reader["responseModels"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension APIGatewayClientTypes.MethodSetting {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> APIGatewayClientTypes.MethodSetting {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = APIGatewayClientTypes.MethodSetting()
+        value.metricsEnabled = try reader["metricsEnabled"].readIfPresent() ?? false
+        value.loggingLevel = try reader["loggingLevel"].readIfPresent()
+        value.dataTraceEnabled = try reader["dataTraceEnabled"].readIfPresent() ?? false
+        value.throttlingBurstLimit = try reader["throttlingBurstLimit"].readIfPresent() ?? 0
+        value.throttlingRateLimit = try reader["throttlingRateLimit"].readIfPresent() ?? 0
+        value.cachingEnabled = try reader["cachingEnabled"].readIfPresent() ?? false
+        value.cacheTtlInSeconds = try reader["cacheTtlInSeconds"].readIfPresent() ?? 0
+        value.cacheDataEncrypted = try reader["cacheDataEncrypted"].readIfPresent() ?? false
+        value.requireAuthorizationForCacheControl = try reader["requireAuthorizationForCacheControl"].readIfPresent() ?? false
+        value.unauthorizedCacheControlHeaderStrategy = try reader["unauthorizedCacheControlHeaderStrategy"].readIfPresent()
+        return value
+    }
+}
+
+extension APIGatewayClientTypes.MethodSnapshot {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> APIGatewayClientTypes.MethodSnapshot {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = APIGatewayClientTypes.MethodSnapshot()
+        value.authorizationType = try reader["authorizationType"].readIfPresent()
+        value.apiKeyRequired = try reader["apiKeyRequired"].readIfPresent() ?? false
+        return value
+    }
+}
+
 extension APIGatewayClientTypes.Model {
 
     static func read(from reader: SmithyJSON.Reader) throws -> APIGatewayClientTypes.Model {
@@ -15494,6 +16243,57 @@ extension APIGatewayClientTypes.Model {
         value.description = try reader["description"].readIfPresent()
         value.schema = try reader["schema"].readIfPresent()
         value.contentType = try reader["contentType"].readIfPresent()
+        return value
+    }
+}
+
+extension APIGatewayClientTypes.MutualTlsAuthentication {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> APIGatewayClientTypes.MutualTlsAuthentication {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = APIGatewayClientTypes.MutualTlsAuthentication()
+        value.truststoreUri = try reader["truststoreUri"].readIfPresent()
+        value.truststoreVersion = try reader["truststoreVersion"].readIfPresent()
+        value.truststoreWarnings = try reader["truststoreWarnings"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension APIGatewayClientTypes.MutualTlsAuthenticationInput {
+
+    static func write(value: APIGatewayClientTypes.MutualTlsAuthenticationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["truststoreUri"].write(value.truststoreUri)
+        try writer["truststoreVersion"].write(value.truststoreVersion)
+    }
+}
+
+extension APIGatewayClientTypes.PatchOperation {
+
+    static func write(value: APIGatewayClientTypes.PatchOperation?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["from"].write(value.from)
+        try writer["op"].write(value.op)
+        try writer["path"].write(value.path)
+        try writer["value"].write(value.value)
+    }
+}
+
+extension APIGatewayClientTypes.QuotaSettings {
+
+    static func write(value: APIGatewayClientTypes.QuotaSettings?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["limit"].write(value.limit)
+        try writer["offset"].write(value.offset)
+        try writer["period"].write(value.period)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> APIGatewayClientTypes.QuotaSettings {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = APIGatewayClientTypes.QuotaSettings()
+        value.limit = try reader["limit"].readIfPresent() ?? 0
+        value.offset = try reader["offset"].readIfPresent() ?? 0
+        value.period = try reader["period"].readIfPresent()
         return value
     }
 }
@@ -15544,6 +16344,10 @@ extension APIGatewayClientTypes.RestApi {
         value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.disableExecuteApiEndpoint = try reader["disableExecuteApiEndpoint"].readIfPresent() ?? false
         value.rootResourceId = try reader["rootResourceId"].readIfPresent()
+        value.securityPolicy = try reader["securityPolicy"].readIfPresent()
+        value.endpointAccessMode = try reader["endpointAccessMode"].readIfPresent()
+        value.apiStatus = try reader["apiStatus"].readIfPresent()
+        value.apiStatusMessage = try reader["apiStatusMessage"].readIfPresent()
         return value
     }
 }
@@ -15601,15 +16405,43 @@ extension APIGatewayClientTypes.Stage {
     }
 }
 
-extension APIGatewayClientTypes.UsagePlanKey {
+extension APIGatewayClientTypes.StageKey {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> APIGatewayClientTypes.UsagePlanKey {
+    static func write(value: APIGatewayClientTypes.StageKey?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["restApiId"].write(value.restApiId)
+        try writer["stageName"].write(value.stageName)
+    }
+}
+
+extension APIGatewayClientTypes.ThrottleSettings {
+
+    static func write(value: APIGatewayClientTypes.ThrottleSettings?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["burstLimit"].write(value.burstLimit)
+        try writer["rateLimit"].write(value.rateLimit)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> APIGatewayClientTypes.ThrottleSettings {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = APIGatewayClientTypes.UsagePlanKey()
-        value.id = try reader["id"].readIfPresent()
-        value.type = try reader["type"].readIfPresent()
-        value.value = try reader["value"].readIfPresent()
-        value.name = try reader["name"].readIfPresent()
+        var value = APIGatewayClientTypes.ThrottleSettings()
+        value.burstLimit = try reader["burstLimit"].readIfPresent() ?? 0
+        value.rateLimit = try reader["rateLimit"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension APIGatewayClientTypes.TlsConfig {
+
+    static func write(value: APIGatewayClientTypes.TlsConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["insecureSkipVerification"].write(value.insecureSkipVerification)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> APIGatewayClientTypes.TlsConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = APIGatewayClientTypes.TlsConfig()
+        value.insecureSkipVerification = try reader["insecureSkipVerification"].readIfPresent() ?? false
         return value
     }
 }
@@ -15631,6 +16463,19 @@ extension APIGatewayClientTypes.UsagePlan {
     }
 }
 
+extension APIGatewayClientTypes.UsagePlanKey {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> APIGatewayClientTypes.UsagePlanKey {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = APIGatewayClientTypes.UsagePlanKey()
+        value.id = try reader["id"].readIfPresent()
+        value.type = try reader["type"].readIfPresent()
+        value.value = try reader["value"].readIfPresent()
+        value.name = try reader["name"].readIfPresent()
+        return value
+    }
+}
+
 extension APIGatewayClientTypes.VpcLink {
 
     static func read(from reader: SmithyJSON.Reader) throws -> APIGatewayClientTypes.VpcLink {
@@ -15644,45 +16489,6 @@ extension APIGatewayClientTypes.VpcLink {
         value.statusMessage = try reader["statusMessage"].readIfPresent()
         value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
-    }
-}
-
-extension APIGatewayClientTypes.StageKey {
-
-    static func write(value: APIGatewayClientTypes.StageKey?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["restApiId"].write(value.restApiId)
-        try writer["stageName"].write(value.stageName)
-    }
-}
-
-extension APIGatewayClientTypes.DeploymentCanarySettings {
-
-    static func write(value: APIGatewayClientTypes.DeploymentCanarySettings?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["percentTraffic"].write(value.percentTraffic)
-        try writer["stageVariableOverrides"].writeMap(value.stageVariableOverrides, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["useStageCache"].write(value.useStageCache)
-    }
-}
-
-extension APIGatewayClientTypes.MutualTlsAuthenticationInput {
-
-    static func write(value: APIGatewayClientTypes.MutualTlsAuthenticationInput?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["truststoreUri"].write(value.truststoreUri)
-        try writer["truststoreVersion"].write(value.truststoreVersion)
-    }
-}
-
-extension APIGatewayClientTypes.PatchOperation {
-
-    static func write(value: APIGatewayClientTypes.PatchOperation?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["from"].write(value.from)
-        try writer["op"].write(value.op)
-        try writer["path"].write(value.path)
-        try writer["value"].write(value.value)
     }
 }
 

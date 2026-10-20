@@ -23,8 +23,8 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.ReadingClosureBox
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.WritingClosureBox
@@ -70,8 +70,7 @@ extension ServiceCatalogAppRegistryClientTypes {
             lastUpdateTime: Foundation.Date? = nil,
             name: Swift.String? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.applicationTag = applicationTag
             self.arn = arn
             self.creationTime = creationTime
@@ -108,8 +107,7 @@ extension ServiceCatalogAppRegistryClientTypes {
             id: Swift.String? = nil,
             lastUpdateTime: Foundation.Date? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.creationTime = creationTime
             self.description = description
@@ -170,8 +168,7 @@ extension ServiceCatalogAppRegistryClientTypes {
             resourceArn: Swift.String? = nil,
             resourceType: Swift.String? = nil,
             status: Swift.String? = nil
-        )
-        {
+        ) {
             self.errorMessage = errorMessage
             self.resourceArn = resourceArn
             self.resourceType = resourceType
@@ -198,8 +195,7 @@ extension ServiceCatalogAppRegistryClientTypes {
             errorMessage: Swift.String? = nil,
             nextToken: Swift.String? = nil,
             resources: [ServiceCatalogAppRegistryClientTypes.ResourcesListItem]? = nil
-        )
-        {
+        ) {
             self.applicationTagStatus = applicationTagStatus
             self.errorMessage = errorMessage
             self.nextToken = nextToken
@@ -217,8 +213,7 @@ extension ServiceCatalogAppRegistryClientTypes {
 
         public init(
             tagKey: Swift.String? = nil
-        )
-        {
+        ) {
             self.tagKey = tagKey
         }
     }
@@ -233,17 +228,16 @@ extension ServiceCatalogAppRegistryClientTypes {
 
         public init(
             tagQueryConfiguration: ServiceCatalogAppRegistryClientTypes.TagQueryConfiguration? = nil
-        )
-        {
+        ) {
             self.tagQueryConfiguration = tagQueryConfiguration
         }
     }
 }
 
 /// There was a conflict when processing the request (for example, a resource with the given name already exists within the account).
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -252,22 +246,21 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The service is experiencing internal problems.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -276,22 +269,21 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The specified resource does not exist.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -300,22 +292,21 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The maximum number of resources per account has been reached.
-public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -324,22 +315,21 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The request has invalid or missing parameters.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -348,14 +338,13 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -371,8 +360,7 @@ public struct AssociateAttributeGroupInput: Swift.Sendable {
     public init(
         application: Swift.String? = nil,
         attributeGroup: Swift.String? = nil
-    )
-    {
+    ) {
         self.application = application
         self.attributeGroup = attributeGroup
     }
@@ -387,17 +375,16 @@ public struct AssociateAttributeGroupOutput: Swift.Sendable {
     public init(
         applicationArn: Swift.String? = nil,
         attributeGroupArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationArn = applicationArn
         self.attributeGroupArn = attributeGroupArn
     }
 }
 
 /// The maximum number of API requests has been exceeded.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A message associated with the Throttling exception.
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
@@ -410,15 +397,14 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         serviceCode: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.serviceCode = serviceCode
     }
@@ -500,8 +486,7 @@ public struct AssociateResourceInput: Swift.Sendable {
         options: [ServiceCatalogAppRegistryClientTypes.AssociationOption]? = nil,
         resource: Swift.String? = nil,
         resourceType: ServiceCatalogAppRegistryClientTypes.ResourceType? = nil
-    )
-    {
+    ) {
         self.application = application
         self.options = options
         self.resource = resource
@@ -521,8 +506,7 @@ public struct AssociateResourceOutput: Swift.Sendable {
         applicationArn: Swift.String? = nil,
         options: [ServiceCatalogAppRegistryClientTypes.AssociationOption]? = nil,
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationArn = applicationArn
         self.options = options
         self.resourceArn = resourceArn
@@ -556,8 +540,7 @@ extension ServiceCatalogAppRegistryClientTypes {
             lastUpdateTime: Foundation.Date? = nil,
             name: Swift.String? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.creationTime = creationTime
             self.description = description
@@ -587,8 +570,7 @@ extension ServiceCatalogAppRegistryClientTypes {
             createdBy: Swift.String? = nil,
             id: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.createdBy = createdBy
             self.id = id
@@ -624,8 +606,7 @@ extension ServiceCatalogAppRegistryClientTypes {
             id: Swift.String? = nil,
             lastUpdateTime: Foundation.Date? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.createdBy = createdBy
             self.creationTime = creationTime
@@ -654,8 +635,7 @@ public struct CreateApplicationInput: Swift.Sendable {
         description: Swift.String? = nil,
         name: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.description = description
         self.name = name
@@ -669,8 +649,7 @@ public struct CreateApplicationOutput: Swift.Sendable {
 
     public init(
         application: ServiceCatalogAppRegistryClientTypes.Application? = nil
-    )
-    {
+    ) {
         self.application = application
     }
 }
@@ -696,8 +675,7 @@ public struct CreateAttributeGroupInput: Swift.Sendable {
         description: Swift.String? = nil,
         name: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.attributes = attributes
         self.clientToken = clientToken
         self.description = description
@@ -712,8 +690,7 @@ public struct CreateAttributeGroupOutput: Swift.Sendable {
 
     public init(
         attributeGroup: ServiceCatalogAppRegistryClientTypes.AttributeGroup? = nil
-    )
-    {
+    ) {
         self.attributeGroup = attributeGroup
     }
 }
@@ -725,8 +702,7 @@ public struct DeleteApplicationInput: Swift.Sendable {
 
     public init(
         application: Swift.String? = nil
-    )
-    {
+    ) {
         self.application = application
     }
 }
@@ -737,8 +713,7 @@ public struct DeleteApplicationOutput: Swift.Sendable {
 
     public init(
         application: ServiceCatalogAppRegistryClientTypes.ApplicationSummary? = nil
-    )
-    {
+    ) {
         self.application = application
     }
 }
@@ -750,8 +725,7 @@ public struct DeleteAttributeGroupInput: Swift.Sendable {
 
     public init(
         attributeGroup: Swift.String? = nil
-    )
-    {
+    ) {
         self.attributeGroup = attributeGroup
     }
 }
@@ -762,8 +736,7 @@ public struct DeleteAttributeGroupOutput: Swift.Sendable {
 
     public init(
         attributeGroup: ServiceCatalogAppRegistryClientTypes.AttributeGroupSummary? = nil
-    )
-    {
+    ) {
         self.attributeGroup = attributeGroup
     }
 }
@@ -779,8 +752,7 @@ public struct DisassociateAttributeGroupInput: Swift.Sendable {
     public init(
         application: Swift.String? = nil,
         attributeGroup: Swift.String? = nil
-    )
-    {
+    ) {
         self.application = application
         self.attributeGroup = attributeGroup
     }
@@ -795,8 +767,7 @@ public struct DisassociateAttributeGroupOutput: Swift.Sendable {
     public init(
         applicationArn: Swift.String? = nil,
         attributeGroupArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationArn = applicationArn
         self.attributeGroupArn = attributeGroupArn
     }
@@ -817,8 +788,7 @@ public struct DisassociateResourceInput: Swift.Sendable {
         application: Swift.String? = nil,
         resource: Swift.String? = nil,
         resourceType: ServiceCatalogAppRegistryClientTypes.ResourceType? = nil
-    )
-    {
+    ) {
         self.application = application
         self.resource = resource
         self.resourceType = resourceType
@@ -834,8 +804,7 @@ public struct DisassociateResourceOutput: Swift.Sendable {
     public init(
         applicationArn: Swift.String? = nil,
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationArn = applicationArn
         self.resourceArn = resourceArn
     }
@@ -848,8 +817,7 @@ public struct GetApplicationInput: Swift.Sendable {
 
     public init(
         application: Swift.String? = nil
-    )
-    {
+    ) {
         self.application = application
     }
 }
@@ -910,8 +878,7 @@ extension ServiceCatalogAppRegistryClientTypes {
             arn: Swift.String? = nil,
             errorMessage: Swift.String? = nil,
             state: ServiceCatalogAppRegistryClientTypes.ResourceGroupState? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.errorMessage = errorMessage
             self.state = state
@@ -931,8 +898,7 @@ extension ServiceCatalogAppRegistryClientTypes {
         public init(
             applicationTagResourceGroup: ServiceCatalogAppRegistryClientTypes.ResourceGroup? = nil,
             resourceGroup: ServiceCatalogAppRegistryClientTypes.ResourceGroup? = nil
-        )
-        {
+        ) {
             self.applicationTagResourceGroup = applicationTagResourceGroup
             self.resourceGroup = resourceGroup
         }
@@ -972,8 +938,7 @@ public struct GetApplicationOutput: Swift.Sendable {
         lastUpdateTime: Foundation.Date? = nil,
         name: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.applicationTag = applicationTag
         self.arn = arn
         self.associatedResourceCount = associatedResourceCount
@@ -1046,8 +1011,7 @@ public struct GetAssociatedResourceInput: Swift.Sendable {
         resource: Swift.String? = nil,
         resourceTagStatus: [ServiceCatalogAppRegistryClientTypes.ResourceItemStatus]? = nil,
         resourceType: ServiceCatalogAppRegistryClientTypes.ResourceType? = nil
-    )
-    {
+    ) {
         self.application = application
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -1066,8 +1030,7 @@ extension ServiceCatalogAppRegistryClientTypes {
 
         public init(
             resourceGroup: ServiceCatalogAppRegistryClientTypes.ResourceGroup? = nil
-        )
-        {
+        ) {
             self.resourceGroup = resourceGroup
         }
     }
@@ -1091,8 +1054,7 @@ extension ServiceCatalogAppRegistryClientTypes {
             associationTime: Foundation.Date? = nil,
             integrations: ServiceCatalogAppRegistryClientTypes.ResourceIntegrations? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.associationTime = associationTime
             self.integrations = integrations
@@ -1113,8 +1075,7 @@ public struct GetAssociatedResourceOutput: Swift.Sendable {
         applicationTagResult: ServiceCatalogAppRegistryClientTypes.ApplicationTagResult? = nil,
         options: [ServiceCatalogAppRegistryClientTypes.AssociationOption]? = nil,
         resource: ServiceCatalogAppRegistryClientTypes.Resource? = nil
-    )
-    {
+    ) {
         self.applicationTagResult = applicationTagResult
         self.options = options
         self.resource = resource
@@ -1128,8 +1089,7 @@ public struct GetAttributeGroupInput: Swift.Sendable {
 
     public init(
         attributeGroup: Swift.String? = nil
-    )
-    {
+    ) {
         self.attributeGroup = attributeGroup
     }
 }
@@ -1164,8 +1124,7 @@ public struct GetAttributeGroupOutput: Swift.Sendable {
         lastUpdateTime: Foundation.Date? = nil,
         name: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.attributes = attributes
         self.createdBy = createdBy
@@ -1184,8 +1143,7 @@ public struct GetConfigurationOutput: Swift.Sendable {
 
     public init(
         configuration: ServiceCatalogAppRegistryClientTypes.AppRegistryConfiguration? = nil
-    )
-    {
+    ) {
         self.configuration = configuration
     }
 }
@@ -1199,8 +1157,7 @@ public struct ListApplicationsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -1215,8 +1172,7 @@ public struct ListApplicationsOutput: Swift.Sendable {
     public init(
         applications: [ServiceCatalogAppRegistryClientTypes.ApplicationSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.applications = applications
         self.nextToken = nextToken
     }
@@ -1235,8 +1191,7 @@ public struct ListAssociatedAttributeGroupsInput: Swift.Sendable {
         application: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.application = application
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -1252,8 +1207,7 @@ public struct ListAssociatedAttributeGroupsOutput: Swift.Sendable {
     public init(
         attributeGroups: [Swift.String]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.attributeGroups = attributeGroups
         self.nextToken = nextToken
     }
@@ -1272,8 +1226,7 @@ public struct ListAssociatedResourcesInput: Swift.Sendable {
         application: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.application = application
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -1289,8 +1242,7 @@ extension ServiceCatalogAppRegistryClientTypes {
 
         public init(
             tagValue: Swift.String? = nil
-        )
-        {
+        ) {
             self.tagValue = tagValue
         }
     }
@@ -1317,8 +1269,7 @@ extension ServiceCatalogAppRegistryClientTypes {
             options: [ServiceCatalogAppRegistryClientTypes.AssociationOption]? = nil,
             resourceDetails: ServiceCatalogAppRegistryClientTypes.ResourceDetails? = nil,
             resourceType: ServiceCatalogAppRegistryClientTypes.ResourceType? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.name = name
             self.options = options
@@ -1337,8 +1288,7 @@ public struct ListAssociatedResourcesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         resources: [ServiceCatalogAppRegistryClientTypes.ResourceInfo]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.resources = resources
     }
@@ -1353,8 +1303,7 @@ public struct ListAttributeGroupsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -1369,8 +1318,7 @@ public struct ListAttributeGroupsOutput: Swift.Sendable {
     public init(
         attributeGroups: [ServiceCatalogAppRegistryClientTypes.AttributeGroupSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.attributeGroups = attributeGroups
         self.nextToken = nextToken
     }
@@ -1389,8 +1337,7 @@ public struct ListAttributeGroupsForApplicationInput: Swift.Sendable {
         application: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.application = application
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -1406,8 +1353,7 @@ public struct ListAttributeGroupsForApplicationOutput: Swift.Sendable {
     public init(
         attributeGroupsDetails: [ServiceCatalogAppRegistryClientTypes.AttributeGroupDetails]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.attributeGroupsDetails = attributeGroupsDetails
         self.nextToken = nextToken
     }
@@ -1420,8 +1366,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -1432,8 +1377,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -1445,8 +1389,7 @@ public struct PutConfigurationInput: Swift.Sendable {
 
     public init(
         configuration: ServiceCatalogAppRegistryClientTypes.AppRegistryConfiguration? = nil
-    )
-    {
+    ) {
         self.configuration = configuration
     }
 }
@@ -1462,8 +1405,7 @@ public struct SyncResourceInput: Swift.Sendable {
     public init(
         resource: Swift.String? = nil,
         resourceType: ServiceCatalogAppRegistryClientTypes.ResourceType? = nil
-    )
-    {
+    ) {
         self.resource = resource
         self.resourceType = resourceType
     }
@@ -1510,8 +1452,7 @@ public struct SyncResourceOutput: Swift.Sendable {
         actionTaken: ServiceCatalogAppRegistryClientTypes.SyncAction? = nil,
         applicationArn: Swift.String? = nil,
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.actionTaken = actionTaken
         self.applicationArn = applicationArn
         self.resourceArn = resourceArn
@@ -1529,8 +1470,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -1552,8 +1492,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -1578,8 +1517,7 @@ public struct UpdateApplicationInput: Swift.Sendable {
         application: Swift.String? = nil,
         description: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.application = application
         self.description = description
         self.name = name
@@ -1592,8 +1530,7 @@ public struct UpdateApplicationOutput: Swift.Sendable {
 
     public init(
         application: ServiceCatalogAppRegistryClientTypes.Application? = nil
-    )
-    {
+    ) {
         self.application = application
     }
 }
@@ -1615,8 +1552,7 @@ public struct UpdateAttributeGroupInput: Swift.Sendable {
         attributes: Swift.String? = nil,
         description: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.attributeGroup = attributeGroup
         self.attributes = attributes
         self.description = description
@@ -1630,8 +1566,7 @@ public struct UpdateAttributeGroupOutput: Swift.Sendable {
 
     public init(
         attributeGroup: ServiceCatalogAppRegistryClientTypes.AttributeGroup? = nil
-    )
-    {
+    ) {
         self.attributeGroup = attributeGroup
     }
 }
@@ -2378,7 +2313,7 @@ enum AssociateAttributeGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -2396,7 +2331,7 @@ enum AssociateResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -2415,7 +2350,7 @@ enum CreateApplicationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -2433,7 +2368,7 @@ enum CreateAttributeGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -2450,7 +2385,7 @@ enum DeleteApplicationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2466,7 +2401,7 @@ enum DeleteAttributeGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2482,7 +2417,7 @@ enum DisassociateAttributeGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2498,7 +2433,7 @@ enum DisassociateResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2515,7 +2450,7 @@ enum GetApplicationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -2532,7 +2467,7 @@ enum GetAssociatedResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2548,7 +2483,7 @@ enum GetAttributeGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -2565,7 +2500,7 @@ enum GetConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2579,7 +2514,7 @@ enum ListApplicationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2594,7 +2529,7 @@ enum ListAssociatedAttributeGroupsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2610,7 +2545,7 @@ enum ListAssociatedResourcesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2626,7 +2561,7 @@ enum ListAttributeGroupsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2641,7 +2576,7 @@ enum ListAttributeGroupsForApplicationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2657,7 +2592,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2673,7 +2608,7 @@ enum PutConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -2689,7 +2624,7 @@ enum SyncResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -2707,7 +2642,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2723,7 +2658,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2739,7 +2674,7 @@ enum UpdateApplicationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -2757,7 +2692,7 @@ enum UpdateAttributeGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -2769,9 +2704,22 @@ enum UpdateAttributeGroupOutputError {
     }
 }
 
+extension ConflictException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
+        let reader = baseError.errorBodyReader
+        var value = ConflictException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension InternalServerException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
         let reader = baseError.errorBodyReader
         var value = InternalServerException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -2784,7 +2732,7 @@ extension InternalServerException {
 
 extension ResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
         var value = ResourceNotFoundException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -2795,35 +2743,9 @@ extension ResourceNotFoundException {
     }
 }
 
-extension ConflictException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
-        let reader = baseError.errorBodyReader
-        var value = ConflictException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ValidationException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
-        let reader = baseError.errorBodyReader
-        var value = ValidationException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension ServiceQuotaExceededException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
         let reader = baseError.errorBodyReader
         var value = ServiceQuotaExceededException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -2834,9 +2756,22 @@ extension ServiceQuotaExceededException {
     }
 }
 
+extension ValidationException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
+        let reader = baseError.errorBodyReader
+        var value = ValidationException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ThrottlingException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
         let reader = baseError.errorBodyReader
         var value = ThrottlingException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -2865,6 +2800,49 @@ extension ServiceCatalogAppRegistryClientTypes.Application {
     }
 }
 
+extension ServiceCatalogAppRegistryClientTypes.ApplicationSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ServiceCatalogAppRegistryClientTypes.ApplicationSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ServiceCatalogAppRegistryClientTypes.ApplicationSummary()
+        value.id = try reader["id"].readIfPresent()
+        value.arn = try reader["arn"].readIfPresent()
+        value.name = try reader["name"].readIfPresent()
+        value.description = try reader["description"].readIfPresent()
+        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.lastUpdateTime = try reader["lastUpdateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
+    }
+}
+
+extension ServiceCatalogAppRegistryClientTypes.ApplicationTagResult {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ServiceCatalogAppRegistryClientTypes.ApplicationTagResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ServiceCatalogAppRegistryClientTypes.ApplicationTagResult()
+        value.applicationTagStatus = try reader["applicationTagStatus"].readIfPresent()
+        value.errorMessage = try reader["errorMessage"].readIfPresent()
+        value.resources = try reader["resources"].readListIfPresent(memberReadingClosure: ServiceCatalogAppRegistryClientTypes.ResourcesListItem.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ServiceCatalogAppRegistryClientTypes.AppRegistryConfiguration {
+
+    static func write(value: ServiceCatalogAppRegistryClientTypes.AppRegistryConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["tagQueryConfiguration"].write(value.tagQueryConfiguration, with: ServiceCatalogAppRegistryClientTypes.TagQueryConfiguration.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ServiceCatalogAppRegistryClientTypes.AppRegistryConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ServiceCatalogAppRegistryClientTypes.AppRegistryConfiguration()
+        value.tagQueryConfiguration = try reader["tagQueryConfiguration"].readIfPresent(with: ServiceCatalogAppRegistryClientTypes.TagQueryConfiguration.read(from:))
+        return value
+    }
+}
+
 extension ServiceCatalogAppRegistryClientTypes.AttributeGroup {
 
     static func read(from reader: SmithyJSON.Reader) throws -> ServiceCatalogAppRegistryClientTypes.AttributeGroup {
@@ -2881,17 +2859,15 @@ extension ServiceCatalogAppRegistryClientTypes.AttributeGroup {
     }
 }
 
-extension ServiceCatalogAppRegistryClientTypes.ApplicationSummary {
+extension ServiceCatalogAppRegistryClientTypes.AttributeGroupDetails {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ServiceCatalogAppRegistryClientTypes.ApplicationSummary {
+    static func read(from reader: SmithyJSON.Reader) throws -> ServiceCatalogAppRegistryClientTypes.AttributeGroupDetails {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ServiceCatalogAppRegistryClientTypes.ApplicationSummary()
+        var value = ServiceCatalogAppRegistryClientTypes.AttributeGroupDetails()
         value.id = try reader["id"].readIfPresent()
         value.arn = try reader["arn"].readIfPresent()
         value.name = try reader["name"].readIfPresent()
-        value.description = try reader["description"].readIfPresent()
-        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.lastUpdateTime = try reader["lastUpdateTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.createdBy = try reader["createdBy"].readIfPresent()
         return value
     }
 }
@@ -2923,18 +2899,6 @@ extension ServiceCatalogAppRegistryClientTypes.Integrations {
     }
 }
 
-extension ServiceCatalogAppRegistryClientTypes.ResourceGroup {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ServiceCatalogAppRegistryClientTypes.ResourceGroup {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ServiceCatalogAppRegistryClientTypes.ResourceGroup()
-        value.state = try reader["state"].readIfPresent()
-        value.arn = try reader["arn"].readIfPresent()
-        value.errorMessage = try reader["errorMessage"].readIfPresent()
-        return value
-    }
-}
-
 extension ServiceCatalogAppRegistryClientTypes.Resource {
 
     static func read(from reader: SmithyJSON.Reader) throws -> ServiceCatalogAppRegistryClientTypes.Resource {
@@ -2948,68 +2912,24 @@ extension ServiceCatalogAppRegistryClientTypes.Resource {
     }
 }
 
-extension ServiceCatalogAppRegistryClientTypes.ResourceIntegrations {
+extension ServiceCatalogAppRegistryClientTypes.ResourceDetails {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ServiceCatalogAppRegistryClientTypes.ResourceIntegrations {
+    static func read(from reader: SmithyJSON.Reader) throws -> ServiceCatalogAppRegistryClientTypes.ResourceDetails {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ServiceCatalogAppRegistryClientTypes.ResourceIntegrations()
-        value.resourceGroup = try reader["resourceGroup"].readIfPresent(with: ServiceCatalogAppRegistryClientTypes.ResourceGroup.read(from:))
+        var value = ServiceCatalogAppRegistryClientTypes.ResourceDetails()
+        value.tagValue = try reader["tagValue"].readIfPresent()
         return value
     }
 }
 
-extension ServiceCatalogAppRegistryClientTypes.ApplicationTagResult {
+extension ServiceCatalogAppRegistryClientTypes.ResourceGroup {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ServiceCatalogAppRegistryClientTypes.ApplicationTagResult {
+    static func read(from reader: SmithyJSON.Reader) throws -> ServiceCatalogAppRegistryClientTypes.ResourceGroup {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ServiceCatalogAppRegistryClientTypes.ApplicationTagResult()
-        value.applicationTagStatus = try reader["applicationTagStatus"].readIfPresent()
+        var value = ServiceCatalogAppRegistryClientTypes.ResourceGroup()
+        value.state = try reader["state"].readIfPresent()
+        value.arn = try reader["arn"].readIfPresent()
         value.errorMessage = try reader["errorMessage"].readIfPresent()
-        value.resources = try reader["resources"].readListIfPresent(memberReadingClosure: ServiceCatalogAppRegistryClientTypes.ResourcesListItem.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.nextToken = try reader["nextToken"].readIfPresent()
-        return value
-    }
-}
-
-extension ServiceCatalogAppRegistryClientTypes.ResourcesListItem {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ServiceCatalogAppRegistryClientTypes.ResourcesListItem {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ServiceCatalogAppRegistryClientTypes.ResourcesListItem()
-        value.resourceArn = try reader["resourceArn"].readIfPresent()
-        value.errorMessage = try reader["errorMessage"].readIfPresent()
-        value.status = try reader["status"].readIfPresent()
-        value.resourceType = try reader["resourceType"].readIfPresent()
-        return value
-    }
-}
-
-extension ServiceCatalogAppRegistryClientTypes.AppRegistryConfiguration {
-
-    static func write(value: ServiceCatalogAppRegistryClientTypes.AppRegistryConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["tagQueryConfiguration"].write(value.tagQueryConfiguration, with: ServiceCatalogAppRegistryClientTypes.TagQueryConfiguration.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ServiceCatalogAppRegistryClientTypes.AppRegistryConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ServiceCatalogAppRegistryClientTypes.AppRegistryConfiguration()
-        value.tagQueryConfiguration = try reader["tagQueryConfiguration"].readIfPresent(with: ServiceCatalogAppRegistryClientTypes.TagQueryConfiguration.read(from:))
-        return value
-    }
-}
-
-extension ServiceCatalogAppRegistryClientTypes.TagQueryConfiguration {
-
-    static func write(value: ServiceCatalogAppRegistryClientTypes.TagQueryConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["tagKey"].write(value.tagKey)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ServiceCatalogAppRegistryClientTypes.TagQueryConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ServiceCatalogAppRegistryClientTypes.TagQueryConfiguration()
-        value.tagKey = try reader["tagKey"].readIfPresent()
         return value
     }
 }
@@ -3028,25 +2948,40 @@ extension ServiceCatalogAppRegistryClientTypes.ResourceInfo {
     }
 }
 
-extension ServiceCatalogAppRegistryClientTypes.ResourceDetails {
+extension ServiceCatalogAppRegistryClientTypes.ResourceIntegrations {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ServiceCatalogAppRegistryClientTypes.ResourceDetails {
+    static func read(from reader: SmithyJSON.Reader) throws -> ServiceCatalogAppRegistryClientTypes.ResourceIntegrations {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ServiceCatalogAppRegistryClientTypes.ResourceDetails()
-        value.tagValue = try reader["tagValue"].readIfPresent()
+        var value = ServiceCatalogAppRegistryClientTypes.ResourceIntegrations()
+        value.resourceGroup = try reader["resourceGroup"].readIfPresent(with: ServiceCatalogAppRegistryClientTypes.ResourceGroup.read(from:))
         return value
     }
 }
 
-extension ServiceCatalogAppRegistryClientTypes.AttributeGroupDetails {
+extension ServiceCatalogAppRegistryClientTypes.ResourcesListItem {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ServiceCatalogAppRegistryClientTypes.AttributeGroupDetails {
+    static func read(from reader: SmithyJSON.Reader) throws -> ServiceCatalogAppRegistryClientTypes.ResourcesListItem {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ServiceCatalogAppRegistryClientTypes.AttributeGroupDetails()
-        value.id = try reader["id"].readIfPresent()
-        value.arn = try reader["arn"].readIfPresent()
-        value.name = try reader["name"].readIfPresent()
-        value.createdBy = try reader["createdBy"].readIfPresent()
+        var value = ServiceCatalogAppRegistryClientTypes.ResourcesListItem()
+        value.resourceArn = try reader["resourceArn"].readIfPresent()
+        value.errorMessage = try reader["errorMessage"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.resourceType = try reader["resourceType"].readIfPresent()
+        return value
+    }
+}
+
+extension ServiceCatalogAppRegistryClientTypes.TagQueryConfiguration {
+
+    static func write(value: ServiceCatalogAppRegistryClientTypes.TagQueryConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["tagKey"].write(value.tagKey)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ServiceCatalogAppRegistryClientTypes.TagQueryConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ServiceCatalogAppRegistryClientTypes.TagQueryConfiguration()
+        value.tagKey = try reader["tagKey"].readIfPresent()
         return value
     }
 }

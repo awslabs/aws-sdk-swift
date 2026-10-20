@@ -77,6 +77,37 @@ extension PaginatorSequence where OperationStackInput == DescribeFolderResolvedP
     }
 }
 extension QuickSightClient {
+    /// Paginate over `[ListActionConnectorsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListActionConnectorsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListActionConnectorsOutput`
+    public func listActionConnectorsPaginated(input: ListActionConnectorsInput) -> ClientRuntime.PaginatorSequence<ListActionConnectorsInput, ListActionConnectorsOutput> {
+        return ClientRuntime.PaginatorSequence<ListActionConnectorsInput, ListActionConnectorsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listActionConnectors(input:))
+    }
+}
+
+extension ListActionConnectorsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListActionConnectorsInput {
+        return ListActionConnectorsInput(
+            awsAccountId: self.awsAccountId,
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListActionConnectorsInput, OperationStackOutput == ListActionConnectorsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listActionConnectorsPaginated`
+    /// to access the nested member `[QuickSightClientTypes.ActionConnectorSummary]`
+    /// - Returns: `[QuickSightClientTypes.ActionConnectorSummary]`
+    public func actionConnectorSummaries() async throws -> [QuickSightClientTypes.ActionConnectorSummary] {
+        return try await self.asyncCompactMap { item in item.actionConnectorSummaries }
+    }
+}
+extension QuickSightClient {
     /// Paginate over `[ListAnalysesOutput]` results.
     ///
     /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
@@ -105,6 +136,67 @@ extension PaginatorSequence where OperationStackInput == ListAnalysesInput, Oper
     /// - Returns: `[QuickSightClientTypes.AnalysisSummary]`
     public func analysisSummaryList() async throws -> [QuickSightClientTypes.AnalysisSummary] {
         return try await self.asyncCompactMap { item in item.analysisSummaryList }
+    }
+}
+extension QuickSightClient {
+    /// Paginate over `[ListApprovalPoliciesOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListApprovalPoliciesInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListApprovalPoliciesOutput`
+    public func listApprovalPoliciesPaginated(input: ListApprovalPoliciesInput) -> ClientRuntime.PaginatorSequence<ListApprovalPoliciesInput, ListApprovalPoliciesOutput> {
+        return ClientRuntime.PaginatorSequence<ListApprovalPoliciesInput, ListApprovalPoliciesOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listApprovalPolicies(input:))
+    }
+}
+
+extension ListApprovalPoliciesInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListApprovalPoliciesInput {
+        return ListApprovalPoliciesInput(
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListApprovalPoliciesInput, OperationStackOutput == ListApprovalPoliciesOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listApprovalPoliciesPaginated`
+    /// to access the nested member `[QuickSightClientTypes.ApprovalPolicy]`
+    /// - Returns: `[QuickSightClientTypes.ApprovalPolicy]`
+    public func policies() async throws -> [QuickSightClientTypes.ApprovalPolicy] {
+        return try await self.asyncCompactMap { item in item.policies }
+    }
+}
+extension QuickSightClient {
+    /// Paginate over `[ListAppsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListAppsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListAppsOutput`
+    public func listAppsPaginated(input: ListAppsInput) -> ClientRuntime.PaginatorSequence<ListAppsInput, ListAppsOutput> {
+        return ClientRuntime.PaginatorSequence<ListAppsInput, ListAppsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listApps(input:))
+    }
+}
+
+extension ListAppsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListAppsInput {
+        return ListAppsInput(
+            awsAccountId: self.awsAccountId,
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListAppsInput, OperationStackOutput == ListAppsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listAppsPaginated`
+    /// to access the nested member `[QuickSightClientTypes.AppSummary]`
+    /// - Returns: `[QuickSightClientTypes.AppSummary]`
+    public func appSummaryList() async throws -> [QuickSightClientTypes.AppSummary] {
+        return try await self.asyncCompactMap { item in item.appSummaryList }
     }
 }
 extension QuickSightClient {
@@ -167,6 +259,68 @@ extension PaginatorSequence where OperationStackInput == ListAssetBundleImportJo
     /// - Returns: `[QuickSightClientTypes.AssetBundleImportJobSummary]`
     public func assetBundleImportJobSummaryList() async throws -> [QuickSightClientTypes.AssetBundleImportJobSummary] {
         return try await self.asyncCompactMap { item in item.assetBundleImportJobSummaryList }
+    }
+}
+extension QuickSightClient {
+    /// Paginate over `[ListBrandsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListBrandsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListBrandsOutput`
+    public func listBrandsPaginated(input: ListBrandsInput) -> ClientRuntime.PaginatorSequence<ListBrandsInput, ListBrandsOutput> {
+        return ClientRuntime.PaginatorSequence<ListBrandsInput, ListBrandsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listBrands(input:))
+    }
+}
+
+extension ListBrandsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListBrandsInput {
+        return ListBrandsInput(
+            awsAccountId: self.awsAccountId,
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListBrandsInput, OperationStackOutput == ListBrandsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listBrandsPaginated`
+    /// to access the nested member `[QuickSightClientTypes.BrandSummary]`
+    /// - Returns: `[QuickSightClientTypes.BrandSummary]`
+    public func brands() async throws -> [QuickSightClientTypes.BrandSummary] {
+        return try await self.asyncCompactMap { item in item.brands }
+    }
+}
+extension QuickSightClient {
+    /// Paginate over `[ListCustomPermissionsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListCustomPermissionsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListCustomPermissionsOutput`
+    public func listCustomPermissionsPaginated(input: ListCustomPermissionsInput) -> ClientRuntime.PaginatorSequence<ListCustomPermissionsInput, ListCustomPermissionsOutput> {
+        return ClientRuntime.PaginatorSequence<ListCustomPermissionsInput, ListCustomPermissionsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listCustomPermissions(input:))
+    }
+}
+
+extension ListCustomPermissionsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListCustomPermissionsInput {
+        return ListCustomPermissionsInput(
+            awsAccountId: self.awsAccountId,
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListCustomPermissionsInput, OperationStackOutput == ListCustomPermissionsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listCustomPermissionsPaginated`
+    /// to access the nested member `[QuickSightClientTypes.CustomPermissions]`
+    /// - Returns: `[QuickSightClientTypes.CustomPermissions]`
+    public func customPermissionsList() async throws -> [QuickSightClientTypes.CustomPermissions] {
+        return try await self.asyncCompactMap { item in item.customPermissionsList }
     }
 }
 extension QuickSightClient {
@@ -292,6 +446,68 @@ extension PaginatorSequence where OperationStackInput == ListDataSourcesInput, O
     /// - Returns: `[QuickSightClientTypes.DataSource]`
     public func dataSources() async throws -> [QuickSightClientTypes.DataSource] {
         return try await self.asyncCompactMap { item in item.dataSources }
+    }
+}
+extension QuickSightClient {
+    /// Paginate over `[ListDlpSettingsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListDlpSettingsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListDlpSettingsOutput`
+    public func listDlpSettingsPaginated(input: ListDlpSettingsInput) -> ClientRuntime.PaginatorSequence<ListDlpSettingsInput, ListDlpSettingsOutput> {
+        return ClientRuntime.PaginatorSequence<ListDlpSettingsInput, ListDlpSettingsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listDlpSettings(input:))
+    }
+}
+
+extension ListDlpSettingsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListDlpSettingsInput {
+        return ListDlpSettingsInput(
+            awsAccountId: self.awsAccountId,
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListDlpSettingsInput, OperationStackOutput == ListDlpSettingsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listDlpSettingsPaginated`
+    /// to access the nested member `[QuickSightClientTypes.DlpSettingSummary]`
+    /// - Returns: `[QuickSightClientTypes.DlpSettingSummary]`
+    public func dlpSettingSummaries() async throws -> [QuickSightClientTypes.DlpSettingSummary] {
+        return try await self.asyncCompactMap { item in item.dlpSettingSummaries }
+    }
+}
+extension QuickSightClient {
+    /// Paginate over `[ListFlowsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListFlowsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListFlowsOutput`
+    public func listFlowsPaginated(input: ListFlowsInput) -> ClientRuntime.PaginatorSequence<ListFlowsInput, ListFlowsOutput> {
+        return ClientRuntime.PaginatorSequence<ListFlowsInput, ListFlowsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listFlows(input:))
+    }
+}
+
+extension ListFlowsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListFlowsInput {
+        return ListFlowsInput(
+            awsAccountId: self.awsAccountId,
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListFlowsInput, OperationStackOutput == ListFlowsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listFlowsPaginated`
+    /// to access the nested member `[QuickSightClientTypes.FlowSummary]`
+    /// - Returns: `[QuickSightClientTypes.FlowSummary]`
+    public func flowSummaryList() async throws -> [QuickSightClientTypes.FlowSummary] {
+        return try await self.asyncCompactMap { item in item.flowSummaryList }
     }
 }
 extension QuickSightClient {
@@ -553,6 +769,69 @@ extension PaginatorSequence where OperationStackInput == ListIngestionsInput, Op
     }
 }
 extension QuickSightClient {
+    /// Paginate over `[ListKnowledgeBasesOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListKnowledgeBasesInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListKnowledgeBasesOutput`
+    public func listKnowledgeBasesPaginated(input: ListKnowledgeBasesInput) -> ClientRuntime.PaginatorSequence<ListKnowledgeBasesInput, ListKnowledgeBasesOutput> {
+        return ClientRuntime.PaginatorSequence<ListKnowledgeBasesInput, ListKnowledgeBasesOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listKnowledgeBases(input:))
+    }
+}
+
+extension ListKnowledgeBasesInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListKnowledgeBasesInput {
+        return ListKnowledgeBasesInput(
+            awsAccountId: self.awsAccountId,
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListKnowledgeBasesInput, OperationStackOutput == ListKnowledgeBasesOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listKnowledgeBasesPaginated`
+    /// to access the nested member `[QuickSightClientTypes.KnowledgeBaseSummary]`
+    /// - Returns: `[QuickSightClientTypes.KnowledgeBaseSummary]`
+    public func knowledgeBaseSummaries() async throws -> [QuickSightClientTypes.KnowledgeBaseSummary] {
+        return try await self.asyncCompactMap { item in item.knowledgeBaseSummaries }
+    }
+}
+extension QuickSightClient {
+    /// Paginate over `[ListLimitsProfilesOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListLimitsProfilesInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListLimitsProfilesOutput`
+    public func listLimitsProfilesPaginated(input: ListLimitsProfilesInput) -> ClientRuntime.PaginatorSequence<ListLimitsProfilesInput, ListLimitsProfilesOutput> {
+        return ClientRuntime.PaginatorSequence<ListLimitsProfilesInput, ListLimitsProfilesOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listLimitsProfiles(input:))
+    }
+}
+
+extension ListLimitsProfilesInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListLimitsProfilesInput {
+        return ListLimitsProfilesInput(
+            accountId: self.accountId,
+            maxResults: self.maxResults,
+            nextToken: token,
+            resourceType: self.resourceType
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListLimitsProfilesInput, OperationStackOutput == ListLimitsProfilesOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listLimitsProfilesPaginated`
+    /// to access the nested member `[QuickSightClientTypes.LimitsProfile]`
+    /// - Returns: `[QuickSightClientTypes.LimitsProfile]`
+    public func profiles() async throws -> [QuickSightClientTypes.LimitsProfile] {
+        return try await self.asyncCompactMap { item in item.profiles }
+    }
+}
+extension QuickSightClient {
     /// Paginate over `[ListNamespacesOutput]` results.
     ///
     /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
@@ -581,6 +860,37 @@ extension PaginatorSequence where OperationStackInput == ListNamespacesInput, Op
     /// - Returns: `[QuickSightClientTypes.NamespaceInfoV2]`
     public func namespaces() async throws -> [QuickSightClientTypes.NamespaceInfoV2] {
         return try await self.asyncCompactMap { item in item.namespaces }
+    }
+}
+extension QuickSightClient {
+    /// Paginate over `[ListOAuthClientApplicationsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListOAuthClientApplicationsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListOAuthClientApplicationsOutput`
+    public func listOAuthClientApplicationsPaginated(input: ListOAuthClientApplicationsInput) -> ClientRuntime.PaginatorSequence<ListOAuthClientApplicationsInput, ListOAuthClientApplicationsOutput> {
+        return ClientRuntime.PaginatorSequence<ListOAuthClientApplicationsInput, ListOAuthClientApplicationsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listOAuthClientApplications(input:))
+    }
+}
+
+extension ListOAuthClientApplicationsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListOAuthClientApplicationsInput {
+        return ListOAuthClientApplicationsInput(
+            awsAccountId: self.awsAccountId,
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListOAuthClientApplicationsInput, OperationStackOutput == ListOAuthClientApplicationsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listOAuthClientApplicationsPaginated`
+    /// to access the nested member `[QuickSightClientTypes.OAuthClientApplicationSummary]`
+    /// - Returns: `[QuickSightClientTypes.OAuthClientApplicationSummary]`
+    public func oAuthClientApplications() async throws -> [QuickSightClientTypes.OAuthClientApplicationSummary] {
+        return try await self.asyncCompactMap { item in item.oAuthClientApplications }
     }
 }
 extension QuickSightClient {
@@ -798,6 +1108,37 @@ extension ListTopicsInput: ClientRuntime.PaginateToken {
         )}
 }
 extension QuickSightClient {
+    /// Paginate over `[ListTopicsV2Output]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListTopicsV2Input]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListTopicsV2Output`
+    public func listTopicsV2Paginated(input: ListTopicsV2Input) -> ClientRuntime.PaginatorSequence<ListTopicsV2Input, ListTopicsV2Output> {
+        return ClientRuntime.PaginatorSequence<ListTopicsV2Input, ListTopicsV2Output>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listTopicsV2(input:))
+    }
+}
+
+extension ListTopicsV2Input: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListTopicsV2Input {
+        return ListTopicsV2Input(
+            awsAccountId: self.awsAccountId,
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListTopicsV2Input, OperationStackOutput == ListTopicsV2Output {
+    /// This paginator transforms the `AsyncSequence` returned by `listTopicsV2Paginated`
+    /// to access the nested member `[QuickSightClientTypes.TopicV2Summary]`
+    /// - Returns: `[QuickSightClientTypes.TopicV2Summary]`
+    public func topicSummaryList() async throws -> [QuickSightClientTypes.TopicV2Summary] {
+        return try await self.asyncCompactMap { item in item.topicSummaryList }
+    }
+}
+extension QuickSightClient {
     /// Paginate over `[ListUserGroupsOutput]` results.
     ///
     /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
@@ -885,6 +1226,38 @@ extension ListVPCConnectionsInput: ClientRuntime.PaginateToken {
         )}
 }
 extension QuickSightClient {
+    /// Paginate over `[SearchActionConnectorsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[SearchActionConnectorsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `SearchActionConnectorsOutput`
+    public func searchActionConnectorsPaginated(input: SearchActionConnectorsInput) -> ClientRuntime.PaginatorSequence<SearchActionConnectorsInput, SearchActionConnectorsOutput> {
+        return ClientRuntime.PaginatorSequence<SearchActionConnectorsInput, SearchActionConnectorsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.searchActionConnectors(input:))
+    }
+}
+
+extension SearchActionConnectorsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> SearchActionConnectorsInput {
+        return SearchActionConnectorsInput(
+            awsAccountId: self.awsAccountId,
+            filters: self.filters,
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == SearchActionConnectorsInput, OperationStackOutput == SearchActionConnectorsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `searchActionConnectorsPaginated`
+    /// to access the nested member `[QuickSightClientTypes.ActionConnectorSummary]`
+    /// - Returns: `[QuickSightClientTypes.ActionConnectorSummary]`
+    public func actionConnectorSummaries() async throws -> [QuickSightClientTypes.ActionConnectorSummary] {
+        return try await self.asyncCompactMap { item in item.actionConnectorSummaries }
+    }
+}
+extension QuickSightClient {
     /// Paginate over `[SearchAnalysesOutput]` results.
     ///
     /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
@@ -914,6 +1287,38 @@ extension PaginatorSequence where OperationStackInput == SearchAnalysesInput, Op
     /// - Returns: `[QuickSightClientTypes.AnalysisSummary]`
     public func analysisSummaryList() async throws -> [QuickSightClientTypes.AnalysisSummary] {
         return try await self.asyncCompactMap { item in item.analysisSummaryList }
+    }
+}
+extension QuickSightClient {
+    /// Paginate over `[SearchAppsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[SearchAppsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `SearchAppsOutput`
+    public func searchAppsPaginated(input: SearchAppsInput) -> ClientRuntime.PaginatorSequence<SearchAppsInput, SearchAppsOutput> {
+        return ClientRuntime.PaginatorSequence<SearchAppsInput, SearchAppsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.searchApps(input:))
+    }
+}
+
+extension SearchAppsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> SearchAppsInput {
+        return SearchAppsInput(
+            awsAccountId: self.awsAccountId,
+            filters: self.filters,
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == SearchAppsInput, OperationStackOutput == SearchAppsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `searchAppsPaginated`
+    /// to access the nested member `[QuickSightClientTypes.AppSummary]`
+    /// - Returns: `[QuickSightClientTypes.AppSummary]`
+    public func appSummaryList() async throws -> [QuickSightClientTypes.AppSummary] {
+        return try await self.asyncCompactMap { item in item.appSummaryList }
     }
 }
 extension QuickSightClient {
@@ -1013,6 +1418,38 @@ extension PaginatorSequence where OperationStackInput == SearchDataSourcesInput,
     }
 }
 extension QuickSightClient {
+    /// Paginate over `[SearchFlowsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[SearchFlowsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `SearchFlowsOutput`
+    public func searchFlowsPaginated(input: SearchFlowsInput) -> ClientRuntime.PaginatorSequence<SearchFlowsInput, SearchFlowsOutput> {
+        return ClientRuntime.PaginatorSequence<SearchFlowsInput, SearchFlowsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.searchFlows(input:))
+    }
+}
+
+extension SearchFlowsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> SearchFlowsInput {
+        return SearchFlowsInput(
+            awsAccountId: self.awsAccountId,
+            filters: self.filters,
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == SearchFlowsInput, OperationStackOutput == SearchFlowsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `searchFlowsPaginated`
+    /// to access the nested member `[QuickSightClientTypes.FlowSummary]`
+    /// - Returns: `[QuickSightClientTypes.FlowSummary]`
+    public func flowSummaryList() async throws -> [QuickSightClientTypes.FlowSummary] {
+        return try await self.asyncCompactMap { item in item.flowSummaryList }
+    }
+}
+extension QuickSightClient {
     /// Paginate over `[SearchFoldersOutput]` results.
     ///
     /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
@@ -1075,5 +1512,102 @@ extension PaginatorSequence where OperationStackInput == SearchGroupsInput, Oper
     /// - Returns: `[QuickSightClientTypes.Group]`
     public func groupList() async throws -> [QuickSightClientTypes.Group] {
         return try await self.asyncCompactMap { item in item.groupList }
+    }
+}
+extension QuickSightClient {
+    /// Paginate over `[SearchKnowledgeBasesOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[SearchKnowledgeBasesInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `SearchKnowledgeBasesOutput`
+    public func searchKnowledgeBasesPaginated(input: SearchKnowledgeBasesInput) -> ClientRuntime.PaginatorSequence<SearchKnowledgeBasesInput, SearchKnowledgeBasesOutput> {
+        return ClientRuntime.PaginatorSequence<SearchKnowledgeBasesInput, SearchKnowledgeBasesOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.searchKnowledgeBases(input:))
+    }
+}
+
+extension SearchKnowledgeBasesInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> SearchKnowledgeBasesInput {
+        return SearchKnowledgeBasesInput(
+            awsAccountId: self.awsAccountId,
+            filters: self.filters,
+            maxResults: self.maxResults,
+            nextToken: token,
+            sortBy: self.sortBy
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == SearchKnowledgeBasesInput, OperationStackOutput == SearchKnowledgeBasesOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `searchKnowledgeBasesPaginated`
+    /// to access the nested member `[QuickSightClientTypes.KnowledgeBaseSummary]`
+    /// - Returns: `[QuickSightClientTypes.KnowledgeBaseSummary]`
+    public func knowledgeBaseSummaries() async throws -> [QuickSightClientTypes.KnowledgeBaseSummary] {
+        return try await self.asyncCompactMap { item in item.knowledgeBaseSummaries }
+    }
+}
+extension QuickSightClient {
+    /// Paginate over `[SearchTopicsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[SearchTopicsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `SearchTopicsOutput`
+    public func searchTopicsPaginated(input: SearchTopicsInput) -> ClientRuntime.PaginatorSequence<SearchTopicsInput, SearchTopicsOutput> {
+        return ClientRuntime.PaginatorSequence<SearchTopicsInput, SearchTopicsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.searchTopics(input:))
+    }
+}
+
+extension SearchTopicsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> SearchTopicsInput {
+        return SearchTopicsInput(
+            awsAccountId: self.awsAccountId,
+            filters: self.filters,
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == SearchTopicsInput, OperationStackOutput == SearchTopicsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `searchTopicsPaginated`
+    /// to access the nested member `[QuickSightClientTypes.TopicSummary]`
+    /// - Returns: `[QuickSightClientTypes.TopicSummary]`
+    public func topicSummaryList() async throws -> [QuickSightClientTypes.TopicSummary] {
+        return try await self.asyncCompactMap { item in item.topicSummaryList }
+    }
+}
+extension QuickSightClient {
+    /// Paginate over `[SearchTopicsV2Output]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[SearchTopicsV2Input]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `SearchTopicsV2Output`
+    public func searchTopicsV2Paginated(input: SearchTopicsV2Input) -> ClientRuntime.PaginatorSequence<SearchTopicsV2Input, SearchTopicsV2Output> {
+        return ClientRuntime.PaginatorSequence<SearchTopicsV2Input, SearchTopicsV2Output>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.searchTopicsV2(input:))
+    }
+}
+
+extension SearchTopicsV2Input: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> SearchTopicsV2Input {
+        return SearchTopicsV2Input(
+            awsAccountId: self.awsAccountId,
+            filters: self.filters,
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == SearchTopicsV2Input, OperationStackOutput == SearchTopicsV2Output {
+    /// This paginator transforms the `AsyncSequence` returned by `searchTopicsV2Paginated`
+    /// to access the nested member `[QuickSightClientTypes.TopicV2Summary]`
+    /// - Returns: `[QuickSightClientTypes.TopicV2Summary]`
+    public func topicSummaryList() async throws -> [QuickSightClientTypes.TopicV2Summary] {
+        return try await self.asyncCompactMap { item in item.topicSummaryList }
     }
 }

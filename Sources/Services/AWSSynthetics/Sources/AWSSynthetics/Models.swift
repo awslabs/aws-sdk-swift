@@ -23,10 +23,80 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.WritingClosureBox
+
+/// You don't have permission to perform this operation on this resource.
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "AccessDeniedException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+extension SyntheticsClientTypes {
+
+    /// If this canary is to test an endpoint in a VPC, this structure contains information about the subnets and security groups of the VPC endpoint. For more information, see [ Running a Canary in a VPC](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Synthetics_Canaries_VPC.html).
+    public struct VpcConfigInput: Swift.Sendable {
+        /// Set this to true to allow outbound IPv6 traffic on VPC canaries that are connected to dual-stack subnets. The default is false
+        public var ipv6AllowedForDualStack: Swift.Bool?
+        /// The IDs of the security groups for this canary.
+        public var securityGroupIds: [Swift.String]?
+        /// The IDs of the subnets where this canary is to run.
+        public var subnetIds: [Swift.String]?
+
+        public init(
+            ipv6AllowedForDualStack: Swift.Bool? = nil,
+            securityGroupIds: [Swift.String]? = nil,
+            subnetIds: [Swift.String]? = nil
+        ) {
+            self.ipv6AllowedForDualStack = ipv6AllowedForDualStack
+            self.securityGroupIds = securityGroupIds
+            self.subnetIds = subnetIds
+        }
+    }
+}
+
+extension SyntheticsClientTypes {
+
+    /// A structure that specifies a replica location for a canary, including the Region and optional VPC configuration.
+    public struct AddReplicaLocationInput: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the customer-managed AWS Key Management Service (AWS KMS) key used to encrypt the canary replica's AWS Lambda function environment variables at rest. If you don't specify a value, the service uses an AWS-managed key.
+        public var kmsKeyArn: Swift.String?
+        /// The Amazon Web Services Region where the canary replica should be created, for example us-east-1.
+        /// This member is required.
+        public var location: Swift.String?
+        /// The VPC configuration to use for the canary replica in this location. If not specified, the replica runs without VPC connectivity.
+        public var vpcConfig: SyntheticsClientTypes.VpcConfigInput?
+
+        public init(
+            kmsKeyArn: Swift.String? = nil,
+            location: Swift.String? = nil,
+            vpcConfig: SyntheticsClientTypes.VpcConfigInput? = nil
+        ) {
+            self.kmsKeyArn = kmsKeyArn
+            self.location = location
+            self.vpcConfig = vpcConfig
+        }
+    }
+}
 
 extension SyntheticsClientTypes {
 
@@ -69,8 +139,7 @@ extension SyntheticsClientTypes {
         public init(
             encryptionMode: SyntheticsClientTypes.EncryptionMode? = nil,
             kmsKeyArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.encryptionMode = encryptionMode
             self.kmsKeyArn = kmsKeyArn
         }
@@ -86,8 +155,7 @@ extension SyntheticsClientTypes {
 
         public init(
             s3Encryption: SyntheticsClientTypes.S3EncryptionConfig? = nil
-        )
-        {
+        ) {
             self.s3Encryption = s3Encryption
         }
     }
@@ -102,17 +170,16 @@ extension SyntheticsClientTypes {
 
         public init(
             s3Encryption: SyntheticsClientTypes.S3EncryptionConfig? = nil
-        )
-        {
+        ) {
             self.s3Encryption = s3Encryption
         }
     }
 }
 
 /// A conflicting operation is already in progress.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -121,22 +188,21 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// An unknown internal error occurred.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -145,22 +211,21 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// One of the specified resources was not found.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -169,22 +234,21 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The request exceeded a service quota value.
-public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -193,22 +257,21 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// A parameter could not be validated.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -217,14 +280,13 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -240,8 +302,7 @@ public struct AssociateResourceInput: Swift.Sendable {
     public init(
         groupIdentifier: Swift.String? = nil,
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.groupIdentifier = groupIdentifier
         self.resourceArn = resourceArn
     }
@@ -253,9 +314,9 @@ public struct AssociateResourceOutput: Swift.Sendable {
 }
 
 /// The request was not valid.
-public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -264,14 +325,13 @@ public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -289,8 +349,7 @@ extension SyntheticsClientTypes {
         public init(
             ignoreCoordinates: [Swift.String]? = nil,
             screenshotName: Swift.String? = nil
-        )
-        {
+        ) {
             self.ignoreCoordinates = ignoreCoordinates
             self.screenshotName = screenshotName
         }
@@ -299,35 +358,15 @@ extension SyntheticsClientTypes {
 
 extension SyntheticsClientTypes {
 
-    /// This structure contains information about the canary's Lambda handler and where its code is stored by CloudWatch Synthetics.
-    public struct CanaryCodeOutput: Swift.Sendable {
-        /// The entry point to use for the source code when running the canary.
-        public var handler: Swift.String?
-        /// The ARN of the Lambda layer where Synthetics stores the canary script code.
-        public var sourceLocationArn: Swift.String?
-
-        public init(
-            handler: Swift.String? = nil,
-            sourceLocationArn: Swift.String? = nil
-        )
-        {
-            self.handler = handler
-            self.sourceLocationArn = sourceLocationArn
-        }
-    }
-}
-
-extension SyntheticsClientTypes {
-
-    public enum ProvisionedResourceCleanupSetting: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case automatic
-        case off
+    public enum BrowserType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case chrome
+        case firefox
         case sdkUnknown(Swift.String)
 
-        public static var allCases: [ProvisionedResourceCleanupSetting] {
+        public static var allCases: [BrowserType] {
             return [
-                .automatic,
-                .off
+                .chrome,
+                .firefox
             ]
         }
 
@@ -338,8 +377,8 @@ extension SyntheticsClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
-            case .automatic: return "AUTOMATIC"
-            case .off: return "OFF"
+            case .chrome: return "CHROME"
+            case .firefox: return "FIREFOX"
             case let .sdkUnknown(s): return s
             }
         }
@@ -348,44 +387,155 @@ extension SyntheticsClientTypes {
 
 extension SyntheticsClientTypes {
 
-    /// A structure that contains information about a canary run.
-    public struct CanaryRunConfigOutput: Swift.Sendable {
-        /// Displays whether this canary run used active X-Ray tracing.
-        public var activeTracing: Swift.Bool?
-        /// The maximum amount of memory available to the canary while it is running, in MB. This value must be a multiple of 64.
-        public var memoryInMB: Swift.Int?
-        /// How long the canary is allowed to run before it must stop.
-        public var timeoutInSeconds: Swift.Int?
+    /// A structure that specifies the browser type to use for a canary run.
+    public struct BrowserConfig: Swift.Sendable {
+        /// The browser type associated with this browser configuration.
+        public var browserType: SyntheticsClientTypes.BrowserType?
 
         public init(
-            activeTracing: Swift.Bool? = nil,
-            memoryInMB: Swift.Int? = nil,
-            timeoutInSeconds: Swift.Int? = nil
-        )
-        {
-            self.activeTracing = activeTracing
-            self.memoryInMB = memoryInMB
-            self.timeoutInSeconds = timeoutInSeconds
+            browserType: SyntheticsClientTypes.BrowserType? = nil
+        ) {
+            self.browserType = browserType
         }
     }
 }
 
 extension SyntheticsClientTypes {
 
-    /// How long, in seconds, for the canary to continue making regular runs according to the schedule in the Expression value.
-    public struct CanaryScheduleOutput: Swift.Sendable {
-        /// How long, in seconds, for the canary to continue making regular runs after it was created. The runs are performed according to the schedule in the Expression value.
-        public var durationInSeconds: Swift.Int?
-        /// A rate expression or a cron expression that defines how often the canary is to run. For a rate expression, The syntax is rate(number unit). unit can be minute, minutes, or hour. For example, rate(1 minute) runs the canary once a minute, rate(10 minutes) runs it once every 10 minutes, and rate(1 hour) runs it once every hour. You can specify a frequency between rate(1 minute) and rate(1 hour). Specifying rate(0 minute) or rate(0 hour) is a special value that causes the canary to run only once when it is started. Use cron(expression) to specify a cron expression. For information about the syntax for cron expressions, see [ Scheduling canary runs using cron](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Synthetics_Canaries_cron.html).
-        public var expression: Swift.String?
+    public enum DependencyType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case lambdalayer
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DependencyType] {
+            return [
+                .lambdalayer
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .lambdalayer: return "LambdaLayer"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SyntheticsClientTypes {
+
+    /// A structure that contains information about a dependency for a canary.
+    public struct Dependency: Swift.Sendable {
+        /// The dependency reference. For Lambda layers, this is the ARN of the Lambda layer. For more information about Lambda ARN format, see [Lambda](https://docs.aws.amazon.com/lambda/latest/api/API_Layer.html).
+        /// This member is required.
+        public var reference: Swift.String?
+        /// The type of dependency. Valid value is LambdaLayer.
+        public var type: SyntheticsClientTypes.DependencyType?
 
         public init(
-            durationInSeconds: Swift.Int? = nil,
-            expression: Swift.String? = nil
-        )
-        {
-            self.durationInSeconds = durationInSeconds
-            self.expression = expression
+            reference: Swift.String? = nil,
+            type: SyntheticsClientTypes.DependencyType? = nil
+        ) {
+            self.reference = reference
+            self.type = type
+        }
+    }
+}
+
+extension SyntheticsClientTypes {
+
+    /// This structure contains information about the canary's Lambda handler and where its code is stored by CloudWatch Synthetics.
+    public struct CanaryCodeOutput: Swift.Sendable {
+        /// BlueprintTypes is a list of templates that enable simplified canary creation. You can create canaries for common monitoring scenarios by providing only a JSON configuration file instead of writing custom scripts. The only supported value is multi-checks. Multi-checks monitors HTTP/DNS/SSL/TCP endpoints with built-in authentication schemes (Basic, API Key, OAuth, SigV4) and assertion capabilities. When you specify BlueprintTypes, the Handler field cannot be specified since the blueprint provides a pre-defined entry point. BlueprintTypes is supported only on canaries for syn-nodejs-3.0 runtime or later.
+        public var blueprintTypes: [Swift.String]?
+        /// A list of dependencies that are used for running this canary. The dependencies are specified as a key-value pair, where the key is the type of dependency and the value is the dependency reference.
+        public var dependencies: [SyntheticsClientTypes.Dependency]?
+        /// The entry point to use for the source code when running the canary. This field is required when you don't specify BlueprintTypes and is not allowed when you specify BlueprintTypes.
+        public var handler: Swift.String?
+        /// The ARN of the Lambda layer where Synthetics stores the canary script code.
+        public var sourceLocationArn: Swift.String?
+
+        public init(
+            blueprintTypes: [Swift.String]? = nil,
+            dependencies: [SyntheticsClientTypes.Dependency]? = nil,
+            handler: Swift.String? = nil,
+            sourceLocationArn: Swift.String? = nil
+        ) {
+            self.blueprintTypes = blueprintTypes
+            self.dependencies = dependencies
+            self.handler = handler
+            self.sourceLocationArn = sourceLocationArn
+        }
+    }
+}
+
+extension SyntheticsClientTypes {
+
+    /// Returns the dry run configurations set for a canary.
+    public struct DryRunConfigOutput: Swift.Sendable {
+        /// The DryRunId associated with an existing canary’s dry run. You can use this DryRunId to retrieve information about the dry run.
+        public var dryRunId: Swift.String?
+        /// Returns the last execution status for a canary's dry run.
+        public var lastDryRunExecutionStatus: Swift.String?
+
+        public init(
+            dryRunId: Swift.String? = nil,
+            lastDryRunExecutionStatus: Swift.String? = nil
+        ) {
+            self.dryRunId = dryRunId
+            self.lastDryRunExecutionStatus = lastDryRunExecutionStatus
+        }
+    }
+}
+
+extension SyntheticsClientTypes {
+
+    /// A structure of engine configurations for the canary, one for each browser type that the canary is configured to run on.
+    public struct EngineConfig: Swift.Sendable {
+        /// The browser type associated with this engine configuration.
+        public var browserType: SyntheticsClientTypes.BrowserType?
+        /// Each engine configuration contains the ARN of the Lambda function that is used as the canary's engine for a specific browser type.
+        public var engineArn: Swift.String?
+
+        public init(
+            browserType: SyntheticsClientTypes.BrowserType? = nil,
+            engineArn: Swift.String? = nil
+        ) {
+            self.browserType = browserType
+            self.engineArn = engineArn
+        }
+    }
+}
+
+extension SyntheticsClientTypes {
+
+    public enum LocationType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case primary
+        case replica
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [LocationType] {
+            return [
+                .primary,
+                .replica
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .primary: return "Primary"
+            case .replica: return "Replica"
+            case let .sdkUnknown(s): return s
+            }
         }
     }
 }
@@ -436,6 +586,240 @@ extension SyntheticsClientTypes {
             case .updating: return "UPDATING"
             case let .sdkUnknown(s): return s
             }
+        }
+    }
+}
+
+extension SyntheticsClientTypes {
+
+    public enum ReplicationState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case inprogress
+        case insync
+        case inconsistent
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ReplicationState] {
+            return [
+                .inprogress,
+                .insync,
+                .inconsistent
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .inprogress: return "InProgress"
+            case .insync: return "InSync"
+            case .inconsistent: return "Inconsistent"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SyntheticsClientTypes {
+
+    /// A structure that contains information about the replication status of a canary replica.
+    public struct ReplicationStatus: Swift.Sendable {
+        /// The replication state of the replica. Valid values are InProgress, InSync, and Inconsistent.
+        public var state: SyntheticsClientTypes.ReplicationState?
+        /// A description that provides more detail about the current replication state.
+        public var stateReason: Swift.String?
+        /// A code that provides more detail about the current replication state.
+        public var stateReasonCode: Swift.String?
+
+        public init(
+            state: SyntheticsClientTypes.ReplicationState? = nil,
+            stateReason: Swift.String? = nil,
+            stateReasonCode: Swift.String? = nil
+        ) {
+            self.state = state
+            self.stateReason = stateReason
+            self.stateReasonCode = stateReasonCode
+        }
+    }
+}
+
+extension SyntheticsClientTypes {
+
+    /// If this canary is to test an endpoint in a VPC, this structure contains information about the subnets and security groups of the VPC endpoint. For more information, see [ Running a Canary in a VPC](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Synthetics_Canaries_VPC.html).
+    public struct VpcConfigOutput: Swift.Sendable {
+        /// Indicates whether this canary allows outbound IPv6 traffic if it is connected to dual-stack subnets.
+        public var ipv6AllowedForDualStack: Swift.Bool?
+        /// The IDs of the security groups for this canary.
+        public var securityGroupIds: [Swift.String]?
+        /// The IDs of the subnets where this canary is to run.
+        public var subnetIds: [Swift.String]?
+        /// The IDs of the VPC where this canary is to run.
+        public var vpcId: Swift.String?
+
+        public init(
+            ipv6AllowedForDualStack: Swift.Bool? = nil,
+            securityGroupIds: [Swift.String]? = nil,
+            subnetIds: [Swift.String]? = nil,
+            vpcId: Swift.String? = nil
+        ) {
+            self.ipv6AllowedForDualStack = ipv6AllowedForDualStack
+            self.securityGroupIds = securityGroupIds
+            self.subnetIds = subnetIds
+            self.vpcId = vpcId
+        }
+    }
+}
+
+extension SyntheticsClientTypes {
+
+    /// A structure that contains information about a canary replica in a specific location.
+    public struct Replica: Swift.Sendable {
+        /// The current state of the canary in this replica location.
+        public var canaryState: SyntheticsClientTypes.CanaryState?
+        /// The date and time that the replica was last modified.
+        public var lastModified: Foundation.Date?
+        /// The Amazon Web Services Region where this replica is located.
+        public var location: Swift.String?
+        /// A structure that contains information about the replication status of this replica.
+        public var replicationStatus: SyntheticsClientTypes.ReplicationStatus?
+        /// The VPC configuration for the canary replica in this location.
+        public var vpcConfig: SyntheticsClientTypes.VpcConfigOutput?
+
+        public init(
+            canaryState: SyntheticsClientTypes.CanaryState? = nil,
+            lastModified: Foundation.Date? = nil,
+            location: Swift.String? = nil,
+            replicationStatus: SyntheticsClientTypes.ReplicationStatus? = nil,
+            vpcConfig: SyntheticsClientTypes.VpcConfigOutput? = nil
+        ) {
+            self.canaryState = canaryState
+            self.lastModified = lastModified
+            self.location = location
+            self.replicationStatus = replicationStatus
+            self.vpcConfig = vpcConfig
+        }
+    }
+}
+
+extension SyntheticsClientTypes {
+
+    /// A structure that contains information about the multi-location configuration of a canary, including whether it is a primary or replica, the primary location, and the list of replicas.
+    public struct MultiLocationConfig: Swift.Sendable {
+        /// Indicates whether this canary is the Primary or a Replica in the multi-location configuration.
+        public var locationType: SyntheticsClientTypes.LocationType?
+        /// The Amazon Web Services Region where the primary canary is located.
+        public var primaryLocation: Swift.String?
+        /// A list of replicas for this canary. This field is present only for the primary location canary.
+        public var replicas: [SyntheticsClientTypes.Replica]?
+        /// The overall replication state of the canary across all replica locations. This field is present only for the primary location canary. Valid values are InProgress, InSync, and Inconsistent.
+        public var replicationState: SyntheticsClientTypes.ReplicationState?
+
+        public init(
+            locationType: SyntheticsClientTypes.LocationType? = nil,
+            primaryLocation: Swift.String? = nil,
+            replicas: [SyntheticsClientTypes.Replica]? = nil,
+            replicationState: SyntheticsClientTypes.ReplicationState? = nil
+        ) {
+            self.locationType = locationType
+            self.primaryLocation = primaryLocation
+            self.replicas = replicas
+            self.replicationState = replicationState
+        }
+    }
+}
+
+extension SyntheticsClientTypes {
+
+    public enum ProvisionedResourceCleanupSetting: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case automatic
+        case off
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ProvisionedResourceCleanupSetting] {
+            return [
+                .automatic,
+                .off
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .automatic: return "AUTOMATIC"
+            case .off: return "OFF"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SyntheticsClientTypes {
+
+    /// A structure that contains information about a canary run.
+    public struct CanaryRunConfigOutput: Swift.Sendable {
+        /// Displays whether this canary run used active X-Ray tracing.
+        public var activeTracing: Swift.Bool?
+        /// Specifies the amount of ephemeral storage (in MB) to allocate for the canary run during execution. This temporary storage is used for storing canary run artifacts (which are uploaded to an Amazon S3 bucket at the end of the run), and any canary browser operations. This temporary storage is cleared after the run is completed. Default storage value is 1024 MB.
+        public var ephemeralStorage: Swift.Int?
+        /// The maximum amount of memory available to the canary while it is running, in MB. This value must be a multiple of 64.
+        public var memoryInMB: Swift.Int?
+        /// How long the canary is allowed to run before it must stop.
+        public var timeoutInSeconds: Swift.Int?
+
+        public init(
+            activeTracing: Swift.Bool? = nil,
+            ephemeralStorage: Swift.Int? = nil,
+            memoryInMB: Swift.Int? = nil,
+            timeoutInSeconds: Swift.Int? = nil
+        ) {
+            self.activeTracing = activeTracing
+            self.ephemeralStorage = ephemeralStorage
+            self.memoryInMB = memoryInMB
+            self.timeoutInSeconds = timeoutInSeconds
+        }
+    }
+}
+
+extension SyntheticsClientTypes {
+
+    /// This structure contains information about the canary's retry configuration.
+    public struct RetryConfigOutput: Swift.Sendable {
+        /// The maximum number of retries. The value must be less than or equal to 2.
+        public var maxRetries: Swift.Int?
+
+        public init(
+            maxRetries: Swift.Int? = nil
+        ) {
+            self.maxRetries = maxRetries
+        }
+    }
+}
+
+extension SyntheticsClientTypes {
+
+    /// How long, in seconds, for the canary to continue making regular runs according to the schedule in the Expression value.
+    public struct CanaryScheduleOutput: Swift.Sendable {
+        /// How long, in seconds, for the canary to continue making regular runs after it was created. The runs are performed according to the schedule in the Expression value.
+        public var durationInSeconds: Swift.Int?
+        /// A rate expression or a cron expression that defines how often the canary is to run. For a rate expression, The syntax is rate(number unit). unit can be minute, minutes, or hour. For example, rate(1 minute) runs the canary once a minute, rate(10 minutes) runs it once every 10 minutes, and rate(1 hour) runs it once every hour. You can specify a frequency between rate(1 minute) and rate(1 hour). Specifying rate(0 minute) or rate(0 hour) is a special value that causes the canary to run only once when it is started. Use cron(expression) to specify a cron expression. For information about the syntax for cron expressions, see [ Scheduling canary runs using cron](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Synthetics_Canaries_cron.html).
+        public var expression: Swift.String?
+        /// A structure that contains the retry configuration for a canary
+        public var retryConfig: SyntheticsClientTypes.RetryConfigOutput?
+
+        public init(
+            durationInSeconds: Swift.Int? = nil,
+            expression: Swift.String? = nil,
+            retryConfig: SyntheticsClientTypes.RetryConfigOutput? = nil
+        ) {
+            self.durationInSeconds = durationInSeconds
+            self.expression = expression
+            self.retryConfig = retryConfig
         }
     }
 }
@@ -505,17 +889,16 @@ extension SyntheticsClientTypes {
     public struct CanaryStatus: Swift.Sendable {
         /// The current state of the canary.
         public var state: SyntheticsClientTypes.CanaryState?
-        /// If the canary has insufficient permissions to run, this field provides more details.
+        /// If the canary creation or update failed, this field provides details on the failure.
         public var stateReason: Swift.String?
-        /// If the canary cannot run or has failed, this field displays the reason.
+        /// If the canary creation or update failed, this field displays the reason code.
         public var stateReasonCode: SyntheticsClientTypes.CanaryStateReasonCode?
 
         public init(
             state: SyntheticsClientTypes.CanaryState? = nil,
             stateReason: Swift.String? = nil,
             stateReasonCode: SyntheticsClientTypes.CanaryStateReasonCode? = nil
-        )
-        {
+        ) {
             self.state = state
             self.stateReason = stateReason
             self.stateReasonCode = stateReasonCode
@@ -541,8 +924,7 @@ extension SyntheticsClientTypes {
             lastModified: Foundation.Date? = nil,
             lastStarted: Foundation.Date? = nil,
             lastStopped: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.created = created
             self.lastModified = lastModified
             self.lastStarted = lastStarted
@@ -559,38 +941,17 @@ extension SyntheticsClientTypes {
         public var baseCanaryRunId: Swift.String?
         /// An array of screenshots that are used as the baseline for comparisons during visual monitoring.
         public var baseScreenshots: [SyntheticsClientTypes.BaseScreenshot]?
+        /// The browser type associated with this visual reference.
+        public var browserType: SyntheticsClientTypes.BrowserType?
 
         public init(
             baseCanaryRunId: Swift.String? = nil,
-            baseScreenshots: [SyntheticsClientTypes.BaseScreenshot]? = nil
-        )
-        {
+            baseScreenshots: [SyntheticsClientTypes.BaseScreenshot]? = nil,
+            browserType: SyntheticsClientTypes.BrowserType? = nil
+        ) {
             self.baseCanaryRunId = baseCanaryRunId
             self.baseScreenshots = baseScreenshots
-        }
-    }
-}
-
-extension SyntheticsClientTypes {
-
-    /// If this canary is to test an endpoint in a VPC, this structure contains information about the subnets and security groups of the VPC endpoint. For more information, see [ Running a Canary in a VPC](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Synthetics_Canaries_VPC.html).
-    public struct VpcConfigOutput: Swift.Sendable {
-        /// The IDs of the security groups for this canary.
-        public var securityGroupIds: [Swift.String]?
-        /// The IDs of the subnets where this canary is to run.
-        public var subnetIds: [Swift.String]?
-        /// The IDs of the VPC where this canary is to run.
-        public var vpcId: Swift.String?
-
-        public init(
-            securityGroupIds: [Swift.String]? = nil,
-            subnetIds: [Swift.String]? = nil,
-            vpcId: Swift.String? = nil
-        )
-        {
-            self.securityGroupIds = securityGroupIds
-            self.subnetIds = subnetIds
-            self.vpcId = vpcId
+            self.browserType = browserType
         }
     }
 }
@@ -603,16 +964,26 @@ extension SyntheticsClientTypes {
         public var artifactConfig: SyntheticsClientTypes.ArtifactConfigOutput?
         /// The location in Amazon S3 where Synthetics stores artifacts from the runs of this canary. Artifacts include the log file, screenshots, and HAR files.
         public var artifactS3Location: Swift.String?
+        /// A structure that specifies the browser type to use for a canary run. CloudWatch Synthetics supports running canaries on both CHROME and FIREFOX browsers. If not specified, browserConfigs defaults to Chrome.
+        public var browserConfigs: [SyntheticsClientTypes.BrowserConfig]?
         /// This structure contains information about the canary's Lambda handler and where its code is stored by CloudWatch Synthetics.
         public var code: SyntheticsClientTypes.CanaryCodeOutput?
+        /// Returns the dry run configurations for a canary.
+        public var dryRunConfig: SyntheticsClientTypes.DryRunConfigOutput?
         /// The ARN of the Lambda function that is used as your canary's engine. For more information about Lambda ARN format, see [Resources and Conditions for Lambda Actions](https://docs.aws.amazon.com/lambda/latest/dg/lambda-api-permissions-ref.html).
         public var engineArn: Swift.String?
+        /// A list of engine configurations for the canary, one for each browser type that the canary is configured to run on. All runtime versions syn-nodejs-puppeteer-11.0 and above, and syn-nodejs-playwright-3.0 and above, use engineConfigs only. You can no longer use engineArn in these versions. Runtime versions older than syn-nodejs-puppeteer-11.0 and syn-nodejs-playwright-3.0 continue to support engineArn to ensure backward compatibility.
+        public var engineConfigs: [SyntheticsClientTypes.EngineConfig]?
         /// The ARN of the IAM role used to run the canary. This role must include lambda.amazonaws.com as a principal in the trust policy.
         public var executionRoleArn: Swift.String?
-        /// The number of days to retain data about failed runs of this canary.
+        /// The number of days to retain data about failed runs of this canary. This setting affects the range of information returned by [GetCanaryRuns](https://docs.aws.amazon.com/AmazonSynthetics/latest/APIReference/API_GetCanaryRuns.html), as well as the range of information displayed in the Synthetics console.
         public var failureRetentionPeriodInDays: Swift.Int?
         /// The unique ID of this canary.
         public var id: Swift.String?
+        /// The Amazon Resource Name (ARN) of the customer-managed AWS Key Management Service (AWS KMS) key used to encrypt the canary's AWS Lambda function environment variables at rest. If you don't specify a value, the service uses an AWS-managed key.
+        public var kmsKeyArn: Swift.String?
+        /// If this canary is part of a multi-location configuration, this structure contains information about the canary's location type, primary location, and replicas.
+        public var multiLocationConfig: SyntheticsClientTypes.MultiLocationConfig?
         /// The name of the canary.
         public var name: Swift.String?
         /// Specifies whether to also delete the Lambda functions and layers used by this canary when the canary is deleted. If it is AUTOMATIC, the Lambda functions and layers will be deleted when the canary is deleted. If the value of this parameter is OFF, then the value of the DeleteLambda parameter of the [DeleteCanary](https://docs.aws.amazon.com/AmazonSynthetics/latest/APIReference/API_DeleteCanary.html) operation determines whether the Lambda functions and layers will be deleted.
@@ -625,7 +996,7 @@ extension SyntheticsClientTypes {
         public var schedule: SyntheticsClientTypes.CanaryScheduleOutput?
         /// A structure that contains information about the canary's status.
         public var status: SyntheticsClientTypes.CanaryStatus?
-        /// The number of days to retain data about successful runs of this canary.
+        /// The number of days to retain data about successful runs of this canary. This setting affects the range of information returned by [GetCanaryRuns](https://docs.aws.amazon.com/AmazonSynthetics/latest/APIReference/API_GetCanaryRuns.html), as well as the range of information displayed in the Synthetics console.
         public var successRetentionPeriodInDays: Swift.Int?
         /// The list of key-value pairs that are associated with the canary.
         public var tags: [Swift.String: Swift.String]?
@@ -633,17 +1004,24 @@ extension SyntheticsClientTypes {
         public var timeline: SyntheticsClientTypes.CanaryTimeline?
         /// If this canary performs visual monitoring by comparing screenshots, this structure contains the ID of the canary run to use as the baseline for screenshots, and the coordinates of any parts of the screen to ignore during the visual monitoring comparison.
         public var visualReference: SyntheticsClientTypes.VisualReferenceOutput?
+        /// A list of visual reference configurations for the canary, one for each browser type that the canary is configured to run on. Visual references are used for visual monitoring comparisons. syn-nodejs-puppeteer-11.0 and above, and syn-nodejs-playwright-3.0 and above, only supports visualReferences. visualReference field is not supported. Versions older than syn-nodejs-puppeteer-11.0 supports both visualReference and visualReferences for backward compatibility. It is recommended to use visualReferences for consistency and future compatibility.
+        public var visualReferences: [SyntheticsClientTypes.VisualReferenceOutput]?
         /// If this canary is to test an endpoint in a VPC, this structure contains information about the subnets and security groups of the VPC endpoint. For more information, see [ Running a Canary in a VPC](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Synthetics_Canaries_VPC.html).
         public var vpcConfig: SyntheticsClientTypes.VpcConfigOutput?
 
         public init(
             artifactConfig: SyntheticsClientTypes.ArtifactConfigOutput? = nil,
             artifactS3Location: Swift.String? = nil,
+            browserConfigs: [SyntheticsClientTypes.BrowserConfig]? = nil,
             code: SyntheticsClientTypes.CanaryCodeOutput? = nil,
+            dryRunConfig: SyntheticsClientTypes.DryRunConfigOutput? = nil,
             engineArn: Swift.String? = nil,
+            engineConfigs: [SyntheticsClientTypes.EngineConfig]? = nil,
             executionRoleArn: Swift.String? = nil,
             failureRetentionPeriodInDays: Swift.Int? = nil,
             id: Swift.String? = nil,
+            kmsKeyArn: Swift.String? = nil,
+            multiLocationConfig: SyntheticsClientTypes.MultiLocationConfig? = nil,
             name: Swift.String? = nil,
             provisionedResourceCleanup: SyntheticsClientTypes.ProvisionedResourceCleanupSetting? = nil,
             runConfig: SyntheticsClientTypes.CanaryRunConfigOutput? = nil,
@@ -654,16 +1032,21 @@ extension SyntheticsClientTypes {
             tags: [Swift.String: Swift.String]? = nil,
             timeline: SyntheticsClientTypes.CanaryTimeline? = nil,
             visualReference: SyntheticsClientTypes.VisualReferenceOutput? = nil,
+            visualReferences: [SyntheticsClientTypes.VisualReferenceOutput]? = nil,
             vpcConfig: SyntheticsClientTypes.VpcConfigOutput? = nil
-        )
-        {
+        ) {
             self.artifactConfig = artifactConfig
             self.artifactS3Location = artifactS3Location
+            self.browserConfigs = browserConfigs
             self.code = code
+            self.dryRunConfig = dryRunConfig
             self.engineArn = engineArn
+            self.engineConfigs = engineConfigs
             self.executionRoleArn = executionRoleArn
             self.failureRetentionPeriodInDays = failureRetentionPeriodInDays
             self.id = id
+            self.kmsKeyArn = kmsKeyArn
+            self.multiLocationConfig = multiLocationConfig
             self.name = name
             self.provisionedResourceCleanup = provisionedResourceCleanup
             self.runConfig = runConfig
@@ -674,7 +1057,23 @@ extension SyntheticsClientTypes {
             self.tags = tags
             self.timeline = timeline
             self.visualReference = visualReference
+            self.visualReferences = visualReferences
             self.vpcConfig = vpcConfig
+        }
+    }
+}
+
+extension SyntheticsClientTypes {
+
+    /// Returns the dry run configurations set for a canary.
+    public struct CanaryDryRunConfigOutput: Swift.Sendable {
+        /// The DryRunId associated with an existing canary’s dry run. You can use this DryRunId to retrieve information about the dry run.
+        public var dryRunId: Swift.String?
+
+        public init(
+            dryRunId: Swift.String? = nil
+        ) {
+            self.dryRunId = dryRunId
         }
     }
 }
@@ -742,24 +1141,59 @@ extension SyntheticsClientTypes {
 
 extension SyntheticsClientTypes {
 
+    public enum CanaryRunTestResult: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case failed
+        case passed
+        case unknown
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [CanaryRunTestResult] {
+            return [
+                .failed,
+                .passed,
+                .unknown
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .failed: return "FAILED"
+            case .passed: return "PASSED"
+            case .unknown: return "UNKNOWN"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SyntheticsClientTypes {
+
     /// This structure contains the status information about a canary run.
     public struct CanaryRunStatus: Swift.Sendable {
         /// The current state of the run.
         public var state: SyntheticsClientTypes.CanaryRunState?
         /// If run of the canary failed, this field contains the reason for the error.
         public var stateReason: Swift.String?
-        /// If this value is CANARY_FAILURE, an exception occurred in the canary code. If this value is EXECUTION_FAILURE, an exception occurred in CloudWatch Synthetics.
+        /// If this value is CANARY_FAILURE, either the canary script failed or Synthetics ran into a fatal error when running the canary. For example, a canary timeout misconfiguration setting can cause the canary to timeout before Synthetics can evaluate its status. If this value is EXECUTION_FAILURE, a non-critical failure occurred such as failing to save generated debug artifacts (for example, screenshots or har files). If both types of failures occurred, the CANARY_FAILURE takes precedence. To understand the exact error, use the [StateReason](https://docs.aws.amazon.com/AmazonSynthetics/latest/APIReference/API_CanaryRunStatus.html) API.
         public var stateReasonCode: SyntheticsClientTypes.CanaryRunStateReasonCode?
+        /// Specifies the status of canary script for this run. When Synthetics tries to determine the status but fails, the result is marked as UNKNOWN. For the overall status of canary run, see [State](https://docs.aws.amazon.com/AmazonSynthetics/latest/APIReference/API_CanaryRunStatus.html).
+        public var testResult: SyntheticsClientTypes.CanaryRunTestResult?
 
         public init(
             state: SyntheticsClientTypes.CanaryRunState? = nil,
             stateReason: Swift.String? = nil,
-            stateReasonCode: SyntheticsClientTypes.CanaryRunStateReasonCode? = nil
-        )
-        {
+            stateReasonCode: SyntheticsClientTypes.CanaryRunStateReasonCode? = nil,
+            testResult: SyntheticsClientTypes.CanaryRunTestResult? = nil
+        ) {
             self.state = state
             self.stateReason = stateReason
             self.stateReasonCode = stateReasonCode
+            self.testResult = testResult
         }
     }
 }
@@ -770,15 +1204,18 @@ extension SyntheticsClientTypes {
     public struct CanaryRunTimeline: Swift.Sendable {
         /// The end time of the run.
         public var completed: Foundation.Date?
+        /// The time at which the metrics will be generated for this run or retries.
+        public var metricTimestampForRunAndRetries: Foundation.Date?
         /// The start time of the run.
         public var started: Foundation.Date?
 
         public init(
             completed: Foundation.Date? = nil,
+            metricTimestampForRunAndRetries: Foundation.Date? = nil,
             started: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.completed = completed
+            self.metricTimestampForRunAndRetries = metricTimestampForRunAndRetries
             self.started = started
         }
     }
@@ -790,10 +1227,20 @@ extension SyntheticsClientTypes {
     public struct CanaryRun: Swift.Sendable {
         /// The location where the canary stored artifacts from the run. Artifacts include the log file, screenshots, and HAR files.
         public var artifactS3Location: Swift.String?
+        /// The browser type associated with this canary run.
+        public var browserType: SyntheticsClientTypes.BrowserType?
+        /// Returns the dry run configurations for a canary.
+        public var dryRunConfig: SyntheticsClientTypes.CanaryDryRunConfigOutput?
         /// A unique ID that identifies this canary run.
         public var id: Swift.String?
+        /// The Amazon Web Services Region where this canary run was executed.
+        public var location: Swift.String?
         /// The name of the canary.
         public var name: Swift.String?
+        /// The count in number of the retry attempt.
+        public var retryAttempt: Swift.Int?
+        /// The ID of the scheduled canary run.
+        public var scheduledRunId: Swift.String?
         /// The status of this run.
         public var status: SyntheticsClientTypes.CanaryRunStatus?
         /// A structure that contains the start and end times of this run.
@@ -801,15 +1248,24 @@ extension SyntheticsClientTypes {
 
         public init(
             artifactS3Location: Swift.String? = nil,
+            browserType: SyntheticsClientTypes.BrowserType? = nil,
+            dryRunConfig: SyntheticsClientTypes.CanaryDryRunConfigOutput? = nil,
             id: Swift.String? = nil,
+            location: Swift.String? = nil,
             name: Swift.String? = nil,
+            retryAttempt: Swift.Int? = nil,
+            scheduledRunId: Swift.String? = nil,
             status: SyntheticsClientTypes.CanaryRunStatus? = nil,
             timeline: SyntheticsClientTypes.CanaryRunTimeline? = nil
-        )
-        {
+        ) {
             self.artifactS3Location = artifactS3Location
+            self.browserType = browserType
+            self.dryRunConfig = dryRunConfig
             self.id = id
+            self.location = location
             self.name = name
+            self.retryAttempt = retryAttempt
+            self.scheduledRunId = scheduledRunId
             self.status = status
             self.timeline = timeline
         }
@@ -828,8 +1284,7 @@ extension SyntheticsClientTypes {
         public init(
             canaryName: Swift.String? = nil,
             lastRun: SyntheticsClientTypes.CanaryRun? = nil
-        )
-        {
+        ) {
             self.canaryName = canaryName
             self.lastRun = lastRun
         }
@@ -838,32 +1293,38 @@ extension SyntheticsClientTypes {
 
 extension SyntheticsClientTypes {
 
-    /// Use this structure to input your script code for the canary. This structure contains the Lambda handler with the location where the canary should start running the script. If the script is stored in an S3 bucket, the bucket name, key, and version are also included. If the script was passed into the canary directly, the script code is contained in the value of Zipfile. If you are uploading your canary scripts with an Amazon S3 bucket, your zip file should include your script in a certain folder structure.
+    /// Use this structure to input your script code for the canary. This structure contains the Lambda handler with the location where the canary should start running the script. If the script is stored in an Amazon S3 bucket, the bucket name, key, and version are also included. If the script was passed into the canary directly, the script code is contained in the value of Zipfile. If you are uploading your canary scripts with an Amazon S3 bucket, your zip file should include your script in a certain folder structure.
     ///
     /// * For Node.js canaries, the folder structure must be nodejs/node_modules/myCanaryFilename.js  For more information, see [Packaging your Node.js canary files](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Synthetics_Canaries_WritingCanary_Nodejs.html#CloudWatch_Synthetics_Canaries_package)
     ///
-    /// * For Python canaries, the folder structure must be python/myCanaryFilename.p  or python/myFolder/myCanaryFilename.py  For more information, see [Packaging your Python canary files](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Synthetics_Canaries_WritingCanary_Python.html#CloudWatch_Synthetics_Canaries_WritingCanary_Python_package)
+    /// * For Python canaries, the folder structure must be python/myCanaryFilename.py  or python/myFolder/myCanaryFilename.py  For more information, see [Packaging your Python canary files](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Synthetics_Canaries_WritingCanary_Python.html#CloudWatch_Synthetics_Canaries_WritingCanary_Python_package)
     public struct CanaryCodeInput: Swift.Sendable {
-        /// The entry point to use for the source code when running the canary. For canaries that use the syn-python-selenium-1.0 runtime or a syn-nodejs.puppeteer runtime earlier than syn-nodejs.puppeteer-3.4, the handler must be specified as  fileName.handler. For syn-python-selenium-1.1, syn-nodejs.puppeteer-3.4, and later runtimes, the handler can be specified as  fileName.functionName , or you can specify a folder where canary scripts reside as  folder/fileName.functionName .
-        /// This member is required.
+        /// BlueprintTypes is a list of templates that enable simplified canary creation. You can create canaries for common monitoring scenarios by providing only a JSON configuration file instead of writing custom scripts. The only supported value is multi-checks. Multi-checks monitors HTTP/DNS/SSL/TCP endpoints with built-in authentication schemes (Basic, API Key, OAuth, SigV4) and assertion capabilities. When you specify BlueprintTypes, the Handler field cannot be specified since the blueprint provides a pre-defined entry point. BlueprintTypes is supported only on canaries for syn-nodejs-3.0 runtime or later.
+        public var blueprintTypes: [Swift.String]?
+        /// A list of dependencies that should be used for running this canary. Specify the dependencies as a key-value pair, where the key is the type of dependency and the value is the dependency reference.
+        public var dependencies: [SyntheticsClientTypes.Dependency]?
+        /// The entry point to use for the source code when running the canary. For canaries that use the syn-python-selenium-1.0 runtime or a syn-nodejs.puppeteer runtime earlier than syn-nodejs.puppeteer-3.4, the handler must be specified as  fileName.handler. For syn-python-selenium-1.1, syn-nodejs.puppeteer-3.4, and later runtimes, the handler can be specified as  fileName.functionName , or you can specify a folder where canary scripts reside as  folder/fileName.functionName . This field is required when you don't specify BlueprintTypes and is not allowed when you specify BlueprintTypes.
         public var handler: Swift.String?
-        /// If your canary script is located in S3, specify the bucket name here. Do not include s3:// as the start of the bucket name.
+        /// If your canary script is located in Amazon S3, specify the bucket name here. Do not include s3:// as the start of the bucket name.
         public var s3Bucket: Swift.String?
-        /// The S3 key of your script. For more information, see [Working with Amazon S3 Objects](https://docs.aws.amazon.com/AmazonS3/latest/dev/UsingObjects.html).
+        /// The Amazon S3 key of your script. For more information, see [Working with Amazon S3 Objects](https://docs.aws.amazon.com/AmazonS3/latest/dev/UsingObjects.html).
         public var s3Key: Swift.String?
-        /// The S3 version ID of your script.
+        /// The Amazon S3 version ID of your script.
         public var s3Version: Swift.String?
-        /// If you input your canary script directly into the canary instead of referring to an S3 location, the value of this parameter is the base64-encoded contents of the .zip file that contains the script. It must be smaller than 225 Kb. For large canary scripts, we recommend that you use an S3 location instead of inputting it directly with this parameter.
+        /// If you input your canary script directly into the canary instead of referring to an Amazon S3 location, the value of this parameter is the base64-encoded contents of the .zip file that contains the script. It must be smaller than 225 Kb. For large canary scripts, we recommend that you use an Amazon S3 location instead of inputting it directly with this parameter.
         public var zipFile: Foundation.Data?
 
         public init(
-            handler: Swift.String? = nil,
+            blueprintTypes: [Swift.String]? = nil,
+            dependencies: [SyntheticsClientTypes.Dependency]? = nil,
+            handler: Swift.String? = "",
             s3Bucket: Swift.String? = nil,
             s3Key: Swift.String? = nil,
             s3Version: Swift.String? = nil,
             zipFile: Foundation.Data? = nil
-        )
-        {
+        ) {
+            self.blueprintTypes = blueprintTypes
+            self.dependencies = dependencies
             self.handler = handler
             self.s3Bucket = s3Bucket
             self.s3Key = s3Key
@@ -879,8 +1340,10 @@ extension SyntheticsClientTypes {
     public struct CanaryRunConfigInput: Swift.Sendable {
         /// Specifies whether this canary is to use active X-Ray tracing when it runs. Active tracing enables this canary run to be displayed in the ServiceLens and X-Ray service maps even if the canary does not hit an endpoint that has X-Ray tracing enabled. Using X-Ray tracing incurs charges. For more information, see [ Canaries and X-Ray tracing](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Synthetics_Canaries_tracing.html). You can enable active tracing only for canaries that use version syn-nodejs-2.0 or later for their canary runtime.
         public var activeTracing: Swift.Bool?
-        /// Specifies the keys and values to use for any environment variables used in the canary script. Use the following format: { "key1" : "value1", "key2" : "value2", ...} Keys must start with a letter and be at least two characters. The total size of your environment variables cannot exceed 4 KB. You can't specify any Lambda reserved environment variables as the keys for your environment variables. For more information about reserved keys, see [ Runtime environment variables](https://docs.aws.amazon.com/lambda/latest/dg/configuration-envvars.html#configuration-envvars-runtime). The environment variables keys and values are not encrypted. Do not store sensitive information in this field.
+        /// Specifies the keys and values to use for any environment variables used in the canary script. Use the following format: { "key1" : "value1", "key2" : "value2", ...} Keys must start with a letter and be at least two characters. The total size of your environment variables cannot exceed 4 KB. You can't specify any Lambda reserved environment variables as the keys for your environment variables. For more information about reserved keys, see [ Runtime environment variables](https://docs.aws.amazon.com/lambda/latest/dg/configuration-envvars.html#configuration-envvars-runtime). Environment variable keys and values are encrypted at rest using Amazon Web Services owned KMS keys. However, the environment variables are not encrypted on the client side. Do not store sensitive information in them.
         public var environmentVariables: [Swift.String: Swift.String]?
+        /// Specifies the amount of ephemeral storage (in MB) to allocate for the canary run during execution. This temporary storage is used for storing canary run artifacts (which are uploaded to an Amazon S3 bucket at the end of the run), and any canary browser operations. This temporary storage is cleared after the run is completed. Default storage value is 1024 MB.
+        public var ephemeralStorage: Swift.Int?
         /// The maximum amount of memory available to the canary while it is running, in MB. This value must be a multiple of 64.
         public var memoryInMB: Swift.Int?
         /// How long the canary is allowed to run before it must stop. You can't set this time to be longer than the frequency of the runs of this canary. If you omit this field, the frequency of the canary is used as this value, up to a maximum of 14 minutes.
@@ -889,14 +1352,31 @@ extension SyntheticsClientTypes {
         public init(
             activeTracing: Swift.Bool? = nil,
             environmentVariables: [Swift.String: Swift.String]? = nil,
+            ephemeralStorage: Swift.Int? = nil,
             memoryInMB: Swift.Int? = nil,
             timeoutInSeconds: Swift.Int? = nil
-        )
-        {
+        ) {
             self.activeTracing = activeTracing
             self.environmentVariables = environmentVariables
+            self.ephemeralStorage = ephemeralStorage
             self.memoryInMB = memoryInMB
             self.timeoutInSeconds = timeoutInSeconds
+        }
+    }
+}
+
+extension SyntheticsClientTypes {
+
+    /// This structure contains information about the canary's retry configuration. The default account level concurrent execution limit from Lambda is 1000. When you have more than 1000 canaries, it's possible there are more than 1000 Lambda invocations due to retries and the console might hang. For more information on the Lambda execution limit, see [Understanding Lambda function scaling](https://docs.aws.amazon.com/lambda/latest/dg/lambda-concurrency.html#:~:text=As%20your%20functions%20receive%20more,functions%20in%20an%20AWS%20Region). For canary with MaxRetries = 2, you need to set the CanaryRunConfigInput.TimeoutInSeconds to less than 600 seconds to avoid validation errors.
+    public struct RetryConfigInput: Swift.Sendable {
+        /// The maximum number of retries. The value must be less than or equal to 2.
+        /// This member is required.
+        public var maxRetries: Swift.Int?
+
+        public init(
+            maxRetries: Swift.Int? = nil
+        ) {
+            self.maxRetries = maxRetries
         }
     }
 }
@@ -910,22 +1390,25 @@ extension SyntheticsClientTypes {
         /// A rate expression or a cron expression that defines how often the canary is to run. For a rate expression, The syntax is rate(number unit). unit can be minute, minutes, or hour. For example, rate(1 minute) runs the canary once a minute, rate(10 minutes) runs it once every 10 minutes, and rate(1 hour) runs it once every hour. You can specify a frequency between rate(1 minute) and rate(1 hour). Specifying rate(0 minute) or rate(0 hour) is a special value that causes the canary to run only once when it is started. Use cron(expression) to specify a cron expression. You can't schedule a canary to wait for more than a year before running. For information about the syntax for cron expressions, see [ Scheduling canary runs using cron](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Synthetics_Canaries_cron.html).
         /// This member is required.
         public var expression: Swift.String?
+        /// A structure that contains the retry configuration for a canary
+        public var retryConfig: SyntheticsClientTypes.RetryConfigInput?
 
         public init(
             durationInSeconds: Swift.Int? = nil,
-            expression: Swift.String? = nil
-        )
-        {
+            expression: Swift.String? = nil,
+            retryConfig: SyntheticsClientTypes.RetryConfigInput? = nil
+        ) {
             self.durationInSeconds = durationInSeconds
             self.expression = expression
+            self.retryConfig = retryConfig
         }
     }
 }
 
 /// One of the input resources is larger than is allowed.
-public struct RequestEntityTooLargeException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct RequestEntityTooLargeException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -934,14 +1417,13 @@ public struct RequestEntityTooLargeException: ClientRuntime.ModeledError, AWSCli
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -972,33 +1454,17 @@ extension SyntheticsClientTypes {
     }
 }
 
-extension SyntheticsClientTypes {
-
-    /// If this canary is to test an endpoint in a VPC, this structure contains information about the subnets and security groups of the VPC endpoint. For more information, see [ Running a Canary in a VPC](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Synthetics_Canaries_VPC.html).
-    public struct VpcConfigInput: Swift.Sendable {
-        /// The IDs of the security groups for this canary.
-        public var securityGroupIds: [Swift.String]?
-        /// The IDs of the subnets where this canary is to run.
-        public var subnetIds: [Swift.String]?
-
-        public init(
-            securityGroupIds: [Swift.String]? = nil,
-            subnetIds: [Swift.String]? = nil
-        )
-        {
-            self.securityGroupIds = securityGroupIds
-            self.subnetIds = subnetIds
-        }
-    }
-}
-
 public struct CreateCanaryInput: Swift.Sendable {
+    /// A list of locations (Amazon Web Services Regions) to add as replicas for the canary. Each location specifies a Region and optional VPC configuration for the replica. You can add up to 50 replica locations.
+    public var addReplicaLocations: [SyntheticsClientTypes.AddReplicaLocationInput]?
     /// A structure that contains the configuration for canary artifacts, including the encryption-at-rest settings for artifacts that the canary uploads to Amazon S3.
     public var artifactConfig: SyntheticsClientTypes.ArtifactConfigInput?
-    /// The location in Amazon S3 where Synthetics stores artifacts from the test runs of this canary. Artifacts include the log file, screenshots, and HAR files. The name of the S3 bucket can't include a period (.).
+    /// The location in Amazon S3 where Synthetics stores artifacts from the test runs of this canary. Artifacts include the log file, screenshots, and HAR files. The name of the Amazon S3 bucket can't include a period (.).
     /// This member is required.
     public var artifactS3Location: Swift.String?
-    /// A structure that includes the entry point from which the canary should start running your script. If the script is stored in an S3 bucket, the bucket name, key, and version are also included.
+    /// CloudWatch Synthetics now supports multibrowser canaries for syn-nodejs-puppeteer-11.0 and syn-nodejs-playwright-3.0 runtimes. This feature allows you to run your canaries on both Firefox and Chrome browsers. To create a multibrowser canary, you need to specify the BrowserConfigs with a list of browsers you want to use. If not specified, browserConfigs defaults to Chrome.
+    public var browserConfigs: [SyntheticsClientTypes.BrowserConfig]?
+    /// A structure that includes the entry point from which the canary should start running your script. If the script is stored in an Amazon S3 bucket, the bucket name, key, and version are also included.
     /// This member is required.
     public var code: SyntheticsClientTypes.CanaryCodeInput?
     /// The ARN of the IAM role to be used to run the canary. This role must already exist, and must include lambda.amazonaws.com as a principal in the trust policy. The role must also have the following permissions:
@@ -1018,8 +1484,10 @@ public struct CreateCanaryInput: Swift.Sendable {
     /// * logs:PutLogEvents
     /// This member is required.
     public var executionRoleArn: Swift.String?
-    /// The number of days to retain data about failed runs of this canary. If you omit this field, the default of 31 days is used. The valid range is 1 to 455 days.
+    /// The number of days to retain data about failed runs of this canary. If you omit this field, the default of 31 days is used. The valid range is 1 to 455 days. This setting affects the range of information returned by [GetCanaryRuns](https://docs.aws.amazon.com/AmazonSynthetics/latest/APIReference/API_GetCanaryRuns.html), as well as the range of information displayed in the Synthetics console.
     public var failureRetentionPeriodInDays: Swift.Int?
+    /// The Amazon Resource Name (ARN) of the customer-managed AWS Key Management Service (AWS KMS) key used to encrypt the canary's AWS Lambda function environment variables at rest. If you don't specify a value, the service uses an AWS-managed key.
+    public var kmsKeyArn: Swift.String?
     /// The name for this canary. Be sure to give it a descriptive name that distinguishes it from other canaries in your account. Do not include secrets or proprietary information in your canary names. The canary name makes up part of the canary ARN, and the ARN is included in outbound calls over the internet. For more information, see [Security Considerations for Synthetics Canaries](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/servicelens_canaries_security.html).
     /// This member is required.
     public var name: Swift.String?
@@ -1027,7 +1495,7 @@ public struct CreateCanaryInput: Swift.Sendable {
     public var provisionedResourceCleanup: SyntheticsClientTypes.ProvisionedResourceCleanupSetting?
     /// To have the tags that you apply to this canary also be applied to the Lambda function that the canary uses, specify this parameter with the value lambda-function. If you specify this parameter and don't specify any tags in the Tags parameter, the canary creation fails.
     public var resourcesToReplicateTags: [SyntheticsClientTypes.ResourceToTag]?
-    /// A structure that contains the configuration for individual canary runs, such as timeout value and environment variables. The environment variables keys and values are not encrypted. Do not store sensitive information in this field.
+    /// A structure that contains the configuration for individual canary runs, such as timeout value and environment variables. Environment variable keys and values are encrypted at rest using Amazon Web Services owned KMS keys. However, the environment variables are not encrypted on the client side. Do not store sensitive information in them.
     public var runConfig: SyntheticsClientTypes.CanaryRunConfigInput?
     /// Specifies the runtime version to use for the canary. For a list of valid runtime versions and more information about runtime versions, see [ Canary Runtime Versions](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Synthetics_Canaries_Library.html).
     /// This member is required.
@@ -1035,7 +1503,7 @@ public struct CreateCanaryInput: Swift.Sendable {
     /// A structure that contains information about how often the canary is to run and when these test runs are to stop.
     /// This member is required.
     public var schedule: SyntheticsClientTypes.CanaryScheduleInput?
-    /// The number of days to retain data about successful runs of this canary. If you omit this field, the default of 31 days is used. The valid range is 1 to 455 days.
+    /// The number of days to retain data about successful runs of this canary. If you omit this field, the default of 31 days is used. The valid range is 1 to 455 days. This setting affects the range of information returned by [GetCanaryRuns](https://docs.aws.amazon.com/AmazonSynthetics/latest/APIReference/API_GetCanaryRuns.html), as well as the range of information displayed in the Synthetics console.
     public var successRetentionPeriodInDays: Swift.Int?
     /// A list of key-value pairs to associate with the canary. You can associate as many as 50 tags with a canary. Tags can help you organize and categorize your resources. You can also use them to scope user permissions, by granting a user permission to access or change only the resources that have certain tag values. To have the tags that you apply to this canary also be applied to the Lambda function that the canary uses, specify this parameter with the value lambda-function.
     public var tags: [Swift.String: Swift.String]?
@@ -1043,11 +1511,14 @@ public struct CreateCanaryInput: Swift.Sendable {
     public var vpcConfig: SyntheticsClientTypes.VpcConfigInput?
 
     public init(
+        addReplicaLocations: [SyntheticsClientTypes.AddReplicaLocationInput]? = nil,
         artifactConfig: SyntheticsClientTypes.ArtifactConfigInput? = nil,
         artifactS3Location: Swift.String? = nil,
+        browserConfigs: [SyntheticsClientTypes.BrowserConfig]? = nil,
         code: SyntheticsClientTypes.CanaryCodeInput? = nil,
         executionRoleArn: Swift.String? = nil,
         failureRetentionPeriodInDays: Swift.Int? = nil,
+        kmsKeyArn: Swift.String? = nil,
         name: Swift.String? = nil,
         provisionedResourceCleanup: SyntheticsClientTypes.ProvisionedResourceCleanupSetting? = nil,
         resourcesToReplicateTags: [SyntheticsClientTypes.ResourceToTag]? = nil,
@@ -1057,13 +1528,15 @@ public struct CreateCanaryInput: Swift.Sendable {
         successRetentionPeriodInDays: Swift.Int? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         vpcConfig: SyntheticsClientTypes.VpcConfigInput? = nil
-    )
-    {
+    ) {
+        self.addReplicaLocations = addReplicaLocations
         self.artifactConfig = artifactConfig
         self.artifactS3Location = artifactS3Location
+        self.browserConfigs = browserConfigs
         self.code = code
         self.executionRoleArn = executionRoleArn
         self.failureRetentionPeriodInDays = failureRetentionPeriodInDays
+        self.kmsKeyArn = kmsKeyArn
         self.name = name
         self.provisionedResourceCleanup = provisionedResourceCleanup
         self.resourcesToReplicateTags = resourcesToReplicateTags
@@ -1082,8 +1555,7 @@ public struct CreateCanaryOutput: Swift.Sendable {
 
     public init(
         canary: SyntheticsClientTypes.Canary? = nil
-    )
-    {
+    ) {
         self.canary = canary
     }
 }
@@ -1098,8 +1570,7 @@ public struct CreateGroupInput: Swift.Sendable {
     public init(
         name: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.name = name
         self.tags = tags
     }
@@ -1129,8 +1600,7 @@ extension SyntheticsClientTypes {
             lastModifiedTime: Foundation.Date? = nil,
             name: Swift.String? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.createdTime = createdTime
             self.id = id
@@ -1147,8 +1617,7 @@ public struct CreateGroupOutput: Swift.Sendable {
 
     public init(
         group: SyntheticsClientTypes.Group? = nil
-    )
-    {
+    ) {
         self.group = group
     }
 }
@@ -1163,8 +1632,7 @@ public struct DeleteCanaryInput: Swift.Sendable {
     public init(
         deleteLambda: Swift.Bool? = false,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.deleteLambda = deleteLambda
         self.name = name
     }
@@ -1182,8 +1650,7 @@ public struct DeleteGroupInput: Swift.Sendable {
 
     public init(
         groupIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.groupIdentifier = groupIdentifier
     }
 }
@@ -1205,8 +1672,7 @@ public struct DescribeCanariesInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         names: [Swift.String]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.names = names
         self.nextToken = nextToken
@@ -1222,14 +1688,15 @@ public struct DescribeCanariesOutput: Swift.Sendable {
     public init(
         canaries: [SyntheticsClientTypes.Canary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.canaries = canaries
         self.nextToken = nextToken
     }
 }
 
 public struct DescribeCanariesLastRunInput: Swift.Sendable {
+    /// The type of browser to use for the canary run.
+    public var browserType: SyntheticsClientTypes.BrowserType?
     /// Specify this parameter to limit how many runs are returned each time you use the DescribeLastRun operation. If you omit this parameter, the default of 100 is used.
     public var maxResults: Swift.Int?
     /// Use this parameter to return only canaries that match the names that you specify here. You can specify as many as five canary names. If you specify this parameter, the operation is successful only if you have authorization to view all the canaries that you specify in your request. If you do not have permission to view any of the canaries, the request fails with a 403 response. You are required to use the Names parameter if you are logged on to a user or role that has an IAM policy that restricts which canaries that you are allowed to view. For more information, see [ Limiting a user to viewing specific canaries](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Synthetics_Canaries_Restricted.html).
@@ -1238,11 +1705,12 @@ public struct DescribeCanariesLastRunInput: Swift.Sendable {
     public var nextToken: Swift.String?
 
     public init(
+        browserType: SyntheticsClientTypes.BrowserType? = nil,
         maxResults: Swift.Int? = nil,
         names: [Swift.String]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
+        self.browserType = browserType
         self.maxResults = maxResults
         self.names = names
         self.nextToken = nextToken
@@ -1258,8 +1726,7 @@ public struct DescribeCanariesLastRunOutput: Swift.Sendable {
     public init(
         canariesLastRun: [SyntheticsClientTypes.CanaryLastRun]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.canariesLastRun = canariesLastRun
         self.nextToken = nextToken
     }
@@ -1274,8 +1741,7 @@ public struct DescribeRuntimeVersionsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -1299,8 +1765,7 @@ extension SyntheticsClientTypes {
             description: Swift.String? = nil,
             releaseDate: Foundation.Date? = nil,
             versionName: Swift.String? = nil
-        )
-        {
+        ) {
             self.deprecationDate = deprecationDate
             self.description = description
             self.releaseDate = releaseDate
@@ -1318,8 +1783,7 @@ public struct DescribeRuntimeVersionsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         runtimeVersions: [SyntheticsClientTypes.RuntimeVersion]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.runtimeVersions = runtimeVersions
     }
@@ -1336,8 +1800,7 @@ public struct DisassociateResourceInput: Swift.Sendable {
     public init(
         groupIdentifier: Swift.String? = nil,
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.groupIdentifier = groupIdentifier
         self.resourceArn = resourceArn
     }
@@ -1349,14 +1812,17 @@ public struct DisassociateResourceOutput: Swift.Sendable {
 }
 
 public struct GetCanaryInput: Swift.Sendable {
+    /// The DryRunId associated with an existing canary’s dry run. You can use this DryRunId to retrieve information about the dry run.
+    public var dryRunId: Swift.String?
     /// The name of the canary that you want details for.
     /// This member is required.
     public var name: Swift.String?
 
     public init(
+        dryRunId: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
+        self.dryRunId = dryRunId
         self.name = name
     }
 }
@@ -1367,30 +1833,71 @@ public struct GetCanaryOutput: Swift.Sendable {
 
     public init(
         canary: SyntheticsClientTypes.Canary? = nil
-    )
-    {
+    ) {
         self.canary = canary
     }
 }
 
+extension SyntheticsClientTypes {
+
+    public enum RunType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case canaryRun
+        case dryRun
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RunType] {
+            return [
+                .canaryRun,
+                .dryRun
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .canaryRun: return "CANARY_RUN"
+            case .dryRun: return "DRY_RUN"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
 public struct GetCanaryRunsInput: Swift.Sendable {
+    /// The DryRunId associated with an existing canary’s dry run. You can use this DryRunId to retrieve information about the dry run.
+    public var dryRunId: Swift.String?
     /// Specify this parameter to limit how many runs are returned each time you use the GetCanaryRuns operation. If you omit this parameter, the default of 100 is used.
     public var maxResults: Swift.Int?
     /// The name of the canary that you want to see runs for.
     /// This member is required.
     public var name: Swift.String?
-    /// A token that indicates that there is more data available. You can use this token in a subsequent GetCanaryRuns operation to retrieve the next set of results.
+    /// A token that indicates that there is more data available. You can use this token in a subsequent GetCanaryRuns operation to retrieve the next set of results. When auto retry is enabled for the canary, the first subsequent retry is suffixed with *1 indicating its the first retry and the next subsequent try is suffixed with *2.
     public var nextToken: Swift.String?
+    /// * When you provide RunType=CANARY_RUN and dryRunId, you will get an exception
+    ///
+    /// * When a value is not provided for RunType, the default value is CANARY_RUN
+    ///
+    /// * When CANARY_RUN is provided, all canary runs excluding dry runs are returned
+    ///
+    /// * When DRY_RUN is provided, all dry runs excluding canary runs are returned
+    public var runType: SyntheticsClientTypes.RunType?
 
     public init(
+        dryRunId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         name: Swift.String? = nil,
-        nextToken: Swift.String? = nil
-    )
-    {
+        nextToken: Swift.String? = nil,
+        runType: SyntheticsClientTypes.RunType? = nil
+    ) {
+        self.dryRunId = dryRunId
         self.maxResults = maxResults
         self.name = name
         self.nextToken = nextToken
+        self.runType = runType
     }
 }
 
@@ -1403,8 +1910,7 @@ public struct GetCanaryRunsOutput: Swift.Sendable {
     public init(
         canaryRuns: [SyntheticsClientTypes.CanaryRun]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.canaryRuns = canaryRuns
         self.nextToken = nextToken
     }
@@ -1417,8 +1923,7 @@ public struct GetGroupInput: Swift.Sendable {
 
     public init(
         groupIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.groupIdentifier = groupIdentifier
     }
 }
@@ -1429,8 +1934,7 @@ public struct GetGroupOutput: Swift.Sendable {
 
     public init(
         group: SyntheticsClientTypes.Group? = nil
-    )
-    {
+    ) {
         self.group = group
     }
 }
@@ -1450,8 +1954,7 @@ extension SyntheticsClientTypes {
             arn: Swift.String? = nil,
             id: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.id = id
             self.name = name
@@ -1460,9 +1963,9 @@ extension SyntheticsClientTypes {
 }
 
 /// An internal failure occurred. Try the operation again.
-public struct InternalFailureException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalFailureException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1471,14 +1974,13 @@ public struct InternalFailureException: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -1496,8 +1998,7 @@ public struct ListAssociatedGroupsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.resourceArn = resourceArn
@@ -1513,8 +2014,7 @@ public struct ListAssociatedGroupsOutput: Swift.Sendable {
     public init(
         groups: [SyntheticsClientTypes.GroupSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.groups = groups
         self.nextToken = nextToken
     }
@@ -1533,8 +2033,7 @@ public struct ListGroupResourcesInput: Swift.Sendable {
         groupIdentifier: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.groupIdentifier = groupIdentifier
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -1550,8 +2049,7 @@ public struct ListGroupResourcesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         resources: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.resources = resources
     }
@@ -1566,8 +2064,7 @@ public struct ListGroupsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -1582,17 +2079,16 @@ public struct ListGroupsOutput: Swift.Sendable {
     public init(
         groups: [SyntheticsClientTypes.GroupSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.groups = groups
         self.nextToken = nextToken
     }
 }
 
 /// The specified resource was not found.
-public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1601,22 +2097,21 @@ public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// There were too many simultaneous requests. Try the operation again.
-public struct TooManyRequestsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TooManyRequestsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1625,14 +2120,13 @@ public struct TooManyRequestsException: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -1644,8 +2138,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -1656,8 +2149,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -1669,8 +2161,7 @@ public struct StartCanaryInput: Swift.Sendable {
 
     public init(
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
     }
 }
@@ -1680,6 +2171,109 @@ public struct StartCanaryOutput: Swift.Sendable {
     public init() { }
 }
 
+extension SyntheticsClientTypes {
+
+    /// An object that specifies what screenshots to use as a baseline for visual monitoring by this canary. It can optionally also specify parts of the screenshots to ignore during the visual monitoring comparison. Visual monitoring is supported only on canaries running the syn-puppeteer-node-3.2 runtime or later. For more information, see [ Visual monitoring](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Synthetics_Library_SyntheticsLogger_VisualTesting.html) and [ Visual monitoring blueprint](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Synthetics_Canaries_Blueprints_VisualTesting.html)
+    public struct VisualReferenceInput: Swift.Sendable {
+        /// Specifies which canary run to use the screenshots from as the baseline for future visual monitoring with this canary. Valid values are nextrun to use the screenshots from the next run after this update is made, lastrun to use the screenshots from the most recent run before this update was made, or the value of Id in the [ CanaryRun](https://docs.aws.amazon.com/AmazonSynthetics/latest/APIReference/API_CanaryRun.html) from a run of this a canary in the past 31 days. If you specify the Id of a canary run older than 31 days, the operation returns a 400 validation exception error..
+        /// This member is required.
+        public var baseCanaryRunId: Swift.String?
+        /// An array of screenshots that will be used as the baseline for visual monitoring in future runs of this canary. If there is a screenshot that you don't want to be used for visual monitoring, remove it from this array.
+        public var baseScreenshots: [SyntheticsClientTypes.BaseScreenshot]?
+        /// The browser type associated with this visual reference.
+        public var browserType: SyntheticsClientTypes.BrowserType?
+
+        public init(
+            baseCanaryRunId: Swift.String? = nil,
+            baseScreenshots: [SyntheticsClientTypes.BaseScreenshot]? = nil,
+            browserType: SyntheticsClientTypes.BrowserType? = nil
+        ) {
+            self.baseCanaryRunId = baseCanaryRunId
+            self.baseScreenshots = baseScreenshots
+            self.browserType = browserType
+        }
+    }
+}
+
+public struct StartCanaryDryRunInput: Swift.Sendable {
+    /// A structure that contains the configuration for canary artifacts, including the encryption-at-rest settings for artifacts that the canary uploads to Amazon S3.
+    public var artifactConfig: SyntheticsClientTypes.ArtifactConfigInput?
+    /// The location in Amazon S3 where Synthetics stores artifacts from the test runs of this canary. Artifacts include the log file, screenshots, and HAR files. The name of the Amazon S3 bucket can't include a period (.).
+    public var artifactS3Location: Swift.String?
+    /// A structure that specifies the browser type to use for a canary run. CloudWatch Synthetics supports running canaries on both CHROME and FIREFOX browsers. If not specified, browserConfigs defaults to Chrome.
+    public var browserConfigs: [SyntheticsClientTypes.BrowserConfig]?
+    /// Use this structure to input your script code for the canary. This structure contains the Lambda handler with the location where the canary should start running the script. If the script is stored in an Amazon S3 bucket, the bucket name, key, and version are also included. If the script was passed into the canary directly, the script code is contained in the value of Zipfile. If you are uploading your canary scripts with an Amazon S3 bucket, your zip file should include your script in a certain folder structure.
+    ///
+    /// * For Node.js canaries, the folder structure must be nodejs/node_modules/myCanaryFilename.js  For more information, see [Packaging your Node.js canary files](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Synthetics_Canaries_WritingCanary_Nodejs.html#CloudWatch_Synthetics_Canaries_package)
+    ///
+    /// * For Python canaries, the folder structure must be python/myCanaryFilename.py  or python/myFolder/myCanaryFilename.py  For more information, see [Packaging your Python canary files](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Synthetics_Canaries_WritingCanary_Python.html#CloudWatch_Synthetics_Canaries_WritingCanary_Python_package)
+    public var code: SyntheticsClientTypes.CanaryCodeInput?
+    /// The ARN of the IAM role to be used to run the canary. This role must already exist, and must include lambda.amazonaws.com as a principal in the trust policy. The role must also have the following permissions:
+    public var executionRoleArn: Swift.String?
+    /// The number of days to retain data about failed runs of this canary. If you omit this field, the default of 31 days is used. The valid range is 1 to 455 days. This setting affects the range of information returned by [GetCanaryRuns](https://docs.aws.amazon.com/AmazonSynthetics/latest/APIReference/API_GetCanaryRuns.html), as well as the range of information displayed in the Synthetics console.
+    public var failureRetentionPeriodInDays: Swift.Int?
+    /// The name of the canary that you want to dry run. To find canary names, use [DescribeCanaries](https://docs.aws.amazon.com/AmazonSynthetics/latest/APIReference/API_DescribeCanaries.html).
+    /// This member is required.
+    public var name: Swift.String?
+    /// Specifies whether to also delete the Lambda functions and layers used by this canary when the canary is deleted. If you omit this parameter, the default of AUTOMATIC is used, which means that the Lambda functions and layers will be deleted when the canary is deleted. If the value of this parameter is OFF, then the value of the DeleteLambda parameter of the [DeleteCanary](https://docs.aws.amazon.com/AmazonSynthetics/latest/APIReference/API_DeleteCanary.html) operation determines whether the Lambda functions and layers will be deleted.
+    public var provisionedResourceCleanup: SyntheticsClientTypes.ProvisionedResourceCleanupSetting?
+    /// A structure that contains input information for a canary run.
+    public var runConfig: SyntheticsClientTypes.CanaryRunConfigInput?
+    /// Specifies the runtime version to use for the canary. For a list of valid runtime versions and for more information about runtime versions, see [ Canary Runtime Versions](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Synthetics_Canaries_Library.html).
+    public var runtimeVersion: Swift.String?
+    /// The number of days to retain data about successful runs of this canary. If you omit this field, the default of 31 days is used. The valid range is 1 to 455 days. This setting affects the range of information returned by [GetCanaryRuns](https://docs.aws.amazon.com/AmazonSynthetics/latest/APIReference/API_GetCanaryRuns.html), as well as the range of information displayed in the Synthetics console.
+    public var successRetentionPeriodInDays: Swift.Int?
+    /// An object that specifies what screenshots to use as a baseline for visual monitoring by this canary. It can optionally also specify parts of the screenshots to ignore during the visual monitoring comparison. Visual monitoring is supported only on canaries running the syn-puppeteer-node-3.2 runtime or later. For more information, see [ Visual monitoring](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Synthetics_Library_SyntheticsLogger_VisualTesting.html) and [ Visual monitoring blueprint](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Synthetics_Canaries_Blueprints_VisualTesting.html)
+    public var visualReference: SyntheticsClientTypes.VisualReferenceInput?
+    /// A list of visual reference configurations for the canary, one for each browser type that the canary is configured to run on. Visual references are used for visual monitoring comparisons. syn-nodejs-puppeteer-11.0 and above, and syn-nodejs-playwright-3.0 and above, only supports visualReferences. visualReference field is not supported. Versions older than syn-nodejs-puppeteer-11.0 supports both visualReference and visualReferences for backward compatibility. It is recommended to use visualReferences for consistency and future compatibility.
+    public var visualReferences: [SyntheticsClientTypes.VisualReferenceInput]?
+    /// If this canary is to test an endpoint in a VPC, this structure contains information about the subnets and security groups of the VPC endpoint. For more information, see [ Running a Canary in a VPC](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Synthetics_Canaries_VPC.html).
+    public var vpcConfig: SyntheticsClientTypes.VpcConfigInput?
+
+    public init(
+        artifactConfig: SyntheticsClientTypes.ArtifactConfigInput? = nil,
+        artifactS3Location: Swift.String? = nil,
+        browserConfigs: [SyntheticsClientTypes.BrowserConfig]? = nil,
+        code: SyntheticsClientTypes.CanaryCodeInput? = nil,
+        executionRoleArn: Swift.String? = nil,
+        failureRetentionPeriodInDays: Swift.Int? = nil,
+        name: Swift.String? = nil,
+        provisionedResourceCleanup: SyntheticsClientTypes.ProvisionedResourceCleanupSetting? = nil,
+        runConfig: SyntheticsClientTypes.CanaryRunConfigInput? = nil,
+        runtimeVersion: Swift.String? = nil,
+        successRetentionPeriodInDays: Swift.Int? = nil,
+        visualReference: SyntheticsClientTypes.VisualReferenceInput? = nil,
+        visualReferences: [SyntheticsClientTypes.VisualReferenceInput]? = nil,
+        vpcConfig: SyntheticsClientTypes.VpcConfigInput? = nil
+    ) {
+        self.artifactConfig = artifactConfig
+        self.artifactS3Location = artifactS3Location
+        self.browserConfigs = browserConfigs
+        self.code = code
+        self.executionRoleArn = executionRoleArn
+        self.failureRetentionPeriodInDays = failureRetentionPeriodInDays
+        self.name = name
+        self.provisionedResourceCleanup = provisionedResourceCleanup
+        self.runConfig = runConfig
+        self.runtimeVersion = runtimeVersion
+        self.successRetentionPeriodInDays = successRetentionPeriodInDays
+        self.visualReference = visualReference
+        self.visualReferences = visualReferences
+        self.vpcConfig = vpcConfig
+    }
+}
+
+public struct StartCanaryDryRunOutput: Swift.Sendable {
+    /// Returns the dry run configurations for a canary.
+    public var dryRunConfig: SyntheticsClientTypes.DryRunConfigOutput?
+
+    public init(
+        dryRunConfig: SyntheticsClientTypes.DryRunConfigOutput? = nil
+    ) {
+        self.dryRunConfig = dryRunConfig
+    }
+}
+
 public struct StopCanaryInput: Swift.Sendable {
     /// The name of the canary that you want to stop. To find the names of your canaries, use [ListCanaries](https://docs.aws.amazon.com/AmazonSynthetics/latest/APIReference/API_DescribeCanaries.html).
     /// This member is required.
@@ -1687,8 +2281,7 @@ public struct StopCanaryInput: Swift.Sendable {
 
     public init(
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
     }
 }
@@ -1709,8 +2302,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -1732,8 +2324,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -1744,34 +2335,19 @@ public struct UntagResourceOutput: Swift.Sendable {
     public init() { }
 }
 
-extension SyntheticsClientTypes {
-
-    /// An object that specifies what screenshots to use as a baseline for visual monitoring by this canary. It can optionally also specify parts of the screenshots to ignore during the visual monitoring comparison. Visual monitoring is supported only on canaries running the syn-puppeteer-node-3.2 runtime or later. For more information, see [ Visual monitoring](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Synthetics_Library_SyntheticsLogger_VisualTesting.html) and [ Visual monitoring blueprint](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Synthetics_Canaries_Blueprints_VisualTesting.html)
-    public struct VisualReferenceInput: Swift.Sendable {
-        /// Specifies which canary run to use the screenshots from as the baseline for future visual monitoring with this canary. Valid values are nextrun to use the screenshots from the next run after this update is made, lastrun to use the screenshots from the most recent run before this update was made, or the value of Id in the [ CanaryRun](https://docs.aws.amazon.com/AmazonSynthetics/latest/APIReference/API_CanaryRun.html) from any past run of this canary.
-        /// This member is required.
-        public var baseCanaryRunId: Swift.String?
-        /// An array of screenshots that will be used as the baseline for visual monitoring in future runs of this canary. If there is a screenshot that you don't want to be used for visual monitoring, remove it from this array.
-        public var baseScreenshots: [SyntheticsClientTypes.BaseScreenshot]?
-
-        public init(
-            baseCanaryRunId: Swift.String? = nil,
-            baseScreenshots: [SyntheticsClientTypes.BaseScreenshot]? = nil
-        )
-        {
-            self.baseCanaryRunId = baseCanaryRunId
-            self.baseScreenshots = baseScreenshots
-        }
-    }
-}
-
 public struct UpdateCanaryInput: Swift.Sendable {
+    /// A list of locations (Amazon Web Services Regions) to add as replicas for the canary. Each location specifies a Region and optional VPC configuration for the replica. You can add up to 50 replica locations.
+    public var addReplicaLocations: [SyntheticsClientTypes.AddReplicaLocationInput]?
     /// A structure that contains the configuration for canary artifacts, including the encryption-at-rest settings for artifacts that the canary uploads to Amazon S3.
     public var artifactConfig: SyntheticsClientTypes.ArtifactConfigInput?
-    /// The location in Amazon S3 where Synthetics stores artifacts from the test runs of this canary. Artifacts include the log file, screenshots, and HAR files. The name of the S3 bucket can't include a period (.).
+    /// The location in Amazon S3 where Synthetics stores artifacts from the test runs of this canary. Artifacts include the log file, screenshots, and HAR files. The name of the Amazon S3 bucket can't include a period (.).
     public var artifactS3Location: Swift.String?
-    /// A structure that includes the entry point from which the canary should start running your script. If the script is stored in an S3 bucket, the bucket name, key, and version are also included.
+    /// A structure that specifies the browser type to use for a canary run. CloudWatch Synthetics supports running canaries on both CHROME and FIREFOX browsers. If not specified, browserConfigs defaults to Chrome.
+    public var browserConfigs: [SyntheticsClientTypes.BrowserConfig]?
+    /// A structure that includes the entry point from which the canary should start running your script. If the script is stored in an Amazon S3 bucket, the bucket name, key, and version are also included.
     public var code: SyntheticsClientTypes.CanaryCodeInput?
+    /// Update the existing canary using the updated configurations from the DryRun associated with the DryRunId. When you use the dryRunId field when updating a canary, the only other field you can provide is the Schedule. Adding any other field will thrown an exception.
+    public var dryRunId: Swift.String?
     /// The ARN of the IAM role to be used to run the canary. This role must already exist, and must include lambda.amazonaws.com as a principal in the trust policy. The role must also have the following permissions:
     ///
     /// * s3:PutObject
@@ -1788,54 +2364,71 @@ public struct UpdateCanaryInput: Swift.Sendable {
     ///
     /// * logs:CreateLogStream
     public var executionRoleArn: Swift.String?
-    /// The number of days to retain data about failed runs of this canary.
+    /// The number of days to retain data about failed runs of this canary. This setting affects the range of information returned by [GetCanaryRuns](https://docs.aws.amazon.com/AmazonSynthetics/latest/APIReference/API_GetCanaryRuns.html), as well as the range of information displayed in the Synthetics console.
     public var failureRetentionPeriodInDays: Swift.Int?
+    /// The Amazon Resource Name (ARN) of the customer-managed AWS Key Management Service (AWS KMS) key used to encrypt the canary's AWS Lambda function environment variables at rest. If you don't specify a value, the service uses an AWS-managed key. If you omit this parameter, the service retains the existing value. To revert to the AWS-managed key, set this parameter to an empty string.
+    public var kmsKeyArn: Swift.String?
     /// The name of the canary that you want to update. To find the names of your canaries, use [DescribeCanaries](https://docs.aws.amazon.com/AmazonSynthetics/latest/APIReference/API_DescribeCanaries.html). You cannot change the name of a canary that has already been created.
     /// This member is required.
     public var name: Swift.String?
     /// Specifies whether to also delete the Lambda functions and layers used by this canary when the canary is deleted. If the value of this parameter is OFF, then the value of the DeleteLambda parameter of the [DeleteCanary](https://docs.aws.amazon.com/AmazonSynthetics/latest/APIReference/API_DeleteCanary.html) operation determines whether the Lambda functions and layers will be deleted.
     public var provisionedResourceCleanup: SyntheticsClientTypes.ProvisionedResourceCleanupSetting?
-    /// A structure that contains the timeout value that is used for each individual run of the canary. The environment variables keys and values are not encrypted. Do not store sensitive information in this field.
+    /// A list of locations (Amazon Web Services Regions) to remove as replicas for the canary. You must specify at least one location to remove. All replicas can be removed in a single API call and you cannot remove the primary location.
+    public var removeReplicaLocations: [Swift.String]?
+    /// A structure that contains the timeout value that is used for each individual run of the canary. Environment variable keys and values are encrypted at rest using Amazon Web Services owned KMS keys. However, the environment variables are not encrypted on the client side. Do not store sensitive information in them.
     public var runConfig: SyntheticsClientTypes.CanaryRunConfigInput?
     /// Specifies the runtime version to use for the canary. For a list of valid runtime versions and for more information about runtime versions, see [ Canary Runtime Versions](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Synthetics_Canaries_Library.html).
     public var runtimeVersion: Swift.String?
     /// A structure that contains information about how often the canary is to run, and when these runs are to stop.
     public var schedule: SyntheticsClientTypes.CanaryScheduleInput?
-    /// The number of days to retain data about successful runs of this canary.
+    /// The number of days to retain data about successful runs of this canary. This setting affects the range of information returned by [GetCanaryRuns](https://docs.aws.amazon.com/AmazonSynthetics/latest/APIReference/API_GetCanaryRuns.html), as well as the range of information displayed in the Synthetics console.
     public var successRetentionPeriodInDays: Swift.Int?
     /// Defines the screenshots to use as the baseline for comparisons during visual monitoring comparisons during future runs of this canary. If you omit this parameter, no changes are made to any baseline screenshots that the canary might be using already. Visual monitoring is supported only on canaries running the syn-puppeteer-node-3.2 runtime or later. For more information, see [ Visual monitoring](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Synthetics_Library_SyntheticsLogger_VisualTesting.html) and [ Visual monitoring blueprint](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Synthetics_Canaries_Blueprints_VisualTesting.html)
     public var visualReference: SyntheticsClientTypes.VisualReferenceInput?
+    /// A list of visual reference configurations for the canary, one for each browser type that the canary is configured to run on. Visual references are used for visual monitoring comparisons. syn-nodejs-puppeteer-11.0 and above, and syn-nodejs-playwright-3.0 and above, only supports visualReferences. visualReference field is not supported. Versions older than syn-nodejs-puppeteer-11.0 supports both visualReference and visualReferences for backward compatibility. It is recommended to use visualReferences for consistency and future compatibility. For multibrowser visual monitoring, you can update the baseline for all configured browsers in a single update call by specifying a list of VisualReference objects, one per browser. Each VisualReference object maps to a specific browser configuration, allowing you to manage visual baselines for multiple browsers simultaneously. For single configuration canaries using Chrome browser (default browser), use visualReferences for syn-nodejs-puppeteer-11.0 and above, and syn-nodejs-playwright-3.0 and above canaries. The browserType in the visualReference object is not mandatory.
+    public var visualReferences: [SyntheticsClientTypes.VisualReferenceInput]?
     /// If this canary is to test an endpoint in a VPC, this structure contains information about the subnet and security groups of the VPC endpoint. For more information, see [ Running a Canary in a VPC](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch_Synthetics_Canaries_VPC.html).
     public var vpcConfig: SyntheticsClientTypes.VpcConfigInput?
 
     public init(
+        addReplicaLocations: [SyntheticsClientTypes.AddReplicaLocationInput]? = nil,
         artifactConfig: SyntheticsClientTypes.ArtifactConfigInput? = nil,
         artifactS3Location: Swift.String? = nil,
+        browserConfigs: [SyntheticsClientTypes.BrowserConfig]? = nil,
         code: SyntheticsClientTypes.CanaryCodeInput? = nil,
+        dryRunId: Swift.String? = nil,
         executionRoleArn: Swift.String? = nil,
         failureRetentionPeriodInDays: Swift.Int? = nil,
+        kmsKeyArn: Swift.String? = nil,
         name: Swift.String? = nil,
         provisionedResourceCleanup: SyntheticsClientTypes.ProvisionedResourceCleanupSetting? = nil,
+        removeReplicaLocations: [Swift.String]? = nil,
         runConfig: SyntheticsClientTypes.CanaryRunConfigInput? = nil,
         runtimeVersion: Swift.String? = nil,
         schedule: SyntheticsClientTypes.CanaryScheduleInput? = nil,
         successRetentionPeriodInDays: Swift.Int? = nil,
         visualReference: SyntheticsClientTypes.VisualReferenceInput? = nil,
+        visualReferences: [SyntheticsClientTypes.VisualReferenceInput]? = nil,
         vpcConfig: SyntheticsClientTypes.VpcConfigInput? = nil
-    )
-    {
+    ) {
+        self.addReplicaLocations = addReplicaLocations
         self.artifactConfig = artifactConfig
         self.artifactS3Location = artifactS3Location
+        self.browserConfigs = browserConfigs
         self.code = code
+        self.dryRunId = dryRunId
         self.executionRoleArn = executionRoleArn
         self.failureRetentionPeriodInDays = failureRetentionPeriodInDays
+        self.kmsKeyArn = kmsKeyArn
         self.name = name
         self.provisionedResourceCleanup = provisionedResourceCleanup
+        self.removeReplicaLocations = removeReplicaLocations
         self.runConfig = runConfig
         self.runtimeVersion = runtimeVersion
         self.schedule = schedule
         self.successRetentionPeriodInDays = successRetentionPeriodInDays
         self.visualReference = visualReference
+        self.visualReferences = visualReferences
         self.vpcConfig = vpcConfig
     }
 }
@@ -1942,6 +2535,18 @@ extension GetCanaryInput {
     }
 }
 
+extension GetCanaryInput {
+
+    static func queryItemProvider(_ value: GetCanaryInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let dryRunId = value.dryRunId {
+            let dryRunIdQueryItem = Smithy.URIQueryItem(name: "dryRunId".urlPercentEncoding(), value: Swift.String(dryRunId).urlPercentEncoding())
+            items.append(dryRunIdQueryItem)
+        }
+        return items
+    }
+}
+
 extension GetCanaryRunsInput {
 
     static func urlPathProvider(_ value: GetCanaryRunsInput) -> Swift.String? {
@@ -2006,6 +2611,16 @@ extension StartCanaryInput {
             return nil
         }
         return "/canary/\(name.urlPercentEncoding())/start"
+    }
+}
+
+extension StartCanaryDryRunInput {
+
+    static func urlPathProvider(_ value: StartCanaryDryRunInput) -> Swift.String? {
+        guard let name = value.name else {
+            return nil
+        }
+        return "/canary/\(name.urlPercentEncoding())/dry-run/start"
     }
 }
 
@@ -2077,11 +2692,14 @@ extension CreateCanaryInput {
 
     static func write(value: CreateCanaryInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["AddReplicaLocations"].writeList(value.addReplicaLocations, memberWritingClosure: SyntheticsClientTypes.AddReplicaLocationInput.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["ArtifactConfig"].write(value.artifactConfig, with: SyntheticsClientTypes.ArtifactConfigInput.write(value:to:))
         try writer["ArtifactS3Location"].write(value.artifactS3Location)
+        try writer["BrowserConfigs"].writeList(value.browserConfigs, memberWritingClosure: SyntheticsClientTypes.BrowserConfig.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["Code"].write(value.code, with: SyntheticsClientTypes.CanaryCodeInput.write(value:to:))
         try writer["ExecutionRoleArn"].write(value.executionRoleArn)
         try writer["FailureRetentionPeriodInDays"].write(value.failureRetentionPeriodInDays)
+        try writer["KmsKeyArn"].write(value.kmsKeyArn)
         try writer["Name"].write(value.name)
         try writer["ProvisionedResourceCleanup"].write(value.provisionedResourceCleanup)
         try writer["ResourcesToReplicateTags"].writeList(value.resourcesToReplicateTags, memberWritingClosure: SmithyReadWrite.WritingClosureBox<SyntheticsClientTypes.ResourceToTag>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
@@ -2117,6 +2735,7 @@ extension DescribeCanariesLastRunInput {
 
     static func write(value: DescribeCanariesLastRunInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["BrowserType"].write(value.browserType)
         try writer["MaxResults"].write(value.maxResults)
         try writer["Names"].writeList(value.names, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["NextToken"].write(value.nextToken)
@@ -2144,8 +2763,10 @@ extension GetCanaryRunsInput {
 
     static func write(value: GetCanaryRunsInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["DryRunId"].write(value.dryRunId)
         try writer["MaxResults"].write(value.maxResults)
         try writer["NextToken"].write(value.nextToken)
+        try writer["RunType"].write(value.runType)
     }
 }
 
@@ -2176,6 +2797,26 @@ extension ListGroupsInput {
     }
 }
 
+extension StartCanaryDryRunInput {
+
+    static func write(value: StartCanaryDryRunInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ArtifactConfig"].write(value.artifactConfig, with: SyntheticsClientTypes.ArtifactConfigInput.write(value:to:))
+        try writer["ArtifactS3Location"].write(value.artifactS3Location)
+        try writer["BrowserConfigs"].writeList(value.browserConfigs, memberWritingClosure: SyntheticsClientTypes.BrowserConfig.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Code"].write(value.code, with: SyntheticsClientTypes.CanaryCodeInput.write(value:to:))
+        try writer["ExecutionRoleArn"].write(value.executionRoleArn)
+        try writer["FailureRetentionPeriodInDays"].write(value.failureRetentionPeriodInDays)
+        try writer["ProvisionedResourceCleanup"].write(value.provisionedResourceCleanup)
+        try writer["RunConfig"].write(value.runConfig, with: SyntheticsClientTypes.CanaryRunConfigInput.write(value:to:))
+        try writer["RuntimeVersion"].write(value.runtimeVersion)
+        try writer["SuccessRetentionPeriodInDays"].write(value.successRetentionPeriodInDays)
+        try writer["VisualReference"].write(value.visualReference, with: SyntheticsClientTypes.VisualReferenceInput.write(value:to:))
+        try writer["VisualReferences"].writeList(value.visualReferences, memberWritingClosure: SyntheticsClientTypes.VisualReferenceInput.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["VpcConfig"].write(value.vpcConfig, with: SyntheticsClientTypes.VpcConfigInput.write(value:to:))
+    }
+}
+
 extension TagResourceInput {
 
     static func write(value: TagResourceInput?, to writer: SmithyJSON.Writer) throws {
@@ -2188,17 +2829,23 @@ extension UpdateCanaryInput {
 
     static func write(value: UpdateCanaryInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["AddReplicaLocations"].writeList(value.addReplicaLocations, memberWritingClosure: SyntheticsClientTypes.AddReplicaLocationInput.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["ArtifactConfig"].write(value.artifactConfig, with: SyntheticsClientTypes.ArtifactConfigInput.write(value:to:))
         try writer["ArtifactS3Location"].write(value.artifactS3Location)
+        try writer["BrowserConfigs"].writeList(value.browserConfigs, memberWritingClosure: SyntheticsClientTypes.BrowserConfig.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["Code"].write(value.code, with: SyntheticsClientTypes.CanaryCodeInput.write(value:to:))
+        try writer["DryRunId"].write(value.dryRunId)
         try writer["ExecutionRoleArn"].write(value.executionRoleArn)
         try writer["FailureRetentionPeriodInDays"].write(value.failureRetentionPeriodInDays)
+        try writer["KmsKeyArn"].write(value.kmsKeyArn)
         try writer["ProvisionedResourceCleanup"].write(value.provisionedResourceCleanup)
+        try writer["RemoveReplicaLocations"].writeList(value.removeReplicaLocations, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["RunConfig"].write(value.runConfig, with: SyntheticsClientTypes.CanaryRunConfigInput.write(value:to:))
         try writer["RuntimeVersion"].write(value.runtimeVersion)
         try writer["Schedule"].write(value.schedule, with: SyntheticsClientTypes.CanaryScheduleInput.write(value:to:))
         try writer["SuccessRetentionPeriodInDays"].write(value.successRetentionPeriodInDays)
         try writer["VisualReference"].write(value.visualReference, with: SyntheticsClientTypes.VisualReferenceInput.write(value:to:))
+        try writer["VisualReferences"].writeList(value.visualReferences, memberWritingClosure: SyntheticsClientTypes.VisualReferenceInput.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["VpcConfig"].write(value.vpcConfig, with: SyntheticsClientTypes.VpcConfigInput.write(value:to:))
     }
 }
@@ -2389,6 +3036,18 @@ extension StartCanaryOutput {
     }
 }
 
+extension StartCanaryDryRunOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> StartCanaryDryRunOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = StartCanaryDryRunOutput()
+        value.dryRunConfig = try reader["DryRunConfig"].readIfPresent(with: SyntheticsClientTypes.DryRunConfigOutput.read(from:))
+        return value
+    }
+}
+
 extension StopCanaryOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> StopCanaryOutput {
@@ -2422,7 +3081,7 @@ enum AssociateResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -2440,7 +3099,7 @@ enum CreateCanaryOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2456,7 +3115,7 @@ enum CreateGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -2473,7 +3132,7 @@ enum DeleteCanaryOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -2490,7 +3149,7 @@ enum DeleteGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -2507,7 +3166,7 @@ enum DescribeCanariesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2522,7 +3181,7 @@ enum DescribeCanariesLastRunOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2537,7 +3196,7 @@ enum DescribeRuntimeVersionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2552,7 +3211,7 @@ enum DisassociateResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -2569,7 +3228,7 @@ enum GetCanaryOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2584,7 +3243,7 @@ enum GetCanaryRunsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2600,7 +3259,7 @@ enum GetGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -2617,7 +3276,7 @@ enum ListAssociatedGroupsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2633,7 +3292,7 @@ enum ListGroupResourcesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -2650,7 +3309,7 @@ enum ListGroupsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2665,7 +3324,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -2683,9 +3342,27 @@ enum StartCanaryOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum StartCanaryDryRunOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -2700,7 +3377,7 @@ enum StopCanaryOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -2717,7 +3394,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -2735,7 +3412,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -2753,9 +3430,10 @@ enum UpdateCanaryOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "RequestEntityTooLargeException": return try RequestEntityTooLargeException.makeError(baseError: baseError)
@@ -2766,35 +3444,9 @@ enum UpdateCanaryOutputError {
     }
 }
 
-extension ValidationException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
-        let reader = baseError.errorBodyReader
-        var value = ValidationException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ServiceQuotaExceededException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
-        let reader = baseError.errorBodyReader
-        var value = ServiceQuotaExceededException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension ConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
         let reader = baseError.errorBodyReader
         var value = ConflictException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -2807,7 +3459,7 @@ extension ConflictException {
 
 extension InternalServerException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
         let reader = baseError.errorBodyReader
         var value = InternalServerException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -2820,7 +3472,7 @@ extension InternalServerException {
 
 extension ResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
         var value = ResourceNotFoundException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -2831,9 +3483,35 @@ extension ResourceNotFoundException {
     }
 }
 
+extension ServiceQuotaExceededException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
+        let reader = baseError.errorBodyReader
+        var value = ServiceQuotaExceededException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ValidationException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
+        let reader = baseError.errorBodyReader
+        var value = ValidationException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension RequestEntityTooLargeException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> RequestEntityTooLargeException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> RequestEntityTooLargeException {
         let reader = baseError.errorBodyReader
         var value = RequestEntityTooLargeException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -2844,22 +3522,9 @@ extension RequestEntityTooLargeException {
     }
 }
 
-extension InternalFailureException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalFailureException {
-        let reader = baseError.errorBodyReader
-        var value = InternalFailureException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension BadRequestException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> BadRequestException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> BadRequestException {
         let reader = baseError.errorBodyReader
         var value = BadRequestException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -2870,11 +3535,11 @@ extension BadRequestException {
     }
 }
 
-extension TooManyRequestsException {
+extension InternalFailureException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> TooManyRequestsException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalFailureException {
         let reader = baseError.errorBodyReader
-        var value = TooManyRequestsException()
+        var value = InternalFailureException()
         value.properties.message = try reader["Message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -2885,13 +3550,99 @@ extension TooManyRequestsException {
 
 extension NotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> NotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> NotFoundException {
         let reader = baseError.errorBodyReader
         var value = NotFoundException()
         value.properties.message = try reader["Message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
+        return value
+    }
+}
+
+extension TooManyRequestsException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> TooManyRequestsException {
+        let reader = baseError.errorBodyReader
+        var value = TooManyRequestsException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension AccessDeniedException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
+        let reader = baseError.errorBodyReader
+        var value = AccessDeniedException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension SyntheticsClientTypes.AddReplicaLocationInput {
+
+    static func write(value: SyntheticsClientTypes.AddReplicaLocationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["KmsKeyArn"].write(value.kmsKeyArn)
+        try writer["Location"].write(value.location)
+        try writer["VpcConfig"].write(value.vpcConfig, with: SyntheticsClientTypes.VpcConfigInput.write(value:to:))
+    }
+}
+
+extension SyntheticsClientTypes.ArtifactConfigInput {
+
+    static func write(value: SyntheticsClientTypes.ArtifactConfigInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["S3Encryption"].write(value.s3Encryption, with: SyntheticsClientTypes.S3EncryptionConfig.write(value:to:))
+    }
+}
+
+extension SyntheticsClientTypes.ArtifactConfigOutput {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SyntheticsClientTypes.ArtifactConfigOutput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SyntheticsClientTypes.ArtifactConfigOutput()
+        value.s3Encryption = try reader["S3Encryption"].readIfPresent(with: SyntheticsClientTypes.S3EncryptionConfig.read(from:))
+        return value
+    }
+}
+
+extension SyntheticsClientTypes.BaseScreenshot {
+
+    static func write(value: SyntheticsClientTypes.BaseScreenshot?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["IgnoreCoordinates"].writeList(value.ignoreCoordinates, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["ScreenshotName"].write(value.screenshotName)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SyntheticsClientTypes.BaseScreenshot {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SyntheticsClientTypes.BaseScreenshot()
+        value.screenshotName = try reader["ScreenshotName"].readIfPresent() ?? ""
+        value.ignoreCoordinates = try reader["IgnoreCoordinates"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension SyntheticsClientTypes.BrowserConfig {
+
+    static func write(value: SyntheticsClientTypes.BrowserConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["BrowserType"].write(value.browserType)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SyntheticsClientTypes.BrowserConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SyntheticsClientTypes.BrowserConfig()
+        value.browserType = try reader["BrowserType"].readIfPresent()
         return value
     }
 }
@@ -2917,124 +3668,29 @@ extension SyntheticsClientTypes.Canary {
         value.vpcConfig = try reader["VpcConfig"].readIfPresent(with: SyntheticsClientTypes.VpcConfigOutput.read(from:))
         value.visualReference = try reader["VisualReference"].readIfPresent(with: SyntheticsClientTypes.VisualReferenceOutput.read(from:))
         value.provisionedResourceCleanup = try reader["ProvisionedResourceCleanup"].readIfPresent()
+        value.browserConfigs = try reader["BrowserConfigs"].readListIfPresent(memberReadingClosure: SyntheticsClientTypes.BrowserConfig.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.engineConfigs = try reader["EngineConfigs"].readListIfPresent(memberReadingClosure: SyntheticsClientTypes.EngineConfig.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.visualReferences = try reader["VisualReferences"].readListIfPresent(memberReadingClosure: SyntheticsClientTypes.VisualReferenceOutput.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.multiLocationConfig = try reader["MultiLocationConfig"].readIfPresent(with: SyntheticsClientTypes.MultiLocationConfig.read(from:))
         value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.artifactConfig = try reader["ArtifactConfig"].readIfPresent(with: SyntheticsClientTypes.ArtifactConfigOutput.read(from:))
-        return value
-    }
-}
-
-extension SyntheticsClientTypes.ArtifactConfigOutput {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SyntheticsClientTypes.ArtifactConfigOutput {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SyntheticsClientTypes.ArtifactConfigOutput()
-        value.s3Encryption = try reader["S3Encryption"].readIfPresent(with: SyntheticsClientTypes.S3EncryptionConfig.read(from:))
-        return value
-    }
-}
-
-extension SyntheticsClientTypes.S3EncryptionConfig {
-
-    static func write(value: SyntheticsClientTypes.S3EncryptionConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["EncryptionMode"].write(value.encryptionMode)
-        try writer["KmsKeyArn"].write(value.kmsKeyArn)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SyntheticsClientTypes.S3EncryptionConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SyntheticsClientTypes.S3EncryptionConfig()
-        value.encryptionMode = try reader["EncryptionMode"].readIfPresent()
         value.kmsKeyArn = try reader["KmsKeyArn"].readIfPresent()
+        value.dryRunConfig = try reader["DryRunConfig"].readIfPresent(with: SyntheticsClientTypes.DryRunConfigOutput.read(from:))
         return value
     }
 }
 
-extension SyntheticsClientTypes.VisualReferenceOutput {
+extension SyntheticsClientTypes.CanaryCodeInput {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> SyntheticsClientTypes.VisualReferenceOutput {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SyntheticsClientTypes.VisualReferenceOutput()
-        value.baseScreenshots = try reader["BaseScreenshots"].readListIfPresent(memberReadingClosure: SyntheticsClientTypes.BaseScreenshot.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.baseCanaryRunId = try reader["BaseCanaryRunId"].readIfPresent()
-        return value
-    }
-}
-
-extension SyntheticsClientTypes.BaseScreenshot {
-
-    static func write(value: SyntheticsClientTypes.BaseScreenshot?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: SyntheticsClientTypes.CanaryCodeInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["IgnoreCoordinates"].writeList(value.ignoreCoordinates, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["ScreenshotName"].write(value.screenshotName)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SyntheticsClientTypes.BaseScreenshot {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SyntheticsClientTypes.BaseScreenshot()
-        value.screenshotName = try reader["ScreenshotName"].readIfPresent() ?? ""
-        value.ignoreCoordinates = try reader["IgnoreCoordinates"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension SyntheticsClientTypes.VpcConfigOutput {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SyntheticsClientTypes.VpcConfigOutput {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SyntheticsClientTypes.VpcConfigOutput()
-        value.vpcId = try reader["VpcId"].readIfPresent()
-        value.subnetIds = try reader["SubnetIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.securityGroupIds = try reader["SecurityGroupIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension SyntheticsClientTypes.CanaryTimeline {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SyntheticsClientTypes.CanaryTimeline {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SyntheticsClientTypes.CanaryTimeline()
-        value.created = try reader["Created"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lastModified = try reader["LastModified"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lastStarted = try reader["LastStarted"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lastStopped = try reader["LastStopped"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        return value
-    }
-}
-
-extension SyntheticsClientTypes.CanaryStatus {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SyntheticsClientTypes.CanaryStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SyntheticsClientTypes.CanaryStatus()
-        value.state = try reader["State"].readIfPresent()
-        value.stateReason = try reader["StateReason"].readIfPresent()
-        value.stateReasonCode = try reader["StateReasonCode"].readIfPresent()
-        return value
-    }
-}
-
-extension SyntheticsClientTypes.CanaryRunConfigOutput {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SyntheticsClientTypes.CanaryRunConfigOutput {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SyntheticsClientTypes.CanaryRunConfigOutput()
-        value.timeoutInSeconds = try reader["TimeoutInSeconds"].readIfPresent()
-        value.memoryInMB = try reader["MemoryInMB"].readIfPresent()
-        value.activeTracing = try reader["ActiveTracing"].readIfPresent()
-        return value
-    }
-}
-
-extension SyntheticsClientTypes.CanaryScheduleOutput {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SyntheticsClientTypes.CanaryScheduleOutput {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SyntheticsClientTypes.CanaryScheduleOutput()
-        value.expression = try reader["Expression"].readIfPresent()
-        value.durationInSeconds = try reader["DurationInSeconds"].readIfPresent()
-        return value
+        try writer["BlueprintTypes"].writeList(value.blueprintTypes, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Dependencies"].writeList(value.dependencies, memberWritingClosure: SyntheticsClientTypes.Dependency.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Handler"].write(value.handler)
+        try writer["S3Bucket"].write(value.s3Bucket)
+        try writer["S3Key"].write(value.s3Key)
+        try writer["S3Version"].write(value.s3Version)
+        try writer["ZipFile"].write(value.zipFile)
     }
 }
 
@@ -3045,21 +3701,18 @@ extension SyntheticsClientTypes.CanaryCodeOutput {
         var value = SyntheticsClientTypes.CanaryCodeOutput()
         value.sourceLocationArn = try reader["SourceLocationArn"].readIfPresent()
         value.handler = try reader["Handler"].readIfPresent()
+        value.blueprintTypes = try reader["BlueprintTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.dependencies = try reader["Dependencies"].readListIfPresent(memberReadingClosure: SyntheticsClientTypes.Dependency.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
 
-extension SyntheticsClientTypes.Group {
+extension SyntheticsClientTypes.CanaryDryRunConfigOutput {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> SyntheticsClientTypes.Group {
+    static func read(from reader: SmithyJSON.Reader) throws -> SyntheticsClientTypes.CanaryDryRunConfigOutput {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SyntheticsClientTypes.Group()
-        value.id = try reader["Id"].readIfPresent()
-        value.name = try reader["Name"].readIfPresent()
-        value.arn = try reader["Arn"].readIfPresent()
-        value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.createdTime = try reader["CreatedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lastModifiedTime = try reader["LastModifiedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        var value = SyntheticsClientTypes.CanaryDryRunConfigOutput()
+        value.dryRunId = try reader["DryRunId"].readIfPresent()
         return value
     }
 }
@@ -3081,21 +3734,40 @@ extension SyntheticsClientTypes.CanaryRun {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         var value = SyntheticsClientTypes.CanaryRun()
         value.id = try reader["Id"].readIfPresent()
+        value.scheduledRunId = try reader["ScheduledRunId"].readIfPresent()
+        value.retryAttempt = try reader["RetryAttempt"].readIfPresent()
         value.name = try reader["Name"].readIfPresent()
         value.status = try reader["Status"].readIfPresent(with: SyntheticsClientTypes.CanaryRunStatus.read(from:))
         value.timeline = try reader["Timeline"].readIfPresent(with: SyntheticsClientTypes.CanaryRunTimeline.read(from:))
         value.artifactS3Location = try reader["ArtifactS3Location"].readIfPresent()
+        value.dryRunConfig = try reader["DryRunConfig"].readIfPresent(with: SyntheticsClientTypes.CanaryDryRunConfigOutput.read(from:))
+        value.browserType = try reader["BrowserType"].readIfPresent()
+        value.location = try reader["Location"].readIfPresent()
         return value
     }
 }
 
-extension SyntheticsClientTypes.CanaryRunTimeline {
+extension SyntheticsClientTypes.CanaryRunConfigInput {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> SyntheticsClientTypes.CanaryRunTimeline {
+    static func write(value: SyntheticsClientTypes.CanaryRunConfigInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ActiveTracing"].write(value.activeTracing)
+        try writer["EnvironmentVariables"].writeMap(value.environmentVariables, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["EphemeralStorage"].write(value.ephemeralStorage)
+        try writer["MemoryInMB"].write(value.memoryInMB)
+        try writer["TimeoutInSeconds"].write(value.timeoutInSeconds)
+    }
+}
+
+extension SyntheticsClientTypes.CanaryRunConfigOutput {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SyntheticsClientTypes.CanaryRunConfigOutput {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SyntheticsClientTypes.CanaryRunTimeline()
-        value.started = try reader["Started"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.completed = try reader["Completed"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        var value = SyntheticsClientTypes.CanaryRunConfigOutput()
+        value.timeoutInSeconds = try reader["TimeoutInSeconds"].readIfPresent()
+        value.memoryInMB = try reader["MemoryInMB"].readIfPresent()
+        value.activeTracing = try reader["ActiveTracing"].readIfPresent()
+        value.ephemeralStorage = try reader["EphemeralStorage"].readIfPresent()
         return value
     }
 }
@@ -3108,6 +3780,189 @@ extension SyntheticsClientTypes.CanaryRunStatus {
         value.state = try reader["State"].readIfPresent()
         value.stateReason = try reader["StateReason"].readIfPresent()
         value.stateReasonCode = try reader["StateReasonCode"].readIfPresent()
+        value.testResult = try reader["TestResult"].readIfPresent()
+        return value
+    }
+}
+
+extension SyntheticsClientTypes.CanaryRunTimeline {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SyntheticsClientTypes.CanaryRunTimeline {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SyntheticsClientTypes.CanaryRunTimeline()
+        value.started = try reader["Started"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.completed = try reader["Completed"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.metricTimestampForRunAndRetries = try reader["MetricTimestampForRunAndRetries"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension SyntheticsClientTypes.CanaryScheduleInput {
+
+    static func write(value: SyntheticsClientTypes.CanaryScheduleInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DurationInSeconds"].write(value.durationInSeconds)
+        try writer["Expression"].write(value.expression)
+        try writer["RetryConfig"].write(value.retryConfig, with: SyntheticsClientTypes.RetryConfigInput.write(value:to:))
+    }
+}
+
+extension SyntheticsClientTypes.CanaryScheduleOutput {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SyntheticsClientTypes.CanaryScheduleOutput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SyntheticsClientTypes.CanaryScheduleOutput()
+        value.expression = try reader["Expression"].readIfPresent()
+        value.durationInSeconds = try reader["DurationInSeconds"].readIfPresent()
+        value.retryConfig = try reader["RetryConfig"].readIfPresent(with: SyntheticsClientTypes.RetryConfigOutput.read(from:))
+        return value
+    }
+}
+
+extension SyntheticsClientTypes.CanaryStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SyntheticsClientTypes.CanaryStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SyntheticsClientTypes.CanaryStatus()
+        value.state = try reader["State"].readIfPresent()
+        value.stateReason = try reader["StateReason"].readIfPresent()
+        value.stateReasonCode = try reader["StateReasonCode"].readIfPresent()
+        return value
+    }
+}
+
+extension SyntheticsClientTypes.CanaryTimeline {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SyntheticsClientTypes.CanaryTimeline {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SyntheticsClientTypes.CanaryTimeline()
+        value.created = try reader["Created"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastModified = try reader["LastModified"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastStarted = try reader["LastStarted"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastStopped = try reader["LastStopped"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension SyntheticsClientTypes.Dependency {
+
+    static func write(value: SyntheticsClientTypes.Dependency?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Reference"].write(value.reference)
+        try writer["Type"].write(value.type)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SyntheticsClientTypes.Dependency {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SyntheticsClientTypes.Dependency()
+        value.type = try reader["Type"].readIfPresent()
+        value.reference = try reader["Reference"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension SyntheticsClientTypes.DryRunConfigOutput {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SyntheticsClientTypes.DryRunConfigOutput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SyntheticsClientTypes.DryRunConfigOutput()
+        value.dryRunId = try reader["DryRunId"].readIfPresent()
+        value.lastDryRunExecutionStatus = try reader["LastDryRunExecutionStatus"].readIfPresent()
+        return value
+    }
+}
+
+extension SyntheticsClientTypes.EngineConfig {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SyntheticsClientTypes.EngineConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SyntheticsClientTypes.EngineConfig()
+        value.engineArn = try reader["EngineArn"].readIfPresent()
+        value.browserType = try reader["BrowserType"].readIfPresent()
+        return value
+    }
+}
+
+extension SyntheticsClientTypes.Group {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SyntheticsClientTypes.Group {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SyntheticsClientTypes.Group()
+        value.id = try reader["Id"].readIfPresent()
+        value.name = try reader["Name"].readIfPresent()
+        value.arn = try reader["Arn"].readIfPresent()
+        value.tags = try reader["Tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.createdTime = try reader["CreatedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastModifiedTime = try reader["LastModifiedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension SyntheticsClientTypes.GroupSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SyntheticsClientTypes.GroupSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SyntheticsClientTypes.GroupSummary()
+        value.id = try reader["Id"].readIfPresent()
+        value.name = try reader["Name"].readIfPresent()
+        value.arn = try reader["Arn"].readIfPresent()
+        return value
+    }
+}
+
+extension SyntheticsClientTypes.MultiLocationConfig {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SyntheticsClientTypes.MultiLocationConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SyntheticsClientTypes.MultiLocationConfig()
+        value.locationType = try reader["LocationType"].readIfPresent()
+        value.primaryLocation = try reader["PrimaryLocation"].readIfPresent()
+        value.replicas = try reader["Replicas"].readListIfPresent(memberReadingClosure: SyntheticsClientTypes.Replica.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.replicationState = try reader["ReplicationState"].readIfPresent()
+        return value
+    }
+}
+
+extension SyntheticsClientTypes.Replica {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SyntheticsClientTypes.Replica {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SyntheticsClientTypes.Replica()
+        value.location = try reader["Location"].readIfPresent()
+        value.replicationStatus = try reader["ReplicationStatus"].readIfPresent(with: SyntheticsClientTypes.ReplicationStatus.read(from:))
+        value.canaryState = try reader["CanaryState"].readIfPresent()
+        value.lastModified = try reader["LastModified"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.vpcConfig = try reader["VpcConfig"].readIfPresent(with: SyntheticsClientTypes.VpcConfigOutput.read(from:))
+        return value
+    }
+}
+
+extension SyntheticsClientTypes.ReplicationStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SyntheticsClientTypes.ReplicationStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SyntheticsClientTypes.ReplicationStatus()
+        value.state = try reader["State"].readIfPresent()
+        value.stateReason = try reader["StateReason"].readIfPresent()
+        value.stateReasonCode = try reader["StateReasonCode"].readIfPresent()
+        return value
+    }
+}
+
+extension SyntheticsClientTypes.RetryConfigInput {
+
+    static func write(value: SyntheticsClientTypes.RetryConfigInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["MaxRetries"].write(value.maxRetries)
+    }
+}
+
+extension SyntheticsClientTypes.RetryConfigOutput {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SyntheticsClientTypes.RetryConfigOutput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SyntheticsClientTypes.RetryConfigOutput()
+        value.maxRetries = try reader["MaxRetries"].readIfPresent()
         return value
     }
 }
@@ -3125,64 +3980,20 @@ extension SyntheticsClientTypes.RuntimeVersion {
     }
 }
 
-extension SyntheticsClientTypes.GroupSummary {
+extension SyntheticsClientTypes.S3EncryptionConfig {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> SyntheticsClientTypes.GroupSummary {
+    static func write(value: SyntheticsClientTypes.S3EncryptionConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["EncryptionMode"].write(value.encryptionMode)
+        try writer["KmsKeyArn"].write(value.kmsKeyArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SyntheticsClientTypes.S3EncryptionConfig {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SyntheticsClientTypes.GroupSummary()
-        value.id = try reader["Id"].readIfPresent()
-        value.name = try reader["Name"].readIfPresent()
-        value.arn = try reader["Arn"].readIfPresent()
+        var value = SyntheticsClientTypes.S3EncryptionConfig()
+        value.encryptionMode = try reader["EncryptionMode"].readIfPresent()
+        value.kmsKeyArn = try reader["KmsKeyArn"].readIfPresent()
         return value
-    }
-}
-
-extension SyntheticsClientTypes.CanaryCodeInput {
-
-    static func write(value: SyntheticsClientTypes.CanaryCodeInput?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Handler"].write(value.handler)
-        try writer["S3Bucket"].write(value.s3Bucket)
-        try writer["S3Key"].write(value.s3Key)
-        try writer["S3Version"].write(value.s3Version)
-        try writer["ZipFile"].write(value.zipFile)
-    }
-}
-
-extension SyntheticsClientTypes.CanaryScheduleInput {
-
-    static func write(value: SyntheticsClientTypes.CanaryScheduleInput?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["DurationInSeconds"].write(value.durationInSeconds)
-        try writer["Expression"].write(value.expression)
-    }
-}
-
-extension SyntheticsClientTypes.CanaryRunConfigInput {
-
-    static func write(value: SyntheticsClientTypes.CanaryRunConfigInput?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ActiveTracing"].write(value.activeTracing)
-        try writer["EnvironmentVariables"].writeMap(value.environmentVariables, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["MemoryInMB"].write(value.memoryInMB)
-        try writer["TimeoutInSeconds"].write(value.timeoutInSeconds)
-    }
-}
-
-extension SyntheticsClientTypes.VpcConfigInput {
-
-    static func write(value: SyntheticsClientTypes.VpcConfigInput?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["SecurityGroupIds"].writeList(value.securityGroupIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["SubnetIds"].writeList(value.subnetIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension SyntheticsClientTypes.ArtifactConfigInput {
-
-    static func write(value: SyntheticsClientTypes.ArtifactConfigInput?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["S3Encryption"].write(value.s3Encryption, with: SyntheticsClientTypes.S3EncryptionConfig.write(value:to:))
     }
 }
 
@@ -3192,6 +4003,42 @@ extension SyntheticsClientTypes.VisualReferenceInput {
         guard let value else { return }
         try writer["BaseCanaryRunId"].write(value.baseCanaryRunId)
         try writer["BaseScreenshots"].writeList(value.baseScreenshots, memberWritingClosure: SyntheticsClientTypes.BaseScreenshot.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["BrowserType"].write(value.browserType)
+    }
+}
+
+extension SyntheticsClientTypes.VisualReferenceOutput {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SyntheticsClientTypes.VisualReferenceOutput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SyntheticsClientTypes.VisualReferenceOutput()
+        value.baseScreenshots = try reader["BaseScreenshots"].readListIfPresent(memberReadingClosure: SyntheticsClientTypes.BaseScreenshot.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.baseCanaryRunId = try reader["BaseCanaryRunId"].readIfPresent()
+        value.browserType = try reader["BrowserType"].readIfPresent()
+        return value
+    }
+}
+
+extension SyntheticsClientTypes.VpcConfigInput {
+
+    static func write(value: SyntheticsClientTypes.VpcConfigInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Ipv6AllowedForDualStack"].write(value.ipv6AllowedForDualStack)
+        try writer["SecurityGroupIds"].writeList(value.securityGroupIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["SubnetIds"].writeList(value.subnetIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension SyntheticsClientTypes.VpcConfigOutput {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SyntheticsClientTypes.VpcConfigOutput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SyntheticsClientTypes.VpcConfigOutput()
+        value.vpcId = try reader["VpcId"].readIfPresent()
+        value.subnetIds = try reader["SubnetIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.securityGroupIds = try reader["SecurityGroupIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.ipv6AllowedForDualStack = try reader["Ipv6AllowedForDualStack"].readIfPresent()
+        return value
     }
 }
 

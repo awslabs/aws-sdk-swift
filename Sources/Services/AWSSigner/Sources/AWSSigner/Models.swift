@@ -23,8 +23,8 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.ReadingClosureBox
 @_spi(SmithyTimestamps) import struct SmithyTimestamps.TimestampFormatter
@@ -46,9 +46,9 @@ public struct RevokeSigningProfileOutput: Swift.Sendable {
 }
 
 /// You do not have sufficient access to perform this action.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var code: Swift.String? = nil
         public internal(set) var message: Swift.String? = nil
     }
@@ -58,24 +58,23 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
     }
 }
 
 /// The resource encountered a conflicting state.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var code: Swift.String? = nil
         public internal(set) var message: Swift.String? = nil
     }
@@ -85,24 +84,23 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
     }
 }
 
 /// An internal error occurred.
-public struct InternalServiceErrorException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServiceErrorException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var code: Swift.String? = nil
         public internal(set) var message: Swift.String? = nil
     }
@@ -112,24 +110,23 @@ public struct InternalServiceErrorException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
     }
 }
 
 /// A specified resource could not be found.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var code: Swift.String? = nil
         public internal(set) var message: Swift.String? = nil
     }
@@ -139,24 +136,23 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
     }
 }
 
 /// The client is making a request that exceeds service limits.
-public struct ServiceLimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceLimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var code: Swift.String? = nil
         public internal(set) var message: Swift.String? = nil
     }
@@ -166,24 +162,23 @@ public struct ServiceLimitExceededException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
     }
 }
 
 /// The allowed number of job-signing requests has been exceeded. This error supersedes the error ThrottlingException.
-public struct TooManyRequestsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TooManyRequestsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var code: Swift.String? = nil
         public internal(set) var message: Swift.String? = nil
     }
@@ -193,24 +188,23 @@ public struct TooManyRequestsException: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
     }
 }
 
 /// You signing certificate could not be validated.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var code: Swift.String? = nil
         public internal(set) var message: Swift.String? = nil
     }
@@ -220,22 +214,21 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
     }
 }
 
 public struct AddProfilePermissionInput: Swift.Sendable {
-    /// For cross-account signing. Grant a designated account permission to perform one or more of the following actions. Each action is associated with a specific API's operations. For more information about cross-account signing, see [Using cross-account signing with signing profiles](https://docs.aws.amazon.com/signer/latest/developerguide/signing-profile-cross-account.html) in the AWS Signer Developer Guide. You can designate the following actions to an account.
+    /// For cross-account signing. Grant a designated account permission to perform one or more of the following actions. Each action is associated with a specific API's operations. For more information about cross-account signing, see [Using cross-account signing with signing profiles](http://docs.aws.amazon.com/signer/latest/developerguide/signing-profile-cross-account.html) in the AWS Signer Developer Guide. You can designate the following actions to an account.
     ///
     /// * signer:StartSigningJob. This action isn't supported for container image workflows. For details, see [StartSigningJob].
     ///
@@ -267,8 +260,7 @@ public struct AddProfilePermissionInput: Swift.Sendable {
         profileVersion: Swift.String? = nil,
         revisionId: Swift.String? = nil,
         statementId: Swift.String? = nil
-    )
-    {
+    ) {
         self.action = action
         self.principal = principal
         self.profileName = profileName
@@ -284,16 +276,15 @@ public struct AddProfilePermissionOutput: Swift.Sendable {
 
     public init(
         revisionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.revisionId = revisionId
     }
 }
 
 /// The request contains invalid parameters for the ARN or tags. This exception also occurs when you call a tagging API on a cancelled signing profile.
-public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var code: Swift.String? = nil
         public internal(set) var message: Swift.String? = nil
     }
@@ -303,15 +294,14 @@ public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
     }
@@ -324,8 +314,7 @@ public struct CancelSigningProfileInput: Swift.Sendable {
 
     public init(
         profileName: Swift.String? = nil
-    )
-    {
+    ) {
         self.profileName = profileName
     }
 }
@@ -363,8 +352,7 @@ public struct DescribeSigningJobInput: Swift.Sendable {
 
     public init(
         jobId: Swift.String? = nil
-    )
-    {
+    ) {
         self.jobId = jobId
     }
 }
@@ -439,8 +427,7 @@ extension SignerClientTypes {
         public init(
             encryptionAlgorithm: SignerClientTypes.EncryptionAlgorithm? = nil,
             hashAlgorithm: SignerClientTypes.HashAlgorithm? = nil
-        )
-        {
+        ) {
             self.encryptionAlgorithm = encryptionAlgorithm
             self.hashAlgorithm = hashAlgorithm
         }
@@ -491,8 +478,7 @@ extension SignerClientTypes {
         public init(
             signingConfiguration: SignerClientTypes.SigningConfigurationOverrides? = nil,
             signingImageFormat: SignerClientTypes.ImageFormat? = nil
-        )
-        {
+        ) {
             self.signingConfiguration = signingConfiguration
             self.signingImageFormat = signingImageFormat
         }
@@ -514,8 +500,7 @@ extension SignerClientTypes {
             reason: Swift.String? = nil,
             revokedAt: Foundation.Date? = nil,
             revokedBy: Swift.String? = nil
-        )
-        {
+        ) {
             self.reason = reason
             self.revokedAt = revokedAt
             self.revokedBy = revokedBy
@@ -535,8 +520,7 @@ extension SignerClientTypes {
         public init(
             bucketName: Swift.String? = nil,
             key: Swift.String? = nil
-        )
-        {
+        ) {
             self.bucketName = bucketName
             self.key = key
         }
@@ -552,8 +536,7 @@ extension SignerClientTypes {
 
         public init(
             s3: SignerClientTypes.S3SignedObject? = nil
-        )
-        {
+        ) {
             self.s3 = s3
         }
     }
@@ -569,8 +552,7 @@ extension SignerClientTypes {
 
         public init(
             certificateArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.certificateArn = certificateArn
         }
     }
@@ -594,8 +576,7 @@ extension SignerClientTypes {
             bucketName: Swift.String? = nil,
             key: Swift.String? = nil,
             version: Swift.String? = nil
-        )
-        {
+        ) {
             self.bucketName = bucketName
             self.key = key
             self.version = version
@@ -612,8 +593,7 @@ extension SignerClientTypes {
 
         public init(
             s3: SignerClientTypes.S3Source? = nil
-        )
-        {
+        ) {
             self.s3 = s3
         }
     }
@@ -711,8 +691,7 @@ public struct DescribeSigningJobOutput: Swift.Sendable {
         source: SignerClientTypes.Source? = nil,
         status: SignerClientTypes.SigningStatus? = nil,
         statusReason: Swift.String? = nil
-    )
-    {
+    ) {
         self.completedAt = completedAt
         self.createdAt = createdAt
         self.jobId = jobId
@@ -747,8 +726,7 @@ extension SignerClientTypes {
         public init(
             bucketName: Swift.String? = nil,
             `prefix`: Swift.String? = nil
-        )
-        {
+        ) {
             self.bucketName = bucketName
             self.`prefix` = `prefix`
         }
@@ -764,8 +742,7 @@ extension SignerClientTypes {
 
         public init(
             s3: SignerClientTypes.S3Destination? = nil
-        )
-        {
+        ) {
             self.s3 = s3
         }
     }
@@ -785,8 +762,7 @@ extension SignerClientTypes {
         public init(
             allowedValues: [SignerClientTypes.EncryptionAlgorithm]? = nil,
             defaultValue: SignerClientTypes.EncryptionAlgorithm? = nil
-        )
-        {
+        ) {
             self.allowedValues = allowedValues
             self.defaultValue = defaultValue
         }
@@ -826,8 +802,7 @@ public struct GetRevocationStatusInput: Swift.Sendable {
         platformId: Swift.String? = nil,
         profileVersionArn: Swift.String? = nil,
         signatureTimestamp: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.certificateHashes = certificateHashes
         self.jobArn = jobArn
         self.platformId = platformId
@@ -842,8 +817,7 @@ public struct GetRevocationStatusOutput: Swift.Sendable {
 
     public init(
         revokedEntities: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.revokedEntities = revokedEntities
     }
 }
@@ -855,8 +829,7 @@ public struct GetSigningPlatformInput: Swift.Sendable {
 
     public init(
         platformId: Swift.String? = nil
-    )
-    {
+    ) {
         self.platformId = platformId
     }
 }
@@ -875,8 +848,7 @@ extension SignerClientTypes {
         public init(
             allowedValues: [SignerClientTypes.HashAlgorithm]? = nil,
             defaultValue: SignerClientTypes.HashAlgorithm? = nil
-        )
-        {
+        ) {
             self.allowedValues = allowedValues
             self.defaultValue = defaultValue
         }
@@ -897,8 +869,7 @@ extension SignerClientTypes {
         public init(
             encryptionAlgorithmOptions: SignerClientTypes.EncryptionAlgorithmOptions? = nil,
             hashAlgorithmOptions: SignerClientTypes.HashAlgorithmOptions? = nil
-        )
-        {
+        ) {
             self.encryptionAlgorithmOptions = encryptionAlgorithmOptions
             self.hashAlgorithmOptions = hashAlgorithmOptions
         }
@@ -919,8 +890,7 @@ extension SignerClientTypes {
         public init(
             defaultFormat: SignerClientTypes.ImageFormat? = nil,
             supportedFormats: [SignerClientTypes.ImageFormat]? = nil
-        )
-        {
+        ) {
             self.defaultFormat = defaultFormat
             self.supportedFormats = supportedFormats
         }
@@ -957,8 +927,7 @@ public struct GetSigningPlatformOutput: Swift.Sendable {
         signingConfiguration: SignerClientTypes.SigningConfiguration? = nil,
         signingImageFormat: SignerClientTypes.SigningImageFormat? = nil,
         target: Swift.String? = nil
-    )
-    {
+    ) {
         self.category = category
         self.displayName = displayName
         self.maxSizeInMB = maxSizeInMB
@@ -981,8 +950,7 @@ public struct GetSigningProfileInput: Swift.Sendable {
     public init(
         profileName: Swift.String? = nil,
         profileOwner: Swift.String? = nil
-    )
-    {
+    ) {
         self.profileName = profileName
         self.profileOwner = profileOwner
     }
@@ -1003,8 +971,7 @@ extension SignerClientTypes {
             revocationEffectiveFrom: Foundation.Date? = nil,
             revokedAt: Foundation.Date? = nil,
             revokedBy: Swift.String? = nil
-        )
-        {
+        ) {
             self.revocationEffectiveFrom = revocationEffectiveFrom
             self.revokedAt = revokedAt
             self.revokedBy = revokedBy
@@ -1056,8 +1023,7 @@ extension SignerClientTypes {
         public init(
             type: SignerClientTypes.ValidityType? = nil,
             value: Swift.Int = 0
-        )
-        {
+        ) {
             self.type = type
             self.value = value
         }
@@ -1141,8 +1107,7 @@ public struct GetSigningProfileOutput: Swift.Sendable {
         status: SignerClientTypes.SigningProfileStatus? = nil,
         statusReason: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.overrides = overrides
         self.platformDisplayName = platformDisplayName
@@ -1170,8 +1135,7 @@ public struct ListProfilePermissionsInput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         profileName: Swift.String? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.profileName = profileName
     }
@@ -1195,8 +1159,7 @@ extension SignerClientTypes {
             principal: Swift.String? = nil,
             profileVersion: Swift.String? = nil,
             statementId: Swift.String? = nil
-        )
-        {
+        ) {
             self.action = action
             self.principal = principal
             self.profileVersion = profileVersion
@@ -1220,8 +1183,7 @@ public struct ListProfilePermissionsOutput: Swift.Sendable {
         permissions: [SignerClientTypes.Permission]? = nil,
         policySizeBytes: Swift.Int = 0,
         revisionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.permissions = permissions
         self.policySizeBytes = policySizeBytes
@@ -1259,8 +1221,7 @@ public struct ListSigningJobsInput: Swift.Sendable {
         signatureExpiresAfter: Foundation.Date? = nil,
         signatureExpiresBefore: Foundation.Date? = nil,
         status: SignerClientTypes.SigningStatus? = nil
-    )
-    {
+    ) {
         self.isRevoked = isRevoked
         self.jobInvoker = jobInvoker
         self.maxResults = maxResults
@@ -1321,8 +1282,7 @@ extension SignerClientTypes {
             signingMaterial: SignerClientTypes.SigningMaterial? = nil,
             source: SignerClientTypes.Source? = nil,
             status: SignerClientTypes.SigningStatus? = nil
-        )
-        {
+        ) {
             self.createdAt = createdAt
             self.isRevoked = isRevoked
             self.jobId = jobId
@@ -1350,8 +1310,7 @@ public struct ListSigningJobsOutput: Swift.Sendable {
     public init(
         jobs: [SignerClientTypes.SigningJob]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.jobs = jobs
         self.nextToken = nextToken
     }
@@ -1375,8 +1334,7 @@ public struct ListSigningPlatformsInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         partner: Swift.String? = nil,
         target: Swift.String? = nil
-    )
-    {
+    ) {
         self.category = category
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -1418,8 +1376,7 @@ extension SignerClientTypes {
             signingConfiguration: SignerClientTypes.SigningConfiguration? = nil,
             signingImageFormat: SignerClientTypes.SigningImageFormat? = nil,
             target: Swift.String? = nil
-        )
-        {
+        ) {
             self.category = category
             self.displayName = displayName
             self.maxSizeInMB = maxSizeInMB
@@ -1442,8 +1399,7 @@ public struct ListSigningPlatformsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         platforms: [SignerClientTypes.SigningPlatform]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.platforms = platforms
     }
@@ -1467,8 +1423,7 @@ public struct ListSigningProfilesInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         platformId: Swift.String? = nil,
         statuses: [SignerClientTypes.SigningProfileStatus]? = nil
-    )
-    {
+    ) {
         self.includeCanceled = includeCanceled
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -1516,8 +1471,7 @@ extension SignerClientTypes {
             signingParameters: [Swift.String: Swift.String]? = nil,
             status: SignerClientTypes.SigningProfileStatus? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.platformDisplayName = platformDisplayName
             self.platformId = platformId
@@ -1542,17 +1496,16 @@ public struct ListSigningProfilesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         profiles: [SignerClientTypes.SigningProfile]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.profiles = profiles
     }
 }
 
 /// The signing profile was not found.
-public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var code: Swift.String? = nil
         public internal(set) var message: Swift.String? = nil
     }
@@ -1562,15 +1515,14 @@ public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
     }
@@ -1583,8 +1535,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -1595,8 +1546,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -1627,8 +1577,7 @@ public struct PutSigningProfileInput: Swift.Sendable {
         signingMaterial: SignerClientTypes.SigningMaterial? = nil,
         signingParameters: [Swift.String: Swift.String]? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.overrides = overrides
         self.platformId = platformId
         self.profileName = profileName
@@ -1651,8 +1600,7 @@ public struct PutSigningProfileOutput: Swift.Sendable {
         arn: Swift.String? = nil,
         profileVersion: Swift.String? = nil,
         profileVersionArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.profileVersion = profileVersion
         self.profileVersionArn = profileVersionArn
@@ -1674,8 +1622,7 @@ public struct RemoveProfilePermissionInput: Swift.Sendable {
         profileName: Swift.String? = nil,
         revisionId: Swift.String? = nil,
         statementId: Swift.String? = nil
-    )
-    {
+    ) {
         self.profileName = profileName
         self.revisionId = revisionId
         self.statementId = statementId
@@ -1688,8 +1635,7 @@ public struct RemoveProfilePermissionOutput: Swift.Sendable {
 
     public init(
         revisionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.revisionId = revisionId
     }
 }
@@ -1708,8 +1654,7 @@ public struct RevokeSignatureInput: Swift.Sendable {
         jobId: Swift.String? = nil,
         jobOwner: Swift.String? = nil,
         reason: Swift.String? = nil
-    )
-    {
+    ) {
         self.jobId = jobId
         self.jobOwner = jobOwner
         self.reason = reason
@@ -1735,8 +1680,7 @@ public struct RevokeSigningProfileInput: Swift.Sendable {
         profileName: Swift.String? = nil,
         profileVersion: Swift.String? = nil,
         reason: Swift.String? = nil
-    )
-    {
+    ) {
         self.effectiveTime = effectiveTime
         self.profileName = profileName
         self.profileVersion = profileVersion
@@ -1762,8 +1706,7 @@ public struct SignPayloadInput: Swift.Sendable {
         payloadFormat: Swift.String? = nil,
         profileName: Swift.String? = nil,
         profileOwner: Swift.String? = nil
-    )
-    {
+    ) {
         self.payload = payload
         self.payloadFormat = payloadFormat
         self.profileName = profileName
@@ -1786,8 +1729,7 @@ public struct SignPayloadOutput: Swift.Sendable {
         jobOwner: Swift.String? = nil,
         metadata: [Swift.String: Swift.String]? = nil,
         signature: Foundation.Data? = nil
-    )
-    {
+    ) {
         self.jobId = jobId
         self.jobOwner = jobOwner
         self.metadata = metadata
@@ -1797,9 +1739,9 @@ public struct SignPayloadOutput: Swift.Sendable {
 
 /// The request was denied due to request throttling. Instead of this error, TooManyRequestsException should be used.
 @available(*, deprecated, message: "Instead of this error, TooManyRequestsException should be used.")
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var code: Swift.String? = nil
         public internal(set) var message: Swift.String? = nil
     }
@@ -1809,15 +1751,14 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         code: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.code = code
         self.properties.message = message
     }
@@ -1845,8 +1786,7 @@ public struct StartSigningJobInput: Swift.Sendable {
         profileName: Swift.String? = nil,
         profileOwner: Swift.String? = nil,
         source: SignerClientTypes.Source? = nil
-    )
-    {
+    ) {
         self.clientRequestToken = clientRequestToken
         self.destination = destination
         self.profileName = profileName
@@ -1864,8 +1804,7 @@ public struct StartSigningJobOutput: Swift.Sendable {
     public init(
         jobId: Swift.String? = nil,
         jobOwner: Swift.String? = nil
-    )
-    {
+    ) {
         self.jobId = jobId
         self.jobOwner = jobOwner
     }
@@ -1882,8 +1821,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -1905,8 +1843,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -2622,7 +2559,7 @@ enum AddProfilePermissionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2642,7 +2579,7 @@ enum CancelSigningProfileOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2659,7 +2596,7 @@ enum DescribeSigningJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2676,7 +2613,7 @@ enum GetRevocationStatusOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2693,7 +2630,7 @@ enum GetSigningPlatformOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2710,7 +2647,7 @@ enum GetSigningProfileOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2727,7 +2664,7 @@ enum ListProfilePermissionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2745,7 +2682,7 @@ enum ListSigningJobsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2762,7 +2699,7 @@ enum ListSigningPlatformsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2779,7 +2716,7 @@ enum ListSigningProfilesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2795,7 +2732,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -2812,7 +2749,7 @@ enum PutSigningProfileOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2830,7 +2767,7 @@ enum RemoveProfilePermissionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2849,7 +2786,7 @@ enum RevokeSignatureOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2867,7 +2804,7 @@ enum RevokeSigningProfileOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2885,7 +2822,7 @@ enum SignPayloadOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2903,7 +2840,7 @@ enum StartSigningJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2922,7 +2859,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -2939,7 +2876,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -2951,93 +2888,9 @@ enum UntagResourceOutputError {
     }
 }
 
-extension TooManyRequestsException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> TooManyRequestsException {
-        let reader = baseError.errorBodyReader
-        var value = TooManyRequestsException()
-        value.properties.code = try reader["code"].readIfPresent()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ServiceLimitExceededException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceLimitExceededException {
-        let reader = baseError.errorBodyReader
-        var value = ServiceLimitExceededException()
-        value.properties.code = try reader["code"].readIfPresent()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension InternalServiceErrorException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServiceErrorException {
-        let reader = baseError.errorBodyReader
-        var value = InternalServiceErrorException()
-        value.properties.code = try reader["code"].readIfPresent()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ConflictException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
-        let reader = baseError.errorBodyReader
-        var value = ConflictException()
-        value.properties.code = try reader["code"].readIfPresent()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ValidationException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
-        let reader = baseError.errorBodyReader
-        var value = ValidationException()
-        value.properties.code = try reader["code"].readIfPresent()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ResourceNotFoundException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
-        let reader = baseError.errorBodyReader
-        var value = ResourceNotFoundException()
-        value.properties.code = try reader["code"].readIfPresent()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension AccessDeniedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
         let reader = baseError.errorBodyReader
         var value = AccessDeniedException()
         value.properties.code = try reader["code"].readIfPresent()
@@ -3049,9 +2902,93 @@ extension AccessDeniedException {
     }
 }
 
+extension ConflictException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
+        let reader = baseError.errorBodyReader
+        var value = ConflictException()
+        value.properties.code = try reader["code"].readIfPresent()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension InternalServiceErrorException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServiceErrorException {
+        let reader = baseError.errorBodyReader
+        var value = InternalServiceErrorException()
+        value.properties.code = try reader["code"].readIfPresent()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ResourceNotFoundException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+        let reader = baseError.errorBodyReader
+        var value = ResourceNotFoundException()
+        value.properties.code = try reader["code"].readIfPresent()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ServiceLimitExceededException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceLimitExceededException {
+        let reader = baseError.errorBodyReader
+        var value = ServiceLimitExceededException()
+        value.properties.code = try reader["code"].readIfPresent()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension TooManyRequestsException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> TooManyRequestsException {
+        let reader = baseError.errorBodyReader
+        var value = TooManyRequestsException()
+        value.properties.code = try reader["code"].readIfPresent()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ValidationException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
+        let reader = baseError.errorBodyReader
+        var value = ValidationException()
+        value.properties.code = try reader["code"].readIfPresent()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension BadRequestException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> BadRequestException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> BadRequestException {
         let reader = baseError.errorBodyReader
         var value = BadRequestException()
         value.properties.code = try reader["code"].readIfPresent()
@@ -3065,7 +3002,7 @@ extension BadRequestException {
 
 extension NotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> NotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> NotFoundException {
         let reader = baseError.errorBodyReader
         var value = NotFoundException()
         value.properties.code = try reader["code"].readIfPresent()
@@ -3079,7 +3016,7 @@ extension NotFoundException {
 
 extension ThrottlingException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
         let reader = baseError.errorBodyReader
         var value = ThrottlingException()
         value.properties.code = try reader["code"].readIfPresent()
@@ -3091,17 +3028,65 @@ extension ThrottlingException {
     }
 }
 
-extension SignerClientTypes.Source {
+extension SignerClientTypes.Destination {
 
-    static func write(value: SignerClientTypes.Source?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: SignerClientTypes.Destination?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["s3"].write(value.s3, with: SignerClientTypes.S3Source.write(value:to:))
+        try writer["s3"].write(value.s3, with: SignerClientTypes.S3Destination.write(value:to:))
     }
+}
 
-    static func read(from reader: SmithyJSON.Reader) throws -> SignerClientTypes.Source {
+extension SignerClientTypes.EncryptionAlgorithmOptions {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SignerClientTypes.EncryptionAlgorithmOptions {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SignerClientTypes.Source()
-        value.s3 = try reader["s3"].readIfPresent(with: SignerClientTypes.S3Source.read(from:))
+        var value = SignerClientTypes.EncryptionAlgorithmOptions()
+        value.allowedValues = try reader["allowedValues"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<SignerClientTypes.EncryptionAlgorithm>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.defaultValue = try reader["defaultValue"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension SignerClientTypes.HashAlgorithmOptions {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SignerClientTypes.HashAlgorithmOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SignerClientTypes.HashAlgorithmOptions()
+        value.allowedValues = try reader["allowedValues"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<SignerClientTypes.HashAlgorithm>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.defaultValue = try reader["defaultValue"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension SignerClientTypes.Permission {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SignerClientTypes.Permission {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SignerClientTypes.Permission()
+        value.action = try reader["action"].readIfPresent()
+        value.principal = try reader["principal"].readIfPresent()
+        value.statementId = try reader["statementId"].readIfPresent()
+        value.profileVersion = try reader["profileVersion"].readIfPresent()
+        return value
+    }
+}
+
+extension SignerClientTypes.S3Destination {
+
+    static func write(value: SignerClientTypes.S3Destination?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["bucketName"].write(value.bucketName)
+        try writer["prefix"].write(value.`prefix`)
+    }
+}
+
+extension SignerClientTypes.S3SignedObject {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SignerClientTypes.S3SignedObject {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SignerClientTypes.S3SignedObject()
+        value.bucketName = try reader["bucketName"].readIfPresent()
+        value.key = try reader["key"].readIfPresent()
         return value
     }
 }
@@ -3125,34 +3110,40 @@ extension SignerClientTypes.S3Source {
     }
 }
 
-extension SignerClientTypes.SigningMaterial {
+extension SignerClientTypes.SignatureValidityPeriod {
 
-    static func write(value: SignerClientTypes.SigningMaterial?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: SignerClientTypes.SignatureValidityPeriod?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["certificateArn"].write(value.certificateArn)
+        try writer["type"].write(value.type)
+        try writer["value"].write(value.value)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> SignerClientTypes.SigningMaterial {
+    static func read(from reader: SmithyJSON.Reader) throws -> SignerClientTypes.SignatureValidityPeriod {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SignerClientTypes.SigningMaterial()
-        value.certificateArn = try reader["certificateArn"].readIfPresent() ?? ""
+        var value = SignerClientTypes.SignatureValidityPeriod()
+        value.value = try reader["value"].readIfPresent() ?? 0
+        value.type = try reader["type"].readIfPresent()
         return value
     }
 }
 
-extension SignerClientTypes.SigningPlatformOverrides {
+extension SignerClientTypes.SignedObject {
 
-    static func write(value: SignerClientTypes.SigningPlatformOverrides?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["signingConfiguration"].write(value.signingConfiguration, with: SignerClientTypes.SigningConfigurationOverrides.write(value:to:))
-        try writer["signingImageFormat"].write(value.signingImageFormat)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SignerClientTypes.SigningPlatformOverrides {
+    static func read(from reader: SmithyJSON.Reader) throws -> SignerClientTypes.SignedObject {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SignerClientTypes.SigningPlatformOverrides()
-        value.signingConfiguration = try reader["signingConfiguration"].readIfPresent(with: SignerClientTypes.SigningConfigurationOverrides.read(from:))
-        value.signingImageFormat = try reader["signingImageFormat"].readIfPresent()
+        var value = SignerClientTypes.SignedObject()
+        value.s3 = try reader["s3"].readIfPresent(with: SignerClientTypes.S3SignedObject.read(from:))
+        return value
+    }
+}
+
+extension SignerClientTypes.SigningConfiguration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SignerClientTypes.SigningConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SignerClientTypes.SigningConfiguration()
+        value.encryptionAlgorithmOptions = try reader["encryptionAlgorithmOptions"].readIfPresent(with: SignerClientTypes.EncryptionAlgorithmOptions.read(from:))
+        value.hashAlgorithmOptions = try reader["hashAlgorithmOptions"].readIfPresent(with: SignerClientTypes.HashAlgorithmOptions.read(from:))
         return value
     }
 }
@@ -3174,72 +3165,6 @@ extension SignerClientTypes.SigningConfigurationOverrides {
     }
 }
 
-extension SignerClientTypes.SigningJobRevocationRecord {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SignerClientTypes.SigningJobRevocationRecord {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SignerClientTypes.SigningJobRevocationRecord()
-        value.reason = try reader["reason"].readIfPresent()
-        value.revokedAt = try reader["revokedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.revokedBy = try reader["revokedBy"].readIfPresent()
-        return value
-    }
-}
-
-extension SignerClientTypes.SignedObject {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SignerClientTypes.SignedObject {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SignerClientTypes.SignedObject()
-        value.s3 = try reader["s3"].readIfPresent(with: SignerClientTypes.S3SignedObject.read(from:))
-        return value
-    }
-}
-
-extension SignerClientTypes.S3SignedObject {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SignerClientTypes.S3SignedObject {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SignerClientTypes.S3SignedObject()
-        value.bucketName = try reader["bucketName"].readIfPresent()
-        value.key = try reader["key"].readIfPresent()
-        return value
-    }
-}
-
-extension SignerClientTypes.SigningConfiguration {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SignerClientTypes.SigningConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SignerClientTypes.SigningConfiguration()
-        value.encryptionAlgorithmOptions = try reader["encryptionAlgorithmOptions"].readIfPresent(with: SignerClientTypes.EncryptionAlgorithmOptions.read(from:))
-        value.hashAlgorithmOptions = try reader["hashAlgorithmOptions"].readIfPresent(with: SignerClientTypes.HashAlgorithmOptions.read(from:))
-        return value
-    }
-}
-
-extension SignerClientTypes.HashAlgorithmOptions {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SignerClientTypes.HashAlgorithmOptions {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SignerClientTypes.HashAlgorithmOptions()
-        value.allowedValues = try reader["allowedValues"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<SignerClientTypes.HashAlgorithm>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.defaultValue = try reader["defaultValue"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension SignerClientTypes.EncryptionAlgorithmOptions {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SignerClientTypes.EncryptionAlgorithmOptions {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SignerClientTypes.EncryptionAlgorithmOptions()
-        value.allowedValues = try reader["allowedValues"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<SignerClientTypes.EncryptionAlgorithm>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.defaultValue = try reader["defaultValue"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
 extension SignerClientTypes.SigningImageFormat {
 
     static func read(from reader: SmithyJSON.Reader) throws -> SignerClientTypes.SigningImageFormat {
@@ -3247,48 +3172,6 @@ extension SignerClientTypes.SigningImageFormat {
         var value = SignerClientTypes.SigningImageFormat()
         value.supportedFormats = try reader["supportedFormats"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<SignerClientTypes.ImageFormat>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         value.defaultFormat = try reader["defaultFormat"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension SignerClientTypes.SigningProfileRevocationRecord {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SignerClientTypes.SigningProfileRevocationRecord {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SignerClientTypes.SigningProfileRevocationRecord()
-        value.revocationEffectiveFrom = try reader["revocationEffectiveFrom"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.revokedAt = try reader["revokedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.revokedBy = try reader["revokedBy"].readIfPresent()
-        return value
-    }
-}
-
-extension SignerClientTypes.SignatureValidityPeriod {
-
-    static func write(value: SignerClientTypes.SignatureValidityPeriod?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["type"].write(value.type)
-        try writer["value"].write(value.value)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SignerClientTypes.SignatureValidityPeriod {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SignerClientTypes.SignatureValidityPeriod()
-        value.value = try reader["value"].readIfPresent() ?? 0
-        value.type = try reader["type"].readIfPresent()
-        return value
-    }
-}
-
-extension SignerClientTypes.Permission {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SignerClientTypes.Permission {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SignerClientTypes.Permission()
-        value.action = try reader["action"].readIfPresent()
-        value.principal = try reader["principal"].readIfPresent()
-        value.statementId = try reader["statementId"].readIfPresent()
-        value.profileVersion = try reader["profileVersion"].readIfPresent()
         return value
     }
 }
@@ -3316,6 +3199,33 @@ extension SignerClientTypes.SigningJob {
     }
 }
 
+extension SignerClientTypes.SigningJobRevocationRecord {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SignerClientTypes.SigningJobRevocationRecord {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SignerClientTypes.SigningJobRevocationRecord()
+        value.reason = try reader["reason"].readIfPresent()
+        value.revokedAt = try reader["revokedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.revokedBy = try reader["revokedBy"].readIfPresent()
+        return value
+    }
+}
+
+extension SignerClientTypes.SigningMaterial {
+
+    static func write(value: SignerClientTypes.SigningMaterial?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["certificateArn"].write(value.certificateArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SignerClientTypes.SigningMaterial {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SignerClientTypes.SigningMaterial()
+        value.certificateArn = try reader["certificateArn"].readIfPresent() ?? ""
+        return value
+    }
+}
+
 extension SignerClientTypes.SigningPlatform {
 
     static func read(from reader: SmithyJSON.Reader) throws -> SignerClientTypes.SigningPlatform {
@@ -3330,6 +3240,23 @@ extension SignerClientTypes.SigningPlatform {
         value.signingImageFormat = try reader["signingImageFormat"].readIfPresent(with: SignerClientTypes.SigningImageFormat.read(from:))
         value.maxSizeInMB = try reader["maxSizeInMB"].readIfPresent() ?? 0
         value.revocationSupported = try reader["revocationSupported"].readIfPresent() ?? false
+        return value
+    }
+}
+
+extension SignerClientTypes.SigningPlatformOverrides {
+
+    static func write(value: SignerClientTypes.SigningPlatformOverrides?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["signingConfiguration"].write(value.signingConfiguration, with: SignerClientTypes.SigningConfigurationOverrides.write(value:to:))
+        try writer["signingImageFormat"].write(value.signingImageFormat)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SignerClientTypes.SigningPlatformOverrides {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SignerClientTypes.SigningPlatformOverrides()
+        value.signingConfiguration = try reader["signingConfiguration"].readIfPresent(with: SignerClientTypes.SigningConfigurationOverrides.read(from:))
+        value.signingImageFormat = try reader["signingImageFormat"].readIfPresent()
         return value
     }
 }
@@ -3354,20 +3281,30 @@ extension SignerClientTypes.SigningProfile {
     }
 }
 
-extension SignerClientTypes.Destination {
+extension SignerClientTypes.SigningProfileRevocationRecord {
 
-    static func write(value: SignerClientTypes.Destination?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["s3"].write(value.s3, with: SignerClientTypes.S3Destination.write(value:to:))
+    static func read(from reader: SmithyJSON.Reader) throws -> SignerClientTypes.SigningProfileRevocationRecord {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SignerClientTypes.SigningProfileRevocationRecord()
+        value.revocationEffectiveFrom = try reader["revocationEffectiveFrom"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.revokedAt = try reader["revokedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.revokedBy = try reader["revokedBy"].readIfPresent()
+        return value
     }
 }
 
-extension SignerClientTypes.S3Destination {
+extension SignerClientTypes.Source {
 
-    static func write(value: SignerClientTypes.S3Destination?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: SignerClientTypes.Source?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["bucketName"].write(value.bucketName)
-        try writer["prefix"].write(value.`prefix`)
+        try writer["s3"].write(value.s3, with: SignerClientTypes.S3Source.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SignerClientTypes.Source {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SignerClientTypes.Source()
+        value.s3 = try reader["s3"].readIfPresent(with: SignerClientTypes.S3Source.read(from:))
+        return value
     }
 }
 

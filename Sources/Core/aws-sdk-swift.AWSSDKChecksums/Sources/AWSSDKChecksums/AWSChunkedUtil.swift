@@ -5,17 +5,16 @@
 // SPDX-License-Identifier: Apache-2.0
 //
 
-import struct Smithy.Attributes
-import struct Smithy.AttributeKey
+import struct AwsCommonRuntimeKit.SigningConfig
 import enum Smithy.ByteStream
 import enum Smithy.ClientError
+import class Smithy.Context
+@_spi(SmithyChecksums) import class SmithyChecksums.ChunkedStream
 import struct SmithyHTTPAPI.Headers
 import class SmithyHTTPAPI.HTTPRequestBuilder
-import enum SmithyChecksumsAPI.ChecksumAlgorithm
-import class SmithyChecksums.ChunkedStream
-import AwsCommonRuntimeKit
 
 extension HTTPRequestBuilder {
+
     public func setAwsChunkedHeaders() throws {
 
         // Check if self.body is of the case ByteStream.stream(let stream)
@@ -27,6 +26,8 @@ extension HTTPRequestBuilder {
                 throw ClientError.dataNotFound("Cannot use aws-chunked encoding with an unknown stream length!")
             }
             self.withHeader(name: "X-Amz-Decoded-Content-Length", value: String(decodedContentLength))
+            // Content-Length must not accompany Transfer-Encoding.
+            self.headers.remove(name: "Content-Length")
         } else {
             throw ClientError.dataNotFound("aws-chunked encoding requires a streaming payload!")
         }
@@ -36,17 +37,18 @@ extension HTTPRequestBuilder {
         signingConfig: SigningConfig,
         signature: String,
         trailingHeaders: Headers,
-        checksumString: String? = nil
+        checksumString: String? = nil,
+        context: Smithy.Context
     ) throws {
         switch self.body {
         case .stream(let stream):
-
             let chunkedStream = try ChunkedStream(
                 inputStream: stream,
                 signingConfig: signingConfig,
                 previousSignature: signature,
                 trailingHeaders: trailingHeaders,
-                checksumString: checksumString
+                checksumString: checksumString,
+                context: context
             )
             self.withBody(ByteStream.stream(chunkedStream))
         default:

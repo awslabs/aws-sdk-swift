@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.kinesis#Kinesis_20131202",
+    "modelPath": "codegen/sdk-codegen/aws-models/kinesis.json"
+}

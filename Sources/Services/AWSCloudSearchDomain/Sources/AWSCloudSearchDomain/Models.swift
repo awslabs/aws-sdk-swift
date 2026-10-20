@@ -22,16 +22,16 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 import struct SmithyHTTPAPI.Header
 import struct SmithyHTTPAPI.Headers
 
 /// Information about any problems encountered while processing a search request.
-public struct SearchException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct SearchException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A description of the error returned by the search service.
         public internal(set) var message: Swift.String? = nil
     }
@@ -41,14 +41,13 @@ public struct SearchException: ClientRuntime.ModeledError, AWSClientRuntime.AWSS
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -177,8 +176,7 @@ public struct SearchInput: Swift.Sendable {
         sort: Swift.String? = nil,
         start: Swift.Int? = 0,
         stats: Swift.String? = nil
-    )
-    {
+    ) {
         self.cursor = cursor
         self.expr = expr
         self.facet = facet
@@ -208,8 +206,7 @@ extension CloudSearchDomainClientTypes {
         public init(
             count: Swift.Int = 0,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.count = count
             self.value = value
         }
@@ -225,8 +222,7 @@ extension CloudSearchDomainClientTypes {
 
         public init(
             buckets: [CloudSearchDomainClientTypes.Bucket]? = nil
-        )
-        {
+        ) {
             self.buckets = buckets
         }
     }
@@ -250,8 +246,7 @@ extension CloudSearchDomainClientTypes {
             fields: [Swift.String: [Swift.String]]? = nil,
             highlights: [Swift.String: Swift.String]? = nil,
             id: Swift.String? = nil
-        )
-        {
+        ) {
             self.exprs = exprs
             self.fields = fields
             self.highlights = highlights
@@ -278,8 +273,7 @@ extension CloudSearchDomainClientTypes {
             found: Swift.Int = 0,
             hit: [CloudSearchDomainClientTypes.Hit]? = nil,
             start: Swift.Int = 0
-        )
-        {
+        ) {
             self.cursor = cursor
             self.found = found
             self.hit = hit
@@ -318,8 +312,7 @@ extension CloudSearchDomainClientTypes {
             stddev: Swift.Double = 0.0,
             sum: Swift.Double = 0.0,
             sumOfSquares: Swift.Double = 0.0
-        )
-        {
+        ) {
             self.count = count
             self.max = max
             self.mean = mean
@@ -344,8 +337,7 @@ extension CloudSearchDomainClientTypes {
         public init(
             rid: Swift.String? = nil,
             timems: Swift.Int = 0
-        )
-        {
+        ) {
             self.rid = rid
             self.timems = timems
         }
@@ -368,8 +360,7 @@ public struct SearchOutput: Swift.Sendable {
         hits: CloudSearchDomainClientTypes.Hits? = nil,
         stats: [Swift.String: CloudSearchDomainClientTypes.FieldStats]? = nil,
         status: CloudSearchDomainClientTypes.SearchStatus? = nil
-    )
-    {
+    ) {
         self.facets = facets
         self.hits = hits
         self.stats = stats
@@ -392,8 +383,7 @@ public struct SuggestInput: Swift.Sendable {
         query: Swift.String? = nil,
         size: Swift.Int? = 0,
         suggester: Swift.String? = nil
-    )
-    {
+    ) {
         self.query = query
         self.size = size
         self.suggester = suggester
@@ -412,8 +402,7 @@ extension CloudSearchDomainClientTypes {
         public init(
             rid: Swift.String? = nil,
             timems: Swift.Int = 0
-        )
-        {
+        ) {
             self.rid = rid
             self.timems = timems
         }
@@ -435,8 +424,7 @@ extension CloudSearchDomainClientTypes {
             id: Swift.String? = nil,
             score: Swift.Int = 0,
             suggestion: Swift.String? = nil
-        )
-        {
+        ) {
             self.id = id
             self.score = score
             self.suggestion = suggestion
@@ -459,8 +447,7 @@ extension CloudSearchDomainClientTypes {
             found: Swift.Int = 0,
             query: Swift.String? = nil,
             suggestions: [CloudSearchDomainClientTypes.SuggestionMatch]? = nil
-        )
-        {
+        ) {
             self.found = found
             self.query = query
             self.suggestions = suggestions
@@ -478,17 +465,16 @@ public struct SuggestOutput: Swift.Sendable {
     public init(
         status: CloudSearchDomainClientTypes.SuggestStatus? = nil,
         suggest: CloudSearchDomainClientTypes.SuggestModel? = nil
-    )
-    {
+    ) {
         self.status = status
         self.suggest = suggest
     }
 }
 
 /// Information about any problems encountered while processing an upload request.
-public struct DocumentServiceException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct DocumentServiceException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The description of the errors returned by the document service.
         public internal(set) var message: Swift.String? = nil
         /// The return status of a document upload request, error or success.
@@ -500,15 +486,14 @@ public struct DocumentServiceException: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         status: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.status = status
     }
@@ -559,8 +544,7 @@ public struct UploadDocumentsInput: Swift.Sendable {
     public init(
         contentType: CloudSearchDomainClientTypes.ContentType? = nil,
         documents: Smithy.ByteStream? = nil
-    )
-    {
+    ) {
         self.contentType = contentType
         self.documents = documents
     }
@@ -575,8 +559,7 @@ extension CloudSearchDomainClientTypes {
 
         public init(
             message: Swift.String? = nil
-        )
-        {
+        ) {
             self.message = message
         }
     }
@@ -598,8 +581,7 @@ public struct UploadDocumentsOutput: Swift.Sendable {
         deletes: Swift.Int = 0,
         status: Swift.String? = nil,
         warnings: [CloudSearchDomainClientTypes.DocumentServiceWarning]? = nil
-    )
-    {
+    ) {
         self.adds = adds
         self.deletes = deletes
         self.status = status
@@ -798,7 +780,7 @@ enum SearchOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "SearchException": return try SearchException.makeError(baseError: baseError)
@@ -812,7 +794,7 @@ enum SuggestOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "SearchException": return try SearchException.makeError(baseError: baseError)
@@ -826,7 +808,7 @@ enum UploadDocumentsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "DocumentServiceException": return try DocumentServiceException.makeError(baseError: baseError)
@@ -837,7 +819,7 @@ enum UploadDocumentsOutputError {
 
 extension SearchException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> SearchException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> SearchException {
         let reader = baseError.errorBodyReader
         var value = SearchException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -850,7 +832,7 @@ extension SearchException {
 
 extension DocumentServiceException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> DocumentServiceException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> DocumentServiceException {
         let reader = baseError.errorBodyReader
         var value = DocumentServiceException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -862,39 +844,13 @@ extension DocumentServiceException {
     }
 }
 
-extension CloudSearchDomainClientTypes.SearchStatus {
+extension CloudSearchDomainClientTypes.Bucket {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> CloudSearchDomainClientTypes.SearchStatus {
+    static func read(from reader: SmithyJSON.Reader) throws -> CloudSearchDomainClientTypes.Bucket {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CloudSearchDomainClientTypes.SearchStatus()
-        value.timems = try reader["timems"].readIfPresent() ?? 0
-        value.rid = try reader["rid"].readIfPresent()
-        return value
-    }
-}
-
-extension CloudSearchDomainClientTypes.Hits {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CloudSearchDomainClientTypes.Hits {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CloudSearchDomainClientTypes.Hits()
-        value.found = try reader["found"].readIfPresent() ?? 0
-        value.start = try reader["start"].readIfPresent() ?? 0
-        value.cursor = try reader["cursor"].readIfPresent()
-        value.hit = try reader["hit"].readListIfPresent(memberReadingClosure: CloudSearchDomainClientTypes.Hit.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension CloudSearchDomainClientTypes.Hit {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CloudSearchDomainClientTypes.Hit {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CloudSearchDomainClientTypes.Hit()
-        value.id = try reader["id"].readIfPresent()
-        value.fields = try reader["fields"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.exprs = try reader["exprs"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.highlights = try reader["highlights"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        var value = CloudSearchDomainClientTypes.Bucket()
+        value.value = try reader["value"].readIfPresent()
+        value.count = try reader["count"].readIfPresent() ?? 0
         return value
     }
 }
@@ -909,13 +865,12 @@ extension CloudSearchDomainClientTypes.BucketInfo {
     }
 }
 
-extension CloudSearchDomainClientTypes.Bucket {
+extension CloudSearchDomainClientTypes.DocumentServiceWarning {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> CloudSearchDomainClientTypes.Bucket {
+    static func read(from reader: SmithyJSON.Reader) throws -> CloudSearchDomainClientTypes.DocumentServiceWarning {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CloudSearchDomainClientTypes.Bucket()
-        value.value = try reader["value"].readIfPresent()
-        value.count = try reader["count"].readIfPresent() ?? 0
+        var value = CloudSearchDomainClientTypes.DocumentServiceWarning()
+        value.message = try reader["message"].readIfPresent()
         return value
     }
 }
@@ -937,25 +892,39 @@ extension CloudSearchDomainClientTypes.FieldStats {
     }
 }
 
-extension CloudSearchDomainClientTypes.SuggestStatus {
+extension CloudSearchDomainClientTypes.Hit {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> CloudSearchDomainClientTypes.SuggestStatus {
+    static func read(from reader: SmithyJSON.Reader) throws -> CloudSearchDomainClientTypes.Hit {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CloudSearchDomainClientTypes.SuggestStatus()
-        value.timems = try reader["timems"].readIfPresent() ?? 0
-        value.rid = try reader["rid"].readIfPresent()
+        var value = CloudSearchDomainClientTypes.Hit()
+        value.id = try reader["id"].readIfPresent()
+        value.fields = try reader["fields"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.exprs = try reader["exprs"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.highlights = try reader["highlights"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
 }
 
-extension CloudSearchDomainClientTypes.SuggestModel {
+extension CloudSearchDomainClientTypes.Hits {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> CloudSearchDomainClientTypes.SuggestModel {
+    static func read(from reader: SmithyJSON.Reader) throws -> CloudSearchDomainClientTypes.Hits {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CloudSearchDomainClientTypes.SuggestModel()
-        value.query = try reader["query"].readIfPresent()
+        var value = CloudSearchDomainClientTypes.Hits()
         value.found = try reader["found"].readIfPresent() ?? 0
-        value.suggestions = try reader["suggestions"].readListIfPresent(memberReadingClosure: CloudSearchDomainClientTypes.SuggestionMatch.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.start = try reader["start"].readIfPresent() ?? 0
+        value.cursor = try reader["cursor"].readIfPresent()
+        value.hit = try reader["hit"].readListIfPresent(memberReadingClosure: CloudSearchDomainClientTypes.Hit.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension CloudSearchDomainClientTypes.SearchStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CloudSearchDomainClientTypes.SearchStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CloudSearchDomainClientTypes.SearchStatus()
+        value.timems = try reader["timems"].readIfPresent() ?? 0
+        value.rid = try reader["rid"].readIfPresent()
         return value
     }
 }
@@ -972,12 +941,25 @@ extension CloudSearchDomainClientTypes.SuggestionMatch {
     }
 }
 
-extension CloudSearchDomainClientTypes.DocumentServiceWarning {
+extension CloudSearchDomainClientTypes.SuggestModel {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> CloudSearchDomainClientTypes.DocumentServiceWarning {
+    static func read(from reader: SmithyJSON.Reader) throws -> CloudSearchDomainClientTypes.SuggestModel {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CloudSearchDomainClientTypes.DocumentServiceWarning()
-        value.message = try reader["message"].readIfPresent()
+        var value = CloudSearchDomainClientTypes.SuggestModel()
+        value.query = try reader["query"].readIfPresent()
+        value.found = try reader["found"].readIfPresent() ?? 0
+        value.suggestions = try reader["suggestions"].readListIfPresent(memberReadingClosure: CloudSearchDomainClientTypes.SuggestionMatch.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension CloudSearchDomainClientTypes.SuggestStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CloudSearchDomainClientTypes.SuggestStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CloudSearchDomainClientTypes.SuggestStatus()
+        value.timems = try reader["timems"].readIfPresent() ?? 0
+        value.rid = try reader["rid"].readIfPresent()
         return value
     }
 }

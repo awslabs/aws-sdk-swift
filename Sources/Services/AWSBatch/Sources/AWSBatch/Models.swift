@@ -16,13 +16,14 @@ import enum Smithy.ClientError
 import enum SmithyReadWrite.ReaderError
 @_spi(SmithyReadWrite) import enum SmithyReadWrite.ReadingClosures
 @_spi(SmithyReadWrite) import enum SmithyReadWrite.WritingClosures
+@_spi(SmithyReadWrite) import func SmithyReadWrite.listReadingClosure
 import protocol AWSClientRuntime.AWSServiceError
 import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.ReadingClosureBox
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.WritingClosureBox
@@ -65,8 +66,7 @@ extension BatchClientTypes {
 
         public init(
             size: Swift.Int? = nil
-        )
-        {
+        ) {
             self.size = size
         }
     }
@@ -82,16 +82,19 @@ extension BatchClientTypes {
         public var size: Swift.Int?
         /// A summary of the number of array job children in each available job status. This parameter is returned for parent array jobs.
         public var statusSummary: [Swift.String: Swift.Int]?
+        /// The Unix timestamp (in milliseconds) for when the statusSummary was last updated.
+        public var statusSummaryLastUpdatedAt: Swift.Int?
 
         public init(
             index: Swift.Int? = nil,
             size: Swift.Int? = nil,
-            statusSummary: [Swift.String: Swift.Int]? = nil
-        )
-        {
+            statusSummary: [Swift.String: Swift.Int]? = nil,
+            statusSummaryLastUpdatedAt: Swift.Int? = nil
+        ) {
             self.index = index
             self.size = size
             self.statusSummary = statusSummary
+            self.statusSummaryLastUpdatedAt = statusSummaryLastUpdatedAt
         }
     }
 }
@@ -104,14 +107,21 @@ extension BatchClientTypes {
         public var index: Swift.Int?
         /// The size of the array job. This parameter is returned for parent array jobs.
         public var size: Swift.Int?
+        /// A summary of the number of array job children in each available job status. This parameter is returned for parent array jobs.
+        public var statusSummary: [Swift.String: Swift.Int]?
+        /// The Unix timestamp (in milliseconds) for when the statusSummary was last updated.
+        public var statusSummaryLastUpdatedAt: Swift.Int?
 
         public init(
             index: Swift.Int? = nil,
-            size: Swift.Int? = nil
-        )
-        {
+            size: Swift.Int? = nil,
+            statusSummary: [Swift.String: Swift.Int]? = nil,
+            statusSummaryLastUpdatedAt: Swift.Int? = nil
+        ) {
             self.index = index
             self.size = size
+            self.statusSummary = statusSummary
+            self.statusSummaryLastUpdatedAt = statusSummaryLastUpdatedAt
         }
     }
 }
@@ -160,8 +170,7 @@ extension BatchClientTypes {
             attachmentId: Swift.String? = nil,
             ipv6Address: Swift.String? = nil,
             privateIpv4Address: Swift.String? = nil
-        )
-        {
+        ) {
             self.attachmentId = attachmentId
             self.ipv6Address = ipv6Address
             self.privateIpv4Address = privateIpv4Address
@@ -193,8 +202,7 @@ extension BatchClientTypes {
             networkInterfaces: [BatchClientTypes.NetworkInterface]? = nil,
             reason: Swift.String? = nil,
             taskArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.containerInstanceArn = containerInstanceArn
             self.exitCode = exitCode
             self.logStreamName = logStreamName
@@ -226,8 +234,7 @@ extension BatchClientTypes {
             name: Swift.String? = nil,
             networkInterfaces: [BatchClientTypes.NetworkInterface]? = nil,
             reason: Swift.String? = nil
-        )
-        {
+        ) {
             self.exitCode = exitCode
             self.logStreamName = logStreamName
             self.name = name
@@ -252,8 +259,7 @@ extension BatchClientTypes {
             containerInstanceArn: Swift.String? = nil,
             containers: [BatchClientTypes.AttemptTaskContainerDetails]? = nil,
             taskArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.containerInstanceArn = containerInstanceArn
             self.containers = containers
             self.taskArn = taskArn
@@ -282,8 +288,7 @@ extension BatchClientTypes {
             statusReason: Swift.String? = nil,
             stoppedAt: Swift.Int? = nil,
             taskProperties: [BatchClientTypes.AttemptEcsTaskDetails]? = nil
-        )
-        {
+        ) {
             self.container = container
             self.startedAt = startedAt
             self.statusReason = statusReason
@@ -294,9 +299,9 @@ extension BatchClientTypes {
 }
 
 /// These errors are usually caused by a client action. One example cause is using an action or resource on behalf of a user that doesn't have permissions to use the action or resource. Another cause is specifying an identifier that's not valid.
-public struct ClientException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ClientException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -305,22 +310,21 @@ public struct ClientException: ClientRuntime.ModeledError, AWSClientRuntime.AWSS
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// These errors are usually caused by a server issue.
-public struct ServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -329,14 +333,13 @@ public struct ServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSS
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -346,15 +349,14 @@ public struct CancelJobInput: Swift.Sendable {
     /// The Batch job ID of the job to cancel.
     /// This member is required.
     public var jobId: Swift.String?
-    /// A message to attach to the job that explains the reason for canceling it. This message is returned by future [DescribeJobs] operations on the job. It is also recorded in the Batch activity logs. This parameter has as limit of 1024 characters.
+    /// A message to attach to the job that explains the reason for cancelling it. This message is returned by future [DescribeJobs] operations on the job. It is also recorded in the Batch activity logs. This parameter has a limit of 1024 characters.
     /// This member is required.
     public var reason: Swift.String?
 
     public init(
         jobId: Swift.String? = nil,
         reason: Swift.String? = nil
-    )
-    {
+    ) {
         self.jobId = jobId
         self.reason = reason
     }
@@ -365,12 +367,86 @@ public struct CancelJobOutput: Swift.Sendable {
     public init() { }
 }
 
+/// Specifies the jobs to cancel and the reason for the cancellation.
+public struct CancelJobsInput: Swift.Sendable {
+    /// An array of up to 50 Batch job IDs of the jobs to cancel.
+    /// This member is required.
+    public var jobs: [Swift.String]?
+    /// A message to attach to the job that explains the reason for cancelling it. This message is returned by future [DescribeJobs] operations on the job. It is also recorded in the Batch activity logs. This parameter has a limit of 1024 characters.
+    /// This member is required.
+    public var reason: Swift.String?
+
+    public init(
+        jobs: [Swift.String]? = nil,
+        reason: Swift.String? = nil
+    ) {
+        self.jobs = jobs
+        self.reason = reason
+    }
+}
+
+extension BatchClientTypes {
+
+    /// An object that contains the details of a job that couldn't be cancelled by a CancelJobs operation.
+    public struct CancelJobsErrorDetail: Swift.Sendable {
+        /// An error code that identifies the reason the job couldn't be cancelled. Valid values are:
+        ///
+        /// * ValidationException – A job identifier in the request is malformed or isn't valid.
+        ///
+        /// * ClientException – The request failed because of a client error.
+        ///
+        /// * ThrottlingException – The request was throttled. Retry the request.
+        ///
+        /// * ServerException – An internal error occurred. Retry the request.
+        ///
+        /// * AccessDenied – The caller isn't authorized to perform the action on the specified job.
+        /// This member is required.
+        public var code: Swift.String?
+        /// The Batch job ID of the job that couldn't be cancelled.
+        /// This member is required.
+        public var job: Swift.String?
+        /// A message that describes the reason the job couldn't be cancelled.
+        /// This member is required.
+        public var message: Swift.String?
+
+        public init(
+            code: Swift.String? = nil,
+            job: Swift.String? = nil,
+            message: Swift.String? = nil
+        ) {
+            self.code = code
+            self.job = job
+            self.message = message
+        }
+    }
+}
+
+/// The result of a CancelJobs request, including the jobs whose cancellation request was accepted and the errors for jobs that couldn't be cancelled.
+public struct CancelJobsOutput: Swift.Sendable {
+    /// A list of CancelJobsErrorDetail items, one for each job that couldn't be cancelled. Each item includes the job ID along with a code and message that describe why the job wasn't cancelled.
+    /// This member is required.
+    public var errors: [BatchClientTypes.CancelJobsErrorDetail]?
+    /// A list of the job IDs whose cancellation request was accepted.
+    /// This member is required.
+    public var successful: [Swift.String]?
+
+    public init(
+        errors: [BatchClientTypes.CancelJobsErrorDetail]? = nil,
+        successful: [Swift.String]? = nil
+    ) {
+        self.errors = errors
+        self.successful = successful
+    }
+}
+
 extension BatchClientTypes {
 
     public enum CRAllocationStrategy: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case bestFit
         case bestFitProgressive
+        case bestFitProgressiveOrdered
         case spotCapacityOptimized
+        case spotCapacityOptimizedPrioritized
         case spotPriceCapacityOptimized
         case sdkUnknown(Swift.String)
 
@@ -378,7 +454,9 @@ extension BatchClientTypes {
             return [
                 .bestFit,
                 .bestFitProgressive,
+                .bestFitProgressiveOrdered,
                 .spotCapacityOptimized,
+                .spotCapacityOptimizedPrioritized,
                 .spotPriceCapacityOptimized
             ]
         }
@@ -392,7 +470,9 @@ extension BatchClientTypes {
             switch self {
             case .bestFit: return "BEST_FIT"
             case .bestFitProgressive: return "BEST_FIT_PROGRESSIVE"
+            case .bestFitProgressiveOrdered: return "BEST_FIT_PROGRESSIVE_ORDERED"
             case .spotCapacityOptimized: return "SPOT_CAPACITY_OPTIMIZED"
+            case .spotCapacityOptimizedPrioritized: return "SPOT_CAPACITY_OPTIMIZED_PRIORITIZED"
             case .spotPriceCapacityOptimized: return "SPOT_PRICE_CAPACITY_OPTIMIZED"
             case let .sdkUnknown(s): return s
             }
@@ -402,25 +482,67 @@ extension BatchClientTypes {
 
 extension BatchClientTypes {
 
-    /// Provides information used to select Amazon Machine Images (AMIs) for instances in the compute environment. If Ec2Configuration isn't specified, the default is ECS_AL2 ([Amazon Linux 2](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-optimized_AMI.html#al2ami)). This object isn't applicable to jobs that are running on Fargate resources.
+    /// Provides information used to select Amazon Machine Images (AMIs) for instances in the compute environment. If Ec2Configuration isn't specified, the default is ECS_AL2023 ([Amazon ECS-optimized Amazon Linux 2023](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-optimized_AMI.html)) for EC2 (ECS) compute environments and EKS_AL2023 ([Amazon EKS-optimized Amazon Linux 2023 AMI](https://docs.aws.amazon.com/eks/latest/userguide/eks-optimized-ami.html)) for EKS compute environments. This object isn't applicable to jobs that are running on Fargate resources.
     public struct Ec2Configuration: Swift.Sendable {
-        /// The AMI ID used for instances launched in the compute environment that match the image type. This setting overrides the imageId set in the computeResource object. The AMI that you choose for a compute environment must match the architecture of the instance types that you intend to use for that compute environment. For example, if your compute environment uses A1 instance types, the compute resource AMI that you choose must support ARM instances. Amazon ECS vends both x86 and ARM versions of the Amazon ECS-optimized Amazon Linux 2 AMI. For more information, see [Amazon ECS-optimized Amazon Linux 2 AMI](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-optimized_AMI.html#ecs-optimized-ami-linux-variants.html) in the Amazon Elastic Container Service Developer Guide.
+        /// The status of the Batch-provided default AMIs associated with the imageType. The field only appears after the compute environment has begun scaling instances using the imageType. The field is not present when an image is specified in ComputeResources.imageId (deprecated), the default launch template, or Ec2Configuration.imageIdOverride. The field is also not present when the compute environment has a launch template override. For more information on image selection, see [AMI selection order](https://docs.aws.amazon.com/batch/latest/userguide/ami-selection-order.html). This field is read-only and only appears in the [DescribeComputeEnvironments](https://docs.aws.amazon.com/batch/latest/APIReference/API_DescribeComputeEnvironments.html) response.
+        ///
+        /// * LATEST − Using the most recent AMI supported
+        ///
+        /// * UPDATE_AVAILABLE − An updated AMI is available
+        ///
+        /// * If a compute environment has multiple AMIs for the imageType and any one AMI has UPDATE_AVAILABLE, the status shows UPDATE_AVAILABLE.
+        ///
+        /// * For compute environments that use BEST_FIT as their allocation strategy, you can perform a [blue/green update](https://docs.aws.amazon.com/batch/latest/userguide/blue-green-updates.html) to update the AMI.
+        ///
+        /// * For all other compute environments, you can perform an [AMI version update](https://docs.aws.amazon.com/batch/latest/userguide/managing-ami-versions.html#updating-ami-versions) to update the AMI to the latest version.
+        public var batchImageStatus: Swift.String?
+        /// The AMI ID used for instances launched in the compute environment that match the image type. This setting overrides the imageId set in the computeResource object. The AMI that you choose for a compute environment must match the architecture of the instance types that you intend to use for that compute environment. For example, if your compute environment uses A1 instance types, the compute resource AMI that you choose must support ARM instances. Amazon ECS vends both x86 and ARM versions of the Amazon ECS-optimized Amazon Linux 2023 AMI. For more information, see [Amazon ECS-optimized Amazon Linux 2023 AMI](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-optimized_AMI.html#ecs-optimized-ami-linux-variants.html) in the Amazon Elastic Container Service Developer Guide.
         public var imageIdOverride: Swift.String?
         /// The Kubernetes version for the compute environment. If you don't specify a value, the latest version that Batch supports is used.
         public var imageKubernetesVersion: Swift.String?
-        /// The image type to match with the instance type to select an AMI. The supported values are different for ECS and EKS resources. ECS If the imageIdOverride parameter isn't specified, then a recent [Amazon ECS-optimized Amazon Linux 2 AMI](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-optimized_AMI.html#al2ami) (ECS_AL2) is used. If a new image type is specified in an update, but neither an imageId nor a imageIdOverride parameter is specified, then the latest Amazon ECS optimized AMI for that image type that's supported by Batch is used. ECS_AL2 [Amazon Linux 2](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-optimized_AMI.html#al2ami): Default for all non-GPU instance families. ECS_AL2_NVIDIA [Amazon Linux 2 (GPU)](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-optimized_AMI.html#gpuami): Default for all GPU instance families (for example P4 and G4) and can be used for all non Amazon Web Services Graviton-based instance types. ECS_AL2023 [Amazon Linux 2023](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-optimized_AMI.html): Batch supports Amazon Linux 2023. Amazon Linux 2023 does not support A1 instances. ECS_AL1 [Amazon Linux](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-optimized_AMI.html#alami). Amazon Linux has reached the end-of-life of standard support. For more information, see [Amazon Linux AMI](http://aws.amazon.com/amazon-linux-ami/). EKS If the imageIdOverride parameter isn't specified, then a recent [Amazon EKS-optimized Amazon Linux AMI](https://docs.aws.amazon.com/eks/latest/userguide/eks-optimized-ami.html) (EKS_AL2) is used. If a new image type is specified in an update, but neither an imageId nor a imageIdOverride parameter is specified, then the latest Amazon EKS optimized AMI for that image type that Batch supports is used. EKS_AL2 [Amazon Linux 2](https://docs.aws.amazon.com/eks/latest/userguide/eks-optimized-ami.html): Default for all non-GPU instance families. EKS_AL2_NVIDIA [Amazon Linux 2 (accelerated)](https://docs.aws.amazon.com/eks/latest/userguide/eks-optimized-ami.html): Default for all GPU instance families (for example, P4 and G4) and can be used for all non Amazon Web Services Graviton-based instance types.
+        /// The image type to match with the instance type to select an AMI. The supported values are different for ECS and EKS resources. ECS If the imageIdOverride parameter isn't specified, then a recent [Amazon ECS-optimized Amazon Linux 2023 AMI](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-optimized_AMI.html) (ECS_AL2023) is used. If a new image type is specified in an update, but neither an imageId nor a imageIdOverride parameter is specified, then the latest Amazon ECS optimized AMI for that image type that's supported by Batch is used. Amazon Web Services is ending support for Amazon ECS Amazon Linux 2-optimized and accelerated AMIs on June 30, 2026. On January 12, 2026, Batch changed the default AMI for new Amazon ECS compute environments from Amazon Linux 2 to Amazon Linux 2023. Effective June 30, 2026, Batch will block creation of new Amazon ECS compute environments using Batch-provided Amazon Linux 2 AMIs. We strongly recommend migrating your existing Batch Amazon ECS compute environments to Amazon Linux 2023 prior to June 30, 2026. For more information on upgrading from AL2 to AL2023, see [How to migrate from ECS AL2 to ECS AL2023](https://docs.aws.amazon.com/batch/latest/userguide/ecs-migration-2023.html) in the Batch User Guide. ECS_AL2 [Amazon Linux 2](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-optimized_AMI.html): Used for non-GPU instance families. ECS_AL2_NVIDIA [Amazon Linux 2 (GPU)](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-optimized_AMI.html#gpuami): Used for GPU instance families (for example P4 and G4) and non Amazon Web Services Graviton-based instance types. ECS_AL2023 [Amazon Linux 2023](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-optimized_AMI.html): Default for all non-GPU instance families. Amazon Linux 2023 does not support A1 instances. ECS_AL2023_NVIDIA [Amazon Linux 2023 (GPU)](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-optimized_AMI.html#gpuami): Default for all GPU instance families and can be used for all non Amazon Web Services Graviton-based instance types. ECS_AL2023_NVIDIA doesn't support p3 and g3 instance types. EKS If the imageIdOverride parameter isn't specified, then a recent [Amazon EKS-optimized Amazon Linux 2023 AMI](https://docs.aws.amazon.com/eks/latest/userguide/eks-optimized-ami.html) (EKS_AL2023) is used. If a new image type is specified in an update, but neither an imageId nor a imageIdOverride parameter is specified, then the latest Amazon EKS optimized AMI for that image type that Batch supports is used. Amazon Linux 2023 AMIs are the default on Batch for Amazon EKS. Amazon Web Services ended support for Amazon EKS AL2-optimized and AL2-accelerated AMIs on November 26, 2025. Batch Amazon EKS compute environments using Amazon Linux 2 will no longer receive software updates, security patches, or bug fixes from Amazon Web Services. We recommend migrating to Amazon Linux 2023. For more information on upgrading from AL2 to AL2023, see [How to upgrade from EKS AL2 to EKS AL2023](https://docs.aws.amazon.com/batch/latest/userguide/eks-migration-2023.html) in the Batch User Guide. EKS_AL2 [Amazon Linux 2](https://docs.aws.amazon.com/eks/latest/userguide/eks-optimized-ami.html): Used for non-GPU instance families. EKS_AL2_NVIDIA [Amazon Linux 2 (accelerated)](https://docs.aws.amazon.com/eks/latest/userguide/eks-optimized-ami.html): Used for GPU instance families (for example, P4 and G4) and can be used for all non Amazon Web Services Graviton-based instance types. EKS_AL2023 [Amazon Linux 2023](https://docs.aws.amazon.com/eks/latest/userguide/eks-optimized-ami.html): Default for non-GPU instance families. Amazon Linux 2023 does not support A1 instances. EKS_AL2023_NVIDIA [Amazon Linux 2023 (accelerated)](https://docs.aws.amazon.com/eks/latest/userguide/eks-optimized-ami.html): Default for GPU instance families and can be used for all non Amazon Web Services Graviton-based instance types.
         /// This member is required.
         public var imageType: Swift.String?
 
         public init(
+            batchImageStatus: Swift.String? = nil,
             imageIdOverride: Swift.String? = nil,
             imageKubernetesVersion: Swift.String? = nil,
             imageType: Swift.String? = nil
-        )
-        {
+        ) {
+            self.batchImageStatus = batchImageStatus
             self.imageIdOverride = imageIdOverride
             self.imageKubernetesVersion = imageKubernetesVersion
             self.imageType = imageType
+        }
+    }
+}
+
+extension BatchClientTypes {
+
+    public enum UserdataType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case eksBootstrapSh
+        case eksNodeadm
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [UserdataType] {
+            return [
+                .eksBootstrapSh,
+                .eksNodeadm
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .eksBootstrapSh: return "EKS_BOOTSTRAP_SH"
+            case .eksNodeadm: return "EKS_NODEADM"
+            case let .sdkUnknown(s): return s
+            }
         }
     }
 }
@@ -433,16 +555,18 @@ extension BatchClientTypes {
         public var launchTemplateId: Swift.String?
         /// The name of the launch template. Note: If you specify the launchTemplateName you can't specify the launchTemplateId as well.
         public var launchTemplateName: Swift.String?
-        /// The instance type or family that this this override launch template should be applied to. This parameter is required when defining a launch template override. Information included in this parameter must meet the following requirements:
+        /// The instance type or family that this override launch template should be applied to. This parameter is required when defining a launch template override. Information included in this parameter must meet the following requirements:
         ///
         /// * Must be a valid Amazon EC2 instance type or family.
         ///
-        /// * optimal isn't allowed.
+        /// * The following Batch InstanceTypes are not allowed: optimal, default_x86_64, and default_arm64.
         ///
         /// * targetInstanceTypes can target only instance types and families that are included within the [ComputeResource.instanceTypes](https://docs.aws.amazon.com/batch/latest/APIReference/API_ComputeResource.html#Batch-Type-ComputeResource-instanceTypes) set. targetInstanceTypes doesn't need to include all of the instances from the instanceType set, but at least a subset. For example, if ComputeResource.instanceTypes includes [m5, g5], targetInstanceTypes can include [m5.2xlarge] and [m5.large] but not [c5.large].
         ///
         /// * targetInstanceTypes included within the same launch template override or across launch template overrides can't overlap for the same compute environment. For example, you can't define one launch template override to target an instance family and another define an instance type within this same family.
         public var targetInstanceTypes: [Swift.String]?
+        /// The EKS node initialization process to use. You only need to specify this value if you are using a custom AMI. The default value is EKS_BOOTSTRAP_SH. If imageType is a custom AMI based on EKS_AL2023 or EKS_AL2023_NVIDIA then you must choose EKS_NODEADM.
+        public var userdataType: BatchClientTypes.UserdataType?
         /// The version number of the launch template, $Default, or $Latest. If the value is $Default, the default version of the launch template is used. If the value is $Latest, the latest version of the launch template is used. If the AMI ID that's used in a compute environment is from the launch template, the AMI isn't changed when the compute environment is updated. It's only changed if the updateToLatestImageVersion parameter for the compute environment is set to true. During an infrastructure update, if either $Default or $Latest is specified, Batch re-evaluates the launch template version, and it might use a different version of the launch template. This is the case even if the launch template isn't specified in the update. When updating a compute environment, changing the launch template requires an infrastructure update of the compute environment. For more information, see [Updating compute environments](https://docs.aws.amazon.com/batch/latest/userguide/updating-compute-environments.html) in the Batch User Guide. Default: $Default Latest: $Latest
         public var version: Swift.String?
 
@@ -450,12 +574,13 @@ extension BatchClientTypes {
             launchTemplateId: Swift.String? = nil,
             launchTemplateName: Swift.String? = nil,
             targetInstanceTypes: [Swift.String]? = nil,
+            userdataType: BatchClientTypes.UserdataType? = nil,
             version: Swift.String? = nil
-        )
-        {
+        ) {
             self.launchTemplateId = launchTemplateId
             self.launchTemplateName = launchTemplateName
             self.targetInstanceTypes = targetInstanceTypes
+            self.userdataType = userdataType
             self.version = version
         }
     }
@@ -471,6 +596,8 @@ extension BatchClientTypes {
         public var launchTemplateName: Swift.String?
         /// A launch template to use in place of the default launch template. You must specify either the launch template ID or launch template name in the request, but not both. You can specify up to ten (10) launch template overrides that are associated to unique instance types or families for each compute environment. To unset all override templates for a compute environment, you can pass an empty array to the [UpdateComputeEnvironment.overrides](https://docs.aws.amazon.com/batch/latest/APIReference/API_UpdateComputeEnvironment.html) parameter, or not include the overrides parameter when submitting the UpdateComputeEnvironment API operation.
         public var overrides: [BatchClientTypes.LaunchTemplateSpecificationOverride]?
+        /// The EKS node initialization process to use. You only need to specify this value if you are using a custom AMI. The default value is EKS_BOOTSTRAP_SH. If imageType is a custom AMI based on EKS_AL2023 or EKS_AL2023_NVIDIA then you must choose EKS_NODEADM.
+        public var userdataType: BatchClientTypes.UserdataType?
         /// The version number of the launch template, $Default, or $Latest. If the value is $Default, the default version of the launch template is used. If the value is $Latest, the latest version of the launch template is used. If the AMI ID that's used in a compute environment is from the launch template, the AMI isn't changed when the compute environment is updated. It's only changed if the updateToLatestImageVersion parameter for the compute environment is set to true. During an infrastructure update, if either $Default or $Latest is specified, Batch re-evaluates the launch template version, and it might use a different version of the launch template. This is the case even if the launch template isn't specified in the update. When updating a compute environment, changing the launch template requires an infrastructure update of the compute environment. For more information, see [Updating compute environments](https://docs.aws.amazon.com/batch/latest/userguide/updating-compute-environments.html) in the Batch User Guide. Default: $Default Latest: $Latest
         public var version: Swift.String?
 
@@ -478,13 +605,231 @@ extension BatchClientTypes {
             launchTemplateId: Swift.String? = nil,
             launchTemplateName: Swift.String? = nil,
             overrides: [BatchClientTypes.LaunchTemplateSpecificationOverride]? = nil,
+            userdataType: BatchClientTypes.UserdataType? = nil,
             version: Swift.String? = nil
-        )
-        {
+        ) {
             self.launchTemplateId = launchTemplateId
             self.launchTemplateName = launchTemplateName
             self.overrides = overrides
+            self.userdataType = userdataType
             self.version = version
+        }
+    }
+}
+
+extension BatchClientTypes {
+
+    /// The infrastructure optimization configuration for an Amazon ECS Managed Instances capacity provider. Specifies the idle-instance scale-in behavior.
+    public struct InfrastructureOptimization: Swift.Sendable {
+        /// The number of seconds an instance can remain idle before it is terminated. Valid values are -1 or 0 to 3600. Use -1 as a special value to disable scale-in (instances are never terminated for being idle). If not specified, a default value applies.
+        public var scaleInAfter: Swift.Int?
+
+        public init(
+            scaleInAfter: Swift.Int? = nil
+        ) {
+            self.scaleInAfter = scaleInAfter
+        }
+    }
+}
+
+extension BatchClientTypes {
+
+    /// The capacity reservation configuration for Amazon ECS Managed Instances. Use this to target On-Demand Capacity Reservations or Reserved Instances.
+    public struct CapacityReservationRequest: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the capacity reservation group to target.
+        public var reservationGroupArn: Swift.String?
+        /// The capacity reservation preference. Valid values:
+        ///
+        /// * RESERVATIONS_ONLY — Use only capacity reservations.
+        ///
+        /// * RESERVATIONS_FIRST — Prefer capacity reservations but fall back to On-Demand if unavailable.
+        ///
+        /// * RESERVATIONS_EXCLUDED — Do not use capacity reservations.
+        public var reservationPreference: Swift.String?
+
+        public init(
+            reservationGroupArn: Swift.String? = nil,
+            reservationPreference: Swift.String? = nil
+        ) {
+            self.reservationGroupArn = reservationGroupArn
+            self.reservationPreference = reservationPreference
+        }
+    }
+}
+
+extension BatchClientTypes {
+
+    /// The instance type requirements for the Amazon ECS Managed Instances capacity provider. Use this to specify which Amazon EC2 instance types or instance families Amazon ECS can launch.
+    public struct InstanceRequirementsRequest: Swift.Sendable {
+        /// A list of specific instance types or instance families that Amazon ECS can launch (for example, m5.large or g5). When specified, only these instance types are used.
+        public var allowedInstanceTypes: [Swift.String]?
+
+        public init(
+            allowedInstanceTypes: [Swift.String]? = nil
+        ) {
+            self.allowedInstanceTypes = allowedInstanceTypes
+        }
+    }
+}
+
+extension BatchClientTypes {
+
+    /// The local storage configuration for Amazon ECS Managed Instances.
+    public struct ManagedInstancesLocalStorageConfiguration: Swift.Sendable {
+        /// Specifies whether instance store volumes (local NVMe SSDs) are available to containers. When enabled, containers can use the instance store for high-performance temporary storage.
+        public var useLocalStorage: Swift.Bool?
+
+        public init(
+            useLocalStorage: Swift.Bool? = nil
+        ) {
+            self.useLocalStorage = useLocalStorage
+        }
+    }
+}
+
+extension BatchClientTypes {
+
+    /// The network configuration for Amazon ECS Managed Instances. Specifies the VPC subnets and security groups where instances are launched.
+    public struct ManagedInstancesNetworkConfiguration: Swift.Sendable {
+        /// The VPC security groups to associate with the managed instances.
+        /// This member is required.
+        public var securityGroups: [Swift.String]?
+        /// The VPC subnets where managed instances are launched. If your subnets don't provide public IP addresses, they must have a NAT gateway for outbound internet access.
+        /// This member is required.
+        public var subnets: [Swift.String]?
+
+        public init(
+            securityGroups: [Swift.String]? = nil,
+            subnets: [Swift.String]? = nil
+        ) {
+            self.securityGroups = securityGroups
+            self.subnets = subnets
+        }
+    }
+}
+
+extension BatchClientTypes {
+
+    /// The storage configuration for Amazon ECS Managed Instances.
+    public struct ManagedInstancesStorageConfiguration: Swift.Sendable {
+        /// The size of the root EBS volume in GiB for the managed instances.
+        public var storageSizeGiB: Swift.Int?
+
+        public init(
+            storageSizeGiB: Swift.Int? = nil
+        ) {
+            self.storageSizeGiB = storageSizeGiB
+        }
+    }
+}
+
+extension BatchClientTypes {
+
+    /// The instance launch configuration for an Amazon ECS Managed Instances capacity provider. Specifies the instance profile, networking, instance selection constraints, capacity pricing model, storage, and monitoring settings.
+    public struct InstanceLaunchTemplate: Swift.Sendable {
+        /// The capacity pricing model for the managed instances. Valid values:
+        ///
+        /// * ON_DEMAND (default) — On-Demand pricing.
+        ///
+        /// * SPOT — Spot Instances, which can provide significant cost savings for fault-tolerant workloads.
+        public var capacityOptionType: Swift.String?
+        /// The capacity reservation configuration for the managed instances. Use this to target On-Demand Capacity Reservations or Reserved Instances for predictable capacity and cost optimization.
+        public var capacityReservations: BatchClientTypes.CapacityReservationRequest?
+        /// The Amazon Resource Name (ARN) of the Amazon EC2 instance profile for the managed instances. The instance profile must use the AmazonECSInstanceRolePolicyForManagedInstances managed policy with a trust policy for ec2.amazonaws.com.
+        /// This member is required.
+        public var ec2InstanceProfileArn: Swift.String?
+        /// Specifies whether FIPS 140-2 validated cryptographic modules are enabled on the managed instances. Not available in all Regions.
+        public var fipsEnabled: Swift.Bool?
+        /// Specifies whether instance tags are accessible from the instance metadata service (IMDS). If not specified, instance tags are not accessible from IMDS.
+        public var instanceMetadataTagsPropagation: Swift.Bool?
+        /// The instance type requirements for the capacity provider. Use this to constrain which Amazon EC2 instance types Amazon ECS can launch. If not specified, all available instance types are eligible.
+        public var instanceRequirements: BatchClientTypes.InstanceRequirementsRequest?
+        /// The local storage configuration for the managed instances. If not specified, instance store volumes are not available to containers.
+        public var localStorageConfiguration: BatchClientTypes.ManagedInstancesLocalStorageConfiguration?
+        /// The level of CloudWatch monitoring for the managed instances. Valid values are BASIC and DETAILED.
+        public var monitoring: Swift.String?
+        /// The network configuration for the managed instances. Specifies the VPC subnets and security groups where instances are launched.
+        /// This member is required.
+        public var networkConfiguration: BatchClientTypes.ManagedInstancesNetworkConfiguration?
+        /// The storage configuration for the managed instances. Configures the root EBS volume size. If not specified, the service uses the default EBS volume size for the instance type.
+        public var storageConfiguration: BatchClientTypes.ManagedInstancesStorageConfiguration?
+
+        public init(
+            capacityOptionType: Swift.String? = nil,
+            capacityReservations: BatchClientTypes.CapacityReservationRequest? = nil,
+            ec2InstanceProfileArn: Swift.String? = nil,
+            fipsEnabled: Swift.Bool? = nil,
+            instanceMetadataTagsPropagation: Swift.Bool? = nil,
+            instanceRequirements: BatchClientTypes.InstanceRequirementsRequest? = nil,
+            localStorageConfiguration: BatchClientTypes.ManagedInstancesLocalStorageConfiguration? = nil,
+            monitoring: Swift.String? = nil,
+            networkConfiguration: BatchClientTypes.ManagedInstancesNetworkConfiguration? = nil,
+            storageConfiguration: BatchClientTypes.ManagedInstancesStorageConfiguration? = nil
+        ) {
+            self.capacityOptionType = capacityOptionType
+            self.capacityReservations = capacityReservations
+            self.ec2InstanceProfileArn = ec2InstanceProfileArn
+            self.fipsEnabled = fipsEnabled
+            self.instanceMetadataTagsPropagation = instanceMetadataTagsPropagation
+            self.instanceRequirements = instanceRequirements
+            self.localStorageConfiguration = localStorageConfiguration
+            self.monitoring = monitoring
+            self.networkConfiguration = networkConfiguration
+            self.storageConfiguration = storageConfiguration
+        }
+    }
+}
+
+extension BatchClientTypes {
+
+    /// The configuration for an Amazon ECS Managed Instances capacity provider. This object is required when creating a compute environment with computeResources.type set to ECS_MANAGED_INSTANCES.
+    public struct ManagedInstancesProvider: Swift.Sendable {
+        /// The infrastructure optimization configuration for the capacity provider. Specifies the idle-instance scale-in behavior.
+        public var infrastructureOptimization: BatchClientTypes.InfrastructureOptimization?
+        /// The Amazon Resource Name (ARN) of the IAM role that Amazon ECS assumes to manage Amazon EC2 instances on your behalf. This role must have a trust policy for ecs.amazonaws.com. You must have the iam:PassRole permission for this role with the condition iam:PassedToService: ecs.amazonaws.com.
+        /// This member is required.
+        public var infrastructureRoleArn: Swift.String?
+        /// The instance launch configuration for the Amazon ECS Managed Instances capacity provider. Contains networking, instance profile, instance requirements, capacity type, storage, and monitoring configuration.
+        /// This member is required.
+        public var instanceLaunchTemplate: BatchClientTypes.InstanceLaunchTemplate?
+        /// Specifies whether tags on the capacity provider are propagated to the Amazon EC2 instances it launches. Valid values:
+        ///
+        /// * CAPACITY_PROVIDER — Propagates tags to instances.
+        ///
+        /// * NONE (default) — Does not propagate tags to instances.
+        public var propagateTags: Swift.String?
+
+        public init(
+            infrastructureOptimization: BatchClientTypes.InfrastructureOptimization? = nil,
+            infrastructureRoleArn: Swift.String? = nil,
+            instanceLaunchTemplate: BatchClientTypes.InstanceLaunchTemplate? = nil,
+            propagateTags: Swift.String? = nil
+        ) {
+            self.infrastructureOptimization = infrastructureOptimization
+            self.infrastructureRoleArn = infrastructureRoleArn
+            self.instanceLaunchTemplate = instanceLaunchTemplate
+            self.propagateTags = propagateTags
+        }
+    }
+}
+
+extension BatchClientTypes {
+
+    /// An object that represents a scaling policy for a compute environment.
+    public struct ComputeScalingPolicy: Swift.Sendable {
+        /// The minimum time (in minutes) that Batch keeps instances running in the compute environment after their jobs complete. For each instance, the delay period begins when the last job finishes. If no new jobs are placed on the instance during this delay, Batch terminates the instance once the delay expires. Valid Range: Minimum value of 20. Maximum value of 10080. Use 0 to unset and disable the scale down delay. Idle instances retained during the scale-down delay period are billable at standard EC2 pricing. The scale down delay does not apply to:
+        ///
+        /// * Instances being replaced during infrastructure updates
+        ///
+        /// * Newly launched instances that have not yet run any jobs
+        ///
+        /// * Spot instances reclaimed due to interruption
+        public var minScaleDownDelayMinutes: Swift.Int?
+
+        public init(
+            minScaleDownDelayMinutes: Swift.Int? = nil
+        ) {
+            self.minScaleDownDelayMinutes = minScaleDownDelayMinutes
         }
     }
 }
@@ -493,6 +838,7 @@ extension BatchClientTypes {
 
     public enum CRType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case ec2
+        case ecsManagedInstances
         case fargate
         case fargateSpot
         case spot
@@ -501,6 +847,7 @@ extension BatchClientTypes {
         public static var allCases: [CRType] {
             return [
                 .ec2,
+                .ecsManagedInstances,
                 .fargate,
                 .fargateSpot,
                 .spot
@@ -515,6 +862,7 @@ extension BatchClientTypes {
         public var rawValue: Swift.String {
             switch self {
             case .ec2: return "EC2"
+            case .ecsManagedInstances: return "ECS_MANAGED_INSTANCES"
             case .fargate: return "FARGATE"
             case .fargateSpot: return "FARGATE_SPOT"
             case .spot: return "SPOT"
@@ -528,48 +876,63 @@ extension BatchClientTypes {
 
     /// An object that represents an Batch compute resource. For more information, see [Compute environments](https://docs.aws.amazon.com/batch/latest/userguide/compute_environments.html) in the Batch User Guide.
     public struct ComputeResource: Swift.Sendable {
-        /// The allocation strategy to use for the compute resource if not enough instances of the best fitting instance type can be allocated. This might be because of availability of the instance type in the Region or [Amazon EC2 service limits](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-resource-limits.html). For more information, see [Allocation strategies](https://docs.aws.amazon.com/batch/latest/userguide/allocation-strategies.html) in the Batch User Guide. This parameter isn't applicable to jobs that are running on Fargate resources. Don't specify it. BEST_FIT (default) Batch selects an instance type that best fits the needs of the jobs with a preference for the lowest-cost instance type. If additional instances of the selected instance type aren't available, Batch waits for the additional instances to be available. If there aren't enough instances available or the user is reaching [Amazon EC2 service limits](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-resource-limits.html), additional jobs aren't run until the currently running jobs are completed. This allocation strategy keeps costs lower but can limit scaling. If you're using Spot Fleets with BEST_FIT, the Spot Fleet IAM Role must be specified. Compute resources that use a BEST_FIT allocation strategy don't support infrastructure updates and can't update some parameters. For more information, see [Updating compute environments](https://docs.aws.amazon.com/batch/latest/userguide/updating-compute-environments.html) in the Batch User Guide. BEST_FIT_PROGRESSIVE Batch selects additional instance types that are large enough to meet the requirements of the jobs in the queue. Its preference is for instance types with lower cost vCPUs. If additional instances of the previously selected instance types aren't available, Batch selects new instance types. SPOT_CAPACITY_OPTIMIZED Batch selects one or more instance types that are large enough to meet the requirements of the jobs in the queue. Its preference is for instance types that are less likely to be interrupted. This allocation strategy is only available for Spot Instance compute resources. SPOT_PRICE_CAPACITY_OPTIMIZED The price and capacity optimized allocation strategy looks at both price and capacity to select the Spot Instance pools that are the least likely to be interrupted and have the lowest possible price. This allocation strategy is only available for Spot Instance compute resources. With BEST_FIT_PROGRESSIVE,SPOT_CAPACITY_OPTIMIZED and SPOT_PRICE_CAPACITY_OPTIMIZED (recommended) strategies using On-Demand or Spot Instances, and the BEST_FIT strategy using Spot Instances, Batch might need to exceed maxvCpus to meet your capacity requirements. In this event, Batch never exceeds maxvCpus by more than a single instance.
+        /// The allocation strategy to use for the compute resource if not enough instances of the best fitting instance type can be allocated. This might be because of availability of the instance type in the Region or [Amazon EC2 service limits](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-resource-limits.html). For more information, see [Allocation strategies](https://docs.aws.amazon.com/batch/latest/userguide/allocation-strategies.html) in the Batch User Guide. This parameter isn't applicable to jobs that are running on Fargate resources. Don't specify it. This parameter is required for Amazon EKS compute environments. For Amazon ECS compute environments, if this parameter isn't specified, the BEST_FIT allocation strategy is used by default. BEST_FIT (default) Batch selects an instance type that best fits the needs of the jobs with a preference for the lowest-cost instance type. If additional instances of the selected instance type aren't available, Batch waits for the additional instances to be available. If there aren't enough instances available or the user is reaching [Amazon EC2 service limits](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-resource-limits.html), additional jobs aren't run until the currently running jobs are completed. This allocation strategy keeps costs lower but can limit scaling. If you're using Spot Fleets with BEST_FIT, the Spot Fleet IAM Role must be specified. Compute resources that use a BEST_FIT allocation strategy don't support infrastructure updates and can't update some parameters. For more information, see [Updating compute environments](https://docs.aws.amazon.com/batch/latest/userguide/updating-compute-environments.html) in the Batch User Guide. BEST_FIT_PROGRESSIVE Batch selects additional instance types that are large enough to meet the requirements of the jobs in the queue. Its preference is for instance types with lower cost vCPUs. If additional instances of the previously selected instance types aren't available, Batch selects new instance types. BEST_FIT_PROGRESSIVE_ORDERED This is an advanced allocation strategy only for customers who want to control which instance types are preferred during scaling. Placing large instance types at the top of the list may result in over-provisioning for small jobs. Placing small instance types at the top may cause the compute environment to reach Amazon EC2 instance count limits before reaching maxvCpus. Batch selects instance types in the order they appear in the instanceTypes list. When an instance family is specified, sizes within that family are expanded using BEST_FIT_PROGRESSIVE logic—preferring sizes that best fit the jobs, with larger sizes as fallback. Instance types that cannot meet the resource requirements of the jobs are skipped. This strategy is only available for On-Demand Instance (EC2) compute resources. If an instance family and an explicit instance type from that family both appear in instanceTypes, the explicit type takes its listed position and is excluded from the family expansion. For example, in ["m7a.4xlarge", "m7a", "m6a"], m7a.4xlarge is always placed first and is excluded from the m7a family expansion. SPOT_CAPACITY_OPTIMIZED Batch selects one or more instance types that are large enough to meet the requirements of the jobs in the queue. Its preference is for instance types that are less likely to be interrupted. This allocation strategy is only available for Spot Instance compute resources. SPOT_PRICE_CAPACITY_OPTIMIZED The price and capacity optimized allocation strategy looks at both price and capacity to select the Spot Instance pools that are the least likely to be interrupted and have the lowest possible price. This allocation strategy is only available for Spot Instance compute resources. SPOT_CAPACITY_OPTIMIZED_PRIORITIZED This is an advanced allocation strategy for customers who want to influence instance type selection during scaling. This strategy optimizes for capacity first, and honors instance type priorities on a best-effort basis (priorities are honored when they do not significantly reduce available Spot capacity). Placing large instance types at the top of the list may result in over-provisioning for small jobs. Placing small instance types at the top may cause the compute environment to reach Amazon EC2 instance count limits before reaching maxvCpus. Batch selects instance types in the order they appear in the instanceTypes list, but optimizes for capacity first. The customer-defined priority is honored on a best-effort basis. When Spot Instance capacity pools are similarly available, priority order is respected. When capacity is constrained, Batch selects from the most available pools regardless of priority to minimize the likelihood of Spot Instance interruptions. This strategy is only available for Spot Instance compute resources. With any allocation strategy except BEST_FIT using On-Demand (EC2) compute resources, Batch might need to exceed maxvCpus to meet your capacity requirements. In this event, Batch never exceeds maxvCpus by more than a single instance.
         public var allocationStrategy: BatchClientTypes.CRAllocationStrategy?
         /// The maximum percentage that a Spot Instance price can be when compared with the On-Demand price for that instance type before instances are launched. For example, if your maximum percentage is 20%, then the Spot price must be less than 20% of the current On-Demand price for that Amazon EC2 instance. You always pay the lowest (market) price and never more than your maximum percentage. If you leave this field empty, the default value is 100% of the On-Demand price. For most use cases, we recommend leaving this field empty. This parameter isn't applicable to jobs that are running on Fargate resources. Don't specify it.
         public var bidPercentage: Swift.Int?
+        /// The tags to apply to the Amazon ECS capacity provider and Amazon EC2 instances launched by the compute environment. These tags are separate from the compute environment resource tags (the top-level tags parameter). Use capacityTags for cost allocation and organization of the underlying infrastructure resources. This parameter is only valid for ECS_MANAGED_INSTANCES compute environments. You must have the batch:SetCapacityTags permission on the compute environment resource to use this parameter.
+        public var capacityTags: [Swift.String: Swift.String]?
         /// The desired number of vCPUS in the compute environment. Batch modifies this value between the minimum and maximum values based on job queue demand. This parameter isn't applicable to jobs that are running on Fargate resources. Don't specify it.
         public var desiredvCpus: Swift.Int?
-        /// Provides information that's used to select Amazon Machine Images (AMIs) for Amazon EC2 instances in the compute environment. If Ec2Configuration isn't specified, the default is ECS_AL2. One or two values can be provided. This parameter isn't applicable to jobs that are running on Fargate resources. Don't specify it.
+        /// Provides information that's used to select Amazon Machine Images (AMIs) for Amazon EC2 instances in the compute environment. If Ec2Configuration isn't specified, the default is ECS_AL2023 for EC2 (ECS) compute environments and EKS_AL2023 for EKS compute environments. One or two values can be provided. This parameter isn't applicable to jobs that are running on Fargate resources. Don't specify it.
         public var ec2Configuration: [BatchClientTypes.Ec2Configuration]?
         /// The Amazon EC2 key pair that's used for instances launched in the compute environment. You can use this key pair to log in to your instances with SSH. This parameter isn't applicable to jobs that are running on Fargate resources. Don't specify it.
         public var ec2KeyPair: Swift.String?
-        /// The Amazon Machine Image (AMI) ID used for instances launched in the compute environment. This parameter is overridden by the imageIdOverride member of the Ec2Configuration structure. This parameter isn't applicable to jobs that are running on Fargate resources. Don't specify it. The AMI that you choose for a compute environment must match the architecture of the instance types that you intend to use for that compute environment. For example, if your compute environment uses A1 instance types, the compute resource AMI that you choose must support ARM instances. Amazon ECS vends both x86 and ARM versions of the Amazon ECS-optimized Amazon Linux 2 AMI. For more information, see [Amazon ECS-optimized Amazon Linux 2 AMI](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-optimized_AMI.html#ecs-optimized-ami-linux-variants.html) in the Amazon Elastic Container Service Developer Guide.
+        /// The Amazon Machine Image (AMI) ID used for instances launched in the compute environment. This parameter is overridden by the imageIdOverride member of the Ec2Configuration structure. This parameter isn't applicable to jobs that are running on Fargate resources. Don't specify it. The AMI that you choose for a compute environment must match the architecture of the instance types that you intend to use for that compute environment. For example, if your compute environment uses A1 instance types, the compute resource AMI that you choose must support ARM instances. Amazon ECS vends both x86 and ARM versions of the Amazon ECS-optimized Amazon Linux 2023 AMI. For more information, see [Amazon ECS-optimized Amazon Linux 2023 AMI](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-optimized_AMI.html#ecs-optimized-ami-linux-variants.html) in the Amazon Elastic Container Service Developer Guide.
         @available(*, deprecated, message: "This field is deprecated, use ec2Configuration[].imageIdOverride instead.")
         public var imageId: Swift.String?
         /// The Amazon ECS instance profile applied to Amazon EC2 instances in a compute environment. This parameter is required for Amazon EC2 instances types. You can specify the short name or full Amazon Resource Name (ARN) of an instance profile. For example,  ecsInstanceRole  or arn:aws:iam:::instance-profile/ecsInstanceRole . For more information, see [Amazon ECS instance role](https://docs.aws.amazon.com/batch/latest/userguide/instance_IAM_role.html) in the Batch User Guide. This parameter isn't applicable to jobs that are running on Fargate resources. Don't specify it.
         public var instanceRole: Swift.String?
-        /// The instances types that can be launched. You can specify instance families to launch any instance type within those families (for example, c5 or p3), or you can specify specific sizes within a family (such as c5.8xlarge). You can also choose optimal to select instance types (from the C4, M4, and R4 instance families) that match the demand of your job queues. This parameter isn't applicable to jobs that are running on Fargate resources. Don't specify it. When you create a compute environment, the instance types that you select for the compute environment must share the same architecture. For example, you can't mix x86 and ARM instances in the same compute environment. Currently, optimal uses instance types from the C4, M4, and R4 instance families. In Regions that don't have instance types from those instance families, instance types from the C5, M5, and R5 instance families are used.
+        /// The instances types that can be launched. You can specify instance families to launch any instance type within those families (for example, c5 or p3), or you can specify specific sizes within a family (such as c5.8xlarge). Batch can select the instance type for you if you choose one of the following:
+        ///
+        /// * default_x86_64 to choose x86 based instance types (from the m6i, c6i, r6i, and c7i instance families) that matches the resource demands of the job queue.
+        ///
+        /// * default_arm64 to choose ARM based instance types (from the m6g, c6g, r6g, and c7g instance families) that matches the resource demands of the job queue.
+        ///
+        /// * optimal Semantically equivalent to default_x86_64, see [Optimal instance type configuration to receive automatic instance family updates](https://docs.aws.amazon.com/batch/latest/userguide/optimal-default-instance-troubleshooting.html) for details.
+        ///
+        ///
+        /// Instance family availability varies by Amazon Web Services Region. For example, some Amazon Web Services Regions may not have any fourth generation instance families but have fifth and sixth generation instance families. When using default_x86_64 or default_arm64 instance bundles, Batch selects instance families based on a balance of cost-effectiveness and performance. While newer generation instances often provide better price-performance, Batch may choose an earlier generation instance family if it provides the optimal combination of availability, cost, and performance for your workload. For example, in an Amazon Web Services Region where both c6i and c7i instances are available, Batch might select c6i instances if they offer better cost-effectiveness for your specific job requirements. For more information on Batch instance types and Amazon Web Services Region availability, see [Instance type compute table](https://docs.aws.amazon.com/batch/latest/userguide/instance-type-compute-table.html) in the Batch User Guide. Batch periodically updates your instances in default bundles to newer, more cost-effective options. Updates happen automatically without requiring any action from you. Your workloads continue running during updates with no interruption This parameter isn't applicable to jobs that are running on Fargate resources. Don't specify it. When you create a compute environment, the instance types that you select for the compute environment must share the same architecture. For example, you can't mix x86 and ARM instances in the same compute environment.
         public var instanceTypes: [Swift.String]?
         /// The launch template to use for your compute resources. Any other compute resource parameters that you specify in a [CreateComputeEnvironment](https://docs.aws.amazon.com/batch/latest/APIReference/API_CreateComputeEnvironment.html) API operation override the same parameters in the launch template. You must specify either the launch template ID or launch template name in the request, but not both. For more information, see [Launch template support](https://docs.aws.amazon.com/batch/latest/userguide/launch-templates.html) in the Batch User Guide. This parameter isn't applicable to jobs that are running on Fargate resources. Don't specify it.
         public var launchTemplate: BatchClientTypes.LaunchTemplateSpecification?
-        /// The maximum number of vCPUs that a compute environment can support. With BEST_FIT_PROGRESSIVE,SPOT_CAPACITY_OPTIMIZED and SPOT_PRICE_CAPACITY_OPTIMIZED (recommended) strategies using On-Demand or Spot Instances, and the BEST_FIT strategy using Spot Instances, Batch might need to exceed maxvCpus to meet your capacity requirements. In this event, Batch never exceeds maxvCpus by more than a single instance.
+        /// The configuration for the Amazon ECS Managed Instances capacity provider. This parameter is required when computeResources.type is ECS_MANAGED_INSTANCES and must not be specified for other compute environment types. For more information, see [Amazon ECS Managed Instances compute environments](https://docs.aws.amazon.com/batch/latest/userguide/ecs_managed_instances.html) in the Batch User Guide.
+        public var managedInstancesProvider: BatchClientTypes.ManagedInstancesProvider?
+        /// The maximum number of vCPUs that a compute environment can support. With any allocation strategy except BEST_FIT using On-Demand (EC2) compute resources, Batch might need to exceed maxvCpus to meet your capacity requirements. In this event, Batch never exceeds maxvCpus by more than a single instance.
         /// This member is required.
         public var maxvCpus: Swift.Int?
         /// The minimum number of vCPUs that a compute environment should maintain (even if the compute environment is DISABLED). This parameter isn't applicable to jobs that are running on Fargate resources. Don't specify it.
         public var minvCpus: Swift.Int?
         /// The Amazon EC2 placement group to associate with your compute resources. If you intend to submit multi-node parallel jobs to your compute environment, you should consider creating a cluster placement group and associate it with your compute resources. This keeps your multi-node parallel job on a logical grouping of instances within a single Availability Zone with high network flow potential. For more information, see [Placement groups](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-groups.html) in the Amazon EC2 User Guide for Linux Instances. This parameter isn't applicable to jobs that are running on Fargate resources. Don't specify it.
         public var placementGroup: Swift.String?
+        /// The scaling policy configuration for the compute environment. This parameter isn't applicable to jobs that are running on Fargate resources. Don't specify it.
+        public var scalingPolicy: BatchClientTypes.ComputeScalingPolicy?
         /// The Amazon EC2 security groups that are associated with instances launched in the compute environment. One or more security groups must be specified, either in securityGroupIds or using a launch template referenced in launchTemplate. This parameter is required for jobs that are running on Fargate resources and must contain at least one security group. Fargate doesn't support launch templates. If security groups are specified using both securityGroupIds and launchTemplate, the values in securityGroupIds are used.
         public var securityGroupIds: [Swift.String]?
         /// The Amazon Resource Name (ARN) of the Amazon EC2 Spot Fleet IAM role applied to a SPOT compute environment. This role is required if the allocation strategy set to BEST_FIT or if the allocation strategy isn't specified. For more information, see [Amazon EC2 spot fleet role](https://docs.aws.amazon.com/batch/latest/userguide/spot_fleet_IAM_role.html) in the Batch User Guide. This parameter isn't applicable to jobs that are running on Fargate resources. Don't specify it. To tag your Spot Instances on creation, the Spot Fleet IAM role specified here must use the newer AmazonEC2SpotFleetTaggingRole managed policy. The previously recommended AmazonEC2SpotFleetRole managed policy doesn't have the required permissions to tag Spot Instances. For more information, see [Spot instances not tagged on creation](https://docs.aws.amazon.com/batch/latest/userguide/troubleshooting.html#spot-instance-no-tag) in the Batch User Guide.
         public var spotIamFleetRole: Swift.String?
-        /// The VPC subnets where the compute resources are launched. These subnets must be within the same VPC. Fargate compute resources can contain up to 16 subnets. For more information, see [VPCs and subnets](https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Subnets.html) in the Amazon VPC User Guide. Batch on Amazon EC2 and Batch on Amazon EKS support Local Zones. For more information, see [ Local Zones](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-regions-availability-zones.html#concepts-local-zones) in the Amazon EC2 User Guide for Linux Instances, [Amazon EKS and Amazon Web Services Local Zones](https://docs.aws.amazon.com/eks/latest/userguide/local-zones.html) in the Amazon EKS User Guide and [ Amazon ECS clusters in Local Zones, Wavelength Zones, and Amazon Web Services Outposts](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/cluster-regions-zones.html#clusters-local-zones) in the Amazon ECS Developer Guide. Batch on Fargate doesn't currently support Local Zones.
-        /// This member is required.
+        /// The VPC subnets where the compute resources are launched. These subnets must be within the same VPC. Fargate compute resources can contain up to 16 subnets. For more information, see [VPCs and subnets](https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Subnets.html) in the Amazon VPC User Guide. This parameter is required for compute environments using EC2, SPOT, FARGATE, or FARGATE_SPOT compute resources. Batch on Amazon EC2 and Batch on Amazon EKS support Local Zones. For more information, see [ Local Zones](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-regions-availability-zones.html#concepts-local-zones) in the Amazon EC2 User Guide for Linux Instances, [Amazon EKS and Amazon Web Services Local Zones](https://docs.aws.amazon.com/eks/latest/userguide/local-zones.html) in the Amazon EKS User Guide and [ Amazon ECS clusters in Local Zones, Wavelength Zones, and Amazon Web Services Outposts](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/cluster-regions-zones.html#clusters-local-zones) in the Amazon ECS Developer Guide. Batch on Fargate doesn't currently support Local Zones.
         public var subnets: [Swift.String]?
-        /// Key-value pair tags to be applied to Amazon EC2 resources that are launched in the compute environment. For Batch, these take the form of "String1": "String2", where String1 is the tag key and String2 is the tag value-for example, { "Name": "Batch Instance - C4OnDemand" }. This is helpful for recognizing your Batch instances in the Amazon EC2 console. Updating these tags requires an infrastructure update to the compute environment. For more information, see [Updating compute environments](https://docs.aws.amazon.com/batch/latest/userguide/updating-compute-environments.html) in the Batch User Guide. These tags aren't seen when using the Batch ListTagsForResource API operation. This parameter isn't applicable to jobs that are running on Fargate resources. Don't specify it.
+        /// Key-value pair tags to be applied to Amazon EC2 resources that are launched in the compute environment. For Batch, these take the form of "String1": "String2", where String1 is the tag key and String2 is the tag value (for example, { "Name": "Batch Instance - C4OnDemand" }). This is helpful for recognizing your Batch instances in the Amazon EC2 console. Updating these tags requires an infrastructure update to the compute environment. For more information, see [Updating compute environments](https://docs.aws.amazon.com/batch/latest/userguide/updating-compute-environments.html) in the Batch User Guide. These tags aren't seen when using the Batch ListTagsForResource API operation. This parameter isn't applicable to jobs that are running on Fargate resources. Don't specify it.
         public var tags: [Swift.String: Swift.String]?
-        /// The type of compute environment: EC2, SPOT, FARGATE, or FARGATE_SPOT. For more information, see [Compute environments](https://docs.aws.amazon.com/batch/latest/userguide/compute_environments.html) in the Batch User Guide. If you choose SPOT, you must also specify an Amazon EC2 Spot Fleet role with the spotIamFleetRole parameter. For more information, see [Amazon EC2 spot fleet role](https://docs.aws.amazon.com/batch/latest/userguide/spot_fleet_IAM_role.html) in the Batch User Guide.
+        /// The type of compute environment: EC2, SPOT, FARGATE, FARGATE_SPOT, or ECS_MANAGED_INSTANCES. For more information, see [Compute environments](https://docs.aws.amazon.com/batch/latest/userguide/compute_environments.html) in the Batch User Guide. If you choose SPOT, you must also specify an Amazon EC2 Spot Fleet role with the spotIamFleetRole parameter. For more information, see [Amazon EC2 spot fleet role](https://docs.aws.amazon.com/batch/latest/userguide/spot_fleet_IAM_role.html) in the Batch User Guide. If you choose ECS_MANAGED_INSTANCES, you must also specify a managedInstancesProvider configuration. To use Spot capacity, set capacityOptionType to SPOT in the managedInstancesProvider.instanceLaunchTemplate configuration. For more information, see [Amazon ECS Managed Instances compute environments](https://docs.aws.amazon.com/batch/latest/userguide/ecs_managed_instances.html) in the Batch User Guide. Multi-node parallel jobs aren't supported on Spot Instances or Amazon ECS Managed Instances.
         /// This member is required.
         public var type: BatchClientTypes.CRType?
 
         public init(
             allocationStrategy: BatchClientTypes.CRAllocationStrategy? = nil,
             bidPercentage: Swift.Int? = nil,
+            capacityTags: [Swift.String: Swift.String]? = nil,
             desiredvCpus: Swift.Int? = nil,
             ec2Configuration: [BatchClientTypes.Ec2Configuration]? = nil,
             ec2KeyPair: Swift.String? = nil,
@@ -577,18 +940,20 @@ extension BatchClientTypes {
             instanceRole: Swift.String? = nil,
             instanceTypes: [Swift.String]? = nil,
             launchTemplate: BatchClientTypes.LaunchTemplateSpecification? = nil,
+            managedInstancesProvider: BatchClientTypes.ManagedInstancesProvider? = nil,
             maxvCpus: Swift.Int? = nil,
             minvCpus: Swift.Int? = nil,
             placementGroup: Swift.String? = nil,
+            scalingPolicy: BatchClientTypes.ComputeScalingPolicy? = nil,
             securityGroupIds: [Swift.String]? = nil,
             spotIamFleetRole: Swift.String? = nil,
             subnets: [Swift.String]? = nil,
             tags: [Swift.String: Swift.String]? = nil,
             type: BatchClientTypes.CRType? = nil
-        )
-        {
+        ) {
             self.allocationStrategy = allocationStrategy
             self.bidPercentage = bidPercentage
+            self.capacityTags = capacityTags
             self.desiredvCpus = desiredvCpus
             self.ec2Configuration = ec2Configuration
             self.ec2KeyPair = ec2KeyPair
@@ -596,9 +961,11 @@ extension BatchClientTypes {
             self.instanceRole = instanceRole
             self.instanceTypes = instanceTypes
             self.launchTemplate = launchTemplate
+            self.managedInstancesProvider = managedInstancesProvider
             self.maxvCpus = maxvCpus
             self.minvCpus = minvCpus
             self.placementGroup = placementGroup
+            self.scalingPolicy = scalingPolicy
             self.securityGroupIds = securityGroupIds
             self.spotIamFleetRole = spotIamFleetRole
             self.subnets = subnets
@@ -610,8 +977,141 @@ extension BatchClientTypes {
 
 extension BatchClientTypes {
 
+    /// Specifies the CloudWatch Container Insights mode for the compute environment.
+    public enum ContainerInsights: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case enabled
+        case enhanced
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ContainerInsights] {
+            return [
+                .disabled,
+                .enabled,
+                .enhanced
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "DISABLED"
+            case .enabled: return "ENABLED"
+            case .enhanced: return "ENHANCED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BatchClientTypes {
+
+    /// The Amazon ECS settings for a compute environment, including the CloudWatch Container Insights mode. Use this structure with CreateComputeEnvironment and UpdateComputeEnvironment.
+    public struct EcsSettings: Swift.Sendable {
+        /// Specifies the CloudWatch Container Insights mode for the compute environment. Valid values are: ENABLED Turns on standard Container Insights, which collects CPU, memory, disk, and network utilization metrics for the compute environment. ENHANCED Turns on enhanced Container Insights, which collects the standard metrics along with additional per-task observability metrics. DISABLED Turns off Container Insights for the compute environment. If you don't specify a value, the default is DISABLED. For more information, see [Container Insights](https://docs.aws.amazon.com/batch/latest/userguide/cloudwatch-container-insights.html) in the Batch User Guide.
+        public var containerInsights: BatchClientTypes.ContainerInsights?
+
+        public init(
+            containerInsights: BatchClientTypes.ContainerInsights? = nil
+        ) {
+            self.containerInsights = containerInsights
+        }
+    }
+}
+
+extension BatchClientTypes {
+
+    /// The desired state for the Batch-managed Amazon EKS access entry on a compute environment.
+    public enum EksAccessEntryDesiredState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case enabled
+        case inheritFromCluster
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [EksAccessEntryDesiredState] {
+            return [
+                .disabled,
+                .enabled,
+                .inheritFromCluster
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "DISABLED"
+            case .enabled: return "ENABLED"
+            case .inheritFromCluster: return "INHERIT_FROM_CLUSTER"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BatchClientTypes {
+
+    /// The observed state of the Batch-managed Amazon EKS access entry on a compute environment.
+    public enum EksAccessEntryStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case active
+        case inactive
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [EksAccessEntryStatus] {
+            return [
+                .active,
+                .inactive
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "ACTIVE"
+            case .inactive: return "INACTIVE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BatchClientTypes {
+
+    /// Configures whether Batch manages an Amazon EKS access entry on the cluster for the compute environment. For information on how the fields interact with the cluster's authenticationMode and with other compute environments that share the cluster, see [Amazon EKS access entry authentication](https://docs.aws.amazon.com/batch/latest/userguide/eks-access-entries.html) in the Batch User Guide. Setting desiredState=ENABLED on a single compute environment does not guarantee that Batch creates an access entry, and setting desiredState=DISABLED on a single compute environment does not guarantee that Batch deletes one. Batch compares the desiredState across all compute environments that target the same cluster. The Batch-managed access entry is created only when all compute environments have desiredState=ENABLED, and deleted only when all have desiredState=DISABLED. If you have multiple compute environments on the same cluster, set desiredState consistently across all of them to avoid uncertainty. For more information, see [Reconciling desiredState across compute environments](https://docs.aws.amazon.com/batch/latest/userguide/eks-access-entries.html#eks-access-entries-reconciliation) in the Batch User Guide.
+    public struct EksAccessEntry: Swift.Sendable {
+        /// The desired access entry state for the compute environment. Valid values: ENABLED Batch manages an access entry on the cluster for the compute environment. DISABLED Batch deletes the Batch-managed access entry for the cluster. This value is rejected if the cluster's authenticationMode is API, because such a cluster doesn't support the aws-auth ConfigMap. INHERIT_FROM_CLUSTER Batch defers to the cluster's current access entry status. On a cluster whose authentication mode is API, Batch creates and manages an access entry. On a cluster whose authentication mode is API_AND_CONFIG_MAP or CONFIG_MAP, Batch neither adds nor removes an access entry.
+        /// This member is required.
+        public var desiredState: BatchClientTypes.EksAccessEntryDesiredState?
+        /// The observed state of the access entry on the cluster. ACTIVE means that an access entry for the compute environment exists on the cluster and takes precedence over the aws-auth ConfigMap. INACTIVE means that no Batch-managed access entry is present. This is a read-only field returned by DescribeComputeEnvironments.
+        public var status: BatchClientTypes.EksAccessEntryStatus?
+
+        public init(
+            desiredState: BatchClientTypes.EksAccessEntryDesiredState? = nil,
+            status: BatchClientTypes.EksAccessEntryStatus? = nil
+        ) {
+            self.desiredState = desiredState
+            self.status = status
+        }
+    }
+}
+
+extension BatchClientTypes {
+
     /// Configuration for the Amazon EKS cluster that supports the Batch compute environment. The cluster must exist before the compute environment can be created.
     public struct EksConfiguration: Swift.Sendable {
+        /// The Batch-managed Amazon EKS access entry for the compute environment. Set desiredState to declare whether Batch manages an access entry on the cluster. In a DescribeComputeEnvironments response, desiredState is the value that Batch recorded for the compute environment and status is the observed state of the access entry on the cluster. To change the access entry on an existing compute environment, use [EksConfigurationUpdate.accessEntry](https://docs.aws.amazon.com/batch/latest/APIReference/API_EksConfigurationUpdate.html#Batch-Type-EksConfigurationUpdate-accessEntry). Whether the entry is provisioned on the cluster depends on the cluster's authenticationMode and the desiredState recorded for each Batch compute environment targeting the cluster. For more information, see [Amazon EKS access entry authentication](https://docs.aws.amazon.com/batch/latest/userguide/eks-access-entries.html) in the Batch User Guide. If you don't specify this field, Batch doesn't record a desiredState for the compute environment and DescribeComputeEnvironments doesn't return one. For the purpose of provisioning the access entry, Batch behaves as it does for INHERIT_FROM_CLUSTER.
+        public var accessEntry: BatchClientTypes.EksAccessEntry?
         /// The Amazon Resource Name (ARN) of the Amazon EKS cluster. An example is arn:aws:eks:us-east-1:123456789012:cluster/ClusterForBatch .
         /// This member is required.
         public var eksClusterArn: Swift.String?
@@ -620,10 +1120,11 @@ extension BatchClientTypes {
         public var kubernetesNamespace: Swift.String?
 
         public init(
+            accessEntry: BatchClientTypes.EksAccessEntry? = nil,
             eksClusterArn: Swift.String? = nil,
             kubernetesNamespace: Swift.String? = nil
-        )
-        {
+        ) {
+            self.accessEntry = accessEntry
             self.eksClusterArn = eksClusterArn
             self.kubernetesNamespace = kubernetesNamespace
         }
@@ -697,35 +1198,38 @@ public struct CreateComputeEnvironmentInput: Swift.Sendable {
     public var computeResources: BatchClientTypes.ComputeResource?
     /// Reserved.
     public var context: Swift.String?
-    /// The details for the Amazon EKS cluster that supports the compute environment.
+    /// The Amazon ECS settings for the compute environment. These settings control CloudWatch Container Insights collection for the compute environment.
+    public var ecsSettings: BatchClientTypes.EcsSettings?
+    /// The details for the Amazon EKS cluster that supports the compute environment. To create a compute environment that uses EKS resources, the caller must have permissions to call eks:DescribeCluster. Additional Amazon EKS permissions are required for Batch to manage an access entry on the cluster; see [Amazon EKS access entry authentication](https://docs.aws.amazon.com/batch/latest/userguide/eks-access-entries.html) in the Batch User Guide.
     public var eksConfiguration: BatchClientTypes.EksConfiguration?
-    /// The full Amazon Resource Name (ARN) of the IAM role that allows Batch to make calls to other Amazon Web Services services on your behalf. For more information, see [Batch service IAM role](https://docs.aws.amazon.com/batch/latest/userguide/service_IAM_role.html) in the Batch User Guide. If your account already created the Batch service-linked role, that role is used by default for your compute environment unless you specify a different role here. If the Batch service-linked role doesn't exist in your account, and no role is specified here, the service attempts to create the Batch service-linked role in your account. If your specified role has a path other than /, then you must specify either the full role ARN (recommended) or prefix the role name with the path. For example, if a role with the name bar has a path of /foo/, specify /foo/bar as the role name. For more information, see [Friendly names and paths](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_identifiers.html#identifiers-friendly-names) in the IAM User Guide. Depending on how you created your Batch service role, its ARN might contain the service-role path prefix. When you only specify the name of the service role, Batch assumes that your ARN doesn't use the service-role path prefix. Because of this, we recommend that you specify the full ARN of your service role when you create compute environments.
+    /// The full Amazon Resource Name (ARN) of the IAM role that allows Batch to make calls to other Amazon Web Services services on your behalf. For more information, see [Batch service IAM role](https://docs.aws.amazon.com/batch/latest/userguide/service_IAM_role.html) in the Batch User Guide. If your account already created the Batch service-linked role, that role is used by default for your compute environment unless you specify a different role here. If the Batch service-linked role doesn't exist in your account, and no role is specified here, the service attempts to create the Batch service-linked role in your account. This automatic service-linked role creation only applies to MANAGED compute environments. For UNMANAGED compute environments, you must explicitly specify a serviceRole. If your specified role has a path other than /, then you must specify either the full role ARN (recommended) or prefix the role name with the path. For example, if a role with the name bar has a path of /foo/, specify /foo/bar as the role name. For more information, see [Friendly names and paths](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_identifiers.html#identifiers-friendly-names) in the IAM User Guide. Depending on how you created your Batch service role, its ARN might contain the service-role path prefix. When you only specify the name of the service role, Batch assumes that your ARN doesn't use the service-role path prefix. Because of this, we recommend that you specify the full ARN of your service role when you create compute environments.
     public var serviceRole: Swift.String?
-    /// The state of the compute environment. If the state is ENABLED, then the compute environment accepts jobs from a queue and can scale out automatically based on queues. If the state is ENABLED, then the Batch scheduler can attempt to place jobs from an associated job queue on the compute resources within the environment. If the compute environment is managed, then it can scale its instances out or in automatically, based on the job queue demand. If the state is DISABLED, then the Batch scheduler doesn't attempt to place jobs within the environment. Jobs in a STARTING or RUNNING state continue to progress normally. Managed compute environments in the DISABLED state don't scale out. Compute environments in a DISABLED state may continue to incur billing charges. To prevent additional charges, turn off and then delete the compute environment. For more information, see [State](https://docs.aws.amazon.com/batch/latest/userguide/compute_environment_parameters.html#compute_environment_state) in the Batch User Guide. When an instance is idle, the instance scales down to the minvCpus value. However, the instance size doesn't change. For example, consider a c5.8xlarge instance with a minvCpus value of 4 and a desiredvCpus value of 36. This instance doesn't scale down to a c5.large instance.
+    /// The state of the compute environment. A compute environment must be created in the ENABLED state. If the state is ENABLED, then the compute environment accepts jobs from a queue and can scale out automatically based on queues. If the state is ENABLED, then the Batch scheduler can attempt to place jobs from an associated job queue on the compute resources within the environment. If the compute environment is managed, then it can scale its instances out or in automatically, based on the job queue demand. If the state is DISABLED, then the Batch scheduler doesn't attempt to place jobs within the environment. Jobs in a STARTING or RUNNING state continue to progress normally. Managed compute environments in the DISABLED state don't scale out. Compute environments in a DISABLED state may continue to incur billing charges, for example, if they have running instances due to jobs that are still executing or a non-zero minvCpus setting. To prevent additional charges, disable and delete the compute environment. When an instance is idle, the instance scales down to the minvCpus value. However, the instance size doesn't change. For example, consider a c5.8xlarge instance with a minvCpus value of 4 and a desiredvCpus value of 36. This instance doesn't scale down to a c5.large instance.
     public var state: BatchClientTypes.CEState?
     /// The tags that you apply to the compute environment to help you categorize and organize your resources. Each tag consists of a key and an optional value. For more information, see [Tagging Amazon Web Services Resources](https://docs.aws.amazon.com/general/latest/gr/aws_tagging.html) in Amazon Web Services General Reference. These tags can be updated or removed using the [TagResource](https://docs.aws.amazon.com/batch/latest/APIReference/API_TagResource.html) and [UntagResource](https://docs.aws.amazon.com/batch/latest/APIReference/API_UntagResource.html) API operations. These tags don't propagate to the underlying compute resources.
     public var tags: [Swift.String: Swift.String]?
     /// The type of the compute environment: MANAGED or UNMANAGED. For more information, see [Compute Environments](https://docs.aws.amazon.com/batch/latest/userguide/compute_environments.html) in the Batch User Guide.
     /// This member is required.
     public var type: BatchClientTypes.CEType?
-    /// The maximum number of vCPUs for an unmanaged compute environment. This parameter is only used for fair share scheduling to reserve vCPU capacity for new share identifiers. If this parameter isn't provided for a fair share job queue, no vCPU capacity is reserved. This parameter is only supported when the type parameter is set to UNMANAGED.
+    /// The maximum number of vCPUs for an unmanaged compute environment. This parameter is only used for fair-share scheduling to reserve vCPU capacity for new share identifiers. If this parameter isn't provided for a fair-share job queue, no vCPU capacity is reserved. This parameter is only supported when the type parameter is set to UNMANAGED.
     public var unmanagedvCpus: Swift.Int?
 
     public init(
         computeEnvironmentName: Swift.String? = nil,
         computeResources: BatchClientTypes.ComputeResource? = nil,
         context: Swift.String? = nil,
+        ecsSettings: BatchClientTypes.EcsSettings? = nil,
         eksConfiguration: BatchClientTypes.EksConfiguration? = nil,
         serviceRole: Swift.String? = nil,
         state: BatchClientTypes.CEState? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         type: BatchClientTypes.CEType? = nil,
         unmanagedvCpus: Swift.Int? = nil
-    )
-    {
+    ) {
         self.computeEnvironmentName = computeEnvironmentName
         self.computeResources = computeResources
         self.context = context
+        self.ecsSettings = ecsSettings
         self.eksConfiguration = eksConfiguration
         self.serviceRole = serviceRole
         self.state = state
@@ -744,10 +1248,54 @@ public struct CreateComputeEnvironmentOutput: Swift.Sendable {
     public init(
         computeEnvironmentArn: Swift.String? = nil,
         computeEnvironmentName: Swift.String? = nil
-    )
-    {
+    ) {
         self.computeEnvironmentArn = computeEnvironmentArn
         self.computeEnvironmentName = computeEnvironmentName
+    }
+}
+
+public struct CreateConsumableResourceInput: Swift.Sendable {
+    /// The name of the consumable resource. Must be unique.
+    /// This member is required.
+    public var consumableResourceName: Swift.String?
+    /// Indicates whether the resource is available to be re-used after a job completes. Can be one of:
+    ///
+    /// * REPLENISHABLE (default)
+    ///
+    /// * NON_REPLENISHABLE
+    public var resourceType: Swift.String?
+    /// The tags that you apply to the consumable resource to help you categorize and organize your resources. Each tag consists of a key and an optional value. For more information, see [Tagging your Batch resources](https://docs.aws.amazon.com/batch/latest/userguide/using-tags.html).
+    public var tags: [Swift.String: Swift.String]?
+    /// The total amount of the consumable resource that is available. Must be non-negative.
+    public var totalQuantity: Swift.Int?
+
+    public init(
+        consumableResourceName: Swift.String? = nil,
+        resourceType: Swift.String? = nil,
+        tags: [Swift.String: Swift.String]? = nil,
+        totalQuantity: Swift.Int? = nil
+    ) {
+        self.consumableResourceName = consumableResourceName
+        self.resourceType = resourceType
+        self.tags = tags
+        self.totalQuantity = totalQuantity
+    }
+}
+
+public struct CreateConsumableResourceOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the consumable resource.
+    /// This member is required.
+    public var consumableResourceArn: Swift.String?
+    /// The name of the consumable resource.
+    /// This member is required.
+    public var consumableResourceName: Swift.String?
+
+    public init(
+        consumableResourceArn: Swift.String? = nil,
+        consumableResourceName: Swift.String? = nil
+    ) {
+        self.consumableResourceArn = consumableResourceArn
+        self.consumableResourceName = consumableResourceName
     }
 }
 
@@ -765,8 +1313,7 @@ extension BatchClientTypes {
         public init(
             computeEnvironment: Swift.String? = nil,
             order: Swift.Int? = nil
-        )
-        {
+        ) {
             self.computeEnvironment = computeEnvironment
             self.order = order
         }
@@ -775,13 +1322,53 @@ extension BatchClientTypes {
 
 extension BatchClientTypes {
 
+    public enum JobQueueType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case ecs
+        case ecsFargate
+        case ecsManagedInstances
+        case eks
+        case sagemakerTraining
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [JobQueueType] {
+            return [
+                .ecs,
+                .ecsFargate,
+                .ecsManagedInstances,
+                .eks,
+                .sagemakerTraining
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .ecs: return "ECS"
+            case .ecsFargate: return "ECS_FARGATE"
+            case .ecsManagedInstances: return "ECS_MANAGED_INSTANCES"
+            case .eks: return "EKS"
+            case .sagemakerTraining: return "SAGEMAKER_TRAINING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BatchClientTypes {
+
     public enum JobStateTimeLimitActionsAction: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case cancel
+        case terminate
         case sdkUnknown(Swift.String)
 
         public static var allCases: [JobStateTimeLimitActionsAction] {
             return [
-                .cancel
+                .cancel,
+                .terminate
             ]
         }
 
@@ -793,6 +1380,7 @@ extension BatchClientTypes {
         public var rawValue: Swift.String {
             switch self {
             case .cancel: return "CANCEL"
+            case .terminate: return "TERMINATE"
             case let .sdkUnknown(s): return s
             }
         }
@@ -829,7 +1417,7 @@ extension BatchClientTypes {
 
     /// Specifies an action that Batch will take after the job has remained at the head of the queue in the specified state for longer than the specified time.
     public struct JobStateTimeLimitAction: Swift.Sendable {
-        /// The action to take when a job is at the head of the job queue in the specified state for the specified period of time. The only supported value is CANCEL, which will cancel the job.
+        /// The action to take when a job is at the head of the job queue in the specified state for the specified period of time. For job queues connected to a ECS, FARGATE or EKS compute environment, the only supported value is CANCEL, which will cancel the job. For job queues connected to a SAGEMAKER_TRAINING service environment, the only supported value is TERMINATE, which will terminate the job.
         /// This member is required.
         public var action: BatchClientTypes.JobStateTimeLimitActionsAction?
         /// The approximate amount of time, in seconds, that must pass with the job in the specified state before the action is taken. The minimum value is 600 (10 minutes) and the maximum value is 86,400 (24 hours).
@@ -847,12 +1435,32 @@ extension BatchClientTypes {
             maxTimeSeconds: Swift.Int? = nil,
             reason: Swift.String? = nil,
             state: BatchClientTypes.JobStateTimeLimitActionsState? = nil
-        )
-        {
+        ) {
             self.action = action
             self.maxTimeSeconds = maxTimeSeconds
             self.reason = reason
             self.state = state
+        }
+    }
+}
+
+extension BatchClientTypes {
+
+    /// Specifies the order of a service environment for a job queue. This determines the priority order when multiple service environments are associated with the same job queue.
+    public struct ServiceEnvironmentOrder: Swift.Sendable {
+        /// The order of the service environment. Job queues with a higher priority are evaluated first when associated with the same service environment.
+        /// This member is required.
+        public var order: Swift.Int?
+        /// The name or ARN of the service environment.
+        /// This member is required.
+        public var serviceEnvironment: Swift.String?
+
+        public init(
+            order: Swift.Int? = nil,
+            serviceEnvironment: Swift.String? = nil
+        ) {
+            self.order = order
+            self.serviceEnvironment = serviceEnvironment
         }
     }
 }
@@ -889,18 +1497,21 @@ extension BatchClientTypes {
 /// Contains the parameters for CreateJobQueue.
 public struct CreateJobQueueInput: Swift.Sendable {
     /// The set of compute environments mapped to a job queue and their order relative to each other. The job scheduler uses this parameter to determine which compute environment runs a specific job. Compute environments must be in the VALID state before you can associate them with a job queue. You can associate up to three compute environments with a job queue. All of the compute environments must be either EC2 (EC2 or SPOT) or Fargate (FARGATE or FARGATE_SPOT); EC2 and Fargate compute environments can't be mixed. All compute environments that are associated with a job queue must share the same architecture. Batch doesn't support mixing compute environment architecture types in a single job queue.
-    /// This member is required.
     public var computeEnvironmentOrder: [BatchClientTypes.ComputeEnvironmentOrder]?
     /// The name of the job queue. It can be up to 128 letters long. It can contain uppercase and lowercase letters, numbers, hyphens (-), and underscores (_).
     /// This member is required.
     public var jobQueueName: Swift.String?
+    /// The type of job queue. For service jobs that run on SageMaker Training, this value is SAGEMAKER_TRAINING. For regular container jobs, this value is EKS, ECS, or ECS_FARGATE depending on the compute environment.
+    public var jobQueueType: BatchClientTypes.JobQueueType?
     /// The set of actions that Batch performs on jobs that remain at the head of the job queue in the specified state longer than specified times. Batch will perform each action after maxTimeSeconds has passed. (Note: The minimum value for maxTimeSeconds is 600 (10 minutes) and its maximum value is 86,400 (24 hours).)
     public var jobStateTimeLimitActions: [BatchClientTypes.JobStateTimeLimitAction]?
     /// The priority of the job queue. Job queues with a higher priority (or a higher integer value for the priority parameter) are evaluated first when associated with the same compute environment. Priority is determined in descending order. For example, a job queue with a priority value of 10 is given scheduling preference over a job queue with a priority value of 1. All of the compute environments must be either EC2 (EC2 or SPOT) or Fargate (FARGATE or FARGATE_SPOT); EC2 and Fargate compute environments can't be mixed.
     /// This member is required.
     public var priority: Swift.Int?
-    /// The Amazon Resource Name (ARN) of the fair share scheduling policy. Job queues that don't have a scheduling policy are scheduled in a first-in, first-out (FIFO) model. After a job queue has a scheduling policy, it can be replaced but can't be removed. The format is aws:Partition:batch:Region:Account:scheduling-policy/Name . An example is aws:aws:batch:us-west-2:123456789012:scheduling-policy/MySchedulingPolicy. A job queue without a scheduling policy is scheduled as a FIFO job queue and can't have a scheduling policy added. Jobs queues with a scheduling policy can have a maximum of 500 active fair share identifiers. When the limit has been reached, submissions of any jobs that add a new fair share identifier fail.
+    /// The Amazon Resource Name (ARN) of the fair-share scheduling policy. Job queues that don't have a fair-share scheduling policy are scheduled in a first-in, first-out (FIFO) model. After a job queue has a fair-share scheduling policy, it can be replaced but can't be removed. The format is aws:Partition:batch:Region:Account:scheduling-policy/Name . An example is aws:aws:batch:us-west-2:123456789012:scheduling-policy/MySchedulingPolicy. A job queue without a fair-share scheduling policy is scheduled as a FIFO job queue and can't have a fair-share scheduling policy added. Jobs queues with a fair-share scheduling policy can have a maximum of 500 active share identifiers. When the limit has been reached, submissions of any jobs that add a new share identifier fail.
     public var schedulingPolicyArn: Swift.String?
+    /// A list of service environments that this job queue can use to allocate jobs. All serviceEnvironments must have the same type. A job queue can't have both a serviceEnvironmentOrder and a computeEnvironmentOrder field.
+    public var serviceEnvironmentOrder: [BatchClientTypes.ServiceEnvironmentOrder]?
     /// The state of the job queue. If the job queue state is ENABLED, it is able to accept jobs. If the job queue state is DISABLED, new jobs can't be added to the queue, but jobs already in the queue can finish.
     public var state: BatchClientTypes.JQState?
     /// The tags that you apply to the job queue to help you categorize and organize your resources. Each tag consists of a key and an optional value. For more information, see [Tagging your Batch resources](https://docs.aws.amazon.com/batch/latest/userguide/using-tags.html) in Batch User Guide.
@@ -909,18 +1520,21 @@ public struct CreateJobQueueInput: Swift.Sendable {
     public init(
         computeEnvironmentOrder: [BatchClientTypes.ComputeEnvironmentOrder]? = nil,
         jobQueueName: Swift.String? = nil,
+        jobQueueType: BatchClientTypes.JobQueueType? = nil,
         jobStateTimeLimitActions: [BatchClientTypes.JobStateTimeLimitAction]? = nil,
         priority: Swift.Int? = nil,
         schedulingPolicyArn: Swift.String? = nil,
+        serviceEnvironmentOrder: [BatchClientTypes.ServiceEnvironmentOrder]? = nil,
         state: BatchClientTypes.JQState? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.computeEnvironmentOrder = computeEnvironmentOrder
         self.jobQueueName = jobQueueName
+        self.jobQueueType = jobQueueType
         self.jobStateTimeLimitActions = jobStateTimeLimitActions
         self.priority = priority
         self.schedulingPolicyArn = schedulingPolicyArn
+        self.serviceEnvironmentOrder = serviceEnvironmentOrder
         self.state = state
         self.tags = tags
     }
@@ -937,8 +1551,7 @@ public struct CreateJobQueueOutput: Swift.Sendable {
     public init(
         jobQueueArn: Swift.String? = nil,
         jobQueueName: Swift.String? = nil
-    )
-    {
+    ) {
         self.jobQueueArn = jobQueueArn
         self.jobQueueName = jobQueueName
     }
@@ -946,19 +1559,220 @@ public struct CreateJobQueueOutput: Swift.Sendable {
 
 extension BatchClientTypes {
 
-    /// Specifies the weights for the fair share identifiers for the fair share policy. Fair share identifiers that aren't included have a default weight of 1.0.
+    /// Defines the capacity limit for a quota share, or the type and maximum quantity of a particular resource that can be allocated to jobs in the quota share without borrowing.
+    public struct QuotaShareCapacityLimit: Swift.Sendable {
+        /// The unit of compute capacity for the capacityLimit. For example, ml.m5.large.
+        /// This member is required.
+        public var capacityUnit: Swift.String?
+        /// The maximum capacity available for the quota share. This value represents the maximum quantity of a resource that can be allocated to jobs in the quota share without borrowing.
+        /// This member is required.
+        public var maxCapacity: Swift.Int?
+
+        public init(
+            capacityUnit: Swift.String? = nil,
+            maxCapacity: Swift.Int? = nil
+        ) {
+            self.capacityUnit = capacityUnit
+            self.maxCapacity = maxCapacity
+        }
+    }
+}
+
+extension BatchClientTypes {
+
+    public enum QuotaShareInSharePreemptionState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case enabled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [QuotaShareInSharePreemptionState] {
+            return [
+                .disabled,
+                .enabled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "DISABLED"
+            case .enabled: return "ENABLED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BatchClientTypes {
+
+    /// Specifies the preemption behavior for jobs in a quota share.
+    public struct QuotaSharePreemptionConfiguration: Swift.Sendable {
+        /// Specifies whether jobs within a quota share can be preempted by another, higher priority job in the same quota share.
+        /// This member is required.
+        public var inSharePreemption: BatchClientTypes.QuotaShareInSharePreemptionState?
+
+        public init(
+            inSharePreemption: BatchClientTypes.QuotaShareInSharePreemptionState? = nil
+        ) {
+            self.inSharePreemption = inSharePreemption
+        }
+    }
+}
+
+extension BatchClientTypes {
+
+    public enum QuotaShareResourceSharingStrategy: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case lend
+        case lendAndBorrow
+        case reserve
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [QuotaShareResourceSharingStrategy] {
+            return [
+                .lend,
+                .lendAndBorrow,
+                .reserve
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .lend: return "LEND"
+            case .lendAndBorrow: return "LEND_AND_BORROW"
+            case .reserve: return "RESERVE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BatchClientTypes {
+
+    /// Specifies whether a quota share reserves, lends, or both lends and borrows idle compute capacity.
+    public struct QuotaShareResourceSharingConfiguration: Swift.Sendable {
+        /// The maximum percentage of additional capacity that the quota share can borrow from other shares. borrowLimit can only be applied to quota shares with a strategy of LEND_AND_BORROW. This value is expressed as a percentage of the quota share's configured [CapacityLimits](https://docs.aws.amazon.com/batch/latest/APIReference/API_QuotaShareCapacityLimit.html). The borrowLimit is applied uniformly across all capacity units. For example, if the borrowLimit is 200, the quota share can borrow up to 200% of its configured maxCapacity for each capacity unit. The default borrowLimit is -1, which indicates unlimited borrowing.
+        public var borrowLimit: Swift.Int?
+        /// The resource sharing strategy for the quota share. The RESERVE strategy allows a quota share to reserve idle capacity for itself. LEND configures the share to lend its idle capacity to another share in need of capacity. The LEND_AND_BORROW strategy configures the share to borrow idle capacity from an underutilized share, as well as lend to another share.
+        /// This member is required.
+        public var strategy: BatchClientTypes.QuotaShareResourceSharingStrategy?
+
+        public init(
+            borrowLimit: Swift.Int? = nil,
+            strategy: BatchClientTypes.QuotaShareResourceSharingStrategy? = nil
+        ) {
+            self.borrowLimit = borrowLimit
+            self.strategy = strategy
+        }
+    }
+}
+
+extension BatchClientTypes {
+
+    public enum QuotaShareState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case enabled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [QuotaShareState] {
+            return [
+                .disabled,
+                .enabled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "DISABLED"
+            case .enabled: return "ENABLED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct CreateQuotaShareInput: Swift.Sendable {
+    /// A list that specifies the quantity and type of compute capacity allocated to the quota share.
+    /// This member is required.
+    public var capacityLimits: [BatchClientTypes.QuotaShareCapacityLimit]?
+    /// The Batch job queue associated with the quota share. This can be the job queue name or ARN. A job queue must be in the VALID state before you can associate it with a quota share.
+    /// This member is required.
+    public var jobQueue: Swift.String?
+    /// Specifies the preemption behavior for jobs in a quota share.
+    /// This member is required.
+    public var preemptionConfiguration: BatchClientTypes.QuotaSharePreemptionConfiguration?
+    /// The name of the quota share. It can be up to 128 characters long. It can contain uppercase and lowercase letters, numbers, hyphens (-), and underscores (_).
+    /// This member is required.
+    public var quotaShareName: Swift.String?
+    /// Specifies whether a quota share reserves, lends, or both lends and borrows idle compute capacity.
+    /// This member is required.
+    public var resourceSharingConfiguration: BatchClientTypes.QuotaShareResourceSharingConfiguration?
+    /// The state of the quota share. If the quota share is ENABLED, it is able to accept jobs. If the quota share is DISABLED, new jobs won't be accepted but jobs already submitted can finish. The default state is ENABLED.
+    public var state: BatchClientTypes.QuotaShareState?
+    /// The tags that you apply to the quota share to help you categorize and organize your resources. Each tag consists of a key and an optional value. For more information, see [Tagging your Batch resources](https://docs.aws.amazon.com/batch/latest/userguide/using-tags.html) in Batch User Guide.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        capacityLimits: [BatchClientTypes.QuotaShareCapacityLimit]? = nil,
+        jobQueue: Swift.String? = nil,
+        preemptionConfiguration: BatchClientTypes.QuotaSharePreemptionConfiguration? = nil,
+        quotaShareName: Swift.String? = nil,
+        resourceSharingConfiguration: BatchClientTypes.QuotaShareResourceSharingConfiguration? = nil,
+        state: BatchClientTypes.QuotaShareState? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.capacityLimits = capacityLimits
+        self.jobQueue = jobQueue
+        self.preemptionConfiguration = preemptionConfiguration
+        self.quotaShareName = quotaShareName
+        self.resourceSharingConfiguration = resourceSharingConfiguration
+        self.state = state
+        self.tags = tags
+    }
+}
+
+public struct CreateQuotaShareOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the quota share.
+    public var quotaShareArn: Swift.String?
+    /// The name of the quota share.
+    public var quotaShareName: Swift.String?
+
+    public init(
+        quotaShareArn: Swift.String? = nil,
+        quotaShareName: Swift.String? = nil
+    ) {
+        self.quotaShareArn = quotaShareArn
+        self.quotaShareName = quotaShareName
+    }
+}
+
+extension BatchClientTypes {
+
+    /// Specifies the weights for the share identifiers for the fair-share policy. Share identifiers that aren't included have a default weight of 1.0.
     public struct ShareAttributes: Swift.Sendable {
-        /// A fair share identifier or fair share identifier prefix. If the string ends with an asterisk (*), this entry specifies the weight factor to use for fair share identifiers that start with that prefix. The list of fair share identifiers in a fair share policy can't overlap. For example, you can't have one that specifies a shareIdentifier of UserA* and another that specifies a shareIdentifier of UserA-1. There can be no more than 500 fair share identifiers active in a job queue. The string is limited to 255 alphanumeric characters, and can be followed by an asterisk (*).
+        /// A share identifier or share identifier prefix. If the string ends with an asterisk (*), this entry specifies the weight factor to use for share identifiers that start with that prefix. The list of share identifiers in a fair-share policy can't overlap. For example, you can't have one that specifies a shareIdentifier of UserA* and another that specifies a shareIdentifier of UserA1. There can be no more than 500 share identifiers active in a job queue. The string is limited to 255 alphanumeric characters, and can be followed by an asterisk (*).
         /// This member is required.
         public var shareIdentifier: Swift.String?
-        /// The weight factor for the fair share identifier. The default value is 1.0. A lower value has a higher priority for compute resources. For example, jobs that use a share identifier with a weight factor of 0.125 (1/8) get 8 times the compute resources of jobs that use a share identifier with a weight factor of 1. The smallest supported value is 0.0001, and the largest supported value is 999.9999.
+        /// The weight factor for the share identifier. The default value is 1.0. A lower value has a higher priority for compute resources. For example, jobs that use a share identifier with a weight factor of 0.125 (1/8) get 8 times the compute resources of jobs that use a share identifier with a weight factor of 1. The smallest supported value is 0.0001, and the largest supported value is 999.9999.
         public var weightFactor: Swift.Float?
 
         public init(
             shareIdentifier: Swift.String? = nil,
             weightFactor: Swift.Float? = nil
-        )
-        {
+        ) {
             self.shareIdentifier = shareIdentifier
             self.weightFactor = weightFactor
         }
@@ -967,21 +1781,20 @@ extension BatchClientTypes {
 
 extension BatchClientTypes {
 
-    /// The fair share policy for a scheduling policy.
+    /// The fair-share scheduling policy details.
     public struct FairsharePolicy: Swift.Sendable {
-        /// A value used to reserve some of the available maximum vCPU for fair share identifiers that aren't already used. The reserved ratio is (computeReservation/100)^ActiveFairShares  where  ActiveFairShares  is the number of active fair share identifiers. For example, a computeReservation value of 50 indicates that Batch reserves 50% of the maximum available vCPU if there's only one fair share identifier. It reserves 25% if there are two fair share identifiers. It reserves 12.5% if there are three fair share identifiers. A computeReservation value of 25 indicates that Batch should reserve 25% of the maximum available vCPU if there's only one fair share identifier, 6.25% if there are two fair share identifiers, and 1.56% if there are three fair share identifiers. The minimum value is 0 and the maximum value is 99.
+        /// A value used to reserve some of the available maximum vCPU for share identifiers that aren't already used. The reserved ratio is (computeReservation/100)^ActiveFairShares  where  ActiveFairShares  is the number of active share identifiers. For example, a computeReservation value of 50 indicates that Batch reserves 50% of the maximum available vCPU if there's only one share identifier. It reserves 25% if there are two share identifiers. It reserves 12.5% if there are three share identifiers. A computeReservation value of 25 indicates that Batch should reserve 25% of the maximum available vCPU if there's only one share identifier, 6.25% if there are two fair share identifiers, and 1.56% if there are three share identifiers. The minimum value is 0 and the maximum value is 99.
         public var computeReservation: Swift.Int?
-        /// The amount of time (in seconds) to use to calculate a fair share percentage for each fair share identifier in use. A value of zero (0) indicates that only current usage is measured. The decay allows for more recently run jobs to have more weight than jobs that ran earlier. The maximum supported value is 604800 (1 week).
+        /// The amount of time (in seconds) to use to calculate a fair-share percentage for each share identifier in use. A value of zero (0) indicates the default minimum time window (600 seconds). The maximum supported value is 604800 (1 week). The decay allows for more recently run jobs to have more weight than jobs that ran earlier. Consider adjusting this number if you have jobs that (on average) run longer than ten minutes, or a large difference in job count or job run times between share identifiers, and the allocation of resources doesn't meet your needs.
         public var shareDecaySeconds: Swift.Int?
-        /// An array of SharedIdentifier objects that contain the weights for the fair share identifiers for the fair share policy. Fair share identifiers that aren't included have a default weight of 1.0.
+        /// An array of SharedIdentifier objects that contain the weights for the share identifiers for the fair-share policy. Share identifiers that aren't included have a default weight of 1.0.
         public var shareDistribution: [BatchClientTypes.ShareAttributes]?
 
         public init(
             computeReservation: Swift.Int? = nil,
             shareDecaySeconds: Swift.Int? = nil,
             shareDistribution: [BatchClientTypes.ShareAttributes]? = nil
-        )
-        {
+        ) {
             self.computeReservation = computeReservation
             self.shareDecaySeconds = shareDecaySeconds
             self.shareDistribution = shareDistribution
@@ -989,24 +1802,69 @@ extension BatchClientTypes {
     }
 }
 
+extension BatchClientTypes {
+
+    public enum QuotaShareIdleResourceAssignmentStrategy: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case fifo
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [QuotaShareIdleResourceAssignmentStrategy] {
+            return [
+                .fifo
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .fifo: return "FIFO"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BatchClientTypes {
+
+    /// The quota share scheduling policy details for a job queue.
+    public struct QuotaSharePolicy: Swift.Sendable {
+        /// The strategy that determines how idle resources are assigned to quota shares that are borrowing capacity. Currently, only FIFO is supported.
+        /// This member is required.
+        public var idleResourceAssignmentStrategy: BatchClientTypes.QuotaShareIdleResourceAssignmentStrategy?
+
+        public init(
+            idleResourceAssignmentStrategy: BatchClientTypes.QuotaShareIdleResourceAssignmentStrategy? = nil
+        ) {
+            self.idleResourceAssignmentStrategy = idleResourceAssignmentStrategy
+        }
+    }
+}
+
 /// Contains the parameters for CreateSchedulingPolicy.
 public struct CreateSchedulingPolicyInput: Swift.Sendable {
-    /// The fair share policy of the scheduling policy.
+    /// The fair-share scheduling policy details. Only one of fairsharePolicy or quotaSharePolicy can be set. Once set, this policy type cannot be removed or changed to a quotaSharePolicy.
     public var fairsharePolicy: BatchClientTypes.FairsharePolicy?
-    /// The name of the scheduling policy. It can be up to 128 letters long. It can contain uppercase and lowercase letters, numbers, hyphens (-), and underscores (_).
+    /// The name of the fair-share scheduling policy. It can be up to 128 letters long. It can contain uppercase and lowercase letters, numbers, hyphens (-), and underscores (_).
     /// This member is required.
     public var name: Swift.String?
+    /// The quota share scheduling policy details. Only one of fairsharePolicy or quotaSharePolicy can be set. Once set, this policy type cannot be removed or changed to a fairSharePolicy.
+    public var quotaSharePolicy: BatchClientTypes.QuotaSharePolicy?
     /// The tags that you apply to the scheduling policy to help you categorize and organize your resources. Each tag consists of a key and an optional value. For more information, see [Tagging Amazon Web Services Resources](https://docs.aws.amazon.com/general/latest/gr/aws_tagging.html) in Amazon Web Services General Reference. These tags can be updated or removed using the [TagResource](https://docs.aws.amazon.com/batch/latest/APIReference/API_TagResource.html) and [UntagResource](https://docs.aws.amazon.com/batch/latest/APIReference/API_UntagResource.html) API operations.
     public var tags: [Swift.String: Swift.String]?
 
     public init(
         fairsharePolicy: BatchClientTypes.FairsharePolicy? = nil,
         name: Swift.String? = nil,
+        quotaSharePolicy: BatchClientTypes.QuotaSharePolicy? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.fairsharePolicy = fairsharePolicy
         self.name = name
+        self.quotaSharePolicy = quotaSharePolicy
         self.tags = tags
     }
 }
@@ -1022,10 +1880,130 @@ public struct CreateSchedulingPolicyOutput: Swift.Sendable {
     public init(
         arn: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.name = name
+    }
+}
+
+extension BatchClientTypes {
+
+    /// Defines the type and maximum quantity of resources that can be allocated to service jobs in a service environment.
+    public struct CapacityLimit: Swift.Sendable {
+        /// The unit of measure for the capacity limit, which defines how maxCapacity is interpreted. For SAGEMAKER_TRAINING jobs in a quota management enabled service environment, specify the [instance type](https://docs.aws.amazon.com/sagemaker/latest/APIReference/API_ResourceConfig.html#sagemaker-Type-ResourceConfig-InstanceType) (for example, ml.m5.large). Otherwise, use NUM_INSTANCES.
+        public var capacityUnit: Swift.String?
+        /// The maximum capacity available for the service environment. For a quota management enabled service environment, this value represents the maximum quantity of a particular resource type (specified by capacityUnit) that can be allocated to service jobs. For other service environments, this value represents the maximum quantity of all resources that can be allocated to service jobs. For example, if maxCapacity=50 and capacityUnit=NUM_INSTANCES, you can run up to 50 instances concurrently. If you run 5 SageMaker Training jobs that each use 10 instances, a subsequent job requiring 10 instances waits in the queue until capacity is available. In a quota management enabled service environment with capacityUnit=ml.m5.large, only ml.m5.large instances count against this limit, and jobs requiring other instance types wait until a matching capacity limit is configured.
+        public var maxCapacity: Swift.Int?
+
+        public init(
+            capacityUnit: Swift.String? = nil,
+            maxCapacity: Swift.Int? = nil
+        ) {
+            self.capacityUnit = capacityUnit
+            self.maxCapacity = maxCapacity
+        }
+    }
+}
+
+extension BatchClientTypes {
+
+    public enum ServiceEnvironmentType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case sagemakerTraining
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ServiceEnvironmentType] {
+            return [
+                .sagemakerTraining
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .sagemakerTraining: return "SAGEMAKER_TRAINING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BatchClientTypes {
+
+    public enum ServiceEnvironmentState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case enabled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ServiceEnvironmentState] {
+            return [
+                .disabled,
+                .enabled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "DISABLED"
+            case .enabled: return "ENABLED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct CreateServiceEnvironmentInput: Swift.Sendable {
+    /// The capacity limits for the service environment. The number of instances a job consumes is the total number of instances requested in the submit training job request resource configuration.
+    /// This member is required.
+    public var capacityLimits: [BatchClientTypes.CapacityLimit]?
+    /// The name for the service environment. It can be up to 128 characters long and can contain letters, numbers, hyphens (-), and underscores (_).
+    /// This member is required.
+    public var serviceEnvironmentName: Swift.String?
+    /// The type of service environment. For SageMaker Training jobs, specify SAGEMAKER_TRAINING.
+    /// This member is required.
+    public var serviceEnvironmentType: BatchClientTypes.ServiceEnvironmentType?
+    /// The state of the service environment. Valid values are ENABLED and DISABLED. The default value is ENABLED.
+    public var state: BatchClientTypes.ServiceEnvironmentState?
+    /// The tags that you apply to the service environment to help you categorize and organize your resources. Each tag consists of a key and an optional value. For more information, see [Tagging your Batch resources](https://docs.aws.amazon.com/batch/latest/userguide/using-tags.html).
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        capacityLimits: [BatchClientTypes.CapacityLimit]? = nil,
+        serviceEnvironmentName: Swift.String? = nil,
+        serviceEnvironmentType: BatchClientTypes.ServiceEnvironmentType? = nil,
+        state: BatchClientTypes.ServiceEnvironmentState? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.capacityLimits = capacityLimits
+        self.serviceEnvironmentName = serviceEnvironmentName
+        self.serviceEnvironmentType = serviceEnvironmentType
+        self.state = state
+        self.tags = tags
+    }
+}
+
+public struct CreateServiceEnvironmentOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the service environment.
+    /// This member is required.
+    public var serviceEnvironmentArn: Swift.String?
+    /// The name of the service environment.
+    /// This member is required.
+    public var serviceEnvironmentName: Swift.String?
+
+    public init(
+        serviceEnvironmentArn: Swift.String? = nil,
+        serviceEnvironmentName: Swift.String? = nil
+    ) {
+        self.serviceEnvironmentArn = serviceEnvironmentArn
+        self.serviceEnvironmentName = serviceEnvironmentName
     }
 }
 
@@ -1037,13 +2015,29 @@ public struct DeleteComputeEnvironmentInput: Swift.Sendable {
 
     public init(
         computeEnvironment: Swift.String? = nil
-    )
-    {
+    ) {
         self.computeEnvironment = computeEnvironment
     }
 }
 
 public struct DeleteComputeEnvironmentOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct DeleteConsumableResourceInput: Swift.Sendable {
+    /// The name or ARN of the consumable resource that will be deleted.
+    /// This member is required.
+    public var consumableResource: Swift.String?
+
+    public init(
+        consumableResource: Swift.String? = nil
+    ) {
+        self.consumableResource = consumableResource
+    }
+}
+
+public struct DeleteConsumableResourceOutput: Swift.Sendable {
 
     public init() { }
 }
@@ -1056,13 +2050,29 @@ public struct DeleteJobQueueInput: Swift.Sendable {
 
     public init(
         jobQueue: Swift.String? = nil
-    )
-    {
+    ) {
         self.jobQueue = jobQueue
     }
 }
 
 public struct DeleteJobQueueOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct DeleteQuotaShareInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the quota share.
+    /// This member is required.
+    public var quotaShareArn: Swift.String?
+
+    public init(
+        quotaShareArn: Swift.String? = nil
+    ) {
+        self.quotaShareArn = quotaShareArn
+    }
+}
+
+public struct DeleteQuotaShareOutput: Swift.Sendable {
 
     public init() { }
 }
@@ -1075,13 +2085,29 @@ public struct DeleteSchedulingPolicyInput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
 
 public struct DeleteSchedulingPolicyOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct DeleteServiceEnvironmentInput: Swift.Sendable {
+    /// The name or ARN of the service environment to delete.
+    /// This member is required.
+    public var serviceEnvironment: Swift.String?
+
+    public init(
+        serviceEnvironment: Swift.String? = nil
+    ) {
+        self.serviceEnvironment = serviceEnvironment
+    }
+}
+
+public struct DeleteServiceEnvironmentOutput: Swift.Sendable {
 
     public init() { }
 }
@@ -1093,8 +2119,7 @@ public struct DeregisterJobDefinitionInput: Swift.Sendable {
 
     public init(
         jobDefinition: Swift.String? = nil
-    )
-    {
+    ) {
         self.jobDefinition = jobDefinition
     }
 }
@@ -1117,8 +2142,7 @@ public struct DescribeComputeEnvironmentsInput: Swift.Sendable {
         computeEnvironments: [Swift.String]? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.computeEnvironments = computeEnvironments
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -1197,18 +2221,17 @@ extension BatchClientTypes {
 
 extension BatchClientTypes {
 
-    /// Specifies the infrastructure update policy for the compute environment. For more information about infrastructure updates, see [Updating compute environments](https://docs.aws.amazon.com/batch/latest/userguide/updating-compute-environments.html) in the Batch User Guide.
+    /// Specifies the infrastructure update policy for the Amazon EC2 compute environment. For more information about infrastructure updates, see [Updating compute environments](https://docs.aws.amazon.com/batch/latest/userguide/updating-compute-environments.html) in the Batch User Guide. The updatePolicy property applies only to Amazon EC2 managed compute environments. Batch doesn't support updatePolicy for Fargate compute environments. If you specify it for a Fargate compute environment, Batch ignores it.
     public struct UpdatePolicy: Swift.Sendable {
-        /// Specifies the job timeout (in minutes) when the compute environment infrastructure is updated. The default value is 30.
+        /// Specifies the job timeout (in minutes) when the compute environment infrastructure is updated. The default value is 30. The maximum value is 7200. Increasing jobExecutionTimeoutMinutes during infrastructure updates delays the replacement of instances with new instances that include updates such as security patches, but provides more time for jobs to execute. Consider the security implications of this tradeoff when setting timeout values.
         public var jobExecutionTimeoutMinutes: Swift.Int?
-        /// Specifies whether jobs are automatically terminated when the computer environment infrastructure is updated. The default value is false.
+        /// Specifies whether jobs are automatically terminated when the compute environment infrastructure is updated. The default value is false.
         public var terminateJobsOnUpdate: Swift.Bool?
 
         public init(
             jobExecutionTimeoutMinutes: Swift.Int? = nil,
             terminateJobsOnUpdate: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.jobExecutionTimeoutMinutes = jobExecutionTimeoutMinutes
             self.terminateJobsOnUpdate = terminateJobsOnUpdate
         }
@@ -1233,11 +2256,13 @@ extension BatchClientTypes {
         public var context: Swift.String?
         /// The Amazon Resource Name (ARN) of the underlying Amazon ECS cluster that the compute environment uses.
         public var ecsClusterArn: Swift.String?
+        /// The Amazon ECS settings for the compute environment. These settings control CloudWatch Container Insights collection.
+        public var ecsSettings: BatchClientTypes.EcsSettings?
         /// The configuration for the Amazon EKS cluster that supports the Batch compute environment. Only specify this parameter if the containerOrchestrationType is EKS.
         public var eksConfiguration: BatchClientTypes.EksConfiguration?
         /// The service role that's associated with the compute environment that allows Batch to make calls to Amazon Web Services API operations on your behalf. For more information, see [Batch service IAM role](https://docs.aws.amazon.com/batch/latest/userguide/service_IAM_role.html) in the Batch User Guide.
         public var serviceRole: Swift.String?
-        /// The state of the compute environment. The valid values are ENABLED or DISABLED. If the state is ENABLED, then the Batch scheduler can attempt to place jobs from an associated job queue on the compute resources within the environment. If the compute environment is managed, then it can scale its instances out or in automatically based on the job queue demand. If the state is DISABLED, then the Batch scheduler doesn't attempt to place jobs within the environment. Jobs in a STARTING or RUNNING state continue to progress normally. Managed compute environments in the DISABLED state don't scale out. Compute environments in a DISABLED state may continue to incur billing charges. To prevent additional charges, turn off and then delete the compute environment. For more information, see [State](https://docs.aws.amazon.com/batch/latest/userguide/compute_environment_parameters.html#compute_environment_state) in the Batch User Guide. When an instance is idle, the instance scales down to the minvCpus value. However, the instance size doesn't change. For example, consider a c5.8xlarge instance with a minvCpus value of 4 and a desiredvCpus value of 36. This instance doesn't scale down to a c5.large instance.
+        /// The state of the compute environment. The valid values are ENABLED or DISABLED. If the state is ENABLED, then the Batch scheduler can attempt to place jobs from an associated job queue on the compute resources within the environment. If the compute environment is managed, then it can scale its instances out or in automatically based on the job queue demand. If the state is DISABLED, then the Batch scheduler doesn't attempt to place jobs within the environment. Jobs in a STARTING or RUNNING state continue to progress normally. Managed compute environments in the DISABLED state don't scale out. Compute environments in a DISABLED state may continue to incur billing charges, for example, if they have running instances due to jobs that are still executing or a non-zero minvCpus setting. To prevent additional charges, disable and delete the compute environment. When an instance is idle, the instance scales down to the minvCpus value. However, the instance size doesn't change. For example, consider a c5.8xlarge instance with a minvCpus value of 4 and a desiredvCpus value of 36. This instance doesn't scale down to a c5.large instance.
         public var state: BatchClientTypes.CEState?
         /// The current status of the compute environment (for example, CREATING or VALID).
         public var status: BatchClientTypes.CEStatus?
@@ -1261,6 +2286,7 @@ extension BatchClientTypes {
             containerOrchestrationType: BatchClientTypes.OrchestrationType? = nil,
             context: Swift.String? = nil,
             ecsClusterArn: Swift.String? = nil,
+            ecsSettings: BatchClientTypes.EcsSettings? = nil,
             eksConfiguration: BatchClientTypes.EksConfiguration? = nil,
             serviceRole: Swift.String? = nil,
             state: BatchClientTypes.CEState? = nil,
@@ -1271,14 +2297,14 @@ extension BatchClientTypes {
             unmanagedvCpus: Swift.Int? = nil,
             updatePolicy: BatchClientTypes.UpdatePolicy? = nil,
             uuid: Swift.String? = nil
-        )
-        {
+        ) {
             self.computeEnvironmentArn = computeEnvironmentArn
             self.computeEnvironmentName = computeEnvironmentName
             self.computeResources = computeResources
             self.containerOrchestrationType = containerOrchestrationType
             self.context = context
             self.ecsClusterArn = ecsClusterArn
+            self.ecsSettings = ecsSettings
             self.eksConfiguration = eksConfiguration
             self.serviceRole = serviceRole
             self.state = state
@@ -1302,10 +2328,66 @@ public struct DescribeComputeEnvironmentsOutput: Swift.Sendable {
     public init(
         computeEnvironments: [BatchClientTypes.ComputeEnvironmentDetail]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.computeEnvironments = computeEnvironments
         self.nextToken = nextToken
+    }
+}
+
+public struct DescribeConsumableResourceInput: Swift.Sendable {
+    /// The name or ARN of the consumable resource whose description will be returned.
+    /// This member is required.
+    public var consumableResource: Swift.String?
+
+    public init(
+        consumableResource: Swift.String? = nil
+    ) {
+        self.consumableResource = consumableResource
+    }
+}
+
+public struct DescribeConsumableResourceOutput: Swift.Sendable {
+    /// The amount of the consumable resource that is currently available to use.
+    public var availableQuantity: Swift.Int?
+    /// The Amazon Resource Name (ARN) of the consumable resource.
+    /// This member is required.
+    public var consumableResourceArn: Swift.String?
+    /// The name of the consumable resource.
+    /// This member is required.
+    public var consumableResourceName: Swift.String?
+    /// The Unix timestamp (in milliseconds) for when the consumable resource was created.
+    public var createdAt: Swift.Int?
+    /// The amount of the consumable resource that is currently in use.
+    public var inUseQuantity: Swift.Int?
+    /// Indicates whether the resource is available to be re-used after a job completes. Can be one of:
+    ///
+    /// * REPLENISHABLE
+    ///
+    /// * NON_REPLENISHABLE
+    public var resourceType: Swift.String?
+    /// The tags that you apply to the consumable resource to help you categorize and organize your resources. Each tag consists of a key and an optional value. For more information, see [Tagging your Batch resources](https://docs.aws.amazon.com/batch/latest/userguide/using-tags.html).
+    public var tags: [Swift.String: Swift.String]?
+    /// The total amount of the consumable resource that is available.
+    public var totalQuantity: Swift.Int?
+
+    public init(
+        availableQuantity: Swift.Int? = nil,
+        consumableResourceArn: Swift.String? = nil,
+        consumableResourceName: Swift.String? = nil,
+        createdAt: Swift.Int? = nil,
+        inUseQuantity: Swift.Int? = nil,
+        resourceType: Swift.String? = nil,
+        tags: [Swift.String: Swift.String]? = nil,
+        totalQuantity: Swift.Int? = nil
+    ) {
+        self.availableQuantity = availableQuantity
+        self.consumableResourceArn = consumableResourceArn
+        self.consumableResourceName = consumableResourceName
+        self.createdAt = createdAt
+        self.inUseQuantity = inUseQuantity
+        self.resourceType = resourceType
+        self.tags = tags
+        self.totalQuantity = totalQuantity
     }
 }
 
@@ -1328,13 +2410,46 @@ public struct DescribeJobDefinitionsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         status: Swift.String? = nil
-    )
-    {
+    ) {
         self.jobDefinitionName = jobDefinitionName
         self.jobDefinitions = jobDefinitions
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.status = status
+    }
+}
+
+extension BatchClientTypes {
+
+    /// Information about a consumable resource required to run a job.
+    public struct ConsumableResourceRequirement: Swift.Sendable {
+        /// The name or ARN of the consumable resource.
+        public var consumableResource: Swift.String?
+        /// The quantity of the consumable resource that is needed.
+        public var quantity: Swift.Int?
+
+        public init(
+            consumableResource: Swift.String? = nil,
+            quantity: Swift.Int? = nil
+        ) {
+            self.consumableResource = consumableResource
+            self.quantity = quantity
+        }
+    }
+}
+
+extension BatchClientTypes {
+
+    /// Contains a list of consumable resources required by a job.
+    public struct ConsumableResourceProperties: Swift.Sendable {
+        /// The list of consumable resources required by a job.
+        public var consumableResourceList: [BatchClientTypes.ConsumableResourceRequirement]?
+
+        public init(
+            consumableResourceList: [BatchClientTypes.ConsumableResourceRequirement]? = nil
+        ) {
+            self.consumableResourceList = consumableResourceList
+        }
     }
 }
 
@@ -1350,8 +2465,7 @@ extension BatchClientTypes {
         public init(
             name: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.name = name
             self.value = value
         }
@@ -1368,8 +2482,7 @@ extension BatchClientTypes {
 
         public init(
             sizeInGiB: Swift.Int? = nil
-        )
-        {
+        ) {
             self.sizeInGiB = sizeInGiB
         }
     }
@@ -1384,8 +2497,7 @@ extension BatchClientTypes {
 
         public init(
             platformVersion: Swift.String? = nil
-        )
-        {
+        ) {
             self.platformVersion = platformVersion
         }
     }
@@ -1439,8 +2551,7 @@ extension BatchClientTypes {
             containerPath: Swift.String? = nil,
             hostPath: Swift.String? = nil,
             permissions: [BatchClientTypes.DeviceCgroupPermission]? = nil
-        )
-        {
+        ) {
             self.containerPath = containerPath
             self.hostPath = hostPath
             self.permissions = permissions
@@ -1465,8 +2576,7 @@ extension BatchClientTypes {
             containerPath: Swift.String? = nil,
             mountOptions: [Swift.String]? = nil,
             size: Swift.Int? = nil
-        )
-        {
+        ) {
             self.containerPath = containerPath
             self.mountOptions = mountOptions
             self.size = size
@@ -1478,11 +2588,11 @@ extension BatchClientTypes {
 
     /// Linux-specific modifications that are applied to the container, such as details for device mappings.
     public struct LinuxParameters: Swift.Sendable {
-        /// Any of the host devices to expose to the container. This parameter maps to Devices in the [Create a container](https://docs.docker.com/engine/api/v1.23/#create-a-container) section of the [Docker Remote API](https://docs.docker.com/engine/api/v1.23/) and the --device option to [docker run](https://docs.docker.com/engine/reference/run/). This parameter isn't applicable to jobs that are running on Fargate resources. Don't provide it for these jobs.
+        /// Any of the host devices to expose to the container. This parameter maps to Devices in the [Create a container](https://docs.docker.com/engine/api/latest/#tag/Container/operation/ContainerCreate) section of the [Docker Remote API](https://docs.docker.com/engine/api/latest/) and the --device option to [docker run](https://docs.docker.com/engine/reference/run/). This parameter isn't applicable to jobs that are running on Fargate resources. Don't provide it for these jobs.
         public var devices: [BatchClientTypes.Device]?
         /// If true, run an init process inside the container that forwards signals and reaps processes. This parameter maps to the --init option to [docker run](https://docs.docker.com/engine/reference/run/). This parameter requires version 1.25 of the Docker Remote API or greater on your container instance. To check the Docker Remote API version on your container instance, log in to your container instance and run the following command: sudo docker version | grep "Server API version"
         public var initProcessEnabled: Swift.Bool?
-        /// The total amount of swap memory (in MiB) a container can use. This parameter is translated to the --memory-swap option to [docker run](https://docs.docker.com/engine/reference/run/) where the value is the sum of the container memory plus the maxSwap value. For more information, see [--memory-swap] details(https://docs.docker.com/config/containers/resource_constraints/#--memory-swap-details) in the Docker documentation. If a maxSwap value of 0 is specified, the container doesn't use swap. Accepted values are 0 or any positive integer. If the maxSwap parameter is omitted, the container doesn't use the swap configuration for the container instance that it's running on. A maxSwap value must be set for the swappiness parameter to be used. This parameter isn't applicable to jobs that are running on Fargate resources. Don't provide it for these jobs.
+        /// The total amount of swap memory (in MiB) a container can use. This parameter is translated to the --memory-swap option to [docker run](https://docs.docker.com/engine/reference/run/) where the value is the sum of the container memory plus the maxSwap value. For more information, see [--memory-swap] details(https://docs.docker.com/config/containers/resource_constraints/#--memory-swap-details) in the Docker documentation. If a maxSwap value of 0 is specified, the container doesn't use swap. Accepted values are 0 or any positive integer. If the maxSwap parameter is omitted, the container doesn't use the swap configuration for the container instance on which it runs. A maxSwap value must be set for the swappiness parameter to be used. This parameter isn't applicable to jobs that are running on Fargate resources. Don't provide it for these jobs.
         public var maxSwap: Swift.Int?
         /// The value for the size (in MiB) of the /dev/shm volume. This parameter maps to the --shm-size option to [docker run](https://docs.docker.com/engine/reference/run/). This parameter isn't applicable to jobs that are running on Fargate resources. Don't provide it for these jobs.
         public var sharedMemorySize: Swift.Int?
@@ -1507,8 +2617,7 @@ extension BatchClientTypes {
             sharedMemorySize: Swift.Int? = nil,
             swappiness: Swift.Int? = nil,
             tmpfs: [BatchClientTypes.Tmpfs]? = nil
-        )
-        {
+        ) {
             self.devices = devices
             self.initProcessEnabled = initProcessEnabled
             self.maxSwap = maxSwap
@@ -1522,6 +2631,7 @@ extension BatchClientTypes {
 extension BatchClientTypes {
 
     public enum LogDriver: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case awsfirelens
         case awslogs
         case fluentd
         case gelf
@@ -1533,6 +2643,7 @@ extension BatchClientTypes {
 
         public static var allCases: [LogDriver] {
             return [
+                .awsfirelens,
                 .awslogs,
                 .fluentd,
                 .gelf,
@@ -1550,6 +2661,7 @@ extension BatchClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .awsfirelens: return "awsfirelens"
             case .awslogs: return "awslogs"
             case .fluentd: return "fluentd"
             case .gelf: return "gelf"
@@ -1584,8 +2696,7 @@ extension BatchClientTypes {
         public init(
             name: Swift.String? = nil,
             valueFrom: Swift.String? = nil
-        )
-        {
+        ) {
             self.name = name
             self.valueFrom = valueFrom
         }
@@ -1596,7 +2707,7 @@ extension BatchClientTypes {
 
     /// Log configuration options to send to a custom log driver for the container.
     public struct LogConfiguration: Swift.Sendable {
-        /// The log driver to use for the container. The valid values that are listed for this parameter are log drivers that the Amazon ECS container agent can communicate with by default. The supported log drivers are awslogs, fluentd, gelf, json-file, journald, logentries, syslog, and splunk. Jobs that are running on Fargate resources are restricted to the awslogs and splunk log drivers. awslogs Specifies the Amazon CloudWatch Logs logging driver. For more information, see [Using the awslogs log driver](https://docs.aws.amazon.com/batch/latest/userguide/using_awslogs.html) in the Batch User Guide and [Amazon CloudWatch Logs logging driver](https://docs.docker.com/config/containers/logging/awslogs/) in the Docker documentation. fluentd Specifies the Fluentd logging driver. For more information including usage and options, see [Fluentd logging driver](https://docs.docker.com/config/containers/logging/fluentd/) in the Docker documentation. gelf Specifies the Graylog Extended Format (GELF) logging driver. For more information including usage and options, see [Graylog Extended Format logging driver](https://docs.docker.com/config/containers/logging/gelf/) in the Docker documentation. journald Specifies the journald logging driver. For more information including usage and options, see [Journald logging driver](https://docs.docker.com/config/containers/logging/journald/) in the Docker documentation. json-file Specifies the JSON file logging driver. For more information including usage and options, see [JSON File logging driver](https://docs.docker.com/config/containers/logging/json-file/) in the Docker documentation. splunk Specifies the Splunk logging driver. For more information including usage and options, see [Splunk logging driver](https://docs.docker.com/config/containers/logging/splunk/) in the Docker documentation. syslog Specifies the syslog logging driver. For more information including usage and options, see [Syslog logging driver](https://docs.docker.com/config/containers/logging/syslog/) in the Docker documentation. If you have a custom driver that's not listed earlier that you want to work with the Amazon ECS container agent, you can fork the Amazon ECS container agent project that's [available on GitHub](https://github.com/aws/amazon-ecs-agent) and customize it to work with that driver. We encourage you to submit pull requests for changes that you want to have included. However, Amazon Web Services doesn't currently support running modified copies of this software. This parameter requires version 1.18 of the Docker Remote API or greater on your container instance. To check the Docker Remote API version on your container instance, log in to your container instance and run the following command: sudo docker version | grep "Server API version"
+        /// The log driver to use for the container. The valid values that are listed for this parameter are log drivers that the Amazon ECS container agent can communicate with by default. The supported log drivers are awsfirelens, awslogs, fluentd, gelf, json-file, journald, logentries, syslog, and splunk. Jobs that are running on Fargate resources are restricted to the awslogs and splunk log drivers. awsfirelens Specifies the firelens logging driver. For more information on configuring Firelens, see [Send Amazon ECS logs to an Amazon Web Services service or Amazon Web Services Partner](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/using_firelens.html) in the Amazon Elastic Container Service Developer Guide. awslogs Specifies the Amazon CloudWatch Logs logging driver. For more information, see [Using the awslogs log driver](https://docs.aws.amazon.com/batch/latest/userguide/using_awslogs.html) in the Batch User Guide and [Amazon CloudWatch Logs logging driver](https://docs.docker.com/config/containers/logging/awslogs/) in the Docker documentation. fluentd Specifies the Fluentd logging driver. For more information including usage and options, see [Fluentd logging driver](https://docs.docker.com/config/containers/logging/fluentd/) in the Docker documentation. gelf Specifies the Graylog Extended Format (GELF) logging driver. For more information including usage and options, see [Graylog Extended Format logging driver](https://docs.docker.com/config/containers/logging/gelf/) in the Docker documentation. journald Specifies the journald logging driver. For more information including usage and options, see [Journald logging driver](https://docs.docker.com/config/containers/logging/journald/) in the Docker documentation. json-file Specifies the JSON file logging driver. For more information including usage and options, see [JSON File logging driver](https://docs.docker.com/config/containers/logging/json-file/) in the Docker documentation. splunk Specifies the Splunk logging driver. For more information including usage and options, see [Splunk logging driver](https://docs.docker.com/config/containers/logging/splunk/) in the Docker documentation. syslog Specifies the syslog logging driver. For more information including usage and options, see [Syslog logging driver](https://docs.docker.com/config/containers/logging/syslog/) in the Docker documentation. If you have a custom driver that's not listed earlier that you want to work with the Amazon ECS container agent, you can fork the Amazon ECS container agent project that's [available on GitHub](https://github.com/aws/amazon-ecs-agent) and customize it to work with that driver. We encourage you to submit pull requests for changes that you want to have included. However, Amazon Web Services doesn't currently support running modified copies of this software. This parameter requires version 1.18 of the Docker Remote API or greater on your container instance. To check the Docker Remote API version on your container instance, log in to your container instance and run the following command: sudo docker version | grep "Server API version"
         /// This member is required.
         public var logDriver: BatchClientTypes.LogDriver?
         /// The configuration options to send to the log driver. This parameter requires version 1.19 of the Docker Remote API or greater on your container instance. To check the Docker Remote API version on your container instance, log in to your container instance and run the following command: sudo docker version | grep "Server API version"
@@ -1608,8 +2719,7 @@ extension BatchClientTypes {
             logDriver: BatchClientTypes.LogDriver? = nil,
             options: [Swift.String: Swift.String]? = nil,
             secretOptions: [BatchClientTypes.Secret]? = nil
-        )
-        {
+        ) {
             self.logDriver = logDriver
             self.options = options
             self.secretOptions = secretOptions
@@ -1619,7 +2729,7 @@ extension BatchClientTypes {
 
 extension BatchClientTypes {
 
-    /// Details for a Docker volume mount point that's used in a job's container properties. This parameter maps to Volumes in the [Create a container](https://docs.docker.com/engine/api/v1.43/#tag/Container/operation/ContainerCreate) section of the Docker Remote API and the --volume option to docker run.
+    /// Details for a Docker volume mount point that's used in a job's container properties. This parameter maps to Volumes in the [Create a container](https://docs.docker.com/engine/api/latest/#tag/Container/operation/ContainerCreate) section of the Docker Remote API and the --volume option to docker run.
     public struct MountPoint: Swift.Sendable {
         /// The path on the container where the host volume is mounted.
         public var containerPath: Swift.String?
@@ -1632,8 +2742,7 @@ extension BatchClientTypes {
             containerPath: Swift.String? = nil,
             readOnly: Swift.Bool? = nil,
             sourceVolume: Swift.String? = nil
-        )
-        {
+        ) {
             self.containerPath = containerPath
             self.readOnly = readOnly
             self.sourceVolume = sourceVolume
@@ -1650,8 +2759,7 @@ extension BatchClientTypes {
 
         public init(
             assignPublicIp: BatchClientTypes.AssignPublicIp? = nil
-        )
-        {
+        ) {
             self.assignPublicIp = assignPublicIp
         }
     }
@@ -1667,8 +2775,7 @@ extension BatchClientTypes {
 
         public init(
             credentialsParameter: Swift.String? = nil
-        )
-        {
+        ) {
             self.credentialsParameter = credentialsParameter
         }
     }
@@ -1713,15 +2820,14 @@ extension BatchClientTypes {
         /// The type of resource to assign to a container. The supported resources include GPU, MEMORY, and VCPU.
         /// This member is required.
         public var type: BatchClientTypes.ResourceType?
-        /// The quantity of the specified resource to reserve for the container. The values vary based on the type specified. type="GPU" The number of physical GPUs to reserve for the container. Make sure that the number of GPUs reserved for all containers in a job doesn't exceed the number of available GPUs on the compute resource that the job is launched on. GPUs aren't available for jobs that are running on Fargate resources. type="MEMORY" The memory hard limit (in MiB) present to the container. This parameter is supported for jobs that are running on Amazon EC2 resources. If your container attempts to exceed the memory specified, the container is terminated. This parameter maps to Memory in the [Create a container](https://docs.docker.com/engine/api/v1.23/#create-a-container) section of the [Docker Remote API](https://docs.docker.com/engine/api/v1.23/) and the --memory option to [docker run](https://docs.docker.com/engine/reference/run/). You must specify at least 4 MiB of memory for a job. This is required but can be specified in several places for multi-node parallel (MNP) jobs. It must be specified for each node at least once. This parameter maps to Memory in the [Create a container](https://docs.docker.com/engine/api/v1.23/#create-a-container) section of the [Docker Remote API](https://docs.docker.com/engine/api/v1.23/) and the --memory option to [docker run](https://docs.docker.com/engine/reference/run/). If you're trying to maximize your resource utilization by providing your jobs as much memory as possible for a particular instance type, see [Memory management](https://docs.aws.amazon.com/batch/latest/userguide/memory-management.html) in the Batch User Guide. For jobs that are running on Fargate resources, then value is the hard limit (in MiB), and must match one of the supported values and the VCPU values must be one of the values supported for that memory value. value = 512 VCPU = 0.25 value = 1024 VCPU = 0.25 or 0.5 value = 2048 VCPU = 0.25, 0.5, or 1 value = 3072 VCPU = 0.5, or 1 value = 4096 VCPU = 0.5, 1, or 2 value = 5120, 6144, or 7168 VCPU = 1 or 2 value = 8192 VCPU = 1, 2, or 4 value = 9216, 10240, 11264, 12288, 13312, 14336, or 15360 VCPU = 2 or 4 value = 16384 VCPU = 2, 4, or 8 value = 17408, 18432, 19456, 21504, 22528, 23552, 25600, 26624, 27648, 29696, or 30720 VCPU = 4 value = 20480, 24576, or 28672 VCPU = 4 or 8 value = 36864, 45056, 53248, or 61440 VCPU = 8 value = 32768, 40960, 49152, or 57344 VCPU = 8 or 16 value = 65536, 73728, 81920, 90112, 98304, 106496, 114688, or 122880 VCPU = 16 type="VCPU" The number of vCPUs reserved for the container. This parameter maps to CpuShares in the [Create a container](https://docs.docker.com/engine/api/v1.23/#create-a-container) section of the [Docker Remote API](https://docs.docker.com/engine/api/v1.23/) and the --cpu-shares option to [docker run](https://docs.docker.com/engine/reference/run/). Each vCPU is equivalent to 1,024 CPU shares. For Amazon EC2 resources, you must specify at least one vCPU. This is required but can be specified in several places; it must be specified for each node at least once. The default for the Fargate On-Demand vCPU resource count quota is 6 vCPUs. For more information about Fargate quotas, see [Fargate quotas](https://docs.aws.amazon.com/general/latest/gr/ecs-service.html#service-quotas-fargate) in the Amazon Web Services General Reference. For jobs that are running on Fargate resources, then value must match one of the supported values and the MEMORY values must be one of the values supported for that VCPU value. The supported values are 0.25, 0.5, 1, 2, 4, 8, and 16 value = 0.25 MEMORY = 512, 1024, or 2048 value = 0.5 MEMORY = 1024, 2048, 3072, or 4096 value = 1 MEMORY = 2048, 3072, 4096, 5120, 6144, 7168, or 8192 value = 2 MEMORY = 4096, 5120, 6144, 7168, 8192, 9216, 10240, 11264, 12288, 13312, 14336, 15360, or 16384 value = 4 MEMORY = 8192, 9216, 10240, 11264, 12288, 13312, 14336, 15360, 16384, 17408, 18432, 19456, 20480, 21504, 22528, 23552, 24576, 25600, 26624, 27648, 28672, 29696, or 30720 value = 8 MEMORY = 16384, 20480, 24576, 28672, 32768, 36864, 40960, 45056, 49152, 53248, 57344, or 61440 value = 16 MEMORY = 32768, 40960, 49152, 57344, 65536, 73728, 81920, 90112, 98304, 106496, 114688, or 122880
+        /// The quantity of the specified resource to reserve for the container. The values vary based on the type specified. type="GPU" The number of physical GPUs to reserve for the container. Make sure that the number of GPUs reserved for all containers in a job doesn't exceed the number of available GPUs on the compute resource that the job is launched on. GPUs aren't available for jobs that are running on Fargate resources. type="MEMORY" The memory hard limit (in MiB) present to the container. This parameter is supported for jobs that are running on Amazon EC2 resources. If your container attempts to exceed the memory specified, the container is terminated. This parameter maps to Memory in the [Create a container](https://docs.docker.com/engine/api/latest/#tag/Container/operation/ContainerCreate) section of the [Docker Remote API](https://docs.docker.com/engine/api/latest/) and the --memory option to [docker run](https://docs.docker.com/engine/reference/run/). You must specify at least 4 MiB of memory for a job. This is required but can be specified in several places for multi-node parallel (MNP) jobs. It must be specified for each node at least once. This parameter maps to Memory in the [Create a container](https://docs.docker.com/engine/api/latest/#tag/Container/operation/ContainerCreate) section of the [Docker Remote API](https://docs.docker.com/engine/api/latest/) and the --memory option to [docker run](https://docs.docker.com/engine/reference/run/). If you're trying to maximize your resource utilization by providing your jobs as much memory as possible for a particular instance type, see [Memory management](https://docs.aws.amazon.com/batch/latest/userguide/memory-management.html) in the Batch User Guide. For jobs that are running on Fargate resources, then value is the hard limit (in MiB), and must match one of the supported values and the VCPU values must be one of the values supported for that memory value. value = 512 VCPU = 0.25 value = 1024 VCPU = 0.25 or 0.5 value = 2048 VCPU = 0.25, 0.5, or 1 value = 3072 VCPU = 0.5, or 1 value = 4096 VCPU = 0.5, 1, or 2 value = 5120, 6144, or 7168 VCPU = 1 or 2 value = 8192 VCPU = 1, 2, or 4 value = 9216, 10240, 11264, 12288, 13312, 14336, or 15360 VCPU = 2 or 4 value = 16384 VCPU = 2, 4, or 8 value = 17408, 18432, 19456, 21504, 22528, 23552, 25600, 26624, 27648, 29696, or 30720 VCPU = 4 value = 20480, 24576, or 28672 VCPU = 4 or 8 value = 36864, 45056, or 53248 VCPU = 8 value = 61440 VCPU = 8 or 32 value = 32768, 40960, 49152, or 57344 VCPU = 8 or 16 value = 65536, 73728, 81920, 90112, 98304, 106496, or 114688 VCPU = 16 value = 122880 VCPU = 16 or 32 value = 249856 VCPU = 32 type="VCPU" The number of vCPUs reserved for the container. This parameter maps to CpuShares in the [Create a container](https://docs.docker.com/engine/api/latest/#tag/Container/operation/ContainerCreate) section of the [Docker Remote API](https://docs.docker.com/engine/api/latest/) and the --cpu-shares option to [docker run](https://docs.docker.com/engine/reference/run/). Each vCPU is equivalent to 1,024 CPU shares. For Amazon EC2 resources, you must specify at least one vCPU. This is required but can be specified in several places; it must be specified for each node at least once. The default for the Fargate On-Demand vCPU resource count quota is 6 vCPUs. For more information about Fargate quotas, see [Fargate quotas](https://docs.aws.amazon.com/general/latest/gr/ecs-service.html#service-quotas-fargate) in the Amazon Web Services General Reference. For jobs that are running on Fargate resources, then value must match one of the supported values and the MEMORY values must be one of the values supported for that VCPU value. The supported values are 0.25, 0.5, 1, 2, 4, 8, 16, and 32. value = 0.25 MEMORY = 512, 1024, or 2048 value = 0.5 MEMORY = 1024, 2048, 3072, or 4096 value = 1 MEMORY = 2048, 3072, 4096, 5120, 6144, 7168, or 8192 value = 2 MEMORY = 4096, 5120, 6144, 7168, 8192, 9216, 10240, 11264, 12288, 13312, 14336, 15360, or 16384 value = 4 MEMORY = 8192, 9216, 10240, 11264, 12288, 13312, 14336, 15360, 16384, 17408, 18432, 19456, 20480, 21504, 22528, 23552, 24576, 25600, 26624, 27648, 28672, 29696, or 30720 value = 8 MEMORY = 16384, 20480, 24576, 28672, 32768, 36864, 40960, 45056, 49152, 53248, 57344, or 61440 value = 16 MEMORY = 32768, 40960, 49152, 57344, 65536, 73728, 81920, 90112, 98304, 106496, 114688, or 122880 value = 32 MEMORY = 61440, 122880, or 249856
         /// This member is required.
         public var value: Swift.String?
 
         public init(
             type: BatchClientTypes.ResourceType? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.type = type
             self.value = value
         }
@@ -1732,16 +2838,15 @@ extension BatchClientTypes {
 
     /// An object that represents the compute environment architecture for Batch jobs on Fargate.
     public struct RuntimePlatform: Swift.Sendable {
-        /// The vCPU architecture. The default value is X86_64. Valid values are X86_64 and ARM64. This parameter must be set to X86_64 for Windows containers. Fargate Spot is not supported for ARM64 and Windows-based containers on Fargate. A job queue will be blocked if a Fargate ARM64 or Windows job is submitted to a job queue with only Fargate Spot compute environments. However, you can attach both FARGATE and FARGATE_SPOT compute environments to the same job queue.
+        /// The vCPU architecture. The default value is X86_64. Valid values are X86_64 and ARM64. This parameter must be set to X86_64 for Windows containers. Fargate Spot is not supported on Windows-based containers on Fargate. A job queue will be blocked if a Windows job is submitted to a job queue with only Fargate Spot compute environments. However, you can attach both FARGATE and FARGATE_SPOT compute environments to the same job queue.
         public var cpuArchitecture: Swift.String?
-        /// The operating system for the compute environment. Valid values are: LINUX (default), WINDOWS_SERVER_2019_CORE, WINDOWS_SERVER_2019_FULL, WINDOWS_SERVER_2022_CORE, and WINDOWS_SERVER_2022_FULL. The following parameters can’t be set for Windows containers: linuxParameters, privileged, user, ulimits, readonlyRootFilesystem, and efsVolumeConfiguration. The Batch Scheduler checks the compute environments that are attached to the job queue before registering a task definition with Fargate. In this scenario, the job queue is where the job is submitted. If the job requires a Windows container and the first compute environment is LINUX, the compute environment is skipped and the next compute environment is checked until a Windows-based compute environment is found. Fargate Spot is not supported for ARM64 and Windows-based containers on Fargate. A job queue will be blocked if a Fargate ARM64 or Windows job is submitted to a job queue with only Fargate Spot compute environments. However, you can attach both FARGATE and FARGATE_SPOT compute environments to the same job queue.
+        /// The operating system for the compute environment. Valid values are: LINUX (default), WINDOWS_SERVER_2019_CORE, WINDOWS_SERVER_2019_FULL, WINDOWS_SERVER_2022_CORE, and WINDOWS_SERVER_2022_FULL. The following parameters can’t be set for Windows containers: linuxParameters, privileged, user, ulimits, readonlyRootFilesystem, and efsVolumeConfiguration. The Batch Scheduler checks the compute environments that are attached to the job queue before registering a task definition with Fargate. In this scenario, the job queue is where the job is submitted. If the job requires a Windows container and the first compute environment is LINUX, the compute environment is skipped and the next compute environment is checked until a Windows-based compute environment is found. Fargate Spot is not supported on Windows-based containers on Fargate. A job queue will be blocked if a Windows job is submitted to a job queue with only Fargate Spot compute environments. However, you can attach both FARGATE and FARGATE_SPOT compute environments to the same job queue.
         public var operatingSystemFamily: Swift.String?
 
         public init(
             cpuArchitecture: Swift.String? = nil,
             operatingSystemFamily: Swift.String? = nil
-        )
-        {
+        ) {
             self.cpuArchitecture = cpuArchitecture
             self.operatingSystemFamily = operatingSystemFamily
         }
@@ -1766,8 +2871,7 @@ extension BatchClientTypes {
             hardLimit: Swift.Int? = nil,
             name: Swift.String? = nil,
             softLimit: Swift.Int? = nil
-        )
-        {
+        ) {
             self.hardLimit = hardLimit
             self.name = name
             self.softLimit = softLimit
@@ -1816,8 +2920,7 @@ extension BatchClientTypes {
         public init(
             accessPointId: Swift.String? = nil,
             iam: BatchClientTypes.EFSAuthorizationConfigIAM? = nil
-        )
-        {
+        ) {
             self.accessPointId = accessPointId
             self.iam = iam
         }
@@ -1875,8 +2978,7 @@ extension BatchClientTypes {
             rootDirectory: Swift.String? = nil,
             transitEncryption: BatchClientTypes.EFSTransitEncryption? = nil,
             transitEncryptionPort: Swift.Int? = nil
-        )
-        {
+        ) {
             self.authorizationConfig = authorizationConfig
             self.fileSystemId = fileSystemId
             self.rootDirectory = rootDirectory
@@ -1895,9 +2997,36 @@ extension BatchClientTypes {
 
         public init(
             sourcePath: Swift.String? = nil
-        )
-        {
+        ) {
             self.sourcePath = sourcePath
+        }
+    }
+}
+
+extension BatchClientTypes {
+
+    /// This is used when you're using an S3Files file system for job storage.
+    public struct S3FilesVolumeConfiguration: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the S3Files access point to use.
+        public var accessPointArn: Swift.String?
+        /// The Amazon Resource Name (ARN) of the S3Files file system to use.
+        /// This member is required.
+        public var fileSystemArn: Swift.String?
+        /// The directory within the S3Files file system to mount as the root directory.
+        public var rootDirectory: Swift.String?
+        /// The port to use when sending encrypted data between the Amazon ECS host and the S3Files file system server.
+        public var transitEncryptionPort: Swift.Int?
+
+        public init(
+            accessPointArn: Swift.String? = nil,
+            fileSystemArn: Swift.String? = nil,
+            rootDirectory: Swift.String? = nil,
+            transitEncryptionPort: Swift.Int? = nil
+        ) {
+            self.accessPointArn = accessPointArn
+            self.fileSystemArn = fileSystemArn
+            self.rootDirectory = rootDirectory
+            self.transitEncryptionPort = transitEncryptionPort
         }
     }
 }
@@ -1912,16 +3041,19 @@ extension BatchClientTypes {
         public var host: BatchClientTypes.Host?
         /// The name of the volume. It can be up to 255 characters long. It can contain uppercase and lowercase letters, numbers, hyphens (-), and underscores (_). This name is referenced in the sourceVolume parameter of container definition mountPoints.
         public var name: Swift.String?
+        /// This parameter is specified when you're using an S3Files file system for job storage.
+        public var s3filesVolumeConfiguration: BatchClientTypes.S3FilesVolumeConfiguration?
 
         public init(
             efsVolumeConfiguration: BatchClientTypes.EFSVolumeConfiguration? = nil,
             host: BatchClientTypes.Host? = nil,
-            name: Swift.String? = nil
-        )
-        {
+            name: Swift.String? = nil,
+            s3filesVolumeConfiguration: BatchClientTypes.S3FilesVolumeConfiguration? = nil
+        ) {
             self.efsVolumeConfiguration = efsVolumeConfiguration
             self.host = host
             self.name = name
+            self.s3filesVolumeConfiguration = s3filesVolumeConfiguration
         }
     }
 }
@@ -1930,9 +3062,11 @@ extension BatchClientTypes {
 
     /// Container properties are used for Amazon ECS based job definitions. These properties to describe the container that's launched as part of a job.
     public struct ContainerProperties: Swift.Sendable {
-        /// The command that's passed to the container. This parameter maps to Cmd in the [Create a container](https://docs.docker.com/engine/api/v1.23/#create-a-container) section of the [Docker Remote API](https://docs.docker.com/engine/api/v1.23/) and the COMMAND parameter to [docker run](https://docs.docker.com/engine/reference/run/). For more information, see [https://docs.docker.com/engine/reference/builder/#cmd](https://docs.docker.com/engine/reference/builder/#cmd).
+        /// The command that's passed to the container. This parameter maps to Cmd in the [Create a container](https://docs.docker.com/engine/api/latest/#tag/Container/operation/ContainerCreate) section of the [Docker Remote API](https://docs.docker.com/engine/api/latest/) and the COMMAND parameter to [docker run](https://docs.docker.com/engine/reference/run/). For more information, see [https://docs.docker.com/engine/reference/builder/#cmd](https://docs.docker.com/engine/reference/builder/#cmd).
         public var command: [Swift.String]?
-        /// The environment variables to pass to a container. This parameter maps to Env in the [Create a container](https://docs.docker.com/engine/api/v1.23/#create-a-container) section of the [Docker Remote API](https://docs.docker.com/engine/api/v1.23/) and the --env option to [docker run](https://docs.docker.com/engine/reference/run/). We don't recommend using plaintext environment variables for sensitive information, such as credential data. Environment variables cannot start with "AWS_BATCH". This naming convention is reserved for variables that Batch sets.
+        /// Determines whether execute command functionality is turned on for this task. If true, execute command functionality is turned on all the containers in the task.
+        public var enableExecuteCommand: Swift.Bool?
+        /// The environment variables to pass to a container. This parameter maps to Env in the [Create a container](https://docs.docker.com/engine/api/latest/#tag/Container/operation/ContainerCreate) section of the [Docker Remote API](https://docs.docker.com/engine/api/latest/) and the --env option to [docker run](https://docs.docker.com/engine/reference/run/). We don't recommend using plaintext environment variables for sensitive information, such as credential data. Environment variables cannot start with "AWS_BATCH". This naming convention is reserved for variables that Batch sets.
         public var environment: [BatchClientTypes.KeyValuePair]?
         /// The amount of ephemeral storage to allocate for the task. This parameter is used to expand the total amount of ephemeral storage available, beyond the default amount, for tasks hosted on Fargate.
         public var ephemeralStorage: BatchClientTypes.EphemeralStorage?
@@ -1940,7 +3074,7 @@ extension BatchClientTypes {
         public var executionRoleArn: Swift.String?
         /// The platform configuration for jobs that are running on Fargate resources. Jobs that are running on Amazon EC2 resources must not specify this parameter.
         public var fargatePlatformConfiguration: BatchClientTypes.FargatePlatformConfiguration?
-        /// Required. The image used to start a container. This string is passed directly to the Docker daemon. Images in the Docker Hub registry are available by default. Other repositories are specified with  repository-url/image:tag . It can be 255 characters long. It can contain uppercase and lowercase letters, numbers, hyphens (-), underscores (_), colons (:), periods (.), forward slashes (/), and number signs (#). This parameter maps to Image in the [Create a container](https://docs.docker.com/engine/api/v1.23/#create-a-container) section of the [Docker Remote API](https://docs.docker.com/engine/api/v1.23/) and the IMAGE parameter of [docker run](https://docs.docker.com/engine/reference/run/). Docker image architecture must match the processor architecture of the compute resources that they're scheduled on. For example, ARM-based Docker images can only run on ARM-based compute resources.
+        /// Required. The image used to start a container. This string is passed directly to the Docker daemon. Images in the Docker Hub registry are available by default. Other repositories are specified with  repository-url/image:tag . It can be 255 characters long. It can contain uppercase and lowercase letters, numbers, hyphens (-), underscores (_), colons (:), periods (.), forward slashes (/), and number signs (#). This parameter maps to Image in the [Create a container](https://docs.docker.com/engine/api/latest/#tag/Container/operation/ContainerCreate) section of the [Docker Remote API](https://docs.docker.com/engine/api/latest/) and the IMAGE parameter of [docker run](https://docs.docker.com/engine/reference/run/). Docker image architecture must match the processor architecture of the compute resources that they're scheduled on. For example, ARM-based Docker images can only run on ARM-based compute resources.
         ///
         /// * Images in Amazon ECR Public repositories use the full registry/repository[:tag] or registry/repository[@digest] naming conventions. For example, public.ecr.aws/registry_alias/my-web-app:latest .
         ///
@@ -1958,18 +3092,18 @@ extension BatchClientTypes {
         public var jobRoleArn: Swift.String?
         /// Linux-specific modifications that are applied to the container, such as details for device mappings.
         public var linuxParameters: BatchClientTypes.LinuxParameters?
-        /// The log configuration specification for the container. This parameter maps to LogConfig in the [Create a container](https://docs.docker.com/engine/api/v1.23/#create-a-container) section of the [Docker Remote API](https://docs.docker.com/engine/api/v1.23/) and the --log-driver option to [docker run](https://docs.docker.com/engine/reference/run/). By default, containers use the same logging driver that the Docker daemon uses. However the container might use a different logging driver than the Docker daemon by specifying a log driver with this parameter in the container definition. To use a different logging driver for a container, the log system must be configured properly on the container instance (or on a different log server for remote logging options). For more information on the options for different supported log drivers, see [Configure logging drivers](https://docs.docker.com/engine/admin/logging/overview/) in the Docker documentation. Batch currently supports a subset of the logging drivers available to the Docker daemon (shown in the [LogConfiguration](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-batch-jobdefinition-containerproperties-logconfiguration.html) data type). This parameter requires version 1.18 of the Docker Remote API or greater on your container instance. To check the Docker Remote API version on your container instance, log in to your container instance and run the following command: sudo docker version | grep "Server API version" The Amazon ECS container agent running on a container instance must register the logging drivers available on that instance with the ECS_AVAILABLE_LOGGING_DRIVERS environment variable before containers placed on that instance can use these log configuration options. For more information, see [Amazon ECS container agent configuration](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-agent-config.html) in the Amazon Elastic Container Service Developer Guide.
+        /// The log configuration specification for the container. This parameter maps to LogConfig in the [Create a container](https://docs.docker.com/engine/api/latest/#tag/Container/operation/ContainerCreate) section of the [Docker Remote API](https://docs.docker.com/engine/api/latest/) and the --log-driver option to [docker run](https://docs.docker.com/engine/reference/run/). By default, containers use the same logging driver that the Docker daemon uses. However the container might use a different logging driver than the Docker daemon by specifying a log driver with this parameter in the container definition. To use a different logging driver for a container, the log system must be configured properly on the container instance (or on a different log server for remote logging options). For more information on the options for different supported log drivers, see [Configure logging drivers](https://docs.docker.com/engine/admin/logging/overview/) in the Docker documentation. Batch currently supports a subset of the logging drivers available to the Docker daemon (shown in the [LogConfiguration](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-batch-jobdefinition-containerproperties-logconfiguration.html) data type). This parameter requires version 1.18 of the Docker Remote API or greater on your container instance. To check the Docker Remote API version on your container instance, log in to your container instance and run the following command: sudo docker version | grep "Server API version" The Amazon ECS container agent running on a container instance must register the logging drivers available on that instance with the ECS_AVAILABLE_LOGGING_DRIVERS environment variable before containers placed on that instance can use these log configuration options. For more information, see [Amazon ECS container agent configuration](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-agent-config.html) in the Amazon Elastic Container Service Developer Guide.
         public var logConfiguration: BatchClientTypes.LogConfiguration?
         /// This parameter is deprecated, use resourceRequirements to specify the memory requirements for the job definition. It's not supported for jobs running on Fargate resources. For jobs that run on Amazon EC2 resources, it specifies the memory hard limit (in MiB) for a container. If your container attempts to exceed the specified number, it's terminated. You must specify at least 4 MiB of memory for a job using this parameter. The memory hard limit can be specified in several places. It must be specified for each node at least once.
         @available(*, deprecated, message: "This field is deprecated, use resourceRequirements instead.")
         public var memory: Swift.Int?
-        /// The mount points for data volumes in your container. This parameter maps to Volumes in the [Create a container](https://docs.docker.com/engine/api/v1.23/#create-a-container) section of the [Docker Remote API](https://docs.docker.com/engine/api/v1.23/) and the --volume option to [docker run](https://docs.docker.com/engine/reference/run/).
+        /// The mount points for data volumes in your container. This parameter maps to Volumes in the [Create a container](https://docs.docker.com/engine/api/latest/#tag/Container/operation/ContainerCreate) section of the [Docker Remote API](https://docs.docker.com/engine/api/latest/) and the --volume option to [docker run](https://docs.docker.com/engine/reference/run/).
         public var mountPoints: [BatchClientTypes.MountPoint]?
         /// The network configuration for jobs that are running on Fargate resources. Jobs that are running on Amazon EC2 resources must not specify this parameter.
         public var networkConfiguration: BatchClientTypes.NetworkConfiguration?
-        /// When this parameter is true, the container is given elevated permissions on the host container instance (similar to the root user). This parameter maps to Privileged in the [Create a container](https://docs.docker.com/engine/api/v1.23/#create-a-container) section of the [Docker Remote API](https://docs.docker.com/engine/api/v1.23/) and the --privileged option to [docker run](https://docs.docker.com/engine/reference/run/). The default value is false. This parameter isn't applicable to jobs that are running on Fargate resources and shouldn't be provided, or specified as false.
+        /// When this parameter is true, the container is given elevated permissions on the host container instance (similar to the root user). This parameter maps to Privileged in the [Create a container](https://docs.docker.com/engine/api/latest/#tag/Container/operation/ContainerCreate) section of the [Docker Remote API](https://docs.docker.com/engine/api/latest/) and the --privileged option to [docker run](https://docs.docker.com/engine/reference/run/). The default value is false. This parameter isn't applicable to jobs that are running on Fargate resources and shouldn't be provided, or specified as false.
         public var privileged: Swift.Bool?
-        /// When this parameter is true, the container is given read-only access to its root file system. This parameter maps to ReadonlyRootfs in the [Create a container](https://docs.docker.com/engine/api/v1.23/#create-a-container) section of the [Docker Remote API](https://docs.docker.com/engine/api/v1.23/) and the --read-only option to docker run.
+        /// When this parameter is true, the container is given read-only access to its root file system. This parameter maps to ReadonlyRootfs in the [Create a container](https://docs.docker.com/engine/api/latest/#tag/Container/operation/ContainerCreate) section of the [Docker Remote API](https://docs.docker.com/engine/api/latest/) and the --read-only option to docker run.
         public var readonlyRootFilesystem: Swift.Bool?
         /// The private repository authentication credentials to use.
         public var repositoryCredentials: BatchClientTypes.RepositoryCredentials?
@@ -1979,11 +3113,11 @@ extension BatchClientTypes {
         public var runtimePlatform: BatchClientTypes.RuntimePlatform?
         /// The secrets for the container. For more information, see [Specifying sensitive data](https://docs.aws.amazon.com/batch/latest/userguide/specifying-sensitive-data.html) in the Batch User Guide.
         public var secrets: [BatchClientTypes.Secret]?
-        /// A list of ulimits to set in the container. This parameter maps to Ulimits in the [Create a container](https://docs.docker.com/engine/api/v1.23/#create-a-container) section of the [Docker Remote API](https://docs.docker.com/engine/api/v1.23/) and the --ulimit option to [docker run](https://docs.docker.com/engine/reference/run/). This parameter isn't applicable to jobs that are running on Fargate resources and shouldn't be provided.
+        /// A list of ulimits to set in the container. This parameter maps to Ulimits in the [Create a container](https://docs.docker.com/engine/api/latest/#tag/Container/operation/ContainerCreate) section of the [Docker Remote API](https://docs.docker.com/engine/api/latest/) and the --ulimit option to [docker run](https://docs.docker.com/engine/reference/run/). This parameter isn't applicable to jobs that are running on Fargate resources and shouldn't be provided.
         public var ulimits: [BatchClientTypes.Ulimit]?
-        /// The user name to use inside the container. This parameter maps to User in the [Create a container](https://docs.docker.com/engine/api/v1.23/#create-a-container) section of the [Docker Remote API](https://docs.docker.com/engine/api/v1.23/) and the --user option to [docker run](https://docs.docker.com/engine/reference/run/).
+        /// The user name to use inside the container. This parameter maps to User in the [Create a container](https://docs.docker.com/engine/api/latest/#tag/Container/operation/ContainerCreate) section of the [Docker Remote API](https://docs.docker.com/engine/api/latest/) and the --user option to [docker run](https://docs.docker.com/engine/reference/run/).
         public var user: Swift.String?
-        /// This parameter is deprecated, use resourceRequirements to specify the vCPU requirements for the job definition. It's not supported for jobs running on Fargate resources. For jobs running on Amazon EC2 resources, it specifies the number of vCPUs reserved for the job. Each vCPU is equivalent to 1,024 CPU shares. This parameter maps to CpuShares in the [Create a container](https://docs.docker.com/engine/api/v1.23/#create-a-container) section of the [Docker Remote API](https://docs.docker.com/engine/api/v1.23/) and the --cpu-shares option to [docker run](https://docs.docker.com/engine/reference/run/). The number of vCPUs must be specified but can be specified in several places. You must specify it at least once for each node.
+        /// This parameter is deprecated, use resourceRequirements to specify the vCPU requirements for the job definition. It's not supported for jobs running on Fargate resources. For jobs running on Amazon EC2 resources, it specifies the number of vCPUs reserved for the job. Each vCPU is equivalent to 1,024 CPU shares. This parameter maps to CpuShares in the [Create a container](https://docs.docker.com/engine/api/latest/#tag/Container/operation/ContainerCreate) section of the [Docker Remote API](https://docs.docker.com/engine/api/latest/) and the --cpu-shares option to [docker run](https://docs.docker.com/engine/reference/run/). The number of vCPUs must be specified but can be specified in several places. You must specify it at least once for each node.
         @available(*, deprecated, message: "This field is deprecated, use resourceRequirements instead.")
         public var vcpus: Swift.Int?
         /// A list of data volumes used in a job.
@@ -1991,6 +3125,7 @@ extension BatchClientTypes {
 
         public init(
             command: [Swift.String]? = nil,
+            enableExecuteCommand: Swift.Bool? = nil,
             environment: [BatchClientTypes.KeyValuePair]? = nil,
             ephemeralStorage: BatchClientTypes.EphemeralStorage? = nil,
             executionRoleArn: Swift.String? = nil,
@@ -2013,9 +3148,9 @@ extension BatchClientTypes {
             user: Swift.String? = nil,
             vcpus: Swift.Int? = nil,
             volumes: [BatchClientTypes.Volume]? = nil
-        )
-        {
+        ) {
             self.command = command
+            self.enableExecuteCommand = enableExecuteCommand
             self.environment = environment
             self.ephemeralStorage = ephemeralStorage
             self.executionRoleArn = executionRoleArn
@@ -2060,8 +3195,7 @@ extension BatchClientTypes {
         public init(
             condition: Swift.String? = nil,
             containerName: Swift.String? = nil
-        )
-        {
+        ) {
             self.condition = condition
             self.containerName = containerName
         }
@@ -2070,38 +3204,93 @@ extension BatchClientTypes {
 
 extension BatchClientTypes {
 
+    public enum FirelensConfigurationType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case fluentbit
+        case fluentd
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [FirelensConfigurationType] {
+            return [
+                .fluentbit,
+                .fluentd
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .fluentbit: return "fluentbit"
+            case .fluentd: return "fluentd"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BatchClientTypes {
+
+    /// The FireLens configuration for the container. This is used to specify and configure a log router for container logs. For more information, see [Custom log](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/using_firelens.html) routing in the Amazon Elastic Container Service Developer Guide.
+    public struct FirelensConfiguration: Swift.Sendable {
+        /// The options to use when configuring the log router. This field is optional and can be used to specify a custom configuration file or to add additional metadata, such as the task, task definition, cluster, and container instance details to the log event. If specified, the syntax to use is "options":{"enable-ecs-log-metadata":"true|false","config-file-type:"s3|file","config-file-value":"arn:aws:s3:::mybucket/fluent.conf|filepath"}. For more information, see [Creating a task definition that uses a FireLens configuration](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/using_firelens.html#firelens-taskdef) in the Amazon Elastic Container Service Developer Guide.
+        public var options: [Swift.String: Swift.String]?
+        /// The log router to use. The valid values are fluentd or fluentbit.
+        /// This member is required.
+        public var type: BatchClientTypes.FirelensConfigurationType?
+
+        public init(
+            options: [Swift.String: Swift.String]? = nil,
+            type: BatchClientTypes.FirelensConfigurationType? = nil
+        ) {
+            self.options = options
+            self.type = type
+        }
+    }
+}
+
+extension BatchClientTypes {
+
     /// Container properties are used for Amazon ECS-based job definitions. These properties to describe the container that's launched as part of a job.
     public struct TaskContainerProperties: Swift.Sendable {
-        /// The command that's passed to the container. This parameter maps to Cmd in the [Create a container](https://docs.docker.com/engine/api/v1.23/#create-a-container) section of the [Docker Remote API](https://docs.docker.com/engine/api/v1.23/) and the COMMAND parameter to [docker run](https://docs.docker.com/engine/reference/run/). For more information, see [Dockerfile reference: CMD](https://docs.docker.com/engine/reference/builder/#cmd).
+        /// The command that's passed to the container. This parameter maps to Cmd in the [Create a container](https://docs.docker.com/engine/api/latest/#tag/Container/operation/ContainerCreate) section of the [Docker Remote API](https://docs.docker.com/engine/api/latest/) and the COMMAND parameter to [docker run](https://docs.docker.com/engine/reference/run/). For more information, see [Dockerfile reference: CMD](https://docs.docker.com/engine/reference/builder/#cmd).
         public var command: [Swift.String]?
         /// A list of containers that this container depends on.
         public var dependsOn: [BatchClientTypes.TaskContainerDependency]?
-        /// The environment variables to pass to a container. This parameter maps to Env inthe [Create a container](https://docs.docker.com/engine/api/v1.23/#create-a-container) section of the [Docker Remote API](https://docs.docker.com/engine/api/v1.23/) and the --env parameter to [docker run](https://docs.docker.com/engine/reference/run/). We don't recommend using plaintext environment variables for sensitive information, such as credential data. Environment variables cannot start with AWS_BATCH. This naming convention is reserved for variables that Batch sets.
+        /// The environment variables to pass to a container. This parameter maps to Env in the [Create a container](https://docs.docker.com/engine/api/latest/#tag/Container/operation/ContainerCreate) section of the [Docker Remote API](https://docs.docker.com/engine/api/latest/) and the --env parameter to [docker run](https://docs.docker.com/engine/reference/run/). We don't recommend using plaintext environment variables for sensitive information, such as credential data. Environment variables cannot start with AWS_BATCH. This naming convention is reserved for variables that Batch sets.
         public var environment: [BatchClientTypes.KeyValuePair]?
         /// If the essential parameter of a container is marked as true, and that container fails or stops for any reason, all other containers that are part of the task are stopped. If the essential parameter of a container is marked as false, its failure doesn't affect the rest of the containers in a task. If this parameter is omitted, a container is assumed to be essential. All jobs must have at least one essential container. If you have an application that's composed of multiple containers, group containers that are used for a common purpose into components, and separate the different components into multiple task definitions. For more information, see [Application Architecture](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/application_architecture.html) in the Amazon Elastic Container Service Developer Guide.
         public var essential: Swift.Bool?
-        /// The image used to start a container. This string is passed directly to the Docker daemon. By default, images in the Docker Hub registry are available. Other repositories are specified with either repository-url/image:tag or repository-url/image@digest. Up to 255 letters (uppercase and lowercase), numbers, hyphens, underscores, colons, periods, forward slashes, and number signs are allowed. This parameter maps to Image in the [Create a container](https://docs.docker.com/engine/api/v1.35/#operation/ContainerCreate) section of the [Docker Remote API](https://docs.docker.com/engine/api/v1.35/) and the IMAGE parameter of the [ docker run ](https://docs.docker.com/engine/reference/run/#security-configuration).
+        /// The FireLens configuration for the container. This is used to specify and configure a log router for container logs. For more information, see [Custom log](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/using_firelens.html) routing in the Amazon Elastic Container Service Developer Guide.
+        public var firelensConfiguration: BatchClientTypes.FirelensConfiguration?
+        /// The image used to start a container. This string is passed directly to the Docker daemon. By default, images in the Docker Hub registry are available. Other repositories are specified with either repository-url/image:tag or repository-url/image@digest. Up to 255 letters (uppercase and lowercase), numbers, hyphens, underscores, colons, periods, forward slashes, and number signs are allowed. This parameter maps to Image in the [Create a container](https://docs.docker.com/engine/api/latest/#tag/Container/operation/ContainerCreate) section of the [Docker Remote API](https://docs.docker.com/engine/api/latest/) and the IMAGE parameter of the [ docker run ](https://docs.docker.com/engine/reference/run/#security-configuration).
         /// This member is required.
         public var image: Swift.String?
         /// Linux-specific modifications that are applied to the container, such as Linux kernel capabilities. For more information, see [KernelCapabilities](https://docs.aws.amazon.com/AmazonECS/latest/APIReference/API_KernelCapabilities.html).
         public var linuxParameters: BatchClientTypes.LinuxParameters?
-        /// The log configuration specification for the container. This parameter maps to LogConfig in the [Create a container](https://docs.docker.com/engine/api/v1.35/#operation/ContainerCreate) section of the [Docker Remote API](https://docs.docker.com/engine/api/v1.35/) and the --log-driver option to [docker run](https://docs.docker.com/engine/reference/run/#security-configuration). By default, containers use the same logging driver that the Docker daemon uses. However the container can use a different logging driver than the Docker daemon by specifying a log driver with this parameter in the container definition. To use a different logging driver for a container, the log system must be configured properly on the container instance (or on a different log server for remote logging options). For more information about the options for different supported log drivers, see [Configure logging drivers ](https://docs.docker.com/engine/admin/logging/overview/) in the Docker documentation. Amazon ECS currently supports a subset of the logging drivers available to the Docker daemon (shown in the LogConfiguration data type). Additional log drivers may be available in future releases of the Amazon ECS container agent. This parameter requires version 1.18 of the Docker Remote API or greater on your container instance. To check the Docker Remote API version on your container instance, log in to your container instance and run the following command: sudo docker version --format '{{.Server.APIVersion}}' The Amazon ECS container agent running on a container instance must register the logging drivers available on that instance with the ECS_AVAILABLE_LOGGING_DRIVERS environment variable before containers placed on that instance can use these log configuration options. For more information, see [Amazon ECS container agent configuration](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-agent-config.html) in the Amazon Elastic Container Service Developer Guide.
+        /// The log configuration specification for the container. This parameter maps to LogConfig in the [Create a container](https://docs.docker.com/engine/api/latest/#tag/Container/operation/ContainerCreate) section of the [Docker Remote API](https://docs.docker.com/engine/api/latest/) and the --log-driver option to [docker run](https://docs.docker.com/engine/reference/run/#security-configuration). By default, containers use the same logging driver that the Docker daemon uses. However the container can use a different logging driver than the Docker daemon by specifying a log driver with this parameter in the container definition. To use a different logging driver for a container, the log system must be configured properly on the container instance (or on a different log server for remote logging options). For more information about the options for different supported log drivers, see [Configure logging drivers ](https://docs.docker.com/engine/admin/logging/overview/) in the Docker documentation. Amazon ECS currently supports a subset of the logging drivers available to the Docker daemon (shown in the LogConfiguration data type). Additional log drivers may be available in future releases of the Amazon ECS container agent. This parameter requires version 1.18 of the Docker Remote API or greater on your container instance. To check the Docker Remote API version on your container instance, log in to your container instance and run the following command: sudo docker version --format '{{.Server.APIVersion}}' The Amazon ECS container agent running on a container instance must register the logging drivers available on that instance with the ECS_AVAILABLE_LOGGING_DRIVERS environment variable before containers placed on that instance can use these log configuration options. For more information, see [Amazon ECS container agent configuration](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-agent-config.html) in the Amazon Elastic Container Service Developer Guide.
         public var logConfiguration: BatchClientTypes.LogConfiguration?
-        /// The mount points for data volumes in your container. This parameter maps to Volumes in the [Create a container](https://docs.docker.com/engine/api/v1.35/#operation/ContainerCreate) section of the [Docker Remote API](https://docs.docker.com/engine/api/v1.35/) and the [--volume] option to [docker run](https://docs.docker.com/engine/reference/run/#security-configuration). Windows containers can mount whole directories on the same drive as $env:ProgramData. Windows containers can't mount directories on a different drive, and mount point can't be across drives.
+        /// The mount points for data volumes in your container. This parameter maps to Volumes in the [Create a container](https://docs.docker.com/engine/api/latest/#tag/Container/operation/ContainerCreate) section of the [Docker Remote API](https://docs.docker.com/engine/api/latest/) and the [--volume] option to [docker run](https://docs.docker.com/engine/reference/run/#security-configuration). Windows containers can mount whole directories on the same drive as $env:ProgramData. Windows containers can't mount directories on a different drive, and mount point can't be across drives.
         public var mountPoints: [BatchClientTypes.MountPoint]?
         /// The name of a container. The name can be used as a unique identifier to target your dependsOn and Overrides objects.
         public var name: Swift.String?
-        /// When this parameter is true, the container is given elevated privileges on the host container instance (similar to the root user). This parameter maps to Privileged in the [Create a container](https://docs.docker.com/engine/api/v1.35/#operation/ContainerCreate) section of the [Docker Remote API](https://docs.docker.com/engine/api/v1.35/) and the --privileged option to [docker run](https://docs.docker.com/engine/reference/run/#security-configuration). This parameter is not supported for Windows containers or tasks run on Fargate.
+        /// When this parameter is true, the container is given elevated privileges on the host container instance (similar to the root user). This parameter maps to Privileged in the [Create a container](https://docs.docker.com/engine/api/latest/#tag/Container/operation/ContainerCreate) section of the [Docker Remote API](https://docs.docker.com/engine/api/latest/) and the --privileged option to [docker run](https://docs.docker.com/engine/reference/run/#security-configuration). This parameter is not supported for Windows containers or tasks run on Fargate.
         public var privileged: Swift.Bool?
-        /// When this parameter is true, the container is given read-only access to its root file system. This parameter maps to ReadonlyRootfs in the [Create a container](https://docs.docker.com/engine/api/v1.35/#operation/ContainerCreate) section of the [Docker Remote API](https://docs.docker.com/engine/api/v1.35/) and the --read-only option to [docker run](https://docs.docker.com/engine/reference/run/#security-configuration). This parameter is not supported for Windows containers.
+        /// When this parameter is true, the container is given read-only access to its root file system. This parameter maps to ReadonlyRootfs in the [Create a container](https://docs.docker.com/engine/api/latest/#tag/Container/operation/ContainerCreate) section of the [Docker Remote API](https://docs.docker.com/engine/api/latest/) and the --read-only option to [docker run](https://docs.docker.com/engine/reference/run/#security-configuration). This parameter is not supported for Windows containers.
         public var readonlyRootFilesystem: Swift.Bool?
         /// The private repository authentication credentials to use.
         public var repositoryCredentials: BatchClientTypes.RepositoryCredentials?
-        /// The type and amount of a resource to assign to a container. The only supported resource is a GPU.
+        /// The type and amount of a resource to assign to a container. The supported resources include GPU, MEMORY, and VCPU.
         public var resourceRequirements: [BatchClientTypes.ResourceRequirement]?
         /// The secrets to pass to the container. For more information, see [Specifying Sensitive Data](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/specifying-sensitive-data.html) in the Amazon Elastic Container Service Developer Guide.
         public var secrets: [BatchClientTypes.Secret]?
-        /// A list of ulimits to set in the container. If a ulimit value is specified in a task definition, it overrides the default values set by Docker. This parameter maps to Ulimits in the [Create a container](https://docs.docker.com/engine/api/v1.35/#operation/ContainerCreate) section of the [Docker Remote API](https://docs.docker.com/engine/api/v1.35/) and the --ulimit option to [docker run](https://docs.docker.com/engine/reference/run/#security-configuration). Amazon ECS tasks hosted on Fargate use the default resource limit values set by the operating system with the exception of the nofile resource limit parameter which Fargate overrides. The nofile resource limit sets a restriction on the number of open files that a container can use. The default nofile soft limit is 1024 and the default hard limit is 65535. This parameter requires version 1.18 of the Docker Remote API or greater on your container instance. To check the Docker Remote API version on your container instance, log in to your container instance and run the following command: sudo docker version --format '{{.Server.APIVersion}}' This parameter is not supported for Windows containers.
+        /// Time duration (in seconds) to wait before giving up on resolving dependencies for a container. The minimum value is 2 seconds and the maximum value for Fargate is 120 seconds.
+        public var startTimeout: Swift.Int?
+        /// Time duration (in seconds) to wait before the container is forcefully killed if it doesn't exit normally on its own. The minimum value is 2 seconds and the maximum value for Fargate is 120 seconds. If the parameter is not specified, the default value of 30 seconds is used. For tasks that use the EC2 launch type, if the stopTimeout parameter isn't specified, the value set for the Amazon ECS container agent configuration variable ECS_CONTAINER_STOP_TIMEOUT is used. If neither the stopTimeout parameter nor the ECS_CONTAINER_STOP_TIMEOUT agent configuration variable are set, then the default value of 30 seconds is used.
+        public var stopTimeout: Swift.Int?
+        /// A list of ulimits to set in the container. If a ulimit value is specified in a task definition, it overrides the default values set by Docker. This parameter maps to Ulimits in the [Create a container](https://docs.docker.com/engine/api/latest/#tag/Container/operation/ContainerCreate) section of the [Docker Remote API](https://docs.docker.com/engine/api/latest/) and the --ulimit option to [docker run](https://docs.docker.com/engine/reference/run/#security-configuration). Amazon ECS tasks hosted on Fargate use the default resource limit values set by the operating system with the exception of the nofile resource limit parameter which Fargate overrides. The nofile resource limit sets a restriction on the number of open files that a container can use. The default nofile soft limit is 1024 and the default hard limit is 65535. This parameter requires version 1.18 of the Docker Remote API or greater on your container instance. To check the Docker Remote API version on your container instance, log in to your container instance and run the following command: sudo docker version --format '{{.Server.APIVersion}}' This parameter is not supported for Windows containers.
         public var ulimits: [BatchClientTypes.Ulimit]?
         /// The user to use inside the container. This parameter maps to User in the Create a container section of the Docker Remote API and the --user option to docker run. When running tasks using the host network mode, don't run containers using the root user (UID 0). We recommend using a non-root user for better security. You can specify the user using the following formats. If specifying a UID or GID, you must specify it as a positive integer.
         ///
@@ -2126,6 +3315,7 @@ extension BatchClientTypes {
             dependsOn: [BatchClientTypes.TaskContainerDependency]? = nil,
             environment: [BatchClientTypes.KeyValuePair]? = nil,
             essential: Swift.Bool? = nil,
+            firelensConfiguration: BatchClientTypes.FirelensConfiguration? = nil,
             image: Swift.String? = nil,
             linuxParameters: BatchClientTypes.LinuxParameters? = nil,
             logConfiguration: BatchClientTypes.LogConfiguration? = nil,
@@ -2136,14 +3326,16 @@ extension BatchClientTypes {
             repositoryCredentials: BatchClientTypes.RepositoryCredentials? = nil,
             resourceRequirements: [BatchClientTypes.ResourceRequirement]? = nil,
             secrets: [BatchClientTypes.Secret]? = nil,
+            startTimeout: Swift.Int? = nil,
+            stopTimeout: Swift.Int? = nil,
             ulimits: [BatchClientTypes.Ulimit]? = nil,
             user: Swift.String? = nil
-        )
-        {
+        ) {
             self.command = command
             self.dependsOn = dependsOn
             self.environment = environment
             self.essential = essential
+            self.firelensConfiguration = firelensConfiguration
             self.image = image
             self.linuxParameters = linuxParameters
             self.logConfiguration = logConfiguration
@@ -2154,6 +3346,8 @@ extension BatchClientTypes {
             self.repositoryCredentials = repositoryCredentials
             self.resourceRequirements = resourceRequirements
             self.secrets = secrets
+            self.startTimeout = startTimeout
+            self.stopTimeout = stopTimeout
             self.ulimits = ulimits
             self.user = user
         }
@@ -2167,19 +3361,23 @@ extension BatchClientTypes {
         /// This object is a list of containers.
         /// This member is required.
         public var containers: [BatchClientTypes.TaskContainerProperties]?
+        /// Determines whether execute command functionality is turned on for this task. If true, execute command functionality is turned on all the containers in the task.
+        public var enableExecuteCommand: Swift.Bool?
         /// The amount of ephemeral storage to allocate for the task. This parameter is used to expand the total amount of ephemeral storage available, beyond the default amount, for tasks hosted on Fargate.
         public var ephemeralStorage: BatchClientTypes.EphemeralStorage?
         /// The Amazon Resource Name (ARN) of the execution role that Batch can assume. For jobs that run on Fargate resources, you must provide an execution role. For more information, see [Batch execution IAM role](https://docs.aws.amazon.com/batch/latest/userguide/execution-IAM-role.html) in the Batch User Guide.
         public var executionRoleArn: Swift.String?
-        /// The IPC resource namespace to use for the containers in the task. The valid values are host, task, or none. If host is specified, all containers within the tasks that specified the host IPC mode on the same container instance share the same IPC resources with the host Amazon EC2 instance. If task is specified, all containers within the specified task share the same IPC resources. If none is specified, the IPC resources within the containers of a task are private, and are not shared with other containers in a task or on the container instance. If no value is specified, then the IPC resource namespace sharing depends on the Docker daemon setting on the container instance. For more information, see [IPC settings](https://docs.docker.com/engine/reference/run/#ipc-settings---ipc) in the Docker run reference.
+        /// The IPC resource namespace to use for the containers in the task. The valid values are host, task, or none. If host is specified, all containers within the tasks that specified the host IPC mode on the same container instance share the same IPC resources with the host Amazon EC2 instance. If task is specified, all containers within the specified task share the same IPC resources. If none is specified, the IPC resources within the containers of a task are private, and are not shared with other containers in a task or on the container instance. If no value is specified, then the IPC resource namespace sharing depends on the Docker daemon setting on the container instance. For more information, see [IPC settings](https://docs.docker.com/engine/reference/run/#ipc-settings---ipc) in the Docker run reference. This parameter is not supported for jobs that run on Fargate resources.
         public var ipcMode: Swift.String?
-        /// The network configuration for jobs that are running on Fargate resources. Jobs that are running on Amazon EC2 resources must not specify this parameter.
+        /// The network configuration for jobs that are running on Fargate resources. Jobs that are running on Amazon EC2 resources or Amazon ECS Managed Instances must not specify this parameter.
         public var networkConfiguration: BatchClientTypes.NetworkConfiguration?
+        /// The network mode to use for the task. Valid values: host. When not specified, the default is host. With host mode, the container shares the host instance's network stack directly. When running tasks that use the host network mode, do not run containers using the root user (UID 0). Running as root grants unrestricted access to host resources and increases the attack surface. This parameter only applies to jobs running on Amazon ECS Managed Instances (MANAGED_INSTANCES platform capability). It cannot be specified for Fargate or Amazon EC2 platform job definitions.
+        public var networkMode: Swift.String?
         /// The process namespace to use for the containers in the task. The valid values are host or task. For example, monitoring sidecars might need pidMode to access information about other containers running in the same task. If host is specified, all containers within the tasks that specified the host PID mode on the same container instance share the process namespace with the host Amazon EC2 instance. If task is specified, all containers within the specified task share the same process namespace. If no value is specified, the default is a private namespace for each container. For more information, see [PID settings](https://docs.docker.com/engine/reference/run/#pid-settings---pid) in the Docker run reference.
         public var pidMode: Swift.String?
         /// The Fargate platform version where the jobs are running. A platform version is specified only for jobs that are running on Fargate resources. If one isn't specified, the LATEST platform version is used by default. This uses a recent, approved version of the Fargate platform for compute resources. For more information, see [Fargate platform versions](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/platform_versions.html) in the Amazon Elastic Container Service Developer Guide.
         public var platformVersion: Swift.String?
-        /// An object that represents the compute environment architecture for Batch jobs on Fargate.
+        /// An object that represents the compute environment architecture for Batch jobs on Fargate or Amazon ECS Managed Instances. Use this to specify the operating system family (operatingSystemFamily) and CPU architecture (cpuArchitecture). For Amazon ECS Managed Instances, the valid value for operatingSystemFamily is LINUX (default). The valid values for cpuArchitecture are X86_64 and ARM64.
         public var runtimePlatform: BatchClientTypes.RuntimePlatform?
         /// The Amazon Resource Name (ARN) that's associated with the Amazon ECS task. This is object is comparable to [ContainerProperties:jobRoleArn](https://docs.aws.amazon.com/batch/latest/APIReference/API_ContainerProperties.html).
         public var taskRoleArn: Swift.String?
@@ -2188,22 +3386,25 @@ extension BatchClientTypes {
 
         public init(
             containers: [BatchClientTypes.TaskContainerProperties]? = nil,
+            enableExecuteCommand: Swift.Bool? = nil,
             ephemeralStorage: BatchClientTypes.EphemeralStorage? = nil,
             executionRoleArn: Swift.String? = nil,
             ipcMode: Swift.String? = nil,
             networkConfiguration: BatchClientTypes.NetworkConfiguration? = nil,
+            networkMode: Swift.String? = nil,
             pidMode: Swift.String? = nil,
             platformVersion: Swift.String? = nil,
             runtimePlatform: BatchClientTypes.RuntimePlatform? = nil,
             taskRoleArn: Swift.String? = nil,
             volumes: [BatchClientTypes.Volume]? = nil
-        )
-        {
+        ) {
             self.containers = containers
+            self.enableExecuteCommand = enableExecuteCommand
             self.ephemeralStorage = ephemeralStorage
             self.executionRoleArn = executionRoleArn
             self.ipcMode = ipcMode
             self.networkConfiguration = networkConfiguration
+            self.networkMode = networkMode
             self.pidMode = pidMode
             self.platformVersion = platformVersion
             self.runtimePlatform = runtimePlatform
@@ -2223,8 +3424,7 @@ extension BatchClientTypes {
 
         public init(
             taskProperties: [BatchClientTypes.EcsTaskProperties]? = nil
-        )
-        {
+        ) {
             self.taskProperties = taskProperties
         }
     }
@@ -2243,8 +3443,7 @@ extension BatchClientTypes {
         public init(
             name: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.name = name
             self.value = value
         }
@@ -2263,8 +3462,7 @@ extension BatchClientTypes {
         public init(
             limits: [Swift.String: Swift.String]? = nil,
             requests: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.limits = limits
             self.requests = requests
         }
@@ -2295,8 +3493,7 @@ extension BatchClientTypes {
             runAsGroup: Swift.Int? = nil,
             runAsNonRoot: Swift.Bool? = nil,
             runAsUser: Swift.Int? = nil
-        )
-        {
+        ) {
             self.allowPrivilegeEscalation = allowPrivilegeEscalation
             self.privileged = privileged
             self.readOnlyRootFilesystem = readOnlyRootFilesystem
@@ -2317,16 +3514,19 @@ extension BatchClientTypes {
         public var name: Swift.String?
         /// If this value is true, the container has read-only access to the volume. Otherwise, the container can write to the volume. The default value is false.
         public var readOnly: Swift.Bool?
+        /// A sub-path inside the referenced volume instead of its root.
+        public var subPath: Swift.String?
 
         public init(
             mountPath: Swift.String? = nil,
             name: Swift.String? = nil,
-            readOnly: Swift.Bool? = nil
-        )
-        {
+            readOnly: Swift.Bool? = nil,
+            subPath: Swift.String? = nil
+        ) {
             self.mountPath = mountPath
             self.name = name
             self.readOnly = readOnly
+            self.subPath = subPath
         }
     }
 }
@@ -2365,8 +3565,7 @@ extension BatchClientTypes {
             resources: BatchClientTypes.EksContainerResourceRequirements? = nil,
             securityContext: BatchClientTypes.EksContainerSecurityContext? = nil,
             volumeMounts: [BatchClientTypes.EksContainerVolumeMount]? = nil
-        )
-        {
+        ) {
             self.args = args
             self.command = command
             self.env = env
@@ -2390,8 +3589,7 @@ extension BatchClientTypes {
 
         public init(
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.name = name
         }
     }
@@ -2399,16 +3597,41 @@ extension BatchClientTypes {
 
 extension BatchClientTypes {
 
-    /// Describes and uniquely identifies Kubernetes resources. For example, the compute environment that a pod runs in or the jobID for a job running in the pod. For more information, see [Understanding Kubernetes Objects](https://kubernetes.io/docs/concepts/overview/working-with-objects/kubernetes-objects/) in the Kubernetes documentation.
+    /// Describes and uniquely identifies Kubernetes resources. For example, the compute environment that a pod runs in or the jobID for a job running in the pod. For more information, see [ Understanding Kubernetes Objects](https://kubernetes.io/docs/concepts/overview/working-with-objects/kubernetes-objects/) in the Kubernetes documentation.
     public struct EksMetadata: Swift.Sendable {
+        /// Key-value pairs used to attach arbitrary, non-identifying metadata to Kubernetes objects. Valid annotation keys have two segments: an optional prefix and a name, separated by a slash (/).
+        ///
+        /// * The prefix is optional and must be 253 characters or less. If specified, the prefix must be a DNS subdomain− a series of DNS labels separated by dots (.), and it must end with a slash (/).
+        ///
+        /// * The name segment is required and must be 63 characters or less. It can include alphanumeric characters ([a-z0-9A-Z]), dashes (-), underscores (_), and dots (.), but must begin and end with an alphanumeric character.
+        ///
+        ///
+        /// Annotation values must be 255 characters or less. Annotations can be added or modified at any time. Each resource can have multiple annotations.
+        public var annotations: [Swift.String: Swift.String]?
         /// Key-value pairs used to identify, sort, and organize cube resources. Can contain up to 63 uppercase letters, lowercase letters, numbers, hyphens (-), and underscores (_). Labels can be added or modified at any time. Each resource can have multiple labels, but each key must be unique for a given object.
         public var labels: [Swift.String: Swift.String]?
+        /// The namespace of the Amazon EKS cluster. In Kubernetes, namespaces provide a mechanism for isolating groups of resources within a single cluster. Names of resources need to be unique within a namespace, but not across namespaces. Batch places Batch Job pods in this namespace. If this field is provided, the value can't be empty or null. It must meet the following requirements:
+        ///
+        /// * 1-63 characters long
+        ///
+        /// * Can't be set to default
+        ///
+        /// * Can't start with kube
+        ///
+        /// * Must match the following regular expression: ^[a-z0-9]([-a-z0-9]*[a-z0-9])?$
+        ///
+        ///
+        /// For more information, see [Namespaces](https://kubernetes.io/docs/concepts/overview/working-with-objects/namespaces/) in the Kubernetes documentation. This namespace can be different from the kubernetesNamespace set in the compute environment's EksConfiguration, but must have identical role-based access control (RBAC) roles as the compute environment's kubernetesNamespace. For multi-node parallel jobs, the same value must be provided across all the node ranges.
+        public var namespace: Swift.String?
 
         public init(
-            labels: [Swift.String: Swift.String]? = nil
-        )
-        {
+            annotations: [Swift.String: Swift.String]? = nil,
+            labels: [Swift.String: Swift.String]? = nil,
+            namespace: Swift.String? = nil
+        ) {
+            self.annotations = annotations
             self.labels = labels
+            self.namespace = namespace
         }
     }
 }
@@ -2425,8 +3648,7 @@ extension BatchClientTypes {
         public init(
             medium: Swift.String? = nil,
             sizeLimit: Swift.String? = nil
-        )
-        {
+        ) {
             self.medium = medium
             self.sizeLimit = sizeLimit
         }
@@ -2442,9 +3664,28 @@ extension BatchClientTypes {
 
         public init(
             path: Swift.String? = nil
-        )
-        {
+        ) {
             self.path = path
+        }
+    }
+}
+
+extension BatchClientTypes {
+
+    /// A persistentVolumeClaim volume is used to mount a [PersistentVolume](https://kubernetes.io/docs/concepts/storage/persistent-volumes/) into a Pod. PersistentVolumeClaims are a way for users to "claim" durable storage without knowing the details of the particular cloud environment. See the information about [PersistentVolumes](https://kubernetes.io/docs/concepts/storage/persistent-volumes/) in the Kubernetes documentation.
+    public struct EksPersistentVolumeClaim: Swift.Sendable {
+        /// The name of the persistentVolumeClaim bounded to a persistentVolume. For more information, see [ Persistent Volume Claims](https://kubernetes.io/docs/concepts/storage/persistent-volumes/#persistentvolumeclaims) in the Kubernetes documentation.
+        /// This member is required.
+        public var claimName: Swift.String?
+        /// An optional boolean value indicating if the mount is read only. Default is false. For more information, see [ Read Only Mounts](https://kubernetes.io/docs/concepts/storage/volumes/#read-only-mounts) in the Kubernetes documentation.
+        public var readOnly: Swift.Bool?
+
+        public init(
+            claimName: Swift.String? = nil,
+            readOnly: Swift.Bool? = nil
+        ) {
+            self.claimName = claimName
+            self.readOnly = readOnly
         }
     }
 }
@@ -2462,8 +3703,7 @@ extension BatchClientTypes {
         public init(
             `optional`: Swift.Bool? = nil,
             secretName: Swift.String? = nil
-        )
-        {
+        ) {
             self.`optional` = `optional`
             self.secretName = secretName
         }
@@ -2481,6 +3721,8 @@ extension BatchClientTypes {
         /// The name of the volume. The name must be allowed as a DNS subdomain name. For more information, see [DNS subdomain names](https://kubernetes.io/docs/concepts/overview/working-with-objects/names/#dns-subdomain-names) in the Kubernetes documentation.
         /// This member is required.
         public var name: Swift.String?
+        /// Specifies the configuration of a Kubernetes persistentVolumeClaim bounded to a persistentVolume. For more information, see [ Persistent Volume Claims](https://kubernetes.io/docs/concepts/storage/persistent-volumes/#persistentvolumeclaims) in the Kubernetes documentation.
+        public var persistentVolumeClaim: BatchClientTypes.EksPersistentVolumeClaim?
         /// Specifies the configuration of a Kubernetes secret volume. For more information, see [secret](https://kubernetes.io/docs/concepts/storage/volumes/#secret) in the Kubernetes documentation.
         public var secret: BatchClientTypes.EksSecret?
 
@@ -2488,12 +3730,13 @@ extension BatchClientTypes {
             emptyDir: BatchClientTypes.EksEmptyDir? = nil,
             hostPath: BatchClientTypes.EksHostPath? = nil,
             name: Swift.String? = nil,
+            persistentVolumeClaim: BatchClientTypes.EksPersistentVolumeClaim? = nil,
             secret: BatchClientTypes.EksSecret? = nil
-        )
-        {
+        ) {
             self.emptyDir = emptyDir
             self.hostPath = hostPath
             self.name = name
+            self.persistentVolumeClaim = persistentVolumeClaim
             self.secret = secret
         }
     }
@@ -2532,8 +3775,7 @@ extension BatchClientTypes {
             serviceAccountName: Swift.String? = nil,
             shareProcessNamespace: Swift.Bool? = nil,
             volumes: [BatchClientTypes.EksVolume]? = nil
-        )
-        {
+        ) {
             self.containers = containers
             self.dnsPolicy = dnsPolicy
             self.hostNetwork = hostNetwork
@@ -2556,8 +3798,7 @@ extension BatchClientTypes {
 
         public init(
             podProperties: BatchClientTypes.EksPodProperties? = nil
-        )
-        {
+        ) {
             self.podProperties = podProperties
         }
     }
@@ -2567,6 +3808,8 @@ extension BatchClientTypes {
 
     /// This is an object that represents the properties of the node range for a multi-node parallel job.
     public struct NodeRangeProperty: Swift.Sendable {
+        /// Contains a list of consumable resources required by a job.
+        public var consumableResourceProperties: BatchClientTypes.ConsumableResourceProperties?
         /// The container details for the node range.
         public var container: BatchClientTypes.ContainerProperties?
         /// This is an object that represents the properties of the node range for a multi-node parallel job.
@@ -2580,13 +3823,14 @@ extension BatchClientTypes {
         public var targetNodes: Swift.String?
 
         public init(
+            consumableResourceProperties: BatchClientTypes.ConsumableResourceProperties? = nil,
             container: BatchClientTypes.ContainerProperties? = nil,
             ecsProperties: BatchClientTypes.EcsProperties? = nil,
             eksProperties: BatchClientTypes.EksProperties? = nil,
             instanceTypes: [Swift.String]? = nil,
             targetNodes: Swift.String? = nil
-        )
-        {
+        ) {
+            self.consumableResourceProperties = consumableResourceProperties
             self.container = container
             self.ecsProperties = ecsProperties
             self.eksProperties = eksProperties
@@ -2614,8 +3858,7 @@ extension BatchClientTypes {
             mainNode: Swift.Int? = nil,
             nodeRangeProperties: [BatchClientTypes.NodeRangeProperty]? = nil,
             numNodes: Swift.Int? = nil
-        )
-        {
+        ) {
             self.mainNode = mainNode
             self.nodeRangeProperties = nodeRangeProperties
             self.numNodes = numNodes
@@ -2628,12 +3871,14 @@ extension BatchClientTypes {
     public enum PlatformCapability: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case ec2
         case fargate
+        case managedInstances
         case sdkUnknown(Swift.String)
 
         public static var allCases: [PlatformCapability] {
             return [
                 .ec2,
-                .fargate
+                .fargate,
+                .managedInstances
             ]
         }
 
@@ -2646,6 +3891,7 @@ extension BatchClientTypes {
             switch self {
             case .ec2: return "EC2"
             case .fargate: return "FARGATE"
+            case .managedInstances: return "MANAGED_INSTANCES"
             case let .sdkUnknown(s): return s
             }
         }
@@ -2700,8 +3946,7 @@ extension BatchClientTypes {
             onExitCode: Swift.String? = nil,
             onReason: Swift.String? = nil,
             onStatusReason: Swift.String? = nil
-        )
-        {
+        ) {
             self.action = action
             self.onExitCode = onExitCode
             self.onReason = onReason
@@ -2722,8 +3967,7 @@ extension BatchClientTypes {
         public init(
             attempts: Swift.Int? = nil,
             evaluateOnExit: [BatchClientTypes.EvaluateOnExit]? = nil
-        )
-        {
+        ) {
             self.attempts = attempts
             self.evaluateOnExit = evaluateOnExit
         }
@@ -2739,8 +3983,7 @@ extension BatchClientTypes {
 
         public init(
             attemptDurationSeconds: Swift.Int? = nil
-        )
-        {
+        ) {
             self.attemptDurationSeconds = attemptDurationSeconds
         }
     }
@@ -2750,6 +3993,8 @@ extension BatchClientTypes {
 
     /// An object that represents an Batch job definition.
     public struct JobDefinition: Swift.Sendable {
+        /// Contains a list of consumable resources required by the job.
+        public var consumableResourceProperties: BatchClientTypes.ConsumableResourceProperties?
         /// The orchestration type of the compute environment. The valid values are ECS (default) or EKS.
         public var containerOrchestrationType: BatchClientTypes.OrchestrationType?
         /// An object with properties specific to Amazon ECS-based jobs. When containerProperties is used in the job definition, it can't be used in addition to eksProperties, ecsProperties, or nodeProperties.
@@ -2768,7 +4013,7 @@ extension BatchClientTypes {
         public var nodeProperties: BatchClientTypes.NodeProperties?
         /// Default parameters or parameter substitution placeholders that are set in the job definition. Parameters are specified as a key-value pair mapping. Parameters in a SubmitJob request override any corresponding parameter defaults from the job definition. For more information about specifying parameters, see [Job definition parameters](https://docs.aws.amazon.com/batch/latest/userguide/job_definition_parameters.html) in the Batch User Guide.
         public var parameters: [Swift.String: Swift.String]?
-        /// The platform capabilities required by the job definition. If no value is specified, it defaults to EC2. Jobs run on Fargate resources specify FARGATE.
+        /// The platform capabilities required by the job definition. If no value is specified, it defaults to EC2. Jobs run on Fargate resources specify FARGATE. Jobs run on Amazon ECS Managed Instances specify MANAGED_INSTANCES.
         public var platformCapabilities: [BatchClientTypes.PlatformCapability]?
         /// Specifies whether to propagate the tags from the job or job definition to the corresponding Amazon ECS task. If no value is specified, the tags aren't propagated. Tags can only be propagated to the tasks when the tasks are created. For tags with the same name, job tags are given priority over job definitions tags. If the total number of combined tags from the job and job definition is over 50, the job is moved to the FAILED state.
         public var propagateTags: Swift.Bool?
@@ -2777,7 +4022,7 @@ extension BatchClientTypes {
         /// The revision of the job definition.
         /// This member is required.
         public var revision: Swift.Int?
-        /// The scheduling priority of the job definition. This only affects jobs in job queues with a fair share policy. Jobs with a higher scheduling priority are scheduled before jobs with a lower scheduling priority.
+        /// The scheduling priority of the job definition. This only affects jobs in job queues with a fair-share policy. Jobs with a higher scheduling priority are scheduled before jobs with a lower scheduling priority.
         public var schedulingPriority: Swift.Int?
         /// The status of the job definition.
         public var status: Swift.String?
@@ -2790,6 +4035,7 @@ extension BatchClientTypes {
         public var type: Swift.String?
 
         public init(
+            consumableResourceProperties: BatchClientTypes.ConsumableResourceProperties? = nil,
             containerOrchestrationType: BatchClientTypes.OrchestrationType? = nil,
             containerProperties: BatchClientTypes.ContainerProperties? = nil,
             ecsProperties: BatchClientTypes.EcsProperties? = nil,
@@ -2807,8 +4053,8 @@ extension BatchClientTypes {
             tags: [Swift.String: Swift.String]? = nil,
             timeout: BatchClientTypes.JobTimeout? = nil,
             type: Swift.String? = nil
-        )
-        {
+        ) {
+            self.consumableResourceProperties = consumableResourceProperties
             self.containerOrchestrationType = containerOrchestrationType
             self.containerProperties = containerProperties
             self.ecsProperties = ecsProperties
@@ -2839,8 +4085,7 @@ public struct DescribeJobDefinitionsOutput: Swift.Sendable {
     public init(
         jobDefinitions: [BatchClientTypes.JobDefinition]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.jobDefinitions = jobDefinitions
         self.nextToken = nextToken
     }
@@ -2859,8 +4104,7 @@ public struct DescribeJobQueuesInput: Swift.Sendable {
         jobQueues: [Swift.String]? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.jobQueues = jobQueues
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -2921,13 +4165,17 @@ extension BatchClientTypes {
         /// The job queue name.
         /// This member is required.
         public var jobQueueName: Swift.String?
+        /// The type of job queue. For service jobs that run on SageMaker Training, this value is SAGEMAKER_TRAINING. For regular container jobs, this value is EKS, ECS, or ECS_FARGATE depending on the compute environment.
+        public var jobQueueType: BatchClientTypes.JobQueueType?
         /// The set of actions that Batch perform on jobs that remain at the head of the job queue in the specified state longer than specified times. Batch will perform each action after maxTimeSeconds has passed.
         public var jobStateTimeLimitActions: [BatchClientTypes.JobStateTimeLimitAction]?
-        /// The priority of the job queue. Job queues with a higher priority (or a higher integer value for the priority parameter) are evaluated first when associated with the same compute environment. Priority is determined in descending order. For example, a job queue with a priority value of 10 is given scheduling preference over a job queue with a priority value of 1. All of the compute environments must be either Amazon EC2 (EC2 or SPOT) or Fargate (FARGATE or FARGATE_SPOT). Amazon EC2 and Fargate compute environments can't be mixed.
+        /// The priority of the job queue. Job queue priority determines the order that job queues are evaluated when multiple queues dispatch jobs within a shared compute environment. A higher value for priority indicates a higher priority. Queues are evaluated in cycles, in descending order by priority. For example, a job queue with a priority value of 10 is evaluated before a queue with a priority value of 1. All of the compute environments must be either Amazon EC2 (EC2 or SPOT) or Fargate (FARGATE or FARGATE_SPOT). Amazon EC2 and Fargate compute environments can't be mixed. Job queue priority doesn't guarantee that a particular job executes before a job in a lower priority queue. Jobs added to higher priority queues during the queue evaluation cycle might not be evaluated until the next cycle. A job is dispatched from a queue only if resources are available when the queue is evaluated. If there are insufficient resources available at that time, the cycle proceeds to the next queue. This means that jobs added to higher priority queues might have to wait for jobs in multiple lower priority queues to complete before they are dispatched. You can use job dependencies to control the order for jobs from queues with different priorities. For more information, see [Job Dependencies](https://docs.aws.amazon.com/batch/latest/userguide/job_dependencies.html) in the Batch User Guide.
         /// This member is required.
         public var priority: Swift.Int?
         /// The Amazon Resource Name (ARN) of the scheduling policy. The format is aws:Partition:batch:Region:Account:scheduling-policy/Name . For example, aws:aws:batch:us-west-2:123456789012:scheduling-policy/MySchedulingPolicy.
         public var schedulingPolicyArn: Swift.String?
+        /// The order of the service environment associated with the job queue. Job queues with a higher priority are evaluated first when associated with the same service environment.
+        public var serviceEnvironmentOrder: [BatchClientTypes.ServiceEnvironmentOrder]?
         /// Describes the ability of the queue to accept new jobs. If the job queue state is ENABLED, it can accept jobs. If the job queue state is DISABLED, new jobs can't be added to the queue, but jobs already in the queue can finish.
         /// This member is required.
         public var state: BatchClientTypes.JQState?
@@ -2942,21 +4190,24 @@ extension BatchClientTypes {
             computeEnvironmentOrder: [BatchClientTypes.ComputeEnvironmentOrder]? = nil,
             jobQueueArn: Swift.String? = nil,
             jobQueueName: Swift.String? = nil,
+            jobQueueType: BatchClientTypes.JobQueueType? = nil,
             jobStateTimeLimitActions: [BatchClientTypes.JobStateTimeLimitAction]? = nil,
             priority: Swift.Int? = nil,
             schedulingPolicyArn: Swift.String? = nil,
+            serviceEnvironmentOrder: [BatchClientTypes.ServiceEnvironmentOrder]? = nil,
             state: BatchClientTypes.JQState? = nil,
             status: BatchClientTypes.JQStatus? = nil,
             statusReason: Swift.String? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.computeEnvironmentOrder = computeEnvironmentOrder
             self.jobQueueArn = jobQueueArn
             self.jobQueueName = jobQueueName
+            self.jobQueueType = jobQueueType
             self.jobStateTimeLimitActions = jobStateTimeLimitActions
             self.priority = priority
             self.schedulingPolicyArn = schedulingPolicyArn
+            self.serviceEnvironmentOrder = serviceEnvironmentOrder
             self.state = state
             self.status = status
             self.statusReason = statusReason
@@ -2974,8 +4225,7 @@ public struct DescribeJobQueuesOutput: Swift.Sendable {
     public init(
         jobQueues: [BatchClientTypes.JobQueueDetail]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.jobQueues = jobQueues
         self.nextToken = nextToken
     }
@@ -2989,8 +4239,7 @@ public struct DescribeJobsInput: Swift.Sendable {
 
     public init(
         jobs: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.jobs = jobs
     }
 }
@@ -3003,6 +4252,8 @@ extension BatchClientTypes {
         public var command: [Swift.String]?
         /// The Amazon Resource Name (ARN) of the container instance that the container is running on.
         public var containerInstanceArn: Swift.String?
+        /// Determines whether execute command functionality is turned on for this task. If true, execute command functionality is turned on all the containers in the task.
+        public var enableExecuteCommand: Swift.Bool?
         /// The environment variables to pass to a container. Environment variables cannot start with "AWS_BATCH". This naming convention is reserved for variables that Batch sets.
         public var environment: [BatchClientTypes.KeyValuePair]?
         /// The amount of ephemeral storage allocated for the task. This parameter is used to expand the total amount of ephemeral storage available, beyond the default amount, for tasks hosted on Fargate.
@@ -3021,7 +4272,7 @@ extension BatchClientTypes {
         public var jobRoleArn: Swift.String?
         /// Linux-specific modifications that are applied to the container, such as details for device mappings.
         public var linuxParameters: BatchClientTypes.LinuxParameters?
-        /// The log configuration specification for the container. This parameter maps to LogConfig in the [Create a container](https://docs.docker.com/engine/api/v1.23/#create-a-container) section of the [Docker Remote API](https://docs.docker.com/engine/api/v1.23/) and the --log-driver option to [docker run](https://docs.docker.com/engine/reference/run/). By default, containers use the same logging driver that the Docker daemon uses. However, the container might use a different logging driver than the Docker daemon by specifying a log driver with this parameter in the container definition. To use a different logging driver for a container, the log system must be configured properly on the container instance. Or, alternatively, it must be configured on a different log server for remote logging options. For more information on the options for different supported log drivers, see [Configure logging drivers](https://docs.docker.com/engine/admin/logging/overview/) in the Docker documentation. Batch currently supports a subset of the logging drivers available to the Docker daemon (shown in the [LogConfiguration](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-batch-jobdefinition-containerproperties-logconfiguration.html) data type). Additional log drivers might be available in future releases of the Amazon ECS container agent. This parameter requires version 1.18 of the Docker Remote API or greater on your container instance. To check the Docker Remote API version on your container instance, log in to your container instance and run the following command: sudo docker version | grep "Server API version" The Amazon ECS container agent running on a container instance must register the logging drivers available on that instance with the ECS_AVAILABLE_LOGGING_DRIVERS environment variable before containers placed on that instance can use these log configuration options. For more information, see [Amazon ECS container agent configuration](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-agent-config.html) in the Amazon Elastic Container Service Developer Guide.
+        /// The log configuration specification for the container. This parameter maps to LogConfig in the [Create a container](https://docs.docker.com/engine/api/latest/#tag/Container/operation/ContainerCreate) section of the [Docker Remote API](https://docs.docker.com/engine/api/latest/) and the --log-driver option to [docker run](https://docs.docker.com/engine/reference/run/). By default, containers use the same logging driver that the Docker daemon uses. However, the container might use a different logging driver than the Docker daemon by specifying a log driver with this parameter in the container definition. To use a different logging driver for a container, the log system must be configured properly on the container instance. Or, alternatively, it must be configured on a different log server for remote logging options. For more information on the options for different supported log drivers, see [Configure logging drivers](https://docs.docker.com/engine/admin/logging/overview/) in the Docker documentation. Batch currently supports a subset of the logging drivers available to the Docker daemon (shown in the [LogConfiguration](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/aws-properties-batch-jobdefinition-containerproperties-logconfiguration.html) data type). Additional log drivers might be available in future releases of the Amazon ECS container agent. This parameter requires version 1.18 of the Docker Remote API or greater on your container instance. To check the Docker Remote API version on your container instance, log in to your container instance and run the following command: sudo docker version | grep "Server API version" The Amazon ECS container agent running on a container instance must register the logging drivers available on that instance with the ECS_AVAILABLE_LOGGING_DRIVERS environment variable before containers placed on that instance can use these log configuration options. For more information, see [Amazon ECS container agent configuration](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-agent-config.html) in the Amazon Elastic Container Service Developer Guide.
         public var logConfiguration: BatchClientTypes.LogConfiguration?
         /// The name of the Amazon CloudWatch Logs log stream that's associated with the container. The log group for Batch jobs is /aws/batch/job. Each container attempt receives a log stream name when they reach the RUNNING status.
         public var logStreamName: Swift.String?
@@ -3035,7 +4286,7 @@ extension BatchClientTypes {
         public var networkInterfaces: [BatchClientTypes.NetworkInterface]?
         /// When this parameter is true, the container is given elevated permissions on the host container instance (similar to the root user). The default value is false. This parameter isn't applicable to jobs that are running on Fargate resources and shouldn't be provided, or specified as false.
         public var privileged: Swift.Bool?
-        /// When this parameter is true, the container is given read-only access to its root file system. This parameter maps to ReadonlyRootfs in the [Create a container](https://docs.docker.com/engine/api/v1.23/#create-a-container) section of the [Docker Remote API](https://docs.docker.com/engine/api/v1.23/) and the --read-only option to [docker run](https://docs.docker.com/engine/reference/commandline/run/).
+        /// When this parameter is true, the container is given read-only access to its root file system. This parameter maps to ReadonlyRootfs in the [Create a container](https://docs.docker.com/engine/api/latest/#tag/Container/operation/ContainerCreate) section of the [Docker Remote API](https://docs.docker.com/engine/api/latest/) and the --read-only option to [docker run](https://docs.docker.com/engine/reference/commandline/run/).
         public var readonlyRootFilesystem: Swift.Bool?
         /// A short (255 max characters) human-readable string to provide additional details for a running or stopped container.
         public var reason: Swift.String?
@@ -3049,11 +4300,11 @@ extension BatchClientTypes {
         public var secrets: [BatchClientTypes.Secret]?
         /// The Amazon Resource Name (ARN) of the Amazon ECS task that's associated with the container job. Each container attempt receives a task ARN when they reach the STARTING status.
         public var taskArn: Swift.String?
-        /// A list of ulimit values to set in the container. This parameter maps to Ulimits in the [Create a container](https://docs.docker.com/engine/api/v1.23/#create-a-container) section of the [Docker Remote API](https://docs.docker.com/engine/api/v1.23/) and the --ulimit option to [docker run](https://docs.docker.com/engine/reference/run/). This parameter isn't applicable to jobs that are running on Fargate resources.
+        /// A list of ulimit values to set in the container. This parameter maps to Ulimits in the [Create a container](https://docs.docker.com/engine/api/latest/#tag/Container/operation/ContainerCreate) section of the [Docker Remote API](https://docs.docker.com/engine/api/latest/) and the --ulimit option to [docker run](https://docs.docker.com/engine/reference/run/). This parameter isn't applicable to jobs that are running on Fargate resources.
         public var ulimits: [BatchClientTypes.Ulimit]?
-        /// The user name to use inside the container. This parameter maps to User in the [Create a container](https://docs.docker.com/engine/api/v1.23/#create-a-container) section of the [Docker Remote API](https://docs.docker.com/engine/api/v1.23/) and the --user option to [docker run](https://docs.docker.com/engine/reference/run/).
+        /// The user name to use inside the container. This parameter maps to User in the [Create a container](https://docs.docker.com/engine/api/latest/#tag/Container/operation/ContainerCreate) section of the [Docker Remote API](https://docs.docker.com/engine/api/latest/) and the --user option to [docker run](https://docs.docker.com/engine/reference/run/).
         public var user: Swift.String?
-        /// The number of vCPUs reserved for the container. For jobs that run on Amazon EC2 resources, you can specify the vCPU requirement for the job using resourceRequirements, but you can't specify the vCPU requirements in both the vcpus and resourceRequirements object. This parameter maps to CpuShares in the [Create a container](https://docs.docker.com/engine/api/v1.23/#create-a-container) section of the [Docker Remote API](https://docs.docker.com/engine/api/v1.23/) and the --cpu-shares option to [docker run](https://docs.docker.com/engine/reference/run/). Each vCPU is equivalent to 1,024 CPU shares. You must specify at least one vCPU. This is required but can be specified in several places. It must be specified for each node at least once. This parameter isn't applicable to jobs that run on Fargate resources. For jobs that run on Fargate resources, you must specify the vCPU requirement for the job using resourceRequirements.
+        /// The number of vCPUs reserved for the container. For jobs that run on Amazon EC2 resources, you can specify the vCPU requirement for the job using resourceRequirements, but you can't specify the vCPU requirements in both the vcpus and resourceRequirements object. This parameter maps to CpuShares in the [Create a container](https://docs.docker.com/engine/api/latest/#tag/Container/operation/ContainerCreate) section of the [Docker Remote API](https://docs.docker.com/engine/api/latest/) and the --cpu-shares option to [docker run](https://docs.docker.com/engine/reference/run/). Each vCPU is equivalent to 1,024 CPU shares. You must specify at least one vCPU. This is required but can be specified in several places. It must be specified for each node at least once. This parameter isn't applicable to jobs that run on Fargate resources. For jobs that run on Fargate resources, you must specify the vCPU requirement for the job using resourceRequirements.
         public var vcpus: Swift.Int?
         /// A list of volumes that are associated with the job.
         public var volumes: [BatchClientTypes.Volume]?
@@ -3061,6 +4312,7 @@ extension BatchClientTypes {
         public init(
             command: [Swift.String]? = nil,
             containerInstanceArn: Swift.String? = nil,
+            enableExecuteCommand: Swift.Bool? = nil,
             environment: [BatchClientTypes.KeyValuePair]? = nil,
             ephemeralStorage: BatchClientTypes.EphemeralStorage? = nil,
             executionRoleArn: Swift.String? = nil,
@@ -3088,10 +4340,10 @@ extension BatchClientTypes {
             user: Swift.String? = nil,
             vcpus: Swift.Int? = nil,
             volumes: [BatchClientTypes.Volume]? = nil
-        )
-        {
+        ) {
             self.command = command
             self.containerInstanceArn = containerInstanceArn
+            self.enableExecuteCommand = enableExecuteCommand
             self.environment = environment
             self.ephemeralStorage = ephemeralStorage
             self.executionRoleArn = executionRoleArn
@@ -3135,8 +4387,7 @@ extension BatchClientTypes {
         public init(
             jobId: Swift.String? = nil,
             type: BatchClientTypes.ArrayJobDependency? = nil
-        )
-        {
+        ) {
             self.jobId = jobId
             self.type = type
         }
@@ -3147,33 +4398,35 @@ extension BatchClientTypes {
 
     /// The details for the container in this task attempt.
     public struct TaskContainerDetails: Swift.Sendable {
-        /// The command that's passed to the container. This parameter maps to Cmd in the [Create a container](https://docs.docker.com/engine/api/v1.23/#create-a-container) section of the [Docker Remote API](https://docs.docker.com/engine/api/v1.23/) and the COMMAND parameter to [docker run](https://docs.docker.com/engine/reference/run/). For more information, see [https://docs.docker.com/engine/reference/builder/#cmd](https://docs.docker.com/engine/reference/builder/#cmd).
+        /// The command that's passed to the container. This parameter maps to Cmd in the [Create a container](https://docs.docker.com/engine/api/latest/#tag/Container/operation/ContainerCreate) section of the [Docker Remote API](https://docs.docker.com/engine/api/latest/) and the COMMAND parameter to [docker run](https://docs.docker.com/engine/reference/run/). For more information, see [https://docs.docker.com/engine/reference/builder/#cmd](https://docs.docker.com/engine/reference/builder/#cmd).
         public var command: [Swift.String]?
         /// A list of containers that this container depends on.
         public var dependsOn: [BatchClientTypes.TaskContainerDependency]?
-        /// The environment variables to pass to a container. This parameter maps to Env in the [Create a container](https://docs.docker.com/engine/api/v1.23/#create-a-container) section of the [Docker Remote API](https://docs.docker.com/engine/api/v1.23/) and the --env option to [docker run](https://docs.docker.com/engine/reference/run/). We don't recommend using plaintext environment variables for sensitive information, such as credential data.
+        /// The environment variables to pass to a container. This parameter maps to Env in the [Create a container](https://docs.docker.com/engine/api/latest/#tag/Container/operation/ContainerCreate) section of the [Docker Remote API](https://docs.docker.com/engine/api/latest/) and the --env option to [docker run](https://docs.docker.com/engine/reference/run/). We don't recommend using plaintext environment variables for sensitive information, such as credential data.
         public var environment: [BatchClientTypes.KeyValuePair]?
         /// If the essential parameter of a container is marked as true, and that container fails or stops for any reason, all other containers that are part of the task are stopped. If the essential parameter of a container is marked as false, its failure doesn't affect the rest of the containers in a task. If this parameter is omitted, a container is assumed to be essential. All jobs must have at least one essential container. If you have an application that's composed of multiple containers, group containers that are used for a common purpose into components, and separate the different components into multiple task definitions. For more information, see [Application Architecture](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/application_architecture.html) in the Amazon Elastic Container Service Developer Guide.
         public var essential: Swift.Bool?
         /// The exit code returned upon completion.
         public var exitCode: Swift.Int?
-        /// The image used to start a container. This string is passed directly to the Docker daemon. By default, images in the Docker Hub registry are available. Other repositories are specified with either repository-url/image:tag or repository-url/image@digest. Up to 255 letters (uppercase and lowercase), numbers, hyphens, underscores, colons, periods, forward slashes, and number signs are allowed. This parameter maps to Image in the [Create a container](https://docs.docker.com/engine/api/v1.35/#operation/ContainerCreate) section of the [Docker Remote API](https://docs.docker.com/engine/api/v1.35/) and the IMAGE parameter of the [ docker run ](https://docs.docker.com/engine/reference/run/#security-configuration).
+        /// The FireLens configuration for the container. This is used to specify and configure a log router for container logs. For more information, see [Custom log](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/using_firelens.html) routing in the Amazon Elastic Container Service Developer Guide.
+        public var firelensConfiguration: BatchClientTypes.FirelensConfiguration?
+        /// The image used to start a container. This string is passed directly to the Docker daemon. By default, images in the Docker Hub registry are available. Other repositories are specified with either repository-url/image:tag or repository-url/image@digest. Up to 255 letters (uppercase and lowercase), numbers, hyphens, underscores, colons, periods, forward slashes, and number signs are allowed. This parameter maps to Image in the [Create a container](https://docs.docker.com/engine/api/latest/#tag/Container/operation/ContainerCreate) section of the [Docker Remote API](https://docs.docker.com/engine/api/latest/) and the IMAGE parameter of the [ docker run ](https://docs.docker.com/engine/reference/run/#security-configuration).
         public var image: Swift.String?
         /// Linux-specific modifications that are applied to the container, such as Linux kernel capabilities. For more information, see [KernelCapabilities](https://docs.aws.amazon.com/AmazonECS/latest/APIReference/API_KernelCapabilities.html). This parameter is not supported for Windows containers.
         public var linuxParameters: BatchClientTypes.LinuxParameters?
-        /// The log configuration specification for the container. This parameter maps to LogConfig in the [Create a container](https://docs.docker.com/engine/api/v1.35/#operation/ContainerCreate) section of the [Docker Remote API](https://docs.docker.com/engine/api/v1.35/) and the --log-driver option to [docker run](https://docs.docker.com/engine/reference/run/#security-configuration). By default, containers use the same logging driver that the Docker daemon uses. However the container can use a different logging driver than the Docker daemon by specifying a log driver with this parameter in the container definition. To use a different logging driver for a container, the log system must be configured properly on the container instance (or on a different log server for remote logging options). For more information about the options for different supported log drivers, see [Configure logging drivers ](https://docs.docker.com/engine/admin/logging/overview/) in the Docker documentation. Amazon ECS currently supports a subset of the logging drivers available to the Docker daemon (shown in the LogConfiguration data type). Additional log drivers may be available in future releases of the Amazon ECS container agent. This parameter requires version 1.18 of the Docker Remote API or greater on your container instance. To check the Docker Remote API version on your container instance, log in to your container instance and run the following command: sudo docker version --format '{{.Server.APIVersion}}' The Amazon ECS container agent running on a container instance must register the logging drivers available on that instance with the ECS_AVAILABLE_LOGGING_DRIVERS environment variable before containers placed on that instance can use these log configuration options. For more information, see [Amazon ECS container agent configuration](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-agent-config.html) in the Amazon Elastic Container Service Developer Guide.
+        /// The log configuration specification for the container. This parameter maps to LogConfig in the [Create a container](https://docs.docker.com/engine/api/latest/#tag/Container/operation/ContainerCreate) section of the [Docker Remote API](https://docs.docker.com/engine/api/latest/) and the --log-driver option to [docker run](https://docs.docker.com/engine/reference/run/#security-configuration). By default, containers use the same logging driver that the Docker daemon uses. However the container can use a different logging driver than the Docker daemon by specifying a log driver with this parameter in the container definition. To use a different logging driver for a container, the log system must be configured properly on the container instance (or on a different log server for remote logging options). For more information about the options for different supported log drivers, see [Configure logging drivers ](https://docs.docker.com/engine/admin/logging/overview/) in the Docker documentation. Amazon ECS currently supports a subset of the logging drivers available to the Docker daemon (shown in the LogConfiguration data type). Additional log drivers may be available in future releases of the Amazon ECS container agent. This parameter requires version 1.18 of the Docker Remote API or greater on your container instance. To check the Docker Remote API version on your container instance, log in to your container instance and run the following command: sudo docker version --format '{{.Server.APIVersion}}' The Amazon ECS container agent running on a container instance must register the logging drivers available on that instance with the ECS_AVAILABLE_LOGGING_DRIVERS environment variable before containers placed on that instance can use these log configuration options. For more information, see [Amazon ECS container agent configuration](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-agent-config.html) in the Amazon Elastic Container Service Developer Guide.
         public var logConfiguration: BatchClientTypes.LogConfiguration?
         /// The name of the CloudWatch Logs log stream that's associated with the container. The log group for Batch jobs is /aws/batch/job. Each container attempt receives a log stream name when they reach the RUNNING status.
         public var logStreamName: Swift.String?
-        /// The mount points for data volumes in your container. This parameter maps to Volumes in the [Create a container](https://docs.docker.com/engine/api/v1.35/#operation/ContainerCreate) section of the [Docker Remote API](https://docs.docker.com/engine/api/v1.35/) and the [--volume] option to [docker run](https://docs.docker.com/engine/reference/run/#security-configuration). Windows containers can mount whole directories on the same drive as $env:ProgramData. Windows containers can't mount directories on a different drive, and mount point can't be across drives.
+        /// The mount points for data volumes in your container. This parameter maps to Volumes in the [Create a container](https://docs.docker.com/engine/api/latest/#tag/Container/operation/ContainerCreate) section of the [Docker Remote API](https://docs.docker.com/engine/api/latest/) and the [--volume] option to [docker run](https://docs.docker.com/engine/reference/run/#security-configuration). Windows containers can mount whole directories on the same drive as $env:ProgramData. Windows containers can't mount directories on a different drive, and mount point can't be across drives.
         public var mountPoints: [BatchClientTypes.MountPoint]?
         /// The name of a container.
         public var name: Swift.String?
         /// The network interfaces that are associated with the job.
         public var networkInterfaces: [BatchClientTypes.NetworkInterface]?
-        /// When this parameter is true, the container is given elevated privileges on the host container instance (similar to the root user). This parameter maps to Privileged in the [Create a container](https://docs.docker.com/engine/api/v1.35/#operation/ContainerCreate) section of the [Docker Remote API](https://docs.docker.com/engine/api/v1.35/) and the --privileged option to [docker run](https://docs.docker.com/engine/reference/run/#security-configuration). This parameter is not supported for Windows containers or tasks run on Fargate.
+        /// When this parameter is true, the container is given elevated privileges on the host container instance (similar to the root user). This parameter maps to Privileged in the [Create a container](https://docs.docker.com/engine/api/latest/#tag/Container/operation/ContainerCreate) section of the [Docker Remote API](https://docs.docker.com/engine/api/latest/) and the --privileged option to [docker run](https://docs.docker.com/engine/reference/run/#security-configuration). This parameter is not supported for Windows containers or tasks run on Fargate.
         public var privileged: Swift.Bool?
-        /// When this parameter is true, the container is given read-only access to its root file system. This parameter maps to ReadonlyRootfs in the [Create a container](https://docs.docker.com/engine/api/v1.35/#operation/ContainerCreate) section of the [Docker Remote API](https://docs.docker.com/engine/api/v1.35/) and the --read-only option to [docker run](https://docs.docker.com/engine/reference/run/#security-configuration). This parameter is not supported for Windows containers.
+        /// When this parameter is true, the container is given read-only access to its root file system. This parameter maps to ReadonlyRootfs in the [Create a container](https://docs.docker.com/engine/api/latest/#tag/Container/operation/ContainerCreate) section of the [Docker Remote API](https://docs.docker.com/engine/api/latest/) and the --read-only option to [docker run](https://docs.docker.com/engine/reference/run/#security-configuration). This parameter is not supported for Windows containers.
         public var readonlyRootFilesystem: Swift.Bool?
         /// A short (255 max characters) human-readable string to provide additional details for a running or stopped container.
         public var reason: Swift.String?
@@ -3183,7 +4436,11 @@ extension BatchClientTypes {
         public var resourceRequirements: [BatchClientTypes.ResourceRequirement]?
         /// The secrets to pass to the container. For more information, see [Specifying Sensitive Data](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/specifying-sensitive-data.html) in the Amazon Elastic Container Service Developer Guide.
         public var secrets: [BatchClientTypes.Secret]?
-        /// A list of ulimits to set in the container. If a ulimit value is specified in a task definition, it overrides the default values set by Docker. This parameter maps to Ulimits in the [Create a container](https://docs.docker.com/engine/api/v1.35/#operation/ContainerCreate) section of the [Docker Remote API](https://docs.docker.com/engine/api/v1.35/) and the --ulimit option to [docker run](https://docs.docker.com/engine/reference/run/#security-configuration). Amazon ECS tasks hosted on Fargate use the default resource limit values set by the operating system with the exception of the nofile resource limit parameter which Fargate overrides. The nofile resource limit sets a restriction on the number of open files that a container can use. The default nofile soft limit is 1024 and the default hard limit is 65535. This parameter requires version 1.18 of the Docker Remote API or greater on your container instance. To check the Docker Remote API version on your container instance, log in to your container instance and run the following command: sudo docker version --format '{{.Server.APIVersion}}' This parameter is not supported for Windows containers.
+        /// Time duration (in seconds) to wait before giving up on resolving dependencies for a container. The minimum value is 2 seconds and the maximum value for Fargate is 120 seconds.
+        public var startTimeout: Swift.Int?
+        /// Time duration (in seconds) to wait before the container is forcefully killed if it doesn't exit normally on its own. The minimum value is 2 seconds and the maximum value for Fargate is 120 seconds. If the parameter is not specified, the default value of 30 seconds is used. For tasks that use the EC2 launch type, if the stopTimeout parameter isn't specified, the value set for the Amazon ECS container agent configuration variable ECS_CONTAINER_STOP_TIMEOUT is used. If neither the stopTimeout parameter nor the ECS_CONTAINER_STOP_TIMEOUT agent configuration variable are set, then the default value of 30 seconds is used.
+        public var stopTimeout: Swift.Int?
+        /// A list of ulimits to set in the container. If a ulimit value is specified in a task definition, it overrides the default values set by Docker. This parameter maps to Ulimits in the [Create a container](https://docs.docker.com/engine/api/latest/#tag/Container/operation/ContainerCreate) section of the [Docker Remote API](https://docs.docker.com/engine/api/latest/) and the --ulimit option to [docker run](https://docs.docker.com/engine/reference/run/#security-configuration). Amazon ECS tasks hosted on Fargate use the default resource limit values set by the operating system with the exception of the nofile resource limit parameter which Fargate overrides. The nofile resource limit sets a restriction on the number of open files that a container can use. The default nofile soft limit is 1024 and the default hard limit is 65535. This parameter requires version 1.18 of the Docker Remote API or greater on your container instance. To check the Docker Remote API version on your container instance, log in to your container instance and run the following command: sudo docker version --format '{{.Server.APIVersion}}' This parameter is not supported for Windows containers.
         public var ulimits: [BatchClientTypes.Ulimit]?
         /// The user to use inside the container. This parameter maps to User in the Create a container section of the Docker Remote API and the --user option to docker run. When running tasks using the host network mode, don't run containers using the root user (UID 0). We recommend using a non-root user for better security. You can specify the user using the following formats. If specifying a UID or GID, you must specify it as a positive integer.
         ///
@@ -3210,6 +4467,7 @@ extension BatchClientTypes {
             environment: [BatchClientTypes.KeyValuePair]? = nil,
             essential: Swift.Bool? = nil,
             exitCode: Swift.Int? = nil,
+            firelensConfiguration: BatchClientTypes.FirelensConfiguration? = nil,
             image: Swift.String? = nil,
             linuxParameters: BatchClientTypes.LinuxParameters? = nil,
             logConfiguration: BatchClientTypes.LogConfiguration? = nil,
@@ -3223,15 +4481,17 @@ extension BatchClientTypes {
             repositoryCredentials: BatchClientTypes.RepositoryCredentials? = nil,
             resourceRequirements: [BatchClientTypes.ResourceRequirement]? = nil,
             secrets: [BatchClientTypes.Secret]? = nil,
+            startTimeout: Swift.Int? = nil,
+            stopTimeout: Swift.Int? = nil,
             ulimits: [BatchClientTypes.Ulimit]? = nil,
             user: Swift.String? = nil
-        )
-        {
+        ) {
             self.command = command
             self.dependsOn = dependsOn
             self.environment = environment
             self.essential = essential
             self.exitCode = exitCode
+            self.firelensConfiguration = firelensConfiguration
             self.image = image
             self.linuxParameters = linuxParameters
             self.logConfiguration = logConfiguration
@@ -3245,6 +4505,8 @@ extension BatchClientTypes {
             self.repositoryCredentials = repositoryCredentials
             self.resourceRequirements = resourceRequirements
             self.secrets = secrets
+            self.startTimeout = startTimeout
+            self.stopTimeout = stopTimeout
             self.ulimits = ulimits
             self.user = user
         }
@@ -3259,19 +4521,23 @@ extension BatchClientTypes {
         public var containerInstanceArn: Swift.String?
         /// A list of containers that are included in the taskProperties list.
         public var containers: [BatchClientTypes.TaskContainerDetails]?
+        /// Determines whether execute command functionality is turned on for this task. If true, execute command functionality is turned on all the containers in the task.
+        public var enableExecuteCommand: Swift.Bool?
         /// The amount of ephemeral storage allocated for the task.
         public var ephemeralStorage: BatchClientTypes.EphemeralStorage?
         /// The Amazon Resource Name (ARN) of the execution role that Batch can assume. For more information, see [Batch execution IAM role](https://docs.aws.amazon.com/batch/latest/userguide/execution-IAM-role.html) in the Batch User Guide.
         public var executionRoleArn: Swift.String?
-        /// The IPC resource namespace to use for the containers in the task.
+        /// The IPC resource namespace to use for the containers in the task. The valid values are host, task, or none. For more information see ipcMode in [EcsTaskProperties](https://docs.aws.amazon.com/batch/latest/APIReference/API_EcsTaskProperties.html).
         public var ipcMode: Swift.String?
         /// The network configuration for jobs that are running on Fargate resources. Jobs that are running on Amazon EC2 resources must not specify this parameter.
         public var networkConfiguration: BatchClientTypes.NetworkConfiguration?
-        /// The process namespace to use for the containers in the task.
+        /// The network mode configured for the task. This field is populated for jobs running on Amazon ECS Managed Instances (MANAGED_INSTANCES platform capability) and always returns host.
+        public var networkMode: Swift.String?
+        /// The process namespace to use for the containers in the task. The valid values are host, or task. For more information see pidMode in [EcsTaskProperties](https://docs.aws.amazon.com/batch/latest/APIReference/API_EcsTaskProperties.html).
         public var pidMode: Swift.String?
         /// The Fargate platform version where the jobs are running.
         public var platformVersion: Swift.String?
-        /// An object that represents the compute environment architecture for Batch jobs on Fargate.
+        /// An object that represents the compute environment architecture for Batch jobs on Fargate or Amazon ECS Managed Instances. Contains the operating system family and CPU architecture of the task.
         public var runtimePlatform: BatchClientTypes.RuntimePlatform?
         /// The ARN of the Amazon ECS task.
         public var taskArn: Swift.String?
@@ -3283,24 +4549,27 @@ extension BatchClientTypes {
         public init(
             containerInstanceArn: Swift.String? = nil,
             containers: [BatchClientTypes.TaskContainerDetails]? = nil,
+            enableExecuteCommand: Swift.Bool? = nil,
             ephemeralStorage: BatchClientTypes.EphemeralStorage? = nil,
             executionRoleArn: Swift.String? = nil,
             ipcMode: Swift.String? = nil,
             networkConfiguration: BatchClientTypes.NetworkConfiguration? = nil,
+            networkMode: Swift.String? = nil,
             pidMode: Swift.String? = nil,
             platformVersion: Swift.String? = nil,
             runtimePlatform: BatchClientTypes.RuntimePlatform? = nil,
             taskArn: Swift.String? = nil,
             taskRoleArn: Swift.String? = nil,
             volumes: [BatchClientTypes.Volume]? = nil
-        )
-        {
+        ) {
             self.containerInstanceArn = containerInstanceArn
             self.containers = containers
+            self.enableExecuteCommand = enableExecuteCommand
             self.ephemeralStorage = ephemeralStorage
             self.executionRoleArn = executionRoleArn
             self.ipcMode = ipcMode
             self.networkConfiguration = networkConfiguration
+            self.networkMode = networkMode
             self.pidMode = pidMode
             self.platformVersion = platformVersion
             self.runtimePlatform = runtimePlatform
@@ -3320,8 +4589,7 @@ extension BatchClientTypes {
 
         public init(
             taskProperties: [BatchClientTypes.EcsTaskDetails]? = nil
-        )
-        {
+        ) {
             self.taskProperties = taskProperties
         }
     }
@@ -3345,8 +4613,7 @@ extension BatchClientTypes {
             exitCode: Swift.Int? = nil,
             name: Swift.String? = nil,
             reason: Swift.String? = nil
-        )
-        {
+        ) {
             self.containerID = containerID
             self.exitCode = exitCode
             self.name = name
@@ -3388,8 +4655,7 @@ extension BatchClientTypes {
             startedAt: Swift.Int? = nil,
             statusReason: Swift.String? = nil,
             stoppedAt: Swift.Int? = nil
-        )
-        {
+        ) {
             self.containers = containers
             self.eksClusterArn = eksClusterArn
             self.initContainers = initContainers
@@ -3442,8 +4708,7 @@ extension BatchClientTypes {
             resources: BatchClientTypes.EksContainerResourceRequirements? = nil,
             securityContext: BatchClientTypes.EksContainerSecurityContext? = nil,
             volumeMounts: [BatchClientTypes.EksContainerVolumeMount]? = nil
-        )
-        {
+        ) {
             self.args = args
             self.command = command
             self.env = env
@@ -3498,8 +4763,7 @@ extension BatchClientTypes {
             serviceAccountName: Swift.String? = nil,
             shareProcessNamespace: Swift.Bool? = nil,
             volumes: [BatchClientTypes.EksVolume]? = nil
-        )
-        {
+        ) {
             self.containers = containers
             self.dnsPolicy = dnsPolicy
             self.hostNetwork = hostNetwork
@@ -3524,8 +4788,7 @@ extension BatchClientTypes {
 
         public init(
             podProperties: BatchClientTypes.EksPodPropertiesDetail? = nil
-        )
-        {
+        ) {
             self.podProperties = podProperties
         }
     }
@@ -3543,8 +4806,7 @@ extension BatchClientTypes {
         public init(
             isMainNode: Swift.Bool? = nil,
             nodeIndex: Swift.Int? = nil
-        )
-        {
+        ) {
             self.isMainNode = isMainNode
             self.nodeIndex = nodeIndex
         }
@@ -3603,6 +4865,8 @@ extension BatchClientTypes {
         public var arrayProperties: BatchClientTypes.ArrayPropertiesDetail?
         /// A list of job attempts that are associated with this job.
         public var attempts: [BatchClientTypes.AttemptDetail]?
+        /// Contains a list of consumable resources required by the job.
+        public var consumableResourceProperties: BatchClientTypes.ConsumableResourceProperties?
         /// An object that represents the details for the container that's associated with the job. If the details are for a multiple-container job, this object will be empty.
         public var container: BatchClientTypes.ContainerDetail?
         /// The Unix timestamp (in milliseconds) for when the job was created. For non-array jobs and parent array jobs, this is when the job entered the SUBMITTED state. This is specifically at the time [SubmitJob](https://docs.aws.amazon.com/batch/latest/APIReference/API_SubmitJob.html) was called. For array child jobs, this is when the child job was spawned by its parent and entered the PENDING state.
@@ -3615,7 +4879,7 @@ extension BatchClientTypes {
         public var eksAttempts: [BatchClientTypes.EksAttemptDetail]?
         /// An object with various properties that are specific to Amazon EKS based jobs.
         public var eksProperties: BatchClientTypes.EksPropertiesDetail?
-        /// Indicates whether the job is canceled.
+        /// Indicates whether the job is cancelled.
         public var isCancelled: Swift.Bool?
         /// Indicates whether the job is terminated.
         public var isTerminated: Swift.Bool?
@@ -3639,13 +4903,13 @@ extension BatchClientTypes {
         public var nodeProperties: BatchClientTypes.NodeProperties?
         /// Additional parameters that are passed to the job that replace parameter substitution placeholders or override any corresponding parameter defaults from the job definition.
         public var parameters: [Swift.String: Swift.String]?
-        /// The platform capabilities required by the job definition. If no value is specified, it defaults to EC2. Jobs run on Fargate resources specify FARGATE.
+        /// The platform capabilities required by the job definition. If no value is specified, it defaults to EC2. Jobs run on Fargate resources specify FARGATE. Jobs run on Amazon ECS Managed Instances specify MANAGED_INSTANCES.
         public var platformCapabilities: [BatchClientTypes.PlatformCapability]?
         /// Specifies whether to propagate the tags from the job or job definition to the corresponding Amazon ECS task. If no value is specified, the tags aren't propagated. Tags can only be propagated to the tasks when the tasks are created. For tags with the same name, job tags are given priority over job definitions tags. If the total number of combined tags from the job and job definition is over 50, the job is moved to the FAILED state.
         public var propagateTags: Swift.Bool?
         /// The retry strategy to use for this job if an attempt fails.
         public var retryStrategy: BatchClientTypes.RetryStrategy?
-        /// The scheduling policy of the job definition. This only affects jobs in job queues with a fair share policy. Jobs with a higher scheduling priority are scheduled before jobs with a lower scheduling priority.
+        /// The scheduling policy of the job definition. This only affects jobs in job queues with a fair-share policy. Jobs with a higher scheduling priority are scheduled before jobs with a lower scheduling priority.
         public var schedulingPriority: Swift.Int?
         /// The share identifier for the job.
         public var shareIdentifier: Swift.String?
@@ -3675,6 +4939,7 @@ extension BatchClientTypes {
         public init(
             arrayProperties: BatchClientTypes.ArrayPropertiesDetail? = nil,
             attempts: [BatchClientTypes.AttemptDetail]? = nil,
+            consumableResourceProperties: BatchClientTypes.ConsumableResourceProperties? = nil,
             container: BatchClientTypes.ContainerDetail? = nil,
             createdAt: Swift.Int? = nil,
             dependsOn: [BatchClientTypes.JobDependency]? = nil,
@@ -3702,10 +4967,10 @@ extension BatchClientTypes {
             stoppedAt: Swift.Int? = nil,
             tags: [Swift.String: Swift.String]? = nil,
             timeout: BatchClientTypes.JobTimeout? = nil
-        )
-        {
+        ) {
             self.arrayProperties = arrayProperties
             self.attempts = attempts
+            self.consumableResourceProperties = consumableResourceProperties
             self.container = container
             self.createdAt = createdAt
             self.dependsOn = dependsOn
@@ -3743,9 +5008,101 @@ public struct DescribeJobsOutput: Swift.Sendable {
 
     public init(
         jobs: [BatchClientTypes.JobDetail]? = nil
-    )
-    {
+    ) {
         self.jobs = jobs
+    }
+}
+
+public struct DescribeQuotaShareInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the quota share.
+    /// This member is required.
+    public var quotaShareArn: Swift.String?
+
+    public init(
+        quotaShareArn: Swift.String? = nil
+    ) {
+        self.quotaShareArn = quotaShareArn
+    }
+}
+
+extension BatchClientTypes {
+
+    public enum QuotaShareStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case creating
+        case deleting
+        case invalid
+        case updating
+        case valid
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [QuotaShareStatus] {
+            return [
+                .creating,
+                .deleting,
+                .invalid,
+                .updating,
+                .valid
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .creating: return "CREATING"
+            case .deleting: return "DELETING"
+            case .invalid: return "INVALID"
+            case .updating: return "UPDATING"
+            case .valid: return "VALID"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct DescribeQuotaShareOutput: Swift.Sendable {
+    /// A list that specifies the quantity and type of compute capacity allocated to the quota share.
+    public var capacityLimits: [BatchClientTypes.QuotaShareCapacityLimit]?
+    /// The ARN of the job queue associated with the quota share.
+    public var jobQueueArn: Swift.String?
+    /// Specifies the preemption behavior for jobs in a quota share.
+    public var preemptionConfiguration: BatchClientTypes.QuotaSharePreemptionConfiguration?
+    /// The Amazon Resource Name (ARN) of the quota share.
+    public var quotaShareArn: Swift.String?
+    /// The name of the quota share.
+    public var quotaShareName: Swift.String?
+    /// Specifies whether a quota share reserves, lends, or both lends and borrows idle compute capacity.
+    public var resourceSharingConfiguration: BatchClientTypes.QuotaShareResourceSharingConfiguration?
+    /// The state of the quota share.
+    public var state: BatchClientTypes.QuotaShareState?
+    /// The current status of the quota share.
+    public var status: BatchClientTypes.QuotaShareStatus?
+    /// The tags applied to the quota share.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        capacityLimits: [BatchClientTypes.QuotaShareCapacityLimit]? = nil,
+        jobQueueArn: Swift.String? = nil,
+        preemptionConfiguration: BatchClientTypes.QuotaSharePreemptionConfiguration? = nil,
+        quotaShareArn: Swift.String? = nil,
+        quotaShareName: Swift.String? = nil,
+        resourceSharingConfiguration: BatchClientTypes.QuotaShareResourceSharingConfiguration? = nil,
+        state: BatchClientTypes.QuotaShareState? = nil,
+        status: BatchClientTypes.QuotaShareStatus? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.capacityLimits = capacityLimits
+        self.jobQueueArn = jobQueueArn
+        self.preemptionConfiguration = preemptionConfiguration
+        self.quotaShareArn = quotaShareArn
+        self.quotaShareName = quotaShareName
+        self.resourceSharingConfiguration = resourceSharingConfiguration
+        self.state = state
+        self.status = status
+        self.tags = tags
     }
 }
 
@@ -3757,8 +5114,7 @@ public struct DescribeSchedulingPoliciesInput: Swift.Sendable {
 
     public init(
         arns: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.arns = arns
     }
 }
@@ -3770,24 +5126,27 @@ extension BatchClientTypes {
         /// The Amazon Resource Name (ARN) of the scheduling policy. An example is arn:aws:batch:us-east-1:123456789012:scheduling-policy/HighPriority .
         /// This member is required.
         public var arn: Swift.String?
-        /// The fair share policy for the scheduling policy.
+        /// The fair-share scheduling policy details.
         public var fairsharePolicy: BatchClientTypes.FairsharePolicy?
-        /// The name of the scheduling policy.
+        /// The name of the fair-share scheduling policy.
         /// This member is required.
         public var name: Swift.String?
-        /// The tags that you apply to the scheduling policy to categorize and organize your resources. Each tag consists of a key and an optional value. For more information, see [Tagging Amazon Web Services resources](https://docs.aws.amazon.com/general/latest/gr/aws_tagging.html) in Amazon Web Services General Reference.
+        /// The quota share scheduling policy details.
+        public var quotaSharePolicy: BatchClientTypes.QuotaSharePolicy?
+        /// The tags that you apply to the fair-share scheduling policy to categorize and organize your resources. Each tag consists of a key and an optional value. For more information, see [Tagging Amazon Web Services resources](https://docs.aws.amazon.com/general/latest/gr/aws_tagging.html) in Amazon Web Services General Reference.
         public var tags: [Swift.String: Swift.String]?
 
         public init(
             arn: Swift.String? = nil,
             fairsharePolicy: BatchClientTypes.FairsharePolicy? = nil,
             name: Swift.String? = nil,
+            quotaSharePolicy: BatchClientTypes.QuotaSharePolicy? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.fairsharePolicy = fairsharePolicy
             self.name = name
+            self.quotaSharePolicy = quotaSharePolicy
             self.tags = tags
         }
     }
@@ -3799,9 +5158,572 @@ public struct DescribeSchedulingPoliciesOutput: Swift.Sendable {
 
     public init(
         schedulingPolicies: [BatchClientTypes.SchedulingPolicyDetail]? = nil
-    )
-    {
+    ) {
         self.schedulingPolicies = schedulingPolicies
+    }
+}
+
+public struct DescribeServiceEnvironmentsInput: Swift.Sendable {
+    /// The maximum number of results returned by DescribeServiceEnvironments in paginated output. When this parameter is used, DescribeServiceEnvironments only returns maxResults results in a single page and a nextToken response element. The remaining results of the initial request can be seen by sending another DescribeServiceEnvironments request with the returned nextToken value. This value can be between 1 and 100. If this parameter isn't used, then DescribeServiceEnvironments returns up to 100 results and a nextToken value if applicable.
+    public var maxResults: Swift.Int?
+    /// The nextToken value returned from a previous paginated DescribeServiceEnvironments request where maxResults was used and the results exceeded the value of that parameter. Pagination continues from the end of the previous results that returned the nextToken value. This value is null when there are no more results to return. Treat this token as an opaque identifier that's only used to retrieve the next items in a list and not for other programmatic purposes.
+    public var nextToken: Swift.String?
+    /// An array of service environment names or ARN entries.
+    public var serviceEnvironments: [Swift.String]?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        serviceEnvironments: [Swift.String]? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.serviceEnvironments = serviceEnvironments
+    }
+}
+
+extension BatchClientTypes {
+
+    public enum ServiceEnvironmentStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case creating
+        case deleted
+        case deleting
+        case invalid
+        case updating
+        case valid
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ServiceEnvironmentStatus] {
+            return [
+                .creating,
+                .deleted,
+                .deleting,
+                .invalid,
+                .updating,
+                .valid
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .creating: return "CREATING"
+            case .deleted: return "DELETED"
+            case .deleting: return "DELETING"
+            case .invalid: return "INVALID"
+            case .updating: return "UPDATING"
+            case .valid: return "VALID"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BatchClientTypes {
+
+    /// Detailed information about a service environment, including its configuration, state, and capacity limits.
+    public struct ServiceEnvironmentDetail: Swift.Sendable {
+        /// The capacity limits for the service environment. This defines the maximum resources that can be used by service jobs in this environment.
+        /// This member is required.
+        public var capacityLimits: [BatchClientTypes.CapacityLimit]?
+        /// The Amazon Resource Name (ARN) of the service environment.
+        /// This member is required.
+        public var serviceEnvironmentArn: Swift.String?
+        /// The name of the service environment.
+        /// This member is required.
+        public var serviceEnvironmentName: Swift.String?
+        /// The type of service environment. For SageMaker Training jobs, this value is SAGEMAKER_TRAINING.
+        /// This member is required.
+        public var serviceEnvironmentType: BatchClientTypes.ServiceEnvironmentType?
+        /// The state of the service environment. Valid values are ENABLED and DISABLED.
+        public var state: BatchClientTypes.ServiceEnvironmentState?
+        /// The current status of the service environment.
+        public var status: BatchClientTypes.ServiceEnvironmentStatus?
+        /// The tags associated with the service environment. Each tag consists of a key and an optional value. For more information, see [Tagging your Batch resources](https://docs.aws.amazon.com/batch/latest/userguide/using-tags.html).
+        public var tags: [Swift.String: Swift.String]?
+
+        public init(
+            capacityLimits: [BatchClientTypes.CapacityLimit]? = nil,
+            serviceEnvironmentArn: Swift.String? = nil,
+            serviceEnvironmentName: Swift.String? = nil,
+            serviceEnvironmentType: BatchClientTypes.ServiceEnvironmentType? = nil,
+            state: BatchClientTypes.ServiceEnvironmentState? = nil,
+            status: BatchClientTypes.ServiceEnvironmentStatus? = nil,
+            tags: [Swift.String: Swift.String]? = nil
+        ) {
+            self.capacityLimits = capacityLimits
+            self.serviceEnvironmentArn = serviceEnvironmentArn
+            self.serviceEnvironmentName = serviceEnvironmentName
+            self.serviceEnvironmentType = serviceEnvironmentType
+            self.state = state
+            self.status = status
+            self.tags = tags
+        }
+    }
+}
+
+public struct DescribeServiceEnvironmentsOutput: Swift.Sendable {
+    /// The nextToken value to include in a future DescribeServiceEnvironments request. When the results of a DescribeServiceEnvironments request exceed maxResults, this value can be used to retrieve the next page of results. This value is null when there are no more results to return.
+    public var nextToken: Swift.String?
+    /// The list of service environments that match the request.
+    public var serviceEnvironments: [BatchClientTypes.ServiceEnvironmentDetail]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        serviceEnvironments: [BatchClientTypes.ServiceEnvironmentDetail]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.serviceEnvironments = serviceEnvironments
+    }
+}
+
+public struct DescribeServiceJobInput: Swift.Sendable {
+    /// The job ID for the service job to describe.
+    /// This member is required.
+    public var jobId: Swift.String?
+
+    public init(
+        jobId: Swift.String? = nil
+    ) {
+        self.jobId = jobId
+    }
+}
+
+extension BatchClientTypes {
+
+    public enum ServiceResourceIdName: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case sagemakerTrainingJobArn
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ServiceResourceIdName] {
+            return [
+                .sagemakerTrainingJobArn
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .sagemakerTrainingJobArn: return "TrainingJobArn"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BatchClientTypes {
+
+    /// The Batch unique identifier.
+    public struct ServiceResourceId: Swift.Sendable {
+        /// The name of the resource identifier.
+        /// This member is required.
+        public var name: BatchClientTypes.ServiceResourceIdName?
+        /// The value of the resource identifier.
+        /// This member is required.
+        public var value: Swift.String?
+
+        public init(
+            name: BatchClientTypes.ServiceResourceIdName? = nil,
+            value: Swift.String? = nil
+        ) {
+            self.name = name
+            self.value = value
+        }
+    }
+}
+
+extension BatchClientTypes {
+
+    /// Detailed information about an attempt to run a service job.
+    public struct ServiceJobAttemptDetail: Swift.Sendable {
+        /// The service resource identifier associated with the service job attempt.
+        public var serviceResourceId: BatchClientTypes.ServiceResourceId?
+        /// The Unix timestamp (in milliseconds) for when the service job attempt was started.
+        public var startedAt: Swift.Int?
+        /// A string that provides additional details for the current status of the service job attempt.
+        public var statusReason: Swift.String?
+        /// The Unix timestamp (in milliseconds) for when the service job attempt stopped running.
+        public var stoppedAt: Swift.Int?
+
+        public init(
+            serviceResourceId: BatchClientTypes.ServiceResourceId? = nil,
+            startedAt: Swift.Int? = nil,
+            statusReason: Swift.String? = nil,
+            stoppedAt: Swift.Int? = nil
+        ) {
+            self.serviceResourceId = serviceResourceId
+            self.startedAt = startedAt
+            self.statusReason = statusReason
+            self.stoppedAt = stoppedAt
+        }
+    }
+}
+
+extension BatchClientTypes {
+
+    /// The capacity usage for a service job, including the unit of measure and quantity of resources being consumed.
+    public struct ServiceJobCapacityUsageDetail: Swift.Sendable {
+        /// The unit of measure for the service job capacity usage. For service jobs, this is the instance type.
+        public var capacityUnit: Swift.String?
+        /// The quantity of capacity being used by the service job, measured in the units specified by capacityUnit.
+        public var quantity: Swift.Double?
+
+        public init(
+            capacityUnit: Swift.String? = nil,
+            quantity: Swift.Double? = nil
+        ) {
+            self.capacityUnit = capacityUnit
+            self.quantity = quantity
+        }
+    }
+}
+
+extension BatchClientTypes {
+
+    /// Information about the latest attempt of a service job. A Service job can transition from SCHEDULED back to RUNNABLE state when they encounter capacity constraints.
+    public struct LatestServiceJobAttempt: Swift.Sendable {
+        /// The service resource identifier associated with the service job attempt.
+        public var serviceResourceId: BatchClientTypes.ServiceResourceId?
+
+        public init(
+            serviceResourceId: BatchClientTypes.ServiceResourceId? = nil
+        ) {
+            self.serviceResourceId = serviceResourceId
+        }
+    }
+}
+
+extension BatchClientTypes {
+
+    /// Specifies the service job behavior when preempted.
+    public struct ServiceJobPreemptionConfiguration: Swift.Sendable {
+        /// The number of times a service job can be retried after it is preempted. A job will be terminated when preemption retries have been exhausted. If this field is unset, preempted jobs will be requeued an unlimited number of times.
+        public var preemptionRetriesBeforeTermination: Swift.Int?
+
+        public init(
+            preemptionRetriesBeforeTermination: Swift.Int? = nil
+        ) {
+            self.preemptionRetriesBeforeTermination = preemptionRetriesBeforeTermination
+        }
+    }
+}
+
+extension BatchClientTypes {
+
+    /// Detailed information about a preempted attempt of a service job.
+    public struct ServiceJobPreemptedAttempt: Swift.Sendable {
+        /// The service resource identifier associated with the service job attempt.
+        public var serviceResourceId: BatchClientTypes.ServiceResourceId?
+        /// The Unix timestamp (in milliseconds) for when the service job attempt was started.
+        public var startedAt: Swift.Int?
+        /// A string that provides additional details for the current status of the service job attempt.
+        public var statusReason: Swift.String?
+        /// The Unix timestamp (in milliseconds) for when the service job attempt stopped running.
+        public var stoppedAt: Swift.Int?
+
+        public init(
+            serviceResourceId: BatchClientTypes.ServiceResourceId? = nil,
+            startedAt: Swift.Int? = nil,
+            statusReason: Swift.String? = nil,
+            stoppedAt: Swift.Int? = nil
+        ) {
+            self.serviceResourceId = serviceResourceId
+            self.startedAt = startedAt
+            self.statusReason = statusReason
+            self.stoppedAt = stoppedAt
+        }
+    }
+}
+
+extension BatchClientTypes {
+
+    /// Summarizes the preemptions of the service job. This field appears on a service job when it has been preempted.
+    public struct ServiceJobPreemptionSummary: Swift.Sendable {
+        /// The total number of times the service job has been preempted.
+        public var preemptedAttemptCount: Swift.Int?
+        /// A list of the most recent preemption attempts for the service job.
+        public var recentPreemptedAttempts: [BatchClientTypes.ServiceJobPreemptedAttempt]?
+
+        public init(
+            preemptedAttemptCount: Swift.Int? = nil,
+            recentPreemptedAttempts: [BatchClientTypes.ServiceJobPreemptedAttempt]? = nil
+        ) {
+            self.preemptedAttemptCount = preemptedAttemptCount
+            self.recentPreemptedAttempts = recentPreemptedAttempts
+        }
+    }
+}
+
+extension BatchClientTypes {
+
+    public enum ServiceJobRetryAction: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case exit
+        case retry
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ServiceJobRetryAction] {
+            return [
+                .exit,
+                .retry
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .exit: return "EXIT"
+            case .retry: return "RETRY"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BatchClientTypes {
+
+    /// Specifies conditions for when to exit or retry a service job based on the exit status or status reason.
+    public struct ServiceJobEvaluateOnExit: Swift.Sendable {
+        /// The action to take if the service job exits with the specified condition. Valid values are RETRY and EXIT.
+        public var action: BatchClientTypes.ServiceJobRetryAction?
+        /// Contains a glob pattern to match against the StatusReason returned for a job. The pattern can contain up to 512 characters and can contain all printable characters. It can optionally end with an asterisk (*) so that only the start of the string needs to be an exact match.
+        public var onStatusReason: Swift.String?
+
+        public init(
+            action: BatchClientTypes.ServiceJobRetryAction? = nil,
+            onStatusReason: Swift.String? = nil
+        ) {
+            self.action = action
+            self.onStatusReason = onStatusReason
+        }
+    }
+}
+
+extension BatchClientTypes {
+
+    /// The retry strategy for service jobs. This defines how many times to retry a failed service job and under what conditions. For more information, see [Service job retry strategies](https://docs.aws.amazon.com/batch/latest/userguide/service-job-retries.html) in the Batch User Guide.
+    public struct ServiceJobRetryStrategy: Swift.Sendable {
+        /// The number of times to move a service job to RUNNABLE status. You can specify between 1 and 10 attempts.
+        /// This member is required.
+        public var attempts: Swift.Int?
+        /// Array of ServiceJobEvaluateOnExit objects that specify conditions under which the service job should be retried or failed.
+        public var evaluateOnExit: [BatchClientTypes.ServiceJobEvaluateOnExit]?
+
+        public init(
+            attempts: Swift.Int? = nil,
+            evaluateOnExit: [BatchClientTypes.ServiceJobEvaluateOnExit]? = nil
+        ) {
+            self.attempts = attempts
+            self.evaluateOnExit = evaluateOnExit
+        }
+    }
+}
+
+extension BatchClientTypes {
+
+    public enum ServiceJobType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case sagemakerTraining
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ServiceJobType] {
+            return [
+                .sagemakerTraining
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .sagemakerTraining: return "SAGEMAKER_TRAINING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BatchClientTypes {
+
+    public enum ServiceJobStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case failed
+        case pending
+        case runnable
+        case running
+        case scheduled
+        case starting
+        case submitted
+        case succeeded
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ServiceJobStatus] {
+            return [
+                .failed,
+                .pending,
+                .runnable,
+                .running,
+                .scheduled,
+                .starting,
+                .submitted,
+                .succeeded
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .failed: return "FAILED"
+            case .pending: return "PENDING"
+            case .runnable: return "RUNNABLE"
+            case .running: return "RUNNING"
+            case .scheduled: return "SCHEDULED"
+            case .starting: return "STARTING"
+            case .submitted: return "SUBMITTED"
+            case .succeeded: return "SUCCEEDED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BatchClientTypes {
+
+    /// The timeout configuration for service jobs.
+    public struct ServiceJobTimeout: Swift.Sendable {
+        /// The maximum duration in seconds that a service job attempt can run. After this time is reached, Batch terminates the service job attempt.
+        public var attemptDurationSeconds: Swift.Int?
+
+        public init(
+            attemptDurationSeconds: Swift.Int? = nil
+        ) {
+            self.attemptDurationSeconds = attemptDurationSeconds
+        }
+    }
+}
+
+public struct DescribeServiceJobOutput: Swift.Sendable {
+    /// A list of job attempts associated with the service job.
+    public var attempts: [BatchClientTypes.ServiceJobAttemptDetail]?
+    /// The configured capacity for the service job, such as the number of instances. The number of instances should be the same value as the serviceRequestPayload.InstanceCount field.
+    public var capacityUsage: [BatchClientTypes.ServiceJobCapacityUsageDetail]?
+    /// The Unix timestamp (in milliseconds) for when the service job was created.
+    public var createdAt: Swift.Int?
+    /// Indicates whether the service job has been terminated.
+    public var isTerminated: Swift.Bool?
+    /// The Amazon Resource Name (ARN) of the service job.
+    public var jobArn: Swift.String?
+    /// The job ID for the service job.
+    /// This member is required.
+    public var jobId: Swift.String?
+    /// The name of the service job.
+    /// This member is required.
+    public var jobName: Swift.String?
+    /// The ARN of the job queue that the service job is associated with.
+    /// This member is required.
+    public var jobQueue: Swift.String?
+    /// The latest attempt associated with the service job.
+    public var latestAttempt: BatchClientTypes.LatestServiceJobAttempt?
+    /// Specifies the service job behavior when preempted.
+    public var preemptionConfiguration: BatchClientTypes.ServiceJobPreemptionConfiguration?
+    /// Summarizes the preemptions of the service job. This field appears on a service job when it has been preempted.
+    public var preemptionSummary: BatchClientTypes.ServiceJobPreemptionSummary?
+    /// The name of the quota share that the service job is associated with.
+    public var quotaShareName: Swift.String?
+    /// The retry strategy to use for failed service jobs that are submitted with this service job.
+    public var retryStrategy: BatchClientTypes.ServiceJobRetryStrategy?
+    /// The Unix timestamp (in milliseconds) for when the service job was scheduled. This represents when the service job was dispatched to SageMaker and the service job transitioned to the SCHEDULED state.
+    public var scheduledAt: Swift.Int?
+    /// The scheduling priority of the service job.
+    public var schedulingPriority: Swift.Int?
+    /// The type of service job. For SageMaker Training jobs, this value is SAGEMAKER_TRAINING.
+    /// This member is required.
+    public var serviceJobType: BatchClientTypes.ServiceJobType?
+    /// The request, in JSON, for the service that the SubmitServiceJob operation is queueing.
+    public var serviceRequestPayload: Swift.String?
+    /// The share identifier for the service job. This is used for fair-share scheduling.
+    public var shareIdentifier: Swift.String?
+    /// The Unix timestamp (in milliseconds) for when the service job was started.
+    /// This member is required.
+    public var startedAt: Swift.Int?
+    /// The current status of the service job.
+    /// This member is required.
+    public var status: BatchClientTypes.ServiceJobStatus?
+    /// A short, human-readable string to provide more details for the current status of the service job.
+    public var statusReason: Swift.String?
+    /// The Unix timestamp (in milliseconds) for when the service job stopped running.
+    public var stoppedAt: Swift.Int?
+    /// The tags that are associated with the service job. Each tag consists of a key and an optional value. For more information, see [Tagging your Batch resources](https://docs.aws.amazon.com/batch/latest/userguide/using-tags.html).
+    public var tags: [Swift.String: Swift.String]?
+    /// The timeout configuration for the service job.
+    public var timeoutConfig: BatchClientTypes.ServiceJobTimeout?
+
+    public init(
+        attempts: [BatchClientTypes.ServiceJobAttemptDetail]? = nil,
+        capacityUsage: [BatchClientTypes.ServiceJobCapacityUsageDetail]? = nil,
+        createdAt: Swift.Int? = nil,
+        isTerminated: Swift.Bool? = nil,
+        jobArn: Swift.String? = nil,
+        jobId: Swift.String? = nil,
+        jobName: Swift.String? = nil,
+        jobQueue: Swift.String? = nil,
+        latestAttempt: BatchClientTypes.LatestServiceJobAttempt? = nil,
+        preemptionConfiguration: BatchClientTypes.ServiceJobPreemptionConfiguration? = nil,
+        preemptionSummary: BatchClientTypes.ServiceJobPreemptionSummary? = nil,
+        quotaShareName: Swift.String? = nil,
+        retryStrategy: BatchClientTypes.ServiceJobRetryStrategy? = nil,
+        scheduledAt: Swift.Int? = nil,
+        schedulingPriority: Swift.Int? = nil,
+        serviceJobType: BatchClientTypes.ServiceJobType? = nil,
+        serviceRequestPayload: Swift.String? = nil,
+        shareIdentifier: Swift.String? = nil,
+        startedAt: Swift.Int? = nil,
+        status: BatchClientTypes.ServiceJobStatus? = nil,
+        statusReason: Swift.String? = nil,
+        stoppedAt: Swift.Int? = nil,
+        tags: [Swift.String: Swift.String]? = nil,
+        timeoutConfig: BatchClientTypes.ServiceJobTimeout? = nil
+    ) {
+        self.attempts = attempts
+        self.capacityUsage = capacityUsage
+        self.createdAt = createdAt
+        self.isTerminated = isTerminated
+        self.jobArn = jobArn
+        self.jobId = jobId
+        self.jobName = jobName
+        self.jobQueue = jobQueue
+        self.latestAttempt = latestAttempt
+        self.preemptionConfiguration = preemptionConfiguration
+        self.preemptionSummary = preemptionSummary
+        self.quotaShareName = quotaShareName
+        self.retryStrategy = retryStrategy
+        self.scheduledAt = scheduledAt
+        self.schedulingPriority = schedulingPriority
+        self.serviceJobType = serviceJobType
+        self.serviceRequestPayload = serviceRequestPayload
+        self.shareIdentifier = shareIdentifier
+        self.startedAt = startedAt
+        self.status = status
+        self.statusReason = statusReason
+        self.stoppedAt = stoppedAt
+        self.tags = tags
+        self.timeoutConfig = timeoutConfig
     }
 }
 
@@ -3812,8 +5734,7 @@ public struct GetJobQueueSnapshotInput: Swift.Sendable {
 
     public init(
         jobQueue: Swift.String? = nil
-    )
-    {
+    ) {
         self.jobQueue = jobQueue
     }
 }
@@ -3830,8 +5751,7 @@ extension BatchClientTypes {
         public init(
             earliestTimeAtPosition: Swift.Int? = nil,
             jobArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.earliestTimeAtPosition = earliestTimeAtPosition
             self.jobArn = jobArn
         }
@@ -3842,7 +5762,7 @@ extension BatchClientTypes {
 
     /// Contains a list of the first 100 RUNNABLE jobs associated to a single job queue.
     public struct FrontOfQueueDetail: Swift.Sendable {
-        /// The Amazon Resource Names (ARNs) of the first 100 RUNNABLE jobs in a named job queue. For first-in-first-out (FIFO) job queues, jobs are ordered based on their submission time. For fair share scheduling (FSS) job queues, jobs are ordered based on their job priority and share usage.
+        /// The Amazon Resource Names (ARNs) of the first 100 RUNNABLE jobs in a named job queue. For first-in-first-out (FIFO) job queues, jobs are ordered based on their submission time. For fair-share scheduling (FSS) job queues, jobs are ordered based on their job priority and share usage.
         public var jobs: [BatchClientTypes.FrontOfQueueJobSummary]?
         /// The Unix timestamp (in milliseconds) for when each of the first 100 RUNNABLE jobs were last updated.
         public var lastUpdatedAt: Swift.Int?
@@ -3850,29 +5770,229 @@ extension BatchClientTypes {
         public init(
             jobs: [BatchClientTypes.FrontOfQueueJobSummary]? = nil,
             lastUpdatedAt: Swift.Int? = nil
-        )
-        {
+        ) {
             self.jobs = jobs
             self.lastUpdatedAt = lastUpdatedAt
         }
     }
 }
 
-public struct GetJobQueueSnapshotOutput: Swift.Sendable {
-    /// The list of the first 100 RUNNABLE jobs in each job queue. For first-in-first-out (FIFO) job queues, jobs are ordered based on their submission time. For fair share scheduling (FSS) job queues, jobs are ordered based on their job priority and share usage.
-    public var frontOfQueue: BatchClientTypes.FrontOfQueueDetail?
+extension BatchClientTypes {
 
-    public init(
-        frontOfQueue: BatchClientTypes.FrontOfQueueDetail? = nil
-    )
-    {
-        self.frontOfQueue = frontOfQueue
+    /// An object that represents summary details for the first RUNNABLE job in a quota share.
+    public struct FrontOfQuotaShareJobSummary: Swift.Sendable {
+        /// The Unix timestamp (in milliseconds) for when the job transitioned to its current position in the quota share.
+        public var earliestTimeAtPosition: Swift.Int?
+        /// The ARN for a job in a named quota share.
+        public var jobArn: Swift.String?
+
+        public init(
+            earliestTimeAtPosition: Swift.Int? = nil,
+            jobArn: Swift.String? = nil
+        ) {
+            self.earliestTimeAtPosition = earliestTimeAtPosition
+            self.jobArn = jobArn
+        }
     }
 }
 
 extension BatchClientTypes {
 
-    /// A filter name and value pair that's used to return a more specific list of results from a ListJobs API operation.
+    /// An object that represents the details of the first RUNNABLE job in each named quota share associated with a single job queue.
+    public struct FrontOfQuotaSharesDetail: Swift.Sendable {
+        /// The Unix timestamp (in milliseconds) for when the first RUNNABLE job per quota share were all last updated.
+        public var lastUpdatedAt: Swift.Int?
+        /// Contains a list of the first RUNNABLE job in each named quota share.
+        public var quotaShares: [Swift.String: [BatchClientTypes.FrontOfQuotaShareJobSummary]]?
+
+        public init(
+            lastUpdatedAt: Swift.Int? = nil,
+            quotaShares: [Swift.String: [BatchClientTypes.FrontOfQuotaShareJobSummary]]? = nil
+        ) {
+            self.lastUpdatedAt = lastUpdatedAt
+            self.quotaShares = quotaShares
+        }
+    }
+}
+
+extension BatchClientTypes {
+
+    /// The capacity usage for a fairshare scheduling job queue.
+    public struct FairshareCapacityUsage: Swift.Sendable {
+        /// The unit of measure for the capacity usage. For compute jobs, this is VCPU for Amazon EC2 and cpu for Amazon EKS. For service jobs, this is the instance type.
+        public var capacityUnit: Swift.String?
+        /// The quantity of capacity being used, measured in the units specified by capacityUnit.
+        public var quantity: Swift.Double?
+
+        public init(
+            capacityUnit: Swift.String? = nil,
+            quantity: Swift.Double? = nil
+        ) {
+            self.capacityUnit = capacityUnit
+            self.quantity = quantity
+        }
+    }
+}
+
+extension BatchClientTypes {
+
+    /// The capacity utilization for a specific share in a fairshare scheduling job queue, including the share identifier and its current usage.
+    public struct FairshareCapacityUtilization: Swift.Sendable {
+        /// The capacity usage information for this share, including the unit of measure and quantity being used. This is VCPU for Amazon EC2 and cpu for Amazon EKS.
+        public var capacityUsage: [BatchClientTypes.FairshareCapacityUsage]?
+        /// The share identifier for the fairshare scheduling job queue.
+        public var shareIdentifier: Swift.String?
+
+        public init(
+            capacityUsage: [BatchClientTypes.FairshareCapacityUsage]? = nil,
+            shareIdentifier: Swift.String? = nil
+        ) {
+            self.capacityUsage = capacityUsage
+            self.shareIdentifier = shareIdentifier
+        }
+    }
+}
+
+extension BatchClientTypes {
+
+    /// The fairshare utilization for a job queue, including the number of active shares and top capacity utilization.
+    public struct FairshareUtilizationDetail: Swift.Sendable {
+        /// The total number of active shares in the fairshare scheduling job queue that are currently utilizing capacity.
+        public var activeShareCount: Swift.Int?
+        /// A list of the top 20 shares with the highest capacity utilization, ordered by usage amount.
+        public var topCapacityUtilization: [BatchClientTypes.FairshareCapacityUtilization]?
+
+        public init(
+            activeShareCount: Swift.Int? = nil,
+            topCapacityUtilization: [BatchClientTypes.FairshareCapacityUtilization]? = nil
+        ) {
+            self.activeShareCount = activeShareCount
+            self.topCapacityUtilization = topCapacityUtilization
+        }
+    }
+}
+
+extension BatchClientTypes {
+
+    /// The capacity usage for a quota share, including units of compute capacity and quantity of resources being used.
+    public struct QuotaShareCapacityUsage: Swift.Sendable {
+        /// The unit of compute capacity for the capacity usage.
+        public var capacityUnit: Swift.String?
+        /// The quantity of capacity being used.
+        public var quantity: Swift.Double?
+
+        public init(
+            capacityUnit: Swift.String? = nil,
+            quantity: Swift.Double? = nil
+        ) {
+            self.capacityUnit = capacityUnit
+            self.quantity = quantity
+        }
+    }
+}
+
+extension BatchClientTypes {
+
+    /// The capacity utilization for a specific quota share, including the quota share name and its current usage.
+    public struct QuotaShareCapacityUtilization: Swift.Sendable {
+        /// The capacity usage information for this quota share, including the units of compute capacity and quantity being used.
+        public var capacityUsage: [BatchClientTypes.QuotaShareCapacityUsage]?
+        /// The name of the quota share.
+        public var quotaShareName: Swift.String?
+
+        public init(
+            capacityUsage: [BatchClientTypes.QuotaShareCapacityUsage]? = nil,
+            quotaShareName: Swift.String? = nil
+        ) {
+            self.capacityUsage = capacityUsage
+            self.quotaShareName = quotaShareName
+        }
+    }
+}
+
+extension BatchClientTypes {
+
+    /// An object that represents the capacity utilization details of all quota shares associated with a single job queue.
+    public struct QuotaShareUtilizationDetail: Swift.Sendable {
+        /// A list of the top capacity utilizations across quota shares associated with a job queue.
+        public var topCapacityUtilization: [BatchClientTypes.QuotaShareCapacityUtilization]?
+
+        public init(
+            topCapacityUtilization: [BatchClientTypes.QuotaShareCapacityUtilization]? = nil
+        ) {
+            self.topCapacityUtilization = topCapacityUtilization
+        }
+    }
+}
+
+extension BatchClientTypes {
+
+    /// The configured capacity usage for a job queue snapshot, including the unit of measure and quantity of resources being used.
+    public struct QueueSnapshotCapacityUsage: Swift.Sendable {
+        /// The unit of measure for the capacity usage. For compute jobs, this is VCPU for Amazon EC2 and cpu for Amazon EKS. For service jobs, this is the instance type.
+        public var capacityUnit: Swift.String?
+        /// The quantity of capacity being used in the queue snapshot, measured in the units specified by capacityUnit.
+        public var quantity: Swift.Double?
+
+        public init(
+            capacityUnit: Swift.String? = nil,
+            quantity: Swift.Double? = nil
+        ) {
+            self.capacityUnit = capacityUnit
+            self.quantity = quantity
+        }
+    }
+}
+
+extension BatchClientTypes {
+
+    /// The job queue utilization at a specific point in time, including total capacity usage, and quota share or fairshare utilization breakdown depending on the job queue scheduling policy.
+    public struct QueueSnapshotUtilizationDetail: Swift.Sendable {
+        /// The utilization information for a fairshare scheduling job queues, including active share count and top capacity utilization by share.
+        public var fairshareUtilization: BatchClientTypes.FairshareUtilizationDetail?
+        /// The Unix timestamp (in milliseconds) for when the queue utilization information was last updated.
+        public var lastUpdatedAt: Swift.Int?
+        /// The utilization information for a job queue with a quota share scheduling policy.
+        public var quotaShareUtilization: BatchClientTypes.QuotaShareUtilizationDetail?
+        /// The total capacity usage for the entire job queue.
+        public var totalCapacityUsage: [BatchClientTypes.QueueSnapshotCapacityUsage]?
+
+        public init(
+            fairshareUtilization: BatchClientTypes.FairshareUtilizationDetail? = nil,
+            lastUpdatedAt: Swift.Int? = nil,
+            quotaShareUtilization: BatchClientTypes.QuotaShareUtilizationDetail? = nil,
+            totalCapacityUsage: [BatchClientTypes.QueueSnapshotCapacityUsage]? = nil
+        ) {
+            self.fairshareUtilization = fairshareUtilization
+            self.lastUpdatedAt = lastUpdatedAt
+            self.quotaShareUtilization = quotaShareUtilization
+            self.totalCapacityUsage = totalCapacityUsage
+        }
+    }
+}
+
+public struct GetJobQueueSnapshotOutput: Swift.Sendable {
+    /// The list of the first 100 RUNNABLE jobs in each job queue. For first-in-first-out (FIFO) job queues, jobs are ordered based on their submission time. For job queues with an attached fair-share scheduling (FSS) or quota-share policy, jobs are ordered based on their job priority and share usage.
+    public var frontOfQueue: BatchClientTypes.FrontOfQueueDetail?
+    /// The first RUNNABLE job in each quota share. Jobs are ordered based on their job priority and share usage.
+    public var frontOfQuotaShares: BatchClientTypes.FrontOfQuotaSharesDetail?
+    /// The job queue's capacity utilization, including total usage and breakdown per given share.
+    public var queueUtilization: BatchClientTypes.QueueSnapshotUtilizationDetail?
+
+    public init(
+        frontOfQueue: BatchClientTypes.FrontOfQueueDetail? = nil,
+        frontOfQuotaShares: BatchClientTypes.FrontOfQuotaSharesDetail? = nil,
+        queueUtilization: BatchClientTypes.QueueSnapshotUtilizationDetail? = nil
+    ) {
+        self.frontOfQueue = frontOfQueue
+        self.frontOfQuotaShares = frontOfQuotaShares
+        self.queueUtilization = queueUtilization
+    }
+}
+
+extension BatchClientTypes {
+
+    /// A filter name and value pair that's used to return a more specific list of results from a ListJobs or ListJobsByConsumableResource API operation.
     public struct KeyValuesPair: Swift.Sendable {
         /// The name of the filter. Filter names are case sensitive.
         public var name: Swift.String?
@@ -3882,11 +6002,84 @@ extension BatchClientTypes {
         public init(
             name: Swift.String? = nil,
             values: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.name = name
             self.values = values
         }
+    }
+}
+
+public struct ListConsumableResourcesInput: Swift.Sendable {
+    /// The filters to apply to the consumable resource list query. If used, only those consumable resources that match the filter are listed. Filter names and values can be:
+    ///
+    /// * name: CONSUMABLE_RESOURCE_NAME  values: case-insensitive matches for the consumable resource name. If a filter value ends with an asterisk (*), it matches any consumable resource name that begins with the string before the '*'.
+    public var filters: [BatchClientTypes.KeyValuesPair]?
+    /// The maximum number of results returned by ListConsumableResources in paginated output. When this parameter is used, ListConsumableResources only returns maxResults results in a single page and a nextToken response element. The remaining results of the initial request can be seen by sending another ListConsumableResources request with the returned nextToken value. This value can be between 1 and 100. If this parameter isn't used, then ListConsumableResources returns up to 100 results and a nextToken value if applicable.
+    public var maxResults: Swift.Int?
+    /// The nextToken value returned from a previous paginated ListConsumableResources request where maxResults was used and the results exceeded the value of that parameter. Pagination continues from the end of the previous results that returned the nextToken value. This value is null when there are no more results to return. Treat this token as an opaque identifier that's only used to retrieve the next items in a list and not for other programmatic purposes.
+    public var nextToken: Swift.String?
+
+    public init(
+        filters: [BatchClientTypes.KeyValuesPair]? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.filters = filters
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension BatchClientTypes {
+
+    /// Current information about a consumable resource.
+    public struct ConsumableResourceSummary: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the consumable resource.
+        /// This member is required.
+        public var consumableResourceArn: Swift.String?
+        /// The name of the consumable resource.
+        /// This member is required.
+        public var consumableResourceName: Swift.String?
+        /// The amount of the consumable resource that is currently in use.
+        public var inUseQuantity: Swift.Int?
+        /// Indicates whether the resource is available to be re-used after a job completes. Can be one of:
+        ///
+        /// * REPLENISHABLE
+        ///
+        /// * NON_REPLENISHABLE
+        public var resourceType: Swift.String?
+        /// The total amount of the consumable resource that is available.
+        public var totalQuantity: Swift.Int?
+
+        public init(
+            consumableResourceArn: Swift.String? = nil,
+            consumableResourceName: Swift.String? = nil,
+            inUseQuantity: Swift.Int? = nil,
+            resourceType: Swift.String? = nil,
+            totalQuantity: Swift.Int? = nil
+        ) {
+            self.consumableResourceArn = consumableResourceArn
+            self.consumableResourceName = consumableResourceName
+            self.inUseQuantity = inUseQuantity
+            self.resourceType = resourceType
+            self.totalQuantity = totalQuantity
+        }
+    }
+}
+
+public struct ListConsumableResourcesOutput: Swift.Sendable {
+    /// A list of consumable resources that match the request.
+    /// This member is required.
+    public var consumableResources: [BatchClientTypes.ConsumableResourceSummary]?
+    /// The nextToken value to include in a future ListConsumableResources request. When the results of a ListConsumableResources request exceed maxResults, this value can be used to retrieve the next page of results. This value is null when there are no more results to return.
+    public var nextToken: Swift.String?
+
+    public init(
+        consumableResources: [BatchClientTypes.ConsumableResourceSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.consumableResources = consumableResources
+        self.nextToken = nextToken
     }
 }
 
@@ -3894,11 +6087,11 @@ extension BatchClientTypes {
 public struct ListJobsInput: Swift.Sendable {
     /// The job ID for an array job. Specifying an array job ID with this parameter lists all child jobs from within the specified array.
     public var arrayJobId: Swift.String?
-    /// The filter to apply to the query. Only one filter can be used at a time. When the filter is used, jobStatus is ignored. The filter doesn't apply to child jobs in an array or multi-node parallel (MNP) jobs. The results are sorted by the createdAt field, with the most recent jobs being first. JOB_NAME The value of the filter is a case-insensitive match for the job name. If the value ends with an asterisk (*), the filter matches any job name that begins with the string before the '*'. This corresponds to the jobName value. For example, test1 matches both Test1 and test1, and test1* matches both test1 and Test10. When the JOB_NAME filter is used, the results are grouped by the job name and version. JOB_DEFINITION The value for the filter is the name or Amazon Resource Name (ARN) of the job definition. This corresponds to the jobDefinition value. The value is case sensitive. When the value for the filter is the job definition name, the results include all the jobs that used any revision of that job definition name. If the value ends with an asterisk (*), the filter matches any job definition name that begins with the string before the '*'. For example, jd1 matches only jd1, and jd1* matches both jd1 and jd1A. The version of the job definition that's used doesn't affect the sort order. When the JOB_DEFINITION filter is used and the ARN is used (which is in the form arn:${Partition}:batch:${Region}:${Account}:job-definition/${JobDefinitionName}:${Revision}), the results include jobs that used the specified revision of the job definition. Asterisk (*) isn't supported when the ARN is used. BEFORE_CREATED_AT The value for the filter is the time that's before the job was created. This corresponds to the createdAt value. The value is a string representation of the number of milliseconds since 00:00:00 UTC (midnight) on January 1, 1970. AFTER_CREATED_AT The value for the filter is the time that's after the job was created. This corresponds to the createdAt value. The value is a string representation of the number of milliseconds since 00:00:00 UTC (midnight) on January 1, 1970.
+    /// The filter to apply to the query. Only one filter can be used at a time. When the filter is used, jobStatus is ignored with the exception that SHARE_IDENTIFIER and jobStatus can be used together. The filter doesn't apply to child jobs in an array or multi-node parallel (MNP) jobs. The results are sorted by the createdAt field, with the most recent jobs being first. The SHARE_IDENTIFIER filter and the jobStatus field can be used together to filter results. JOB_NAME The value of the filter is a case-insensitive match for the job name. If the value ends with an asterisk (*), the filter matches any job name that begins with the string before the '*'. This corresponds to the jobName value. For example, test1 matches both Test1 and test1, and test1* matches both test1 and Test10. When the JOB_NAME filter is used, the results are grouped by the job name and version. JOB_DEFINITION The value for the filter is the name or Amazon Resource Name (ARN) of the job definition. This corresponds to the jobDefinition value. The value is case sensitive. When the value for the filter is the job definition name, the results include all the jobs that used any revision of that job definition name. If the value ends with an asterisk (*), the filter matches any job definition name that begins with the string before the '*'. For example, jd1 matches only jd1, and jd1* matches both jd1 and jd1A. The version of the job definition that's used doesn't affect the sort order. When the JOB_DEFINITION filter is used and the ARN is used (which is in the form arn:${Partition}:batch:${Region}:${Account}:job-definition/${JobDefinitionName}:${Revision}), the results include jobs that used the specified revision of the job definition. Asterisk (*) isn't supported when the ARN is used. BEFORE_CREATED_AT The value for the filter is the time that's before the job was created. This corresponds to the createdAt value. The value is a string representation of the number of milliseconds since 00:00:00 UTC (midnight) on January 1, 1970. AFTER_CREATED_AT The value for the filter is the time that's after the job was created. This corresponds to the createdAt value. The value is a string representation of the number of milliseconds since 00:00:00 UTC (midnight) on January 1, 1970. SHARE_IDENTIFIER The value for the filter is the fairshare scheduling share identifier.
     public var filters: [BatchClientTypes.KeyValuesPair]?
     /// The name or full Amazon Resource Name (ARN) of the job queue used to list jobs.
     public var jobQueue: Swift.String?
-    /// The job status used to filter jobs in the specified queue. If the filters parameter is specified, the jobStatus parameter is ignored and jobs with any status are returned. If you don't specify a status, only RUNNING jobs are returned.
+    /// The job status used to filter jobs in the specified queue. If the filters parameter is specified, the jobStatus parameter is ignored and jobs with any status are returned. The exception is the SHARE_IDENTIFIER filter and jobStatus can be used together. If you don't specify a status, only RUNNING jobs are returned. Array job parents are updated to PENDING when any child job is updated to RUNNABLE and remain in PENDING status while child jobs are running. To view these jobs, filter by PENDING status until all child jobs reach a terminal state.
     public var jobStatus: BatchClientTypes.JobStatus?
     /// The maximum number of results returned by ListJobs in a paginated output. When this parameter is used, ListJobs returns up to maxResults results in a single page and a nextToken response element, if applicable. The remaining results of the initial request can be seen by sending another ListJobs request with the returned nextToken value. The following outlines key parameters and limitations:
     ///
@@ -3923,8 +6116,7 @@ public struct ListJobsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         multiNodeJobId: Swift.String? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.arrayJobId = arrayJobId
         self.filters = filters
         self.jobQueue = jobQueue
@@ -3932,6 +6124,25 @@ public struct ListJobsInput: Swift.Sendable {
         self.maxResults = maxResults
         self.multiNodeJobId = multiNodeJobId
         self.nextToken = nextToken
+    }
+}
+
+extension BatchClientTypes {
+
+    /// The capacity usage for a job, including the unit of measure and quantity of resources being used.
+    public struct JobCapacityUsageSummary: Swift.Sendable {
+        /// The unit of measure for the capacity usage. This is VCPU for Amazon EC2 and cpu for Amazon EKS.
+        public var capacityUnit: Swift.String?
+        /// The quantity of capacity being used by the job, measured in the units specified by capacityUnit.
+        public var quantity: Swift.Double?
+
+        public init(
+            capacityUnit: Swift.String? = nil,
+            quantity: Swift.Double? = nil
+        ) {
+            self.capacityUnit = capacityUnit
+            self.quantity = quantity
+        }
     }
 }
 
@@ -3947,8 +6158,7 @@ extension BatchClientTypes {
         public init(
             exitCode: Swift.Int? = nil,
             reason: Swift.String? = nil
-        )
-        {
+        ) {
             self.exitCode = exitCode
             self.reason = reason
         }
@@ -3970,8 +6180,7 @@ extension BatchClientTypes {
             isMainNode: Swift.Bool? = nil,
             nodeIndex: Swift.Int? = nil,
             numNodes: Swift.Int? = nil
-        )
-        {
+        ) {
             self.isMainNode = isMainNode
             self.nodeIndex = nodeIndex
             self.numNodes = numNodes
@@ -3985,10 +6194,16 @@ extension BatchClientTypes {
     public struct JobSummary: Swift.Sendable {
         /// The array properties of the job, if it's an array job.
         public var arrayProperties: BatchClientTypes.ArrayPropertiesSummary?
+        /// The configured capacity usage information for this job, including the unit of measure and quantity of resources.
+        public var capacityUsage: [BatchClientTypes.JobCapacityUsageSummary]?
         /// An object that represents the details of the container that's associated with the job.
         public var container: BatchClientTypes.ContainerSummary?
         /// The Unix timestamp (in milliseconds) for when the job was created. For non-array jobs and parent array jobs, this is when the job entered the SUBMITTED state (at the time [SubmitJob](https://docs.aws.amazon.com/batch/latest/APIReference/API_SubmitJob.html) was called). For array child jobs, this is when the child job was spawned by its parent and entered the PENDING state.
         public var createdAt: Swift.Int?
+        /// Indicates whether a cancellation request has been accepted for the job. This field is only present when the value is true.
+        public var isCancelled: Swift.Bool?
+        /// Indicates whether a termination request has been accepted for the job. This field is only present when the value is true.
+        public var isTerminated: Swift.Bool?
         /// The Amazon Resource Name (ARN) of the job.
         public var jobArn: Swift.String?
         /// The Amazon Resource Name (ARN) of the job definition.
@@ -4001,6 +6216,10 @@ extension BatchClientTypes {
         public var jobName: Swift.String?
         /// The node properties for a single node in a job summary list. This isn't applicable to jobs that are running on Fargate resources.
         public var nodeProperties: BatchClientTypes.NodePropertiesSummary?
+        /// The Unix timestamp (in milliseconds) for when the job was scheduled for execution. For more information on job statues, see [Service job status](https://docs.aws.amazon.com/batch/latest/userguide/service-job-status.html) in the Batch User Guide.
+        public var scheduledAt: Swift.Int?
+        /// The share identifier for the fairshare scheduling queue that this job is associated with.
+        public var shareIdentifier: Swift.String?
         /// The Unix timestamp for when the job was started. More specifically, it's when the job transitioned from the STARTING state to the RUNNING state.
         public var startedAt: Swift.Int?
         /// The current status for the job.
@@ -4012,27 +6231,36 @@ extension BatchClientTypes {
 
         public init(
             arrayProperties: BatchClientTypes.ArrayPropertiesSummary? = nil,
+            capacityUsage: [BatchClientTypes.JobCapacityUsageSummary]? = nil,
             container: BatchClientTypes.ContainerSummary? = nil,
             createdAt: Swift.Int? = nil,
+            isCancelled: Swift.Bool? = nil,
+            isTerminated: Swift.Bool? = nil,
             jobArn: Swift.String? = nil,
             jobDefinition: Swift.String? = nil,
             jobId: Swift.String? = nil,
             jobName: Swift.String? = nil,
             nodeProperties: BatchClientTypes.NodePropertiesSummary? = nil,
+            scheduledAt: Swift.Int? = nil,
+            shareIdentifier: Swift.String? = nil,
             startedAt: Swift.Int? = nil,
             status: BatchClientTypes.JobStatus? = nil,
             statusReason: Swift.String? = nil,
             stoppedAt: Swift.Int? = nil
-        )
-        {
+        ) {
             self.arrayProperties = arrayProperties
+            self.capacityUsage = capacityUsage
             self.container = container
             self.createdAt = createdAt
+            self.isCancelled = isCancelled
+            self.isTerminated = isTerminated
             self.jobArn = jobArn
             self.jobDefinition = jobDefinition
             self.jobId = jobId
             self.jobName = jobName
             self.nodeProperties = nodeProperties
+            self.scheduledAt = scheduledAt
+            self.shareIdentifier = shareIdentifier
             self.startedAt = startedAt
             self.status = status
             self.statusReason = statusReason
@@ -4051,10 +6279,207 @@ public struct ListJobsOutput: Swift.Sendable {
     public init(
         jobSummaryList: [BatchClientTypes.JobSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.jobSummaryList = jobSummaryList
         self.nextToken = nextToken
+    }
+}
+
+public struct ListJobsByConsumableResourceInput: Swift.Sendable {
+    /// The name or ARN of the consumable resource.
+    /// This member is required.
+    public var consumableResource: Swift.String?
+    /// The filters to apply to the job list query. If used, only those jobs requiring the specified consumable resource (consumableResource) and that match the value of the filters are listed. The filter names and values can be:
+    ///
+    /// * name: JOB_STATUS values: SUBMITTED | PENDING | RUNNABLE | STARTING | RUNNING | SUCCEEDED | FAILED
+    ///
+    /// * name: JOB_NAME  The values are case-insensitive matches for the job name. If a filter value ends with an asterisk (*), it matches any job name that begins with the string before the '*'.
+    public var filters: [BatchClientTypes.KeyValuesPair]?
+    /// The maximum number of results returned by ListJobsByConsumableResource in paginated output. When this parameter is used, ListJobsByConsumableResource only returns maxResults results in a single page and a nextToken response element. The remaining results of the initial request can be seen by sending another ListJobsByConsumableResource request with the returned nextToken value. This value can be between 1 and 100. If this parameter isn't used, then ListJobsByConsumableResource returns up to 100 results and a nextToken value if applicable.
+    public var maxResults: Swift.Int?
+    /// The nextToken value returned from a previous paginated ListJobsByConsumableResource request where maxResults was used and the results exceeded the value of that parameter. Pagination continues from the end of the previous results that returned the nextToken value. This value is null when there are no more results to return. Treat this token as an opaque identifier that's only used to retrieve the next items in a list and not for other programmatic purposes.
+    public var nextToken: Swift.String?
+
+    public init(
+        consumableResource: Swift.String? = nil,
+        filters: [BatchClientTypes.KeyValuesPair]? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.consumableResource = consumableResource
+        self.filters = filters
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension BatchClientTypes {
+
+    /// Current information about a consumable resource required by a job.
+    public struct ListJobsByConsumableResourceSummary: Swift.Sendable {
+        /// Contains a list of consumable resources required by the job.
+        /// This member is required.
+        public var consumableResourceProperties: BatchClientTypes.ConsumableResourceProperties?
+        /// The Unix timestamp (in milliseconds) for when the consumable resource was created.
+        /// This member is required.
+        public var createdAt: Swift.Int?
+        /// The Amazon Resource Name (ARN) of the job.
+        /// This member is required.
+        public var jobArn: Swift.String?
+        /// The Amazon Resource Name (ARN) of the job definition.
+        public var jobDefinitionArn: Swift.String?
+        /// The name of the job.
+        /// This member is required.
+        public var jobName: Swift.String?
+        /// The Amazon Resource Name (ARN) of the job queue.
+        /// This member is required.
+        public var jobQueueArn: Swift.String?
+        /// The status of the job. Can be one of:
+        ///
+        /// * SUBMITTED
+        ///
+        /// * PENDING
+        ///
+        /// * RUNNABLE
+        ///
+        /// * STARTING
+        ///
+        /// * RUNNING
+        ///
+        /// * SUCCEEDED
+        ///
+        /// * FAILED
+        /// This member is required.
+        public var jobStatus: Swift.String?
+        /// The total amount of the consumable resource that is available.
+        /// This member is required.
+        public var quantity: Swift.Int?
+        /// The fair-share scheduling identifier for the job.
+        public var shareIdentifier: Swift.String?
+        /// The Unix timestamp for when the job was started. More specifically, it's when the job transitioned from the STARTING state to the RUNNING state.
+        public var startedAt: Swift.Int?
+        /// A short, human-readable string to provide more details for the current status of the job.
+        public var statusReason: Swift.String?
+
+        public init(
+            consumableResourceProperties: BatchClientTypes.ConsumableResourceProperties? = nil,
+            createdAt: Swift.Int? = nil,
+            jobArn: Swift.String? = nil,
+            jobDefinitionArn: Swift.String? = nil,
+            jobName: Swift.String? = nil,
+            jobQueueArn: Swift.String? = nil,
+            jobStatus: Swift.String? = nil,
+            quantity: Swift.Int? = nil,
+            shareIdentifier: Swift.String? = nil,
+            startedAt: Swift.Int? = nil,
+            statusReason: Swift.String? = nil
+        ) {
+            self.consumableResourceProperties = consumableResourceProperties
+            self.createdAt = createdAt
+            self.jobArn = jobArn
+            self.jobDefinitionArn = jobDefinitionArn
+            self.jobName = jobName
+            self.jobQueueArn = jobQueueArn
+            self.jobStatus = jobStatus
+            self.quantity = quantity
+            self.shareIdentifier = shareIdentifier
+            self.startedAt = startedAt
+            self.statusReason = statusReason
+        }
+    }
+}
+
+public struct ListJobsByConsumableResourceOutput: Swift.Sendable {
+    /// The list of jobs that require the specified consumable resources.
+    /// This member is required.
+    public var jobs: [BatchClientTypes.ListJobsByConsumableResourceSummary]?
+    /// The nextToken value to include in a future ListJobsByConsumableResource request. When the results of a ListJobsByConsumableResource request exceed maxResults, this value can be used to retrieve the next page of results. This value is null when there are no more results to return.
+    public var nextToken: Swift.String?
+
+    public init(
+        jobs: [BatchClientTypes.ListJobsByConsumableResourceSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.jobs = jobs
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListQuotaSharesInput: Swift.Sendable {
+    /// The name or full Amazon Resource Name (ARN) of the job queue used to list quota shares.
+    /// This member is required.
+    public var jobQueue: Swift.String?
+    /// The maximum number of results returned by ListQuotaShares in paginated output. When this parameter is used, ListQuotaShares only returns maxResults results in a single page and a nextToken response element. You can see the remaining results of the initial request by sending another ListQuotaShares request with the returned nextToken value. This value can be between 1 and 100. If this parameter isn't used, ListQuotaShares returns up to 100 results and a nextToken value if applicable.
+    public var maxResults: Swift.Int?
+    /// The nextToken value that's returned from a previous paginated ListQuotaShares request where maxResults was used and the results exceeded the value of that parameter. Pagination continues from the end of the previous results that returned the nextToken value. This value is null when there are no more results to return. Treat this token as an opaque identifier that's only used to retrieve the next items in a list and not for other programmatic purposes.
+    public var nextToken: Swift.String?
+
+    public init(
+        jobQueue: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.jobQueue = jobQueue
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension BatchClientTypes {
+
+    /// Detailed information about a quota share, including its configuration, state, and capacity limits.
+    public struct QuotaShareDetail: Swift.Sendable {
+        /// A list that specifies the quantity and type of compute capacity allocated to the quota share.
+        public var capacityLimits: [BatchClientTypes.QuotaShareCapacityLimit]?
+        /// The Amazon Resource Name (ARN) of the job queue associated with the quota share.
+        public var jobQueueArn: Swift.String?
+        /// Specifies the preemption behavior for jobs in a quota share.
+        public var preemptionConfiguration: BatchClientTypes.QuotaSharePreemptionConfiguration?
+        /// The Amazon Resource Name (ARN) of the quota share.
+        public var quotaShareArn: Swift.String?
+        /// The name of the quota share.
+        public var quotaShareName: Swift.String?
+        /// Specifies whether a quota share reserves, lends, or both lends and borrows idle compute capacity.
+        public var resourceSharingConfiguration: BatchClientTypes.QuotaShareResourceSharingConfiguration?
+        /// The state of the quota share.
+        public var state: BatchClientTypes.QuotaShareState?
+        /// The current status of the quota share.
+        public var status: BatchClientTypes.QuotaShareStatus?
+
+        public init(
+            capacityLimits: [BatchClientTypes.QuotaShareCapacityLimit]? = nil,
+            jobQueueArn: Swift.String? = nil,
+            preemptionConfiguration: BatchClientTypes.QuotaSharePreemptionConfiguration? = nil,
+            quotaShareArn: Swift.String? = nil,
+            quotaShareName: Swift.String? = nil,
+            resourceSharingConfiguration: BatchClientTypes.QuotaShareResourceSharingConfiguration? = nil,
+            state: BatchClientTypes.QuotaShareState? = nil,
+            status: BatchClientTypes.QuotaShareStatus? = nil
+        ) {
+            self.capacityLimits = capacityLimits
+            self.jobQueueArn = jobQueueArn
+            self.preemptionConfiguration = preemptionConfiguration
+            self.quotaShareArn = quotaShareArn
+            self.quotaShareName = quotaShareName
+            self.resourceSharingConfiguration = resourceSharingConfiguration
+            self.state = state
+            self.status = status
+        }
+    }
+}
+
+public struct ListQuotaSharesOutput: Swift.Sendable {
+    /// The nextToken value to include in a future ListQuotaShares request. When the results of a ListQuotaShares request exceed maxResults, this value can be used to retrieve the next page of results. This value is null when there are no more results to return.
+    public var nextToken: Swift.String?
+    /// A list of quota shares that match the request.
+    public var quotaShares: [BatchClientTypes.QuotaShareDetail]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        quotaShares: [BatchClientTypes.QuotaShareDetail]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.quotaShares = quotaShares
     }
 }
 
@@ -4068,8 +6493,7 @@ public struct ListSchedulingPoliciesInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -4085,8 +6509,7 @@ extension BatchClientTypes {
 
         public init(
             arn: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
         }
     }
@@ -4101,10 +6524,145 @@ public struct ListSchedulingPoliciesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         schedulingPolicies: [BatchClientTypes.SchedulingPolicyListingDetail]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.schedulingPolicies = schedulingPolicies
+    }
+}
+
+public struct ListServiceJobsInput: Swift.Sendable {
+    /// The filter to apply to the query. Only one filter can be used at a time. When the filter is used, jobStatus is ignored with the exception that SHARE_IDENTIFIER or QUOTA_SHARE_NAME and jobStatus can be used together. The results are sorted by the createdAt field, with the most recent jobs being first. The SHARE_IDENTIFIER or QUOTA_SHARE_NAME filter and the jobStatus field can be used together to filter results. JOB_NAME The value of the filter is a case-insensitive match for the job name. If the value ends with an asterisk (*), the filter matches any job name that begins with the string before the '*'. This corresponds to the jobName value. For example, test1 matches both Test1 and test1, and test1* matches both test1 and Test10. When the JOB_NAME filter is used, the results are grouped by the job name and version. BEFORE_CREATED_AT The value for the filter is the time that's before the job was created. This corresponds to the createdAt value. The value is a string representation of the number of milliseconds since 00:00:00 UTC (midnight) on January 1, 1970. AFTER_CREATED_AT The value for the filter is the time that's after the job was created. This corresponds to the createdAt value. The value is a string representation of the number of milliseconds since 00:00:00 UTC (midnight) on January 1, 1970. SHARE_IDENTIFIER The value for the filter is the fairshare scheduling share identifier. QUOTA_SHARE_NAME The value for the filter is the quota management share name.
+    public var filters: [BatchClientTypes.KeyValuesPair]?
+    /// The name or ARN of the job queue with which to list service jobs.
+    public var jobQueue: Swift.String?
+    /// The job status used to filter service jobs in the specified queue. If the filters parameter is specified, the jobStatus parameter is ignored and jobs with any status are returned. The exceptions are the SHARE_IDENTIFIER filter and QUOTA_SHARE_NAME filter, which can be used with jobStatus. If you don't specify a status, only RUNNING jobs are returned. The SHARE_IDENTIFIER filter or QUOTA_SHARE_NAME filter can be used with the jobStatus field to filter results.
+    public var jobStatus: BatchClientTypes.ServiceJobStatus?
+    /// The maximum number of results returned by ListServiceJobs in paginated output. When this parameter is used, ListServiceJobs only returns maxResults results in a single page and a nextToken response element. The remaining results of the initial request can be seen by sending another ListServiceJobs request with the returned nextToken value. This value can be between 1 and 100. If this parameter isn't used, then ListServiceJobs returns up to 100 results and a nextToken value if applicable.
+    public var maxResults: Swift.Int?
+    /// The nextToken value returned from a previous paginated ListServiceJobs request where maxResults was used and the results exceeded the value of that parameter. Pagination continues from the end of the previous results that returned the nextToken value. This value is null when there are no more results to return. Treat this token as an opaque identifier that's only used to retrieve the next items in a list and not for other programmatic purposes.
+    public var nextToken: Swift.String?
+
+    public init(
+        filters: [BatchClientTypes.KeyValuesPair]? = nil,
+        jobQueue: Swift.String? = nil,
+        jobStatus: BatchClientTypes.ServiceJobStatus? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.filters = filters
+        self.jobQueue = jobQueue
+        self.jobStatus = jobStatus
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension BatchClientTypes {
+
+    /// The capacity usage for a service job, including the unit of measure and quantity of resources being used.
+    public struct ServiceJobCapacityUsageSummary: Swift.Sendable {
+        /// The unit of measure for the service job capacity usage. For service jobs, this is the instance type.
+        public var capacityUnit: Swift.String?
+        /// The quantity of capacity being used by the service job, measured in the units specified by capacityUnit.
+        public var quantity: Swift.Double?
+
+        public init(
+            capacityUnit: Swift.String? = nil,
+            quantity: Swift.Double? = nil
+        ) {
+            self.capacityUnit = capacityUnit
+            self.quantity = quantity
+        }
+    }
+}
+
+extension BatchClientTypes {
+
+    /// Summary information about a service job.
+    public struct ServiceJobSummary: Swift.Sendable {
+        /// The capacity usage information for this service job, including the unit of measure and quantity of resources being used.
+        public var capacityUsage: [BatchClientTypes.ServiceJobCapacityUsageSummary]?
+        /// The Unix timestamp (in milliseconds) for when the service job was created.
+        public var createdAt: Swift.Int?
+        /// Indicates whether a termination request has been accepted for the service job. This field is only present when the value is true.
+        public var isTerminated: Swift.Bool?
+        /// The Amazon Resource Name (ARN) of the service job.
+        public var jobArn: Swift.String?
+        /// The job ID for the service job.
+        /// This member is required.
+        public var jobId: Swift.String?
+        /// The name of the service job.
+        /// This member is required.
+        public var jobName: Swift.String?
+        /// Information about the latest attempt for the service job.
+        public var latestAttempt: BatchClientTypes.LatestServiceJobAttempt?
+        /// The quota share for the service job.
+        public var quotaShareName: Swift.String?
+        /// The Unix timestamp (in milliseconds) for when the service job was scheduled for execution.
+        public var scheduledAt: Swift.Int?
+        /// The type of service job. For SageMaker Training jobs, this value is SAGEMAKER_TRAINING.
+        /// This member is required.
+        public var serviceJobType: BatchClientTypes.ServiceJobType?
+        /// The share identifier for the job.
+        public var shareIdentifier: Swift.String?
+        /// The Unix timestamp (in milliseconds) for when the service job was started.
+        public var startedAt: Swift.Int?
+        /// The current status of the service job.
+        public var status: BatchClientTypes.ServiceJobStatus?
+        /// A short string to provide more details on the current status of the service job.
+        public var statusReason: Swift.String?
+        /// The Unix timestamp (in milliseconds) for when the service job stopped running.
+        public var stoppedAt: Swift.Int?
+
+        public init(
+            capacityUsage: [BatchClientTypes.ServiceJobCapacityUsageSummary]? = nil,
+            createdAt: Swift.Int? = nil,
+            isTerminated: Swift.Bool? = nil,
+            jobArn: Swift.String? = nil,
+            jobId: Swift.String? = nil,
+            jobName: Swift.String? = nil,
+            latestAttempt: BatchClientTypes.LatestServiceJobAttempt? = nil,
+            quotaShareName: Swift.String? = nil,
+            scheduledAt: Swift.Int? = nil,
+            serviceJobType: BatchClientTypes.ServiceJobType? = nil,
+            shareIdentifier: Swift.String? = nil,
+            startedAt: Swift.Int? = nil,
+            status: BatchClientTypes.ServiceJobStatus? = nil,
+            statusReason: Swift.String? = nil,
+            stoppedAt: Swift.Int? = nil
+        ) {
+            self.capacityUsage = capacityUsage
+            self.createdAt = createdAt
+            self.isTerminated = isTerminated
+            self.jobArn = jobArn
+            self.jobId = jobId
+            self.jobName = jobName
+            self.latestAttempt = latestAttempt
+            self.quotaShareName = quotaShareName
+            self.scheduledAt = scheduledAt
+            self.serviceJobType = serviceJobType
+            self.shareIdentifier = shareIdentifier
+            self.startedAt = startedAt
+            self.status = status
+            self.statusReason = statusReason
+            self.stoppedAt = stoppedAt
+        }
+    }
+}
+
+public struct ListServiceJobsOutput: Swift.Sendable {
+    /// A list of service job summaries.
+    /// This member is required.
+    public var jobSummaryList: [BatchClientTypes.ServiceJobSummary]?
+    /// The nextToken value to include in a future ListServiceJobs request. When the results of a ListServiceJobs request exceed maxResults, this value can be used to retrieve the next page of results. This value is null when there are no more results to return.
+    public var nextToken: Swift.String?
+
+    public init(
+        jobSummaryList: [BatchClientTypes.ServiceJobSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.jobSummaryList = jobSummaryList
+        self.nextToken = nextToken
     }
 }
 
@@ -4116,8 +6674,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -4128,8 +6685,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -4165,6 +6721,8 @@ extension BatchClientTypes {
 
 /// Contains the parameters for RegisterJobDefinition.
 public struct RegisterJobDefinitionInput: Swift.Sendable {
+    /// Contains a list of consumable resources required by the job.
+    public var consumableResourceProperties: BatchClientTypes.ConsumableResourceProperties?
     /// An object with properties specific to Amazon ECS-based single-node container-based jobs. If the job definition's type parameter is container, then you must specify either containerProperties or nodeProperties. This must not be specified for Amazon EKS-based job definitions. If the job runs on Fargate resources, then you must not specify nodeProperties; use only containerProperties.
     public var containerProperties: BatchClientTypes.ContainerProperties?
     /// An object with properties that are specific to Amazon ECS-based jobs. This must not be specified for Amazon EKS-based job definitions.
@@ -4178,13 +6736,13 @@ public struct RegisterJobDefinitionInput: Swift.Sendable {
     public var nodeProperties: BatchClientTypes.NodeProperties?
     /// Default parameter substitution placeholders to set in the job definition. Parameters are specified as a key-value pair mapping. Parameters in a SubmitJob request override any corresponding parameter defaults from the job definition.
     public var parameters: [Swift.String: Swift.String]?
-    /// The platform capabilities required by the job definition. If no value is specified, it defaults to EC2. To run the job on Fargate resources, specify FARGATE. If the job runs on Amazon EKS resources, then you must not specify platformCapabilities.
+    /// The platform capabilities required by the job definition. If no value is specified, it defaults to EC2. To run the job on Fargate resources, specify FARGATE. To run the job on Amazon ECS Managed Instances, specify MANAGED_INSTANCES. Jobs with the MANAGED_INSTANCES platform capability must use ecsProperties (not containerProperties) and do not support multi-node parallel jobs. If the job runs on Amazon EKS resources, then you must not specify platformCapabilities.
     public var platformCapabilities: [BatchClientTypes.PlatformCapability]?
     /// Specifies whether to propagate the tags from the job or job definition to the corresponding Amazon ECS task. If no value is specified, the tags are not propagated. Tags can only be propagated to the tasks during task creation. For tags with the same name, job tags are given priority over job definitions tags. If the total number of combined tags from the job and job definition is over 50, the job is moved to the FAILED state. If the job runs on Amazon EKS resources, then you must not specify propagateTags.
     public var propagateTags: Swift.Bool?
     /// The retry strategy to use for failed jobs that are submitted with this job definition. Any retry strategy that's specified during a [SubmitJob] operation overrides the retry strategy defined here. If a job is terminated due to a timeout, it isn't retried.
     public var retryStrategy: BatchClientTypes.RetryStrategy?
-    /// The scheduling priority for jobs that are submitted with this job definition. This only affects jobs in job queues with a fair share policy. Jobs with a higher scheduling priority are scheduled before jobs with a lower scheduling priority. The minimum supported value is 0 and the maximum supported value is 9999.
+    /// The scheduling priority for jobs that are submitted with this job definition. This only affects jobs in job queues with a fair-share policy. Jobs with a higher scheduling priority are scheduled before jobs with a lower scheduling priority. The minimum supported value is 0 and the maximum supported value is 9999.
     public var schedulingPriority: Swift.Int?
     /// The tags that you apply to the job definition to help you categorize and organize your resources. Each tag consists of a key and an optional value. For more information, see [Tagging Amazon Web Services Resources](https://docs.aws.amazon.com/batch/latest/userguide/using-tags.html) in Batch User Guide.
     public var tags: [Swift.String: Swift.String]?
@@ -4202,6 +6760,7 @@ public struct RegisterJobDefinitionInput: Swift.Sendable {
     public var type: BatchClientTypes.JobDefinitionType?
 
     public init(
+        consumableResourceProperties: BatchClientTypes.ConsumableResourceProperties? = nil,
         containerProperties: BatchClientTypes.ContainerProperties? = nil,
         ecsProperties: BatchClientTypes.EcsProperties? = nil,
         eksProperties: BatchClientTypes.EksProperties? = nil,
@@ -4215,8 +6774,8 @@ public struct RegisterJobDefinitionInput: Swift.Sendable {
         tags: [Swift.String: Swift.String]? = nil,
         timeout: BatchClientTypes.JobTimeout? = nil,
         type: BatchClientTypes.JobDefinitionType? = nil
-    )
-    {
+    ) {
+        self.consumableResourceProperties = consumableResourceProperties
         self.containerProperties = containerProperties
         self.ecsProperties = ecsProperties
         self.eksProperties = eksProperties
@@ -4248,8 +6807,7 @@ public struct RegisterJobDefinitionOutput: Swift.Sendable {
         jobDefinitionArn: Swift.String? = nil,
         jobDefinitionName: Swift.String? = nil,
         revision: Swift.Int? = nil
-    )
-    {
+    ) {
         self.jobDefinitionArn = jobDefinitionArn
         self.jobDefinitionName = jobDefinitionName
         self.revision = revision
@@ -4282,8 +6840,7 @@ extension BatchClientTypes {
             memory: Swift.Int? = nil,
             resourceRequirements: [BatchClientTypes.ResourceRequirement]? = nil,
             vcpus: Swift.Int? = nil
-        )
-        {
+        ) {
             self.command = command
             self.environment = environment
             self.instanceType = instanceType
@@ -4312,8 +6869,7 @@ extension BatchClientTypes {
             environment: [BatchClientTypes.KeyValuePair]? = nil,
             name: Swift.String? = nil,
             resourceRequirements: [BatchClientTypes.ResourceRequirement]? = nil
-        )
-        {
+        ) {
             self.command = command
             self.environment = environment
             self.name = name
@@ -4331,8 +6887,7 @@ extension BatchClientTypes {
 
         public init(
             containers: [BatchClientTypes.TaskContainerOverrides]? = nil
-        )
-        {
+        ) {
             self.containers = containers
         }
     }
@@ -4347,8 +6902,7 @@ extension BatchClientTypes {
 
         public init(
             taskProperties: [BatchClientTypes.TaskPropertiesOverride]? = nil
-        )
-        {
+        ) {
             self.taskProperties = taskProperties
         }
     }
@@ -4378,8 +6932,7 @@ extension BatchClientTypes {
             image: Swift.String? = nil,
             name: Swift.String? = nil,
             resources: BatchClientTypes.EksContainerResourceRequirements? = nil
-        )
-        {
+        ) {
             self.args = args
             self.command = command
             self.env = env
@@ -4396,7 +6949,7 @@ extension BatchClientTypes {
     public struct EksPodPropertiesOverride: Swift.Sendable {
         /// The overrides for the container that's used on the Amazon EKS pod.
         public var containers: [BatchClientTypes.EksContainerOverride]?
-        /// The overrides for the initContainers defined in the Amazon EKS pod. These containers run before application containers, always runs to completion, and must complete successfully before the next container starts. These containers are registered with the Amazon EKS Connector agent and persists the registration information in the Kubernetes backend data store. For more information, see [Init Containers](https://kubernetes.io/docs/concepts/workloads/pods/init-containers/) in the Kubernetes documentation.
+        /// The overrides for the initContainers defined in the Amazon EKS pod. These containers run before application containers, always run to completion, and must complete successfully before the next container starts. These containers are registered with the Amazon EKS Connector agent and persists the registration information in the Kubernetes backend data store. For more information, see [Init Containers](https://kubernetes.io/docs/concepts/workloads/pods/init-containers/) in the Kubernetes documentation.
         public var initContainers: [BatchClientTypes.EksContainerOverride]?
         /// Metadata about the overrides for the container that's used on the Amazon EKS pod.
         public var metadata: BatchClientTypes.EksMetadata?
@@ -4405,8 +6958,7 @@ extension BatchClientTypes {
             containers: [BatchClientTypes.EksContainerOverride]? = nil,
             initContainers: [BatchClientTypes.EksContainerOverride]? = nil,
             metadata: BatchClientTypes.EksMetadata? = nil
-        )
-        {
+        ) {
             self.containers = containers
             self.initContainers = initContainers
             self.metadata = metadata
@@ -4423,8 +6975,7 @@ extension BatchClientTypes {
 
         public init(
             podProperties: BatchClientTypes.EksPodPropertiesOverride? = nil
-        )
-        {
+        ) {
             self.podProperties = podProperties
         }
     }
@@ -4434,6 +6985,8 @@ extension BatchClientTypes {
 
     /// The object that represents any node overrides to a job definition that's used in a [SubmitJob](https://docs.aws.amazon.com/batch/latest/APIReference/API_SubmitJob.html) API operation.
     public struct NodePropertyOverride: Swift.Sendable {
+        /// An object that contains overrides for the consumable resources of a job.
+        public var consumableResourcePropertiesOverride: BatchClientTypes.ConsumableResourceProperties?
         /// The overrides that are sent to a node range.
         public var containerOverrides: BatchClientTypes.ContainerOverrides?
         /// An object that contains the properties that you want to replace for the existing Amazon ECS resources of a job.
@@ -4447,13 +7000,14 @@ extension BatchClientTypes {
         public var targetNodes: Swift.String?
 
         public init(
+            consumableResourcePropertiesOverride: BatchClientTypes.ConsumableResourceProperties? = nil,
             containerOverrides: BatchClientTypes.ContainerOverrides? = nil,
             ecsPropertiesOverride: BatchClientTypes.EcsPropertiesOverride? = nil,
             eksPropertiesOverride: BatchClientTypes.EksPropertiesOverride? = nil,
             instanceTypes: [Swift.String]? = nil,
             targetNodes: Swift.String? = nil
-        )
-        {
+        ) {
+            self.consumableResourcePropertiesOverride = consumableResourcePropertiesOverride
             self.containerOverrides = containerOverrides
             self.ecsPropertiesOverride = ecsPropertiesOverride
             self.eksPropertiesOverride = eksPropertiesOverride
@@ -4481,8 +7035,7 @@ extension BatchClientTypes {
         public init(
             nodePropertyOverrides: [BatchClientTypes.NodePropertyOverride]? = nil,
             numNodes: Swift.Int? = nil
-        )
-        {
+        ) {
             self.nodePropertyOverrides = nodePropertyOverrides
             self.numNodes = numNodes
         }
@@ -4493,6 +7046,8 @@ extension BatchClientTypes {
 public struct SubmitJobInput: Swift.Sendable {
     /// The array properties for the submitted job, such as the size of the array. The array size can be between 2 and 10,000. If you specify array properties for a job, it becomes an array job. For more information, see [Array Jobs](https://docs.aws.amazon.com/batch/latest/userguide/array_jobs.html) in the Batch User Guide.
     public var arrayProperties: BatchClientTypes.ArrayProperties?
+    /// An object that contains overrides for the consumable resources of a job.
+    public var consumableResourcePropertiesOverride: BatchClientTypes.ConsumableResourceProperties?
     /// An object with properties that override the defaults for the job definition that specify the name of a container in the specified job definition and the overrides it should receive. You can override the default command for a container, which is specified in the job definition or the Docker image, with a command override. You can also override existing environment variables on a container or add new environment variables to it with an environment override.
     public var containerOverrides: BatchClientTypes.ContainerOverrides?
     /// A list of dependencies for the job. A job can depend upon a maximum of 20 jobs. You can specify a SEQUENTIAL type dependency without specifying a job ID for array jobs so that each child array job completes sequentially, starting at index 0. You can also specify an N_TO_N type dependency with a job ID for array jobs. In that case, each index child of this job must wait for the corresponding index child of each dependency to complete before it can begin.
@@ -4518,9 +7073,9 @@ public struct SubmitJobInput: Swift.Sendable {
     public var propagateTags: Swift.Bool?
     /// The retry strategy to use for failed jobs from this [SubmitJob] operation. When a retry strategy is specified here, it overrides the retry strategy defined in the job definition.
     public var retryStrategy: BatchClientTypes.RetryStrategy?
-    /// The scheduling priority for the job. This only affects jobs in job queues with a fair share policy. Jobs with a higher scheduling priority are scheduled before jobs with a lower scheduling priority. This overrides any scheduling priority in the job definition and works only within a single share identifier. The minimum supported value is 0 and the maximum supported value is 9999.
+    /// The scheduling priority for the job. This only affects jobs in job queues with a fair-share policy. Jobs with a higher scheduling priority are scheduled before jobs with a lower scheduling priority. This overrides any scheduling priority in the job definition and works only within a single share identifier. The minimum supported value is 0 and the maximum supported value is 9999.
     public var schedulingPriorityOverride: Swift.Int?
-    /// The share identifier for the job. Don't specify this parameter if the job queue doesn't have a scheduling policy. If the job queue has a scheduling policy, then this parameter must be specified. This string is limited to 255 alphanumeric characters, and can be followed by an asterisk (*).
+    /// The share identifier for the job. Don't specify this parameter if the job queue doesn't have a fair-share scheduling policy. If the job queue has a fair-share scheduling policy, then this parameter must be specified. This string is limited to 255 alphanumeric characters, and can be followed by an asterisk (*).
     public var shareIdentifier: Swift.String?
     /// The tags that you apply to the job request to help you categorize and organize your resources. Each tag consists of a key and an optional value. For more information, see [Tagging Amazon Web Services Resources](https://docs.aws.amazon.com/general/latest/gr/aws_tagging.html) in Amazon Web Services General Reference.
     public var tags: [Swift.String: Swift.String]?
@@ -4529,6 +7084,7 @@ public struct SubmitJobInput: Swift.Sendable {
 
     public init(
         arrayProperties: BatchClientTypes.ArrayProperties? = nil,
+        consumableResourcePropertiesOverride: BatchClientTypes.ConsumableResourceProperties? = nil,
         containerOverrides: BatchClientTypes.ContainerOverrides? = nil,
         dependsOn: [BatchClientTypes.JobDependency]? = nil,
         ecsPropertiesOverride: BatchClientTypes.EcsPropertiesOverride? = nil,
@@ -4544,9 +7100,9 @@ public struct SubmitJobInput: Swift.Sendable {
         shareIdentifier: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         timeout: BatchClientTypes.JobTimeout? = nil
-    )
-    {
+    ) {
         self.arrayProperties = arrayProperties
+        self.consumableResourcePropertiesOverride = consumableResourcePropertiesOverride
         self.containerOverrides = containerOverrides
         self.dependsOn = dependsOn
         self.ecsPropertiesOverride = ecsPropertiesOverride
@@ -4579,8 +7135,87 @@ public struct SubmitJobOutput: Swift.Sendable {
         jobArn: Swift.String? = nil,
         jobId: Swift.String? = nil,
         jobName: Swift.String? = nil
-    )
-    {
+    ) {
+        self.jobArn = jobArn
+        self.jobId = jobId
+        self.jobName = jobName
+    }
+}
+
+public struct SubmitServiceJobInput: Swift.Sendable {
+    /// A unique identifier for the request. This token is used to ensure idempotency of requests. If this parameter is specified and two submit requests with identical payloads and clientTokens are received, these requests are considered the same request and the second request is rejected.
+    public var clientToken: Swift.String?
+    /// The name of the service job. It can be up to 128 characters long. It can contain uppercase and lowercase letters, numbers, hyphens (-), and underscores (_).
+    /// This member is required.
+    public var jobName: Swift.String?
+    /// The job queue into which the service job is submitted. You can specify either the name or the ARN of the queue. The job queue must have the type SAGEMAKER_TRAINING.
+    /// This member is required.
+    public var jobQueue: Swift.String?
+    /// Specifies the service job behavior when preempted.
+    public var preemptionConfiguration: BatchClientTypes.ServiceJobPreemptionConfiguration?
+    /// The quota share for the service job. Don't specify this parameter if the job queue doesn't have a quota share scheduling policy. If the job queue has a quota share scheduling policy, then this parameter must be specified.
+    public var quotaShareName: Swift.String?
+    /// The retry strategy to use for failed service jobs that are submitted with this service job request.
+    public var retryStrategy: BatchClientTypes.ServiceJobRetryStrategy?
+    /// The scheduling priority of the service job. Valid values are integers between 0 and 9999.
+    public var schedulingPriority: Swift.Int?
+    /// The type of service job. For SageMaker Training jobs, specify SAGEMAKER_TRAINING.
+    /// This member is required.
+    public var serviceJobType: BatchClientTypes.ServiceJobType?
+    /// The request, in JSON, for the service that the SubmitServiceJob operation is queueing.
+    /// This member is required.
+    public var serviceRequestPayload: Swift.String?
+    /// The share identifier for the service job. Don't specify this parameter if the job queue doesn't have a fair-share scheduling policy. If the job queue has a fair-share scheduling policy, then this parameter must be specified.
+    public var shareIdentifier: Swift.String?
+    /// The tags that you apply to the service job request. Each tag consists of a key and an optional value. For more information, see [Tagging your Batch resources](https://docs.aws.amazon.com/batch/latest/userguide/using-tags.html).
+    public var tags: [Swift.String: Swift.String]?
+    /// The timeout configuration for the service job. If none is specified, Batch defers to the default timeout of the underlying service handling the job.
+    public var timeoutConfig: BatchClientTypes.ServiceJobTimeout?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        jobName: Swift.String? = nil,
+        jobQueue: Swift.String? = nil,
+        preemptionConfiguration: BatchClientTypes.ServiceJobPreemptionConfiguration? = nil,
+        quotaShareName: Swift.String? = nil,
+        retryStrategy: BatchClientTypes.ServiceJobRetryStrategy? = nil,
+        schedulingPriority: Swift.Int? = nil,
+        serviceJobType: BatchClientTypes.ServiceJobType? = nil,
+        serviceRequestPayload: Swift.String? = nil,
+        shareIdentifier: Swift.String? = nil,
+        tags: [Swift.String: Swift.String]? = nil,
+        timeoutConfig: BatchClientTypes.ServiceJobTimeout? = nil
+    ) {
+        self.clientToken = clientToken
+        self.jobName = jobName
+        self.jobQueue = jobQueue
+        self.preemptionConfiguration = preemptionConfiguration
+        self.quotaShareName = quotaShareName
+        self.retryStrategy = retryStrategy
+        self.schedulingPriority = schedulingPriority
+        self.serviceJobType = serviceJobType
+        self.serviceRequestPayload = serviceRequestPayload
+        self.shareIdentifier = shareIdentifier
+        self.tags = tags
+        self.timeoutConfig = timeoutConfig
+    }
+}
+
+public struct SubmitServiceJobOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) for the service job.
+    public var jobArn: Swift.String?
+    /// The unique identifier for the service job.
+    /// This member is required.
+    public var jobId: Swift.String?
+    /// The name of the service job.
+    /// This member is required.
+    public var jobName: Swift.String?
+
+    public init(
+        jobArn: Swift.String? = nil,
+        jobId: Swift.String? = nil,
+        jobName: Swift.String? = nil
+    ) {
         self.jobArn = jobArn
         self.jobId = jobId
         self.jobName = jobName
@@ -4599,8 +7234,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -4616,15 +7250,14 @@ public struct TerminateJobInput: Swift.Sendable {
     /// The Batch job ID of the job to terminate.
     /// This member is required.
     public var jobId: Swift.String?
-    /// A message to attach to the job that explains the reason for canceling it. This message is returned by future [DescribeJobs] operations on the job. It is also recorded in the Batch activity logs. This parameter has as limit of 1024 characters.
+    /// A message to attach to the job that explains the reason for terminating it. This message is returned by future [DescribeJobs] operations on the job. It is also recorded in the Batch activity logs. This parameter has a limit of 1024 characters.
     /// This member is required.
     public var reason: Swift.String?
 
     public init(
         jobId: Swift.String? = nil,
         reason: Swift.String? = nil
-    )
-    {
+    ) {
         self.jobId = jobId
         self.reason = reason
     }
@@ -4633,6 +7266,172 @@ public struct TerminateJobInput: Swift.Sendable {
 public struct TerminateJobOutput: Swift.Sendable {
 
     public init() { }
+}
+
+/// Specifies the jobs to terminate and the reason for the termination.
+public struct TerminateJobsInput: Swift.Sendable {
+    /// An array of up to 50 Batch job IDs of the jobs to terminate.
+    /// This member is required.
+    public var jobs: [Swift.String]?
+    /// A message to attach to the job that explains the reason for terminating it. This message is returned by future [DescribeJobs] operations on the job. It is also recorded in the Batch activity logs. This parameter has a limit of 1024 characters.
+    /// This member is required.
+    public var reason: Swift.String?
+
+    public init(
+        jobs: [Swift.String]? = nil,
+        reason: Swift.String? = nil
+    ) {
+        self.jobs = jobs
+        self.reason = reason
+    }
+}
+
+extension BatchClientTypes {
+
+    /// An object that contains the details of a job that couldn't be terminated by a TerminateJobs operation.
+    public struct TerminateJobsErrorDetail: Swift.Sendable {
+        /// An error code that identifies the reason the job couldn't be terminated. Valid values are:
+        ///
+        /// * ValidationException – A job identifier in the request is malformed or isn't valid.
+        ///
+        /// * ClientException – The request failed because of a client error.
+        ///
+        /// * ThrottlingException – The request was throttled. Retry the request.
+        ///
+        /// * ServerException – An internal error occurred. Retry the request.
+        ///
+        /// * AccessDenied – The caller isn't authorized to perform the action on the specified job.
+        /// This member is required.
+        public var code: Swift.String?
+        /// The Batch job ID of the job that couldn't be terminated.
+        /// This member is required.
+        public var job: Swift.String?
+        /// A message that describes the reason the job couldn't be terminated.
+        /// This member is required.
+        public var message: Swift.String?
+
+        public init(
+            code: Swift.String? = nil,
+            job: Swift.String? = nil,
+            message: Swift.String? = nil
+        ) {
+            self.code = code
+            self.job = job
+            self.message = message
+        }
+    }
+}
+
+/// The result of a TerminateJobs request, including the jobs whose termination request was accepted and the errors for jobs that couldn't be terminated.
+public struct TerminateJobsOutput: Swift.Sendable {
+    /// A list of TerminateJobsErrorDetail items, one for each job that couldn't be terminated. Each item includes the job ID along with a code and message that describe why the job wasn't terminated.
+    /// This member is required.
+    public var errors: [BatchClientTypes.TerminateJobsErrorDetail]?
+    /// A list of the job IDs whose termination request was accepted.
+    /// This member is required.
+    public var successful: [Swift.String]?
+
+    public init(
+        errors: [BatchClientTypes.TerminateJobsErrorDetail]? = nil,
+        successful: [Swift.String]? = nil
+    ) {
+        self.errors = errors
+        self.successful = successful
+    }
+}
+
+public struct TerminateServiceJobInput: Swift.Sendable {
+    /// The service job ID of the service job to terminate.
+    /// This member is required.
+    public var jobId: Swift.String?
+    /// A message to attach to the service job that explains the reason for terminating it. This message is returned by DescribeServiceJob operations on the service job.
+    /// This member is required.
+    public var reason: Swift.String?
+
+    public init(
+        jobId: Swift.String? = nil,
+        reason: Swift.String? = nil
+    ) {
+        self.jobId = jobId
+        self.reason = reason
+    }
+}
+
+public struct TerminateServiceJobOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+/// Specifies the service jobs to terminate and the reason for the termination.
+public struct TerminateServiceJobsInput: Swift.Sendable {
+    /// An array of up to 50 service job IDs of the service jobs to terminate.
+    /// This member is required.
+    public var jobs: [Swift.String]?
+    /// A message to attach to the service job that explains the reason for terminating it. This message is returned by DescribeServiceJob operations on the service job.
+    /// This member is required.
+    public var reason: Swift.String?
+
+    public init(
+        jobs: [Swift.String]? = nil,
+        reason: Swift.String? = nil
+    ) {
+        self.jobs = jobs
+        self.reason = reason
+    }
+}
+
+extension BatchClientTypes {
+
+    /// An object that contains the details of a service job that couldn't be terminated by a TerminateServiceJobs operation.
+    public struct TerminateServiceJobsErrorDetail: Swift.Sendable {
+        /// An error code that identifies the reason the service job couldn't be terminated. Valid values are:
+        ///
+        /// * ValidationException – A service job identifier in the request is malformed or isn't valid.
+        ///
+        /// * ClientException – The request failed because of a client error.
+        ///
+        /// * ThrottlingException – The request was throttled. Retry the request.
+        ///
+        /// * ServerException – An internal error occurred. Retry the request.
+        ///
+        /// * AccessDenied – The caller isn't authorized to perform the action on the specified service job.
+        /// This member is required.
+        public var code: Swift.String?
+        /// The service job ID of the service job that couldn't be terminated.
+        /// This member is required.
+        public var job: Swift.String?
+        /// A message that describes the reason the service job couldn't be terminated.
+        /// This member is required.
+        public var message: Swift.String?
+
+        public init(
+            code: Swift.String? = nil,
+            job: Swift.String? = nil,
+            message: Swift.String? = nil
+        ) {
+            self.code = code
+            self.job = job
+            self.message = message
+        }
+    }
+}
+
+/// The result of a TerminateServiceJobs request, including the service jobs whose termination request was accepted and the errors for service jobs that couldn't be terminated.
+public struct TerminateServiceJobsOutput: Swift.Sendable {
+    /// A list of TerminateServiceJobsErrorDetail items, one for each service job that couldn't be terminated. Each item includes the service job ID along with a code and message that describe why the service job wasn't terminated.
+    /// This member is required.
+    public var errors: [BatchClientTypes.TerminateServiceJobsErrorDetail]?
+    /// A list of the service job IDs whose termination request was accepted.
+    /// This member is required.
+    public var successful: [Swift.String]?
+
+    public init(
+        errors: [BatchClientTypes.TerminateServiceJobsErrorDetail]? = nil,
+        successful: [Swift.String]? = nil
+    ) {
+        self.errors = errors
+        self.successful = successful
+    }
 }
 
 /// Contains the parameters for UntagResource.
@@ -4647,8 +7446,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -4663,14 +7461,18 @@ extension BatchClientTypes {
 
     public enum CRUpdateAllocationStrategy: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case bestFitProgressive
+        case bestFitProgressiveOrdered
         case spotCapacityOptimized
+        case spotCapacityOptimizedPrioritized
         case spotPriceCapacityOptimized
         case sdkUnknown(Swift.String)
 
         public static var allCases: [CRUpdateAllocationStrategy] {
             return [
                 .bestFitProgressive,
+                .bestFitProgressiveOrdered,
                 .spotCapacityOptimized,
+                .spotCapacityOptimizedPrioritized,
                 .spotPriceCapacityOptimized
             ]
         }
@@ -4683,7 +7485,9 @@ extension BatchClientTypes {
         public var rawValue: Swift.String {
             switch self {
             case .bestFitProgressive: return "BEST_FIT_PROGRESSIVE"
+            case .bestFitProgressiveOrdered: return "BEST_FIT_PROGRESSIVE_ORDERED"
             case .spotCapacityOptimized: return "SPOT_CAPACITY_OPTIMIZED"
+            case .spotCapacityOptimizedPrioritized: return "SPOT_CAPACITY_OPTIMIZED_PRIORITIZED"
             case .spotPriceCapacityOptimized: return "SPOT_PRICE_CAPACITY_OPTIMIZED"
             case let .sdkUnknown(s): return s
             }
@@ -4693,39 +7497,128 @@ extension BatchClientTypes {
 
 extension BatchClientTypes {
 
+    /// The instance launch configuration for updating an Amazon ECS Managed Instances capacity provider. You cannot change capacityOptionType or fipsEnabled after the compute environment is created.
+    public struct InstanceLaunchTemplateUpdate: Swift.Sendable {
+        /// The updated capacity reservation configuration.
+        public var capacityReservations: BatchClientTypes.CapacityReservationRequest?
+        /// The updated Amazon Resource Name (ARN) of the Amazon EC2 instance profile for the managed instances.
+        public var ec2InstanceProfileArn: Swift.String?
+        /// Specifies whether instance tags are accessible from the instance metadata service (IMDS).
+        public var instanceMetadataTagsPropagation: Swift.Bool?
+        /// The updated instance type requirements for the capacity provider.
+        public var instanceRequirements: BatchClientTypes.InstanceRequirementsRequest?
+        /// The updated local storage configuration.
+        public var localStorageConfiguration: BatchClientTypes.ManagedInstancesLocalStorageConfiguration?
+        /// The updated monitoring level. Valid values are BASIC and DETAILED.
+        public var monitoring: Swift.String?
+        /// The updated network configuration for the managed instances.
+        public var networkConfiguration: BatchClientTypes.ManagedInstancesNetworkConfiguration?
+        /// The updated storage configuration for the managed instances.
+        public var storageConfiguration: BatchClientTypes.ManagedInstancesStorageConfiguration?
+
+        public init(
+            capacityReservations: BatchClientTypes.CapacityReservationRequest? = nil,
+            ec2InstanceProfileArn: Swift.String? = nil,
+            instanceMetadataTagsPropagation: Swift.Bool? = nil,
+            instanceRequirements: BatchClientTypes.InstanceRequirementsRequest? = nil,
+            localStorageConfiguration: BatchClientTypes.ManagedInstancesLocalStorageConfiguration? = nil,
+            monitoring: Swift.String? = nil,
+            networkConfiguration: BatchClientTypes.ManagedInstancesNetworkConfiguration? = nil,
+            storageConfiguration: BatchClientTypes.ManagedInstancesStorageConfiguration? = nil
+        ) {
+            self.capacityReservations = capacityReservations
+            self.ec2InstanceProfileArn = ec2InstanceProfileArn
+            self.instanceMetadataTagsPropagation = instanceMetadataTagsPropagation
+            self.instanceRequirements = instanceRequirements
+            self.localStorageConfiguration = localStorageConfiguration
+            self.monitoring = monitoring
+            self.networkConfiguration = networkConfiguration
+            self.storageConfiguration = storageConfiguration
+        }
+    }
+}
+
+extension BatchClientTypes {
+
+    /// The configuration for updating an Amazon ECS Managed Instances capacity provider. Used in UpdateComputeEnvironment requests. The capacityOptionType and fipsEnabled fields cannot be changed on update.
+    public struct UpdateManagedInstancesProviderConfiguration: Swift.Sendable {
+        /// The updated infrastructure optimization configuration.
+        public var infrastructureOptimization: BatchClientTypes.InfrastructureOptimization?
+        /// The updated Amazon Resource Name (ARN) of the IAM role that Amazon ECS assumes to manage Amazon EC2 instances on your behalf.
+        public var infrastructureRoleArn: Swift.String?
+        /// The updated instance launch configuration for the Amazon ECS Managed Instances capacity provider.
+        public var instanceLaunchTemplate: BatchClientTypes.InstanceLaunchTemplateUpdate?
+        /// Specifies whether tags on the capacity provider are propagated to the Amazon EC2 instances it launches. Valid values:
+        ///
+        /// * CAPACITY_PROVIDER — Propagates tags to instances.
+        ///
+        /// * NONE — Does not propagate tags to instances.
+        public var propagateTags: Swift.String?
+
+        public init(
+            infrastructureOptimization: BatchClientTypes.InfrastructureOptimization? = nil,
+            infrastructureRoleArn: Swift.String? = nil,
+            instanceLaunchTemplate: BatchClientTypes.InstanceLaunchTemplateUpdate? = nil,
+            propagateTags: Swift.String? = nil
+        ) {
+            self.infrastructureOptimization = infrastructureOptimization
+            self.infrastructureRoleArn = infrastructureRoleArn
+            self.instanceLaunchTemplate = instanceLaunchTemplate
+            self.propagateTags = propagateTags
+        }
+    }
+}
+
+extension BatchClientTypes {
+
     /// An object that represents the attributes of a compute environment that can be updated. For more information, see [Updating compute environments](https://docs.aws.amazon.com/batch/latest/userguide/updating-compute-environments.html) in the Batch User Guide.
     public struct ComputeResourceUpdate: Swift.Sendable {
-        /// The allocation strategy to use for the compute resource if there's not enough instances of the best fitting instance type that can be allocated. This might be because of availability of the instance type in the Region or [Amazon EC2 service limits](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-resource-limits.html). For more information, see [Allocation strategies](https://docs.aws.amazon.com/batch/latest/userguide/allocation-strategies.html) in the Batch User Guide. When updating a compute environment, changing the allocation strategy requires an infrastructure update of the compute environment. For more information, see [Updating compute environments](https://docs.aws.amazon.com/batch/latest/userguide/updating-compute-environments.html) in the Batch User Guide. BEST_FIT isn't supported when updating a compute environment. This parameter isn't applicable to jobs that are running on Fargate resources. Don't specify it. BEST_FIT_PROGRESSIVE Batch selects additional instance types that are large enough to meet the requirements of the jobs in the queue. Its preference is for instance types with lower cost vCPUs. If additional instances of the previously selected instance types aren't available, Batch selects new instance types. SPOT_CAPACITY_OPTIMIZED Batch selects one or more instance types that are large enough to meet the requirements of the jobs in the queue. Its preference is for instance types that are less likely to be interrupted. This allocation strategy is only available for Spot Instance compute resources. SPOT_PRICE_CAPACITY_OPTIMIZED The price and capacity optimized allocation strategy looks at both price and capacity to select the Spot Instance pools that are the least likely to be interrupted and have the lowest possible price. This allocation strategy is only available for Spot Instance compute resources. With BEST_FIT_PROGRESSIVE,SPOT_CAPACITY_OPTIMIZED and SPOT_PRICE_CAPACITY_OPTIMIZED (recommended) strategies using On-Demand or Spot Instances, and the BEST_FIT strategy using Spot Instances, Batch might need to exceed maxvCpus to meet your capacity requirements. In this event, Batch never exceeds maxvCpus by more than a single instance.
+        /// The allocation strategy to use for the compute resource if there's not enough instances of the best fitting instance type that can be allocated. This might be because of availability of the instance type in the Region or [Amazon EC2 service limits](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-resource-limits.html). For more information, see [Allocation strategies](https://docs.aws.amazon.com/batch/latest/userguide/allocation-strategies.html) in the Batch User Guide. When updating a compute environment, changing the allocation strategy requires an infrastructure update of the compute environment. For more information, see [Updating compute environments](https://docs.aws.amazon.com/batch/latest/userguide/updating-compute-environments.html) in the Batch User Guide. BEST_FIT isn't supported when updating a compute environment. This parameter isn't applicable to jobs that are running on Fargate resources. Don't specify it. BEST_FIT_PROGRESSIVE Batch selects additional instance types that are large enough to meet the requirements of the jobs in the queue. Its preference is for instance types with lower cost vCPUs. If additional instances of the previously selected instance types aren't available, Batch selects new instance types. BEST_FIT_PROGRESSIVE_ORDERED This is an advanced allocation strategy only for customers who want to control which instance types are preferred during scaling. Placing large instance types at the top of the list may result in over-provisioning for small jobs. Placing small instance types at the top may cause the compute environment to reach Amazon EC2 instance count limits before reaching maxvCpus. Batch selects instance types in the order they appear in the instanceTypes list. When an instance family is specified, sizes within that family are expanded using BEST_FIT_PROGRESSIVE logic—preferring sizes that best fit the jobs, with larger sizes as fallback. Instance types that cannot meet the resource requirements of the jobs are skipped. This strategy is only available for On-Demand Instance (EC2) compute resources. If an instance family and an explicit instance type from that family both appear in instanceTypes, the explicit type takes its listed position and is excluded from the family expansion. For example, in ["m7a.4xlarge", "m7a", "m6a"], m7a.4xlarge is always placed first and is excluded from the m7a family expansion. SPOT_CAPACITY_OPTIMIZED Batch selects one or more instance types that are large enough to meet the requirements of the jobs in the queue. Its preference is for instance types that are less likely to be interrupted. This allocation strategy is only available for Spot Instance compute resources. SPOT_PRICE_CAPACITY_OPTIMIZED The price and capacity optimized allocation strategy looks at both price and capacity to select the Spot Instance pools that are the least likely to be interrupted and have the lowest possible price. This allocation strategy is only available for Spot Instance compute resources. SPOT_CAPACITY_OPTIMIZED_PRIORITIZED This is an advanced allocation strategy for customers who want to influence instance type selection during scaling. This strategy optimizes for capacity first, and honors instance type priorities on a best-effort basis (priorities are honored when they do not significantly reduce available Spot capacity). Placing large instance types at the top of the list may result in over-provisioning for small jobs. Placing small instance types at the top may cause the compute environment to reach Amazon EC2 instance count limits before reaching maxvCpus. Batch selects instance types in the order they appear in the instanceTypes list, but optimizes for capacity first. The customer-defined priority is honored on a best-effort basis. When Spot Instance capacity pools are similarly available, priority order is respected. When capacity is constrained, Batch selects from the most available pools regardless of priority to minimize the likelihood of Spot Instance interruptions. This strategy is only available for Spot Instance compute resources. With any allocation strategy except BEST_FIT using On-Demand (EC2) compute resources, Batch might need to exceed maxvCpus to meet your capacity requirements. In this event, Batch never exceeds maxvCpus by more than a single instance.
         public var allocationStrategy: BatchClientTypes.CRUpdateAllocationStrategy?
         /// The maximum percentage that a Spot Instance price can be when compared with the On-Demand price for that instance type before instances are launched. For example, if your maximum percentage is 20%, the Spot price must be less than 20% of the current On-Demand price for that Amazon EC2 instance. You always pay the lowest (market) price and never more than your maximum percentage. For most use cases, we recommend leaving this field empty. When updating a compute environment, changing the bid percentage requires an infrastructure update of the compute environment. For more information, see [Updating compute environments](https://docs.aws.amazon.com/batch/latest/userguide/updating-compute-environments.html) in the Batch User Guide. This parameter isn't applicable to jobs that are running on Fargate resources. Don't specify it.
         public var bidPercentage: Swift.Int?
+        /// The updated tags to apply to the Amazon ECS capacity provider and Amazon EC2 instances. This parameter is only valid for ECS_MANAGED_INSTANCES compute environments. You must have the batch:SetCapacityTags permission on the compute environment resource to use this parameter.
+        public var capacityTags: [Swift.String: Swift.String]?
         /// The desired number of vCPUS in the compute environment. Batch modifies this value between the minimum and maximum values based on job queue demand. This parameter isn't applicable to jobs that are running on Fargate resources. Don't specify it. Batch doesn't support changing the desired number of vCPUs of an existing compute environment. Don't specify this parameter for compute environments using Amazon EKS clusters. When you update the desiredvCpus setting, the value must be between the minvCpus and maxvCpus values. Additionally, the updated desiredvCpus value must be greater than or equal to the current desiredvCpus value. For more information, see [Troubleshooting Batch](https://docs.aws.amazon.com/batch/latest/userguide/troubleshooting.html#error-desired-vcpus-update) in the Batch User Guide.
         public var desiredvCpus: Swift.Int?
-        /// Provides information used to select Amazon Machine Images (AMIs) for Amazon EC2 instances in the compute environment. If Ec2Configuration isn't specified, the default is ECS_AL2. When updating a compute environment, changing this setting requires an infrastructure update of the compute environment. For more information, see [Updating compute environments](https://docs.aws.amazon.com/batch/latest/userguide/updating-compute-environments.html) in the Batch User Guide. To remove the Amazon EC2 configuration and any custom AMI ID specified in imageIdOverride, set this value to an empty string. One or two values can be provided. This parameter isn't applicable to jobs that are running on Fargate resources. Don't specify it.
+        /// Provides information used to select Amazon Machine Images (AMIs) for Amazon EC2 instances in the compute environment. If Ec2Configuration isn't specified, the default is ECS_AL2023 for EC2 (ECS) compute environments and EKS_AL2023 for EKS compute environments. When updating a compute environment, changing this setting requires an infrastructure update of the compute environment. For more information, see [Updating compute environments](https://docs.aws.amazon.com/batch/latest/userguide/updating-compute-environments.html) in the Batch User Guide. To remove the Amazon EC2 configuration and any custom AMI ID specified in imageIdOverride, set this value to an empty string. One or two values can be provided. This parameter isn't applicable to jobs that are running on Fargate resources. Don't specify it.
         public var ec2Configuration: [BatchClientTypes.Ec2Configuration]?
         /// The Amazon EC2 key pair that's used for instances launched in the compute environment. You can use this key pair to log in to your instances with SSH. To remove the Amazon EC2 key pair, set this value to an empty string. When updating a compute environment, changing the Amazon EC2 key pair requires an infrastructure update of the compute environment. For more information, see [Updating compute environments](https://docs.aws.amazon.com/batch/latest/userguide/updating-compute-environments.html) in the Batch User Guide. This parameter isn't applicable to jobs that are running on Fargate resources. Don't specify it.
         public var ec2KeyPair: Swift.String?
-        /// The Amazon Machine Image (AMI) ID used for instances launched in the compute environment. This parameter is overridden by the imageIdOverride member of the Ec2Configuration structure. To remove the custom AMI ID and use the default AMI ID, set this value to an empty string. When updating a compute environment, changing the AMI ID requires an infrastructure update of the compute environment. For more information, see [Updating compute environments](https://docs.aws.amazon.com/batch/latest/userguide/updating-compute-environments.html) in the Batch User Guide. This parameter isn't applicable to jobs that are running on Fargate resources. Don't specify it. The AMI that you choose for a compute environment must match the architecture of the instance types that you intend to use for that compute environment. For example, if your compute environment uses A1 instance types, the compute resource AMI that you choose must support ARM instances. Amazon ECS vends both x86 and ARM versions of the Amazon ECS-optimized Amazon Linux 2 AMI. For more information, see [Amazon ECS-optimized Amazon Linux 2 AMI](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-optimized_AMI.html#ecs-optimized-ami-linux-variants.html) in the Amazon Elastic Container Service Developer Guide.
+        /// The Amazon Machine Image (AMI) ID used for instances launched in the compute environment. This parameter is overridden by the imageIdOverride member of the Ec2Configuration structure. To remove the custom AMI ID and use the default AMI ID, set this value to an empty string. When updating a compute environment, changing the AMI ID requires an infrastructure update of the compute environment. For more information, see [Updating compute environments](https://docs.aws.amazon.com/batch/latest/userguide/updating-compute-environments.html) in the Batch User Guide. This parameter isn't applicable to jobs that are running on Fargate resources. Don't specify it. The AMI that you choose for a compute environment must match the architecture of the instance types that you intend to use for that compute environment. For example, if your compute environment uses A1 instance types, the compute resource AMI that you choose must support ARM instances. Amazon ECS vends both x86 and ARM versions of the Amazon ECS-optimized Amazon Linux 2023 AMI. For more information, see [Amazon ECS-optimized Amazon Linux 2023 AMI](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/ecs-optimized_AMI.html#ecs-optimized-ami-linux-variants.html) in the Amazon Elastic Container Service Developer Guide.
         public var imageId: Swift.String?
         /// The Amazon ECS instance profile applied to Amazon EC2 instances in a compute environment. Required for Amazon EC2 instances. You can specify the short name or full Amazon Resource Name (ARN) of an instance profile. For example,  ecsInstanceRole  or arn:aws:iam:::instance-profile/ecsInstanceRole . For more information, see [Amazon ECS instance role](https://docs.aws.amazon.com/batch/latest/userguide/instance_IAM_role.html) in the Batch User Guide. When updating a compute environment, changing this setting requires an infrastructure update of the compute environment. For more information, see [Updating compute environments](https://docs.aws.amazon.com/batch/latest/userguide/updating-compute-environments.html) in the Batch User Guide. This parameter isn't applicable to jobs that are running on Fargate resources. Don't specify it.
         public var instanceRole: Swift.String?
-        /// The instances types that can be launched. You can specify instance families to launch any instance type within those families (for example, c5 or p3), or you can specify specific sizes within a family (such as c5.8xlarge). You can also choose optimal to select instance types (from the C4, M4, and R4 instance families) that match the demand of your job queues. When updating a compute environment, changing this setting requires an infrastructure update of the compute environment. For more information, see [Updating compute environments](https://docs.aws.amazon.com/batch/latest/userguide/updating-compute-environments.html) in the Batch User Guide. This parameter isn't applicable to jobs that are running on Fargate resources. Don't specify it. When you create a compute environment, the instance types that you select for the compute environment must share the same architecture. For example, you can't mix x86 and ARM instances in the same compute environment. Currently, optimal uses instance types from the C4, M4, and R4 instance families. In Regions that don't have instance types from those instance families, instance types from the C5, M5, and R5 instance families are used.
+        /// The instances types that can be launched. You can specify instance families to launch any instance type within those families (for example, c5 or p3), or you can specify specific sizes within a family (such as c5.8xlarge). Batch can select the instance type for you if you choose one of the following:
+        ///
+        /// * optimal to select instance types (from the c4, m4, r4, c5, m5, and r5 instance families) that match the demand of your job queues.
+        ///
+        /// * default_x86_64 to choose x86 based instance types (from the m6i, c6i, r6i, and c7i instance families) that matches the resource demands of the job queue.
+        ///
+        /// * default_arm64 to choose x86 based instance types (from the m6g, c6g, r6g, and c7g instance families) that matches the resource demands of the job queue.
+        ///
+        ///
+        /// Starting on 11/01/2025 the behavior of optimal is going to be changed to match default_x86_64. During the change your instance families could be updated to a newer generation. You do not need to perform any actions for the upgrade to happen. For more information about change, see [Optimal instance type configuration to receive automatic instance family updates](https://docs.aws.amazon.com/batch/latest/userguide/optimal-default-instance-troubleshooting.html). Instance family availability varies by Amazon Web Services Region. For example, some Amazon Web Services Regions may not have any fourth generation instance families but have fifth and sixth generation instance families. When using default_x86_64 or default_arm64 instance bundles, Batch selects instance families based on a balance of cost-effectiveness and performance. While newer generation instances often provide better price-performance, Batch may choose an earlier generation instance family if it provides the optimal combination of availability, cost, and performance for your workload. For example, in an Amazon Web Services Region where both c6i and c7i instances are available, Batch might select c6i instances if they offer better cost-effectiveness for your specific job requirements. For more information on Batch instance types and Amazon Web Services Region availability, see [Instance type compute table](https://docs.aws.amazon.com/batch/latest/userguide/instance-type-compute-table.html) in the Batch User Guide. Batch periodically updates your instances in default bundles to newer, more cost-effective options. Updates happen automatically without requiring any action from you. Your workloads continue running during updates with no interruption This parameter isn't applicable to jobs that are running on Fargate resources. Don't specify it. When you create a compute environment, the instance types that you select for the compute environment must share the same architecture. For example, you can't mix x86 and ARM instances in the same compute environment.
         public var instanceTypes: [Swift.String]?
         /// The updated launch template to use for your compute resources. You must specify either the launch template ID or launch template name in the request, but not both. For more information, see [Launch template support](https://docs.aws.amazon.com/batch/latest/userguide/launch-templates.html) in the Batch User Guide. To remove the custom launch template and use the default launch template, set launchTemplateId or launchTemplateName member of the launch template specification to an empty string. Removing the launch template from a compute environment will not remove the AMI specified in the launch template. In order to update the AMI specified in a launch template, the updateToLatestImageVersion parameter must be set to true. When updating a compute environment, changing the launch template requires an infrastructure update of the compute environment. For more information, see [Updating compute environments](https://docs.aws.amazon.com/batch/latest/userguide/updating-compute-environments.html) in the Batch User Guide. This parameter isn't applicable to jobs that are running on Fargate resources. Don't specify it.
         public var launchTemplate: BatchClientTypes.LaunchTemplateSpecification?
-        /// The maximum number of Amazon EC2 vCPUs that an environment can reach. With BEST_FIT_PROGRESSIVE,SPOT_CAPACITY_OPTIMIZED and SPOT_PRICE_CAPACITY_OPTIMIZED (recommended) strategies using On-Demand or Spot Instances, and the BEST_FIT strategy using Spot Instances, Batch might need to exceed maxvCpus to meet your capacity requirements. In this event, Batch never exceeds maxvCpus by more than a single instance.
+        /// The updated configuration for the Amazon ECS Managed Instances capacity provider. This parameter is only valid when the compute environment type is ECS_MANAGED_INSTANCES. You cannot change capacityOptionType or fipsEnabled on update.
+        public var managedInstancesProvider: BatchClientTypes.UpdateManagedInstancesProviderConfiguration?
+        /// The maximum number of Amazon EC2 vCPUs that an environment can reach. With any allocation strategy except BEST_FIT using On-Demand (EC2) compute resources, Batch might need to exceed maxvCpus to meet your capacity requirements. In this event, Batch never exceeds maxvCpus by more than a single instance.
         public var maxvCpus: Swift.Int?
         /// The minimum number of vCPUs that an environment should maintain (even if the compute environment is DISABLED). This parameter isn't applicable to jobs that are running on Fargate resources. Don't specify it.
         public var minvCpus: Swift.Int?
         /// The Amazon EC2 placement group to associate with your compute resources. If you intend to submit multi-node parallel jobs to your compute environment, you should consider creating a cluster placement group and associate it with your compute resources. This keeps your multi-node parallel job on a logical grouping of instances within a single Availability Zone with high network flow potential. For more information, see [Placement groups](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/placement-groups.html) in the Amazon EC2 User Guide for Linux Instances. When updating a compute environment, changing the placement group requires an infrastructure update of the compute environment. For more information, see [Updating compute environments](https://docs.aws.amazon.com/batch/latest/userguide/updating-compute-environments.html) in the Batch User Guide. This parameter isn't applicable to jobs that are running on Fargate resources. Don't specify it.
         public var placementGroup: Swift.String?
+        /// The scaling policy configuration for the compute environment. This parameter isn't applicable to jobs that are running on Fargate resources. Don't specify it.
+        public var scalingPolicy: BatchClientTypes.ComputeScalingPolicy?
         /// The Amazon EC2 security groups that are associated with instances launched in the compute environment. This parameter is required for Fargate compute resources, where it can contain up to 5 security groups. For Fargate compute resources, providing an empty list is handled as if this parameter wasn't specified and no change is made. For Amazon EC2 compute resources, providing an empty list removes the security groups from the compute resource. When updating a compute environment, changing the Amazon EC2 security groups requires an infrastructure update of the compute environment. For more information, see [Updating compute environments](https://docs.aws.amazon.com/batch/latest/userguide/updating-compute-environments.html) in the Batch User Guide.
         public var securityGroupIds: [Swift.String]?
         /// The VPC subnets where the compute resources are launched. Fargate compute resources can contain up to 16 subnets. For Fargate compute resources, providing an empty list will be handled as if this parameter wasn't specified and no change is made. For Amazon EC2 compute resources, providing an empty list removes the VPC subnets from the compute resource. For more information, see [VPCs and subnets](https://docs.aws.amazon.com/vpc/latest/userguide/VPC_Subnets.html) in the Amazon VPC User Guide. When updating a compute environment, changing the VPC subnets requires an infrastructure update of the compute environment. For more information, see [Updating compute environments](https://docs.aws.amazon.com/batch/latest/userguide/updating-compute-environments.html) in the Batch User Guide. Batch on Amazon EC2 and Batch on Amazon EKS support Local Zones. For more information, see [ Local Zones](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/using-regions-availability-zones.html#concepts-local-zones) in the Amazon EC2 User Guide for Linux Instances, [Amazon EKS and Amazon Web Services Local Zones](https://docs.aws.amazon.com/eks/latest/userguide/local-zones.html) in the Amazon EKS User Guide and [ Amazon ECS clusters in Local Zones, Wavelength Zones, and Amazon Web Services Outposts](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/cluster-regions-zones.html#clusters-local-zones) in the Amazon ECS Developer Guide. Batch on Fargate doesn't currently support Local Zones.
         public var subnets: [Swift.String]?
-        /// Key-value pair tags to be applied to Amazon EC2 resources that are launched in the compute environment. For Batch, these take the form of "String1": "String2", where String1 is the tag key and String2 is the tag value-for example, { "Name": "Batch Instance - C4OnDemand" }. This is helpful for recognizing your Batch instances in the Amazon EC2 console. These tags aren't seen when using the Batch ListTagsForResource API operation. When updating a compute environment, changing this setting requires an infrastructure update of the compute environment. For more information, see [Updating compute environments](https://docs.aws.amazon.com/batch/latest/userguide/updating-compute-environments.html) in the Batch User Guide. This parameter isn't applicable to jobs that are running on Fargate resources. Don't specify it.
+        /// Key-value pair tags to be applied to Amazon EC2 resources that are launched in the compute environment. For Batch, these take the form of "String1": "String2", where String1 is the tag key and String2 is the tag value (for example, { "Name": "Batch Instance - C4OnDemand" }). This is helpful for recognizing your Batch instances in the Amazon EC2 console. These tags aren't seen when using the Batch ListTagsForResource API operation. When updating a compute environment, changing this setting requires an infrastructure update of the compute environment. For more information, see [Updating compute environments](https://docs.aws.amazon.com/batch/latest/userguide/updating-compute-environments.html) in the Batch User Guide. This parameter isn't applicable to jobs that are running on Fargate resources. Don't specify it.
         public var tags: [Swift.String: Swift.String]?
-        /// The type of compute environment: EC2, SPOT, FARGATE, or FARGATE_SPOT. For more information, see [Compute environments](https://docs.aws.amazon.com/batch/latest/userguide/compute_environments.html) in the Batch User Guide. If you choose SPOT, you must also specify an Amazon EC2 Spot Fleet role with the spotIamFleetRole parameter. For more information, see [Amazon EC2 spot fleet role](https://docs.aws.amazon.com/batch/latest/userguide/spot_fleet_IAM_role.html) in the Batch User Guide. When updating a compute environment, changing the type of a compute environment requires an infrastructure update of the compute environment. For more information, see [Updating compute environments](https://docs.aws.amazon.com/batch/latest/userguide/updating-compute-environments.html) in the Batch User Guide.
+        /// The type of compute environment: EC2, SPOT, FARGATE, FARGATE_SPOT, or ECS_MANAGED_INSTANCES. For more information, see [Compute environments](https://docs.aws.amazon.com/batch/latest/userguide/compute_environments.html) in the Batch User Guide. If you choose SPOT, you must also specify an Amazon EC2 Spot Fleet role with the spotIamFleetRole parameter. For more information, see [Amazon EC2 spot fleet role](https://docs.aws.amazon.com/batch/latest/userguide/spot_fleet_IAM_role.html) in the Batch User Guide. When updating a compute environment, changing the type of a compute environment requires an infrastructure update of the compute environment. For more information, see [Updating compute environments](https://docs.aws.amazon.com/batch/latest/userguide/updating-compute-environments.html) in the Batch User Guide. You cannot change the type to or from ECS_MANAGED_INSTANCES.
         public var type: BatchClientTypes.CRType?
         /// Specifies whether the AMI ID is updated to the latest one that's supported by Batch when the compute environment has an infrastructure update. The default value is false. An AMI ID can either be specified in the imageId or imageIdOverride parameters or be determined by the launch template that's specified in the launchTemplate parameter. If an AMI ID is specified any of these ways, this parameter is ignored. For more information about to update AMI IDs during an infrastructure update, see [Updating the AMI ID](https://docs.aws.amazon.com/batch/latest/userguide/updating-compute-environments.html#updating-compute-environments-ami) in the Batch User Guide. When updating a compute environment, changing this setting requires an infrastructure update of the compute environment. For more information, see [Updating compute environments](https://docs.aws.amazon.com/batch/latest/userguide/updating-compute-environments.html) in the Batch User Guide.
         public var updateToLatestImageVersion: Swift.Bool?
@@ -4733,6 +7626,7 @@ extension BatchClientTypes {
         public init(
             allocationStrategy: BatchClientTypes.CRUpdateAllocationStrategy? = nil,
             bidPercentage: Swift.Int? = nil,
+            capacityTags: [Swift.String: Swift.String]? = nil,
             desiredvCpus: Swift.Int? = nil,
             ec2Configuration: [BatchClientTypes.Ec2Configuration]? = nil,
             ec2KeyPair: Swift.String? = nil,
@@ -4740,18 +7634,20 @@ extension BatchClientTypes {
             instanceRole: Swift.String? = nil,
             instanceTypes: [Swift.String]? = nil,
             launchTemplate: BatchClientTypes.LaunchTemplateSpecification? = nil,
+            managedInstancesProvider: BatchClientTypes.UpdateManagedInstancesProviderConfiguration? = nil,
             maxvCpus: Swift.Int? = nil,
             minvCpus: Swift.Int? = nil,
             placementGroup: Swift.String? = nil,
+            scalingPolicy: BatchClientTypes.ComputeScalingPolicy? = nil,
             securityGroupIds: [Swift.String]? = nil,
             subnets: [Swift.String]? = nil,
             tags: [Swift.String: Swift.String]? = nil,
             type: BatchClientTypes.CRType? = nil,
             updateToLatestImageVersion: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.allocationStrategy = allocationStrategy
             self.bidPercentage = bidPercentage
+            self.capacityTags = capacityTags
             self.desiredvCpus = desiredvCpus
             self.ec2Configuration = ec2Configuration
             self.ec2KeyPair = ec2KeyPair
@@ -4759,14 +7655,31 @@ extension BatchClientTypes {
             self.instanceRole = instanceRole
             self.instanceTypes = instanceTypes
             self.launchTemplate = launchTemplate
+            self.managedInstancesProvider = managedInstancesProvider
             self.maxvCpus = maxvCpus
             self.minvCpus = minvCpus
             self.placementGroup = placementGroup
+            self.scalingPolicy = scalingPolicy
             self.securityGroupIds = securityGroupIds
             self.subnets = subnets
             self.tags = tags
             self.type = type
             self.updateToLatestImageVersion = updateToLatestImageVersion
+        }
+    }
+}
+
+extension BatchClientTypes {
+
+    /// An object that represents the attributes of an Batch compute environment's Amazon EKS configuration that can be updated. Currently accessEntry is the only attribute that you can change after the compute environment is created. For more information, see [Amazon EKS access entry authentication](https://docs.aws.amazon.com/batch/latest/userguide/eks-access-entries.html) in the Batch User Guide.
+    public struct EksConfigurationUpdate: Swift.Sendable {
+        /// The updated access entry configuration for the compute environment. Set desiredState to declare whether Batch will manage an access entry on the cluster. For the accepted values, see [EksAccessEntry](https://docs.aws.amazon.com/batch/latest/APIReference/API_EksAccessEntry.html).
+        public var accessEntry: BatchClientTypes.EksAccessEntry?
+
+        public init(
+            accessEntry: BatchClientTypes.EksAccessEntry? = nil
+        ) {
+            self.accessEntry = accessEntry
         }
     }
 }
@@ -4780,11 +7693,15 @@ public struct UpdateComputeEnvironmentInput: Swift.Sendable {
     public var computeResources: BatchClientTypes.ComputeResourceUpdate?
     /// Reserved.
     public var context: Swift.String?
+    /// The Amazon ECS settings for the compute environment. These settings control CloudWatch Container Insights collection for the compute environment.
+    public var ecsSettings: BatchClientTypes.EcsSettings?
+    /// Updates the Amazon EKS configuration for the compute environment. Only specify this parameter if the compute environment's containerOrchestrationType is EKS. Currently, the accessEntry setting is the only Amazon EKS configuration that you can change after the compute environment is created. For more information, see [Amazon EKS access entry authentication](https://docs.aws.amazon.com/batch/latest/userguide/eks-access-entries.html) in the Batch User Guide.
+    public var eksConfiguration: BatchClientTypes.EksConfigurationUpdate?
     /// The full Amazon Resource Name (ARN) of the IAM role that allows Batch to make calls to other Amazon Web Services services on your behalf. For more information, see [Batch service IAM role](https://docs.aws.amazon.com/batch/latest/userguide/service_IAM_role.html) in the Batch User Guide. If the compute environment has a service-linked role, it can't be changed to use a regular IAM role. Likewise, if the compute environment has a regular IAM role, it can't be changed to use a service-linked role. To update the parameters for the compute environment that require an infrastructure update to change, the AWSServiceRoleForBatch service-linked role must be used. For more information, see [Updating compute environments](https://docs.aws.amazon.com/batch/latest/userguide/updating-compute-environments.html) in the Batch User Guide. If your specified role has a path other than /, then you must either specify the full role ARN (recommended) or prefix the role name with the path. Depending on how you created your Batch service role, its ARN might contain the service-role path prefix. When you only specify the name of the service role, Batch assumes that your ARN doesn't use the service-role path prefix. Because of this, we recommend that you specify the full ARN of your service role when you create compute environments.
     public var serviceRole: Swift.String?
-    /// The state of the compute environment. Compute environments in the ENABLED state can accept jobs from a queue and scale in or out automatically based on the workload demand of its associated queues. If the state is ENABLED, then the Batch scheduler can attempt to place jobs from an associated job queue on the compute resources within the environment. If the compute environment is managed, then it can scale its instances out or in automatically, based on the job queue demand. If the state is DISABLED, then the Batch scheduler doesn't attempt to place jobs within the environment. Jobs in a STARTING or RUNNING state continue to progress normally. Managed compute environments in the DISABLED state don't scale out. Compute environments in a DISABLED state may continue to incur billing charges. To prevent additional charges, turn off and then delete the compute environment. For more information, see [State](https://docs.aws.amazon.com/batch/latest/userguide/compute_environment_parameters.html#compute_environment_state) in the Batch User Guide. When an instance is idle, the instance scales down to the minvCpus value. However, the instance size doesn't change. For example, consider a c5.8xlarge instance with a minvCpus value of 4 and a desiredvCpus value of 36. This instance doesn't scale down to a c5.large instance.
+    /// The state of the compute environment. Compute environments in the ENABLED state can accept jobs from a queue and scale in or out automatically based on the workload demand of its associated queues. If the state is ENABLED, then the Batch scheduler can attempt to place jobs from an associated job queue on the compute resources within the environment. If the compute environment is managed, then it can scale its instances out or in automatically, based on the job queue demand. If the state is DISABLED, then the Batch scheduler doesn't attempt to place jobs within the environment. Jobs in a STARTING or RUNNING state continue to progress normally. Managed compute environments in the DISABLED state don't scale out. Compute environments in a DISABLED state may continue to incur billing charges, for example, if they have running instances due to jobs that are still executing or a non-zero minvCpus setting. To prevent additional charges, disable and delete the compute environment. When an instance is idle, the instance scales down to the minvCpus value. However, the instance size doesn't change. For example, consider a c5.8xlarge instance with a minvCpus value of 4 and a desiredvCpus value of 36. This instance doesn't scale down to a c5.large instance.
     public var state: BatchClientTypes.CEState?
-    /// The maximum number of vCPUs expected to be used for an unmanaged compute environment. Don't specify this parameter for a managed compute environment. This parameter is only used for fair share scheduling to reserve vCPU capacity for new share identifiers. If this parameter isn't provided for a fair share job queue, no vCPU capacity is reserved.
+    /// The maximum number of vCPUs expected to be used for an unmanaged compute environment. Don't specify this parameter for a managed compute environment. This parameter is only used for fair-share scheduling to reserve vCPU capacity for new share identifiers. If this parameter isn't provided for a fair-share job queue, no vCPU capacity is reserved.
     public var unmanagedvCpus: Swift.Int?
     /// Specifies the updated infrastructure update policy for the compute environment. For more information about infrastructure updates, see [Updating compute environments](https://docs.aws.amazon.com/batch/latest/userguide/updating-compute-environments.html) in the Batch User Guide.
     public var updatePolicy: BatchClientTypes.UpdatePolicy?
@@ -4793,15 +7710,18 @@ public struct UpdateComputeEnvironmentInput: Swift.Sendable {
         computeEnvironment: Swift.String? = nil,
         computeResources: BatchClientTypes.ComputeResourceUpdate? = nil,
         context: Swift.String? = nil,
+        ecsSettings: BatchClientTypes.EcsSettings? = nil,
+        eksConfiguration: BatchClientTypes.EksConfigurationUpdate? = nil,
         serviceRole: Swift.String? = nil,
         state: BatchClientTypes.CEState? = nil,
         unmanagedvCpus: Swift.Int? = nil,
         updatePolicy: BatchClientTypes.UpdatePolicy? = nil
-    )
-    {
+    ) {
         self.computeEnvironment = computeEnvironment
         self.computeResources = computeResources
         self.context = context
+        self.ecsSettings = ecsSettings
+        self.eksConfiguration = eksConfiguration
         self.serviceRole = serviceRole
         self.state = state
         self.unmanagedvCpus = unmanagedvCpus
@@ -4818,10 +7738,60 @@ public struct UpdateComputeEnvironmentOutput: Swift.Sendable {
     public init(
         computeEnvironmentArn: Swift.String? = nil,
         computeEnvironmentName: Swift.String? = nil
-    )
-    {
+    ) {
         self.computeEnvironmentArn = computeEnvironmentArn
         self.computeEnvironmentName = computeEnvironmentName
+    }
+}
+
+public struct UpdateConsumableResourceInput: Swift.Sendable {
+    /// If this parameter is specified and two update requests with identical payloads and clientTokens are received, these requests are considered the same request. Both requests will succeed, but the update will only happen once. A clientToken is valid for 8 hours.
+    public var clientToken: Swift.String?
+    /// The name or ARN of the consumable resource to be updated.
+    /// This member is required.
+    public var consumableResource: Swift.String?
+    /// Indicates how the quantity of the consumable resource will be updated. Must be one of:
+    ///
+    /// * SET Sets the quantity of the resource to the value specified by the quantity parameter.
+    ///
+    /// * ADD Increases the quantity of the resource by the value specified by the quantity parameter.
+    ///
+    /// * REMOVE Reduces the quantity of the resource by the value specified by the quantity parameter.
+    public var operation: Swift.String?
+    /// The change in the total quantity of the consumable resource. The operation parameter determines whether the value specified here will be the new total quantity, or the amount by which the total quantity will be increased or reduced. Must be a non-negative value.
+    public var quantity: Swift.Int?
+
+    public init(
+        clientToken: Swift.String? = nil,
+        consumableResource: Swift.String? = nil,
+        operation: Swift.String? = nil,
+        quantity: Swift.Int? = nil
+    ) {
+        self.clientToken = clientToken
+        self.consumableResource = consumableResource
+        self.operation = operation
+        self.quantity = quantity
+    }
+}
+
+public struct UpdateConsumableResourceOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the consumable resource.
+    /// This member is required.
+    public var consumableResourceArn: Swift.String?
+    /// The name of the consumable resource to be updated.
+    /// This member is required.
+    public var consumableResourceName: Swift.String?
+    /// The total amount of the consumable resource that is available.
+    public var totalQuantity: Swift.Int?
+
+    public init(
+        consumableResourceArn: Swift.String? = nil,
+        consumableResourceName: Swift.String? = nil,
+        totalQuantity: Swift.Int? = nil
+    ) {
+        self.consumableResourceArn = consumableResourceArn
+        self.consumableResourceName = consumableResourceName
+        self.totalQuantity = totalQuantity
     }
 }
 
@@ -4836,8 +7806,10 @@ public struct UpdateJobQueueInput: Swift.Sendable {
     public var jobStateTimeLimitActions: [BatchClientTypes.JobStateTimeLimitAction]?
     /// The priority of the job queue. Job queues with a higher priority (or a higher integer value for the priority parameter) are evaluated first when associated with the same compute environment. Priority is determined in descending order. For example, a job queue with a priority value of 10 is given scheduling preference over a job queue with a priority value of 1. All of the compute environments must be either EC2 (EC2 or SPOT) or Fargate (FARGATE or FARGATE_SPOT). EC2 and Fargate compute environments can't be mixed.
     public var priority: Swift.Int?
-    /// Amazon Resource Name (ARN) of the fair share scheduling policy. Once a job queue is created, the fair share scheduling policy can be replaced but not removed. The format is aws:Partition:batch:Region:Account:scheduling-policy/Name . For example, aws:aws:batch:us-west-2:123456789012:scheduling-policy/MySchedulingPolicy.
+    /// Amazon Resource Name (ARN) of the fair-share scheduling policy. Once a job queue is created, the fair-share scheduling policy can be replaced but not removed. The format is aws:Partition:batch:Region:Account:scheduling-policy/Name . For example, aws:aws:batch:us-west-2:123456789012:scheduling-policy/MySchedulingPolicy.
     public var schedulingPolicyArn: Swift.String?
+    /// The order of the service environment associated with the job queue. Job queues with a higher priority are evaluated first when associated with the same service environment.
+    public var serviceEnvironmentOrder: [BatchClientTypes.ServiceEnvironmentOrder]?
     /// Describes the queue's ability to accept new jobs. If the job queue state is ENABLED, it can accept jobs. If the job queue state is DISABLED, new jobs can't be added to the queue, but jobs already in the queue can finish.
     public var state: BatchClientTypes.JQState?
 
@@ -4847,14 +7819,15 @@ public struct UpdateJobQueueInput: Swift.Sendable {
         jobStateTimeLimitActions: [BatchClientTypes.JobStateTimeLimitAction]? = nil,
         priority: Swift.Int? = nil,
         schedulingPolicyArn: Swift.String? = nil,
+        serviceEnvironmentOrder: [BatchClientTypes.ServiceEnvironmentOrder]? = nil,
         state: BatchClientTypes.JQState? = nil
-    )
-    {
+    ) {
         self.computeEnvironmentOrder = computeEnvironmentOrder
         self.jobQueue = jobQueue
         self.jobStateTimeLimitActions = jobStateTimeLimitActions
         self.priority = priority
         self.schedulingPolicyArn = schedulingPolicyArn
+        self.serviceEnvironmentOrder = serviceEnvironmentOrder
         self.state = state
     }
 }
@@ -4868,10 +7841,52 @@ public struct UpdateJobQueueOutput: Swift.Sendable {
     public init(
         jobQueueArn: Swift.String? = nil,
         jobQueueName: Swift.String? = nil
-    )
-    {
+    ) {
         self.jobQueueArn = jobQueueArn
         self.jobQueueName = jobQueueName
+    }
+}
+
+public struct UpdateQuotaShareInput: Swift.Sendable {
+    /// A list that specifies the quantity and type of compute capacity allocated to the quota share.
+    public var capacityLimits: [BatchClientTypes.QuotaShareCapacityLimit]?
+    /// Specifies the preemption behavior for jobs in a quota share.
+    public var preemptionConfiguration: BatchClientTypes.QuotaSharePreemptionConfiguration?
+    /// The Amazon Resource Name (ARN) of the quota share to update.
+    /// This member is required.
+    public var quotaShareArn: Swift.String?
+    /// Specifies whether a quota share reserves, lends, or both lends and borrows idle compute capacity.
+    public var resourceSharingConfiguration: BatchClientTypes.QuotaShareResourceSharingConfiguration?
+    /// The state of the quota share. If the quota share is ENABLED, it is able to accept jobs. If the quota share is DISABLED, new jobs won't be accepted but jobs already submitted can finish.
+    public var state: BatchClientTypes.QuotaShareState?
+
+    public init(
+        capacityLimits: [BatchClientTypes.QuotaShareCapacityLimit]? = nil,
+        preemptionConfiguration: BatchClientTypes.QuotaSharePreemptionConfiguration? = nil,
+        quotaShareArn: Swift.String? = nil,
+        resourceSharingConfiguration: BatchClientTypes.QuotaShareResourceSharingConfiguration? = nil,
+        state: BatchClientTypes.QuotaShareState? = nil
+    ) {
+        self.capacityLimits = capacityLimits
+        self.preemptionConfiguration = preemptionConfiguration
+        self.quotaShareArn = quotaShareArn
+        self.resourceSharingConfiguration = resourceSharingConfiguration
+        self.state = state
+    }
+}
+
+public struct UpdateQuotaShareOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the quota share.
+    public var quotaShareArn: Swift.String?
+    /// The name of the quota share.
+    public var quotaShareName: Swift.String?
+
+    public init(
+        quotaShareArn: Swift.String? = nil,
+        quotaShareName: Swift.String? = nil
+    ) {
+        self.quotaShareArn = quotaShareArn
+        self.quotaShareName = quotaShareName
     }
 }
 
@@ -4880,16 +7895,19 @@ public struct UpdateSchedulingPolicyInput: Swift.Sendable {
     /// The Amazon Resource Name (ARN) of the scheduling policy to update.
     /// This member is required.
     public var arn: Swift.String?
-    /// The fair share policy.
+    /// The fair-share policy scheduling details. Once set during creation, a fairsharePolicy cannot be removed or changed to a quotaSharePolicy.
     public var fairsharePolicy: BatchClientTypes.FairsharePolicy?
+    /// The quota share scheduling policy details. Once set during creation, a quotaSharePolicy cannot be removed or changed to a fairsharePolicy.
+    public var quotaSharePolicy: BatchClientTypes.QuotaSharePolicy?
 
     public init(
         arn: Swift.String? = nil,
-        fairsharePolicy: BatchClientTypes.FairsharePolicy? = nil
-    )
-    {
+        fairsharePolicy: BatchClientTypes.FairsharePolicy? = nil,
+        quotaSharePolicy: BatchClientTypes.QuotaSharePolicy? = nil
+    ) {
         self.arn = arn
         self.fairsharePolicy = fairsharePolicy
+        self.quotaSharePolicy = quotaSharePolicy
     }
 }
 
@@ -4898,10 +7916,90 @@ public struct UpdateSchedulingPolicyOutput: Swift.Sendable {
     public init() { }
 }
 
+public struct UpdateServiceEnvironmentInput: Swift.Sendable {
+    /// The capacity limits for the service environment. This defines the maximum resources that can be used by service jobs in this environment.
+    public var capacityLimits: [BatchClientTypes.CapacityLimit]?
+    /// The name or ARN of the service environment to update.
+    /// This member is required.
+    public var serviceEnvironment: Swift.String?
+    /// The state of the service environment.
+    public var state: BatchClientTypes.ServiceEnvironmentState?
+
+    public init(
+        capacityLimits: [BatchClientTypes.CapacityLimit]? = nil,
+        serviceEnvironment: Swift.String? = nil,
+        state: BatchClientTypes.ServiceEnvironmentState? = nil
+    ) {
+        self.capacityLimits = capacityLimits
+        self.serviceEnvironment = serviceEnvironment
+        self.state = state
+    }
+}
+
+public struct UpdateServiceEnvironmentOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the service environment that was updated.
+    /// This member is required.
+    public var serviceEnvironmentArn: Swift.String?
+    /// The name of the service environment that was updated.
+    /// This member is required.
+    public var serviceEnvironmentName: Swift.String?
+
+    public init(
+        serviceEnvironmentArn: Swift.String? = nil,
+        serviceEnvironmentName: Swift.String? = nil
+    ) {
+        self.serviceEnvironmentArn = serviceEnvironmentArn
+        self.serviceEnvironmentName = serviceEnvironmentName
+    }
+}
+
+public struct UpdateServiceJobInput: Swift.Sendable {
+    /// The Batch job ID of the job to update.
+    /// This member is required.
+    public var jobId: Swift.String?
+    /// The scheduling priority for the job. This only affects jobs in job queues with a quota-share or fair-share scheduling policy. Jobs with a higher scheduling priority are scheduled before jobs with a lower scheduling priority within a share. The minimum supported value is 0 and the maximum supported value is 9999.
+    /// This member is required.
+    public var schedulingPriority: Swift.Int?
+
+    public init(
+        jobId: Swift.String? = nil,
+        schedulingPriority: Swift.Int? = nil
+    ) {
+        self.jobId = jobId
+        self.schedulingPriority = schedulingPriority
+    }
+}
+
+public struct UpdateServiceJobOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) for the job.
+    public var jobArn: Swift.String?
+    /// The unique identifier for the job.
+    public var jobId: Swift.String?
+    /// The name of the job.
+    public var jobName: Swift.String?
+
+    public init(
+        jobArn: Swift.String? = nil,
+        jobId: Swift.String? = nil,
+        jobName: Swift.String? = nil
+    ) {
+        self.jobArn = jobArn
+        self.jobId = jobId
+        self.jobName = jobName
+    }
+}
+
 extension CancelJobInput {
 
     static func urlPathProvider(_ value: CancelJobInput) -> Swift.String? {
         return "/v1/canceljob"
+    }
+}
+
+extension CancelJobsInput {
+
+    static func urlPathProvider(_ value: CancelJobsInput) -> Swift.String? {
+        return "/v1/canceljobs"
     }
 }
 
@@ -4912,10 +8010,24 @@ extension CreateComputeEnvironmentInput {
     }
 }
 
+extension CreateConsumableResourceInput {
+
+    static func urlPathProvider(_ value: CreateConsumableResourceInput) -> Swift.String? {
+        return "/v1/createconsumableresource"
+    }
+}
+
 extension CreateJobQueueInput {
 
     static func urlPathProvider(_ value: CreateJobQueueInput) -> Swift.String? {
         return "/v1/createjobqueue"
+    }
+}
+
+extension CreateQuotaShareInput {
+
+    static func urlPathProvider(_ value: CreateQuotaShareInput) -> Swift.String? {
+        return "/v1/createquotashare"
     }
 }
 
@@ -4926,10 +8038,24 @@ extension CreateSchedulingPolicyInput {
     }
 }
 
+extension CreateServiceEnvironmentInput {
+
+    static func urlPathProvider(_ value: CreateServiceEnvironmentInput) -> Swift.String? {
+        return "/v1/createserviceenvironment"
+    }
+}
+
 extension DeleteComputeEnvironmentInput {
 
     static func urlPathProvider(_ value: DeleteComputeEnvironmentInput) -> Swift.String? {
         return "/v1/deletecomputeenvironment"
+    }
+}
+
+extension DeleteConsumableResourceInput {
+
+    static func urlPathProvider(_ value: DeleteConsumableResourceInput) -> Swift.String? {
+        return "/v1/deleteconsumableresource"
     }
 }
 
@@ -4940,10 +8066,24 @@ extension DeleteJobQueueInput {
     }
 }
 
+extension DeleteQuotaShareInput {
+
+    static func urlPathProvider(_ value: DeleteQuotaShareInput) -> Swift.String? {
+        return "/v1/deletequotashare"
+    }
+}
+
 extension DeleteSchedulingPolicyInput {
 
     static func urlPathProvider(_ value: DeleteSchedulingPolicyInput) -> Swift.String? {
         return "/v1/deleteschedulingpolicy"
+    }
+}
+
+extension DeleteServiceEnvironmentInput {
+
+    static func urlPathProvider(_ value: DeleteServiceEnvironmentInput) -> Swift.String? {
+        return "/v1/deleteserviceenvironment"
     }
 }
 
@@ -4958,6 +8098,13 @@ extension DescribeComputeEnvironmentsInput {
 
     static func urlPathProvider(_ value: DescribeComputeEnvironmentsInput) -> Swift.String? {
         return "/v1/describecomputeenvironments"
+    }
+}
+
+extension DescribeConsumableResourceInput {
+
+    static func urlPathProvider(_ value: DescribeConsumableResourceInput) -> Swift.String? {
+        return "/v1/describeconsumableresource"
     }
 }
 
@@ -4982,10 +8129,31 @@ extension DescribeJobsInput {
     }
 }
 
+extension DescribeQuotaShareInput {
+
+    static func urlPathProvider(_ value: DescribeQuotaShareInput) -> Swift.String? {
+        return "/v1/describequotashare"
+    }
+}
+
 extension DescribeSchedulingPoliciesInput {
 
     static func urlPathProvider(_ value: DescribeSchedulingPoliciesInput) -> Swift.String? {
         return "/v1/describeschedulingpolicies"
+    }
+}
+
+extension DescribeServiceEnvironmentsInput {
+
+    static func urlPathProvider(_ value: DescribeServiceEnvironmentsInput) -> Swift.String? {
+        return "/v1/describeserviceenvironments"
+    }
+}
+
+extension DescribeServiceJobInput {
+
+    static func urlPathProvider(_ value: DescribeServiceJobInput) -> Swift.String? {
+        return "/v1/describeservicejob"
     }
 }
 
@@ -4996,6 +8164,13 @@ extension GetJobQueueSnapshotInput {
     }
 }
 
+extension ListConsumableResourcesInput {
+
+    static func urlPathProvider(_ value: ListConsumableResourcesInput) -> Swift.String? {
+        return "/v1/listconsumableresources"
+    }
+}
+
 extension ListJobsInput {
 
     static func urlPathProvider(_ value: ListJobsInput) -> Swift.String? {
@@ -5003,10 +8178,31 @@ extension ListJobsInput {
     }
 }
 
+extension ListJobsByConsumableResourceInput {
+
+    static func urlPathProvider(_ value: ListJobsByConsumableResourceInput) -> Swift.String? {
+        return "/v1/listjobsbyconsumableresource"
+    }
+}
+
+extension ListQuotaSharesInput {
+
+    static func urlPathProvider(_ value: ListQuotaSharesInput) -> Swift.String? {
+        return "/v1/listquotashares"
+    }
+}
+
 extension ListSchedulingPoliciesInput {
 
     static func urlPathProvider(_ value: ListSchedulingPoliciesInput) -> Swift.String? {
         return "/v1/listschedulingpolicies"
+    }
+}
+
+extension ListServiceJobsInput {
+
+    static func urlPathProvider(_ value: ListServiceJobsInput) -> Swift.String? {
+        return "/v1/listservicejobs"
     }
 }
 
@@ -5034,6 +8230,13 @@ extension SubmitJobInput {
     }
 }
 
+extension SubmitServiceJobInput {
+
+    static func urlPathProvider(_ value: SubmitServiceJobInput) -> Swift.String? {
+        return "/v1/submitservicejob"
+    }
+}
+
 extension TagResourceInput {
 
     static func urlPathProvider(_ value: TagResourceInput) -> Swift.String? {
@@ -5048,6 +8251,27 @@ extension TerminateJobInput {
 
     static func urlPathProvider(_ value: TerminateJobInput) -> Swift.String? {
         return "/v1/terminatejob"
+    }
+}
+
+extension TerminateJobsInput {
+
+    static func urlPathProvider(_ value: TerminateJobsInput) -> Swift.String? {
+        return "/v1/terminatejobs"
+    }
+}
+
+extension TerminateServiceJobInput {
+
+    static func urlPathProvider(_ value: TerminateServiceJobInput) -> Swift.String? {
+        return "/v1/terminateservicejob"
+    }
+}
+
+extension TerminateServiceJobsInput {
+
+    static func urlPathProvider(_ value: TerminateServiceJobsInput) -> Swift.String? {
+        return "/v1/terminateservicejobs"
     }
 }
 
@@ -5084,6 +8308,13 @@ extension UpdateComputeEnvironmentInput {
     }
 }
 
+extension UpdateConsumableResourceInput {
+
+    static func urlPathProvider(_ value: UpdateConsumableResourceInput) -> Swift.String? {
+        return "/v1/updateconsumableresource"
+    }
+}
+
 extension UpdateJobQueueInput {
 
     static func urlPathProvider(_ value: UpdateJobQueueInput) -> Swift.String? {
@@ -5091,10 +8322,31 @@ extension UpdateJobQueueInput {
     }
 }
 
+extension UpdateQuotaShareInput {
+
+    static func urlPathProvider(_ value: UpdateQuotaShareInput) -> Swift.String? {
+        return "/v1/updatequotashare"
+    }
+}
+
 extension UpdateSchedulingPolicyInput {
 
     static func urlPathProvider(_ value: UpdateSchedulingPolicyInput) -> Swift.String? {
         return "/v1/updateschedulingpolicy"
+    }
+}
+
+extension UpdateServiceEnvironmentInput {
+
+    static func urlPathProvider(_ value: UpdateServiceEnvironmentInput) -> Swift.String? {
+        return "/v1/updateserviceenvironment"
+    }
+}
+
+extension UpdateServiceJobInput {
+
+    static func urlPathProvider(_ value: UpdateServiceJobInput) -> Swift.String? {
+        return "/v1/updateservicejob"
     }
 }
 
@@ -5107,6 +8359,15 @@ extension CancelJobInput {
     }
 }
 
+extension CancelJobsInput {
+
+    static func write(value: CancelJobsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["jobs"].writeList(value.jobs, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["reason"].write(value.reason)
+    }
+}
+
 extension CreateComputeEnvironmentInput {
 
     static func write(value: CreateComputeEnvironmentInput?, to writer: SmithyJSON.Writer) throws {
@@ -5114,6 +8375,7 @@ extension CreateComputeEnvironmentInput {
         try writer["computeEnvironmentName"].write(value.computeEnvironmentName)
         try writer["computeResources"].write(value.computeResources, with: BatchClientTypes.ComputeResource.write(value:to:))
         try writer["context"].write(value.context)
+        try writer["ecsSettings"].write(value.ecsSettings, with: BatchClientTypes.EcsSettings.write(value:to:))
         try writer["eksConfiguration"].write(value.eksConfiguration, with: BatchClientTypes.EksConfiguration.write(value:to:))
         try writer["serviceRole"].write(value.serviceRole)
         try writer["state"].write(value.state)
@@ -5123,15 +8385,42 @@ extension CreateComputeEnvironmentInput {
     }
 }
 
+extension CreateConsumableResourceInput {
+
+    static func write(value: CreateConsumableResourceInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["consumableResourceName"].write(value.consumableResourceName)
+        try writer["resourceType"].write(value.resourceType)
+        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["totalQuantity"].write(value.totalQuantity)
+    }
+}
+
 extension CreateJobQueueInput {
 
     static func write(value: CreateJobQueueInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["computeEnvironmentOrder"].writeList(value.computeEnvironmentOrder, memberWritingClosure: BatchClientTypes.ComputeEnvironmentOrder.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["jobQueueName"].write(value.jobQueueName)
+        try writer["jobQueueType"].write(value.jobQueueType)
         try writer["jobStateTimeLimitActions"].writeList(value.jobStateTimeLimitActions, memberWritingClosure: BatchClientTypes.JobStateTimeLimitAction.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["priority"].write(value.priority)
         try writer["schedulingPolicyArn"].write(value.schedulingPolicyArn)
+        try writer["serviceEnvironmentOrder"].writeList(value.serviceEnvironmentOrder, memberWritingClosure: BatchClientTypes.ServiceEnvironmentOrder.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["state"].write(value.state)
+        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension CreateQuotaShareInput {
+
+    static func write(value: CreateQuotaShareInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["capacityLimits"].writeList(value.capacityLimits, memberWritingClosure: BatchClientTypes.QuotaShareCapacityLimit.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["jobQueue"].write(value.jobQueue)
+        try writer["preemptionConfiguration"].write(value.preemptionConfiguration, with: BatchClientTypes.QuotaSharePreemptionConfiguration.write(value:to:))
+        try writer["quotaShareName"].write(value.quotaShareName)
+        try writer["resourceSharingConfiguration"].write(value.resourceSharingConfiguration, with: BatchClientTypes.QuotaShareResourceSharingConfiguration.write(value:to:))
         try writer["state"].write(value.state)
         try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
     }
@@ -5143,6 +8432,19 @@ extension CreateSchedulingPolicyInput {
         guard let value else { return }
         try writer["fairsharePolicy"].write(value.fairsharePolicy, with: BatchClientTypes.FairsharePolicy.write(value:to:))
         try writer["name"].write(value.name)
+        try writer["quotaSharePolicy"].write(value.quotaSharePolicy, with: BatchClientTypes.QuotaSharePolicy.write(value:to:))
+        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension CreateServiceEnvironmentInput {
+
+    static func write(value: CreateServiceEnvironmentInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["capacityLimits"].writeList(value.capacityLimits, memberWritingClosure: BatchClientTypes.CapacityLimit.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["serviceEnvironmentName"].write(value.serviceEnvironmentName)
+        try writer["serviceEnvironmentType"].write(value.serviceEnvironmentType)
+        try writer["state"].write(value.state)
         try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
     }
 }
@@ -5155,6 +8457,14 @@ extension DeleteComputeEnvironmentInput {
     }
 }
 
+extension DeleteConsumableResourceInput {
+
+    static func write(value: DeleteConsumableResourceInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["consumableResource"].write(value.consumableResource)
+    }
+}
+
 extension DeleteJobQueueInput {
 
     static func write(value: DeleteJobQueueInput?, to writer: SmithyJSON.Writer) throws {
@@ -5163,11 +8473,27 @@ extension DeleteJobQueueInput {
     }
 }
 
+extension DeleteQuotaShareInput {
+
+    static func write(value: DeleteQuotaShareInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["quotaShareArn"].write(value.quotaShareArn)
+    }
+}
+
 extension DeleteSchedulingPolicyInput {
 
     static func write(value: DeleteSchedulingPolicyInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["arn"].write(value.arn)
+    }
+}
+
+extension DeleteServiceEnvironmentInput {
+
+    static func write(value: DeleteServiceEnvironmentInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["serviceEnvironment"].write(value.serviceEnvironment)
     }
 }
 
@@ -5186,6 +8512,14 @@ extension DescribeComputeEnvironmentsInput {
         try writer["computeEnvironments"].writeList(value.computeEnvironments, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["maxResults"].write(value.maxResults)
         try writer["nextToken"].write(value.nextToken)
+    }
+}
+
+extension DescribeConsumableResourceInput {
+
+    static func write(value: DescribeConsumableResourceInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["consumableResource"].write(value.consumableResource)
     }
 }
 
@@ -5219,6 +8553,14 @@ extension DescribeJobsInput {
     }
 }
 
+extension DescribeQuotaShareInput {
+
+    static func write(value: DescribeQuotaShareInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["quotaShareArn"].write(value.quotaShareArn)
+    }
+}
+
 extension DescribeSchedulingPoliciesInput {
 
     static func write(value: DescribeSchedulingPoliciesInput?, to writer: SmithyJSON.Writer) throws {
@@ -5227,11 +8569,39 @@ extension DescribeSchedulingPoliciesInput {
     }
 }
 
+extension DescribeServiceEnvironmentsInput {
+
+    static func write(value: DescribeServiceEnvironmentsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["maxResults"].write(value.maxResults)
+        try writer["nextToken"].write(value.nextToken)
+        try writer["serviceEnvironments"].writeList(value.serviceEnvironments, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension DescribeServiceJobInput {
+
+    static func write(value: DescribeServiceJobInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["jobId"].write(value.jobId)
+    }
+}
+
 extension GetJobQueueSnapshotInput {
 
     static func write(value: GetJobQueueSnapshotInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["jobQueue"].write(value.jobQueue)
+    }
+}
+
+extension ListConsumableResourcesInput {
+
+    static func write(value: ListConsumableResourcesInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["filters"].writeList(value.filters, memberWritingClosure: BatchClientTypes.KeyValuesPair.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["maxResults"].write(value.maxResults)
+        try writer["nextToken"].write(value.nextToken)
     }
 }
 
@@ -5249,6 +8619,27 @@ extension ListJobsInput {
     }
 }
 
+extension ListJobsByConsumableResourceInput {
+
+    static func write(value: ListJobsByConsumableResourceInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["consumableResource"].write(value.consumableResource)
+        try writer["filters"].writeList(value.filters, memberWritingClosure: BatchClientTypes.KeyValuesPair.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["maxResults"].write(value.maxResults)
+        try writer["nextToken"].write(value.nextToken)
+    }
+}
+
+extension ListQuotaSharesInput {
+
+    static func write(value: ListQuotaSharesInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["jobQueue"].write(value.jobQueue)
+        try writer["maxResults"].write(value.maxResults)
+        try writer["nextToken"].write(value.nextToken)
+    }
+}
+
 extension ListSchedulingPoliciesInput {
 
     static func write(value: ListSchedulingPoliciesInput?, to writer: SmithyJSON.Writer) throws {
@@ -5258,10 +8649,23 @@ extension ListSchedulingPoliciesInput {
     }
 }
 
+extension ListServiceJobsInput {
+
+    static func write(value: ListServiceJobsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["filters"].writeList(value.filters, memberWritingClosure: BatchClientTypes.KeyValuesPair.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["jobQueue"].write(value.jobQueue)
+        try writer["jobStatus"].write(value.jobStatus)
+        try writer["maxResults"].write(value.maxResults)
+        try writer["nextToken"].write(value.nextToken)
+    }
+}
+
 extension RegisterJobDefinitionInput {
 
     static func write(value: RegisterJobDefinitionInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["consumableResourceProperties"].write(value.consumableResourceProperties, with: BatchClientTypes.ConsumableResourceProperties.write(value:to:))
         try writer["containerProperties"].write(value.containerProperties, with: BatchClientTypes.ContainerProperties.write(value:to:))
         try writer["ecsProperties"].write(value.ecsProperties, with: BatchClientTypes.EcsProperties.write(value:to:))
         try writer["eksProperties"].write(value.eksProperties, with: BatchClientTypes.EksProperties.write(value:to:))
@@ -5283,6 +8687,7 @@ extension SubmitJobInput {
     static func write(value: SubmitJobInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["arrayProperties"].write(value.arrayProperties, with: BatchClientTypes.ArrayProperties.write(value:to:))
+        try writer["consumableResourcePropertiesOverride"].write(value.consumableResourcePropertiesOverride, with: BatchClientTypes.ConsumableResourceProperties.write(value:to:))
         try writer["containerOverrides"].write(value.containerOverrides, with: BatchClientTypes.ContainerOverrides.write(value:to:))
         try writer["dependsOn"].writeList(value.dependsOn, memberWritingClosure: BatchClientTypes.JobDependency.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["ecsPropertiesOverride"].write(value.ecsPropertiesOverride, with: BatchClientTypes.EcsPropertiesOverride.write(value:to:))
@@ -5298,6 +8703,25 @@ extension SubmitJobInput {
         try writer["shareIdentifier"].write(value.shareIdentifier)
         try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["timeout"].write(value.timeout, with: BatchClientTypes.JobTimeout.write(value:to:))
+    }
+}
+
+extension SubmitServiceJobInput {
+
+    static func write(value: SubmitServiceJobInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["clientToken"].write(value.clientToken)
+        try writer["jobName"].write(value.jobName)
+        try writer["jobQueue"].write(value.jobQueue)
+        try writer["preemptionConfiguration"].write(value.preemptionConfiguration, with: BatchClientTypes.ServiceJobPreemptionConfiguration.write(value:to:))
+        try writer["quotaShareName"].write(value.quotaShareName)
+        try writer["retryStrategy"].write(value.retryStrategy, with: BatchClientTypes.ServiceJobRetryStrategy.write(value:to:))
+        try writer["schedulingPriority"].write(value.schedulingPriority)
+        try writer["serviceJobType"].write(value.serviceJobType)
+        try writer["serviceRequestPayload"].write(value.serviceRequestPayload)
+        try writer["shareIdentifier"].write(value.shareIdentifier)
+        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["timeoutConfig"].write(value.timeoutConfig, with: BatchClientTypes.ServiceJobTimeout.write(value:to:))
     }
 }
 
@@ -5318,6 +8742,33 @@ extension TerminateJobInput {
     }
 }
 
+extension TerminateJobsInput {
+
+    static func write(value: TerminateJobsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["jobs"].writeList(value.jobs, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["reason"].write(value.reason)
+    }
+}
+
+extension TerminateServiceJobInput {
+
+    static func write(value: TerminateServiceJobInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["jobId"].write(value.jobId)
+        try writer["reason"].write(value.reason)
+    }
+}
+
+extension TerminateServiceJobsInput {
+
+    static func write(value: TerminateServiceJobsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["jobs"].writeList(value.jobs, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["reason"].write(value.reason)
+    }
+}
+
 extension UpdateComputeEnvironmentInput {
 
     static func write(value: UpdateComputeEnvironmentInput?, to writer: SmithyJSON.Writer) throws {
@@ -5325,10 +8776,23 @@ extension UpdateComputeEnvironmentInput {
         try writer["computeEnvironment"].write(value.computeEnvironment)
         try writer["computeResources"].write(value.computeResources, with: BatchClientTypes.ComputeResourceUpdate.write(value:to:))
         try writer["context"].write(value.context)
+        try writer["ecsSettings"].write(value.ecsSettings, with: BatchClientTypes.EcsSettings.write(value:to:))
+        try writer["eksConfiguration"].write(value.eksConfiguration, with: BatchClientTypes.EksConfigurationUpdate.write(value:to:))
         try writer["serviceRole"].write(value.serviceRole)
         try writer["state"].write(value.state)
         try writer["unmanagedvCpus"].write(value.unmanagedvCpus)
         try writer["updatePolicy"].write(value.updatePolicy, with: BatchClientTypes.UpdatePolicy.write(value:to:))
+    }
+}
+
+extension UpdateConsumableResourceInput {
+
+    static func write(value: UpdateConsumableResourceInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["clientToken"].write(value.clientToken)
+        try writer["consumableResource"].write(value.consumableResource)
+        try writer["operation"].write(value.operation)
+        try writer["quantity"].write(value.quantity)
     }
 }
 
@@ -5341,6 +8805,19 @@ extension UpdateJobQueueInput {
         try writer["jobStateTimeLimitActions"].writeList(value.jobStateTimeLimitActions, memberWritingClosure: BatchClientTypes.JobStateTimeLimitAction.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["priority"].write(value.priority)
         try writer["schedulingPolicyArn"].write(value.schedulingPolicyArn)
+        try writer["serviceEnvironmentOrder"].writeList(value.serviceEnvironmentOrder, memberWritingClosure: BatchClientTypes.ServiceEnvironmentOrder.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["state"].write(value.state)
+    }
+}
+
+extension UpdateQuotaShareInput {
+
+    static func write(value: UpdateQuotaShareInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["capacityLimits"].writeList(value.capacityLimits, memberWritingClosure: BatchClientTypes.QuotaShareCapacityLimit.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["preemptionConfiguration"].write(value.preemptionConfiguration, with: BatchClientTypes.QuotaSharePreemptionConfiguration.write(value:to:))
+        try writer["quotaShareArn"].write(value.quotaShareArn)
+        try writer["resourceSharingConfiguration"].write(value.resourceSharingConfiguration, with: BatchClientTypes.QuotaShareResourceSharingConfiguration.write(value:to:))
         try writer["state"].write(value.state)
     }
 }
@@ -5351,6 +8828,26 @@ extension UpdateSchedulingPolicyInput {
         guard let value else { return }
         try writer["arn"].write(value.arn)
         try writer["fairsharePolicy"].write(value.fairsharePolicy, with: BatchClientTypes.FairsharePolicy.write(value:to:))
+        try writer["quotaSharePolicy"].write(value.quotaSharePolicy, with: BatchClientTypes.QuotaSharePolicy.write(value:to:))
+    }
+}
+
+extension UpdateServiceEnvironmentInput {
+
+    static func write(value: UpdateServiceEnvironmentInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["capacityLimits"].writeList(value.capacityLimits, memberWritingClosure: BatchClientTypes.CapacityLimit.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["serviceEnvironment"].write(value.serviceEnvironment)
+        try writer["state"].write(value.state)
+    }
+}
+
+extension UpdateServiceJobInput {
+
+    static func write(value: UpdateServiceJobInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["jobId"].write(value.jobId)
+        try writer["schedulingPriority"].write(value.schedulingPriority)
     }
 }
 
@@ -5358,6 +8855,19 @@ extension CancelJobOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CancelJobOutput {
         return CancelJobOutput()
+    }
+}
+
+extension CancelJobsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CancelJobsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CancelJobsOutput()
+        value.errors = try reader["errors"].readListIfPresent(memberReadingClosure: BatchClientTypes.CancelJobsErrorDetail.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.successful = try reader["successful"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
     }
 }
 
@@ -5370,6 +8880,19 @@ extension CreateComputeEnvironmentOutput {
         var value = CreateComputeEnvironmentOutput()
         value.computeEnvironmentArn = try reader["computeEnvironmentArn"].readIfPresent()
         value.computeEnvironmentName = try reader["computeEnvironmentName"].readIfPresent()
+        return value
+    }
+}
+
+extension CreateConsumableResourceOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateConsumableResourceOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateConsumableResourceOutput()
+        value.consumableResourceArn = try reader["consumableResourceArn"].readIfPresent() ?? ""
+        value.consumableResourceName = try reader["consumableResourceName"].readIfPresent() ?? ""
         return value
     }
 }
@@ -5387,6 +8910,19 @@ extension CreateJobQueueOutput {
     }
 }
 
+extension CreateQuotaShareOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateQuotaShareOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateQuotaShareOutput()
+        value.quotaShareArn = try reader["quotaShareArn"].readIfPresent()
+        value.quotaShareName = try reader["quotaShareName"].readIfPresent()
+        return value
+    }
+}
+
 extension CreateSchedulingPolicyOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateSchedulingPolicyOutput {
@@ -5400,10 +8936,30 @@ extension CreateSchedulingPolicyOutput {
     }
 }
 
+extension CreateServiceEnvironmentOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateServiceEnvironmentOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateServiceEnvironmentOutput()
+        value.serviceEnvironmentArn = try reader["serviceEnvironmentArn"].readIfPresent() ?? ""
+        value.serviceEnvironmentName = try reader["serviceEnvironmentName"].readIfPresent() ?? ""
+        return value
+    }
+}
+
 extension DeleteComputeEnvironmentOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteComputeEnvironmentOutput {
         return DeleteComputeEnvironmentOutput()
+    }
+}
+
+extension DeleteConsumableResourceOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteConsumableResourceOutput {
+        return DeleteConsumableResourceOutput()
     }
 }
 
@@ -5414,10 +8970,24 @@ extension DeleteJobQueueOutput {
     }
 }
 
+extension DeleteQuotaShareOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteQuotaShareOutput {
+        return DeleteQuotaShareOutput()
+    }
+}
+
 extension DeleteSchedulingPolicyOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteSchedulingPolicyOutput {
         return DeleteSchedulingPolicyOutput()
+    }
+}
+
+extension DeleteServiceEnvironmentOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteServiceEnvironmentOutput {
+        return DeleteServiceEnvironmentOutput()
     }
 }
 
@@ -5437,6 +9007,25 @@ extension DescribeComputeEnvironmentsOutput {
         var value = DescribeComputeEnvironmentsOutput()
         value.computeEnvironments = try reader["computeEnvironments"].readListIfPresent(memberReadingClosure: BatchClientTypes.ComputeEnvironmentDetail.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.nextToken = try reader["nextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension DescribeConsumableResourceOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DescribeConsumableResourceOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = DescribeConsumableResourceOutput()
+        value.availableQuantity = try reader["availableQuantity"].readIfPresent()
+        value.consumableResourceArn = try reader["consumableResourceArn"].readIfPresent() ?? ""
+        value.consumableResourceName = try reader["consumableResourceName"].readIfPresent() ?? ""
+        value.createdAt = try reader["createdAt"].readIfPresent()
+        value.inUseQuantity = try reader["inUseQuantity"].readIfPresent()
+        value.resourceType = try reader["resourceType"].readIfPresent()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.totalQuantity = try reader["totalQuantity"].readIfPresent()
         return value
     }
 }
@@ -5479,6 +9068,26 @@ extension DescribeJobsOutput {
     }
 }
 
+extension DescribeQuotaShareOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DescribeQuotaShareOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = DescribeQuotaShareOutput()
+        value.capacityLimits = try reader["capacityLimits"].readListIfPresent(memberReadingClosure: BatchClientTypes.QuotaShareCapacityLimit.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.jobQueueArn = try reader["jobQueueArn"].readIfPresent()
+        value.preemptionConfiguration = try reader["preemptionConfiguration"].readIfPresent(with: BatchClientTypes.QuotaSharePreemptionConfiguration.read(from:))
+        value.quotaShareArn = try reader["quotaShareArn"].readIfPresent()
+        value.quotaShareName = try reader["quotaShareName"].readIfPresent()
+        value.resourceSharingConfiguration = try reader["resourceSharingConfiguration"].readIfPresent(with: BatchClientTypes.QuotaShareResourceSharingConfiguration.read(from:))
+        value.state = try reader["state"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
 extension DescribeSchedulingPoliciesOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DescribeSchedulingPoliciesOutput {
@@ -5491,6 +9100,54 @@ extension DescribeSchedulingPoliciesOutput {
     }
 }
 
+extension DescribeServiceEnvironmentsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DescribeServiceEnvironmentsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = DescribeServiceEnvironmentsOutput()
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        value.serviceEnvironments = try reader["serviceEnvironments"].readListIfPresent(memberReadingClosure: BatchClientTypes.ServiceEnvironmentDetail.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension DescribeServiceJobOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DescribeServiceJobOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = DescribeServiceJobOutput()
+        value.attempts = try reader["attempts"].readListIfPresent(memberReadingClosure: BatchClientTypes.ServiceJobAttemptDetail.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.capacityUsage = try reader["capacityUsage"].readListIfPresent(memberReadingClosure: BatchClientTypes.ServiceJobCapacityUsageDetail.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.createdAt = try reader["createdAt"].readIfPresent()
+        value.isTerminated = try reader["isTerminated"].readIfPresent()
+        value.jobArn = try reader["jobArn"].readIfPresent()
+        value.jobId = try reader["jobId"].readIfPresent() ?? ""
+        value.jobName = try reader["jobName"].readIfPresent() ?? ""
+        value.jobQueue = try reader["jobQueue"].readIfPresent() ?? ""
+        value.latestAttempt = try reader["latestAttempt"].readIfPresent(with: BatchClientTypes.LatestServiceJobAttempt.read(from:))
+        value.preemptionConfiguration = try reader["preemptionConfiguration"].readIfPresent(with: BatchClientTypes.ServiceJobPreemptionConfiguration.read(from:))
+        value.preemptionSummary = try reader["preemptionSummary"].readIfPresent(with: BatchClientTypes.ServiceJobPreemptionSummary.read(from:))
+        value.quotaShareName = try reader["quotaShareName"].readIfPresent()
+        value.retryStrategy = try reader["retryStrategy"].readIfPresent(with: BatchClientTypes.ServiceJobRetryStrategy.read(from:))
+        value.scheduledAt = try reader["scheduledAt"].readIfPresent()
+        value.schedulingPriority = try reader["schedulingPriority"].readIfPresent()
+        value.serviceJobType = try reader["serviceJobType"].readIfPresent() ?? .sdkUnknown("")
+        value.serviceRequestPayload = try reader["serviceRequestPayload"].readIfPresent()
+        value.shareIdentifier = try reader["shareIdentifier"].readIfPresent()
+        value.startedAt = try reader["startedAt"].readIfPresent() ?? 0
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.statusReason = try reader["statusReason"].readIfPresent()
+        value.stoppedAt = try reader["stoppedAt"].readIfPresent()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.timeoutConfig = try reader["timeoutConfig"].readIfPresent(with: BatchClientTypes.ServiceJobTimeout.read(from:))
+        return value
+    }
+}
+
 extension GetJobQueueSnapshotOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetJobQueueSnapshotOutput {
@@ -5499,6 +9156,21 @@ extension GetJobQueueSnapshotOutput {
         let reader = responseReader
         var value = GetJobQueueSnapshotOutput()
         value.frontOfQueue = try reader["frontOfQueue"].readIfPresent(with: BatchClientTypes.FrontOfQueueDetail.read(from:))
+        value.frontOfQuotaShares = try reader["frontOfQuotaShares"].readIfPresent(with: BatchClientTypes.FrontOfQuotaSharesDetail.read(from:))
+        value.queueUtilization = try reader["queueUtilization"].readIfPresent(with: BatchClientTypes.QueueSnapshotUtilizationDetail.read(from:))
+        return value
+    }
+}
+
+extension ListConsumableResourcesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListConsumableResourcesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListConsumableResourcesOutput()
+        value.consumableResources = try reader["consumableResources"].readListIfPresent(memberReadingClosure: BatchClientTypes.ConsumableResourceSummary.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.nextToken = try reader["nextToken"].readIfPresent()
         return value
     }
 }
@@ -5516,6 +9188,32 @@ extension ListJobsOutput {
     }
 }
 
+extension ListJobsByConsumableResourceOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListJobsByConsumableResourceOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListJobsByConsumableResourceOutput()
+        value.jobs = try reader["jobs"].readListIfPresent(memberReadingClosure: BatchClientTypes.ListJobsByConsumableResourceSummary.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ListQuotaSharesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListQuotaSharesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListQuotaSharesOutput()
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        value.quotaShares = try reader["quotaShares"].readListIfPresent(memberReadingClosure: BatchClientTypes.QuotaShareDetail.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
 extension ListSchedulingPoliciesOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListSchedulingPoliciesOutput {
@@ -5525,6 +9223,19 @@ extension ListSchedulingPoliciesOutput {
         var value = ListSchedulingPoliciesOutput()
         value.nextToken = try reader["nextToken"].readIfPresent()
         value.schedulingPolicies = try reader["schedulingPolicies"].readListIfPresent(memberReadingClosure: BatchClientTypes.SchedulingPolicyListingDetail.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension ListServiceJobsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListServiceJobsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListServiceJobsOutput()
+        value.jobSummaryList = try reader["jobSummaryList"].readListIfPresent(memberReadingClosure: BatchClientTypes.ServiceJobSummary.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.nextToken = try reader["nextToken"].readIfPresent()
         return value
     }
 }
@@ -5569,6 +9280,20 @@ extension SubmitJobOutput {
     }
 }
 
+extension SubmitServiceJobOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> SubmitServiceJobOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = SubmitServiceJobOutput()
+        value.jobArn = try reader["jobArn"].readIfPresent()
+        value.jobId = try reader["jobId"].readIfPresent() ?? ""
+        value.jobName = try reader["jobName"].readIfPresent() ?? ""
+        return value
+    }
+}
+
 extension TagResourceOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> TagResourceOutput {
@@ -5580,6 +9305,39 @@ extension TerminateJobOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> TerminateJobOutput {
         return TerminateJobOutput()
+    }
+}
+
+extension TerminateJobsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> TerminateJobsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = TerminateJobsOutput()
+        value.errors = try reader["errors"].readListIfPresent(memberReadingClosure: BatchClientTypes.TerminateJobsErrorDetail.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.successful = try reader["successful"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension TerminateServiceJobOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> TerminateServiceJobOutput {
+        return TerminateServiceJobOutput()
+    }
+}
+
+extension TerminateServiceJobsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> TerminateServiceJobsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = TerminateServiceJobsOutput()
+        value.errors = try reader["errors"].readListIfPresent(memberReadingClosure: BatchClientTypes.TerminateServiceJobsErrorDetail.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.successful = try reader["successful"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
     }
 }
 
@@ -5603,6 +9361,20 @@ extension UpdateComputeEnvironmentOutput {
     }
 }
 
+extension UpdateConsumableResourceOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateConsumableResourceOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UpdateConsumableResourceOutput()
+        value.consumableResourceArn = try reader["consumableResourceArn"].readIfPresent() ?? ""
+        value.consumableResourceName = try reader["consumableResourceName"].readIfPresent() ?? ""
+        value.totalQuantity = try reader["totalQuantity"].readIfPresent()
+        return value
+    }
+}
+
 extension UpdateJobQueueOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateJobQueueOutput {
@@ -5616,10 +9388,50 @@ extension UpdateJobQueueOutput {
     }
 }
 
+extension UpdateQuotaShareOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateQuotaShareOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UpdateQuotaShareOutput()
+        value.quotaShareArn = try reader["quotaShareArn"].readIfPresent()
+        value.quotaShareName = try reader["quotaShareName"].readIfPresent()
+        return value
+    }
+}
+
 extension UpdateSchedulingPolicyOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateSchedulingPolicyOutput {
         return UpdateSchedulingPolicyOutput()
+    }
+}
+
+extension UpdateServiceEnvironmentOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateServiceEnvironmentOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UpdateServiceEnvironmentOutput()
+        value.serviceEnvironmentArn = try reader["serviceEnvironmentArn"].readIfPresent() ?? ""
+        value.serviceEnvironmentName = try reader["serviceEnvironmentName"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension UpdateServiceJobOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateServiceJobOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UpdateServiceJobOutput()
+        value.jobArn = try reader["jobArn"].readIfPresent()
+        value.jobId = try reader["jobId"].readIfPresent()
+        value.jobName = try reader["jobName"].readIfPresent()
+        return value
     }
 }
 
@@ -5628,7 +9440,22 @@ enum CancelJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ClientException": return try ClientException.makeError(baseError: baseError)
+            case "ServerException": return try ServerException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CancelJobsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientException": return try ClientException.makeError(baseError: baseError)
@@ -5643,7 +9470,22 @@ enum CreateComputeEnvironmentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ClientException": return try ClientException.makeError(baseError: baseError)
+            case "ServerException": return try ServerException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateConsumableResourceOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientException": return try ClientException.makeError(baseError: baseError)
@@ -5658,7 +9500,22 @@ enum CreateJobQueueOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ClientException": return try ClientException.makeError(baseError: baseError)
+            case "ServerException": return try ServerException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateQuotaShareOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientException": return try ClientException.makeError(baseError: baseError)
@@ -5673,7 +9530,22 @@ enum CreateSchedulingPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ClientException": return try ClientException.makeError(baseError: baseError)
+            case "ServerException": return try ServerException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateServiceEnvironmentOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientException": return try ClientException.makeError(baseError: baseError)
@@ -5688,7 +9560,22 @@ enum DeleteComputeEnvironmentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ClientException": return try ClientException.makeError(baseError: baseError)
+            case "ServerException": return try ServerException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteConsumableResourceOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientException": return try ClientException.makeError(baseError: baseError)
@@ -5703,7 +9590,22 @@ enum DeleteJobQueueOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ClientException": return try ClientException.makeError(baseError: baseError)
+            case "ServerException": return try ServerException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteQuotaShareOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientException": return try ClientException.makeError(baseError: baseError)
@@ -5718,7 +9620,22 @@ enum DeleteSchedulingPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ClientException": return try ClientException.makeError(baseError: baseError)
+            case "ServerException": return try ServerException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteServiceEnvironmentOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientException": return try ClientException.makeError(baseError: baseError)
@@ -5733,7 +9650,7 @@ enum DeregisterJobDefinitionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientException": return try ClientException.makeError(baseError: baseError)
@@ -5748,7 +9665,22 @@ enum DescribeComputeEnvironmentsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ClientException": return try ClientException.makeError(baseError: baseError)
+            case "ServerException": return try ServerException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DescribeConsumableResourceOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientException": return try ClientException.makeError(baseError: baseError)
@@ -5763,7 +9695,7 @@ enum DescribeJobDefinitionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientException": return try ClientException.makeError(baseError: baseError)
@@ -5778,7 +9710,7 @@ enum DescribeJobQueuesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientException": return try ClientException.makeError(baseError: baseError)
@@ -5793,7 +9725,22 @@ enum DescribeJobsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ClientException": return try ClientException.makeError(baseError: baseError)
+            case "ServerException": return try ServerException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DescribeQuotaShareOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientException": return try ClientException.makeError(baseError: baseError)
@@ -5808,7 +9755,37 @@ enum DescribeSchedulingPoliciesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ClientException": return try ClientException.makeError(baseError: baseError)
+            case "ServerException": return try ServerException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DescribeServiceEnvironmentsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ClientException": return try ClientException.makeError(baseError: baseError)
+            case "ServerException": return try ServerException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DescribeServiceJobOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientException": return try ClientException.makeError(baseError: baseError)
@@ -5823,7 +9800,22 @@ enum GetJobQueueSnapshotOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ClientException": return try ClientException.makeError(baseError: baseError)
+            case "ServerException": return try ServerException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListConsumableResourcesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientException": return try ClientException.makeError(baseError: baseError)
@@ -5838,7 +9830,37 @@ enum ListJobsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ClientException": return try ClientException.makeError(baseError: baseError)
+            case "ServerException": return try ServerException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListJobsByConsumableResourceOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ClientException": return try ClientException.makeError(baseError: baseError)
+            case "ServerException": return try ServerException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListQuotaSharesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientException": return try ClientException.makeError(baseError: baseError)
@@ -5853,7 +9875,22 @@ enum ListSchedulingPoliciesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ClientException": return try ClientException.makeError(baseError: baseError)
+            case "ServerException": return try ServerException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListServiceJobsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientException": return try ClientException.makeError(baseError: baseError)
@@ -5868,7 +9905,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientException": return try ClientException.makeError(baseError: baseError)
@@ -5883,7 +9920,7 @@ enum RegisterJobDefinitionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientException": return try ClientException.makeError(baseError: baseError)
@@ -5898,7 +9935,22 @@ enum SubmitJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ClientException": return try ClientException.makeError(baseError: baseError)
+            case "ServerException": return try ServerException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum SubmitServiceJobOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientException": return try ClientException.makeError(baseError: baseError)
@@ -5913,7 +9965,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientException": return try ClientException.makeError(baseError: baseError)
@@ -5928,7 +9980,52 @@ enum TerminateJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ClientException": return try ClientException.makeError(baseError: baseError)
+            case "ServerException": return try ServerException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum TerminateJobsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ClientException": return try ClientException.makeError(baseError: baseError)
+            case "ServerException": return try ServerException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum TerminateServiceJobOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ClientException": return try ClientException.makeError(baseError: baseError)
+            case "ServerException": return try ServerException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum TerminateServiceJobsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientException": return try ClientException.makeError(baseError: baseError)
@@ -5943,7 +10040,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientException": return try ClientException.makeError(baseError: baseError)
@@ -5958,7 +10055,22 @@ enum UpdateComputeEnvironmentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ClientException": return try ClientException.makeError(baseError: baseError)
+            case "ServerException": return try ServerException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum UpdateConsumableResourceOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientException": return try ClientException.makeError(baseError: baseError)
@@ -5973,7 +10085,22 @@ enum UpdateJobQueueOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ClientException": return try ClientException.makeError(baseError: baseError)
+            case "ServerException": return try ServerException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum UpdateQuotaShareOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientException": return try ClientException.makeError(baseError: baseError)
@@ -5988,7 +10115,37 @@ enum UpdateSchedulingPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ClientException": return try ClientException.makeError(baseError: baseError)
+            case "ServerException": return try ServerException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum UpdateServiceEnvironmentOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ClientException": return try ClientException.makeError(baseError: baseError)
+            case "ServerException": return try ServerException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum UpdateServiceJobOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientException": return try ClientException.makeError(baseError: baseError)
@@ -6000,7 +10157,7 @@ enum UpdateSchedulingPolicyOutputError {
 
 extension ClientException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ClientException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ClientException {
         let reader = baseError.errorBodyReader
         var value = ClientException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -6013,13 +10170,148 @@ extension ClientException {
 
 extension ServerException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServerException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServerException {
         let reader = baseError.errorBodyReader
         var value = ServerException()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
+        return value
+    }
+}
+
+extension BatchClientTypes.ArrayProperties {
+
+    static func write(value: BatchClientTypes.ArrayProperties?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["size"].write(value.size)
+    }
+}
+
+extension BatchClientTypes.ArrayPropertiesDetail {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.ArrayPropertiesDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.ArrayPropertiesDetail()
+        value.statusSummary = try reader["statusSummary"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.statusSummaryLastUpdatedAt = try reader["statusSummaryLastUpdatedAt"].readIfPresent()
+        value.size = try reader["size"].readIfPresent()
+        value.index = try reader["index"].readIfPresent()
+        return value
+    }
+}
+
+extension BatchClientTypes.ArrayPropertiesSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.ArrayPropertiesSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.ArrayPropertiesSummary()
+        value.size = try reader["size"].readIfPresent()
+        value.index = try reader["index"].readIfPresent()
+        value.statusSummary = try reader["statusSummary"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.statusSummaryLastUpdatedAt = try reader["statusSummaryLastUpdatedAt"].readIfPresent()
+        return value
+    }
+}
+
+extension BatchClientTypes.AttemptContainerDetail {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.AttemptContainerDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.AttemptContainerDetail()
+        value.containerInstanceArn = try reader["containerInstanceArn"].readIfPresent()
+        value.taskArn = try reader["taskArn"].readIfPresent()
+        value.exitCode = try reader["exitCode"].readIfPresent()
+        value.reason = try reader["reason"].readIfPresent()
+        value.logStreamName = try reader["logStreamName"].readIfPresent()
+        value.networkInterfaces = try reader["networkInterfaces"].readListIfPresent(memberReadingClosure: BatchClientTypes.NetworkInterface.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension BatchClientTypes.AttemptDetail {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.AttemptDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.AttemptDetail()
+        value.container = try reader["container"].readIfPresent(with: BatchClientTypes.AttemptContainerDetail.read(from:))
+        value.startedAt = try reader["startedAt"].readIfPresent()
+        value.stoppedAt = try reader["stoppedAt"].readIfPresent()
+        value.statusReason = try reader["statusReason"].readIfPresent()
+        value.taskProperties = try reader["taskProperties"].readListIfPresent(memberReadingClosure: BatchClientTypes.AttemptEcsTaskDetails.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension BatchClientTypes.AttemptEcsTaskDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.AttemptEcsTaskDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.AttemptEcsTaskDetails()
+        value.containerInstanceArn = try reader["containerInstanceArn"].readIfPresent()
+        value.taskArn = try reader["taskArn"].readIfPresent()
+        value.containers = try reader["containers"].readListIfPresent(memberReadingClosure: BatchClientTypes.AttemptTaskContainerDetails.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension BatchClientTypes.AttemptTaskContainerDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.AttemptTaskContainerDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.AttemptTaskContainerDetails()
+        value.exitCode = try reader["exitCode"].readIfPresent()
+        value.name = try reader["name"].readIfPresent()
+        value.reason = try reader["reason"].readIfPresent()
+        value.logStreamName = try reader["logStreamName"].readIfPresent()
+        value.networkInterfaces = try reader["networkInterfaces"].readListIfPresent(memberReadingClosure: BatchClientTypes.NetworkInterface.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension BatchClientTypes.CancelJobsErrorDetail {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.CancelJobsErrorDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.CancelJobsErrorDetail()
+        value.job = try reader["job"].readIfPresent() ?? ""
+        value.code = try reader["code"].readIfPresent() ?? ""
+        value.message = try reader["message"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension BatchClientTypes.CapacityLimit {
+
+    static func write(value: BatchClientTypes.CapacityLimit?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["capacityUnit"].write(value.capacityUnit)
+        try writer["maxCapacity"].write(value.maxCapacity)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.CapacityLimit {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.CapacityLimit()
+        value.maxCapacity = try reader["maxCapacity"].readIfPresent()
+        value.capacityUnit = try reader["capacityUnit"].readIfPresent()
+        return value
+    }
+}
+
+extension BatchClientTypes.CapacityReservationRequest {
+
+    static func write(value: BatchClientTypes.CapacityReservationRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["reservationGroupArn"].write(value.reservationGroupArn)
+        try writer["reservationPreference"].write(value.reservationPreference)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.CapacityReservationRequest {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.CapacityReservationRequest()
+        value.reservationGroupArn = try reader["reservationGroupArn"].readIfPresent()
+        value.reservationPreference = try reader["reservationPreference"].readIfPresent()
         return value
     }
 }
@@ -6045,40 +10337,24 @@ extension BatchClientTypes.ComputeEnvironmentDetail {
         value.containerOrchestrationType = try reader["containerOrchestrationType"].readIfPresent()
         value.uuid = try reader["uuid"].readIfPresent()
         value.context = try reader["context"].readIfPresent()
+        value.ecsSettings = try reader["ecsSettings"].readIfPresent(with: BatchClientTypes.EcsSettings.read(from:))
         return value
     }
 }
 
-extension BatchClientTypes.EksConfiguration {
+extension BatchClientTypes.ComputeEnvironmentOrder {
 
-    static func write(value: BatchClientTypes.EksConfiguration?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: BatchClientTypes.ComputeEnvironmentOrder?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["eksClusterArn"].write(value.eksClusterArn)
-        try writer["kubernetesNamespace"].write(value.kubernetesNamespace)
+        try writer["computeEnvironment"].write(value.computeEnvironment)
+        try writer["order"].write(value.order)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.EksConfiguration {
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.ComputeEnvironmentOrder {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.EksConfiguration()
-        value.eksClusterArn = try reader["eksClusterArn"].readIfPresent() ?? ""
-        value.kubernetesNamespace = try reader["kubernetesNamespace"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension BatchClientTypes.UpdatePolicy {
-
-    static func write(value: BatchClientTypes.UpdatePolicy?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["jobExecutionTimeoutMinutes"].write(value.jobExecutionTimeoutMinutes)
-        try writer["terminateJobsOnUpdate"].write(value.terminateJobsOnUpdate)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.UpdatePolicy {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.UpdatePolicy()
-        value.terminateJobsOnUpdate = try reader["terminateJobsOnUpdate"].readIfPresent()
-        value.jobExecutionTimeoutMinutes = try reader["jobExecutionTimeoutMinutes"].readIfPresent()
+        var value = BatchClientTypes.ComputeEnvironmentOrder()
+        value.order = try reader["order"].readIfPresent() ?? 0
+        value.computeEnvironment = try reader["computeEnvironment"].readIfPresent() ?? ""
         return value
     }
 }
@@ -6089,6 +10365,7 @@ extension BatchClientTypes.ComputeResource {
         guard let value else { return }
         try writer["allocationStrategy"].write(value.allocationStrategy)
         try writer["bidPercentage"].write(value.bidPercentage)
+        try writer["capacityTags"].writeMap(value.capacityTags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["desiredvCpus"].write(value.desiredvCpus)
         try writer["ec2Configuration"].writeList(value.ec2Configuration, memberWritingClosure: BatchClientTypes.Ec2Configuration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["ec2KeyPair"].write(value.ec2KeyPair)
@@ -6096,9 +10373,11 @@ extension BatchClientTypes.ComputeResource {
         try writer["instanceRole"].write(value.instanceRole)
         try writer["instanceTypes"].writeList(value.instanceTypes, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["launchTemplate"].write(value.launchTemplate, with: BatchClientTypes.LaunchTemplateSpecification.write(value:to:))
+        try writer["managedInstancesProvider"].write(value.managedInstancesProvider, with: BatchClientTypes.ManagedInstancesProvider.write(value:to:))
         try writer["maxvCpus"].write(value.maxvCpus)
         try writer["minvCpus"].write(value.minvCpus)
         try writer["placementGroup"].write(value.placementGroup)
+        try writer["scalingPolicy"].write(value.scalingPolicy, with: BatchClientTypes.ComputeScalingPolicy.write(value:to:))
         try writer["securityGroupIds"].writeList(value.securityGroupIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["spotIamFleetRole"].write(value.spotIamFleetRole)
         try writer["subnets"].writeList(value.subnets, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
@@ -6116,7 +10395,7 @@ extension BatchClientTypes.ComputeResource {
         value.desiredvCpus = try reader["desiredvCpus"].readIfPresent()
         value.instanceTypes = try reader["instanceTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         value.imageId = try reader["imageId"].readIfPresent()
-        value.subnets = try reader["subnets"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.subnets = try reader["subnets"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         value.securityGroupIds = try reader["securityGroupIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         value.ec2KeyPair = try reader["ec2KeyPair"].readIfPresent()
         value.instanceRole = try reader["instanceRole"].readIfPresent()
@@ -6126,808 +10405,150 @@ extension BatchClientTypes.ComputeResource {
         value.spotIamFleetRole = try reader["spotIamFleetRole"].readIfPresent()
         value.launchTemplate = try reader["launchTemplate"].readIfPresent(with: BatchClientTypes.LaunchTemplateSpecification.read(from:))
         value.ec2Configuration = try reader["ec2Configuration"].readListIfPresent(memberReadingClosure: BatchClientTypes.Ec2Configuration.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.scalingPolicy = try reader["scalingPolicy"].readIfPresent(with: BatchClientTypes.ComputeScalingPolicy.read(from:))
+        value.managedInstancesProvider = try reader["managedInstancesProvider"].readIfPresent(with: BatchClientTypes.ManagedInstancesProvider.read(from:))
+        value.capacityTags = try reader["capacityTags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
 }
 
-extension BatchClientTypes.Ec2Configuration {
+extension BatchClientTypes.ComputeResourceUpdate {
 
-    static func write(value: BatchClientTypes.Ec2Configuration?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: BatchClientTypes.ComputeResourceUpdate?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["imageIdOverride"].write(value.imageIdOverride)
-        try writer["imageKubernetesVersion"].write(value.imageKubernetesVersion)
-        try writer["imageType"].write(value.imageType)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.Ec2Configuration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.Ec2Configuration()
-        value.imageType = try reader["imageType"].readIfPresent() ?? ""
-        value.imageIdOverride = try reader["imageIdOverride"].readIfPresent()
-        value.imageKubernetesVersion = try reader["imageKubernetesVersion"].readIfPresent()
-        return value
+        try writer["allocationStrategy"].write(value.allocationStrategy)
+        try writer["bidPercentage"].write(value.bidPercentage)
+        try writer["capacityTags"].writeMap(value.capacityTags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["desiredvCpus"].write(value.desiredvCpus)
+        try writer["ec2Configuration"].writeList(value.ec2Configuration, memberWritingClosure: BatchClientTypes.Ec2Configuration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["ec2KeyPair"].write(value.ec2KeyPair)
+        try writer["imageId"].write(value.imageId)
+        try writer["instanceRole"].write(value.instanceRole)
+        try writer["instanceTypes"].writeList(value.instanceTypes, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["launchTemplate"].write(value.launchTemplate, with: BatchClientTypes.LaunchTemplateSpecification.write(value:to:))
+        try writer["managedInstancesProvider"].write(value.managedInstancesProvider, with: BatchClientTypes.UpdateManagedInstancesProviderConfiguration.write(value:to:))
+        try writer["maxvCpus"].write(value.maxvCpus)
+        try writer["minvCpus"].write(value.minvCpus)
+        try writer["placementGroup"].write(value.placementGroup)
+        try writer["scalingPolicy"].write(value.scalingPolicy, with: BatchClientTypes.ComputeScalingPolicy.write(value:to:))
+        try writer["securityGroupIds"].writeList(value.securityGroupIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["subnets"].writeList(value.subnets, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["type"].write(value.type)
+        try writer["updateToLatestImageVersion"].write(value.updateToLatestImageVersion)
     }
 }
 
-extension BatchClientTypes.LaunchTemplateSpecification {
+extension BatchClientTypes.ComputeScalingPolicy {
 
-    static func write(value: BatchClientTypes.LaunchTemplateSpecification?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: BatchClientTypes.ComputeScalingPolicy?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["launchTemplateId"].write(value.launchTemplateId)
-        try writer["launchTemplateName"].write(value.launchTemplateName)
-        try writer["overrides"].writeList(value.overrides, memberWritingClosure: BatchClientTypes.LaunchTemplateSpecificationOverride.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["version"].write(value.version)
+        try writer["minScaleDownDelayMinutes"].write(value.minScaleDownDelayMinutes)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.LaunchTemplateSpecification {
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.ComputeScalingPolicy {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.LaunchTemplateSpecification()
-        value.launchTemplateId = try reader["launchTemplateId"].readIfPresent()
-        value.launchTemplateName = try reader["launchTemplateName"].readIfPresent()
-        value.version = try reader["version"].readIfPresent()
-        value.overrides = try reader["overrides"].readListIfPresent(memberReadingClosure: BatchClientTypes.LaunchTemplateSpecificationOverride.read(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = BatchClientTypes.ComputeScalingPolicy()
+        value.minScaleDownDelayMinutes = try reader["minScaleDownDelayMinutes"].readIfPresent()
         return value
     }
 }
 
-extension BatchClientTypes.LaunchTemplateSpecificationOverride {
+extension BatchClientTypes.ConsumableResourceProperties {
 
-    static func write(value: BatchClientTypes.LaunchTemplateSpecificationOverride?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: BatchClientTypes.ConsumableResourceProperties?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["launchTemplateId"].write(value.launchTemplateId)
-        try writer["launchTemplateName"].write(value.launchTemplateName)
-        try writer["targetInstanceTypes"].writeList(value.targetInstanceTypes, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["version"].write(value.version)
+        try writer["consumableResourceList"].writeList(value.consumableResourceList, memberWritingClosure: BatchClientTypes.ConsumableResourceRequirement.write(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.LaunchTemplateSpecificationOverride {
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.ConsumableResourceProperties {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.LaunchTemplateSpecificationOverride()
-        value.launchTemplateId = try reader["launchTemplateId"].readIfPresent()
-        value.launchTemplateName = try reader["launchTemplateName"].readIfPresent()
-        value.version = try reader["version"].readIfPresent()
-        value.targetInstanceTypes = try reader["targetInstanceTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = BatchClientTypes.ConsumableResourceProperties()
+        value.consumableResourceList = try reader["consumableResourceList"].readListIfPresent(memberReadingClosure: BatchClientTypes.ConsumableResourceRequirement.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
 
-extension BatchClientTypes.JobDefinition {
+extension BatchClientTypes.ConsumableResourceRequirement {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.JobDefinition {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.JobDefinition()
-        value.jobDefinitionName = try reader["jobDefinitionName"].readIfPresent() ?? ""
-        value.jobDefinitionArn = try reader["jobDefinitionArn"].readIfPresent() ?? ""
-        value.revision = try reader["revision"].readIfPresent() ?? 0
-        value.status = try reader["status"].readIfPresent()
-        value.type = try reader["type"].readIfPresent() ?? ""
-        value.schedulingPriority = try reader["schedulingPriority"].readIfPresent()
-        value.parameters = try reader["parameters"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.retryStrategy = try reader["retryStrategy"].readIfPresent(with: BatchClientTypes.RetryStrategy.read(from:))
-        value.containerProperties = try reader["containerProperties"].readIfPresent(with: BatchClientTypes.ContainerProperties.read(from:))
-        value.timeout = try reader["timeout"].readIfPresent(with: BatchClientTypes.JobTimeout.read(from:))
-        value.nodeProperties = try reader["nodeProperties"].readIfPresent(with: BatchClientTypes.NodeProperties.read(from:))
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.propagateTags = try reader["propagateTags"].readIfPresent()
-        value.platformCapabilities = try reader["platformCapabilities"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<BatchClientTypes.PlatformCapability>().read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.ecsProperties = try reader["ecsProperties"].readIfPresent(with: BatchClientTypes.EcsProperties.read(from:))
-        value.eksProperties = try reader["eksProperties"].readIfPresent(with: BatchClientTypes.EksProperties.read(from:))
-        value.containerOrchestrationType = try reader["containerOrchestrationType"].readIfPresent()
-        return value
-    }
-}
-
-extension BatchClientTypes.EksProperties {
-
-    static func write(value: BatchClientTypes.EksProperties?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: BatchClientTypes.ConsumableResourceRequirement?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["podProperties"].write(value.podProperties, with: BatchClientTypes.EksPodProperties.write(value:to:))
+        try writer["consumableResource"].write(value.consumableResource)
+        try writer["quantity"].write(value.quantity)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.EksProperties {
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.ConsumableResourceRequirement {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.EksProperties()
-        value.podProperties = try reader["podProperties"].readIfPresent(with: BatchClientTypes.EksPodProperties.read(from:))
+        var value = BatchClientTypes.ConsumableResourceRequirement()
+        value.consumableResource = try reader["consumableResource"].readIfPresent()
+        value.quantity = try reader["quantity"].readIfPresent()
         return value
     }
 }
 
-extension BatchClientTypes.EksPodProperties {
+extension BatchClientTypes.ConsumableResourceSummary {
 
-    static func write(value: BatchClientTypes.EksPodProperties?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["containers"].writeList(value.containers, memberWritingClosure: BatchClientTypes.EksContainer.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["dnsPolicy"].write(value.dnsPolicy)
-        try writer["hostNetwork"].write(value.hostNetwork)
-        try writer["imagePullSecrets"].writeList(value.imagePullSecrets, memberWritingClosure: BatchClientTypes.ImagePullSecret.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["initContainers"].writeList(value.initContainers, memberWritingClosure: BatchClientTypes.EksContainer.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["metadata"].write(value.metadata, with: BatchClientTypes.EksMetadata.write(value:to:))
-        try writer["serviceAccountName"].write(value.serviceAccountName)
-        try writer["shareProcessNamespace"].write(value.shareProcessNamespace)
-        try writer["volumes"].writeList(value.volumes, memberWritingClosure: BatchClientTypes.EksVolume.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.EksPodProperties {
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.ConsumableResourceSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.EksPodProperties()
-        value.serviceAccountName = try reader["serviceAccountName"].readIfPresent()
-        value.hostNetwork = try reader["hostNetwork"].readIfPresent()
-        value.dnsPolicy = try reader["dnsPolicy"].readIfPresent()
-        value.imagePullSecrets = try reader["imagePullSecrets"].readListIfPresent(memberReadingClosure: BatchClientTypes.ImagePullSecret.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.containers = try reader["containers"].readListIfPresent(memberReadingClosure: BatchClientTypes.EksContainer.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.initContainers = try reader["initContainers"].readListIfPresent(memberReadingClosure: BatchClientTypes.EksContainer.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.volumes = try reader["volumes"].readListIfPresent(memberReadingClosure: BatchClientTypes.EksVolume.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.metadata = try reader["metadata"].readIfPresent(with: BatchClientTypes.EksMetadata.read(from:))
-        value.shareProcessNamespace = try reader["shareProcessNamespace"].readIfPresent()
+        var value = BatchClientTypes.ConsumableResourceSummary()
+        value.consumableResourceArn = try reader["consumableResourceArn"].readIfPresent() ?? ""
+        value.consumableResourceName = try reader["consumableResourceName"].readIfPresent() ?? ""
+        value.totalQuantity = try reader["totalQuantity"].readIfPresent()
+        value.inUseQuantity = try reader["inUseQuantity"].readIfPresent()
+        value.resourceType = try reader["resourceType"].readIfPresent()
         return value
     }
 }
 
-extension BatchClientTypes.EksMetadata {
+extension BatchClientTypes.ContainerDetail {
 
-    static func write(value: BatchClientTypes.EksMetadata?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["labels"].writeMap(value.labels, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.EksMetadata {
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.ContainerDetail {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.EksMetadata()
-        value.labels = try reader["labels"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension BatchClientTypes.EksVolume {
-
-    static func write(value: BatchClientTypes.EksVolume?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["emptyDir"].write(value.emptyDir, with: BatchClientTypes.EksEmptyDir.write(value:to:))
-        try writer["hostPath"].write(value.hostPath, with: BatchClientTypes.EksHostPath.write(value:to:))
-        try writer["name"].write(value.name)
-        try writer["secret"].write(value.secret, with: BatchClientTypes.EksSecret.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.EksVolume {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.EksVolume()
-        value.name = try reader["name"].readIfPresent() ?? ""
-        value.hostPath = try reader["hostPath"].readIfPresent(with: BatchClientTypes.EksHostPath.read(from:))
-        value.emptyDir = try reader["emptyDir"].readIfPresent(with: BatchClientTypes.EksEmptyDir.read(from:))
-        value.secret = try reader["secret"].readIfPresent(with: BatchClientTypes.EksSecret.read(from:))
-        return value
-    }
-}
-
-extension BatchClientTypes.EksSecret {
-
-    static func write(value: BatchClientTypes.EksSecret?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["optional"].write(value.`optional`)
-        try writer["secretName"].write(value.secretName)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.EksSecret {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.EksSecret()
-        value.secretName = try reader["secretName"].readIfPresent() ?? ""
-        value.`optional` = try reader["optional"].readIfPresent()
-        return value
-    }
-}
-
-extension BatchClientTypes.EksEmptyDir {
-
-    static func write(value: BatchClientTypes.EksEmptyDir?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["medium"].write(value.medium)
-        try writer["sizeLimit"].write(value.sizeLimit)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.EksEmptyDir {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.EksEmptyDir()
-        value.medium = try reader["medium"].readIfPresent()
-        value.sizeLimit = try reader["sizeLimit"].readIfPresent()
-        return value
-    }
-}
-
-extension BatchClientTypes.EksHostPath {
-
-    static func write(value: BatchClientTypes.EksHostPath?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["path"].write(value.path)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.EksHostPath {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.EksHostPath()
-        value.path = try reader["path"].readIfPresent()
-        return value
-    }
-}
-
-extension BatchClientTypes.EksContainer {
-
-    static func write(value: BatchClientTypes.EksContainer?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["args"].writeList(value.args, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["command"].writeList(value.command, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["env"].writeList(value.env, memberWritingClosure: BatchClientTypes.EksContainerEnvironmentVariable.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["image"].write(value.image)
-        try writer["imagePullPolicy"].write(value.imagePullPolicy)
-        try writer["name"].write(value.name)
-        try writer["resources"].write(value.resources, with: BatchClientTypes.EksContainerResourceRequirements.write(value:to:))
-        try writer["securityContext"].write(value.securityContext, with: BatchClientTypes.EksContainerSecurityContext.write(value:to:))
-        try writer["volumeMounts"].writeList(value.volumeMounts, memberWritingClosure: BatchClientTypes.EksContainerVolumeMount.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.EksContainer {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.EksContainer()
-        value.name = try reader["name"].readIfPresent()
-        value.image = try reader["image"].readIfPresent() ?? ""
-        value.imagePullPolicy = try reader["imagePullPolicy"].readIfPresent()
+        var value = BatchClientTypes.ContainerDetail()
+        value.image = try reader["image"].readIfPresent()
+        value.vcpus = try reader["vcpus"].readIfPresent()
+        value.memory = try reader["memory"].readIfPresent()
         value.command = try reader["command"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.args = try reader["args"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.env = try reader["env"].readListIfPresent(memberReadingClosure: BatchClientTypes.EksContainerEnvironmentVariable.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.resources = try reader["resources"].readIfPresent(with: BatchClientTypes.EksContainerResourceRequirements.read(from:))
-        value.volumeMounts = try reader["volumeMounts"].readListIfPresent(memberReadingClosure: BatchClientTypes.EksContainerVolumeMount.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.securityContext = try reader["securityContext"].readIfPresent(with: BatchClientTypes.EksContainerSecurityContext.read(from:))
-        return value
-    }
-}
-
-extension BatchClientTypes.EksContainerSecurityContext {
-
-    static func write(value: BatchClientTypes.EksContainerSecurityContext?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["allowPrivilegeEscalation"].write(value.allowPrivilegeEscalation)
-        try writer["privileged"].write(value.privileged)
-        try writer["readOnlyRootFilesystem"].write(value.readOnlyRootFilesystem)
-        try writer["runAsGroup"].write(value.runAsGroup)
-        try writer["runAsNonRoot"].write(value.runAsNonRoot)
-        try writer["runAsUser"].write(value.runAsUser)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.EksContainerSecurityContext {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.EksContainerSecurityContext()
-        value.runAsUser = try reader["runAsUser"].readIfPresent()
-        value.runAsGroup = try reader["runAsGroup"].readIfPresent()
-        value.privileged = try reader["privileged"].readIfPresent()
-        value.allowPrivilegeEscalation = try reader["allowPrivilegeEscalation"].readIfPresent()
-        value.readOnlyRootFilesystem = try reader["readOnlyRootFilesystem"].readIfPresent()
-        value.runAsNonRoot = try reader["runAsNonRoot"].readIfPresent()
-        return value
-    }
-}
-
-extension BatchClientTypes.EksContainerVolumeMount {
-
-    static func write(value: BatchClientTypes.EksContainerVolumeMount?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["mountPath"].write(value.mountPath)
-        try writer["name"].write(value.name)
-        try writer["readOnly"].write(value.readOnly)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.EksContainerVolumeMount {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.EksContainerVolumeMount()
-        value.name = try reader["name"].readIfPresent()
-        value.mountPath = try reader["mountPath"].readIfPresent()
-        value.readOnly = try reader["readOnly"].readIfPresent()
-        return value
-    }
-}
-
-extension BatchClientTypes.EksContainerResourceRequirements {
-
-    static func write(value: BatchClientTypes.EksContainerResourceRequirements?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["limits"].writeMap(value.limits, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["requests"].writeMap(value.requests, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.EksContainerResourceRequirements {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.EksContainerResourceRequirements()
-        value.limits = try reader["limits"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.requests = try reader["requests"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension BatchClientTypes.EksContainerEnvironmentVariable {
-
-    static func write(value: BatchClientTypes.EksContainerEnvironmentVariable?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["name"].write(value.name)
-        try writer["value"].write(value.value)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.EksContainerEnvironmentVariable {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.EksContainerEnvironmentVariable()
-        value.name = try reader["name"].readIfPresent() ?? ""
-        value.value = try reader["value"].readIfPresent()
-        return value
-    }
-}
-
-extension BatchClientTypes.ImagePullSecret {
-
-    static func write(value: BatchClientTypes.ImagePullSecret?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["name"].write(value.name)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.ImagePullSecret {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.ImagePullSecret()
-        value.name = try reader["name"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension BatchClientTypes.EcsProperties {
-
-    static func write(value: BatchClientTypes.EcsProperties?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["taskProperties"].writeList(value.taskProperties, memberWritingClosure: BatchClientTypes.EcsTaskProperties.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.EcsProperties {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.EcsProperties()
-        value.taskProperties = try reader["taskProperties"].readListIfPresent(memberReadingClosure: BatchClientTypes.EcsTaskProperties.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        return value
-    }
-}
-
-extension BatchClientTypes.EcsTaskProperties {
-
-    static func write(value: BatchClientTypes.EcsTaskProperties?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["containers"].writeList(value.containers, memberWritingClosure: BatchClientTypes.TaskContainerProperties.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["ephemeralStorage"].write(value.ephemeralStorage, with: BatchClientTypes.EphemeralStorage.write(value:to:))
-        try writer["executionRoleArn"].write(value.executionRoleArn)
-        try writer["ipcMode"].write(value.ipcMode)
-        try writer["networkConfiguration"].write(value.networkConfiguration, with: BatchClientTypes.NetworkConfiguration.write(value:to:))
-        try writer["pidMode"].write(value.pidMode)
-        try writer["platformVersion"].write(value.platformVersion)
-        try writer["runtimePlatform"].write(value.runtimePlatform, with: BatchClientTypes.RuntimePlatform.write(value:to:))
-        try writer["taskRoleArn"].write(value.taskRoleArn)
-        try writer["volumes"].writeList(value.volumes, memberWritingClosure: BatchClientTypes.Volume.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.EcsTaskProperties {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.EcsTaskProperties()
-        value.containers = try reader["containers"].readListIfPresent(memberReadingClosure: BatchClientTypes.TaskContainerProperties.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.ephemeralStorage = try reader["ephemeralStorage"].readIfPresent(with: BatchClientTypes.EphemeralStorage.read(from:))
+        value.jobRoleArn = try reader["jobRoleArn"].readIfPresent()
         value.executionRoleArn = try reader["executionRoleArn"].readIfPresent()
-        value.platformVersion = try reader["platformVersion"].readIfPresent()
-        value.ipcMode = try reader["ipcMode"].readIfPresent()
-        value.taskRoleArn = try reader["taskRoleArn"].readIfPresent()
-        value.pidMode = try reader["pidMode"].readIfPresent()
-        value.networkConfiguration = try reader["networkConfiguration"].readIfPresent(with: BatchClientTypes.NetworkConfiguration.read(from:))
-        value.runtimePlatform = try reader["runtimePlatform"].readIfPresent(with: BatchClientTypes.RuntimePlatform.read(from:))
         value.volumes = try reader["volumes"].readListIfPresent(memberReadingClosure: BatchClientTypes.Volume.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension BatchClientTypes.Volume {
-
-    static func write(value: BatchClientTypes.Volume?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["efsVolumeConfiguration"].write(value.efsVolumeConfiguration, with: BatchClientTypes.EFSVolumeConfiguration.write(value:to:))
-        try writer["host"].write(value.host, with: BatchClientTypes.Host.write(value:to:))
-        try writer["name"].write(value.name)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.Volume {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.Volume()
-        value.host = try reader["host"].readIfPresent(with: BatchClientTypes.Host.read(from:))
-        value.name = try reader["name"].readIfPresent()
-        value.efsVolumeConfiguration = try reader["efsVolumeConfiguration"].readIfPresent(with: BatchClientTypes.EFSVolumeConfiguration.read(from:))
-        return value
-    }
-}
-
-extension BatchClientTypes.EFSVolumeConfiguration {
-
-    static func write(value: BatchClientTypes.EFSVolumeConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["authorizationConfig"].write(value.authorizationConfig, with: BatchClientTypes.EFSAuthorizationConfig.write(value:to:))
-        try writer["fileSystemId"].write(value.fileSystemId)
-        try writer["rootDirectory"].write(value.rootDirectory)
-        try writer["transitEncryption"].write(value.transitEncryption)
-        try writer["transitEncryptionPort"].write(value.transitEncryptionPort)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.EFSVolumeConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.EFSVolumeConfiguration()
-        value.fileSystemId = try reader["fileSystemId"].readIfPresent() ?? ""
-        value.rootDirectory = try reader["rootDirectory"].readIfPresent()
-        value.transitEncryption = try reader["transitEncryption"].readIfPresent()
-        value.transitEncryptionPort = try reader["transitEncryptionPort"].readIfPresent()
-        value.authorizationConfig = try reader["authorizationConfig"].readIfPresent(with: BatchClientTypes.EFSAuthorizationConfig.read(from:))
-        return value
-    }
-}
-
-extension BatchClientTypes.EFSAuthorizationConfig {
-
-    static func write(value: BatchClientTypes.EFSAuthorizationConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["accessPointId"].write(value.accessPointId)
-        try writer["iam"].write(value.iam)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.EFSAuthorizationConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.EFSAuthorizationConfig()
-        value.accessPointId = try reader["accessPointId"].readIfPresent()
-        value.iam = try reader["iam"].readIfPresent()
-        return value
-    }
-}
-
-extension BatchClientTypes.Host {
-
-    static func write(value: BatchClientTypes.Host?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["sourcePath"].write(value.sourcePath)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.Host {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.Host()
-        value.sourcePath = try reader["sourcePath"].readIfPresent()
-        return value
-    }
-}
-
-extension BatchClientTypes.RuntimePlatform {
-
-    static func write(value: BatchClientTypes.RuntimePlatform?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["cpuArchitecture"].write(value.cpuArchitecture)
-        try writer["operatingSystemFamily"].write(value.operatingSystemFamily)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.RuntimePlatform {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.RuntimePlatform()
-        value.operatingSystemFamily = try reader["operatingSystemFamily"].readIfPresent()
-        value.cpuArchitecture = try reader["cpuArchitecture"].readIfPresent()
-        return value
-    }
-}
-
-extension BatchClientTypes.NetworkConfiguration {
-
-    static func write(value: BatchClientTypes.NetworkConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["assignPublicIp"].write(value.assignPublicIp)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.NetworkConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.NetworkConfiguration()
-        value.assignPublicIp = try reader["assignPublicIp"].readIfPresent()
-        return value
-    }
-}
-
-extension BatchClientTypes.EphemeralStorage {
-
-    static func write(value: BatchClientTypes.EphemeralStorage?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["sizeInGiB"].write(value.sizeInGiB)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.EphemeralStorage {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.EphemeralStorage()
-        value.sizeInGiB = try reader["sizeInGiB"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension BatchClientTypes.TaskContainerProperties {
-
-    static func write(value: BatchClientTypes.TaskContainerProperties?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["command"].writeList(value.command, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["dependsOn"].writeList(value.dependsOn, memberWritingClosure: BatchClientTypes.TaskContainerDependency.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["environment"].writeList(value.environment, memberWritingClosure: BatchClientTypes.KeyValuePair.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["essential"].write(value.essential)
-        try writer["image"].write(value.image)
-        try writer["linuxParameters"].write(value.linuxParameters, with: BatchClientTypes.LinuxParameters.write(value:to:))
-        try writer["logConfiguration"].write(value.logConfiguration, with: BatchClientTypes.LogConfiguration.write(value:to:))
-        try writer["mountPoints"].writeList(value.mountPoints, memberWritingClosure: BatchClientTypes.MountPoint.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["name"].write(value.name)
-        try writer["privileged"].write(value.privileged)
-        try writer["readonlyRootFilesystem"].write(value.readonlyRootFilesystem)
-        try writer["repositoryCredentials"].write(value.repositoryCredentials, with: BatchClientTypes.RepositoryCredentials.write(value:to:))
-        try writer["resourceRequirements"].writeList(value.resourceRequirements, memberWritingClosure: BatchClientTypes.ResourceRequirement.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["secrets"].writeList(value.secrets, memberWritingClosure: BatchClientTypes.Secret.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["ulimits"].writeList(value.ulimits, memberWritingClosure: BatchClientTypes.Ulimit.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["user"].write(value.user)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.TaskContainerProperties {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.TaskContainerProperties()
-        value.command = try reader["command"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.dependsOn = try reader["dependsOn"].readListIfPresent(memberReadingClosure: BatchClientTypes.TaskContainerDependency.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.environment = try reader["environment"].readListIfPresent(memberReadingClosure: BatchClientTypes.KeyValuePair.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.essential = try reader["essential"].readIfPresent()
-        value.image = try reader["image"].readIfPresent() ?? ""
+        value.mountPoints = try reader["mountPoints"].readListIfPresent(memberReadingClosure: BatchClientTypes.MountPoint.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.readonlyRootFilesystem = try reader["readonlyRootFilesystem"].readIfPresent()
+        value.ulimits = try reader["ulimits"].readListIfPresent(memberReadingClosure: BatchClientTypes.Ulimit.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.privileged = try reader["privileged"].readIfPresent()
+        value.user = try reader["user"].readIfPresent()
+        value.exitCode = try reader["exitCode"].readIfPresent()
+        value.reason = try reader["reason"].readIfPresent()
+        value.containerInstanceArn = try reader["containerInstanceArn"].readIfPresent()
+        value.taskArn = try reader["taskArn"].readIfPresent()
+        value.logStreamName = try reader["logStreamName"].readIfPresent()
+        value.instanceType = try reader["instanceType"].readIfPresent()
+        value.networkInterfaces = try reader["networkInterfaces"].readListIfPresent(memberReadingClosure: BatchClientTypes.NetworkInterface.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.resourceRequirements = try reader["resourceRequirements"].readListIfPresent(memberReadingClosure: BatchClientTypes.ResourceRequirement.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.linuxParameters = try reader["linuxParameters"].readIfPresent(with: BatchClientTypes.LinuxParameters.read(from:))
         value.logConfiguration = try reader["logConfiguration"].readIfPresent(with: BatchClientTypes.LogConfiguration.read(from:))
-        value.mountPoints = try reader["mountPoints"].readListIfPresent(memberReadingClosure: BatchClientTypes.MountPoint.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.name = try reader["name"].readIfPresent()
-        value.privileged = try reader["privileged"].readIfPresent()
-        value.readonlyRootFilesystem = try reader["readonlyRootFilesystem"].readIfPresent()
-        value.repositoryCredentials = try reader["repositoryCredentials"].readIfPresent(with: BatchClientTypes.RepositoryCredentials.read(from:))
-        value.resourceRequirements = try reader["resourceRequirements"].readListIfPresent(memberReadingClosure: BatchClientTypes.ResourceRequirement.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.secrets = try reader["secrets"].readListIfPresent(memberReadingClosure: BatchClientTypes.Secret.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.ulimits = try reader["ulimits"].readListIfPresent(memberReadingClosure: BatchClientTypes.Ulimit.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.user = try reader["user"].readIfPresent()
+        value.networkConfiguration = try reader["networkConfiguration"].readIfPresent(with: BatchClientTypes.NetworkConfiguration.read(from:))
+        value.fargatePlatformConfiguration = try reader["fargatePlatformConfiguration"].readIfPresent(with: BatchClientTypes.FargatePlatformConfiguration.read(from:))
+        value.ephemeralStorage = try reader["ephemeralStorage"].readIfPresent(with: BatchClientTypes.EphemeralStorage.read(from:))
+        value.runtimePlatform = try reader["runtimePlatform"].readIfPresent(with: BatchClientTypes.RuntimePlatform.read(from:))
+        value.repositoryCredentials = try reader["repositoryCredentials"].readIfPresent(with: BatchClientTypes.RepositoryCredentials.read(from:))
+        value.enableExecuteCommand = try reader["enableExecuteCommand"].readIfPresent()
         return value
     }
 }
 
-extension BatchClientTypes.Ulimit {
+extension BatchClientTypes.ContainerOverrides {
 
-    static func write(value: BatchClientTypes.Ulimit?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: BatchClientTypes.ContainerOverrides?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["hardLimit"].write(value.hardLimit)
-        try writer["name"].write(value.name)
-        try writer["softLimit"].write(value.softLimit)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.Ulimit {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.Ulimit()
-        value.hardLimit = try reader["hardLimit"].readIfPresent() ?? 0
-        value.name = try reader["name"].readIfPresent() ?? ""
-        value.softLimit = try reader["softLimit"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension BatchClientTypes.Secret {
-
-    static func write(value: BatchClientTypes.Secret?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["name"].write(value.name)
-        try writer["valueFrom"].write(value.valueFrom)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.Secret {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.Secret()
-        value.name = try reader["name"].readIfPresent() ?? ""
-        value.valueFrom = try reader["valueFrom"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension BatchClientTypes.ResourceRequirement {
-
-    static func write(value: BatchClientTypes.ResourceRequirement?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["type"].write(value.type)
-        try writer["value"].write(value.value)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.ResourceRequirement {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.ResourceRequirement()
-        value.value = try reader["value"].readIfPresent() ?? ""
-        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension BatchClientTypes.RepositoryCredentials {
-
-    static func write(value: BatchClientTypes.RepositoryCredentials?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["credentialsParameter"].write(value.credentialsParameter)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.RepositoryCredentials {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.RepositoryCredentials()
-        value.credentialsParameter = try reader["credentialsParameter"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension BatchClientTypes.MountPoint {
-
-    static func write(value: BatchClientTypes.MountPoint?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["containerPath"].write(value.containerPath)
-        try writer["readOnly"].write(value.readOnly)
-        try writer["sourceVolume"].write(value.sourceVolume)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.MountPoint {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.MountPoint()
-        value.containerPath = try reader["containerPath"].readIfPresent()
-        value.readOnly = try reader["readOnly"].readIfPresent()
-        value.sourceVolume = try reader["sourceVolume"].readIfPresent()
-        return value
-    }
-}
-
-extension BatchClientTypes.LogConfiguration {
-
-    static func write(value: BatchClientTypes.LogConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["logDriver"].write(value.logDriver)
-        try writer["options"].writeMap(value.options, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["secretOptions"].writeList(value.secretOptions, memberWritingClosure: BatchClientTypes.Secret.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.LogConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.LogConfiguration()
-        value.logDriver = try reader["logDriver"].readIfPresent() ?? .sdkUnknown("")
-        value.options = try reader["options"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.secretOptions = try reader["secretOptions"].readListIfPresent(memberReadingClosure: BatchClientTypes.Secret.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension BatchClientTypes.LinuxParameters {
-
-    static func write(value: BatchClientTypes.LinuxParameters?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["devices"].writeList(value.devices, memberWritingClosure: BatchClientTypes.Device.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["initProcessEnabled"].write(value.initProcessEnabled)
-        try writer["maxSwap"].write(value.maxSwap)
-        try writer["sharedMemorySize"].write(value.sharedMemorySize)
-        try writer["swappiness"].write(value.swappiness)
-        try writer["tmpfs"].writeList(value.tmpfs, memberWritingClosure: BatchClientTypes.Tmpfs.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.LinuxParameters {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.LinuxParameters()
-        value.devices = try reader["devices"].readListIfPresent(memberReadingClosure: BatchClientTypes.Device.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.initProcessEnabled = try reader["initProcessEnabled"].readIfPresent()
-        value.sharedMemorySize = try reader["sharedMemorySize"].readIfPresent()
-        value.tmpfs = try reader["tmpfs"].readListIfPresent(memberReadingClosure: BatchClientTypes.Tmpfs.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.maxSwap = try reader["maxSwap"].readIfPresent()
-        value.swappiness = try reader["swappiness"].readIfPresent()
-        return value
-    }
-}
-
-extension BatchClientTypes.Tmpfs {
-
-    static func write(value: BatchClientTypes.Tmpfs?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["containerPath"].write(value.containerPath)
-        try writer["mountOptions"].writeList(value.mountOptions, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["size"].write(value.size)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.Tmpfs {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.Tmpfs()
-        value.containerPath = try reader["containerPath"].readIfPresent() ?? ""
-        value.size = try reader["size"].readIfPresent() ?? 0
-        value.mountOptions = try reader["mountOptions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension BatchClientTypes.Device {
-
-    static func write(value: BatchClientTypes.Device?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["containerPath"].write(value.containerPath)
-        try writer["hostPath"].write(value.hostPath)
-        try writer["permissions"].writeList(value.permissions, memberWritingClosure: SmithyReadWrite.WritingClosureBox<BatchClientTypes.DeviceCgroupPermission>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.Device {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.Device()
-        value.hostPath = try reader["hostPath"].readIfPresent() ?? ""
-        value.containerPath = try reader["containerPath"].readIfPresent()
-        value.permissions = try reader["permissions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<BatchClientTypes.DeviceCgroupPermission>().read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension BatchClientTypes.KeyValuePair {
-
-    static func write(value: BatchClientTypes.KeyValuePair?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["name"].write(value.name)
-        try writer["value"].write(value.value)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.KeyValuePair {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.KeyValuePair()
-        value.name = try reader["name"].readIfPresent()
-        value.value = try reader["value"].readIfPresent()
-        return value
-    }
-}
-
-extension BatchClientTypes.TaskContainerDependency {
-
-    static func write(value: BatchClientTypes.TaskContainerDependency?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["condition"].write(value.condition)
-        try writer["containerName"].write(value.containerName)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.TaskContainerDependency {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.TaskContainerDependency()
-        value.containerName = try reader["containerName"].readIfPresent()
-        value.condition = try reader["condition"].readIfPresent()
-        return value
-    }
-}
-
-extension BatchClientTypes.NodeProperties {
-
-    static func write(value: BatchClientTypes.NodeProperties?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["mainNode"].write(value.mainNode)
-        try writer["nodeRangeProperties"].writeList(value.nodeRangeProperties, memberWritingClosure: BatchClientTypes.NodeRangeProperty.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["numNodes"].write(value.numNodes)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.NodeProperties {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.NodeProperties()
-        value.numNodes = try reader["numNodes"].readIfPresent() ?? 0
-        value.mainNode = try reader["mainNode"].readIfPresent() ?? 0
-        value.nodeRangeProperties = try reader["nodeRangeProperties"].readListIfPresent(memberReadingClosure: BatchClientTypes.NodeRangeProperty.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        return value
-    }
-}
-
-extension BatchClientTypes.NodeRangeProperty {
-
-    static func write(value: BatchClientTypes.NodeRangeProperty?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["container"].write(value.container, with: BatchClientTypes.ContainerProperties.write(value:to:))
-        try writer["ecsProperties"].write(value.ecsProperties, with: BatchClientTypes.EcsProperties.write(value:to:))
-        try writer["eksProperties"].write(value.eksProperties, with: BatchClientTypes.EksProperties.write(value:to:))
-        try writer["instanceTypes"].writeList(value.instanceTypes, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["targetNodes"].write(value.targetNodes)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.NodeRangeProperty {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.NodeRangeProperty()
-        value.targetNodes = try reader["targetNodes"].readIfPresent() ?? ""
-        value.container = try reader["container"].readIfPresent(with: BatchClientTypes.ContainerProperties.read(from:))
-        value.instanceTypes = try reader["instanceTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.ecsProperties = try reader["ecsProperties"].readIfPresent(with: BatchClientTypes.EcsProperties.read(from:))
-        value.eksProperties = try reader["eksProperties"].readIfPresent(with: BatchClientTypes.EksProperties.read(from:))
-        return value
+        try writer["command"].writeList(value.command, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["environment"].writeList(value.environment, memberWritingClosure: BatchClientTypes.KeyValuePair.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["instanceType"].write(value.instanceType)
+        try writer["memory"].write(value.memory)
+        try writer["resourceRequirements"].writeList(value.resourceRequirements, memberWritingClosure: BatchClientTypes.ResourceRequirement.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["vcpus"].write(value.vcpus)
     }
 }
 
@@ -6936,6 +10557,7 @@ extension BatchClientTypes.ContainerProperties {
     static func write(value: BatchClientTypes.ContainerProperties?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["command"].writeList(value.command, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["enableExecuteCommand"].write(value.enableExecuteCommand)
         try writer["environment"].writeList(value.environment, memberWritingClosure: BatchClientTypes.KeyValuePair.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["ephemeralStorage"].write(value.ephemeralStorage, with: BatchClientTypes.EphemeralStorage.write(value:to:))
         try writer["executionRoleArn"].write(value.executionRoleArn)
@@ -6983,6 +10605,7 @@ extension BatchClientTypes.ContainerProperties {
         value.secrets = try reader["secrets"].readListIfPresent(memberReadingClosure: BatchClientTypes.Secret.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.networkConfiguration = try reader["networkConfiguration"].readIfPresent(with: BatchClientTypes.NetworkConfiguration.read(from:))
         value.fargatePlatformConfiguration = try reader["fargatePlatformConfiguration"].readIfPresent(with: BatchClientTypes.FargatePlatformConfiguration.read(from:))
+        value.enableExecuteCommand = try reader["enableExecuteCommand"].readIfPresent()
         value.ephemeralStorage = try reader["ephemeralStorage"].readIfPresent(with: BatchClientTypes.EphemeralStorage.read(from:))
         value.runtimePlatform = try reader["runtimePlatform"].readIfPresent(with: BatchClientTypes.RuntimePlatform.read(from:))
         value.repositoryCredentials = try reader["repositoryCredentials"].readIfPresent(with: BatchClientTypes.RepositoryCredentials.read(from:))
@@ -6990,49 +10613,637 @@ extension BatchClientTypes.ContainerProperties {
     }
 }
 
-extension BatchClientTypes.FargatePlatformConfiguration {
+extension BatchClientTypes.ContainerSummary {
 
-    static func write(value: BatchClientTypes.FargatePlatformConfiguration?, to writer: SmithyJSON.Writer) throws {
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.ContainerSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.ContainerSummary()
+        value.exitCode = try reader["exitCode"].readIfPresent()
+        value.reason = try reader["reason"].readIfPresent()
+        return value
+    }
+}
+
+extension BatchClientTypes.Device {
+
+    static func write(value: BatchClientTypes.Device?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["platformVersion"].write(value.platformVersion)
+        try writer["containerPath"].write(value.containerPath)
+        try writer["hostPath"].write(value.hostPath)
+        try writer["permissions"].writeList(value.permissions, memberWritingClosure: SmithyReadWrite.WritingClosureBox<BatchClientTypes.DeviceCgroupPermission>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.FargatePlatformConfiguration {
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.Device {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.FargatePlatformConfiguration()
+        var value = BatchClientTypes.Device()
+        value.hostPath = try reader["hostPath"].readIfPresent() ?? ""
+        value.containerPath = try reader["containerPath"].readIfPresent()
+        value.permissions = try reader["permissions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<BatchClientTypes.DeviceCgroupPermission>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension BatchClientTypes.Ec2Configuration {
+
+    static func write(value: BatchClientTypes.Ec2Configuration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["batchImageStatus"].write(value.batchImageStatus)
+        try writer["imageIdOverride"].write(value.imageIdOverride)
+        try writer["imageKubernetesVersion"].write(value.imageKubernetesVersion)
+        try writer["imageType"].write(value.imageType)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.Ec2Configuration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.Ec2Configuration()
+        value.imageType = try reader["imageType"].readIfPresent() ?? ""
+        value.imageIdOverride = try reader["imageIdOverride"].readIfPresent()
+        value.batchImageStatus = try reader["batchImageStatus"].readIfPresent()
+        value.imageKubernetesVersion = try reader["imageKubernetesVersion"].readIfPresent()
+        return value
+    }
+}
+
+extension BatchClientTypes.EcsProperties {
+
+    static func write(value: BatchClientTypes.EcsProperties?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["taskProperties"].writeList(value.taskProperties, memberWritingClosure: BatchClientTypes.EcsTaskProperties.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.EcsProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.EcsProperties()
+        value.taskProperties = try reader["taskProperties"].readListIfPresent(memberReadingClosure: BatchClientTypes.EcsTaskProperties.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension BatchClientTypes.EcsPropertiesDetail {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.EcsPropertiesDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.EcsPropertiesDetail()
+        value.taskProperties = try reader["taskProperties"].readListIfPresent(memberReadingClosure: BatchClientTypes.EcsTaskDetails.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension BatchClientTypes.EcsPropertiesOverride {
+
+    static func write(value: BatchClientTypes.EcsPropertiesOverride?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["taskProperties"].writeList(value.taskProperties, memberWritingClosure: BatchClientTypes.TaskPropertiesOverride.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension BatchClientTypes.EcsSettings {
+
+    static func write(value: BatchClientTypes.EcsSettings?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["containerInsights"].write(value.containerInsights)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.EcsSettings {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.EcsSettings()
+        value.containerInsights = try reader["containerInsights"].readIfPresent()
+        return value
+    }
+}
+
+extension BatchClientTypes.EcsTaskDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.EcsTaskDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.EcsTaskDetails()
+        value.containers = try reader["containers"].readListIfPresent(memberReadingClosure: BatchClientTypes.TaskContainerDetails.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.containerInstanceArn = try reader["containerInstanceArn"].readIfPresent()
+        value.taskArn = try reader["taskArn"].readIfPresent()
+        value.ephemeralStorage = try reader["ephemeralStorage"].readIfPresent(with: BatchClientTypes.EphemeralStorage.read(from:))
+        value.executionRoleArn = try reader["executionRoleArn"].readIfPresent()
         value.platformVersion = try reader["platformVersion"].readIfPresent()
+        value.ipcMode = try reader["ipcMode"].readIfPresent()
+        value.taskRoleArn = try reader["taskRoleArn"].readIfPresent()
+        value.pidMode = try reader["pidMode"].readIfPresent()
+        value.networkConfiguration = try reader["networkConfiguration"].readIfPresent(with: BatchClientTypes.NetworkConfiguration.read(from:))
+        value.runtimePlatform = try reader["runtimePlatform"].readIfPresent(with: BatchClientTypes.RuntimePlatform.read(from:))
+        value.volumes = try reader["volumes"].readListIfPresent(memberReadingClosure: BatchClientTypes.Volume.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.enableExecuteCommand = try reader["enableExecuteCommand"].readIfPresent()
+        value.networkMode = try reader["networkMode"].readIfPresent()
         return value
     }
 }
 
-extension BatchClientTypes.JobTimeout {
+extension BatchClientTypes.EcsTaskProperties {
 
-    static func write(value: BatchClientTypes.JobTimeout?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: BatchClientTypes.EcsTaskProperties?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["attemptDurationSeconds"].write(value.attemptDurationSeconds)
+        try writer["containers"].writeList(value.containers, memberWritingClosure: BatchClientTypes.TaskContainerProperties.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["enableExecuteCommand"].write(value.enableExecuteCommand)
+        try writer["ephemeralStorage"].write(value.ephemeralStorage, with: BatchClientTypes.EphemeralStorage.write(value:to:))
+        try writer["executionRoleArn"].write(value.executionRoleArn)
+        try writer["ipcMode"].write(value.ipcMode)
+        try writer["networkConfiguration"].write(value.networkConfiguration, with: BatchClientTypes.NetworkConfiguration.write(value:to:))
+        try writer["networkMode"].write(value.networkMode)
+        try writer["pidMode"].write(value.pidMode)
+        try writer["platformVersion"].write(value.platformVersion)
+        try writer["runtimePlatform"].write(value.runtimePlatform, with: BatchClientTypes.RuntimePlatform.write(value:to:))
+        try writer["taskRoleArn"].write(value.taskRoleArn)
+        try writer["volumes"].writeList(value.volumes, memberWritingClosure: BatchClientTypes.Volume.write(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.JobTimeout {
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.EcsTaskProperties {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.JobTimeout()
-        value.attemptDurationSeconds = try reader["attemptDurationSeconds"].readIfPresent()
+        var value = BatchClientTypes.EcsTaskProperties()
+        value.containers = try reader["containers"].readListIfPresent(memberReadingClosure: BatchClientTypes.TaskContainerProperties.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.ephemeralStorage = try reader["ephemeralStorage"].readIfPresent(with: BatchClientTypes.EphemeralStorage.read(from:))
+        value.executionRoleArn = try reader["executionRoleArn"].readIfPresent()
+        value.platformVersion = try reader["platformVersion"].readIfPresent()
+        value.ipcMode = try reader["ipcMode"].readIfPresent()
+        value.taskRoleArn = try reader["taskRoleArn"].readIfPresent()
+        value.pidMode = try reader["pidMode"].readIfPresent()
+        value.networkConfiguration = try reader["networkConfiguration"].readIfPresent(with: BatchClientTypes.NetworkConfiguration.read(from:))
+        value.runtimePlatform = try reader["runtimePlatform"].readIfPresent(with: BatchClientTypes.RuntimePlatform.read(from:))
+        value.volumes = try reader["volumes"].readListIfPresent(memberReadingClosure: BatchClientTypes.Volume.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.enableExecuteCommand = try reader["enableExecuteCommand"].readIfPresent()
+        value.networkMode = try reader["networkMode"].readIfPresent()
         return value
     }
 }
 
-extension BatchClientTypes.RetryStrategy {
+extension BatchClientTypes.EFSAuthorizationConfig {
 
-    static func write(value: BatchClientTypes.RetryStrategy?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: BatchClientTypes.EFSAuthorizationConfig?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["attempts"].write(value.attempts)
-        try writer["evaluateOnExit"].writeList(value.evaluateOnExit, memberWritingClosure: BatchClientTypes.EvaluateOnExit.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["accessPointId"].write(value.accessPointId)
+        try writer["iam"].write(value.iam)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.RetryStrategy {
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.EFSAuthorizationConfig {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.RetryStrategy()
-        value.attempts = try reader["attempts"].readIfPresent()
-        value.evaluateOnExit = try reader["evaluateOnExit"].readListIfPresent(memberReadingClosure: BatchClientTypes.EvaluateOnExit.read(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = BatchClientTypes.EFSAuthorizationConfig()
+        value.accessPointId = try reader["accessPointId"].readIfPresent()
+        value.iam = try reader["iam"].readIfPresent()
+        return value
+    }
+}
+
+extension BatchClientTypes.EFSVolumeConfiguration {
+
+    static func write(value: BatchClientTypes.EFSVolumeConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["authorizationConfig"].write(value.authorizationConfig, with: BatchClientTypes.EFSAuthorizationConfig.write(value:to:))
+        try writer["fileSystemId"].write(value.fileSystemId)
+        try writer["rootDirectory"].write(value.rootDirectory)
+        try writer["transitEncryption"].write(value.transitEncryption)
+        try writer["transitEncryptionPort"].write(value.transitEncryptionPort)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.EFSVolumeConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.EFSVolumeConfiguration()
+        value.fileSystemId = try reader["fileSystemId"].readIfPresent() ?? ""
+        value.rootDirectory = try reader["rootDirectory"].readIfPresent()
+        value.transitEncryption = try reader["transitEncryption"].readIfPresent()
+        value.transitEncryptionPort = try reader["transitEncryptionPort"].readIfPresent()
+        value.authorizationConfig = try reader["authorizationConfig"].readIfPresent(with: BatchClientTypes.EFSAuthorizationConfig.read(from:))
+        return value
+    }
+}
+
+extension BatchClientTypes.EksAccessEntry {
+
+    static func write(value: BatchClientTypes.EksAccessEntry?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["desiredState"].write(value.desiredState)
+        try writer["status"].write(value.status)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.EksAccessEntry {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.EksAccessEntry()
+        value.desiredState = try reader["desiredState"].readIfPresent() ?? .sdkUnknown("")
+        value.status = try reader["status"].readIfPresent()
+        return value
+    }
+}
+
+extension BatchClientTypes.EksAttemptContainerDetail {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.EksAttemptContainerDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.EksAttemptContainerDetail()
+        value.name = try reader["name"].readIfPresent()
+        value.containerID = try reader["containerID"].readIfPresent()
+        value.exitCode = try reader["exitCode"].readIfPresent()
+        value.reason = try reader["reason"].readIfPresent()
+        return value
+    }
+}
+
+extension BatchClientTypes.EksAttemptDetail {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.EksAttemptDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.EksAttemptDetail()
+        value.containers = try reader["containers"].readListIfPresent(memberReadingClosure: BatchClientTypes.EksAttemptContainerDetail.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.initContainers = try reader["initContainers"].readListIfPresent(memberReadingClosure: BatchClientTypes.EksAttemptContainerDetail.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.eksClusterArn = try reader["eksClusterArn"].readIfPresent()
+        value.podName = try reader["podName"].readIfPresent()
+        value.podNamespace = try reader["podNamespace"].readIfPresent()
+        value.nodeName = try reader["nodeName"].readIfPresent()
+        value.startedAt = try reader["startedAt"].readIfPresent()
+        value.stoppedAt = try reader["stoppedAt"].readIfPresent()
+        value.statusReason = try reader["statusReason"].readIfPresent()
+        return value
+    }
+}
+
+extension BatchClientTypes.EksConfiguration {
+
+    static func write(value: BatchClientTypes.EksConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["accessEntry"].write(value.accessEntry, with: BatchClientTypes.EksAccessEntry.write(value:to:))
+        try writer["eksClusterArn"].write(value.eksClusterArn)
+        try writer["kubernetesNamespace"].write(value.kubernetesNamespace)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.EksConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.EksConfiguration()
+        value.eksClusterArn = try reader["eksClusterArn"].readIfPresent() ?? ""
+        value.kubernetesNamespace = try reader["kubernetesNamespace"].readIfPresent() ?? ""
+        value.accessEntry = try reader["accessEntry"].readIfPresent(with: BatchClientTypes.EksAccessEntry.read(from:))
+        return value
+    }
+}
+
+extension BatchClientTypes.EksConfigurationUpdate {
+
+    static func write(value: BatchClientTypes.EksConfigurationUpdate?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["accessEntry"].write(value.accessEntry, with: BatchClientTypes.EksAccessEntry.write(value:to:))
+    }
+}
+
+extension BatchClientTypes.EksContainer {
+
+    static func write(value: BatchClientTypes.EksContainer?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["args"].writeList(value.args, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["command"].writeList(value.command, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["env"].writeList(value.env, memberWritingClosure: BatchClientTypes.EksContainerEnvironmentVariable.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["image"].write(value.image)
+        try writer["imagePullPolicy"].write(value.imagePullPolicy)
+        try writer["name"].write(value.name)
+        try writer["resources"].write(value.resources, with: BatchClientTypes.EksContainerResourceRequirements.write(value:to:))
+        try writer["securityContext"].write(value.securityContext, with: BatchClientTypes.EksContainerSecurityContext.write(value:to:))
+        try writer["volumeMounts"].writeList(value.volumeMounts, memberWritingClosure: BatchClientTypes.EksContainerVolumeMount.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.EksContainer {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.EksContainer()
+        value.name = try reader["name"].readIfPresent()
+        value.image = try reader["image"].readIfPresent() ?? ""
+        value.imagePullPolicy = try reader["imagePullPolicy"].readIfPresent()
+        value.command = try reader["command"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.args = try reader["args"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.env = try reader["env"].readListIfPresent(memberReadingClosure: BatchClientTypes.EksContainerEnvironmentVariable.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.resources = try reader["resources"].readIfPresent(with: BatchClientTypes.EksContainerResourceRequirements.read(from:))
+        value.volumeMounts = try reader["volumeMounts"].readListIfPresent(memberReadingClosure: BatchClientTypes.EksContainerVolumeMount.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.securityContext = try reader["securityContext"].readIfPresent(with: BatchClientTypes.EksContainerSecurityContext.read(from:))
+        return value
+    }
+}
+
+extension BatchClientTypes.EksContainerDetail {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.EksContainerDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.EksContainerDetail()
+        value.name = try reader["name"].readIfPresent()
+        value.image = try reader["image"].readIfPresent()
+        value.imagePullPolicy = try reader["imagePullPolicy"].readIfPresent()
+        value.command = try reader["command"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.args = try reader["args"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.env = try reader["env"].readListIfPresent(memberReadingClosure: BatchClientTypes.EksContainerEnvironmentVariable.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.resources = try reader["resources"].readIfPresent(with: BatchClientTypes.EksContainerResourceRequirements.read(from:))
+        value.exitCode = try reader["exitCode"].readIfPresent()
+        value.reason = try reader["reason"].readIfPresent()
+        value.volumeMounts = try reader["volumeMounts"].readListIfPresent(memberReadingClosure: BatchClientTypes.EksContainerVolumeMount.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.securityContext = try reader["securityContext"].readIfPresent(with: BatchClientTypes.EksContainerSecurityContext.read(from:))
+        return value
+    }
+}
+
+extension BatchClientTypes.EksContainerEnvironmentVariable {
+
+    static func write(value: BatchClientTypes.EksContainerEnvironmentVariable?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["name"].write(value.name)
+        try writer["value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.EksContainerEnvironmentVariable {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.EksContainerEnvironmentVariable()
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.value = try reader["value"].readIfPresent()
+        return value
+    }
+}
+
+extension BatchClientTypes.EksContainerOverride {
+
+    static func write(value: BatchClientTypes.EksContainerOverride?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["args"].writeList(value.args, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["command"].writeList(value.command, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["env"].writeList(value.env, memberWritingClosure: BatchClientTypes.EksContainerEnvironmentVariable.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["image"].write(value.image)
+        try writer["name"].write(value.name)
+        try writer["resources"].write(value.resources, with: BatchClientTypes.EksContainerResourceRequirements.write(value:to:))
+    }
+}
+
+extension BatchClientTypes.EksContainerResourceRequirements {
+
+    static func write(value: BatchClientTypes.EksContainerResourceRequirements?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["limits"].writeMap(value.limits, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["requests"].writeMap(value.requests, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.EksContainerResourceRequirements {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.EksContainerResourceRequirements()
+        value.limits = try reader["limits"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.requests = try reader["requests"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension BatchClientTypes.EksContainerSecurityContext {
+
+    static func write(value: BatchClientTypes.EksContainerSecurityContext?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["allowPrivilegeEscalation"].write(value.allowPrivilegeEscalation)
+        try writer["privileged"].write(value.privileged)
+        try writer["readOnlyRootFilesystem"].write(value.readOnlyRootFilesystem)
+        try writer["runAsGroup"].write(value.runAsGroup)
+        try writer["runAsNonRoot"].write(value.runAsNonRoot)
+        try writer["runAsUser"].write(value.runAsUser)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.EksContainerSecurityContext {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.EksContainerSecurityContext()
+        value.runAsUser = try reader["runAsUser"].readIfPresent()
+        value.runAsGroup = try reader["runAsGroup"].readIfPresent()
+        value.privileged = try reader["privileged"].readIfPresent()
+        value.allowPrivilegeEscalation = try reader["allowPrivilegeEscalation"].readIfPresent()
+        value.readOnlyRootFilesystem = try reader["readOnlyRootFilesystem"].readIfPresent()
+        value.runAsNonRoot = try reader["runAsNonRoot"].readIfPresent()
+        return value
+    }
+}
+
+extension BatchClientTypes.EksContainerVolumeMount {
+
+    static func write(value: BatchClientTypes.EksContainerVolumeMount?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["mountPath"].write(value.mountPath)
+        try writer["name"].write(value.name)
+        try writer["readOnly"].write(value.readOnly)
+        try writer["subPath"].write(value.subPath)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.EksContainerVolumeMount {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.EksContainerVolumeMount()
+        value.name = try reader["name"].readIfPresent()
+        value.mountPath = try reader["mountPath"].readIfPresent()
+        value.subPath = try reader["subPath"].readIfPresent()
+        value.readOnly = try reader["readOnly"].readIfPresent()
+        return value
+    }
+}
+
+extension BatchClientTypes.EksEmptyDir {
+
+    static func write(value: BatchClientTypes.EksEmptyDir?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["medium"].write(value.medium)
+        try writer["sizeLimit"].write(value.sizeLimit)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.EksEmptyDir {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.EksEmptyDir()
+        value.medium = try reader["medium"].readIfPresent()
+        value.sizeLimit = try reader["sizeLimit"].readIfPresent()
+        return value
+    }
+}
+
+extension BatchClientTypes.EksHostPath {
+
+    static func write(value: BatchClientTypes.EksHostPath?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["path"].write(value.path)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.EksHostPath {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.EksHostPath()
+        value.path = try reader["path"].readIfPresent()
+        return value
+    }
+}
+
+extension BatchClientTypes.EksMetadata {
+
+    static func write(value: BatchClientTypes.EksMetadata?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["annotations"].writeMap(value.annotations, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["labels"].writeMap(value.labels, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["namespace"].write(value.namespace)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.EksMetadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.EksMetadata()
+        value.labels = try reader["labels"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.annotations = try reader["annotations"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.namespace = try reader["namespace"].readIfPresent()
+        return value
+    }
+}
+
+extension BatchClientTypes.EksPersistentVolumeClaim {
+
+    static func write(value: BatchClientTypes.EksPersistentVolumeClaim?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["claimName"].write(value.claimName)
+        try writer["readOnly"].write(value.readOnly)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.EksPersistentVolumeClaim {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.EksPersistentVolumeClaim()
+        value.claimName = try reader["claimName"].readIfPresent() ?? ""
+        value.readOnly = try reader["readOnly"].readIfPresent()
+        return value
+    }
+}
+
+extension BatchClientTypes.EksPodProperties {
+
+    static func write(value: BatchClientTypes.EksPodProperties?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["containers"].writeList(value.containers, memberWritingClosure: BatchClientTypes.EksContainer.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["dnsPolicy"].write(value.dnsPolicy)
+        try writer["hostNetwork"].write(value.hostNetwork)
+        try writer["imagePullSecrets"].writeList(value.imagePullSecrets, memberWritingClosure: BatchClientTypes.ImagePullSecret.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["initContainers"].writeList(value.initContainers, memberWritingClosure: BatchClientTypes.EksContainer.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["metadata"].write(value.metadata, with: BatchClientTypes.EksMetadata.write(value:to:))
+        try writer["serviceAccountName"].write(value.serviceAccountName)
+        try writer["shareProcessNamespace"].write(value.shareProcessNamespace)
+        try writer["volumes"].writeList(value.volumes, memberWritingClosure: BatchClientTypes.EksVolume.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.EksPodProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.EksPodProperties()
+        value.serviceAccountName = try reader["serviceAccountName"].readIfPresent()
+        value.hostNetwork = try reader["hostNetwork"].readIfPresent()
+        value.dnsPolicy = try reader["dnsPolicy"].readIfPresent()
+        value.imagePullSecrets = try reader["imagePullSecrets"].readListIfPresent(memberReadingClosure: BatchClientTypes.ImagePullSecret.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.containers = try reader["containers"].readListIfPresent(memberReadingClosure: BatchClientTypes.EksContainer.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.initContainers = try reader["initContainers"].readListIfPresent(memberReadingClosure: BatchClientTypes.EksContainer.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.volumes = try reader["volumes"].readListIfPresent(memberReadingClosure: BatchClientTypes.EksVolume.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.metadata = try reader["metadata"].readIfPresent(with: BatchClientTypes.EksMetadata.read(from:))
+        value.shareProcessNamespace = try reader["shareProcessNamespace"].readIfPresent()
+        return value
+    }
+}
+
+extension BatchClientTypes.EksPodPropertiesDetail {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.EksPodPropertiesDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.EksPodPropertiesDetail()
+        value.serviceAccountName = try reader["serviceAccountName"].readIfPresent()
+        value.hostNetwork = try reader["hostNetwork"].readIfPresent()
+        value.dnsPolicy = try reader["dnsPolicy"].readIfPresent()
+        value.imagePullSecrets = try reader["imagePullSecrets"].readListIfPresent(memberReadingClosure: BatchClientTypes.ImagePullSecret.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.containers = try reader["containers"].readListIfPresent(memberReadingClosure: BatchClientTypes.EksContainerDetail.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.initContainers = try reader["initContainers"].readListIfPresent(memberReadingClosure: BatchClientTypes.EksContainerDetail.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.volumes = try reader["volumes"].readListIfPresent(memberReadingClosure: BatchClientTypes.EksVolume.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.podName = try reader["podName"].readIfPresent()
+        value.nodeName = try reader["nodeName"].readIfPresent()
+        value.metadata = try reader["metadata"].readIfPresent(with: BatchClientTypes.EksMetadata.read(from:))
+        value.shareProcessNamespace = try reader["shareProcessNamespace"].readIfPresent()
+        return value
+    }
+}
+
+extension BatchClientTypes.EksPodPropertiesOverride {
+
+    static func write(value: BatchClientTypes.EksPodPropertiesOverride?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["containers"].writeList(value.containers, memberWritingClosure: BatchClientTypes.EksContainerOverride.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["initContainers"].writeList(value.initContainers, memberWritingClosure: BatchClientTypes.EksContainerOverride.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["metadata"].write(value.metadata, with: BatchClientTypes.EksMetadata.write(value:to:))
+    }
+}
+
+extension BatchClientTypes.EksProperties {
+
+    static func write(value: BatchClientTypes.EksProperties?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["podProperties"].write(value.podProperties, with: BatchClientTypes.EksPodProperties.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.EksProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.EksProperties()
+        value.podProperties = try reader["podProperties"].readIfPresent(with: BatchClientTypes.EksPodProperties.read(from:))
+        return value
+    }
+}
+
+extension BatchClientTypes.EksPropertiesDetail {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.EksPropertiesDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.EksPropertiesDetail()
+        value.podProperties = try reader["podProperties"].readIfPresent(with: BatchClientTypes.EksPodPropertiesDetail.read(from:))
+        return value
+    }
+}
+
+extension BatchClientTypes.EksPropertiesOverride {
+
+    static func write(value: BatchClientTypes.EksPropertiesOverride?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["podProperties"].write(value.podProperties, with: BatchClientTypes.EksPodPropertiesOverride.write(value:to:))
+    }
+}
+
+extension BatchClientTypes.EksSecret {
+
+    static func write(value: BatchClientTypes.EksSecret?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["optional"].write(value.`optional`)
+        try writer["secretName"].write(value.secretName)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.EksSecret {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.EksSecret()
+        value.secretName = try reader["secretName"].readIfPresent() ?? ""
+        value.`optional` = try reader["optional"].readIfPresent()
+        return value
+    }
+}
+
+extension BatchClientTypes.EksVolume {
+
+    static func write(value: BatchClientTypes.EksVolume?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["emptyDir"].write(value.emptyDir, with: BatchClientTypes.EksEmptyDir.write(value:to:))
+        try writer["hostPath"].write(value.hostPath, with: BatchClientTypes.EksHostPath.write(value:to:))
+        try writer["name"].write(value.name)
+        try writer["persistentVolumeClaim"].write(value.persistentVolumeClaim, with: BatchClientTypes.EksPersistentVolumeClaim.write(value:to:))
+        try writer["secret"].write(value.secret, with: BatchClientTypes.EksSecret.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.EksVolume {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.EksVolume()
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.hostPath = try reader["hostPath"].readIfPresent(with: BatchClientTypes.EksHostPath.read(from:))
+        value.emptyDir = try reader["emptyDir"].readIfPresent(with: BatchClientTypes.EksEmptyDir.read(from:))
+        value.secret = try reader["secret"].readIfPresent(with: BatchClientTypes.EksSecret.read(from:))
+        value.persistentVolumeClaim = try reader["persistentVolumeClaim"].readIfPresent(with: BatchClientTypes.EksPersistentVolumeClaim.read(from:))
+        return value
+    }
+}
+
+extension BatchClientTypes.EphemeralStorage {
+
+    static func write(value: BatchClientTypes.EphemeralStorage?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["sizeInGiB"].write(value.sizeInGiB)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.EphemeralStorage {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.EphemeralStorage()
+        value.sizeInGiB = try reader["sizeInGiB"].readIfPresent() ?? 0
         return value
     }
 }
@@ -7058,59 +11269,293 @@ extension BatchClientTypes.EvaluateOnExit {
     }
 }
 
-extension BatchClientTypes.JobQueueDetail {
+extension BatchClientTypes.FairshareCapacityUsage {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.JobQueueDetail {
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.FairshareCapacityUsage {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.JobQueueDetail()
-        value.jobQueueName = try reader["jobQueueName"].readIfPresent() ?? ""
-        value.jobQueueArn = try reader["jobQueueArn"].readIfPresent() ?? ""
-        value.state = try reader["state"].readIfPresent() ?? .sdkUnknown("")
-        value.schedulingPolicyArn = try reader["schedulingPolicyArn"].readIfPresent()
+        var value = BatchClientTypes.FairshareCapacityUsage()
+        value.capacityUnit = try reader["capacityUnit"].readIfPresent()
+        value.quantity = try reader["quantity"].readIfPresent()
+        return value
+    }
+}
+
+extension BatchClientTypes.FairshareCapacityUtilization {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.FairshareCapacityUtilization {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.FairshareCapacityUtilization()
+        value.shareIdentifier = try reader["shareIdentifier"].readIfPresent()
+        value.capacityUsage = try reader["capacityUsage"].readListIfPresent(memberReadingClosure: BatchClientTypes.FairshareCapacityUsage.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension BatchClientTypes.FairsharePolicy {
+
+    static func write(value: BatchClientTypes.FairsharePolicy?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["computeReservation"].write(value.computeReservation)
+        try writer["shareDecaySeconds"].write(value.shareDecaySeconds)
+        try writer["shareDistribution"].writeList(value.shareDistribution, memberWritingClosure: BatchClientTypes.ShareAttributes.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.FairsharePolicy {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.FairsharePolicy()
+        value.shareDecaySeconds = try reader["shareDecaySeconds"].readIfPresent()
+        value.computeReservation = try reader["computeReservation"].readIfPresent()
+        value.shareDistribution = try reader["shareDistribution"].readListIfPresent(memberReadingClosure: BatchClientTypes.ShareAttributes.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension BatchClientTypes.FairshareUtilizationDetail {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.FairshareUtilizationDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.FairshareUtilizationDetail()
+        value.activeShareCount = try reader["activeShareCount"].readIfPresent()
+        value.topCapacityUtilization = try reader["topCapacityUtilization"].readListIfPresent(memberReadingClosure: BatchClientTypes.FairshareCapacityUtilization.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension BatchClientTypes.FargatePlatformConfiguration {
+
+    static func write(value: BatchClientTypes.FargatePlatformConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["platformVersion"].write(value.platformVersion)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.FargatePlatformConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.FargatePlatformConfiguration()
+        value.platformVersion = try reader["platformVersion"].readIfPresent()
+        return value
+    }
+}
+
+extension BatchClientTypes.FirelensConfiguration {
+
+    static func write(value: BatchClientTypes.FirelensConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["options"].writeMap(value.options, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["type"].write(value.type)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.FirelensConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.FirelensConfiguration()
+        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
+        value.options = try reader["options"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension BatchClientTypes.FrontOfQueueDetail {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.FrontOfQueueDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.FrontOfQueueDetail()
+        value.jobs = try reader["jobs"].readListIfPresent(memberReadingClosure: BatchClientTypes.FrontOfQueueJobSummary.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.lastUpdatedAt = try reader["lastUpdatedAt"].readIfPresent()
+        return value
+    }
+}
+
+extension BatchClientTypes.FrontOfQueueJobSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.FrontOfQueueJobSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.FrontOfQueueJobSummary()
+        value.jobArn = try reader["jobArn"].readIfPresent()
+        value.earliestTimeAtPosition = try reader["earliestTimeAtPosition"].readIfPresent()
+        return value
+    }
+}
+
+extension BatchClientTypes.FrontOfQuotaShareJobSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.FrontOfQuotaShareJobSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.FrontOfQuotaShareJobSummary()
+        value.jobArn = try reader["jobArn"].readIfPresent()
+        value.earliestTimeAtPosition = try reader["earliestTimeAtPosition"].readIfPresent()
+        return value
+    }
+}
+
+extension BatchClientTypes.FrontOfQuotaSharesDetail {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.FrontOfQuotaSharesDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.FrontOfQuotaSharesDetail()
+        value.quotaShares = try reader["quotaShares"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: BatchClientTypes.FrontOfQuotaShareJobSummary.read(from:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.lastUpdatedAt = try reader["lastUpdatedAt"].readIfPresent()
+        return value
+    }
+}
+
+extension BatchClientTypes.Host {
+
+    static func write(value: BatchClientTypes.Host?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["sourcePath"].write(value.sourcePath)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.Host {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.Host()
+        value.sourcePath = try reader["sourcePath"].readIfPresent()
+        return value
+    }
+}
+
+extension BatchClientTypes.ImagePullSecret {
+
+    static func write(value: BatchClientTypes.ImagePullSecret?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["name"].write(value.name)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.ImagePullSecret {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.ImagePullSecret()
+        value.name = try reader["name"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension BatchClientTypes.InfrastructureOptimization {
+
+    static func write(value: BatchClientTypes.InfrastructureOptimization?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["scaleInAfter"].write(value.scaleInAfter)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.InfrastructureOptimization {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.InfrastructureOptimization()
+        value.scaleInAfter = try reader["scaleInAfter"].readIfPresent()
+        return value
+    }
+}
+
+extension BatchClientTypes.InstanceLaunchTemplate {
+
+    static func write(value: BatchClientTypes.InstanceLaunchTemplate?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["capacityOptionType"].write(value.capacityOptionType)
+        try writer["capacityReservations"].write(value.capacityReservations, with: BatchClientTypes.CapacityReservationRequest.write(value:to:))
+        try writer["ec2InstanceProfileArn"].write(value.ec2InstanceProfileArn)
+        try writer["fipsEnabled"].write(value.fipsEnabled)
+        try writer["instanceMetadataTagsPropagation"].write(value.instanceMetadataTagsPropagation)
+        try writer["instanceRequirements"].write(value.instanceRequirements, with: BatchClientTypes.InstanceRequirementsRequest.write(value:to:))
+        try writer["localStorageConfiguration"].write(value.localStorageConfiguration, with: BatchClientTypes.ManagedInstancesLocalStorageConfiguration.write(value:to:))
+        try writer["monitoring"].write(value.monitoring)
+        try writer["networkConfiguration"].write(value.networkConfiguration, with: BatchClientTypes.ManagedInstancesNetworkConfiguration.write(value:to:))
+        try writer["storageConfiguration"].write(value.storageConfiguration, with: BatchClientTypes.ManagedInstancesStorageConfiguration.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.InstanceLaunchTemplate {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.InstanceLaunchTemplate()
+        value.ec2InstanceProfileArn = try reader["ec2InstanceProfileArn"].readIfPresent() ?? ""
+        value.networkConfiguration = try reader["networkConfiguration"].readIfPresent(with: BatchClientTypes.ManagedInstancesNetworkConfiguration.read(from:))
+        value.instanceRequirements = try reader["instanceRequirements"].readIfPresent(with: BatchClientTypes.InstanceRequirementsRequest.read(from:))
+        value.capacityOptionType = try reader["capacityOptionType"].readIfPresent()
+        value.storageConfiguration = try reader["storageConfiguration"].readIfPresent(with: BatchClientTypes.ManagedInstancesStorageConfiguration.read(from:))
+        value.monitoring = try reader["monitoring"].readIfPresent()
+        value.fipsEnabled = try reader["fipsEnabled"].readIfPresent()
+        value.capacityReservations = try reader["capacityReservations"].readIfPresent(with: BatchClientTypes.CapacityReservationRequest.read(from:))
+        value.instanceMetadataTagsPropagation = try reader["instanceMetadataTagsPropagation"].readIfPresent()
+        value.localStorageConfiguration = try reader["localStorageConfiguration"].readIfPresent(with: BatchClientTypes.ManagedInstancesLocalStorageConfiguration.read(from:))
+        return value
+    }
+}
+
+extension BatchClientTypes.InstanceLaunchTemplateUpdate {
+
+    static func write(value: BatchClientTypes.InstanceLaunchTemplateUpdate?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["capacityReservations"].write(value.capacityReservations, with: BatchClientTypes.CapacityReservationRequest.write(value:to:))
+        try writer["ec2InstanceProfileArn"].write(value.ec2InstanceProfileArn)
+        try writer["instanceMetadataTagsPropagation"].write(value.instanceMetadataTagsPropagation)
+        try writer["instanceRequirements"].write(value.instanceRequirements, with: BatchClientTypes.InstanceRequirementsRequest.write(value:to:))
+        try writer["localStorageConfiguration"].write(value.localStorageConfiguration, with: BatchClientTypes.ManagedInstancesLocalStorageConfiguration.write(value:to:))
+        try writer["monitoring"].write(value.monitoring)
+        try writer["networkConfiguration"].write(value.networkConfiguration, with: BatchClientTypes.ManagedInstancesNetworkConfiguration.write(value:to:))
+        try writer["storageConfiguration"].write(value.storageConfiguration, with: BatchClientTypes.ManagedInstancesStorageConfiguration.write(value:to:))
+    }
+}
+
+extension BatchClientTypes.InstanceRequirementsRequest {
+
+    static func write(value: BatchClientTypes.InstanceRequirementsRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["allowedInstanceTypes"].writeList(value.allowedInstanceTypes, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.InstanceRequirementsRequest {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.InstanceRequirementsRequest()
+        value.allowedInstanceTypes = try reader["allowedInstanceTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension BatchClientTypes.JobCapacityUsageSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.JobCapacityUsageSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.JobCapacityUsageSummary()
+        value.capacityUnit = try reader["capacityUnit"].readIfPresent()
+        value.quantity = try reader["quantity"].readIfPresent()
+        return value
+    }
+}
+
+extension BatchClientTypes.JobDefinition {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.JobDefinition {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.JobDefinition()
+        value.jobDefinitionName = try reader["jobDefinitionName"].readIfPresent() ?? ""
+        value.jobDefinitionArn = try reader["jobDefinitionArn"].readIfPresent() ?? ""
+        value.revision = try reader["revision"].readIfPresent() ?? 0
         value.status = try reader["status"].readIfPresent()
-        value.statusReason = try reader["statusReason"].readIfPresent()
-        value.priority = try reader["priority"].readIfPresent() ?? 0
-        value.computeEnvironmentOrder = try reader["computeEnvironmentOrder"].readListIfPresent(memberReadingClosure: BatchClientTypes.ComputeEnvironmentOrder.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.type = try reader["type"].readIfPresent() ?? ""
+        value.schedulingPriority = try reader["schedulingPriority"].readIfPresent()
+        value.parameters = try reader["parameters"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.retryStrategy = try reader["retryStrategy"].readIfPresent(with: BatchClientTypes.RetryStrategy.read(from:))
+        value.containerProperties = try reader["containerProperties"].readIfPresent(with: BatchClientTypes.ContainerProperties.read(from:))
+        value.timeout = try reader["timeout"].readIfPresent(with: BatchClientTypes.JobTimeout.read(from:))
+        value.nodeProperties = try reader["nodeProperties"].readIfPresent(with: BatchClientTypes.NodeProperties.read(from:))
         value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.jobStateTimeLimitActions = try reader["jobStateTimeLimitActions"].readListIfPresent(memberReadingClosure: BatchClientTypes.JobStateTimeLimitAction.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.propagateTags = try reader["propagateTags"].readIfPresent()
+        value.platformCapabilities = try reader["platformCapabilities"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<BatchClientTypes.PlatformCapability>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.ecsProperties = try reader["ecsProperties"].readIfPresent(with: BatchClientTypes.EcsProperties.read(from:))
+        value.eksProperties = try reader["eksProperties"].readIfPresent(with: BatchClientTypes.EksProperties.read(from:))
+        value.containerOrchestrationType = try reader["containerOrchestrationType"].readIfPresent()
+        value.consumableResourceProperties = try reader["consumableResourceProperties"].readIfPresent(with: BatchClientTypes.ConsumableResourceProperties.read(from:))
         return value
     }
 }
 
-extension BatchClientTypes.JobStateTimeLimitAction {
+extension BatchClientTypes.JobDependency {
 
-    static func write(value: BatchClientTypes.JobStateTimeLimitAction?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: BatchClientTypes.JobDependency?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["action"].write(value.action)
-        try writer["maxTimeSeconds"].write(value.maxTimeSeconds)
-        try writer["reason"].write(value.reason)
-        try writer["state"].write(value.state)
+        try writer["jobId"].write(value.jobId)
+        try writer["type"].write(value.type)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.JobStateTimeLimitAction {
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.JobDependency {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.JobStateTimeLimitAction()
-        value.reason = try reader["reason"].readIfPresent() ?? ""
-        value.state = try reader["state"].readIfPresent() ?? .sdkUnknown("")
-        value.maxTimeSeconds = try reader["maxTimeSeconds"].readIfPresent() ?? 0
-        value.action = try reader["action"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension BatchClientTypes.ComputeEnvironmentOrder {
-
-    static func write(value: BatchClientTypes.ComputeEnvironmentOrder?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["computeEnvironment"].write(value.computeEnvironment)
-        try writer["order"].write(value.order)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.ComputeEnvironmentOrder {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.ComputeEnvironmentOrder()
-        value.order = try reader["order"].readIfPresent() ?? 0
-        value.computeEnvironment = try reader["computeEnvironment"].readIfPresent() ?? ""
+        var value = BatchClientTypes.JobDependency()
+        value.jobId = try reader["jobId"].readIfPresent()
+        value.type = try reader["type"].readIfPresent()
         return value
     }
 }
@@ -7149,66 +11594,338 @@ extension BatchClientTypes.JobDetail {
         value.ecsProperties = try reader["ecsProperties"].readIfPresent(with: BatchClientTypes.EcsPropertiesDetail.read(from:))
         value.isCancelled = try reader["isCancelled"].readIfPresent()
         value.isTerminated = try reader["isTerminated"].readIfPresent()
+        value.consumableResourceProperties = try reader["consumableResourceProperties"].readIfPresent(with: BatchClientTypes.ConsumableResourceProperties.read(from:))
         return value
     }
 }
 
-extension BatchClientTypes.EcsPropertiesDetail {
+extension BatchClientTypes.JobQueueDetail {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.EcsPropertiesDetail {
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.JobQueueDetail {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.EcsPropertiesDetail()
-        value.taskProperties = try reader["taskProperties"].readListIfPresent(memberReadingClosure: BatchClientTypes.EcsTaskDetails.read(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = BatchClientTypes.JobQueueDetail()
+        value.jobQueueName = try reader["jobQueueName"].readIfPresent() ?? ""
+        value.jobQueueArn = try reader["jobQueueArn"].readIfPresent() ?? ""
+        value.state = try reader["state"].readIfPresent() ?? .sdkUnknown("")
+        value.schedulingPolicyArn = try reader["schedulingPolicyArn"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.statusReason = try reader["statusReason"].readIfPresent()
+        value.priority = try reader["priority"].readIfPresent() ?? 0
+        value.computeEnvironmentOrder = try reader["computeEnvironmentOrder"].readListIfPresent(memberReadingClosure: BatchClientTypes.ComputeEnvironmentOrder.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.serviceEnvironmentOrder = try reader["serviceEnvironmentOrder"].readListIfPresent(memberReadingClosure: BatchClientTypes.ServiceEnvironmentOrder.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.jobQueueType = try reader["jobQueueType"].readIfPresent()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.jobStateTimeLimitActions = try reader["jobStateTimeLimitActions"].readListIfPresent(memberReadingClosure: BatchClientTypes.JobStateTimeLimitAction.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
 
-extension BatchClientTypes.EcsTaskDetails {
+extension BatchClientTypes.JobStateTimeLimitAction {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.EcsTaskDetails {
+    static func write(value: BatchClientTypes.JobStateTimeLimitAction?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["action"].write(value.action)
+        try writer["maxTimeSeconds"].write(value.maxTimeSeconds)
+        try writer["reason"].write(value.reason)
+        try writer["state"].write(value.state)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.JobStateTimeLimitAction {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.EcsTaskDetails()
-        value.containers = try reader["containers"].readListIfPresent(memberReadingClosure: BatchClientTypes.TaskContainerDetails.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.containerInstanceArn = try reader["containerInstanceArn"].readIfPresent()
-        value.taskArn = try reader["taskArn"].readIfPresent()
-        value.ephemeralStorage = try reader["ephemeralStorage"].readIfPresent(with: BatchClientTypes.EphemeralStorage.read(from:))
-        value.executionRoleArn = try reader["executionRoleArn"].readIfPresent()
-        value.platformVersion = try reader["platformVersion"].readIfPresent()
-        value.ipcMode = try reader["ipcMode"].readIfPresent()
-        value.taskRoleArn = try reader["taskRoleArn"].readIfPresent()
-        value.pidMode = try reader["pidMode"].readIfPresent()
-        value.networkConfiguration = try reader["networkConfiguration"].readIfPresent(with: BatchClientTypes.NetworkConfiguration.read(from:))
-        value.runtimePlatform = try reader["runtimePlatform"].readIfPresent(with: BatchClientTypes.RuntimePlatform.read(from:))
-        value.volumes = try reader["volumes"].readListIfPresent(memberReadingClosure: BatchClientTypes.Volume.read(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = BatchClientTypes.JobStateTimeLimitAction()
+        value.reason = try reader["reason"].readIfPresent() ?? ""
+        value.state = try reader["state"].readIfPresent() ?? .sdkUnknown("")
+        value.maxTimeSeconds = try reader["maxTimeSeconds"].readIfPresent() ?? 0
+        value.action = try reader["action"].readIfPresent() ?? .sdkUnknown("")
         return value
     }
 }
 
-extension BatchClientTypes.TaskContainerDetails {
+extension BatchClientTypes.JobSummary {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.TaskContainerDetails {
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.JobSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.TaskContainerDetails()
-        value.command = try reader["command"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.dependsOn = try reader["dependsOn"].readListIfPresent(memberReadingClosure: BatchClientTypes.TaskContainerDependency.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.environment = try reader["environment"].readListIfPresent(memberReadingClosure: BatchClientTypes.KeyValuePair.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.essential = try reader["essential"].readIfPresent()
-        value.image = try reader["image"].readIfPresent()
-        value.linuxParameters = try reader["linuxParameters"].readIfPresent(with: BatchClientTypes.LinuxParameters.read(from:))
-        value.logConfiguration = try reader["logConfiguration"].readIfPresent(with: BatchClientTypes.LogConfiguration.read(from:))
-        value.mountPoints = try reader["mountPoints"].readListIfPresent(memberReadingClosure: BatchClientTypes.MountPoint.read(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = BatchClientTypes.JobSummary()
+        value.jobArn = try reader["jobArn"].readIfPresent()
+        value.jobId = try reader["jobId"].readIfPresent() ?? ""
+        value.jobName = try reader["jobName"].readIfPresent() ?? ""
+        value.capacityUsage = try reader["capacityUsage"].readListIfPresent(memberReadingClosure: BatchClientTypes.JobCapacityUsageSummary.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.createdAt = try reader["createdAt"].readIfPresent()
+        value.scheduledAt = try reader["scheduledAt"].readIfPresent()
+        value.shareIdentifier = try reader["shareIdentifier"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.statusReason = try reader["statusReason"].readIfPresent()
+        value.startedAt = try reader["startedAt"].readIfPresent()
+        value.stoppedAt = try reader["stoppedAt"].readIfPresent()
+        value.container = try reader["container"].readIfPresent(with: BatchClientTypes.ContainerSummary.read(from:))
+        value.arrayProperties = try reader["arrayProperties"].readIfPresent(with: BatchClientTypes.ArrayPropertiesSummary.read(from:))
+        value.nodeProperties = try reader["nodeProperties"].readIfPresent(with: BatchClientTypes.NodePropertiesSummary.read(from:))
+        value.jobDefinition = try reader["jobDefinition"].readIfPresent()
+        value.isCancelled = try reader["isCancelled"].readIfPresent()
+        value.isTerminated = try reader["isTerminated"].readIfPresent()
+        return value
+    }
+}
+
+extension BatchClientTypes.JobTimeout {
+
+    static func write(value: BatchClientTypes.JobTimeout?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["attemptDurationSeconds"].write(value.attemptDurationSeconds)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.JobTimeout {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.JobTimeout()
+        value.attemptDurationSeconds = try reader["attemptDurationSeconds"].readIfPresent()
+        return value
+    }
+}
+
+extension BatchClientTypes.KeyValuePair {
+
+    static func write(value: BatchClientTypes.KeyValuePair?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["name"].write(value.name)
+        try writer["value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.KeyValuePair {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.KeyValuePair()
         value.name = try reader["name"].readIfPresent()
-        value.privileged = try reader["privileged"].readIfPresent()
-        value.readonlyRootFilesystem = try reader["readonlyRootFilesystem"].readIfPresent()
-        value.repositoryCredentials = try reader["repositoryCredentials"].readIfPresent(with: BatchClientTypes.RepositoryCredentials.read(from:))
-        value.resourceRequirements = try reader["resourceRequirements"].readListIfPresent(memberReadingClosure: BatchClientTypes.ResourceRequirement.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.secrets = try reader["secrets"].readListIfPresent(memberReadingClosure: BatchClientTypes.Secret.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.ulimits = try reader["ulimits"].readListIfPresent(memberReadingClosure: BatchClientTypes.Ulimit.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.user = try reader["user"].readIfPresent()
-        value.exitCode = try reader["exitCode"].readIfPresent()
-        value.reason = try reader["reason"].readIfPresent()
-        value.logStreamName = try reader["logStreamName"].readIfPresent()
-        value.networkInterfaces = try reader["networkInterfaces"].readListIfPresent(memberReadingClosure: BatchClientTypes.NetworkInterface.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.value = try reader["value"].readIfPresent()
+        return value
+    }
+}
+
+extension BatchClientTypes.KeyValuesPair {
+
+    static func write(value: BatchClientTypes.KeyValuesPair?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["name"].write(value.name)
+        try writer["values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension BatchClientTypes.LatestServiceJobAttempt {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.LatestServiceJobAttempt {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.LatestServiceJobAttempt()
+        value.serviceResourceId = try reader["serviceResourceId"].readIfPresent(with: BatchClientTypes.ServiceResourceId.read(from:))
+        return value
+    }
+}
+
+extension BatchClientTypes.LaunchTemplateSpecification {
+
+    static func write(value: BatchClientTypes.LaunchTemplateSpecification?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["launchTemplateId"].write(value.launchTemplateId)
+        try writer["launchTemplateName"].write(value.launchTemplateName)
+        try writer["overrides"].writeList(value.overrides, memberWritingClosure: BatchClientTypes.LaunchTemplateSpecificationOverride.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["userdataType"].write(value.userdataType)
+        try writer["version"].write(value.version)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.LaunchTemplateSpecification {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.LaunchTemplateSpecification()
+        value.launchTemplateId = try reader["launchTemplateId"].readIfPresent()
+        value.launchTemplateName = try reader["launchTemplateName"].readIfPresent()
+        value.version = try reader["version"].readIfPresent()
+        value.overrides = try reader["overrides"].readListIfPresent(memberReadingClosure: BatchClientTypes.LaunchTemplateSpecificationOverride.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.userdataType = try reader["userdataType"].readIfPresent()
+        return value
+    }
+}
+
+extension BatchClientTypes.LaunchTemplateSpecificationOverride {
+
+    static func write(value: BatchClientTypes.LaunchTemplateSpecificationOverride?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["launchTemplateId"].write(value.launchTemplateId)
+        try writer["launchTemplateName"].write(value.launchTemplateName)
+        try writer["targetInstanceTypes"].writeList(value.targetInstanceTypes, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["userdataType"].write(value.userdataType)
+        try writer["version"].write(value.version)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.LaunchTemplateSpecificationOverride {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.LaunchTemplateSpecificationOverride()
+        value.launchTemplateId = try reader["launchTemplateId"].readIfPresent()
+        value.launchTemplateName = try reader["launchTemplateName"].readIfPresent()
+        value.version = try reader["version"].readIfPresent()
+        value.targetInstanceTypes = try reader["targetInstanceTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.userdataType = try reader["userdataType"].readIfPresent()
+        return value
+    }
+}
+
+extension BatchClientTypes.LinuxParameters {
+
+    static func write(value: BatchClientTypes.LinuxParameters?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["devices"].writeList(value.devices, memberWritingClosure: BatchClientTypes.Device.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["initProcessEnabled"].write(value.initProcessEnabled)
+        try writer["maxSwap"].write(value.maxSwap)
+        try writer["sharedMemorySize"].write(value.sharedMemorySize)
+        try writer["swappiness"].write(value.swappiness)
+        try writer["tmpfs"].writeList(value.tmpfs, memberWritingClosure: BatchClientTypes.Tmpfs.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.LinuxParameters {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.LinuxParameters()
+        value.devices = try reader["devices"].readListIfPresent(memberReadingClosure: BatchClientTypes.Device.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.initProcessEnabled = try reader["initProcessEnabled"].readIfPresent()
+        value.sharedMemorySize = try reader["sharedMemorySize"].readIfPresent()
+        value.tmpfs = try reader["tmpfs"].readListIfPresent(memberReadingClosure: BatchClientTypes.Tmpfs.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.maxSwap = try reader["maxSwap"].readIfPresent()
+        value.swappiness = try reader["swappiness"].readIfPresent()
+        return value
+    }
+}
+
+extension BatchClientTypes.ListJobsByConsumableResourceSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.ListJobsByConsumableResourceSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.ListJobsByConsumableResourceSummary()
+        value.jobArn = try reader["jobArn"].readIfPresent() ?? ""
+        value.jobQueueArn = try reader["jobQueueArn"].readIfPresent() ?? ""
+        value.jobName = try reader["jobName"].readIfPresent() ?? ""
+        value.jobDefinitionArn = try reader["jobDefinitionArn"].readIfPresent()
+        value.shareIdentifier = try reader["shareIdentifier"].readIfPresent()
+        value.jobStatus = try reader["jobStatus"].readIfPresent() ?? ""
+        value.quantity = try reader["quantity"].readIfPresent() ?? 0
+        value.statusReason = try reader["statusReason"].readIfPresent()
+        value.startedAt = try reader["startedAt"].readIfPresent()
+        value.createdAt = try reader["createdAt"].readIfPresent() ?? 0
+        value.consumableResourceProperties = try reader["consumableResourceProperties"].readIfPresent(with: BatchClientTypes.ConsumableResourceProperties.read(from:))
+        return value
+    }
+}
+
+extension BatchClientTypes.LogConfiguration {
+
+    static func write(value: BatchClientTypes.LogConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["logDriver"].write(value.logDriver)
+        try writer["options"].writeMap(value.options, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["secretOptions"].writeList(value.secretOptions, memberWritingClosure: BatchClientTypes.Secret.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.LogConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.LogConfiguration()
+        value.logDriver = try reader["logDriver"].readIfPresent() ?? .sdkUnknown("")
+        value.options = try reader["options"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.secretOptions = try reader["secretOptions"].readListIfPresent(memberReadingClosure: BatchClientTypes.Secret.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension BatchClientTypes.ManagedInstancesLocalStorageConfiguration {
+
+    static func write(value: BatchClientTypes.ManagedInstancesLocalStorageConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["useLocalStorage"].write(value.useLocalStorage)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.ManagedInstancesLocalStorageConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.ManagedInstancesLocalStorageConfiguration()
+        value.useLocalStorage = try reader["useLocalStorage"].readIfPresent()
+        return value
+    }
+}
+
+extension BatchClientTypes.ManagedInstancesNetworkConfiguration {
+
+    static func write(value: BatchClientTypes.ManagedInstancesNetworkConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["securityGroups"].writeList(value.securityGroups, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["subnets"].writeList(value.subnets, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.ManagedInstancesNetworkConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.ManagedInstancesNetworkConfiguration()
+        value.subnets = try reader["subnets"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.securityGroups = try reader["securityGroups"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension BatchClientTypes.ManagedInstancesProvider {
+
+    static func write(value: BatchClientTypes.ManagedInstancesProvider?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["infrastructureOptimization"].write(value.infrastructureOptimization, with: BatchClientTypes.InfrastructureOptimization.write(value:to:))
+        try writer["infrastructureRoleArn"].write(value.infrastructureRoleArn)
+        try writer["instanceLaunchTemplate"].write(value.instanceLaunchTemplate, with: BatchClientTypes.InstanceLaunchTemplate.write(value:to:))
+        try writer["propagateTags"].write(value.propagateTags)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.ManagedInstancesProvider {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.ManagedInstancesProvider()
+        value.propagateTags = try reader["propagateTags"].readIfPresent()
+        value.infrastructureRoleArn = try reader["infrastructureRoleArn"].readIfPresent() ?? ""
+        value.instanceLaunchTemplate = try reader["instanceLaunchTemplate"].readIfPresent(with: BatchClientTypes.InstanceLaunchTemplate.read(from:))
+        value.infrastructureOptimization = try reader["infrastructureOptimization"].readIfPresent(with: BatchClientTypes.InfrastructureOptimization.read(from:))
+        return value
+    }
+}
+
+extension BatchClientTypes.ManagedInstancesStorageConfiguration {
+
+    static func write(value: BatchClientTypes.ManagedInstancesStorageConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["storageSizeGiB"].write(value.storageSizeGiB)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.ManagedInstancesStorageConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.ManagedInstancesStorageConfiguration()
+        value.storageSizeGiB = try reader["storageSizeGiB"].readIfPresent()
+        return value
+    }
+}
+
+extension BatchClientTypes.MountPoint {
+
+    static func write(value: BatchClientTypes.MountPoint?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["containerPath"].write(value.containerPath)
+        try writer["readOnly"].write(value.readOnly)
+        try writer["sourceVolume"].write(value.sourceVolume)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.MountPoint {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.MountPoint()
+        value.containerPath = try reader["containerPath"].readIfPresent()
+        value.readOnly = try reader["readOnly"].readIfPresent()
+        value.sourceVolume = try reader["sourceVolume"].readIfPresent()
+        return value
+    }
+}
+
+extension BatchClientTypes.NetworkConfiguration {
+
+    static func write(value: BatchClientTypes.NetworkConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["assignPublicIp"].write(value.assignPublicIp)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.NetworkConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.NetworkConfiguration()
+        value.assignPublicIp = try reader["assignPublicIp"].readIfPresent()
         return value
     }
 }
@@ -7225,99 +11942,6 @@ extension BatchClientTypes.NetworkInterface {
     }
 }
 
-extension BatchClientTypes.EksAttemptDetail {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.EksAttemptDetail {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.EksAttemptDetail()
-        value.containers = try reader["containers"].readListIfPresent(memberReadingClosure: BatchClientTypes.EksAttemptContainerDetail.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.initContainers = try reader["initContainers"].readListIfPresent(memberReadingClosure: BatchClientTypes.EksAttemptContainerDetail.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.eksClusterArn = try reader["eksClusterArn"].readIfPresent()
-        value.podName = try reader["podName"].readIfPresent()
-        value.podNamespace = try reader["podNamespace"].readIfPresent()
-        value.nodeName = try reader["nodeName"].readIfPresent()
-        value.startedAt = try reader["startedAt"].readIfPresent()
-        value.stoppedAt = try reader["stoppedAt"].readIfPresent()
-        value.statusReason = try reader["statusReason"].readIfPresent()
-        return value
-    }
-}
-
-extension BatchClientTypes.EksAttemptContainerDetail {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.EksAttemptContainerDetail {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.EksAttemptContainerDetail()
-        value.name = try reader["name"].readIfPresent()
-        value.containerID = try reader["containerID"].readIfPresent()
-        value.exitCode = try reader["exitCode"].readIfPresent()
-        value.reason = try reader["reason"].readIfPresent()
-        return value
-    }
-}
-
-extension BatchClientTypes.EksPropertiesDetail {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.EksPropertiesDetail {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.EksPropertiesDetail()
-        value.podProperties = try reader["podProperties"].readIfPresent(with: BatchClientTypes.EksPodPropertiesDetail.read(from:))
-        return value
-    }
-}
-
-extension BatchClientTypes.EksPodPropertiesDetail {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.EksPodPropertiesDetail {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.EksPodPropertiesDetail()
-        value.serviceAccountName = try reader["serviceAccountName"].readIfPresent()
-        value.hostNetwork = try reader["hostNetwork"].readIfPresent()
-        value.dnsPolicy = try reader["dnsPolicy"].readIfPresent()
-        value.imagePullSecrets = try reader["imagePullSecrets"].readListIfPresent(memberReadingClosure: BatchClientTypes.ImagePullSecret.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.containers = try reader["containers"].readListIfPresent(memberReadingClosure: BatchClientTypes.EksContainerDetail.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.initContainers = try reader["initContainers"].readListIfPresent(memberReadingClosure: BatchClientTypes.EksContainerDetail.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.volumes = try reader["volumes"].readListIfPresent(memberReadingClosure: BatchClientTypes.EksVolume.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.podName = try reader["podName"].readIfPresent()
-        value.nodeName = try reader["nodeName"].readIfPresent()
-        value.metadata = try reader["metadata"].readIfPresent(with: BatchClientTypes.EksMetadata.read(from:))
-        value.shareProcessNamespace = try reader["shareProcessNamespace"].readIfPresent()
-        return value
-    }
-}
-
-extension BatchClientTypes.EksContainerDetail {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.EksContainerDetail {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.EksContainerDetail()
-        value.name = try reader["name"].readIfPresent()
-        value.image = try reader["image"].readIfPresent()
-        value.imagePullPolicy = try reader["imagePullPolicy"].readIfPresent()
-        value.command = try reader["command"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.args = try reader["args"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.env = try reader["env"].readListIfPresent(memberReadingClosure: BatchClientTypes.EksContainerEnvironmentVariable.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.resources = try reader["resources"].readIfPresent(with: BatchClientTypes.EksContainerResourceRequirements.read(from:))
-        value.exitCode = try reader["exitCode"].readIfPresent()
-        value.reason = try reader["reason"].readIfPresent()
-        value.volumeMounts = try reader["volumeMounts"].readListIfPresent(memberReadingClosure: BatchClientTypes.EksContainerVolumeMount.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.securityContext = try reader["securityContext"].readIfPresent(with: BatchClientTypes.EksContainerSecurityContext.read(from:))
-        return value
-    }
-}
-
-extension BatchClientTypes.ArrayPropertiesDetail {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.ArrayPropertiesDetail {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.ArrayPropertiesDetail()
-        value.statusSummary = try reader["statusSummary"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.size = try reader["size"].readIfPresent()
-        value.index = try reader["index"].readIfPresent()
-        return value
-    }
-}
-
 extension BatchClientTypes.NodeDetails {
 
     static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.NodeDetails {
@@ -7329,112 +11953,304 @@ extension BatchClientTypes.NodeDetails {
     }
 }
 
-extension BatchClientTypes.ContainerDetail {
+extension BatchClientTypes.NodeOverrides {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.ContainerDetail {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.ContainerDetail()
-        value.image = try reader["image"].readIfPresent()
-        value.vcpus = try reader["vcpus"].readIfPresent()
-        value.memory = try reader["memory"].readIfPresent()
-        value.command = try reader["command"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.jobRoleArn = try reader["jobRoleArn"].readIfPresent()
-        value.executionRoleArn = try reader["executionRoleArn"].readIfPresent()
-        value.volumes = try reader["volumes"].readListIfPresent(memberReadingClosure: BatchClientTypes.Volume.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.environment = try reader["environment"].readListIfPresent(memberReadingClosure: BatchClientTypes.KeyValuePair.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.mountPoints = try reader["mountPoints"].readListIfPresent(memberReadingClosure: BatchClientTypes.MountPoint.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.readonlyRootFilesystem = try reader["readonlyRootFilesystem"].readIfPresent()
-        value.ulimits = try reader["ulimits"].readListIfPresent(memberReadingClosure: BatchClientTypes.Ulimit.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.privileged = try reader["privileged"].readIfPresent()
-        value.user = try reader["user"].readIfPresent()
-        value.exitCode = try reader["exitCode"].readIfPresent()
-        value.reason = try reader["reason"].readIfPresent()
-        value.containerInstanceArn = try reader["containerInstanceArn"].readIfPresent()
-        value.taskArn = try reader["taskArn"].readIfPresent()
-        value.logStreamName = try reader["logStreamName"].readIfPresent()
-        value.instanceType = try reader["instanceType"].readIfPresent()
-        value.networkInterfaces = try reader["networkInterfaces"].readListIfPresent(memberReadingClosure: BatchClientTypes.NetworkInterface.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.resourceRequirements = try reader["resourceRequirements"].readListIfPresent(memberReadingClosure: BatchClientTypes.ResourceRequirement.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.linuxParameters = try reader["linuxParameters"].readIfPresent(with: BatchClientTypes.LinuxParameters.read(from:))
-        value.logConfiguration = try reader["logConfiguration"].readIfPresent(with: BatchClientTypes.LogConfiguration.read(from:))
-        value.secrets = try reader["secrets"].readListIfPresent(memberReadingClosure: BatchClientTypes.Secret.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.networkConfiguration = try reader["networkConfiguration"].readIfPresent(with: BatchClientTypes.NetworkConfiguration.read(from:))
-        value.fargatePlatformConfiguration = try reader["fargatePlatformConfiguration"].readIfPresent(with: BatchClientTypes.FargatePlatformConfiguration.read(from:))
-        value.ephemeralStorage = try reader["ephemeralStorage"].readIfPresent(with: BatchClientTypes.EphemeralStorage.read(from:))
-        value.runtimePlatform = try reader["runtimePlatform"].readIfPresent(with: BatchClientTypes.RuntimePlatform.read(from:))
-        value.repositoryCredentials = try reader["repositoryCredentials"].readIfPresent(with: BatchClientTypes.RepositoryCredentials.read(from:))
-        return value
-    }
-}
-
-extension BatchClientTypes.JobDependency {
-
-    static func write(value: BatchClientTypes.JobDependency?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: BatchClientTypes.NodeOverrides?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["jobId"].write(value.jobId)
+        try writer["nodePropertyOverrides"].writeList(value.nodePropertyOverrides, memberWritingClosure: BatchClientTypes.NodePropertyOverride.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["numNodes"].write(value.numNodes)
+    }
+}
+
+extension BatchClientTypes.NodeProperties {
+
+    static func write(value: BatchClientTypes.NodeProperties?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["mainNode"].write(value.mainNode)
+        try writer["nodeRangeProperties"].writeList(value.nodeRangeProperties, memberWritingClosure: BatchClientTypes.NodeRangeProperty.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["numNodes"].write(value.numNodes)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.NodeProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.NodeProperties()
+        value.numNodes = try reader["numNodes"].readIfPresent() ?? 0
+        value.mainNode = try reader["mainNode"].readIfPresent() ?? 0
+        value.nodeRangeProperties = try reader["nodeRangeProperties"].readListIfPresent(memberReadingClosure: BatchClientTypes.NodeRangeProperty.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension BatchClientTypes.NodePropertiesSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.NodePropertiesSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.NodePropertiesSummary()
+        value.isMainNode = try reader["isMainNode"].readIfPresent()
+        value.numNodes = try reader["numNodes"].readIfPresent()
+        value.nodeIndex = try reader["nodeIndex"].readIfPresent()
+        return value
+    }
+}
+
+extension BatchClientTypes.NodePropertyOverride {
+
+    static func write(value: BatchClientTypes.NodePropertyOverride?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["consumableResourcePropertiesOverride"].write(value.consumableResourcePropertiesOverride, with: BatchClientTypes.ConsumableResourceProperties.write(value:to:))
+        try writer["containerOverrides"].write(value.containerOverrides, with: BatchClientTypes.ContainerOverrides.write(value:to:))
+        try writer["ecsPropertiesOverride"].write(value.ecsPropertiesOverride, with: BatchClientTypes.EcsPropertiesOverride.write(value:to:))
+        try writer["eksPropertiesOverride"].write(value.eksPropertiesOverride, with: BatchClientTypes.EksPropertiesOverride.write(value:to:))
+        try writer["instanceTypes"].writeList(value.instanceTypes, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["targetNodes"].write(value.targetNodes)
+    }
+}
+
+extension BatchClientTypes.NodeRangeProperty {
+
+    static func write(value: BatchClientTypes.NodeRangeProperty?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["consumableResourceProperties"].write(value.consumableResourceProperties, with: BatchClientTypes.ConsumableResourceProperties.write(value:to:))
+        try writer["container"].write(value.container, with: BatchClientTypes.ContainerProperties.write(value:to:))
+        try writer["ecsProperties"].write(value.ecsProperties, with: BatchClientTypes.EcsProperties.write(value:to:))
+        try writer["eksProperties"].write(value.eksProperties, with: BatchClientTypes.EksProperties.write(value:to:))
+        try writer["instanceTypes"].writeList(value.instanceTypes, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["targetNodes"].write(value.targetNodes)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.NodeRangeProperty {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.NodeRangeProperty()
+        value.targetNodes = try reader["targetNodes"].readIfPresent() ?? ""
+        value.container = try reader["container"].readIfPresent(with: BatchClientTypes.ContainerProperties.read(from:))
+        value.instanceTypes = try reader["instanceTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.ecsProperties = try reader["ecsProperties"].readIfPresent(with: BatchClientTypes.EcsProperties.read(from:))
+        value.eksProperties = try reader["eksProperties"].readIfPresent(with: BatchClientTypes.EksProperties.read(from:))
+        value.consumableResourceProperties = try reader["consumableResourceProperties"].readIfPresent(with: BatchClientTypes.ConsumableResourceProperties.read(from:))
+        return value
+    }
+}
+
+extension BatchClientTypes.QueueSnapshotCapacityUsage {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.QueueSnapshotCapacityUsage {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.QueueSnapshotCapacityUsage()
+        value.capacityUnit = try reader["capacityUnit"].readIfPresent()
+        value.quantity = try reader["quantity"].readIfPresent()
+        return value
+    }
+}
+
+extension BatchClientTypes.QueueSnapshotUtilizationDetail {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.QueueSnapshotUtilizationDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.QueueSnapshotUtilizationDetail()
+        value.totalCapacityUsage = try reader["totalCapacityUsage"].readListIfPresent(memberReadingClosure: BatchClientTypes.QueueSnapshotCapacityUsage.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.fairshareUtilization = try reader["fairshareUtilization"].readIfPresent(with: BatchClientTypes.FairshareUtilizationDetail.read(from:))
+        value.quotaShareUtilization = try reader["quotaShareUtilization"].readIfPresent(with: BatchClientTypes.QuotaShareUtilizationDetail.read(from:))
+        value.lastUpdatedAt = try reader["lastUpdatedAt"].readIfPresent()
+        return value
+    }
+}
+
+extension BatchClientTypes.QuotaShareCapacityLimit {
+
+    static func write(value: BatchClientTypes.QuotaShareCapacityLimit?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["capacityUnit"].write(value.capacityUnit)
+        try writer["maxCapacity"].write(value.maxCapacity)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.QuotaShareCapacityLimit {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.QuotaShareCapacityLimit()
+        value.maxCapacity = try reader["maxCapacity"].readIfPresent() ?? 0
+        value.capacityUnit = try reader["capacityUnit"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension BatchClientTypes.QuotaShareCapacityUsage {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.QuotaShareCapacityUsage {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.QuotaShareCapacityUsage()
+        value.capacityUnit = try reader["capacityUnit"].readIfPresent()
+        value.quantity = try reader["quantity"].readIfPresent()
+        return value
+    }
+}
+
+extension BatchClientTypes.QuotaShareCapacityUtilization {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.QuotaShareCapacityUtilization {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.QuotaShareCapacityUtilization()
+        value.quotaShareName = try reader["quotaShareName"].readIfPresent()
+        value.capacityUsage = try reader["capacityUsage"].readListIfPresent(memberReadingClosure: BatchClientTypes.QuotaShareCapacityUsage.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension BatchClientTypes.QuotaShareDetail {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.QuotaShareDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.QuotaShareDetail()
+        value.quotaShareName = try reader["quotaShareName"].readIfPresent()
+        value.quotaShareArn = try reader["quotaShareArn"].readIfPresent()
+        value.jobQueueArn = try reader["jobQueueArn"].readIfPresent()
+        value.capacityLimits = try reader["capacityLimits"].readListIfPresent(memberReadingClosure: BatchClientTypes.QuotaShareCapacityLimit.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.resourceSharingConfiguration = try reader["resourceSharingConfiguration"].readIfPresent(with: BatchClientTypes.QuotaShareResourceSharingConfiguration.read(from:))
+        value.preemptionConfiguration = try reader["preemptionConfiguration"].readIfPresent(with: BatchClientTypes.QuotaSharePreemptionConfiguration.read(from:))
+        value.state = try reader["state"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        return value
+    }
+}
+
+extension BatchClientTypes.QuotaSharePolicy {
+
+    static func write(value: BatchClientTypes.QuotaSharePolicy?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["idleResourceAssignmentStrategy"].write(value.idleResourceAssignmentStrategy)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.QuotaSharePolicy {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.QuotaSharePolicy()
+        value.idleResourceAssignmentStrategy = try reader["idleResourceAssignmentStrategy"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension BatchClientTypes.QuotaSharePreemptionConfiguration {
+
+    static func write(value: BatchClientTypes.QuotaSharePreemptionConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["inSharePreemption"].write(value.inSharePreemption)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.QuotaSharePreemptionConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.QuotaSharePreemptionConfiguration()
+        value.inSharePreemption = try reader["inSharePreemption"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension BatchClientTypes.QuotaShareResourceSharingConfiguration {
+
+    static func write(value: BatchClientTypes.QuotaShareResourceSharingConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["borrowLimit"].write(value.borrowLimit)
+        try writer["strategy"].write(value.strategy)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.QuotaShareResourceSharingConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.QuotaShareResourceSharingConfiguration()
+        value.strategy = try reader["strategy"].readIfPresent() ?? .sdkUnknown("")
+        value.borrowLimit = try reader["borrowLimit"].readIfPresent()
+        return value
+    }
+}
+
+extension BatchClientTypes.QuotaShareUtilizationDetail {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.QuotaShareUtilizationDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.QuotaShareUtilizationDetail()
+        value.topCapacityUtilization = try reader["topCapacityUtilization"].readListIfPresent(memberReadingClosure: BatchClientTypes.QuotaShareCapacityUtilization.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension BatchClientTypes.RepositoryCredentials {
+
+    static func write(value: BatchClientTypes.RepositoryCredentials?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["credentialsParameter"].write(value.credentialsParameter)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.RepositoryCredentials {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.RepositoryCredentials()
+        value.credentialsParameter = try reader["credentialsParameter"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension BatchClientTypes.ResourceRequirement {
+
+    static func write(value: BatchClientTypes.ResourceRequirement?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
         try writer["type"].write(value.type)
+        try writer["value"].write(value.value)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.JobDependency {
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.ResourceRequirement {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.JobDependency()
-        value.jobId = try reader["jobId"].readIfPresent()
-        value.type = try reader["type"].readIfPresent()
+        var value = BatchClientTypes.ResourceRequirement()
+        value.value = try reader["value"].readIfPresent() ?? ""
+        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
         return value
     }
 }
 
-extension BatchClientTypes.AttemptDetail {
+extension BatchClientTypes.RetryStrategy {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.AttemptDetail {
+    static func write(value: BatchClientTypes.RetryStrategy?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["attempts"].write(value.attempts)
+        try writer["evaluateOnExit"].writeList(value.evaluateOnExit, memberWritingClosure: BatchClientTypes.EvaluateOnExit.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.RetryStrategy {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.AttemptDetail()
-        value.container = try reader["container"].readIfPresent(with: BatchClientTypes.AttemptContainerDetail.read(from:))
-        value.startedAt = try reader["startedAt"].readIfPresent()
-        value.stoppedAt = try reader["stoppedAt"].readIfPresent()
-        value.statusReason = try reader["statusReason"].readIfPresent()
-        value.taskProperties = try reader["taskProperties"].readListIfPresent(memberReadingClosure: BatchClientTypes.AttemptEcsTaskDetails.read(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = BatchClientTypes.RetryStrategy()
+        value.attempts = try reader["attempts"].readIfPresent()
+        value.evaluateOnExit = try reader["evaluateOnExit"].readListIfPresent(memberReadingClosure: BatchClientTypes.EvaluateOnExit.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
 
-extension BatchClientTypes.AttemptEcsTaskDetails {
+extension BatchClientTypes.RuntimePlatform {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.AttemptEcsTaskDetails {
+    static func write(value: BatchClientTypes.RuntimePlatform?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["cpuArchitecture"].write(value.cpuArchitecture)
+        try writer["operatingSystemFamily"].write(value.operatingSystemFamily)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.RuntimePlatform {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.AttemptEcsTaskDetails()
-        value.containerInstanceArn = try reader["containerInstanceArn"].readIfPresent()
-        value.taskArn = try reader["taskArn"].readIfPresent()
-        value.containers = try reader["containers"].readListIfPresent(memberReadingClosure: BatchClientTypes.AttemptTaskContainerDetails.read(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = BatchClientTypes.RuntimePlatform()
+        value.operatingSystemFamily = try reader["operatingSystemFamily"].readIfPresent()
+        value.cpuArchitecture = try reader["cpuArchitecture"].readIfPresent()
         return value
     }
 }
 
-extension BatchClientTypes.AttemptTaskContainerDetails {
+extension BatchClientTypes.S3FilesVolumeConfiguration {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.AttemptTaskContainerDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.AttemptTaskContainerDetails()
-        value.exitCode = try reader["exitCode"].readIfPresent()
-        value.name = try reader["name"].readIfPresent()
-        value.reason = try reader["reason"].readIfPresent()
-        value.logStreamName = try reader["logStreamName"].readIfPresent()
-        value.networkInterfaces = try reader["networkInterfaces"].readListIfPresent(memberReadingClosure: BatchClientTypes.NetworkInterface.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
+    static func write(value: BatchClientTypes.S3FilesVolumeConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["accessPointArn"].write(value.accessPointArn)
+        try writer["fileSystemArn"].write(value.fileSystemArn)
+        try writer["rootDirectory"].write(value.rootDirectory)
+        try writer["transitEncryptionPort"].write(value.transitEncryptionPort)
     }
-}
 
-extension BatchClientTypes.AttemptContainerDetail {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.AttemptContainerDetail {
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.S3FilesVolumeConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.AttemptContainerDetail()
-        value.containerInstanceArn = try reader["containerInstanceArn"].readIfPresent()
-        value.taskArn = try reader["taskArn"].readIfPresent()
-        value.exitCode = try reader["exitCode"].readIfPresent()
-        value.reason = try reader["reason"].readIfPresent()
-        value.logStreamName = try reader["logStreamName"].readIfPresent()
-        value.networkInterfaces = try reader["networkInterfaces"].readListIfPresent(memberReadingClosure: BatchClientTypes.NetworkInterface.read(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = BatchClientTypes.S3FilesVolumeConfiguration()
+        value.fileSystemArn = try reader["fileSystemArn"].readIfPresent() ?? ""
+        value.rootDirectory = try reader["rootDirectory"].readIfPresent()
+        value.transitEncryptionPort = try reader["transitEncryptionPort"].readIfPresent()
+        value.accessPointArn = try reader["accessPointArn"].readIfPresent()
         return value
     }
 }
@@ -7446,27 +12262,227 @@ extension BatchClientTypes.SchedulingPolicyDetail {
         var value = BatchClientTypes.SchedulingPolicyDetail()
         value.name = try reader["name"].readIfPresent() ?? ""
         value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.quotaSharePolicy = try reader["quotaSharePolicy"].readIfPresent(with: BatchClientTypes.QuotaSharePolicy.read(from:))
         value.fairsharePolicy = try reader["fairsharePolicy"].readIfPresent(with: BatchClientTypes.FairsharePolicy.read(from:))
         value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
 }
 
-extension BatchClientTypes.FairsharePolicy {
+extension BatchClientTypes.SchedulingPolicyListingDetail {
 
-    static func write(value: BatchClientTypes.FairsharePolicy?, to writer: SmithyJSON.Writer) throws {
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.SchedulingPolicyListingDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.SchedulingPolicyListingDetail()
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension BatchClientTypes.Secret {
+
+    static func write(value: BatchClientTypes.Secret?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["computeReservation"].write(value.computeReservation)
-        try writer["shareDecaySeconds"].write(value.shareDecaySeconds)
-        try writer["shareDistribution"].writeList(value.shareDistribution, memberWritingClosure: BatchClientTypes.ShareAttributes.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["name"].write(value.name)
+        try writer["valueFrom"].write(value.valueFrom)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.FairsharePolicy {
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.Secret {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.FairsharePolicy()
-        value.shareDecaySeconds = try reader["shareDecaySeconds"].readIfPresent()
-        value.computeReservation = try reader["computeReservation"].readIfPresent()
-        value.shareDistribution = try reader["shareDistribution"].readListIfPresent(memberReadingClosure: BatchClientTypes.ShareAttributes.read(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = BatchClientTypes.Secret()
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.valueFrom = try reader["valueFrom"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension BatchClientTypes.ServiceEnvironmentDetail {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.ServiceEnvironmentDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.ServiceEnvironmentDetail()
+        value.serviceEnvironmentName = try reader["serviceEnvironmentName"].readIfPresent() ?? ""
+        value.serviceEnvironmentArn = try reader["serviceEnvironmentArn"].readIfPresent() ?? ""
+        value.serviceEnvironmentType = try reader["serviceEnvironmentType"].readIfPresent() ?? .sdkUnknown("")
+        value.state = try reader["state"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.capacityLimits = try reader["capacityLimits"].readListIfPresent(memberReadingClosure: BatchClientTypes.CapacityLimit.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension BatchClientTypes.ServiceEnvironmentOrder {
+
+    static func write(value: BatchClientTypes.ServiceEnvironmentOrder?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["order"].write(value.order)
+        try writer["serviceEnvironment"].write(value.serviceEnvironment)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.ServiceEnvironmentOrder {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.ServiceEnvironmentOrder()
+        value.order = try reader["order"].readIfPresent() ?? 0
+        value.serviceEnvironment = try reader["serviceEnvironment"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension BatchClientTypes.ServiceJobAttemptDetail {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.ServiceJobAttemptDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.ServiceJobAttemptDetail()
+        value.serviceResourceId = try reader["serviceResourceId"].readIfPresent(with: BatchClientTypes.ServiceResourceId.read(from:))
+        value.startedAt = try reader["startedAt"].readIfPresent()
+        value.stoppedAt = try reader["stoppedAt"].readIfPresent()
+        value.statusReason = try reader["statusReason"].readIfPresent()
+        return value
+    }
+}
+
+extension BatchClientTypes.ServiceJobCapacityUsageDetail {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.ServiceJobCapacityUsageDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.ServiceJobCapacityUsageDetail()
+        value.capacityUnit = try reader["capacityUnit"].readIfPresent()
+        value.quantity = try reader["quantity"].readIfPresent()
+        return value
+    }
+}
+
+extension BatchClientTypes.ServiceJobCapacityUsageSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.ServiceJobCapacityUsageSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.ServiceJobCapacityUsageSummary()
+        value.capacityUnit = try reader["capacityUnit"].readIfPresent()
+        value.quantity = try reader["quantity"].readIfPresent()
+        return value
+    }
+}
+
+extension BatchClientTypes.ServiceJobEvaluateOnExit {
+
+    static func write(value: BatchClientTypes.ServiceJobEvaluateOnExit?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["action"].write(value.action)
+        try writer["onStatusReason"].write(value.onStatusReason)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.ServiceJobEvaluateOnExit {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.ServiceJobEvaluateOnExit()
+        value.action = try reader["action"].readIfPresent()
+        value.onStatusReason = try reader["onStatusReason"].readIfPresent()
+        return value
+    }
+}
+
+extension BatchClientTypes.ServiceJobPreemptedAttempt {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.ServiceJobPreemptedAttempt {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.ServiceJobPreemptedAttempt()
+        value.serviceResourceId = try reader["serviceResourceId"].readIfPresent(with: BatchClientTypes.ServiceResourceId.read(from:))
+        value.startedAt = try reader["startedAt"].readIfPresent()
+        value.stoppedAt = try reader["stoppedAt"].readIfPresent()
+        value.statusReason = try reader["statusReason"].readIfPresent()
+        return value
+    }
+}
+
+extension BatchClientTypes.ServiceJobPreemptionConfiguration {
+
+    static func write(value: BatchClientTypes.ServiceJobPreemptionConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["preemptionRetriesBeforeTermination"].write(value.preemptionRetriesBeforeTermination)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.ServiceJobPreemptionConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.ServiceJobPreemptionConfiguration()
+        value.preemptionRetriesBeforeTermination = try reader["preemptionRetriesBeforeTermination"].readIfPresent()
+        return value
+    }
+}
+
+extension BatchClientTypes.ServiceJobPreemptionSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.ServiceJobPreemptionSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.ServiceJobPreemptionSummary()
+        value.preemptedAttemptCount = try reader["preemptedAttemptCount"].readIfPresent()
+        value.recentPreemptedAttempts = try reader["recentPreemptedAttempts"].readListIfPresent(memberReadingClosure: BatchClientTypes.ServiceJobPreemptedAttempt.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension BatchClientTypes.ServiceJobRetryStrategy {
+
+    static func write(value: BatchClientTypes.ServiceJobRetryStrategy?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["attempts"].write(value.attempts)
+        try writer["evaluateOnExit"].writeList(value.evaluateOnExit, memberWritingClosure: BatchClientTypes.ServiceJobEvaluateOnExit.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.ServiceJobRetryStrategy {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.ServiceJobRetryStrategy()
+        value.attempts = try reader["attempts"].readIfPresent() ?? 0
+        value.evaluateOnExit = try reader["evaluateOnExit"].readListIfPresent(memberReadingClosure: BatchClientTypes.ServiceJobEvaluateOnExit.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension BatchClientTypes.ServiceJobSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.ServiceJobSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.ServiceJobSummary()
+        value.latestAttempt = try reader["latestAttempt"].readIfPresent(with: BatchClientTypes.LatestServiceJobAttempt.read(from:))
+        value.capacityUsage = try reader["capacityUsage"].readListIfPresent(memberReadingClosure: BatchClientTypes.ServiceJobCapacityUsageSummary.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.createdAt = try reader["createdAt"].readIfPresent()
+        value.jobArn = try reader["jobArn"].readIfPresent()
+        value.jobId = try reader["jobId"].readIfPresent() ?? ""
+        value.jobName = try reader["jobName"].readIfPresent() ?? ""
+        value.scheduledAt = try reader["scheduledAt"].readIfPresent()
+        value.serviceJobType = try reader["serviceJobType"].readIfPresent() ?? .sdkUnknown("")
+        value.shareIdentifier = try reader["shareIdentifier"].readIfPresent()
+        value.quotaShareName = try reader["quotaShareName"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.statusReason = try reader["statusReason"].readIfPresent()
+        value.startedAt = try reader["startedAt"].readIfPresent()
+        value.stoppedAt = try reader["stoppedAt"].readIfPresent()
+        value.isTerminated = try reader["isTerminated"].readIfPresent()
+        return value
+    }
+}
+
+extension BatchClientTypes.ServiceJobTimeout {
+
+    static func write(value: BatchClientTypes.ServiceJobTimeout?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["attemptDurationSeconds"].write(value.attemptDurationSeconds)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.ServiceJobTimeout {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.ServiceJobTimeout()
+        value.attemptDurationSeconds = try reader["attemptDurationSeconds"].readIfPresent()
+        return value
+    }
+}
+
+extension BatchClientTypes.ServiceResourceId {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.ServiceResourceId {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.ServiceResourceId()
+        value.name = try reader["name"].readIfPresent() ?? .sdkUnknown("")
+        value.value = try reader["value"].readIfPresent() ?? ""
         return value
     }
 }
@@ -7488,188 +12504,52 @@ extension BatchClientTypes.ShareAttributes {
     }
 }
 
-extension BatchClientTypes.FrontOfQueueDetail {
+extension BatchClientTypes.TaskContainerDependency {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.FrontOfQueueDetail {
+    static func write(value: BatchClientTypes.TaskContainerDependency?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["condition"].write(value.condition)
+        try writer["containerName"].write(value.containerName)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.TaskContainerDependency {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.FrontOfQueueDetail()
-        value.jobs = try reader["jobs"].readListIfPresent(memberReadingClosure: BatchClientTypes.FrontOfQueueJobSummary.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.lastUpdatedAt = try reader["lastUpdatedAt"].readIfPresent()
+        var value = BatchClientTypes.TaskContainerDependency()
+        value.containerName = try reader["containerName"].readIfPresent()
+        value.condition = try reader["condition"].readIfPresent()
         return value
     }
 }
 
-extension BatchClientTypes.FrontOfQueueJobSummary {
+extension BatchClientTypes.TaskContainerDetails {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.FrontOfQueueJobSummary {
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.TaskContainerDetails {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.FrontOfQueueJobSummary()
-        value.jobArn = try reader["jobArn"].readIfPresent()
-        value.earliestTimeAtPosition = try reader["earliestTimeAtPosition"].readIfPresent()
-        return value
-    }
-}
-
-extension BatchClientTypes.JobSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.JobSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.JobSummary()
-        value.jobArn = try reader["jobArn"].readIfPresent()
-        value.jobId = try reader["jobId"].readIfPresent() ?? ""
-        value.jobName = try reader["jobName"].readIfPresent() ?? ""
-        value.createdAt = try reader["createdAt"].readIfPresent()
-        value.status = try reader["status"].readIfPresent()
-        value.statusReason = try reader["statusReason"].readIfPresent()
-        value.startedAt = try reader["startedAt"].readIfPresent()
-        value.stoppedAt = try reader["stoppedAt"].readIfPresent()
-        value.container = try reader["container"].readIfPresent(with: BatchClientTypes.ContainerSummary.read(from:))
-        value.arrayProperties = try reader["arrayProperties"].readIfPresent(with: BatchClientTypes.ArrayPropertiesSummary.read(from:))
-        value.nodeProperties = try reader["nodeProperties"].readIfPresent(with: BatchClientTypes.NodePropertiesSummary.read(from:))
-        value.jobDefinition = try reader["jobDefinition"].readIfPresent()
-        return value
-    }
-}
-
-extension BatchClientTypes.NodePropertiesSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.NodePropertiesSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.NodePropertiesSummary()
-        value.isMainNode = try reader["isMainNode"].readIfPresent()
-        value.numNodes = try reader["numNodes"].readIfPresent()
-        value.nodeIndex = try reader["nodeIndex"].readIfPresent()
-        return value
-    }
-}
-
-extension BatchClientTypes.ArrayPropertiesSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.ArrayPropertiesSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.ArrayPropertiesSummary()
-        value.size = try reader["size"].readIfPresent()
-        value.index = try reader["index"].readIfPresent()
-        return value
-    }
-}
-
-extension BatchClientTypes.ContainerSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.ContainerSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.ContainerSummary()
+        var value = BatchClientTypes.TaskContainerDetails()
+        value.command = try reader["command"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.dependsOn = try reader["dependsOn"].readListIfPresent(memberReadingClosure: BatchClientTypes.TaskContainerDependency.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.environment = try reader["environment"].readListIfPresent(memberReadingClosure: BatchClientTypes.KeyValuePair.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.essential = try reader["essential"].readIfPresent()
+        value.firelensConfiguration = try reader["firelensConfiguration"].readIfPresent(with: BatchClientTypes.FirelensConfiguration.read(from:))
+        value.image = try reader["image"].readIfPresent()
+        value.linuxParameters = try reader["linuxParameters"].readIfPresent(with: BatchClientTypes.LinuxParameters.read(from:))
+        value.logConfiguration = try reader["logConfiguration"].readIfPresent(with: BatchClientTypes.LogConfiguration.read(from:))
+        value.mountPoints = try reader["mountPoints"].readListIfPresent(memberReadingClosure: BatchClientTypes.MountPoint.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.name = try reader["name"].readIfPresent()
+        value.privileged = try reader["privileged"].readIfPresent()
+        value.readonlyRootFilesystem = try reader["readonlyRootFilesystem"].readIfPresent()
+        value.repositoryCredentials = try reader["repositoryCredentials"].readIfPresent(with: BatchClientTypes.RepositoryCredentials.read(from:))
+        value.resourceRequirements = try reader["resourceRequirements"].readListIfPresent(memberReadingClosure: BatchClientTypes.ResourceRequirement.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.secrets = try reader["secrets"].readListIfPresent(memberReadingClosure: BatchClientTypes.Secret.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.ulimits = try reader["ulimits"].readListIfPresent(memberReadingClosure: BatchClientTypes.Ulimit.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.user = try reader["user"].readIfPresent()
+        value.startTimeout = try reader["startTimeout"].readIfPresent()
+        value.stopTimeout = try reader["stopTimeout"].readIfPresent()
         value.exitCode = try reader["exitCode"].readIfPresent()
         value.reason = try reader["reason"].readIfPresent()
+        value.logStreamName = try reader["logStreamName"].readIfPresent()
+        value.networkInterfaces = try reader["networkInterfaces"].readListIfPresent(memberReadingClosure: BatchClientTypes.NetworkInterface.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
-    }
-}
-
-extension BatchClientTypes.SchedulingPolicyListingDetail {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.SchedulingPolicyListingDetail {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BatchClientTypes.SchedulingPolicyListingDetail()
-        value.arn = try reader["arn"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension BatchClientTypes.KeyValuesPair {
-
-    static func write(value: BatchClientTypes.KeyValuesPair?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["name"].write(value.name)
-        try writer["values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension BatchClientTypes.ArrayProperties {
-
-    static func write(value: BatchClientTypes.ArrayProperties?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["size"].write(value.size)
-    }
-}
-
-extension BatchClientTypes.ContainerOverrides {
-
-    static func write(value: BatchClientTypes.ContainerOverrides?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["command"].writeList(value.command, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["environment"].writeList(value.environment, memberWritingClosure: BatchClientTypes.KeyValuePair.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["instanceType"].write(value.instanceType)
-        try writer["memory"].write(value.memory)
-        try writer["resourceRequirements"].writeList(value.resourceRequirements, memberWritingClosure: BatchClientTypes.ResourceRequirement.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["vcpus"].write(value.vcpus)
-    }
-}
-
-extension BatchClientTypes.NodeOverrides {
-
-    static func write(value: BatchClientTypes.NodeOverrides?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["nodePropertyOverrides"].writeList(value.nodePropertyOverrides, memberWritingClosure: BatchClientTypes.NodePropertyOverride.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["numNodes"].write(value.numNodes)
-    }
-}
-
-extension BatchClientTypes.NodePropertyOverride {
-
-    static func write(value: BatchClientTypes.NodePropertyOverride?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["containerOverrides"].write(value.containerOverrides, with: BatchClientTypes.ContainerOverrides.write(value:to:))
-        try writer["ecsPropertiesOverride"].write(value.ecsPropertiesOverride, with: BatchClientTypes.EcsPropertiesOverride.write(value:to:))
-        try writer["eksPropertiesOverride"].write(value.eksPropertiesOverride, with: BatchClientTypes.EksPropertiesOverride.write(value:to:))
-        try writer["instanceTypes"].writeList(value.instanceTypes, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["targetNodes"].write(value.targetNodes)
-    }
-}
-
-extension BatchClientTypes.EksPropertiesOverride {
-
-    static func write(value: BatchClientTypes.EksPropertiesOverride?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["podProperties"].write(value.podProperties, with: BatchClientTypes.EksPodPropertiesOverride.write(value:to:))
-    }
-}
-
-extension BatchClientTypes.EksPodPropertiesOverride {
-
-    static func write(value: BatchClientTypes.EksPodPropertiesOverride?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["containers"].writeList(value.containers, memberWritingClosure: BatchClientTypes.EksContainerOverride.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["initContainers"].writeList(value.initContainers, memberWritingClosure: BatchClientTypes.EksContainerOverride.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["metadata"].write(value.metadata, with: BatchClientTypes.EksMetadata.write(value:to:))
-    }
-}
-
-extension BatchClientTypes.EksContainerOverride {
-
-    static func write(value: BatchClientTypes.EksContainerOverride?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["args"].writeList(value.args, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["command"].writeList(value.command, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["env"].writeList(value.env, memberWritingClosure: BatchClientTypes.EksContainerEnvironmentVariable.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["image"].write(value.image)
-        try writer["name"].write(value.name)
-        try writer["resources"].write(value.resources, with: BatchClientTypes.EksContainerResourceRequirements.write(value:to:))
-    }
-}
-
-extension BatchClientTypes.EcsPropertiesOverride {
-
-    static func write(value: BatchClientTypes.EcsPropertiesOverride?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["taskProperties"].writeList(value.taskProperties, memberWritingClosure: BatchClientTypes.TaskPropertiesOverride.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension BatchClientTypes.TaskPropertiesOverride {
-
-    static func write(value: BatchClientTypes.TaskPropertiesOverride?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["containers"].writeList(value.containers, memberWritingClosure: BatchClientTypes.TaskContainerOverrides.write(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
 
@@ -7684,27 +12564,173 @@ extension BatchClientTypes.TaskContainerOverrides {
     }
 }
 
-extension BatchClientTypes.ComputeResourceUpdate {
+extension BatchClientTypes.TaskContainerProperties {
 
-    static func write(value: BatchClientTypes.ComputeResourceUpdate?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: BatchClientTypes.TaskContainerProperties?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["allocationStrategy"].write(value.allocationStrategy)
-        try writer["bidPercentage"].write(value.bidPercentage)
-        try writer["desiredvCpus"].write(value.desiredvCpus)
-        try writer["ec2Configuration"].writeList(value.ec2Configuration, memberWritingClosure: BatchClientTypes.Ec2Configuration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["ec2KeyPair"].write(value.ec2KeyPair)
-        try writer["imageId"].write(value.imageId)
-        try writer["instanceRole"].write(value.instanceRole)
-        try writer["instanceTypes"].writeList(value.instanceTypes, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["launchTemplate"].write(value.launchTemplate, with: BatchClientTypes.LaunchTemplateSpecification.write(value:to:))
-        try writer["maxvCpus"].write(value.maxvCpus)
-        try writer["minvCpus"].write(value.minvCpus)
-        try writer["placementGroup"].write(value.placementGroup)
-        try writer["securityGroupIds"].writeList(value.securityGroupIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["subnets"].writeList(value.subnets, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["type"].write(value.type)
-        try writer["updateToLatestImageVersion"].write(value.updateToLatestImageVersion)
+        try writer["command"].writeList(value.command, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["dependsOn"].writeList(value.dependsOn, memberWritingClosure: BatchClientTypes.TaskContainerDependency.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["environment"].writeList(value.environment, memberWritingClosure: BatchClientTypes.KeyValuePair.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["essential"].write(value.essential)
+        try writer["firelensConfiguration"].write(value.firelensConfiguration, with: BatchClientTypes.FirelensConfiguration.write(value:to:))
+        try writer["image"].write(value.image)
+        try writer["linuxParameters"].write(value.linuxParameters, with: BatchClientTypes.LinuxParameters.write(value:to:))
+        try writer["logConfiguration"].write(value.logConfiguration, with: BatchClientTypes.LogConfiguration.write(value:to:))
+        try writer["mountPoints"].writeList(value.mountPoints, memberWritingClosure: BatchClientTypes.MountPoint.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["name"].write(value.name)
+        try writer["privileged"].write(value.privileged)
+        try writer["readonlyRootFilesystem"].write(value.readonlyRootFilesystem)
+        try writer["repositoryCredentials"].write(value.repositoryCredentials, with: BatchClientTypes.RepositoryCredentials.write(value:to:))
+        try writer["resourceRequirements"].writeList(value.resourceRequirements, memberWritingClosure: BatchClientTypes.ResourceRequirement.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["secrets"].writeList(value.secrets, memberWritingClosure: BatchClientTypes.Secret.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["startTimeout"].write(value.startTimeout)
+        try writer["stopTimeout"].write(value.stopTimeout)
+        try writer["ulimits"].writeList(value.ulimits, memberWritingClosure: BatchClientTypes.Ulimit.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["user"].write(value.user)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.TaskContainerProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.TaskContainerProperties()
+        value.command = try reader["command"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.dependsOn = try reader["dependsOn"].readListIfPresent(memberReadingClosure: BatchClientTypes.TaskContainerDependency.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.environment = try reader["environment"].readListIfPresent(memberReadingClosure: BatchClientTypes.KeyValuePair.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.essential = try reader["essential"].readIfPresent()
+        value.firelensConfiguration = try reader["firelensConfiguration"].readIfPresent(with: BatchClientTypes.FirelensConfiguration.read(from:))
+        value.image = try reader["image"].readIfPresent() ?? ""
+        value.linuxParameters = try reader["linuxParameters"].readIfPresent(with: BatchClientTypes.LinuxParameters.read(from:))
+        value.logConfiguration = try reader["logConfiguration"].readIfPresent(with: BatchClientTypes.LogConfiguration.read(from:))
+        value.mountPoints = try reader["mountPoints"].readListIfPresent(memberReadingClosure: BatchClientTypes.MountPoint.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.name = try reader["name"].readIfPresent()
+        value.privileged = try reader["privileged"].readIfPresent()
+        value.readonlyRootFilesystem = try reader["readonlyRootFilesystem"].readIfPresent()
+        value.repositoryCredentials = try reader["repositoryCredentials"].readIfPresent(with: BatchClientTypes.RepositoryCredentials.read(from:))
+        value.resourceRequirements = try reader["resourceRequirements"].readListIfPresent(memberReadingClosure: BatchClientTypes.ResourceRequirement.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.secrets = try reader["secrets"].readListIfPresent(memberReadingClosure: BatchClientTypes.Secret.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.ulimits = try reader["ulimits"].readListIfPresent(memberReadingClosure: BatchClientTypes.Ulimit.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.user = try reader["user"].readIfPresent()
+        value.startTimeout = try reader["startTimeout"].readIfPresent()
+        value.stopTimeout = try reader["stopTimeout"].readIfPresent()
+        return value
+    }
+}
+
+extension BatchClientTypes.TaskPropertiesOverride {
+
+    static func write(value: BatchClientTypes.TaskPropertiesOverride?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["containers"].writeList(value.containers, memberWritingClosure: BatchClientTypes.TaskContainerOverrides.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension BatchClientTypes.TerminateJobsErrorDetail {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.TerminateJobsErrorDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.TerminateJobsErrorDetail()
+        value.job = try reader["job"].readIfPresent() ?? ""
+        value.code = try reader["code"].readIfPresent() ?? ""
+        value.message = try reader["message"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension BatchClientTypes.TerminateServiceJobsErrorDetail {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.TerminateServiceJobsErrorDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.TerminateServiceJobsErrorDetail()
+        value.job = try reader["job"].readIfPresent() ?? ""
+        value.code = try reader["code"].readIfPresent() ?? ""
+        value.message = try reader["message"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension BatchClientTypes.Tmpfs {
+
+    static func write(value: BatchClientTypes.Tmpfs?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["containerPath"].write(value.containerPath)
+        try writer["mountOptions"].writeList(value.mountOptions, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["size"].write(value.size)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.Tmpfs {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.Tmpfs()
+        value.containerPath = try reader["containerPath"].readIfPresent() ?? ""
+        value.size = try reader["size"].readIfPresent() ?? 0
+        value.mountOptions = try reader["mountOptions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension BatchClientTypes.Ulimit {
+
+    static func write(value: BatchClientTypes.Ulimit?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["hardLimit"].write(value.hardLimit)
+        try writer["name"].write(value.name)
+        try writer["softLimit"].write(value.softLimit)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.Ulimit {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.Ulimit()
+        value.hardLimit = try reader["hardLimit"].readIfPresent() ?? 0
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.softLimit = try reader["softLimit"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension BatchClientTypes.UpdateManagedInstancesProviderConfiguration {
+
+    static func write(value: BatchClientTypes.UpdateManagedInstancesProviderConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["infrastructureOptimization"].write(value.infrastructureOptimization, with: BatchClientTypes.InfrastructureOptimization.write(value:to:))
+        try writer["infrastructureRoleArn"].write(value.infrastructureRoleArn)
+        try writer["instanceLaunchTemplate"].write(value.instanceLaunchTemplate, with: BatchClientTypes.InstanceLaunchTemplateUpdate.write(value:to:))
+        try writer["propagateTags"].write(value.propagateTags)
+    }
+}
+
+extension BatchClientTypes.UpdatePolicy {
+
+    static func write(value: BatchClientTypes.UpdatePolicy?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["jobExecutionTimeoutMinutes"].write(value.jobExecutionTimeoutMinutes)
+        try writer["terminateJobsOnUpdate"].write(value.terminateJobsOnUpdate)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.UpdatePolicy {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.UpdatePolicy()
+        value.terminateJobsOnUpdate = try reader["terminateJobsOnUpdate"].readIfPresent()
+        value.jobExecutionTimeoutMinutes = try reader["jobExecutionTimeoutMinutes"].readIfPresent()
+        return value
+    }
+}
+
+extension BatchClientTypes.Volume {
+
+    static func write(value: BatchClientTypes.Volume?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["efsVolumeConfiguration"].write(value.efsVolumeConfiguration, with: BatchClientTypes.EFSVolumeConfiguration.write(value:to:))
+        try writer["host"].write(value.host, with: BatchClientTypes.Host.write(value:to:))
+        try writer["name"].write(value.name)
+        try writer["s3filesVolumeConfiguration"].write(value.s3filesVolumeConfiguration, with: BatchClientTypes.S3FilesVolumeConfiguration.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BatchClientTypes.Volume {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BatchClientTypes.Volume()
+        value.host = try reader["host"].readIfPresent(with: BatchClientTypes.Host.read(from:))
+        value.name = try reader["name"].readIfPresent()
+        value.efsVolumeConfiguration = try reader["efsVolumeConfiguration"].readIfPresent(with: BatchClientTypes.EFSVolumeConfiguration.read(from:))
+        value.s3filesVolumeConfiguration = try reader["s3filesVolumeConfiguration"].readIfPresent(with: BatchClientTypes.S3FilesVolumeConfiguration.read(from:))
+        return value
     }
 }
 

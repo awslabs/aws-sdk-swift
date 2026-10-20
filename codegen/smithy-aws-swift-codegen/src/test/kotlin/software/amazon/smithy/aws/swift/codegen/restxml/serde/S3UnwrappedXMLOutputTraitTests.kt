@@ -12,7 +12,7 @@ class S3UnwrappedXMLOutputTraitTests {
     @Test
     fun `001 S3UnwrappedXmlOutputTrait`() {
         val context = setupTests("restxml/serde/s3unwrappedxmloutput.smithy", "aws.protocoltests.restxml#RestXml")
-        val contents = getFileContents(context.manifest, "Sources/Example/models/GetBucketLocationOutput+HttpResponseBinding.swift")
+        val contents = getFileContents(context.manifest, "Example/Sources/Example/models/GetBucketLocationOutput+HttpResponseBinding.swift")
 
         val expectedContents = """
 extension GetBucketLocationOutput {
@@ -30,7 +30,10 @@ extension GetBucketLocationOutput {
         contents.shouldContainOnlyOnce(expectedContents)
     }
 
-    private fun setupTests(smithyFile: String, serviceShapeId: String): TestContext {
+    private fun setupTests(
+        smithyFile: String,
+        serviceShapeId: String,
+    ): TestContext {
         val context = TestUtils.executeDirectedCodegen(smithyFile, serviceShapeId, RestXmlTrait.ID)
         val generator = RestXMLProtocolGenerator()
         generator.generateCodableConformanceForNestedTypes(context.ctx)

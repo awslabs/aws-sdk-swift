@@ -23,12 +23,59 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestXMLError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestXMLError
 import struct Smithy.URIQueryItem
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.ReadingClosureBox
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.WritingClosureBox
 @_spi(SmithyTimestamps) import struct SmithyTimestamps.TimestampFormatter
+
+extension Route53ClientTypes {
+
+    public enum AcceleratedRecoveryStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case disableFailed
+        case disabling
+        case disablingHostedZoneLocked
+        case enabled
+        case enableFailed
+        case enabling
+        case enablingHostedZoneLocked
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AcceleratedRecoveryStatus] {
+            return [
+                .disabled,
+                .disableFailed,
+                .disabling,
+                .disablingHostedZoneLocked,
+                .enabled,
+                .enableFailed,
+                .enabling,
+                .enablingHostedZoneLocked
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "DISABLED"
+            case .disableFailed: return "DISABLE_FAILED"
+            case .disabling: return "DISABLING"
+            case .disablingHostedZoneLocked: return "DISABLING_HOSTED_ZONE_LOCKED"
+            case .enabled: return "ENABLED"
+            case .enableFailed: return "ENABLE_FAILED"
+            case .enabling: return "ENABLING"
+            case .enablingHostedZoneLocked: return "ENABLING_HOSTED_ZONE_LOCKED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
 
 extension Route53ClientTypes {
 
@@ -92,8 +139,7 @@ extension Route53ClientTypes {
         public init(
             type: Route53ClientTypes.AccountLimitType? = nil,
             value: Swift.Int? = nil
-        )
-        {
+        ) {
             self.type = type
             self.value = value
         }
@@ -101,9 +147,9 @@ extension Route53ClientTypes {
 }
 
 /// Another user submitted a request to create, update, or delete the object at the same time that you did. Retry the request.
-public struct ConcurrentModification: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConcurrentModification: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         ///
         public internal(set) var message: Swift.String? = nil
     }
@@ -113,22 +159,21 @@ public struct ConcurrentModification: ClientRuntime.ModeledError, AWSClientRunti
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The input is not valid.
-public struct InvalidInput: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidInput: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         ///
         public internal(set) var message: Swift.String? = nil
     }
@@ -138,22 +183,21 @@ public struct InvalidInput: ClientRuntime.ModeledError, AWSClientRuntime.AWSServ
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The key-signing key (KSK) status isn't valid or another KSK has the status INTERNAL_FAILURE.
-public struct InvalidKeySigningKeyStatus: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidKeySigningKeyStatus: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -162,22 +206,21 @@ public struct InvalidKeySigningKeyStatus: ClientRuntime.ModeledError, AWSClientR
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The KeyManagementServiceArn that you specified isn't valid to use with DNSSEC signing.
-public struct InvalidKMSArn: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidKMSArn: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -186,22 +229,21 @@ public struct InvalidKMSArn: ClientRuntime.ModeledError, AWSClientRuntime.AWSSer
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// Your hosted zone status isn't valid for this operation. In the hosted zone, change the status to enable DNSSEC or disable DNSSEC.
-public struct InvalidSigningStatus: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidSigningStatus: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -210,22 +252,21 @@ public struct InvalidSigningStatus: ClientRuntime.ModeledError, AWSClientRuntime
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The specified key-signing key (KSK) doesn't exist.
-public struct NoSuchKeySigningKey: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct NoSuchKeySigningKey: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -234,14 +275,13 @@ public struct NoSuchKeySigningKey: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -257,8 +297,7 @@ public struct ActivateKeySigningKeyInput: Swift.Sendable {
     public init(
         hostedZoneId: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.hostedZoneId = hostedZoneId
         self.name = name
     }
@@ -314,8 +353,7 @@ extension Route53ClientTypes {
             id: Swift.String? = nil,
             status: Route53ClientTypes.ChangeStatus? = nil,
             submittedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.comment = comment
             self.id = id
             self.status = status
@@ -331,8 +369,7 @@ public struct ActivateKeySigningKeyOutput: Swift.Sendable {
 
     public init(
         changeInfo: Route53ClientTypes.ChangeInfo? = nil
-    )
-    {
+    ) {
         self.changeInfo = changeInfo
     }
 }
@@ -342,6 +379,7 @@ extension Route53ClientTypes {
     public enum CloudWatchRegion: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case afSouth1
         case apEast1
+        case apEast2
         case apNortheast1
         case apNortheast2
         case apNortheast3
@@ -352,21 +390,26 @@ extension Route53ClientTypes {
         case apSoutheast3
         case apSoutheast4
         case apSoutheast5
+        case apSoutheast6
+        case apSoutheast7
         case caCentral1
         case caWest1
         case cnNorth1
         case cnNorthwest1
         case euCentral1
         case euCentral2
+        case euIsoeWest1
         case euNorth1
         case euSouth1
         case euSouth2
         case euWest1
         case euWest2
         case euWest3
+        case euscDeEast1
         case ilCentral1
         case meCentral1
         case meSouth1
+        case mxCentral1
         case saEast1
         case usEast1
         case usEast2
@@ -375,6 +418,9 @@ extension Route53ClientTypes {
         case usIsoEast1
         case usIsoWest1
         case usIsobEast1
+        case usIsobWest1
+        case usIsofEast1
+        case usIsofSouth1
         case usWest1
         case usWest2
         case sdkUnknown(Swift.String)
@@ -383,6 +429,7 @@ extension Route53ClientTypes {
             return [
                 .afSouth1,
                 .apEast1,
+                .apEast2,
                 .apNortheast1,
                 .apNortheast2,
                 .apNortheast3,
@@ -393,21 +440,26 @@ extension Route53ClientTypes {
                 .apSoutheast3,
                 .apSoutheast4,
                 .apSoutheast5,
+                .apSoutheast6,
+                .apSoutheast7,
                 .caCentral1,
                 .caWest1,
                 .cnNorth1,
                 .cnNorthwest1,
                 .euCentral1,
                 .euCentral2,
+                .euIsoeWest1,
                 .euNorth1,
                 .euSouth1,
                 .euSouth2,
                 .euWest1,
                 .euWest2,
                 .euWest3,
+                .euscDeEast1,
                 .ilCentral1,
                 .meCentral1,
                 .meSouth1,
+                .mxCentral1,
                 .saEast1,
                 .usEast1,
                 .usEast2,
@@ -416,6 +468,9 @@ extension Route53ClientTypes {
                 .usIsoEast1,
                 .usIsoWest1,
                 .usIsobEast1,
+                .usIsobWest1,
+                .usIsofEast1,
+                .usIsofSouth1,
                 .usWest1,
                 .usWest2
             ]
@@ -430,6 +485,7 @@ extension Route53ClientTypes {
             switch self {
             case .afSouth1: return "af-south-1"
             case .apEast1: return "ap-east-1"
+            case .apEast2: return "ap-east-2"
             case .apNortheast1: return "ap-northeast-1"
             case .apNortheast2: return "ap-northeast-2"
             case .apNortheast3: return "ap-northeast-3"
@@ -440,21 +496,26 @@ extension Route53ClientTypes {
             case .apSoutheast3: return "ap-southeast-3"
             case .apSoutheast4: return "ap-southeast-4"
             case .apSoutheast5: return "ap-southeast-5"
+            case .apSoutheast6: return "ap-southeast-6"
+            case .apSoutheast7: return "ap-southeast-7"
             case .caCentral1: return "ca-central-1"
             case .caWest1: return "ca-west-1"
             case .cnNorth1: return "cn-north-1"
             case .cnNorthwest1: return "cn-northwest-1"
             case .euCentral1: return "eu-central-1"
             case .euCentral2: return "eu-central-2"
+            case .euIsoeWest1: return "eu-isoe-west-1"
             case .euNorth1: return "eu-north-1"
             case .euSouth1: return "eu-south-1"
             case .euSouth2: return "eu-south-2"
             case .euWest1: return "eu-west-1"
             case .euWest2: return "eu-west-2"
             case .euWest3: return "eu-west-3"
+            case .euscDeEast1: return "eusc-de-east-1"
             case .ilCentral1: return "il-central-1"
             case .meCentral1: return "me-central-1"
             case .meSouth1: return "me-south-1"
+            case .mxCentral1: return "mx-central-1"
             case .saEast1: return "sa-east-1"
             case .usEast1: return "us-east-1"
             case .usEast2: return "us-east-2"
@@ -463,6 +524,9 @@ extension Route53ClientTypes {
             case .usIsoEast1: return "us-iso-east-1"
             case .usIsoWest1: return "us-iso-west-1"
             case .usIsobEast1: return "us-isob-east-1"
+            case .usIsobWest1: return "us-isob-west-1"
+            case .usIsofEast1: return "us-isof-east-1"
+            case .usIsofSouth1: return "us-isof-south-1"
             case .usWest1: return "us-west-1"
             case .usWest2: return "us-west-2"
             case let .sdkUnknown(s): return s
@@ -489,8 +553,7 @@ extension Route53ClientTypes {
         public init(
             name: Swift.String? = nil,
             region: Route53ClientTypes.CloudWatchRegion? = nil
-        )
-        {
+        ) {
             self.name = name
             self.region = region
         }
@@ -566,7 +629,7 @@ extension Route53ClientTypes {
         ///
         ///
         ///
-        /// When you create a load balancer, you configure settings for Elastic Load Balancing health checks; they're not Route 53 health checks, but they perform a similar function. Do not create Route 53 health checks for the EC2 instances that you register with an ELB load balancer. S3 buckets There are no special requirements for setting EvaluateTargetHealth to true when the alias target is an S3 bucket. Other records in the same hosted zone If the Amazon Web Services resource that you specify in DNSName is a record or a group of records (for example, a group of weighted records) but is not another alias record, we recommend that you associate a health check with all of the records in the alias target. For more information, see [What Happens When You Omit Health Checks?](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover-complex-configs.html#dns-failover-complex-configs-hc-omitting) in the Amazon Route 53 Developer Guide. For more information and examples, see [Amazon Route 53 Health Checks and DNS Failover](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html) in the Amazon Route 53 Developer Guide.
+        /// When you create a load balancer, you configure settings for Elastic Load Balancing health checks; they're not Route 53 health checks, but they perform a similar function. Do not create Route 53 health checks for the EC2 instances that you register with an ELB load balancer. API Gateway APIs There are no special requirements for setting EvaluateTargetHealth to true when the alias target is an API Gateway API. However, because API Gateway is highly available by design, EvaluateTargetHealth provides no operational benefit and [Route 53 health checks](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html) are recommended instead for failover scenarios. S3 buckets There are no special requirements for setting EvaluateTargetHealth to true when the alias target is an S3 bucket. However, because S3 buckets are highly available by design, EvaluateTargetHealth provides no operational benefit and [Route 53 health checks](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html) are recommended instead for failover scenarios. VPC interface endpoints There are no special requirements for setting EvaluateTargetHealth to true when the alias target is a VPC interface endpoint. However, because VPC interface endpoints are highly available by design, EvaluateTargetHealth provides no operational benefit and [Route 53 health checks](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html) are recommended instead for failover scenarios. Other records in the same hosted zone If the Amazon Web Services resource that you specify in DNSName is a record or a group of records (for example, a group of weighted records) but is not another alias record, we recommend that you associate a health check with all of the records in the alias target. For more information, see [What Happens When You Omit Health Checks?](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover-complex-configs.html#dns-failover-complex-configs-hc-omitting) in the Amazon Route 53 Developer Guide. While EvaluateTargetHealth can be set to true for highly available Amazon Web Services services (such as S3 buckets, VPC interface endpoints, and API Gateway), these services are designed for high availability and rarely experience outages that would be detected by this feature. For failover scenarios with these services, consider using [Route 53 health checks](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html) that monitor your application's ability to access the service instead. For more information and examples, see [Amazon Route 53 Health Checks and DNS Failover](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover.html) in the Amazon Route 53 Developer Guide.
         /// This member is required.
         public var evaluateTargetHealth: Swift.Bool
         /// Alias resource records sets only: The value used depends on where you want to route traffic: Amazon API Gateway custom regional APIs and edge-optimized APIs Specify the hosted zone ID for your API. You can get the applicable value using the CLI command [get-domain-names](https://docs.aws.amazon.com/cli/latest/reference/apigateway/get-domain-names.html):
@@ -609,8 +672,7 @@ extension Route53ClientTypes {
             dnsName: Swift.String? = nil,
             evaluateTargetHealth: Swift.Bool = false,
             hostedZoneId: Swift.String? = nil
-        )
-        {
+        ) {
             self.dnsName = dnsName
             self.evaluateTargetHealth = evaluateTargetHealth
             self.hostedZoneId = hostedZoneId
@@ -625,9 +687,9 @@ extension Route53ClientTypes {
 /// * Create a private hosted zone: A hosted zone with the specified name already exists and is already associated with the Amazon VPC that you specified.
 ///
 /// * Associate VPCs with a private hosted zone: The VPC that you specified is already associated with another hosted zone that has the same name.
-public struct ConflictingDomainExists: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictingDomainExists: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -636,22 +698,21 @@ public struct ConflictingDomainExists: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The VPC ID that you specified either isn't a valid ID or the current account is not authorized to access this VPC.
-public struct InvalidVPCId: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidVPCId: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         ///
         public internal(set) var message: Swift.String? = nil
     }
@@ -661,22 +722,21 @@ public struct InvalidVPCId: ClientRuntime.ModeledError, AWSClientRuntime.AWSServ
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// This operation can't be completed because the current account has reached the limit on the resource you are trying to create. To request a higher limit, [create a case](http://aws.amazon.com/route53-request) with the Amazon Web Services Support Center.
-public struct LimitsExceeded: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct LimitsExceeded: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         ///
         public internal(set) var message: Swift.String? = nil
     }
@@ -686,22 +746,21 @@ public struct LimitsExceeded: ClientRuntime.ModeledError, AWSClientRuntime.AWSSe
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// No hosted zone exists with the ID that you specified.
-public struct NoSuchHostedZone: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct NoSuchHostedZone: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         ///
         public internal(set) var message: Swift.String? = nil
     }
@@ -711,22 +770,21 @@ public struct NoSuchHostedZone: ClientRuntime.ModeledError, AWSClientRuntime.AWS
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// Associating the specified VPC with the specified hosted zone has not been authorized.
-public struct NotAuthorizedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct NotAuthorizedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         ///
         public internal(set) var message: Swift.String? = nil
     }
@@ -736,22 +794,21 @@ public struct NotAuthorizedException: ClientRuntime.ModeledError, AWSClientRunti
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// If Amazon Route 53 can't process a request before the next request arrives, it will reject subsequent requests for the same hosted zone and return an HTTP 400 error (Bad request). If Route 53 returns this error repeatedly for the same request, we recommend that you wait, in intervals of increasing duration, before you try the request again.
-public struct PriorRequestNotComplete: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct PriorRequestNotComplete: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -760,22 +817,21 @@ public struct PriorRequestNotComplete: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// You're trying to associate a VPC with a public hosted zone. Amazon Route 53 doesn't support associating a VPC with a public hosted zone.
-public struct PublicZoneVPCAssociation: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct PublicZoneVPCAssociation: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         ///
         public internal(set) var message: Swift.String? = nil
     }
@@ -785,14 +841,13 @@ public struct PublicZoneVPCAssociation: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -802,6 +857,7 @@ extension Route53ClientTypes {
     public enum VPCRegion: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case afSouth1
         case apEast1
+        case apEast2
         case apNortheast1
         case apNortheast2
         case apNortheast3
@@ -812,21 +868,26 @@ extension Route53ClientTypes {
         case apSoutheast3
         case apSoutheast4
         case apSoutheast5
+        case apSoutheast6
+        case apSoutheast7
         case caCentral1
         case caWest1
         case cnNorth1
         case cnNorthwest1
         case euCentral1
         case euCentral2
+        case euIsoeWest1
         case euNorth1
         case euSouth1
         case euSouth2
         case euWest1
         case euWest2
         case euWest3
+        case euscDeEast1
         case ilCentral1
         case meCentral1
         case meSouth1
+        case mxCentral1
         case saEast1
         case usEast1
         case usEast2
@@ -835,6 +896,9 @@ extension Route53ClientTypes {
         case usIsoEast1
         case usIsoWest1
         case usIsobEast1
+        case usIsobWest1
+        case usIsofEast1
+        case usIsofSouth1
         case usWest1
         case usWest2
         case sdkUnknown(Swift.String)
@@ -843,6 +907,7 @@ extension Route53ClientTypes {
             return [
                 .afSouth1,
                 .apEast1,
+                .apEast2,
                 .apNortheast1,
                 .apNortheast2,
                 .apNortheast3,
@@ -853,21 +918,26 @@ extension Route53ClientTypes {
                 .apSoutheast3,
                 .apSoutheast4,
                 .apSoutheast5,
+                .apSoutheast6,
+                .apSoutheast7,
                 .caCentral1,
                 .caWest1,
                 .cnNorth1,
                 .cnNorthwest1,
                 .euCentral1,
                 .euCentral2,
+                .euIsoeWest1,
                 .euNorth1,
                 .euSouth1,
                 .euSouth2,
                 .euWest1,
                 .euWest2,
                 .euWest3,
+                .euscDeEast1,
                 .ilCentral1,
                 .meCentral1,
                 .meSouth1,
+                .mxCentral1,
                 .saEast1,
                 .usEast1,
                 .usEast2,
@@ -876,6 +946,9 @@ extension Route53ClientTypes {
                 .usIsoEast1,
                 .usIsoWest1,
                 .usIsobEast1,
+                .usIsobWest1,
+                .usIsofEast1,
+                .usIsofSouth1,
                 .usWest1,
                 .usWest2
             ]
@@ -890,6 +963,7 @@ extension Route53ClientTypes {
             switch self {
             case .afSouth1: return "af-south-1"
             case .apEast1: return "ap-east-1"
+            case .apEast2: return "ap-east-2"
             case .apNortheast1: return "ap-northeast-1"
             case .apNortheast2: return "ap-northeast-2"
             case .apNortheast3: return "ap-northeast-3"
@@ -900,21 +974,26 @@ extension Route53ClientTypes {
             case .apSoutheast3: return "ap-southeast-3"
             case .apSoutheast4: return "ap-southeast-4"
             case .apSoutheast5: return "ap-southeast-5"
+            case .apSoutheast6: return "ap-southeast-6"
+            case .apSoutheast7: return "ap-southeast-7"
             case .caCentral1: return "ca-central-1"
             case .caWest1: return "ca-west-1"
             case .cnNorth1: return "cn-north-1"
             case .cnNorthwest1: return "cn-northwest-1"
             case .euCentral1: return "eu-central-1"
             case .euCentral2: return "eu-central-2"
+            case .euIsoeWest1: return "eu-isoe-west-1"
             case .euNorth1: return "eu-north-1"
             case .euSouth1: return "eu-south-1"
             case .euSouth2: return "eu-south-2"
             case .euWest1: return "eu-west-1"
             case .euWest2: return "eu-west-2"
             case .euWest3: return "eu-west-3"
+            case .euscDeEast1: return "eusc-de-east-1"
             case .ilCentral1: return "il-central-1"
             case .meCentral1: return "me-central-1"
             case .meSouth1: return "me-south-1"
+            case .mxCentral1: return "mx-central-1"
             case .saEast1: return "sa-east-1"
             case .usEast1: return "us-east-1"
             case .usEast2: return "us-east-2"
@@ -923,6 +1002,9 @@ extension Route53ClientTypes {
             case .usIsoEast1: return "us-iso-east-1"
             case .usIsoWest1: return "us-iso-west-1"
             case .usIsobEast1: return "us-isob-east-1"
+            case .usIsobWest1: return "us-isob-west-1"
+            case .usIsofEast1: return "us-isof-east-1"
+            case .usIsofSouth1: return "us-isof-south-1"
             case .usWest1: return "us-west-1"
             case .usWest2: return "us-west-2"
             case let .sdkUnknown(s): return s
@@ -943,8 +1025,7 @@ extension Route53ClientTypes {
         public init(
             vpcId: Swift.String? = nil,
             vpcRegion: Route53ClientTypes.VPCRegion? = nil
-        )
-        {
+        ) {
             self.vpcId = vpcId
             self.vpcRegion = vpcRegion
         }
@@ -966,8 +1047,7 @@ public struct AssociateVPCWithHostedZoneInput: Swift.Sendable {
         comment: Swift.String? = nil,
         hostedZoneId: Swift.String? = nil,
         vpc: Route53ClientTypes.VPC? = nil
-    )
-    {
+    ) {
         self.comment = comment
         self.hostedZoneId = hostedZoneId
         self.vpc = vpc
@@ -982,16 +1062,15 @@ public struct AssociateVPCWithHostedZoneOutput: Swift.Sendable {
 
     public init(
         changeInfo: Route53ClientTypes.ChangeInfo? = nil
-    )
-    {
+    ) {
         self.changeInfo = changeInfo
     }
 }
 
 /// This CIDR block is already in use.
-public struct CidrBlockInUseException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct CidrBlockInUseException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1000,22 +1079,21 @@ public struct CidrBlockInUseException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The CIDR collection version you provided, doesn't match the one in the ListCidrCollections operation.
-public struct CidrCollectionVersionMismatchException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct CidrCollectionVersionMismatchException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1024,22 +1102,21 @@ public struct CidrCollectionVersionMismatchException: ClientRuntime.ModeledError
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The CIDR collection you specified, doesn't exist.
-public struct NoSuchCidrCollectionException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct NoSuchCidrCollectionException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1048,14 +1125,13 @@ public struct NoSuchCidrCollectionException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -1107,8 +1183,7 @@ extension Route53ClientTypes {
             action: Route53ClientTypes.CidrCollectionChangeAction? = nil,
             cidrList: [Swift.String]? = nil,
             locationName: Swift.String? = nil
-        )
-        {
+        ) {
             self.action = action
             self.cidrList = cidrList
             self.locationName = locationName
@@ -1134,8 +1209,7 @@ public struct ChangeCidrCollectionInput: Swift.Sendable {
         changes: [Route53ClientTypes.CidrCollectionChange]? = nil,
         collectionVersion: Swift.Int? = nil,
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.changes = changes
         self.collectionVersion = collectionVersion
         self.id = id
@@ -1149,16 +1223,15 @@ public struct ChangeCidrCollectionOutput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
 
 /// This exception contains a list of messages that might contain one or more error messages. Each error message indicates one error in the change batch.
-public struct InvalidChangeBatch: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidChangeBatch: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         ///
         public internal(set) var messages: [Swift.String]? = nil
@@ -1169,24 +1242,23 @@ public struct InvalidChangeBatch: ClientRuntime.ModeledError, AWSClientRuntime.A
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         messages: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.messages = messages
     }
 }
 
 /// No health check exists with the specified ID.
-public struct NoSuchHealthCheck: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct NoSuchHealthCheck: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         ///
         public internal(set) var message: Swift.String? = nil
     }
@@ -1196,14 +1268,13 @@ public struct NoSuchHealthCheck: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -1254,8 +1325,7 @@ extension Route53ClientTypes {
         public init(
             collectionId: Swift.String? = nil,
             locationName: Swift.String? = nil
-        )
-        {
+        ) {
             self.collectionId = collectionId
             self.locationName = locationName
         }
@@ -1323,8 +1393,7 @@ extension Route53ClientTypes {
             continentCode: Swift.String? = nil,
             countryCode: Swift.String? = nil,
             subdivisionCode: Swift.String? = nil
-        )
-        {
+        ) {
             self.continentCode = continentCode
             self.countryCode = countryCode
             self.subdivisionCode = subdivisionCode
@@ -1346,8 +1415,7 @@ extension Route53ClientTypes {
         public init(
             latitude: Swift.String? = nil,
             longitude: Swift.String? = nil
-        )
-        {
+        ) {
             self.latitude = latitude
             self.longitude = longitude
         }
@@ -1376,8 +1444,7 @@ extension Route53ClientTypes {
             bias: Swift.Int? = nil,
             coordinates: Route53ClientTypes.Coordinates? = nil,
             localZoneGroup: Swift.String? = nil
-        )
-        {
+        ) {
             self.awsRegion = awsRegion
             self.bias = bias
             self.coordinates = coordinates
@@ -1391,6 +1458,7 @@ extension Route53ClientTypes {
     public enum ResourceRecordSetRegion: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case afSouth1
         case apEast1
+        case apEast2
         case apNortheast1
         case apNortheast2
         case apNortheast3
@@ -1401,6 +1469,8 @@ extension Route53ClientTypes {
         case apSoutheast3
         case apSoutheast4
         case apSoutheast5
+        case apSoutheast6
+        case apSoutheast7
         case caCentral1
         case caWest1
         case cnNorth1
@@ -1413,12 +1483,16 @@ extension Route53ClientTypes {
         case euWest1
         case euWest2
         case euWest3
+        case euscDeEast1
         case ilCentral1
         case meCentral1
         case meSouth1
+        case mxCentral1
         case saEast1
         case usEast1
         case usEast2
+        case usGovEast1
+        case usGovWest1
         case usWest1
         case usWest2
         case sdkUnknown(Swift.String)
@@ -1427,6 +1501,7 @@ extension Route53ClientTypes {
             return [
                 .afSouth1,
                 .apEast1,
+                .apEast2,
                 .apNortheast1,
                 .apNortheast2,
                 .apNortheast3,
@@ -1437,6 +1512,8 @@ extension Route53ClientTypes {
                 .apSoutheast3,
                 .apSoutheast4,
                 .apSoutheast5,
+                .apSoutheast6,
+                .apSoutheast7,
                 .caCentral1,
                 .caWest1,
                 .cnNorth1,
@@ -1449,12 +1526,16 @@ extension Route53ClientTypes {
                 .euWest1,
                 .euWest2,
                 .euWest3,
+                .euscDeEast1,
                 .ilCentral1,
                 .meCentral1,
                 .meSouth1,
+                .mxCentral1,
                 .saEast1,
                 .usEast1,
                 .usEast2,
+                .usGovEast1,
+                .usGovWest1,
                 .usWest1,
                 .usWest2
             ]
@@ -1469,6 +1550,7 @@ extension Route53ClientTypes {
             switch self {
             case .afSouth1: return "af-south-1"
             case .apEast1: return "ap-east-1"
+            case .apEast2: return "ap-east-2"
             case .apNortheast1: return "ap-northeast-1"
             case .apNortheast2: return "ap-northeast-2"
             case .apNortheast3: return "ap-northeast-3"
@@ -1479,6 +1561,8 @@ extension Route53ClientTypes {
             case .apSoutheast3: return "ap-southeast-3"
             case .apSoutheast4: return "ap-southeast-4"
             case .apSoutheast5: return "ap-southeast-5"
+            case .apSoutheast6: return "ap-southeast-6"
+            case .apSoutheast7: return "ap-southeast-7"
             case .caCentral1: return "ca-central-1"
             case .caWest1: return "ca-west-1"
             case .cnNorth1: return "cn-north-1"
@@ -1491,12 +1575,16 @@ extension Route53ClientTypes {
             case .euWest1: return "eu-west-1"
             case .euWest2: return "eu-west-2"
             case .euWest3: return "eu-west-3"
+            case .euscDeEast1: return "eusc-de-east-1"
             case .ilCentral1: return "il-central-1"
             case .meCentral1: return "me-central-1"
             case .meSouth1: return "me-south-1"
+            case .mxCentral1: return "mx-central-1"
             case .saEast1: return "sa-east-1"
             case .usEast1: return "us-east-1"
             case .usEast2: return "us-east-2"
+            case .usGovEast1: return "us-gov-east-1"
+            case .usGovWest1: return "us-gov-west-1"
             case .usWest1: return "us-west-1"
             case .usWest2: return "us-west-2"
             case let .sdkUnknown(s): return s
@@ -1515,8 +1603,7 @@ extension Route53ClientTypes {
 
         public init(
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.value = value
         }
     }
@@ -1776,8 +1863,7 @@ extension Route53ClientTypes {
             ttl: Swift.Int? = nil,
             type: Route53ClientTypes.RRType? = nil,
             weight: Swift.Int? = nil
-        )
-        {
+        ) {
             self.aliasTarget = aliasTarget
             self.cidrRoutingConfig = cidrRoutingConfig
             self.failover = failover
@@ -1817,8 +1903,7 @@ extension Route53ClientTypes {
         public init(
             action: Route53ClientTypes.ChangeAction? = nil,
             resourceRecordSet: Route53ClientTypes.ResourceRecordSet? = nil
-        )
-        {
+        ) {
             self.action = action
             self.resourceRecordSet = resourceRecordSet
         }
@@ -1838,8 +1923,7 @@ extension Route53ClientTypes {
         public init(
             changes: [Route53ClientTypes.Change]? = nil,
             comment: Swift.String? = nil
-        )
-        {
+        ) {
             self.changes = changes
             self.comment = comment
         }
@@ -1858,8 +1942,7 @@ public struct ChangeResourceRecordSetsInput: Swift.Sendable {
     public init(
         changeBatch: Route53ClientTypes.ChangeBatch? = nil,
         hostedZoneId: Swift.String? = nil
-    )
-    {
+    ) {
         self.changeBatch = changeBatch
         self.hostedZoneId = hostedZoneId
     }
@@ -1873,16 +1956,15 @@ public struct ChangeResourceRecordSetsOutput: Swift.Sendable {
 
     public init(
         changeInfo: Route53ClientTypes.ChangeInfo? = nil
-    )
-    {
+    ) {
         self.changeInfo = changeInfo
     }
 }
 
 /// The limit on the number of requests per second was exceeded.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1891,14 +1973,13 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -1927,8 +2008,7 @@ extension Route53ClientTypes {
         public init(
             key: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.key = key
             self.value = value
         }
@@ -1986,8 +2066,7 @@ public struct ChangeTagsForResourceInput: Swift.Sendable {
         removeTagKeys: [Swift.String]? = nil,
         resourceId: Swift.String? = nil,
         resourceType: Route53ClientTypes.TagResourceType? = nil
-    )
-    {
+    ) {
         self.addTags = addTags
         self.removeTagKeys = removeTagKeys
         self.resourceId = resourceId
@@ -2002,9 +2081,9 @@ public struct ChangeTagsForResourceOutput: Swift.Sendable {
 }
 
 /// A CIDR collection with this name and a different caller reference already exists in this account.
-public struct CidrCollectionAlreadyExistsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct CidrCollectionAlreadyExistsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -2013,14 +2092,13 @@ public struct CidrCollectionAlreadyExistsException: ClientRuntime.ModeledError, 
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -2036,8 +2114,7 @@ public struct CreateCidrCollectionInput: Swift.Sendable {
     public init(
         callerReference: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.callerReference = callerReference
         self.name = name
     }
@@ -2061,8 +2138,7 @@ extension Route53ClientTypes {
             id: Swift.String? = nil,
             name: Swift.String? = nil,
             version: Swift.Int? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.id = id
             self.name = name
@@ -2080,8 +2156,7 @@ public struct CreateCidrCollectionOutput: Swift.Sendable {
     public init(
         collection: Route53ClientTypes.CidrCollection? = nil,
         location: Swift.String? = nil
-    )
-    {
+    ) {
         self.collection = collection
         self.location = location
     }
@@ -2092,9 +2167,9 @@ public struct CreateCidrCollectionOutput: Swift.Sendable {
 /// * The same value for CallerReference as an existing health check, and one or more values that differ from the existing health check that has the same caller reference.
 ///
 /// * The same value for CallerReference as a health check that you created and later deleted, regardless of the other settings in the request.
-public struct HealthCheckAlreadyExists: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct HealthCheckAlreadyExists: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         ///
         public internal(set) var message: Swift.String? = nil
     }
@@ -2104,22 +2179,21 @@ public struct HealthCheckAlreadyExists: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// This health check can't be created because the current account has reached the limit on the number of active health checks. For information about default limits, see [Limits](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/DNSLimitations.html) in the Amazon Route 53 Developer Guide. For information about how to get the current limit for an account, see [GetAccountLimit](https://docs.aws.amazon.com/Route53/latest/APIReference/API_GetAccountLimit.html). To request a higher limit, [create a case](http://aws.amazon.com/route53-request) with the Amazon Web Services Support Center. You have reached the maximum number of active health checks for an Amazon Web Services account. To request a higher limit, [create a case](http://aws.amazon.com/route53-request) with the Amazon Web Services Support Center.
-public struct TooManyHealthChecks: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TooManyHealthChecks: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -2128,14 +2202,13 @@ public struct TooManyHealthChecks: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -2287,7 +2360,7 @@ extension Route53ClientTypes {
         public var disabled: Swift.Bool?
         /// Specify whether you want Amazon Route 53 to send the value of FullyQualifiedDomainName to the endpoint in the client_hello message during TLS negotiation. This allows the endpoint to respond to HTTPS health check requests with the applicable SSL/TLS certificate. Some endpoints require that HTTPS requests include the host name in the client_hello message. If you don't enable SNI, the status of the health check will be SSL alert handshake_failure. A health check can also have that status for other reasons. If SNI is enabled and you're still getting the error, check the SSL/TLS configuration on your endpoint and confirm that your certificate is valid. The SSL/TLS certificate on your endpoint includes a domain name in the Common Name field and possibly several more in the Subject Alternative Names field. One of the domain names in the certificate should match the value that you specify for FullyQualifiedDomainName. If the endpoint responds to the client_hello message with a certificate that does not include the domain name that you specified in FullyQualifiedDomainName, a health checker will retry the handshake. In the second attempt, the health checker will omit FullyQualifiedDomainName from the client_hello message.
         public var enableSNI: Swift.Bool?
-        /// The number of consecutive health checks that an endpoint must pass or fail for Amazon Route 53 to change the current status of the endpoint from unhealthy to healthy or vice versa. For more information, see [How Amazon Route 53 Determines Whether an Endpoint Is Healthy](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover-determining-health-of-endpoints.html) in the Amazon Route 53 Developer Guide. If you don't specify a value for FailureThreshold, the default value is three health checks.
+        /// The number of consecutive health checks that an endpoint must pass or fail for Amazon Route 53 to change the current status of the endpoint from unhealthy to healthy or vice versa. For more information, see [How Amazon Route 53 Determines Whether an Endpoint Is Healthy](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover-determining-health-of-endpoints.html) in the Amazon Route 53 Developer Guide. FailureThreshold is not supported when you specify a value for Type of RECOVERY_CONTROL. Otherwise, if you don't specify a value for FailureThreshold, the default value is three health checks.
         public var failureThreshold: Swift.Int?
         /// Amazon Route 53 behavior depends on whether you specify a value for IPAddress. If you specify a value for IPAddress: Amazon Route 53 sends health check requests to the specified IPv4 or IPv6 address and passes the value of FullyQualifiedDomainName in the Host header for all health checks except TCP health checks. This is typically the fully qualified DNS name of the endpoint on which you want Route 53 to perform health checks. When Route 53 checks the health of an endpoint, here is how it constructs the Host header:
         ///
@@ -2334,13 +2407,13 @@ extension Route53ClientTypes {
         ///
         /// When the value of Type is CALCULATED or CLOUDWATCH_METRIC, omit IPAddress.
         public var ipAddress: Swift.String?
-        /// Specify whether you want Amazon Route 53 to measure the latency between health checkers in multiple Amazon Web Services regions and your endpoint, and to display CloudWatch latency graphs on the Health Checks page in the Route 53 console. You can't change the value of MeasureLatency after you create a health check.
+        /// Specify whether you want Amazon Route 53 to measure the latency between health checkers in multiple Amazon Web Services regions and your endpoint, and to display CloudWatch latency graphs on the Health Checks page in the Route 53 console. MeasureLatency is not supported when you specify a value for Type of RECOVERY_CONTROL. You can't change the value of MeasureLatency after you create a health check.
         public var measureLatency: Swift.Bool?
         /// The port on the endpoint that you want Amazon Route 53 to perform health checks on. Don't specify a value for Port when you specify a value for Type of CLOUDWATCH_METRIC or CALCULATED.
         public var port: Swift.Int?
         /// A complex type that contains one Region element for each region from which you want Amazon Route 53 health checkers to check the specified endpoint. If you don't specify any regions, Route 53 health checkers automatically performs checks from all of the regions that are listed under Valid Values. If you update a health check to remove a region that has been performing health checks, Route 53 will briefly continue to perform checks from that region to ensure that some health checkers are always checking the endpoint (for example, if you replace three regions with four different regions).
         public var regions: [Route53ClientTypes.HealthCheckRegion]?
-        /// The number of seconds between the time that Amazon Route 53 gets a response from your endpoint and the time that it sends the next health check request. Each Route 53 health checker makes requests at this interval. You can't change the value of RequestInterval after you create a health check. If you don't specify a value for RequestInterval, the default value is 30 seconds.
+        /// The number of seconds between the time that Amazon Route 53 gets a response from your endpoint and the time that it sends the next health check request. Each Route 53 health checker makes requests at this interval. RequestInterval is not supported when you specify a value for Type of RECOVERY_CONTROL. You can't change the value of RequestInterval after you create a health check. If you don't specify a value for RequestInterval, the default value is 30 seconds.
         public var requestInterval: Swift.Int?
         /// The path, if any, that you want Amazon Route 53 to request when performing health checks. The path can be any value for which your endpoint will return an HTTP status code of 2xx or 3xx when the endpoint is healthy, for example, the file /docs/route53-health-check.html. You can also include query string parameters, for example, /welcome.html?language=jp&login=y.
         public var resourcePath: Swift.String?
@@ -2390,8 +2463,7 @@ extension Route53ClientTypes {
             routingControlArn: Swift.String? = nil,
             searchString: Swift.String? = nil,
             type: Route53ClientTypes.HealthCheckType? = nil
-        )
-        {
+        ) {
             self.alarmIdentifier = alarmIdentifier
             self.childHealthChecks = childHealthChecks
             self.disabled = disabled
@@ -2418,7 +2490,7 @@ extension Route53ClientTypes {
 public struct CreateHealthCheckInput: Swift.Sendable {
     /// A unique string that identifies the request and that allows you to retry a failed CreateHealthCheck request without the risk of creating two identical health checks:
     ///
-    /// * If you send a CreateHealthCheck request with the same CallerReference and settings as a previous request, and if the health check doesn't exist, Amazon Route 53 creates the health check. If the health check does exist, Route 53 returns the settings for the existing health check.
+    /// * If you send a CreateHealthCheck request with the same CallerReference and settings as a previous request, and if the health check doesn't exist, Amazon Route 53 creates the health check. If the health check does exist, Route 53 returns the health check configuration in the response.
     ///
     /// * If you send a CreateHealthCheck request with the same CallerReference as a deleted health check, regardless of the settings, Route 53 returns a HealthCheckAlreadyExists error.
     ///
@@ -2437,8 +2509,7 @@ public struct CreateHealthCheckInput: Swift.Sendable {
     public init(
         callerReference: Swift.String? = nil,
         healthCheckConfig: Route53ClientTypes.HealthCheckConfig? = nil
-    )
-    {
+    ) {
         self.callerReference = callerReference
         self.healthCheckConfig = healthCheckConfig
     }
@@ -2493,8 +2564,7 @@ extension Route53ClientTypes {
         public init(
             name: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.name = name
             self.value = value
         }
@@ -2576,8 +2646,7 @@ extension Route53ClientTypes {
             period: Swift.Int? = nil,
             statistic: Route53ClientTypes.Statistic? = nil,
             threshold: Swift.Double? = nil
-        )
-        {
+        ) {
             self.comparisonOperator = comparisonOperator
             self.dimensions = dimensions
             self.evaluationPeriods = evaluationPeriods
@@ -2602,8 +2671,7 @@ extension Route53ClientTypes {
         public init(
             description: Swift.String? = nil,
             servicePrincipal: Swift.String? = nil
-        )
-        {
+        ) {
             self.description = description
             self.servicePrincipal = servicePrincipal
         }
@@ -2638,8 +2706,7 @@ extension Route53ClientTypes {
             healthCheckVersion: Swift.Int? = nil,
             id: Swift.String? = nil,
             linkedService: Route53ClientTypes.LinkedService? = nil
-        )
-        {
+        ) {
             self.callerReference = callerReference
             self.cloudWatchAlarmConfiguration = cloudWatchAlarmConfiguration
             self.healthCheckConfig = healthCheckConfig
@@ -2662,17 +2729,16 @@ public struct CreateHealthCheckOutput: Swift.Sendable {
     public init(
         healthCheck: Route53ClientTypes.HealthCheck? = nil,
         location: Swift.String? = nil
-    )
-    {
+    ) {
         self.healthCheck = healthCheck
         self.location = location
     }
 }
 
 /// You can create a hosted zone that has the same name as an existing hosted zone (example.com is common), but there is a limit to the number of hosted zones that have the same name. If you get this error, Amazon Route 53 has reached that limit. If you own the domain name and Route 53 generates this error, contact Customer Support.
-public struct DelegationSetNotAvailable: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct DelegationSetNotAvailable: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         ///
         public internal(set) var message: Swift.String? = nil
     }
@@ -2682,22 +2748,21 @@ public struct DelegationSetNotAvailable: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// A reusable delegation set with the specified ID does not exist.
-public struct DelegationSetNotReusable: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct DelegationSetNotReusable: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         ///
         public internal(set) var message: Swift.String? = nil
     }
@@ -2707,22 +2772,21 @@ public struct DelegationSetNotReusable: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The hosted zone you're trying to create already exists. Amazon Route 53 returns this error when a hosted zone has already been created with the specified CallerReference.
-public struct HostedZoneAlreadyExists: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct HostedZoneAlreadyExists: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         ///
         public internal(set) var message: Swift.String? = nil
     }
@@ -2732,22 +2796,21 @@ public struct HostedZoneAlreadyExists: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The specified domain name is not valid.
-public struct InvalidDomainName: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidDomainName: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         ///
         public internal(set) var message: Swift.String? = nil
     }
@@ -2757,22 +2820,21 @@ public struct InvalidDomainName: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// A reusable delegation set with the specified ID does not exist.
-public struct NoSuchDelegationSet: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct NoSuchDelegationSet: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         ///
         public internal(set) var message: Swift.String? = nil
     }
@@ -2782,22 +2844,21 @@ public struct NoSuchDelegationSet: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// This operation can't be completed either because the current account has reached the limit on the number of hosted zones or because you've reached the limit on the number of hosted zones that can be associated with a reusable delegation set. For information about default limits, see [Limits](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/DNSLimitations.html) in the Amazon Route 53 Developer Guide. To get the current limit on hosted zones that can be created by an account, see [GetAccountLimit](https://docs.aws.amazon.com/Route53/latest/APIReference/API_GetAccountLimit.html). To get the current limit on hosted zones that can be associated with a reusable delegation set, see [GetReusableDelegationSetLimit](https://docs.aws.amazon.com/Route53/latest/APIReference/API_GetReusableDelegationSetLimit.html). To request a higher limit, [create a case](http://aws.amazon.com/route53-request) with the Amazon Web Services Support Center.
-public struct TooManyHostedZones: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TooManyHostedZones: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         ///
         public internal(set) var message: Swift.String? = nil
     }
@@ -2807,14 +2868,13 @@ public struct TooManyHostedZones: ClientRuntime.ModeledError, AWSClientRuntime.A
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -2831,8 +2891,7 @@ extension Route53ClientTypes {
         public init(
             comment: Swift.String? = nil,
             privateZone: Swift.Bool = false
-        )
-        {
+        ) {
             self.comment = comment
             self.privateZone = privateZone
         }
@@ -2867,8 +2926,7 @@ public struct CreateHostedZoneInput: Swift.Sendable {
         hostedZoneConfig: Route53ClientTypes.HostedZoneConfig? = nil,
         name: Swift.String? = nil,
         vpc: Route53ClientTypes.VPC? = nil
-    )
-    {
+    ) {
         self.callerReference = callerReference
         self.delegationSetId = delegationSetId
         self.hostedZoneConfig = hostedZoneConfig
@@ -2893,11 +2951,44 @@ extension Route53ClientTypes {
             callerReference: Swift.String? = nil,
             id: Swift.String? = nil,
             nameServers: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.callerReference = callerReference
             self.id = id
             self.nameServers = nameServers
+        }
+    }
+}
+
+extension Route53ClientTypes {
+
+    /// Contains information about why certain features failed to be enabled or configured for the hosted zone.
+    public struct HostedZoneFailureReasons: Swift.Sendable {
+        /// The reason why accelerated recovery failed to be enabled or disabled for the hosted zone, if applicable.
+        public var acceleratedRecovery: Swift.String?
+
+        public init(
+            acceleratedRecovery: Swift.String? = nil
+        ) {
+            self.acceleratedRecovery = acceleratedRecovery
+        }
+    }
+}
+
+extension Route53ClientTypes {
+
+    /// Represents the features configuration for a hosted zone, including the status of various features and any associated failure reasons.
+    public struct HostedZoneFeatures: Swift.Sendable {
+        /// The current status of accelerated recovery for the hosted zone.
+        public var acceleratedRecoveryStatus: Route53ClientTypes.AcceleratedRecoveryStatus?
+        /// Information about any failures that occurred when attempting to enable or configure features for the hosted zone.
+        public var failureReasons: Route53ClientTypes.HostedZoneFailureReasons?
+
+        public init(
+            acceleratedRecoveryStatus: Route53ClientTypes.AcceleratedRecoveryStatus? = nil,
+            failureReasons: Route53ClientTypes.HostedZoneFailureReasons? = nil
+        ) {
+            self.acceleratedRecoveryStatus = acceleratedRecoveryStatus
+            self.failureReasons = failureReasons
         }
     }
 }
@@ -2911,6 +3002,8 @@ extension Route53ClientTypes {
         public var callerReference: Swift.String?
         /// A complex type that includes the Comment and PrivateZone elements. If you omitted the HostedZoneConfig and Comment elements from the request, the Config and Comment elements don't appear in the response.
         public var config: Route53ClientTypes.HostedZoneConfig?
+        /// The features configuration for the hosted zone, including accelerated recovery settings and status information.
+        public var features: Route53ClientTypes.HostedZoneFeatures?
         /// The ID that Amazon Route 53 assigned to the hosted zone when you created it.
         /// This member is required.
         public var id: Swift.String?
@@ -2925,14 +3018,15 @@ extension Route53ClientTypes {
         public init(
             callerReference: Swift.String? = nil,
             config: Route53ClientTypes.HostedZoneConfig? = nil,
+            features: Route53ClientTypes.HostedZoneFeatures? = nil,
             id: Swift.String? = nil,
             linkedService: Route53ClientTypes.LinkedService? = nil,
             name: Swift.String? = nil,
             resourceRecordSetCount: Swift.Int? = nil
-        )
-        {
+        ) {
             self.callerReference = callerReference
             self.config = config
+            self.features = features
             self.id = id
             self.linkedService = linkedService
             self.name = name
@@ -2964,8 +3058,7 @@ public struct CreateHostedZoneOutput: Swift.Sendable {
         hostedZone: Route53ClientTypes.HostedZone? = nil,
         location: Swift.String? = nil,
         vpc: Route53ClientTypes.VPC? = nil
-    )
-    {
+    ) {
         self.changeInfo = changeInfo
         self.delegationSet = delegationSet
         self.hostedZone = hostedZone
@@ -2975,9 +3068,9 @@ public struct CreateHostedZoneOutput: Swift.Sendable {
 }
 
 /// Parameter name is not valid.
-public struct InvalidArgument: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidArgument: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         ///
         public internal(set) var message: Swift.String? = nil
     }
@@ -2987,22 +3080,21 @@ public struct InvalidArgument: ClientRuntime.ModeledError, AWSClientRuntime.AWSS
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The key-signing key (KSK) name that you specified isn't a valid name.
-public struct InvalidKeySigningKeyName: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidKeySigningKeyName: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -3011,22 +3103,21 @@ public struct InvalidKeySigningKeyName: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// You've already created a key-signing key (KSK) with this name or with the same customer managed key ARN.
-public struct KeySigningKeyAlreadyExists: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct KeySigningKeyAlreadyExists: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -3035,22 +3126,21 @@ public struct KeySigningKeyAlreadyExists: ClientRuntime.ModeledError, AWSClientR
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// You've reached the limit for the number of key-signing keys (KSKs). Remove at least one KSK, and then try again.
-public struct TooManyKeySigningKeys: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TooManyKeySigningKeys: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -3059,14 +3149,13 @@ public struct TooManyKeySigningKeys: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -3108,8 +3197,7 @@ public struct CreateKeySigningKeyInput: Swift.Sendable {
         keyManagementServiceArn: Swift.String? = nil,
         name: Swift.String? = nil,
         status: Swift.String? = nil
-    )
-    {
+    ) {
         self.callerReference = callerReference
         self.hostedZoneId = hostedZoneId
         self.keyManagementServiceArn = keyManagementServiceArn
@@ -3186,8 +3274,7 @@ extension Route53ClientTypes {
             signingAlgorithmType: Swift.Int = 0,
             status: Swift.String? = nil,
             statusMessage: Swift.String? = nil
-        )
-        {
+        ) {
             self.createdDate = createdDate
             self.digestAlgorithmMnemonic = digestAlgorithmMnemonic
             self.digestAlgorithmType = digestAlgorithmType
@@ -3223,8 +3310,7 @@ public struct CreateKeySigningKeyOutput: Swift.Sendable {
         changeInfo: Route53ClientTypes.ChangeInfo? = nil,
         keySigningKey: Route53ClientTypes.KeySigningKey? = nil,
         location: Swift.String? = nil
-    )
-    {
+    ) {
         self.changeInfo = changeInfo
         self.keySigningKey = keySigningKey
         self.location = location
@@ -3242,9 +3328,9 @@ public struct CreateKeySigningKeyOutput: Swift.Sendable {
 /// * The Key management service (KMS) key you specified doesn’t exist or it can’t be used with the log group associated with query log. Update or provide a resource policy to grant permissions for the KMS key.
 ///
 /// * The Key management service (KMS) key you specified is marked as disabled for the log group associated with query log. Update or provide a resource policy to grant permissions for the KMS key.
-public struct InsufficientCloudWatchLogsResourcePolicy: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InsufficientCloudWatchLogsResourcePolicy: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -3253,22 +3339,21 @@ public struct InsufficientCloudWatchLogsResourcePolicy: ClientRuntime.ModeledErr
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// There is no CloudWatch Logs log group with the specified ARN.
-public struct NoSuchCloudWatchLogsLogGroup: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct NoSuchCloudWatchLogsLogGroup: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -3277,22 +3362,21 @@ public struct NoSuchCloudWatchLogsLogGroup: ClientRuntime.ModeledError, AWSClien
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// You can create only one query logging configuration for a hosted zone, and a query logging configuration already exists for this hosted zone.
-public struct QueryLoggingConfigAlreadyExists: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct QueryLoggingConfigAlreadyExists: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -3301,14 +3385,13 @@ public struct QueryLoggingConfigAlreadyExists: ClientRuntime.ModeledError, AWSCl
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -3324,8 +3407,7 @@ public struct CreateQueryLoggingConfigInput: Swift.Sendable {
     public init(
         cloudWatchLogsLogGroupArn: Swift.String? = nil,
         hostedZoneId: Swift.String? = nil
-    )
-    {
+    ) {
         self.cloudWatchLogsLogGroupArn = cloudWatchLogsLogGroupArn
         self.hostedZoneId = hostedZoneId
     }
@@ -3349,8 +3431,7 @@ extension Route53ClientTypes {
             cloudWatchLogsLogGroupArn: Swift.String? = nil,
             hostedZoneId: Swift.String? = nil,
             id: Swift.String? = nil
-        )
-        {
+        ) {
             self.cloudWatchLogsLogGroupArn = cloudWatchLogsLogGroupArn
             self.hostedZoneId = hostedZoneId
             self.id = id
@@ -3369,17 +3450,16 @@ public struct CreateQueryLoggingConfigOutput: Swift.Sendable {
     public init(
         location: Swift.String? = nil,
         queryLoggingConfig: Route53ClientTypes.QueryLoggingConfig? = nil
-    )
-    {
+    ) {
         self.location = location
         self.queryLoggingConfig = queryLoggingConfig
     }
 }
 
 /// A delegation set with the same owner and caller reference combination has already been created.
-public struct DelegationSetAlreadyCreated: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct DelegationSetAlreadyCreated: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         ///
         public internal(set) var message: Swift.String? = nil
     }
@@ -3389,22 +3469,21 @@ public struct DelegationSetAlreadyCreated: ClientRuntime.ModeledError, AWSClient
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The specified delegation set has already been marked as reusable.
-public struct DelegationSetAlreadyReusable: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct DelegationSetAlreadyReusable: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         ///
         public internal(set) var message: Swift.String? = nil
     }
@@ -3414,22 +3493,21 @@ public struct DelegationSetAlreadyReusable: ClientRuntime.ModeledError, AWSClien
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The specified HostedZone can't be found.
-public struct HostedZoneNotFound: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct HostedZoneNotFound: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         ///
         public internal(set) var message: Swift.String? = nil
     }
@@ -3439,14 +3517,13 @@ public struct HostedZoneNotFound: ClientRuntime.ModeledError, AWSClientRuntime.A
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -3461,8 +3538,7 @@ public struct CreateReusableDelegationSetInput: Swift.Sendable {
     public init(
         callerReference: Swift.String? = nil,
         hostedZoneId: Swift.String? = nil
-    )
-    {
+    ) {
         self.callerReference = callerReference
         self.hostedZoneId = hostedZoneId
     }
@@ -3479,17 +3555,16 @@ public struct CreateReusableDelegationSetOutput: Swift.Sendable {
     public init(
         delegationSet: Route53ClientTypes.DelegationSet? = nil,
         location: Swift.String? = nil
-    )
-    {
+    ) {
         self.delegationSet = delegationSet
         self.location = location
     }
 }
 
 /// The format of the traffic policy document that you specified in the Document element is not valid.
-public struct InvalidTrafficPolicyDocument: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidTrafficPolicyDocument: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         ///
         public internal(set) var message: Swift.String? = nil
     }
@@ -3499,22 +3574,21 @@ public struct InvalidTrafficPolicyDocument: ClientRuntime.ModeledError, AWSClien
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// This traffic policy can't be created because the current account has reached the limit on the number of traffic policies. For information about default limits, see [Limits](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/DNSLimitations.html) in the Amazon Route 53 Developer Guide. To get the current limit for an account, see [GetAccountLimit](https://docs.aws.amazon.com/Route53/latest/APIReference/API_GetAccountLimit.html). To request a higher limit, [create a case](http://aws.amazon.com/route53-request) with the Amazon Web Services Support Center.
-public struct TooManyTrafficPolicies: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TooManyTrafficPolicies: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         ///
         public internal(set) var message: Swift.String? = nil
     }
@@ -3524,22 +3598,21 @@ public struct TooManyTrafficPolicies: ClientRuntime.ModeledError, AWSClientRunti
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// A traffic policy that has the same value for Name already exists.
-public struct TrafficPolicyAlreadyExists: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TrafficPolicyAlreadyExists: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         ///
         public internal(set) var message: Swift.String? = nil
     }
@@ -3549,14 +3622,13 @@ public struct TrafficPolicyAlreadyExists: ClientRuntime.ModeledError, AWSClientR
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -3576,8 +3648,7 @@ public struct CreateTrafficPolicyInput: Swift.Sendable {
         comment: Swift.String? = nil,
         document: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.comment = comment
         self.document = document
         self.name = name
@@ -3613,8 +3684,7 @@ extension Route53ClientTypes {
             name: Swift.String? = nil,
             type: Route53ClientTypes.RRType? = nil,
             version: Swift.Int? = nil
-        )
-        {
+        ) {
             self.comment = comment
             self.document = document
             self.id = id
@@ -3637,17 +3707,16 @@ public struct CreateTrafficPolicyOutput: Swift.Sendable {
     public init(
         location: Swift.String? = nil,
         trafficPolicy: Route53ClientTypes.TrafficPolicy? = nil
-    )
-    {
+    ) {
         self.location = location
         self.trafficPolicy = trafficPolicy
     }
 }
 
 /// No traffic policy exists with the specified ID.
-public struct NoSuchTrafficPolicy: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct NoSuchTrafficPolicy: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         ///
         public internal(set) var message: Swift.String? = nil
     }
@@ -3657,22 +3726,21 @@ public struct NoSuchTrafficPolicy: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// This traffic policy instance can't be created because the current account has reached the limit on the number of traffic policy instances. For information about default limits, see [Limits](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/DNSLimitations.html) in the Amazon Route 53 Developer Guide. For information about how to get the current limit for an account, see [GetAccountLimit](https://docs.aws.amazon.com/Route53/latest/APIReference/API_GetAccountLimit.html). To request a higher limit, [create a case](http://aws.amazon.com/route53-request) with the Amazon Web Services Support Center.
-public struct TooManyTrafficPolicyInstances: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TooManyTrafficPolicyInstances: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         ///
         public internal(set) var message: Swift.String? = nil
     }
@@ -3682,22 +3750,21 @@ public struct TooManyTrafficPolicyInstances: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// There is already a traffic policy instance with the specified ID.
-public struct TrafficPolicyInstanceAlreadyExists: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TrafficPolicyInstanceAlreadyExists: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         ///
         public internal(set) var message: Swift.String? = nil
     }
@@ -3707,14 +3774,13 @@ public struct TrafficPolicyInstanceAlreadyExists: ClientRuntime.ModeledError, AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -3743,8 +3809,7 @@ public struct CreateTrafficPolicyInstanceInput: Swift.Sendable {
         trafficPolicyId: Swift.String? = nil,
         trafficPolicyVersion: Swift.Int? = nil,
         ttl: Swift.Int? = nil
-    )
-    {
+    ) {
         self.hostedZoneId = hostedZoneId
         self.name = name
         self.trafficPolicyId = trafficPolicyId
@@ -3795,8 +3860,7 @@ extension Route53ClientTypes {
             trafficPolicyType: Route53ClientTypes.RRType? = nil,
             trafficPolicyVersion: Swift.Int? = nil,
             ttl: Swift.Int? = nil
-        )
-        {
+        ) {
             self.hostedZoneId = hostedZoneId
             self.id = id
             self.message = message
@@ -3822,17 +3886,16 @@ public struct CreateTrafficPolicyInstanceOutput: Swift.Sendable {
     public init(
         location: Swift.String? = nil,
         trafficPolicyInstance: Route53ClientTypes.TrafficPolicyInstance? = nil
-    )
-    {
+    ) {
         self.location = location
         self.trafficPolicyInstance = trafficPolicyInstance
     }
 }
 
 /// This traffic policy version can't be created because you've reached the limit of 1000 on the number of versions that you can create for the current traffic policy. To create more traffic policy versions, you can use [GetTrafficPolicy](https://docs.aws.amazon.com/Route53/latest/APIReference/API_GetTrafficPolicy.html) to get the traffic policy document for a specified traffic policy version, and then use [CreateTrafficPolicy](https://docs.aws.amazon.com/Route53/latest/APIReference/API_CreateTrafficPolicy.html) to create a new traffic policy using the traffic policy document.
-public struct TooManyTrafficPolicyVersionsForCurrentPolicy: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TooManyTrafficPolicyVersionsForCurrentPolicy: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         ///
         public internal(set) var message: Swift.String? = nil
     }
@@ -3842,14 +3905,13 @@ public struct TooManyTrafficPolicyVersionsForCurrentPolicy: ClientRuntime.Modele
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -3869,8 +3931,7 @@ public struct CreateTrafficPolicyVersionInput: Swift.Sendable {
         comment: Swift.String? = nil,
         document: Swift.String? = nil,
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.comment = comment
         self.document = document
         self.id = id
@@ -3889,17 +3950,16 @@ public struct CreateTrafficPolicyVersionOutput: Swift.Sendable {
     public init(
         location: Swift.String? = nil,
         trafficPolicy: Route53ClientTypes.TrafficPolicy? = nil
-    )
-    {
+    ) {
         self.location = location
         self.trafficPolicy = trafficPolicy
     }
 }
 
 /// You've created the maximum number of authorizations that can be created for the specified hosted zone. To authorize another VPC to be associated with the hosted zone, submit a DeleteVPCAssociationAuthorization request to remove an existing authorization. To get a list of existing authorizations, submit a ListVPCAssociationAuthorizations request.
-public struct TooManyVPCAssociationAuthorizations: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TooManyVPCAssociationAuthorizations: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         ///
         public internal(set) var message: Swift.String? = nil
     }
@@ -3909,14 +3969,13 @@ public struct TooManyVPCAssociationAuthorizations: ClientRuntime.ModeledError, A
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -3933,8 +3992,7 @@ public struct CreateVPCAssociationAuthorizationInput: Swift.Sendable {
     public init(
         hostedZoneId: Swift.String? = nil,
         vpc: Route53ClientTypes.VPC? = nil
-    )
-    {
+    ) {
         self.hostedZoneId = hostedZoneId
         self.vpc = vpc
     }
@@ -3952,17 +4010,16 @@ public struct CreateVPCAssociationAuthorizationOutput: Swift.Sendable {
     public init(
         hostedZoneId: Swift.String? = nil,
         vpc: Route53ClientTypes.VPC? = nil
-    )
-    {
+    ) {
         self.hostedZoneId = hostedZoneId
         self.vpc = vpc
     }
 }
 
 /// The key-signing key (KSK) is specified in a parent DS record.
-public struct KeySigningKeyInParentDSRecord: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct KeySigningKeyInParentDSRecord: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -3971,22 +4028,21 @@ public struct KeySigningKeyInParentDSRecord: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The key-signing key (KSK) that you specified can't be deactivated because it's the only KSK for a currently-enabled DNSSEC. Disable DNSSEC signing, or add or enable another KSK.
-public struct KeySigningKeyInUse: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct KeySigningKeyInUse: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -3995,14 +4051,13 @@ public struct KeySigningKeyInUse: ClientRuntime.ModeledError, AWSClientRuntime.A
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -4018,8 +4073,7 @@ public struct DeactivateKeySigningKeyInput: Swift.Sendable {
     public init(
         hostedZoneId: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.hostedZoneId = hostedZoneId
         self.name = name
     }
@@ -4032,16 +4086,15 @@ public struct DeactivateKeySigningKeyOutput: Swift.Sendable {
 
     public init(
         changeInfo: Route53ClientTypes.ChangeInfo? = nil
-    )
-    {
+    ) {
         self.changeInfo = changeInfo
     }
 }
 
 /// This CIDR collection is in use, and isn't empty.
-public struct CidrCollectionInUseException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct CidrCollectionInUseException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -4050,14 +4103,13 @@ public struct CidrCollectionInUseException: ClientRuntime.ModeledError, AWSClien
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -4069,8 +4121,7 @@ public struct DeleteCidrCollectionInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -4082,9 +4133,9 @@ public struct DeleteCidrCollectionOutput: Swift.Sendable {
 
 /// This error code is not in use.
 @available(*, deprecated)
-public struct HealthCheckInUse: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct HealthCheckInUse: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         ///
         public internal(set) var message: Swift.String? = nil
     }
@@ -4094,14 +4145,13 @@ public struct HealthCheckInUse: ClientRuntime.ModeledError, AWSClientRuntime.AWS
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -4114,8 +4164,7 @@ public struct DeleteHealthCheckInput: Swift.Sendable {
 
     public init(
         healthCheckId: Swift.String? = nil
-    )
-    {
+    ) {
         self.healthCheckId = healthCheckId
     }
 }
@@ -4127,9 +4176,9 @@ public struct DeleteHealthCheckOutput: Swift.Sendable {
 }
 
 /// The hosted zone contains resource records that are not SOA or NS records.
-public struct HostedZoneNotEmpty: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct HostedZoneNotEmpty: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         ///
         public internal(set) var message: Swift.String? = nil
     }
@@ -4139,14 +4188,13 @@ public struct HostedZoneNotEmpty: ClientRuntime.ModeledError, AWSClientRuntime.A
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -4159,8 +4207,7 @@ public struct DeleteHostedZoneInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -4173,8 +4220,7 @@ public struct DeleteHostedZoneOutput: Swift.Sendable {
 
     public init(
         changeInfo: Route53ClientTypes.ChangeInfo? = nil
-    )
-    {
+    ) {
         self.changeInfo = changeInfo
     }
 }
@@ -4190,8 +4236,7 @@ public struct DeleteKeySigningKeyInput: Swift.Sendable {
     public init(
         hostedZoneId: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.hostedZoneId = hostedZoneId
         self.name = name
     }
@@ -4204,16 +4249,15 @@ public struct DeleteKeySigningKeyOutput: Swift.Sendable {
 
     public init(
         changeInfo: Route53ClientTypes.ChangeInfo? = nil
-    )
-    {
+    ) {
         self.changeInfo = changeInfo
     }
 }
 
 /// There is no DNS query logging configuration with the specified ID.
-public struct NoSuchQueryLoggingConfig: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct NoSuchQueryLoggingConfig: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -4222,14 +4266,13 @@ public struct NoSuchQueryLoggingConfig: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -4241,8 +4284,7 @@ public struct DeleteQueryLoggingConfigInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -4253,9 +4295,9 @@ public struct DeleteQueryLoggingConfigOutput: Swift.Sendable {
 }
 
 /// The specified delegation contains associated hosted zones which must be deleted before the reusable delegation set can be deleted.
-public struct DelegationSetInUse: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct DelegationSetInUse: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         ///
         public internal(set) var message: Swift.String? = nil
     }
@@ -4265,14 +4307,13 @@ public struct DelegationSetInUse: ClientRuntime.ModeledError, AWSClientRuntime.A
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -4285,8 +4326,7 @@ public struct DeleteReusableDelegationSetInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -4298,9 +4338,9 @@ public struct DeleteReusableDelegationSetOutput: Swift.Sendable {
 }
 
 /// One or more traffic policy instances were created by using the specified traffic policy.
-public struct TrafficPolicyInUse: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TrafficPolicyInUse: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         ///
         public internal(set) var message: Swift.String? = nil
     }
@@ -4310,14 +4350,13 @@ public struct TrafficPolicyInUse: ClientRuntime.ModeledError, AWSClientRuntime.A
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -4334,8 +4373,7 @@ public struct DeleteTrafficPolicyInput: Swift.Sendable {
     public init(
         id: Swift.String? = nil,
         version: Swift.Int? = nil
-    )
-    {
+    ) {
         self.id = id
         self.version = version
     }
@@ -4348,9 +4386,9 @@ public struct DeleteTrafficPolicyOutput: Swift.Sendable {
 }
 
 /// No traffic policy instance exists with the specified ID.
-public struct NoSuchTrafficPolicyInstance: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct NoSuchTrafficPolicyInstance: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         ///
         public internal(set) var message: Swift.String? = nil
     }
@@ -4360,14 +4398,13 @@ public struct NoSuchTrafficPolicyInstance: ClientRuntime.ModeledError, AWSClient
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -4380,8 +4417,7 @@ public struct DeleteTrafficPolicyInstanceInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -4393,9 +4429,9 @@ public struct DeleteTrafficPolicyInstanceOutput: Swift.Sendable {
 }
 
 /// The VPC that you specified is not authorized to be associated with the hosted zone.
-public struct VPCAssociationAuthorizationNotFound: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct VPCAssociationAuthorizationNotFound: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         ///
         public internal(set) var message: Swift.String? = nil
     }
@@ -4405,14 +4441,13 @@ public struct VPCAssociationAuthorizationNotFound: ClientRuntime.ModeledError, A
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -4429,8 +4464,7 @@ public struct DeleteVPCAssociationAuthorizationInput: Swift.Sendable {
     public init(
         hostedZoneId: Swift.String? = nil,
         vpc: Route53ClientTypes.VPC? = nil
-    )
-    {
+    ) {
         self.hostedZoneId = hostedZoneId
         self.vpc = vpc
     }
@@ -4443,9 +4477,9 @@ public struct DeleteVPCAssociationAuthorizationOutput: Swift.Sendable {
 }
 
 /// The hosted zone doesn't have any DNSSEC resources.
-public struct DNSSECNotFound: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct DNSSECNotFound: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -4454,14 +4488,13 @@ public struct DNSSECNotFound: ClientRuntime.ModeledError, AWSClientRuntime.AWSSe
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -4473,8 +4506,7 @@ public struct DisableHostedZoneDNSSECInput: Swift.Sendable {
 
     public init(
         hostedZoneId: Swift.String? = nil
-    )
-    {
+    ) {
         self.hostedZoneId = hostedZoneId
     }
 }
@@ -4486,16 +4518,15 @@ public struct DisableHostedZoneDNSSECOutput: Swift.Sendable {
 
     public init(
         changeInfo: Route53ClientTypes.ChangeInfo? = nil
-    )
-    {
+    ) {
         self.changeInfo = changeInfo
     }
 }
 
 /// The VPC that you're trying to disassociate from the private hosted zone is the last VPC that is associated with the hosted zone. Amazon Route 53 doesn't support disassociating the last VPC from a hosted zone.
-public struct LastVPCAssociation: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct LastVPCAssociation: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         ///
         public internal(set) var message: Swift.String? = nil
     }
@@ -4505,22 +4536,21 @@ public struct LastVPCAssociation: ClientRuntime.ModeledError, AWSClientRuntime.A
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The specified VPC and hosted zone are not currently associated.
-public struct VPCAssociationNotFound: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct VPCAssociationNotFound: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The specified VPC or hosted zone weren't found.
         public internal(set) var message: Swift.String? = nil
     }
@@ -4530,14 +4560,13 @@ public struct VPCAssociationNotFound: ClientRuntime.ModeledError, AWSClientRunti
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -4557,8 +4586,7 @@ public struct DisassociateVPCFromHostedZoneInput: Swift.Sendable {
         comment: Swift.String? = nil,
         hostedZoneId: Swift.String? = nil,
         vpc: Route53ClientTypes.VPC? = nil
-    )
-    {
+    ) {
         self.comment = comment
         self.hostedZoneId = hostedZoneId
         self.vpc = vpc
@@ -4573,16 +4601,15 @@ public struct DisassociateVPCFromHostedZoneOutput: Swift.Sendable {
 
     public init(
         changeInfo: Route53ClientTypes.ChangeInfo? = nil
-    )
-    {
+    ) {
         self.changeInfo = changeInfo
     }
 }
 
 /// The hosted zone nameservers don't match the parent nameservers. The hosted zone and parent must have the same nameservers.
-public struct HostedZonePartiallyDelegated: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct HostedZonePartiallyDelegated: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -4591,22 +4618,21 @@ public struct HostedZonePartiallyDelegated: ClientRuntime.ModeledError, AWSClien
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// A key-signing key (KSK) with ACTIVE status wasn't found.
-public struct KeySigningKeyWithActiveStatusNotFound: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct KeySigningKeyWithActiveStatusNotFound: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -4615,14 +4641,13 @@ public struct KeySigningKeyWithActiveStatusNotFound: ClientRuntime.ModeledError,
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -4634,8 +4659,7 @@ public struct EnableHostedZoneDNSSECInput: Swift.Sendable {
 
     public init(
         hostedZoneId: Swift.String? = nil
-    )
-    {
+    ) {
         self.hostedZoneId = hostedZoneId
     }
 }
@@ -4647,8 +4671,7 @@ public struct EnableHostedZoneDNSSECOutput: Swift.Sendable {
 
     public init(
         changeInfo: Route53ClientTypes.ChangeInfo? = nil
-    )
-    {
+    ) {
         self.changeInfo = changeInfo
     }
 }
@@ -4671,8 +4694,7 @@ public struct GetAccountLimitInput: Swift.Sendable {
 
     public init(
         type: Route53ClientTypes.AccountLimitType? = nil
-    )
-    {
+    ) {
         self.type = type
     }
 }
@@ -4689,17 +4711,16 @@ public struct GetAccountLimitOutput: Swift.Sendable {
     public init(
         count: Swift.Int = 0,
         limit: Route53ClientTypes.AccountLimit? = nil
-    )
-    {
+    ) {
         self.count = count
         self.limit = limit
     }
 }
 
 /// A change with the specified change ID does not exist.
-public struct NoSuchChange: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct NoSuchChange: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -4708,14 +4729,13 @@ public struct NoSuchChange: ClientRuntime.ModeledError, AWSClientRuntime.AWSServ
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -4728,8 +4748,7 @@ public struct GetChangeInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -4742,8 +4761,7 @@ public struct GetChangeOutput: Swift.Sendable {
 
     public init(
         changeInfo: Route53ClientTypes.ChangeInfo? = nil
-    )
-    {
+    ) {
         self.changeInfo = changeInfo
     }
 }
@@ -4762,8 +4780,7 @@ public struct GetCheckerIpRangesOutput: Swift.Sendable {
 
     public init(
         checkerIpRanges: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.checkerIpRanges = checkerIpRanges
     }
 }
@@ -4775,8 +4792,7 @@ public struct GetDNSSECInput: Swift.Sendable {
 
     public init(
         hostedZoneId: Swift.String? = nil
-    )
-    {
+    ) {
         self.hostedZoneId = hostedZoneId
     }
 }
@@ -4793,8 +4809,7 @@ extension Route53ClientTypes {
         public init(
             serveSignature: Swift.String? = nil,
             statusMessage: Swift.String? = nil
-        )
-        {
+        ) {
             self.serveSignature = serveSignature
             self.statusMessage = statusMessage
         }
@@ -4812,17 +4827,16 @@ public struct GetDNSSECOutput: Swift.Sendable {
     public init(
         keySigningKeys: [Route53ClientTypes.KeySigningKey]? = nil,
         status: Route53ClientTypes.DNSSECStatus? = nil
-    )
-    {
+    ) {
         self.keySigningKeys = keySigningKeys
         self.status = status
     }
 }
 
 /// Amazon Route 53 doesn't support the specified geographic location. For a list of supported geolocation codes, see the [GeoLocation](https://docs.aws.amazon.com/Route53/latest/APIReference/API_GeoLocation.html) data type.
-public struct NoSuchGeoLocation: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct NoSuchGeoLocation: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         ///
         public internal(set) var message: Swift.String? = nil
     }
@@ -4832,14 +4846,13 @@ public struct NoSuchGeoLocation: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -4871,8 +4884,7 @@ public struct GetGeoLocationInput: Swift.Sendable {
         continentCode: Swift.String? = nil,
         countryCode: Swift.String? = nil,
         subdivisionCode: Swift.String? = nil
-    )
-    {
+    ) {
         self.continentCode = continentCode
         self.countryCode = countryCode
         self.subdivisionCode = subdivisionCode
@@ -4903,8 +4915,7 @@ extension Route53ClientTypes {
             countryName: Swift.String? = nil,
             subdivisionCode: Swift.String? = nil,
             subdivisionName: Swift.String? = nil
-        )
-        {
+        ) {
             self.continentCode = continentCode
             self.continentName = continentName
             self.countryCode = countryCode
@@ -4923,16 +4934,15 @@ public struct GetGeoLocationOutput: Swift.Sendable {
 
     public init(
         geoLocationDetails: Route53ClientTypes.GeoLocationDetails? = nil
-    )
-    {
+    ) {
         self.geoLocationDetails = geoLocationDetails
     }
 }
 
 /// The resource you're trying to access is unsupported on this Amazon Route 53 endpoint.
-public struct IncompatibleVersion: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct IncompatibleVersion: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -4941,14 +4951,13 @@ public struct IncompatibleVersion: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -4961,8 +4970,7 @@ public struct GetHealthCheckInput: Swift.Sendable {
 
     public init(
         healthCheckId: Swift.String? = nil
-    )
-    {
+    ) {
         self.healthCheckId = healthCheckId
     }
 }
@@ -4975,8 +4983,7 @@ public struct GetHealthCheckOutput: Swift.Sendable {
 
     public init(
         healthCheck: Route53ClientTypes.HealthCheck? = nil
-    )
-    {
+    ) {
         self.healthCheck = healthCheck
     }
 }
@@ -4995,8 +5002,7 @@ public struct GetHealthCheckCountOutput: Swift.Sendable {
 
     public init(
         healthCheckCount: Swift.Int? = nil
-    )
-    {
+    ) {
         self.healthCheckCount = healthCheckCount
     }
 }
@@ -5009,8 +5015,7 @@ public struct GetHealthCheckLastFailureReasonInput: Swift.Sendable {
 
     public init(
         healthCheckId: Swift.String? = nil
-    )
-    {
+    ) {
         self.healthCheckId = healthCheckId
     }
 }
@@ -5027,8 +5032,7 @@ extension Route53ClientTypes {
         public init(
             checkedTime: Foundation.Date? = nil,
             status: Swift.String? = nil
-        )
-        {
+        ) {
             self.checkedTime = checkedTime
             self.status = status
         }
@@ -5050,8 +5054,7 @@ extension Route53ClientTypes {
             ipAddress: Swift.String? = nil,
             region: Route53ClientTypes.HealthCheckRegion? = nil,
             statusReport: Route53ClientTypes.StatusReport? = nil
-        )
-        {
+        ) {
             self.ipAddress = ipAddress
             self.region = region
             self.statusReport = statusReport
@@ -5067,8 +5070,7 @@ public struct GetHealthCheckLastFailureReasonOutput: Swift.Sendable {
 
     public init(
         healthCheckObservations: [Route53ClientTypes.HealthCheckObservation]? = nil
-    )
-    {
+    ) {
         self.healthCheckObservations = healthCheckObservations
     }
 }
@@ -5081,8 +5083,7 @@ public struct GetHealthCheckStatusInput: Swift.Sendable {
 
     public init(
         healthCheckId: Swift.String? = nil
-    )
-    {
+    ) {
         self.healthCheckId = healthCheckId
     }
 }
@@ -5095,8 +5096,7 @@ public struct GetHealthCheckStatusOutput: Swift.Sendable {
 
     public init(
         healthCheckObservations: [Route53ClientTypes.HealthCheckObservation]? = nil
-    )
-    {
+    ) {
         self.healthCheckObservations = healthCheckObservations
     }
 }
@@ -5109,8 +5109,7 @@ public struct GetHostedZoneInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -5129,8 +5128,7 @@ public struct GetHostedZoneOutput: Swift.Sendable {
         delegationSet: Route53ClientTypes.DelegationSet? = nil,
         hostedZone: Route53ClientTypes.HostedZone? = nil,
         vpCs: [Route53ClientTypes.VPC]? = nil
-    )
-    {
+    ) {
         self.delegationSet = delegationSet
         self.hostedZone = hostedZone
         self.vpCs = vpCs
@@ -5151,16 +5149,15 @@ public struct GetHostedZoneCountOutput: Swift.Sendable {
 
     public init(
         hostedZoneCount: Swift.Int? = nil
-    )
-    {
+    ) {
         self.hostedZoneCount = hostedZoneCount
     }
 }
 
 /// The specified hosted zone is a public hosted zone, not a private hosted zone.
-public struct HostedZoneNotPrivate: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct HostedZoneNotPrivate: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         ///
         public internal(set) var message: Swift.String? = nil
     }
@@ -5170,14 +5167,13 @@ public struct HostedZoneNotPrivate: ClientRuntime.ModeledError, AWSClientRuntime
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -5227,8 +5223,7 @@ public struct GetHostedZoneLimitInput: Swift.Sendable {
     public init(
         hostedZoneId: Swift.String? = nil,
         type: Route53ClientTypes.HostedZoneLimitType? = nil
-    )
-    {
+    ) {
         self.hostedZoneId = hostedZoneId
         self.type = type
     }
@@ -5252,8 +5247,7 @@ extension Route53ClientTypes {
         public init(
             type: Route53ClientTypes.HostedZoneLimitType? = nil,
             value: Swift.Int? = nil
-        )
-        {
+        ) {
             self.type = type
             self.value = value
         }
@@ -5272,8 +5266,7 @@ public struct GetHostedZoneLimitOutput: Swift.Sendable {
     public init(
         count: Swift.Int = 0,
         limit: Route53ClientTypes.HostedZoneLimit? = nil
-    )
-    {
+    ) {
         self.count = count
         self.limit = limit
     }
@@ -5286,8 +5279,7 @@ public struct GetQueryLoggingConfigInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -5299,8 +5291,7 @@ public struct GetQueryLoggingConfigOutput: Swift.Sendable {
 
     public init(
         queryLoggingConfig: Route53ClientTypes.QueryLoggingConfig? = nil
-    )
-    {
+    ) {
         self.queryLoggingConfig = queryLoggingConfig
     }
 }
@@ -5313,8 +5304,7 @@ public struct GetReusableDelegationSetInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -5327,8 +5317,7 @@ public struct GetReusableDelegationSetOutput: Swift.Sendable {
 
     public init(
         delegationSet: Route53ClientTypes.DelegationSet? = nil
-    )
-    {
+    ) {
         self.delegationSet = delegationSet
     }
 }
@@ -5371,8 +5360,7 @@ public struct GetReusableDelegationSetLimitInput: Swift.Sendable {
     public init(
         delegationSetId: Swift.String? = nil,
         type: Route53ClientTypes.ReusableDelegationSetLimitType? = nil
-    )
-    {
+    ) {
         self.delegationSetId = delegationSetId
         self.type = type
     }
@@ -5392,8 +5380,7 @@ extension Route53ClientTypes {
         public init(
             type: Route53ClientTypes.ReusableDelegationSetLimitType? = nil,
             value: Swift.Int? = nil
-        )
-        {
+        ) {
             self.type = type
             self.value = value
         }
@@ -5412,8 +5399,7 @@ public struct GetReusableDelegationSetLimitOutput: Swift.Sendable {
     public init(
         count: Swift.Int = 0,
         limit: Route53ClientTypes.ReusableDelegationSetLimit? = nil
-    )
-    {
+    ) {
         self.count = count
         self.limit = limit
     }
@@ -5431,8 +5417,7 @@ public struct GetTrafficPolicyInput: Swift.Sendable {
     public init(
         id: Swift.String? = nil,
         version: Swift.Int? = nil
-    )
-    {
+    ) {
         self.id = id
         self.version = version
     }
@@ -5446,8 +5431,7 @@ public struct GetTrafficPolicyOutput: Swift.Sendable {
 
     public init(
         trafficPolicy: Route53ClientTypes.TrafficPolicy? = nil
-    )
-    {
+    ) {
         self.trafficPolicy = trafficPolicy
     }
 }
@@ -5460,8 +5444,7 @@ public struct GetTrafficPolicyInstanceInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -5474,8 +5457,7 @@ public struct GetTrafficPolicyInstanceOutput: Swift.Sendable {
 
     public init(
         trafficPolicyInstance: Route53ClientTypes.TrafficPolicyInstance? = nil
-    )
-    {
+    ) {
         self.trafficPolicyInstance = trafficPolicyInstance
     }
 }
@@ -5494,16 +5476,15 @@ public struct GetTrafficPolicyInstanceCountOutput: Swift.Sendable {
 
     public init(
         trafficPolicyInstanceCount: Swift.Int? = nil
-    )
-    {
+    ) {
         self.trafficPolicyInstanceCount = trafficPolicyInstanceCount
     }
 }
 
 /// The CIDR collection location doesn't match any locations in your account.
-public struct NoSuchCidrLocationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct NoSuchCidrLocationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -5512,14 +5493,13 @@ public struct NoSuchCidrLocationException: ClientRuntime.ModeledError, AWSClient
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -5540,8 +5520,7 @@ public struct ListCidrBlocksInput: Swift.Sendable {
         locationName: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.collectionId = collectionId
         self.locationName = locationName
         self.maxResults = maxResults
@@ -5561,8 +5540,7 @@ extension Route53ClientTypes {
         public init(
             cidrBlock: Swift.String? = nil,
             locationName: Swift.String? = nil
-        )
-        {
+        ) {
             self.cidrBlock = cidrBlock
             self.locationName = locationName
         }
@@ -5578,8 +5556,7 @@ public struct ListCidrBlocksOutput: Swift.Sendable {
     public init(
         cidrBlocks: [Route53ClientTypes.CidrBlockSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.cidrBlocks = cidrBlocks
         self.nextToken = nextToken
     }
@@ -5594,8 +5571,7 @@ public struct ListCidrCollectionsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -5619,8 +5595,7 @@ extension Route53ClientTypes {
             id: Swift.String? = nil,
             name: Swift.String? = nil,
             version: Swift.Int? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.id = id
             self.name = name
@@ -5638,8 +5613,7 @@ public struct ListCidrCollectionsOutput: Swift.Sendable {
     public init(
         cidrCollections: [Route53ClientTypes.CollectionSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.cidrCollections = cidrCollections
         self.nextToken = nextToken
     }
@@ -5658,8 +5632,7 @@ public struct ListCidrLocationsInput: Swift.Sendable {
         collectionId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.collectionId = collectionId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -5675,8 +5648,7 @@ extension Route53ClientTypes {
 
         public init(
             locationName: Swift.String? = nil
-        )
-        {
+        ) {
             self.locationName = locationName
         }
     }
@@ -5691,8 +5663,7 @@ public struct ListCidrLocationsOutput: Swift.Sendable {
     public init(
         cidrLocations: [Route53ClientTypes.LocationSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.cidrLocations = cidrLocations
         self.nextToken = nextToken
     }
@@ -5714,8 +5685,7 @@ public struct ListGeoLocationsInput: Swift.Sendable {
         startContinentCode: Swift.String? = nil,
         startCountryCode: Swift.String? = nil,
         startSubdivisionCode: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxItems = maxItems
         self.startContinentCode = startContinentCode
         self.startCountryCode = startCountryCode
@@ -5748,8 +5718,7 @@ public struct ListGeoLocationsOutput: Swift.Sendable {
         nextContinentCode: Swift.String? = nil,
         nextCountryCode: Swift.String? = nil,
         nextSubdivisionCode: Swift.String? = nil
-    )
-    {
+    ) {
         self.geoLocationDetailsList = geoLocationDetailsList
         self.isTruncated = isTruncated
         self.maxItems = maxItems
@@ -5769,8 +5738,7 @@ public struct ListHealthChecksInput: Swift.Sendable {
     public init(
         marker: Swift.String? = nil,
         maxItems: Swift.Int? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.maxItems = maxItems
     }
@@ -5799,8 +5767,7 @@ public struct ListHealthChecksOutput: Swift.Sendable {
         marker: Swift.String? = nil,
         maxItems: Swift.Int? = nil,
         nextMarker: Swift.String? = nil
-    )
-    {
+    ) {
         self.healthChecks = healthChecks
         self.isTruncated = isTruncated
         self.marker = marker
@@ -5851,8 +5818,7 @@ public struct ListHostedZonesInput: Swift.Sendable {
         hostedZoneType: Route53ClientTypes.HostedZoneType? = nil,
         marker: Swift.String? = nil,
         maxItems: Swift.Int? = nil
-    )
-    {
+    ) {
         self.delegationSetId = delegationSetId
         self.hostedZoneType = hostedZoneType
         self.marker = marker
@@ -5882,8 +5848,7 @@ public struct ListHostedZonesOutput: Swift.Sendable {
         marker: Swift.String? = nil,
         maxItems: Swift.Int? = nil,
         nextMarker: Swift.String? = nil
-    )
-    {
+    ) {
         self.hostedZones = hostedZones
         self.isTruncated = isTruncated
         self.marker = marker
@@ -5905,8 +5870,7 @@ public struct ListHostedZonesByNameInput: Swift.Sendable {
         dnsName: Swift.String? = nil,
         hostedZoneId: Swift.String? = nil,
         maxItems: Swift.Int? = nil
-    )
-    {
+    ) {
         self.dnsName = dnsName
         self.hostedZoneId = hostedZoneId
         self.maxItems = maxItems
@@ -5941,8 +5905,7 @@ public struct ListHostedZonesByNameOutput: Swift.Sendable {
         maxItems: Swift.Int? = nil,
         nextDNSName: Swift.String? = nil,
         nextHostedZoneId: Swift.String? = nil
-    )
-    {
+    ) {
         self.dnsName = dnsName
         self.hostedZoneId = hostedZoneId
         self.hostedZones = hostedZones
@@ -5954,9 +5917,9 @@ public struct ListHostedZonesByNameOutput: Swift.Sendable {
 }
 
 /// The value that you specified to get the second or subsequent page of results is invalid.
-public struct InvalidPaginationToken: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidPaginationToken: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -5965,14 +5928,13 @@ public struct InvalidPaginationToken: ClientRuntime.ModeledError, AWSClientRunti
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -5995,8 +5957,7 @@ public struct ListHostedZonesByVPCInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         vpcId: Swift.String? = nil,
         vpcRegion: Route53ClientTypes.VPCRegion? = nil
-    )
-    {
+    ) {
         self.maxItems = maxItems
         self.nextToken = nextToken
         self.vpcId = vpcId
@@ -6016,8 +5977,7 @@ extension Route53ClientTypes {
         public init(
             owningAccount: Swift.String? = nil,
             owningService: Swift.String? = nil
-        )
-        {
+        ) {
             self.owningAccount = owningAccount
             self.owningService = owningService
         }
@@ -6042,8 +6002,7 @@ extension Route53ClientTypes {
             hostedZoneId: Swift.String? = nil,
             name: Swift.String? = nil,
             owner: Route53ClientTypes.HostedZoneOwner? = nil
-        )
-        {
+        ) {
             self.hostedZoneId = hostedZoneId
             self.name = name
             self.owner = owner
@@ -6065,8 +6024,7 @@ public struct ListHostedZonesByVPCOutput: Swift.Sendable {
         hostedZoneSummaries: [Route53ClientTypes.HostedZoneSummary]? = nil,
         maxItems: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.hostedZoneSummaries = hostedZoneSummaries
         self.maxItems = maxItems
         self.nextToken = nextToken
@@ -6085,8 +6043,7 @@ public struct ListQueryLoggingConfigsInput: Swift.Sendable {
         hostedZoneId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.hostedZoneId = hostedZoneId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -6103,8 +6060,7 @@ public struct ListQueryLoggingConfigsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         queryLoggingConfigs: [Route53ClientTypes.QueryLoggingConfig]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.queryLoggingConfigs = queryLoggingConfigs
     }
@@ -6147,8 +6103,7 @@ public struct ListResourceRecordSetsInput: Swift.Sendable {
         startRecordIdentifier: Swift.String? = nil,
         startRecordName: Swift.String? = nil,
         startRecordType: Route53ClientTypes.RRType? = nil
-    )
-    {
+    ) {
         self.hostedZoneId = hostedZoneId
         self.maxItems = maxItems
         self.startRecordIdentifier = startRecordIdentifier
@@ -6182,8 +6137,7 @@ public struct ListResourceRecordSetsOutput: Swift.Sendable {
         nextRecordName: Swift.String? = nil,
         nextRecordType: Route53ClientTypes.RRType? = nil,
         resourceRecordSets: [Route53ClientTypes.ResourceRecordSet]? = nil
-    )
-    {
+    ) {
         self.isTruncated = isTruncated
         self.maxItems = maxItems
         self.nextRecordIdentifier = nextRecordIdentifier
@@ -6203,8 +6157,7 @@ public struct ListReusableDelegationSetsInput: Swift.Sendable {
     public init(
         marker: Swift.String? = nil,
         maxItems: Swift.Int? = nil
-    )
-    {
+    ) {
         self.marker = marker
         self.maxItems = maxItems
     }
@@ -6233,8 +6186,7 @@ public struct ListReusableDelegationSetsOutput: Swift.Sendable {
         marker: Swift.String? = nil,
         maxItems: Swift.Int? = nil,
         nextMarker: Swift.String? = nil
-    )
-    {
+    ) {
         self.delegationSets = delegationSets
         self.isTruncated = isTruncated
         self.marker = marker
@@ -6259,8 +6211,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
     public init(
         resourceId: Swift.String? = nil,
         resourceType: Route53ClientTypes.TagResourceType? = nil
-    )
-    {
+    ) {
         self.resourceId = resourceId
         self.resourceType = resourceType
     }
@@ -6285,8 +6236,7 @@ extension Route53ClientTypes {
             resourceId: Swift.String? = nil,
             resourceType: Route53ClientTypes.TagResourceType? = nil,
             tags: [Route53ClientTypes.Tag]? = nil
-        )
-        {
+        ) {
             self.resourceId = resourceId
             self.resourceType = resourceType
             self.tags = tags
@@ -6302,8 +6252,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         resourceTagSet: Route53ClientTypes.ResourceTagSet? = nil
-    )
-    {
+    ) {
         self.resourceTagSet = resourceTagSet
     }
 }
@@ -6324,8 +6273,7 @@ public struct ListTagsForResourcesInput: Swift.Sendable {
     public init(
         resourceIds: [Swift.String]? = nil,
         resourceType: Route53ClientTypes.TagResourceType? = nil
-    )
-    {
+    ) {
         self.resourceIds = resourceIds
         self.resourceType = resourceType
     }
@@ -6339,8 +6287,7 @@ public struct ListTagsForResourcesOutput: Swift.Sendable {
 
     public init(
         resourceTagSets: [Route53ClientTypes.ResourceTagSet]? = nil
-    )
-    {
+    ) {
         self.resourceTagSets = resourceTagSets
     }
 }
@@ -6355,8 +6302,7 @@ public struct ListTrafficPoliciesInput: Swift.Sendable {
     public init(
         maxItems: Swift.Int? = nil,
         trafficPolicyIdMarker: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxItems = maxItems
         self.trafficPolicyIdMarker = trafficPolicyIdMarker
     }
@@ -6388,8 +6334,7 @@ extension Route53ClientTypes {
             name: Swift.String? = nil,
             trafficPolicyCount: Swift.Int? = nil,
             type: Route53ClientTypes.RRType? = nil
-        )
-        {
+        ) {
             self.id = id
             self.latestVersion = latestVersion
             self.name = name
@@ -6419,8 +6364,7 @@ public struct ListTrafficPoliciesOutput: Swift.Sendable {
         maxItems: Swift.Int? = nil,
         trafficPolicyIdMarker: Swift.String? = nil,
         trafficPolicySummaries: [Route53ClientTypes.TrafficPolicySummary]? = nil
-    )
-    {
+    ) {
         self.isTruncated = isTruncated
         self.maxItems = maxItems
         self.trafficPolicyIdMarker = trafficPolicyIdMarker
@@ -6444,8 +6388,7 @@ public struct ListTrafficPolicyInstancesInput: Swift.Sendable {
         maxItems: Swift.Int? = nil,
         trafficPolicyInstanceNameMarker: Swift.String? = nil,
         trafficPolicyInstanceTypeMarker: Route53ClientTypes.RRType? = nil
-    )
-    {
+    ) {
         self.hostedZoneIdMarker = hostedZoneIdMarker
         self.maxItems = maxItems
         self.trafficPolicyInstanceNameMarker = trafficPolicyInstanceNameMarker
@@ -6478,8 +6421,7 @@ public struct ListTrafficPolicyInstancesOutput: Swift.Sendable {
         trafficPolicyInstanceNameMarker: Swift.String? = nil,
         trafficPolicyInstanceTypeMarker: Route53ClientTypes.RRType? = nil,
         trafficPolicyInstances: [Route53ClientTypes.TrafficPolicyInstance]? = nil
-    )
-    {
+    ) {
         self.hostedZoneIdMarker = hostedZoneIdMarker
         self.isTruncated = isTruncated
         self.maxItems = maxItems
@@ -6506,8 +6448,7 @@ public struct ListTrafficPolicyInstancesByHostedZoneInput: Swift.Sendable {
         maxItems: Swift.Int? = nil,
         trafficPolicyInstanceNameMarker: Swift.String? = nil,
         trafficPolicyInstanceTypeMarker: Route53ClientTypes.RRType? = nil
-    )
-    {
+    ) {
         self.hostedZoneId = hostedZoneId
         self.maxItems = maxItems
         self.trafficPolicyInstanceNameMarker = trafficPolicyInstanceNameMarker
@@ -6537,8 +6478,7 @@ public struct ListTrafficPolicyInstancesByHostedZoneOutput: Swift.Sendable {
         trafficPolicyInstanceNameMarker: Swift.String? = nil,
         trafficPolicyInstanceTypeMarker: Route53ClientTypes.RRType? = nil,
         trafficPolicyInstances: [Route53ClientTypes.TrafficPolicyInstance]? = nil
-    )
-    {
+    ) {
         self.isTruncated = isTruncated
         self.maxItems = maxItems
         self.trafficPolicyInstanceNameMarker = trafficPolicyInstanceNameMarker
@@ -6571,8 +6511,7 @@ public struct ListTrafficPolicyInstancesByPolicyInput: Swift.Sendable {
         trafficPolicyInstanceNameMarker: Swift.String? = nil,
         trafficPolicyInstanceTypeMarker: Route53ClientTypes.RRType? = nil,
         trafficPolicyVersion: Swift.Int? = nil
-    )
-    {
+    ) {
         self.hostedZoneIdMarker = hostedZoneIdMarker
         self.maxItems = maxItems
         self.trafficPolicyId = trafficPolicyId
@@ -6607,8 +6546,7 @@ public struct ListTrafficPolicyInstancesByPolicyOutput: Swift.Sendable {
         trafficPolicyInstanceNameMarker: Swift.String? = nil,
         trafficPolicyInstanceTypeMarker: Route53ClientTypes.RRType? = nil,
         trafficPolicyInstances: [Route53ClientTypes.TrafficPolicyInstance]? = nil
-    )
-    {
+    ) {
         self.hostedZoneIdMarker = hostedZoneIdMarker
         self.isTruncated = isTruncated
         self.maxItems = maxItems
@@ -6632,8 +6570,7 @@ public struct ListTrafficPolicyVersionsInput: Swift.Sendable {
         id: Swift.String? = nil,
         maxItems: Swift.Int? = nil,
         trafficPolicyVersionMarker: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
         self.maxItems = maxItems
         self.trafficPolicyVersionMarker = trafficPolicyVersionMarker
@@ -6660,8 +6597,7 @@ public struct ListTrafficPolicyVersionsOutput: Swift.Sendable {
         maxItems: Swift.Int? = nil,
         trafficPolicies: [Route53ClientTypes.TrafficPolicy]? = nil,
         trafficPolicyVersionMarker: Swift.String? = nil
-    )
-    {
+    ) {
         self.isTruncated = isTruncated
         self.maxItems = maxItems
         self.trafficPolicies = trafficPolicies
@@ -6683,8 +6619,7 @@ public struct ListVPCAssociationAuthorizationsInput: Swift.Sendable {
         hostedZoneId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.hostedZoneId = hostedZoneId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -6706,8 +6641,7 @@ public struct ListVPCAssociationAuthorizationsOutput: Swift.Sendable {
         hostedZoneId: Swift.String? = nil,
         nextToken: Swift.String? = nil,
         vpCs: [Route53ClientTypes.VPC]? = nil
-    )
-    {
+    ) {
         self.hostedZoneId = hostedZoneId
         self.nextToken = nextToken
         self.vpCs = vpCs
@@ -6743,8 +6677,7 @@ public struct TestDNSAnswerInput: Swift.Sendable {
         recordName: Swift.String? = nil,
         recordType: Route53ClientTypes.RRType? = nil,
         resolverIP: Swift.String? = nil
-    )
-    {
+    ) {
         self.edns0ClientSubnetIP = edns0ClientSubnetIP
         self.edns0ClientSubnetMask = edns0ClientSubnetMask
         self.hostedZoneId = hostedZoneId
@@ -6782,8 +6715,7 @@ public struct TestDNSAnswerOutput: Swift.Sendable {
         recordName: Swift.String? = nil,
         recordType: Route53ClientTypes.RRType? = nil,
         responseCode: Swift.String? = nil
-    )
-    {
+    ) {
         self.nameserver = nameserver
         self.`protocol` = `protocol`
         self.recordData = recordData
@@ -6794,9 +6726,9 @@ public struct TestDNSAnswerOutput: Swift.Sendable {
 }
 
 /// The value of HealthCheckVersion in the request doesn't match the value of HealthCheckVersion in the health check.
-public struct HealthCheckVersionMismatch: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct HealthCheckVersionMismatch: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -6805,14 +6737,13 @@ public struct HealthCheckVersionMismatch: ClientRuntime.ModeledError, AWSClientR
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -6867,11 +6798,11 @@ public struct UpdateHealthCheckInput: Swift.Sendable {
     /// * Health checks that monitor CloudWatch alarms: Route 53 stops monitoring the corresponding CloudWatch metrics.
     ///
     ///
-    /// After you disable a health check, Route 53 considers the status of the health check to always be healthy. If you configured DNS failover, Route 53 continues to route traffic to the corresponding resources. If you want to stop routing traffic to a resource, change the value of [Inverted](https://docs.aws.amazon.com/Route53/latest/APIReference/API_UpdateHealthCheck.html#Route53-UpdateHealthCheck-request-Inverted). Charges for a health check still apply when the health check is disabled. For more information, see [Amazon Route 53 Pricing](http://aws.amazon.com/route53/pricing/).
+    /// After you disable a health check, Route 53 considers the status of the health check to always be healthy. If you configured DNS failover, Route 53 continues to route traffic to the corresponding resources. Additionally, in disabled state, you can also invert the status of the health check to route traffic differently. For more information, see [Inverted](https://docs.aws.amazon.com/Route53/latest/APIReference/API_UpdateHealthCheck.html#Route53-UpdateHealthCheck-request-Inverted). Charges for a health check still apply when the health check is disabled. For more information, see [Amazon Route 53 Pricing](http://aws.amazon.com/route53/pricing/).
     public var disabled: Swift.Bool?
     /// Specify whether you want Amazon Route 53 to send the value of FullyQualifiedDomainName to the endpoint in the client_hello message during TLS negotiation. This allows the endpoint to respond to HTTPS health check requests with the applicable SSL/TLS certificate. Some endpoints require that HTTPS requests include the host name in the client_hello message. If you don't enable SNI, the status of the health check will be SSL alert handshake_failure. A health check can also have that status for other reasons. If SNI is enabled and you're still getting the error, check the SSL/TLS configuration on your endpoint and confirm that your certificate is valid. The SSL/TLS certificate on your endpoint includes a domain name in the Common Name field and possibly several more in the Subject Alternative Names field. One of the domain names in the certificate should match the value that you specify for FullyQualifiedDomainName. If the endpoint responds to the client_hello message with a certificate that does not include the domain name that you specified in FullyQualifiedDomainName, a health checker will retry the handshake. In the second attempt, the health checker will omit FullyQualifiedDomainName from the client_hello message.
     public var enableSNI: Swift.Bool?
-    /// The number of consecutive health checks that an endpoint must pass or fail for Amazon Route 53 to change the current status of the endpoint from unhealthy to healthy or vice versa. For more information, see [How Amazon Route 53 Determines Whether an Endpoint Is Healthy](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover-determining-health-of-endpoints.html) in the Amazon Route 53 Developer Guide. If you don't specify a value for FailureThreshold, the default value is three health checks.
+    /// The number of consecutive health checks that an endpoint must pass or fail for Amazon Route 53 to change the current status of the endpoint from unhealthy to healthy or vice versa. For more information, see [How Amazon Route 53 Determines Whether an Endpoint Is Healthy](https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/dns-failover-determining-health-of-endpoints.html) in the Amazon Route 53 Developer Guide. Otherwise, if you don't specify a value for FailureThreshold, the default value is three health checks.
     public var failureThreshold: Swift.Int?
     /// Amazon Route 53 behavior depends on whether you specify a value for IPAddress. If a health check already has a value for IPAddress, you can change the value. However, you can't update an existing health check to add or remove the value of IPAddress. If you specify a value for IPAddress: Route 53 sends health check requests to the specified IPv4 or IPv6 address and passes the value of FullyQualifiedDomainName in the Host header for all health checks except TCP health checks. This is typically the fully qualified DNS name of the endpoint on which you want Route 53 to perform health checks. When Route 53 checks the health of an endpoint, here is how it constructs the Host header:
     ///
@@ -6968,8 +6899,7 @@ public struct UpdateHealthCheckInput: Swift.Sendable {
         resetElements: [Route53ClientTypes.ResettableElementName]? = nil,
         resourcePath: Swift.String? = nil,
         searchString: Swift.String? = nil
-    )
-    {
+    ) {
         self.alarmIdentifier = alarmIdentifier
         self.childHealthChecks = childHealthChecks
         self.disabled = disabled
@@ -6998,8 +6928,7 @@ public struct UpdateHealthCheckOutput: Swift.Sendable {
 
     public init(
         healthCheck: Route53ClientTypes.HealthCheck? = nil
-    )
-    {
+    ) {
         self.healthCheck = healthCheck
     }
 }
@@ -7015,8 +6944,7 @@ public struct UpdateHostedZoneCommentInput: Swift.Sendable {
     public init(
         comment: Swift.String? = nil,
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.comment = comment
         self.id = id
     }
@@ -7030,10 +6958,30 @@ public struct UpdateHostedZoneCommentOutput: Swift.Sendable {
 
     public init(
         hostedZone: Route53ClientTypes.HostedZone? = nil
-    )
-    {
+    ) {
         self.hostedZone = hostedZone
     }
+}
+
+public struct UpdateHostedZoneFeaturesInput: Swift.Sendable {
+    /// Specifies whether to enable accelerated recovery for the hosted zone. Set to true to enable accelerated recovery, or false to disable it.
+    public var enableAcceleratedRecovery: Swift.Bool?
+    /// The ID of the hosted zone for which you want to update features. This is the unique identifier for your hosted zone.
+    /// This member is required.
+    public var hostedZoneId: Swift.String?
+
+    public init(
+        enableAcceleratedRecovery: Swift.Bool? = nil,
+        hostedZoneId: Swift.String? = nil
+    ) {
+        self.enableAcceleratedRecovery = enableAcceleratedRecovery
+        self.hostedZoneId = hostedZoneId
+    }
+}
+
+public struct UpdateHostedZoneFeaturesOutput: Swift.Sendable {
+
+    public init() { }
 }
 
 /// A complex type that contains information about the traffic policy that you want to update the comment for.
@@ -7052,8 +7000,7 @@ public struct UpdateTrafficPolicyCommentInput: Swift.Sendable {
         comment: Swift.String? = nil,
         id: Swift.String? = nil,
         version: Swift.Int? = nil
-    )
-    {
+    ) {
         self.comment = comment
         self.id = id
         self.version = version
@@ -7068,16 +7015,15 @@ public struct UpdateTrafficPolicyCommentOutput: Swift.Sendable {
 
     public init(
         trafficPolicy: Route53ClientTypes.TrafficPolicy? = nil
-    )
-    {
+    ) {
         self.trafficPolicy = trafficPolicy
     }
 }
 
 /// You tried to update a traffic policy instance by using a traffic policy version that has a different DNS type than the current type for the instance. You specified the type in the JSON document in the CreateTrafficPolicy or CreateTrafficPolicyVersionrequest.
-public struct ConflictingTypes: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictingTypes: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         ///
         public internal(set) var message: Swift.String? = nil
     }
@@ -7087,14 +7033,13 @@ public struct ConflictingTypes: ClientRuntime.ModeledError, AWSClientRuntime.AWS
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -7119,8 +7064,7 @@ public struct UpdateTrafficPolicyInstanceInput: Swift.Sendable {
         trafficPolicyId: Swift.String? = nil,
         trafficPolicyVersion: Swift.Int? = nil,
         ttl: Swift.Int? = nil
-    )
-    {
+    ) {
         self.id = id
         self.trafficPolicyId = trafficPolicyId
         self.trafficPolicyVersion = trafficPolicyVersion
@@ -7136,8 +7080,7 @@ public struct UpdateTrafficPolicyInstanceOutput: Swift.Sendable {
 
     public init(
         trafficPolicyInstance: Route53ClientTypes.TrafficPolicyInstance? = nil
-    )
-    {
+    ) {
         self.trafficPolicyInstance = trafficPolicyInstance
     }
 }
@@ -8187,6 +8130,16 @@ extension UpdateHostedZoneCommentInput {
     }
 }
 
+extension UpdateHostedZoneFeaturesInput {
+
+    static func urlPathProvider(_ value: UpdateHostedZoneFeaturesInput) -> Swift.String? {
+        guard let hostedZoneId = value.hostedZoneId else {
+            return nil
+        }
+        return "/2013-04-01/hostedzone/\(hostedZoneId.urlPercentEncoding())/features"
+    }
+}
+
 extension UpdateTrafficPolicyCommentInput {
 
     static func urlPathProvider(_ value: UpdateTrafficPolicyCommentInput) -> Swift.String? {
@@ -8397,6 +8350,14 @@ extension UpdateHostedZoneCommentInput {
     static func write(value: UpdateHostedZoneCommentInput?, to writer: SmithyXML.Writer) throws {
         guard let value else { return }
         try writer["Comment"].write(value.comment)
+    }
+}
+
+extension UpdateHostedZoneFeaturesInput {
+
+    static func write(value: UpdateHostedZoneFeaturesInput?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["EnableAcceleratedRecovery"].write(value.enableAcceleratedRecovery)
     }
 }
 
@@ -9293,6 +9254,13 @@ extension UpdateHostedZoneCommentOutput {
     }
 }
 
+extension UpdateHostedZoneFeaturesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateHostedZoneFeaturesOutput {
+        return UpdateHostedZoneFeaturesOutput()
+    }
+}
+
 extension UpdateTrafficPolicyCommentOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateTrafficPolicyCommentOutput {
@@ -9322,7 +9290,7 @@ enum ActivateKeySigningKeyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConcurrentModification": return try ConcurrentModification.makeError(baseError: baseError)
@@ -9341,7 +9309,7 @@ enum AssociateVPCWithHostedZoneOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictingDomainExists": return try ConflictingDomainExists.makeError(baseError: baseError)
@@ -9362,7 +9330,7 @@ enum ChangeCidrCollectionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "CidrBlockInUseException": return try CidrBlockInUseException.makeError(baseError: baseError)
@@ -9381,7 +9349,7 @@ enum ChangeResourceRecordSetsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidChangeBatch": return try InvalidChangeBatch.makeError(baseError: baseError)
@@ -9399,7 +9367,7 @@ enum ChangeTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInput.makeError(baseError: baseError)
@@ -9417,7 +9385,7 @@ enum CreateCidrCollectionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "CidrCollectionAlreadyExistsException": return try CidrCollectionAlreadyExistsException.makeError(baseError: baseError)
@@ -9434,7 +9402,7 @@ enum CreateHealthCheckOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "HealthCheckAlreadyExists": return try HealthCheckAlreadyExists.makeError(baseError: baseError)
@@ -9450,7 +9418,7 @@ enum CreateHostedZoneOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictingDomainExists": return try ConflictingDomainExists.makeError(baseError: baseError)
@@ -9472,7 +9440,7 @@ enum CreateKeySigningKeyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConcurrentModification": return try ConcurrentModification.makeError(baseError: baseError)
@@ -9495,7 +9463,7 @@ enum CreateQueryLoggingConfigOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConcurrentModification": return try ConcurrentModification.makeError(baseError: baseError)
@@ -9514,7 +9482,7 @@ enum CreateReusableDelegationSetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "DelegationSetAlreadyCreated": return try DelegationSetAlreadyCreated.makeError(baseError: baseError)
@@ -9534,7 +9502,7 @@ enum CreateTrafficPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInput.makeError(baseError: baseError)
@@ -9551,7 +9519,7 @@ enum CreateTrafficPolicyInstanceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInput.makeError(baseError: baseError)
@@ -9569,7 +9537,7 @@ enum CreateTrafficPolicyVersionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConcurrentModification": return try ConcurrentModification.makeError(baseError: baseError)
@@ -9587,7 +9555,7 @@ enum CreateVPCAssociationAuthorizationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConcurrentModification": return try ConcurrentModification.makeError(baseError: baseError)
@@ -9605,7 +9573,7 @@ enum DeactivateKeySigningKeyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConcurrentModification": return try ConcurrentModification.makeError(baseError: baseError)
@@ -9625,7 +9593,7 @@ enum DeleteCidrCollectionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "CidrCollectionInUseException": return try CidrCollectionInUseException.makeError(baseError: baseError)
@@ -9642,7 +9610,7 @@ enum DeleteHealthCheckOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "HealthCheckInUse": return try HealthCheckInUse.makeError(baseError: baseError)
@@ -9658,7 +9626,7 @@ enum DeleteHostedZoneOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "HostedZoneNotEmpty": return try HostedZoneNotEmpty.makeError(baseError: baseError)
@@ -9676,7 +9644,7 @@ enum DeleteKeySigningKeyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConcurrentModification": return try ConcurrentModification.makeError(baseError: baseError)
@@ -9695,7 +9663,7 @@ enum DeleteQueryLoggingConfigOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConcurrentModification": return try ConcurrentModification.makeError(baseError: baseError)
@@ -9711,7 +9679,7 @@ enum DeleteReusableDelegationSetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "DelegationSetInUse": return try DelegationSetInUse.makeError(baseError: baseError)
@@ -9728,7 +9696,7 @@ enum DeleteTrafficPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConcurrentModification": return try ConcurrentModification.makeError(baseError: baseError)
@@ -9745,7 +9713,7 @@ enum DeleteTrafficPolicyInstanceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInput.makeError(baseError: baseError)
@@ -9761,7 +9729,7 @@ enum DeleteVPCAssociationAuthorizationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConcurrentModification": return try ConcurrentModification.makeError(baseError: baseError)
@@ -9779,7 +9747,7 @@ enum DisableHostedZoneDNSSECOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConcurrentModification": return try ConcurrentModification.makeError(baseError: baseError)
@@ -9800,7 +9768,7 @@ enum DisassociateVPCFromHostedZoneOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInput.makeError(baseError: baseError)
@@ -9818,7 +9786,7 @@ enum EnableHostedZoneDNSSECOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConcurrentModification": return try ConcurrentModification.makeError(baseError: baseError)
@@ -9840,7 +9808,7 @@ enum GetAccountLimitOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInput.makeError(baseError: baseError)
@@ -9854,7 +9822,7 @@ enum GetChangeOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInput.makeError(baseError: baseError)
@@ -9869,7 +9837,7 @@ enum GetCheckerIpRangesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -9882,7 +9850,7 @@ enum GetDNSSECOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidArgument": return try InvalidArgument.makeError(baseError: baseError)
@@ -9898,7 +9866,7 @@ enum GetGeoLocationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInput.makeError(baseError: baseError)
@@ -9913,7 +9881,7 @@ enum GetHealthCheckOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "IncompatibleVersion": return try IncompatibleVersion.makeError(baseError: baseError)
@@ -9929,7 +9897,7 @@ enum GetHealthCheckCountOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -9942,7 +9910,7 @@ enum GetHealthCheckLastFailureReasonOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInput.makeError(baseError: baseError)
@@ -9957,7 +9925,7 @@ enum GetHealthCheckStatusOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInput.makeError(baseError: baseError)
@@ -9972,7 +9940,7 @@ enum GetHostedZoneOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInput.makeError(baseError: baseError)
@@ -9987,7 +9955,7 @@ enum GetHostedZoneCountOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInput.makeError(baseError: baseError)
@@ -10001,7 +9969,7 @@ enum GetHostedZoneLimitOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "HostedZoneNotPrivate": return try HostedZoneNotPrivate.makeError(baseError: baseError)
@@ -10017,7 +9985,7 @@ enum GetQueryLoggingConfigOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInput.makeError(baseError: baseError)
@@ -10032,7 +10000,7 @@ enum GetReusableDelegationSetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "DelegationSetNotReusable": return try DelegationSetNotReusable.makeError(baseError: baseError)
@@ -10048,7 +10016,7 @@ enum GetReusableDelegationSetLimitOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInput.makeError(baseError: baseError)
@@ -10063,7 +10031,7 @@ enum GetTrafficPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInput.makeError(baseError: baseError)
@@ -10078,7 +10046,7 @@ enum GetTrafficPolicyInstanceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInput.makeError(baseError: baseError)
@@ -10093,7 +10061,7 @@ enum GetTrafficPolicyInstanceCountOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -10106,7 +10074,7 @@ enum ListCidrBlocksOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInput.makeError(baseError: baseError)
@@ -10122,7 +10090,7 @@ enum ListCidrCollectionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInput.makeError(baseError: baseError)
@@ -10136,7 +10104,7 @@ enum ListCidrLocationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInput.makeError(baseError: baseError)
@@ -10151,7 +10119,7 @@ enum ListGeoLocationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInput.makeError(baseError: baseError)
@@ -10165,7 +10133,7 @@ enum ListHealthChecksOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "IncompatibleVersion": return try IncompatibleVersion.makeError(baseError: baseError)
@@ -10180,7 +10148,7 @@ enum ListHostedZonesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "DelegationSetNotReusable": return try DelegationSetNotReusable.makeError(baseError: baseError)
@@ -10196,7 +10164,7 @@ enum ListHostedZonesByNameOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidDomainName": return try InvalidDomainName.makeError(baseError: baseError)
@@ -10211,7 +10179,7 @@ enum ListHostedZonesByVPCOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInput.makeError(baseError: baseError)
@@ -10226,7 +10194,7 @@ enum ListQueryLoggingConfigsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInput.makeError(baseError: baseError)
@@ -10242,7 +10210,7 @@ enum ListResourceRecordSetsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInput.makeError(baseError: baseError)
@@ -10257,7 +10225,7 @@ enum ListReusableDelegationSetsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInput.makeError(baseError: baseError)
@@ -10271,7 +10239,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInput.makeError(baseError: baseError)
@@ -10289,7 +10257,7 @@ enum ListTagsForResourcesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInput.makeError(baseError: baseError)
@@ -10307,7 +10275,7 @@ enum ListTrafficPoliciesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInput.makeError(baseError: baseError)
@@ -10321,7 +10289,7 @@ enum ListTrafficPolicyInstancesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInput.makeError(baseError: baseError)
@@ -10336,7 +10304,7 @@ enum ListTrafficPolicyInstancesByHostedZoneOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInput.makeError(baseError: baseError)
@@ -10352,7 +10320,7 @@ enum ListTrafficPolicyInstancesByPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInput.makeError(baseError: baseError)
@@ -10368,7 +10336,7 @@ enum ListTrafficPolicyVersionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInput.makeError(baseError: baseError)
@@ -10383,7 +10351,7 @@ enum ListVPCAssociationAuthorizationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInput.makeError(baseError: baseError)
@@ -10399,7 +10367,7 @@ enum TestDNSAnswerOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInput.makeError(baseError: baseError)
@@ -10414,7 +10382,7 @@ enum UpdateHealthCheckOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "HealthCheckVersionMismatch": return try HealthCheckVersionMismatch.makeError(baseError: baseError)
@@ -10430,10 +10398,27 @@ enum UpdateHostedZoneCommentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInput": return try InvalidInput.makeError(baseError: baseError)
+            case "NoSuchHostedZone": return try NoSuchHostedZone.makeError(baseError: baseError)
+            case "PriorRequestNotComplete": return try PriorRequestNotComplete.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum UpdateHostedZoneFeaturesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyXML.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidInput": return try InvalidInput.makeError(baseError: baseError)
+            case "LimitsExceeded": return try LimitsExceeded.makeError(baseError: baseError)
             case "NoSuchHostedZone": return try NoSuchHostedZone.makeError(baseError: baseError)
             case "PriorRequestNotComplete": return try PriorRequestNotComplete.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -10446,7 +10431,7 @@ enum UpdateTrafficPolicyCommentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConcurrentModification": return try ConcurrentModification.makeError(baseError: baseError)
@@ -10462,7 +10447,7 @@ enum UpdateTrafficPolicyInstanceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestXMLError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictingTypes": return try ConflictingTypes.makeError(baseError: baseError)
@@ -10475,48 +10460,9 @@ enum UpdateTrafficPolicyInstanceOutputError {
     }
 }
 
-extension InvalidInput {
-
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> InvalidInput {
-        let reader = baseError.errorBodyReader
-        var value = InvalidInput()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension InvalidKMSArn {
-
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> InvalidKMSArn {
-        let reader = baseError.errorBodyReader
-        var value = InvalidKMSArn()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension InvalidKeySigningKeyStatus {
-
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> InvalidKeySigningKeyStatus {
-        let reader = baseError.errorBodyReader
-        var value = InvalidKeySigningKeyStatus()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension ConcurrentModification {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> ConcurrentModification {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> ConcurrentModification {
         let reader = baseError.errorBodyReader
         var value = ConcurrentModification()
         value.properties.message = try reader["message"].readIfPresent()
@@ -10527,11 +10473,37 @@ extension ConcurrentModification {
     }
 }
 
-extension NoSuchKeySigningKey {
+extension InvalidInput {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> NoSuchKeySigningKey {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> InvalidInput {
         let reader = baseError.errorBodyReader
-        var value = NoSuchKeySigningKey()
+        var value = InvalidInput()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension InvalidKeySigningKeyStatus {
+
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> InvalidKeySigningKeyStatus {
+        let reader = baseError.errorBodyReader
+        var value = InvalidKeySigningKeyStatus()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension InvalidKMSArn {
+
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> InvalidKMSArn {
+        let reader = baseError.errorBodyReader
+        var value = InvalidKMSArn()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -10542,7 +10514,7 @@ extension NoSuchKeySigningKey {
 
 extension InvalidSigningStatus {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> InvalidSigningStatus {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> InvalidSigningStatus {
         let reader = baseError.errorBodyReader
         var value = InvalidSigningStatus()
         value.properties.message = try reader["message"].readIfPresent()
@@ -10553,11 +10525,24 @@ extension InvalidSigningStatus {
     }
 }
 
-extension PriorRequestNotComplete {
+extension NoSuchKeySigningKey {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> PriorRequestNotComplete {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> NoSuchKeySigningKey {
         let reader = baseError.errorBodyReader
-        var value = PriorRequestNotComplete()
+        var value = NoSuchKeySigningKey()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ConflictingDomainExists {
+
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> ConflictingDomainExists {
+        let reader = baseError.errorBodyReader
+        var value = ConflictingDomainExists()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -10568,7 +10553,7 @@ extension PriorRequestNotComplete {
 
 extension InvalidVPCId {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> InvalidVPCId {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> InvalidVPCId {
         let reader = baseError.errorBodyReader
         var value = InvalidVPCId()
         value.properties.message = try reader["message"].readIfPresent()
@@ -10581,7 +10566,7 @@ extension InvalidVPCId {
 
 extension LimitsExceeded {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> LimitsExceeded {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> LimitsExceeded {
         let reader = baseError.errorBodyReader
         var value = LimitsExceeded()
         value.properties.message = try reader["message"].readIfPresent()
@@ -10592,22 +10577,9 @@ extension LimitsExceeded {
     }
 }
 
-extension NotAuthorizedException {
-
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> NotAuthorizedException {
-        let reader = baseError.errorBodyReader
-        var value = NotAuthorizedException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension NoSuchHostedZone {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> NoSuchHostedZone {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> NoSuchHostedZone {
         let reader = baseError.errorBodyReader
         var value = NoSuchHostedZone()
         value.properties.message = try reader["message"].readIfPresent()
@@ -10618,11 +10590,24 @@ extension NoSuchHostedZone {
     }
 }
 
-extension ConflictingDomainExists {
+extension NotAuthorizedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> ConflictingDomainExists {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> NotAuthorizedException {
         let reader = baseError.errorBodyReader
-        var value = ConflictingDomainExists()
+        var value = NotAuthorizedException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension PriorRequestNotComplete {
+
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> PriorRequestNotComplete {
+        let reader = baseError.errorBodyReader
+        var value = PriorRequestNotComplete()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -10633,7 +10618,7 @@ extension ConflictingDomainExists {
 
 extension PublicZoneVPCAssociation {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> PublicZoneVPCAssociation {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> PublicZoneVPCAssociation {
         let reader = baseError.errorBodyReader
         var value = PublicZoneVPCAssociation()
         value.properties.message = try reader["message"].readIfPresent()
@@ -10646,7 +10631,7 @@ extension PublicZoneVPCAssociation {
 
 extension CidrBlockInUseException {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> CidrBlockInUseException {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> CidrBlockInUseException {
         let reader = baseError.errorBodyReader
         var value = CidrBlockInUseException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -10659,7 +10644,7 @@ extension CidrBlockInUseException {
 
 extension CidrCollectionVersionMismatchException {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> CidrCollectionVersionMismatchException {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> CidrCollectionVersionMismatchException {
         let reader = baseError.errorBodyReader
         var value = CidrCollectionVersionMismatchException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -10672,7 +10657,7 @@ extension CidrCollectionVersionMismatchException {
 
 extension NoSuchCidrCollectionException {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> NoSuchCidrCollectionException {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> NoSuchCidrCollectionException {
         let reader = baseError.errorBodyReader
         var value = NoSuchCidrCollectionException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -10685,7 +10670,7 @@ extension NoSuchCidrCollectionException {
 
 extension InvalidChangeBatch {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> InvalidChangeBatch {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> InvalidChangeBatch {
         let reader = baseError.errorBodyReader
         var value = InvalidChangeBatch()
         value.properties.message = try reader["message"].readIfPresent()
@@ -10699,7 +10684,7 @@ extension InvalidChangeBatch {
 
 extension NoSuchHealthCheck {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> NoSuchHealthCheck {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> NoSuchHealthCheck {
         let reader = baseError.errorBodyReader
         var value = NoSuchHealthCheck()
         value.properties.message = try reader["message"].readIfPresent()
@@ -10712,7 +10697,7 @@ extension NoSuchHealthCheck {
 
 extension ThrottlingException {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> ThrottlingException {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> ThrottlingException {
         let reader = baseError.errorBodyReader
         var value = ThrottlingException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -10725,7 +10710,7 @@ extension ThrottlingException {
 
 extension CidrCollectionAlreadyExistsException {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> CidrCollectionAlreadyExistsException {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> CidrCollectionAlreadyExistsException {
         let reader = baseError.errorBodyReader
         var value = CidrCollectionAlreadyExistsException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -10736,22 +10721,9 @@ extension CidrCollectionAlreadyExistsException {
     }
 }
 
-extension TooManyHealthChecks {
-
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> TooManyHealthChecks {
-        let reader = baseError.errorBodyReader
-        var value = TooManyHealthChecks()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension HealthCheckAlreadyExists {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> HealthCheckAlreadyExists {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> HealthCheckAlreadyExists {
         let reader = baseError.errorBodyReader
         var value = HealthCheckAlreadyExists()
         value.properties.message = try reader["message"].readIfPresent()
@@ -10762,11 +10734,11 @@ extension HealthCheckAlreadyExists {
     }
 }
 
-extension TooManyHostedZones {
+extension TooManyHealthChecks {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> TooManyHostedZones {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> TooManyHealthChecks {
         let reader = baseError.errorBodyReader
-        var value = TooManyHostedZones()
+        var value = TooManyHealthChecks()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -10777,7 +10749,7 @@ extension TooManyHostedZones {
 
 extension DelegationSetNotAvailable {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> DelegationSetNotAvailable {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> DelegationSetNotAvailable {
         let reader = baseError.errorBodyReader
         var value = DelegationSetNotAvailable()
         value.properties.message = try reader["message"].readIfPresent()
@@ -10790,7 +10762,7 @@ extension DelegationSetNotAvailable {
 
 extension DelegationSetNotReusable {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> DelegationSetNotReusable {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> DelegationSetNotReusable {
         let reader = baseError.errorBodyReader
         var value = DelegationSetNotReusable()
         value.properties.message = try reader["message"].readIfPresent()
@@ -10801,35 +10773,9 @@ extension DelegationSetNotReusable {
     }
 }
 
-extension NoSuchDelegationSet {
-
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> NoSuchDelegationSet {
-        let reader = baseError.errorBodyReader
-        var value = NoSuchDelegationSet()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension InvalidDomainName {
-
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> InvalidDomainName {
-        let reader = baseError.errorBodyReader
-        var value = InvalidDomainName()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension HostedZoneAlreadyExists {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> HostedZoneAlreadyExists {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> HostedZoneAlreadyExists {
         let reader = baseError.errorBodyReader
         var value = HostedZoneAlreadyExists()
         value.properties.message = try reader["message"].readIfPresent()
@@ -10840,11 +10786,37 @@ extension HostedZoneAlreadyExists {
     }
 }
 
-extension InvalidKeySigningKeyName {
+extension InvalidDomainName {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> InvalidKeySigningKeyName {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> InvalidDomainName {
         let reader = baseError.errorBodyReader
-        var value = InvalidKeySigningKeyName()
+        var value = InvalidDomainName()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension NoSuchDelegationSet {
+
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> NoSuchDelegationSet {
+        let reader = baseError.errorBodyReader
+        var value = NoSuchDelegationSet()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension TooManyHostedZones {
+
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> TooManyHostedZones {
+        let reader = baseError.errorBodyReader
+        var value = TooManyHostedZones()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -10855,7 +10827,7 @@ extension InvalidKeySigningKeyName {
 
 extension InvalidArgument {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> InvalidArgument {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> InvalidArgument {
         let reader = baseError.errorBodyReader
         var value = InvalidArgument()
         value.properties.message = try reader["message"].readIfPresent()
@@ -10866,11 +10838,11 @@ extension InvalidArgument {
     }
 }
 
-extension TooManyKeySigningKeys {
+extension InvalidKeySigningKeyName {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> TooManyKeySigningKeys {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> InvalidKeySigningKeyName {
         let reader = baseError.errorBodyReader
-        var value = TooManyKeySigningKeys()
+        var value = InvalidKeySigningKeyName()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -10881,7 +10853,7 @@ extension TooManyKeySigningKeys {
 
 extension KeySigningKeyAlreadyExists {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> KeySigningKeyAlreadyExists {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> KeySigningKeyAlreadyExists {
         let reader = baseError.errorBodyReader
         var value = KeySigningKeyAlreadyExists()
         value.properties.message = try reader["message"].readIfPresent()
@@ -10892,11 +10864,11 @@ extension KeySigningKeyAlreadyExists {
     }
 }
 
-extension QueryLoggingConfigAlreadyExists {
+extension TooManyKeySigningKeys {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> QueryLoggingConfigAlreadyExists {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> TooManyKeySigningKeys {
         let reader = baseError.errorBodyReader
-        var value = QueryLoggingConfigAlreadyExists()
+        var value = TooManyKeySigningKeys()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -10907,7 +10879,7 @@ extension QueryLoggingConfigAlreadyExists {
 
 extension InsufficientCloudWatchLogsResourcePolicy {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> InsufficientCloudWatchLogsResourcePolicy {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> InsufficientCloudWatchLogsResourcePolicy {
         let reader = baseError.errorBodyReader
         var value = InsufficientCloudWatchLogsResourcePolicy()
         value.properties.message = try reader["message"].readIfPresent()
@@ -10920,7 +10892,7 @@ extension InsufficientCloudWatchLogsResourcePolicy {
 
 extension NoSuchCloudWatchLogsLogGroup {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> NoSuchCloudWatchLogsLogGroup {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> NoSuchCloudWatchLogsLogGroup {
         let reader = baseError.errorBodyReader
         var value = NoSuchCloudWatchLogsLogGroup()
         value.properties.message = try reader["message"].readIfPresent()
@@ -10931,9 +10903,35 @@ extension NoSuchCloudWatchLogsLogGroup {
     }
 }
 
+extension QueryLoggingConfigAlreadyExists {
+
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> QueryLoggingConfigAlreadyExists {
+        let reader = baseError.errorBodyReader
+        var value = QueryLoggingConfigAlreadyExists()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension DelegationSetAlreadyCreated {
+
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> DelegationSetAlreadyCreated {
+        let reader = baseError.errorBodyReader
+        var value = DelegationSetAlreadyCreated()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension DelegationSetAlreadyReusable {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> DelegationSetAlreadyReusable {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> DelegationSetAlreadyReusable {
         let reader = baseError.errorBodyReader
         var value = DelegationSetAlreadyReusable()
         value.properties.message = try reader["message"].readIfPresent()
@@ -10946,7 +10944,7 @@ extension DelegationSetAlreadyReusable {
 
 extension HostedZoneNotFound {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> HostedZoneNotFound {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> HostedZoneNotFound {
         let reader = baseError.errorBodyReader
         var value = HostedZoneNotFound()
         value.properties.message = try reader["message"].readIfPresent()
@@ -10957,22 +10955,9 @@ extension HostedZoneNotFound {
     }
 }
 
-extension DelegationSetAlreadyCreated {
-
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> DelegationSetAlreadyCreated {
-        let reader = baseError.errorBodyReader
-        var value = DelegationSetAlreadyCreated()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension InvalidTrafficPolicyDocument {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> InvalidTrafficPolicyDocument {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> InvalidTrafficPolicyDocument {
         let reader = baseError.errorBodyReader
         var value = InvalidTrafficPolicyDocument()
         value.properties.message = try reader["message"].readIfPresent()
@@ -10985,7 +10970,7 @@ extension InvalidTrafficPolicyDocument {
 
 extension TooManyTrafficPolicies {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> TooManyTrafficPolicies {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> TooManyTrafficPolicies {
         let reader = baseError.errorBodyReader
         var value = TooManyTrafficPolicies()
         value.properties.message = try reader["message"].readIfPresent()
@@ -10998,7 +10983,7 @@ extension TooManyTrafficPolicies {
 
 extension TrafficPolicyAlreadyExists {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> TrafficPolicyAlreadyExists {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> TrafficPolicyAlreadyExists {
         let reader = baseError.errorBodyReader
         var value = TrafficPolicyAlreadyExists()
         value.properties.message = try reader["message"].readIfPresent()
@@ -11011,7 +10996,7 @@ extension TrafficPolicyAlreadyExists {
 
 extension NoSuchTrafficPolicy {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> NoSuchTrafficPolicy {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> NoSuchTrafficPolicy {
         let reader = baseError.errorBodyReader
         var value = NoSuchTrafficPolicy()
         value.properties.message = try reader["message"].readIfPresent()
@@ -11024,7 +11009,7 @@ extension NoSuchTrafficPolicy {
 
 extension TooManyTrafficPolicyInstances {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> TooManyTrafficPolicyInstances {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> TooManyTrafficPolicyInstances {
         let reader = baseError.errorBodyReader
         var value = TooManyTrafficPolicyInstances()
         value.properties.message = try reader["message"].readIfPresent()
@@ -11037,7 +11022,7 @@ extension TooManyTrafficPolicyInstances {
 
 extension TrafficPolicyInstanceAlreadyExists {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> TrafficPolicyInstanceAlreadyExists {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> TrafficPolicyInstanceAlreadyExists {
         let reader = baseError.errorBodyReader
         var value = TrafficPolicyInstanceAlreadyExists()
         value.properties.message = try reader["message"].readIfPresent()
@@ -11050,7 +11035,7 @@ extension TrafficPolicyInstanceAlreadyExists {
 
 extension TooManyTrafficPolicyVersionsForCurrentPolicy {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> TooManyTrafficPolicyVersionsForCurrentPolicy {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> TooManyTrafficPolicyVersionsForCurrentPolicy {
         let reader = baseError.errorBodyReader
         var value = TooManyTrafficPolicyVersionsForCurrentPolicy()
         value.properties.message = try reader["message"].readIfPresent()
@@ -11063,7 +11048,7 @@ extension TooManyTrafficPolicyVersionsForCurrentPolicy {
 
 extension TooManyVPCAssociationAuthorizations {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> TooManyVPCAssociationAuthorizations {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> TooManyVPCAssociationAuthorizations {
         let reader = baseError.errorBodyReader
         var value = TooManyVPCAssociationAuthorizations()
         value.properties.message = try reader["message"].readIfPresent()
@@ -11074,22 +11059,9 @@ extension TooManyVPCAssociationAuthorizations {
     }
 }
 
-extension KeySigningKeyInUse {
-
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> KeySigningKeyInUse {
-        let reader = baseError.errorBodyReader
-        var value = KeySigningKeyInUse()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension KeySigningKeyInParentDSRecord {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> KeySigningKeyInParentDSRecord {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> KeySigningKeyInParentDSRecord {
         let reader = baseError.errorBodyReader
         var value = KeySigningKeyInParentDSRecord()
         value.properties.message = try reader["message"].readIfPresent()
@@ -11100,9 +11072,22 @@ extension KeySigningKeyInParentDSRecord {
     }
 }
 
+extension KeySigningKeyInUse {
+
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> KeySigningKeyInUse {
+        let reader = baseError.errorBodyReader
+        var value = KeySigningKeyInUse()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension CidrCollectionInUseException {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> CidrCollectionInUseException {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> CidrCollectionInUseException {
         let reader = baseError.errorBodyReader
         var value = CidrCollectionInUseException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -11115,7 +11100,7 @@ extension CidrCollectionInUseException {
 
 extension HealthCheckInUse {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> HealthCheckInUse {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> HealthCheckInUse {
         let reader = baseError.errorBodyReader
         var value = HealthCheckInUse()
         value.properties.message = try reader["message"].readIfPresent()
@@ -11128,7 +11113,7 @@ extension HealthCheckInUse {
 
 extension HostedZoneNotEmpty {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> HostedZoneNotEmpty {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> HostedZoneNotEmpty {
         let reader = baseError.errorBodyReader
         var value = HostedZoneNotEmpty()
         value.properties.message = try reader["message"].readIfPresent()
@@ -11141,7 +11126,7 @@ extension HostedZoneNotEmpty {
 
 extension NoSuchQueryLoggingConfig {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> NoSuchQueryLoggingConfig {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> NoSuchQueryLoggingConfig {
         let reader = baseError.errorBodyReader
         var value = NoSuchQueryLoggingConfig()
         value.properties.message = try reader["message"].readIfPresent()
@@ -11154,7 +11139,7 @@ extension NoSuchQueryLoggingConfig {
 
 extension DelegationSetInUse {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> DelegationSetInUse {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> DelegationSetInUse {
         let reader = baseError.errorBodyReader
         var value = DelegationSetInUse()
         value.properties.message = try reader["message"].readIfPresent()
@@ -11167,7 +11152,7 @@ extension DelegationSetInUse {
 
 extension TrafficPolicyInUse {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> TrafficPolicyInUse {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> TrafficPolicyInUse {
         let reader = baseError.errorBodyReader
         var value = TrafficPolicyInUse()
         value.properties.message = try reader["message"].readIfPresent()
@@ -11180,7 +11165,7 @@ extension TrafficPolicyInUse {
 
 extension NoSuchTrafficPolicyInstance {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> NoSuchTrafficPolicyInstance {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> NoSuchTrafficPolicyInstance {
         let reader = baseError.errorBodyReader
         var value = NoSuchTrafficPolicyInstance()
         value.properties.message = try reader["message"].readIfPresent()
@@ -11193,7 +11178,7 @@ extension NoSuchTrafficPolicyInstance {
 
 extension VPCAssociationAuthorizationNotFound {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> VPCAssociationAuthorizationNotFound {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> VPCAssociationAuthorizationNotFound {
         let reader = baseError.errorBodyReader
         var value = VPCAssociationAuthorizationNotFound()
         value.properties.message = try reader["message"].readIfPresent()
@@ -11206,7 +11191,7 @@ extension VPCAssociationAuthorizationNotFound {
 
 extension DNSSECNotFound {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> DNSSECNotFound {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> DNSSECNotFound {
         let reader = baseError.errorBodyReader
         var value = DNSSECNotFound()
         value.properties.message = try reader["message"].readIfPresent()
@@ -11219,7 +11204,7 @@ extension DNSSECNotFound {
 
 extension LastVPCAssociation {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> LastVPCAssociation {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> LastVPCAssociation {
         let reader = baseError.errorBodyReader
         var value = LastVPCAssociation()
         value.properties.message = try reader["message"].readIfPresent()
@@ -11232,7 +11217,7 @@ extension LastVPCAssociation {
 
 extension VPCAssociationNotFound {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> VPCAssociationNotFound {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> VPCAssociationNotFound {
         let reader = baseError.errorBodyReader
         var value = VPCAssociationNotFound()
         value.properties.message = try reader["message"].readIfPresent()
@@ -11245,7 +11230,7 @@ extension VPCAssociationNotFound {
 
 extension HostedZonePartiallyDelegated {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> HostedZonePartiallyDelegated {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> HostedZonePartiallyDelegated {
         let reader = baseError.errorBodyReader
         var value = HostedZonePartiallyDelegated()
         value.properties.message = try reader["message"].readIfPresent()
@@ -11258,7 +11243,7 @@ extension HostedZonePartiallyDelegated {
 
 extension KeySigningKeyWithActiveStatusNotFound {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> KeySigningKeyWithActiveStatusNotFound {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> KeySigningKeyWithActiveStatusNotFound {
         let reader = baseError.errorBodyReader
         var value = KeySigningKeyWithActiveStatusNotFound()
         value.properties.message = try reader["message"].readIfPresent()
@@ -11271,7 +11256,7 @@ extension KeySigningKeyWithActiveStatusNotFound {
 
 extension NoSuchChange {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> NoSuchChange {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> NoSuchChange {
         let reader = baseError.errorBodyReader
         var value = NoSuchChange()
         value.properties.message = try reader["message"].readIfPresent()
@@ -11284,7 +11269,7 @@ extension NoSuchChange {
 
 extension NoSuchGeoLocation {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> NoSuchGeoLocation {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> NoSuchGeoLocation {
         let reader = baseError.errorBodyReader
         var value = NoSuchGeoLocation()
         value.properties.message = try reader["message"].readIfPresent()
@@ -11297,7 +11282,7 @@ extension NoSuchGeoLocation {
 
 extension IncompatibleVersion {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> IncompatibleVersion {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> IncompatibleVersion {
         let reader = baseError.errorBodyReader
         var value = IncompatibleVersion()
         value.properties.message = try reader["message"].readIfPresent()
@@ -11310,7 +11295,7 @@ extension IncompatibleVersion {
 
 extension HostedZoneNotPrivate {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> HostedZoneNotPrivate {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> HostedZoneNotPrivate {
         let reader = baseError.errorBodyReader
         var value = HostedZoneNotPrivate()
         value.properties.message = try reader["message"].readIfPresent()
@@ -11323,7 +11308,7 @@ extension HostedZoneNotPrivate {
 
 extension NoSuchCidrLocationException {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> NoSuchCidrLocationException {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> NoSuchCidrLocationException {
         let reader = baseError.errorBodyReader
         var value = NoSuchCidrLocationException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -11336,7 +11321,7 @@ extension NoSuchCidrLocationException {
 
 extension InvalidPaginationToken {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> InvalidPaginationToken {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> InvalidPaginationToken {
         let reader = baseError.errorBodyReader
         var value = InvalidPaginationToken()
         value.properties.message = try reader["message"].readIfPresent()
@@ -11349,7 +11334,7 @@ extension InvalidPaginationToken {
 
 extension HealthCheckVersionMismatch {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> HealthCheckVersionMismatch {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> HealthCheckVersionMismatch {
         let reader = baseError.errorBodyReader
         var value = HealthCheckVersionMismatch()
         value.properties.message = try reader["message"].readIfPresent()
@@ -11362,7 +11347,7 @@ extension HealthCheckVersionMismatch {
 
 extension ConflictingTypes {
 
-    static func makeError(baseError: AWSClientRuntime.RestXMLError) throws -> ConflictingTypes {
+    static func makeError(baseError: ClientRuntime.RestXMLError) throws -> ConflictingTypes {
         let reader = baseError.errorBodyReader
         var value = ConflictingTypes()
         value.properties.message = try reader["message"].readIfPresent()
@@ -11370,6 +11355,71 @@ extension ConflictingTypes {
         value.requestID = baseError.requestID
         value.message = baseError.message
         return value
+    }
+}
+
+extension Route53ClientTypes.AccountLimit {
+
+    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.AccountLimit {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Route53ClientTypes.AccountLimit()
+        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
+        value.value = try reader["Value"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension Route53ClientTypes.AlarmIdentifier {
+
+    static func write(value: Route53ClientTypes.AlarmIdentifier?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["Name"].write(value.name)
+        try writer["Region"].write(value.region)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.AlarmIdentifier {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Route53ClientTypes.AlarmIdentifier()
+        value.region = try reader["Region"].readIfPresent() ?? .sdkUnknown("")
+        value.name = try reader["Name"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension Route53ClientTypes.AliasTarget {
+
+    static func write(value: Route53ClientTypes.AliasTarget?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["DNSName"].write(value.dnsName)
+        try writer["EvaluateTargetHealth"].write(value.evaluateTargetHealth)
+        try writer["HostedZoneId"].write(value.hostedZoneId)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.AliasTarget {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Route53ClientTypes.AliasTarget()
+        value.hostedZoneId = try reader["HostedZoneId"].readIfPresent() ?? ""
+        value.dnsName = try reader["DNSName"].readIfPresent() ?? ""
+        value.evaluateTargetHealth = try reader["EvaluateTargetHealth"].readIfPresent() ?? false
+        return value
+    }
+}
+
+extension Route53ClientTypes.Change {
+
+    static func write(value: Route53ClientTypes.Change?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["Action"].write(value.action)
+        try writer["ResourceRecordSet"].write(value.resourceRecordSet, with: Route53ClientTypes.ResourceRecordSet.write(value:to:))
+    }
+}
+
+extension Route53ClientTypes.ChangeBatch {
+
+    static func write(value: Route53ClientTypes.ChangeBatch?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["Changes"].writeList(value.changes, memberWritingClosure: Route53ClientTypes.Change.write(value:to:), memberNodeInfo: "Change", isFlattened: false)
+        try writer["Comment"].write(value.comment)
     }
 }
 
@@ -11382,6 +11432,17 @@ extension Route53ClientTypes.ChangeInfo {
         value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
         value.submittedAt = try reader["SubmittedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.comment = try reader["Comment"].readIfPresent()
+        return value
+    }
+}
+
+extension Route53ClientTypes.CidrBlockSummary {
+
+    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.CidrBlockSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Route53ClientTypes.CidrBlockSummary()
+        value.cidrBlock = try reader["CidrBlock"].readIfPresent()
+        value.locationName = try reader["LocationName"].readIfPresent()
         return value
     }
 }
@@ -11399,17 +11460,29 @@ extension Route53ClientTypes.CidrCollection {
     }
 }
 
-extension Route53ClientTypes.HealthCheck {
+extension Route53ClientTypes.CidrCollectionChange {
 
-    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.HealthCheck {
+    static func write(value: Route53ClientTypes.CidrCollectionChange?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["Action"].write(value.action)
+        try writer["CidrList"].writeList(value.cidrList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "Cidr", isFlattened: false)
+        try writer["LocationName"].write(value.locationName)
+    }
+}
+
+extension Route53ClientTypes.CidrRoutingConfig {
+
+    static func write(value: Route53ClientTypes.CidrRoutingConfig?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["CollectionId"].write(value.collectionId)
+        try writer["LocationName"].write(value.locationName)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.CidrRoutingConfig {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Route53ClientTypes.HealthCheck()
-        value.id = try reader["Id"].readIfPresent() ?? ""
-        value.callerReference = try reader["CallerReference"].readIfPresent() ?? ""
-        value.linkedService = try reader["LinkedService"].readIfPresent(with: Route53ClientTypes.LinkedService.read(from:))
-        value.healthCheckConfig = try reader["HealthCheckConfig"].readIfPresent(with: Route53ClientTypes.HealthCheckConfig.read(from:))
-        value.healthCheckVersion = try reader["HealthCheckVersion"].readIfPresent() ?? 0
-        value.cloudWatchAlarmConfiguration = try reader["CloudWatchAlarmConfiguration"].readIfPresent(with: Route53ClientTypes.CloudWatchAlarmConfiguration.read(from:))
+        var value = Route53ClientTypes.CidrRoutingConfig()
+        value.collectionId = try reader["CollectionId"].readIfPresent() ?? ""
+        value.locationName = try reader["LocationName"].readIfPresent() ?? ""
         return value
     }
 }
@@ -11431,6 +11504,48 @@ extension Route53ClientTypes.CloudWatchAlarmConfiguration {
     }
 }
 
+extension Route53ClientTypes.CollectionSummary {
+
+    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.CollectionSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Route53ClientTypes.CollectionSummary()
+        value.arn = try reader["Arn"].readIfPresent()
+        value.id = try reader["Id"].readIfPresent()
+        value.name = try reader["Name"].readIfPresent()
+        value.version = try reader["Version"].readIfPresent()
+        return value
+    }
+}
+
+extension Route53ClientTypes.Coordinates {
+
+    static func write(value: Route53ClientTypes.Coordinates?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["Latitude"].write(value.latitude)
+        try writer["Longitude"].write(value.longitude)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.Coordinates {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Route53ClientTypes.Coordinates()
+        value.latitude = try reader["Latitude"].readIfPresent() ?? ""
+        value.longitude = try reader["Longitude"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension Route53ClientTypes.DelegationSet {
+
+    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.DelegationSet {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Route53ClientTypes.DelegationSet()
+        value.id = try reader["Id"].readIfPresent()
+        value.callerReference = try reader["CallerReference"].readIfPresent()
+        value.nameServers = try reader["NameServers"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "NameServer", isFlattened: false) ?? []
+        return value
+    }
+}
+
 extension Route53ClientTypes.Dimension {
 
     static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.Dimension {
@@ -11438,6 +11553,87 @@ extension Route53ClientTypes.Dimension {
         var value = Route53ClientTypes.Dimension()
         value.name = try reader["Name"].readIfPresent() ?? ""
         value.value = try reader["Value"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension Route53ClientTypes.DNSSECStatus {
+
+    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.DNSSECStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Route53ClientTypes.DNSSECStatus()
+        value.serveSignature = try reader["ServeSignature"].readIfPresent()
+        value.statusMessage = try reader["StatusMessage"].readIfPresent()
+        return value
+    }
+}
+
+extension Route53ClientTypes.GeoLocation {
+
+    static func write(value: Route53ClientTypes.GeoLocation?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["ContinentCode"].write(value.continentCode)
+        try writer["CountryCode"].write(value.countryCode)
+        try writer["SubdivisionCode"].write(value.subdivisionCode)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.GeoLocation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Route53ClientTypes.GeoLocation()
+        value.continentCode = try reader["ContinentCode"].readIfPresent()
+        value.countryCode = try reader["CountryCode"].readIfPresent()
+        value.subdivisionCode = try reader["SubdivisionCode"].readIfPresent()
+        return value
+    }
+}
+
+extension Route53ClientTypes.GeoLocationDetails {
+
+    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.GeoLocationDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Route53ClientTypes.GeoLocationDetails()
+        value.continentCode = try reader["ContinentCode"].readIfPresent()
+        value.continentName = try reader["ContinentName"].readIfPresent()
+        value.countryCode = try reader["CountryCode"].readIfPresent()
+        value.countryName = try reader["CountryName"].readIfPresent()
+        value.subdivisionCode = try reader["SubdivisionCode"].readIfPresent()
+        value.subdivisionName = try reader["SubdivisionName"].readIfPresent()
+        return value
+    }
+}
+
+extension Route53ClientTypes.GeoProximityLocation {
+
+    static func write(value: Route53ClientTypes.GeoProximityLocation?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["AWSRegion"].write(value.awsRegion)
+        try writer["Bias"].write(value.bias)
+        try writer["Coordinates"].write(value.coordinates, with: Route53ClientTypes.Coordinates.write(value:to:))
+        try writer["LocalZoneGroup"].write(value.localZoneGroup)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.GeoProximityLocation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Route53ClientTypes.GeoProximityLocation()
+        value.awsRegion = try reader["AWSRegion"].readIfPresent()
+        value.localZoneGroup = try reader["LocalZoneGroup"].readIfPresent()
+        value.coordinates = try reader["Coordinates"].readIfPresent(with: Route53ClientTypes.Coordinates.read(from:))
+        value.bias = try reader["Bias"].readIfPresent()
+        return value
+    }
+}
+
+extension Route53ClientTypes.HealthCheck {
+
+    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.HealthCheck {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Route53ClientTypes.HealthCheck()
+        value.id = try reader["Id"].readIfPresent() ?? ""
+        value.callerReference = try reader["CallerReference"].readIfPresent() ?? ""
+        value.linkedService = try reader["LinkedService"].readIfPresent(with: Route53ClientTypes.LinkedService.read(from:))
+        value.healthCheckConfig = try reader["HealthCheckConfig"].readIfPresent(with: Route53ClientTypes.HealthCheckConfig.read(from:))
+        value.healthCheckVersion = try reader["HealthCheckVersion"].readIfPresent() ?? 0
+        value.cloudWatchAlarmConfiguration = try reader["CloudWatchAlarmConfiguration"].readIfPresent(with: Route53ClientTypes.CloudWatchAlarmConfiguration.read(from:))
         return value
     }
 }
@@ -11491,30 +11687,14 @@ extension Route53ClientTypes.HealthCheckConfig {
     }
 }
 
-extension Route53ClientTypes.AlarmIdentifier {
+extension Route53ClientTypes.HealthCheckObservation {
 
-    static func write(value: Route53ClientTypes.AlarmIdentifier?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["Name"].write(value.name)
-        try writer["Region"].write(value.region)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.AlarmIdentifier {
+    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.HealthCheckObservation {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Route53ClientTypes.AlarmIdentifier()
-        value.region = try reader["Region"].readIfPresent() ?? .sdkUnknown("")
-        value.name = try reader["Name"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension Route53ClientTypes.LinkedService {
-
-    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.LinkedService {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Route53ClientTypes.LinkedService()
-        value.servicePrincipal = try reader["ServicePrincipal"].readIfPresent()
-        value.description = try reader["Description"].readIfPresent()
+        var value = Route53ClientTypes.HealthCheckObservation()
+        value.region = try reader["Region"].readIfPresent()
+        value.ipAddress = try reader["IPAddress"].readIfPresent()
+        value.statusReport = try reader["StatusReport"].readIfPresent(with: Route53ClientTypes.StatusReport.read(from:))
         return value
     }
 }
@@ -11530,6 +11710,7 @@ extension Route53ClientTypes.HostedZone {
         value.config = try reader["Config"].readIfPresent(with: Route53ClientTypes.HostedZoneConfig.read(from:))
         value.resourceRecordSetCount = try reader["ResourceRecordSetCount"].readIfPresent()
         value.linkedService = try reader["LinkedService"].readIfPresent(with: Route53ClientTypes.LinkedService.read(from:))
+        value.features = try reader["Features"].readIfPresent(with: Route53ClientTypes.HostedZoneFeatures.read(from:))
         return value
     }
 }
@@ -11551,31 +11732,57 @@ extension Route53ClientTypes.HostedZoneConfig {
     }
 }
 
-extension Route53ClientTypes.DelegationSet {
+extension Route53ClientTypes.HostedZoneFailureReasons {
 
-    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.DelegationSet {
+    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.HostedZoneFailureReasons {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Route53ClientTypes.DelegationSet()
-        value.id = try reader["Id"].readIfPresent()
-        value.callerReference = try reader["CallerReference"].readIfPresent()
-        value.nameServers = try reader["NameServers"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "NameServer", isFlattened: false) ?? []
+        var value = Route53ClientTypes.HostedZoneFailureReasons()
+        value.acceleratedRecovery = try reader["AcceleratedRecovery"].readIfPresent()
         return value
     }
 }
 
-extension Route53ClientTypes.VPC {
+extension Route53ClientTypes.HostedZoneFeatures {
 
-    static func write(value: Route53ClientTypes.VPC?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["VPCId"].write(value.vpcId)
-        try writer["VPCRegion"].write(value.vpcRegion)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.VPC {
+    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.HostedZoneFeatures {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Route53ClientTypes.VPC()
-        value.vpcRegion = try reader["VPCRegion"].readIfPresent()
-        value.vpcId = try reader["VPCId"].readIfPresent()
+        var value = Route53ClientTypes.HostedZoneFeatures()
+        value.acceleratedRecoveryStatus = try reader["AcceleratedRecoveryStatus"].readIfPresent()
+        value.failureReasons = try reader["FailureReasons"].readIfPresent(with: Route53ClientTypes.HostedZoneFailureReasons.read(from:))
+        return value
+    }
+}
+
+extension Route53ClientTypes.HostedZoneLimit {
+
+    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.HostedZoneLimit {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Route53ClientTypes.HostedZoneLimit()
+        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
+        value.value = try reader["Value"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension Route53ClientTypes.HostedZoneOwner {
+
+    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.HostedZoneOwner {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Route53ClientTypes.HostedZoneOwner()
+        value.owningAccount = try reader["OwningAccount"].readIfPresent()
+        value.owningService = try reader["OwningService"].readIfPresent()
+        return value
+    }
+}
+
+extension Route53ClientTypes.HostedZoneSummary {
+
+    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.HostedZoneSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Route53ClientTypes.HostedZoneSummary()
+        value.hostedZoneId = try reader["HostedZoneId"].readIfPresent() ?? ""
+        value.name = try reader["Name"].readIfPresent() ?? ""
+        value.owner = try reader["Owner"].readIfPresent(with: Route53ClientTypes.HostedZoneOwner.read(from:))
         return value
     }
 }
@@ -11605,153 +11812,13 @@ extension Route53ClientTypes.KeySigningKey {
     }
 }
 
-extension Route53ClientTypes.QueryLoggingConfig {
+extension Route53ClientTypes.LinkedService {
 
-    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.QueryLoggingConfig {
+    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.LinkedService {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Route53ClientTypes.QueryLoggingConfig()
-        value.id = try reader["Id"].readIfPresent() ?? ""
-        value.hostedZoneId = try reader["HostedZoneId"].readIfPresent() ?? ""
-        value.cloudWatchLogsLogGroupArn = try reader["CloudWatchLogsLogGroupArn"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension Route53ClientTypes.TrafficPolicy {
-
-    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.TrafficPolicy {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Route53ClientTypes.TrafficPolicy()
-        value.id = try reader["Id"].readIfPresent() ?? ""
-        value.version = try reader["Version"].readIfPresent() ?? 0
-        value.name = try reader["Name"].readIfPresent() ?? ""
-        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
-        value.document = try reader["Document"].readIfPresent() ?? ""
-        value.comment = try reader["Comment"].readIfPresent()
-        return value
-    }
-}
-
-extension Route53ClientTypes.TrafficPolicyInstance {
-
-    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.TrafficPolicyInstance {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Route53ClientTypes.TrafficPolicyInstance()
-        value.id = try reader["Id"].readIfPresent() ?? ""
-        value.hostedZoneId = try reader["HostedZoneId"].readIfPresent() ?? ""
-        value.name = try reader["Name"].readIfPresent() ?? ""
-        value.ttl = try reader["TTL"].readIfPresent() ?? 0
-        value.state = try reader["State"].readIfPresent() ?? ""
-        value.message = try reader["Message"].readIfPresent() ?? ""
-        value.trafficPolicyId = try reader["TrafficPolicyId"].readIfPresent() ?? ""
-        value.trafficPolicyVersion = try reader["TrafficPolicyVersion"].readIfPresent() ?? 0
-        value.trafficPolicyType = try reader["TrafficPolicyType"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension Route53ClientTypes.AccountLimit {
-
-    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.AccountLimit {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Route53ClientTypes.AccountLimit()
-        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
-        value.value = try reader["Value"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension Route53ClientTypes.DNSSECStatus {
-
-    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.DNSSECStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Route53ClientTypes.DNSSECStatus()
-        value.serveSignature = try reader["ServeSignature"].readIfPresent()
-        value.statusMessage = try reader["StatusMessage"].readIfPresent()
-        return value
-    }
-}
-
-extension Route53ClientTypes.GeoLocationDetails {
-
-    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.GeoLocationDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Route53ClientTypes.GeoLocationDetails()
-        value.continentCode = try reader["ContinentCode"].readIfPresent()
-        value.continentName = try reader["ContinentName"].readIfPresent()
-        value.countryCode = try reader["CountryCode"].readIfPresent()
-        value.countryName = try reader["CountryName"].readIfPresent()
-        value.subdivisionCode = try reader["SubdivisionCode"].readIfPresent()
-        value.subdivisionName = try reader["SubdivisionName"].readIfPresent()
-        return value
-    }
-}
-
-extension Route53ClientTypes.HealthCheckObservation {
-
-    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.HealthCheckObservation {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Route53ClientTypes.HealthCheckObservation()
-        value.region = try reader["Region"].readIfPresent()
-        value.ipAddress = try reader["IPAddress"].readIfPresent()
-        value.statusReport = try reader["StatusReport"].readIfPresent(with: Route53ClientTypes.StatusReport.read(from:))
-        return value
-    }
-}
-
-extension Route53ClientTypes.StatusReport {
-
-    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.StatusReport {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Route53ClientTypes.StatusReport()
-        value.status = try reader["Status"].readIfPresent()
-        value.checkedTime = try reader["CheckedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        return value
-    }
-}
-
-extension Route53ClientTypes.HostedZoneLimit {
-
-    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.HostedZoneLimit {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Route53ClientTypes.HostedZoneLimit()
-        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
-        value.value = try reader["Value"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension Route53ClientTypes.ReusableDelegationSetLimit {
-
-    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.ReusableDelegationSetLimit {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Route53ClientTypes.ReusableDelegationSetLimit()
-        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
-        value.value = try reader["Value"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension Route53ClientTypes.CidrBlockSummary {
-
-    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.CidrBlockSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Route53ClientTypes.CidrBlockSummary()
-        value.cidrBlock = try reader["CidrBlock"].readIfPresent()
-        value.locationName = try reader["LocationName"].readIfPresent()
-        return value
-    }
-}
-
-extension Route53ClientTypes.CollectionSummary {
-
-    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.CollectionSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Route53ClientTypes.CollectionSummary()
-        value.arn = try reader["Arn"].readIfPresent()
-        value.id = try reader["Id"].readIfPresent()
-        value.name = try reader["Name"].readIfPresent()
-        value.version = try reader["Version"].readIfPresent()
+        var value = Route53ClientTypes.LinkedService()
+        value.servicePrincipal = try reader["ServicePrincipal"].readIfPresent()
+        value.description = try reader["Description"].readIfPresent()
         return value
     }
 }
@@ -11766,25 +11833,29 @@ extension Route53ClientTypes.LocationSummary {
     }
 }
 
-extension Route53ClientTypes.HostedZoneSummary {
+extension Route53ClientTypes.QueryLoggingConfig {
 
-    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.HostedZoneSummary {
+    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.QueryLoggingConfig {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Route53ClientTypes.HostedZoneSummary()
+        var value = Route53ClientTypes.QueryLoggingConfig()
+        value.id = try reader["Id"].readIfPresent() ?? ""
         value.hostedZoneId = try reader["HostedZoneId"].readIfPresent() ?? ""
-        value.name = try reader["Name"].readIfPresent() ?? ""
-        value.owner = try reader["Owner"].readIfPresent(with: Route53ClientTypes.HostedZoneOwner.read(from:))
+        value.cloudWatchLogsLogGroupArn = try reader["CloudWatchLogsLogGroupArn"].readIfPresent() ?? ""
         return value
     }
 }
 
-extension Route53ClientTypes.HostedZoneOwner {
+extension Route53ClientTypes.ResourceRecord {
 
-    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.HostedZoneOwner {
+    static func write(value: Route53ClientTypes.ResourceRecord?, to writer: SmithyXML.Writer) throws {
+        guard let value else { return }
+        try writer["Value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.ResourceRecord {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Route53ClientTypes.HostedZoneOwner()
-        value.owningAccount = try reader["OwningAccount"].readIfPresent()
-        value.owningService = try reader["OwningService"].readIfPresent()
+        var value = Route53ClientTypes.ResourceRecord()
+        value.value = try reader["Value"].readIfPresent() ?? ""
         return value
     }
 }
@@ -11832,114 +11903,6 @@ extension Route53ClientTypes.ResourceRecordSet {
     }
 }
 
-extension Route53ClientTypes.GeoProximityLocation {
-
-    static func write(value: Route53ClientTypes.GeoProximityLocation?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["AWSRegion"].write(value.awsRegion)
-        try writer["Bias"].write(value.bias)
-        try writer["Coordinates"].write(value.coordinates, with: Route53ClientTypes.Coordinates.write(value:to:))
-        try writer["LocalZoneGroup"].write(value.localZoneGroup)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.GeoProximityLocation {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Route53ClientTypes.GeoProximityLocation()
-        value.awsRegion = try reader["AWSRegion"].readIfPresent()
-        value.localZoneGroup = try reader["LocalZoneGroup"].readIfPresent()
-        value.coordinates = try reader["Coordinates"].readIfPresent(with: Route53ClientTypes.Coordinates.read(from:))
-        value.bias = try reader["Bias"].readIfPresent()
-        return value
-    }
-}
-
-extension Route53ClientTypes.Coordinates {
-
-    static func write(value: Route53ClientTypes.Coordinates?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["Latitude"].write(value.latitude)
-        try writer["Longitude"].write(value.longitude)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.Coordinates {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Route53ClientTypes.Coordinates()
-        value.latitude = try reader["Latitude"].readIfPresent() ?? ""
-        value.longitude = try reader["Longitude"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension Route53ClientTypes.CidrRoutingConfig {
-
-    static func write(value: Route53ClientTypes.CidrRoutingConfig?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["CollectionId"].write(value.collectionId)
-        try writer["LocationName"].write(value.locationName)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.CidrRoutingConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Route53ClientTypes.CidrRoutingConfig()
-        value.collectionId = try reader["CollectionId"].readIfPresent() ?? ""
-        value.locationName = try reader["LocationName"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension Route53ClientTypes.AliasTarget {
-
-    static func write(value: Route53ClientTypes.AliasTarget?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["DNSName"].write(value.dnsName)
-        try writer["EvaluateTargetHealth"].write(value.evaluateTargetHealth)
-        try writer["HostedZoneId"].write(value.hostedZoneId)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.AliasTarget {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Route53ClientTypes.AliasTarget()
-        value.hostedZoneId = try reader["HostedZoneId"].readIfPresent() ?? ""
-        value.dnsName = try reader["DNSName"].readIfPresent() ?? ""
-        value.evaluateTargetHealth = try reader["EvaluateTargetHealth"].readIfPresent() ?? false
-        return value
-    }
-}
-
-extension Route53ClientTypes.ResourceRecord {
-
-    static func write(value: Route53ClientTypes.ResourceRecord?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["Value"].write(value.value)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.ResourceRecord {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Route53ClientTypes.ResourceRecord()
-        value.value = try reader["Value"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension Route53ClientTypes.GeoLocation {
-
-    static func write(value: Route53ClientTypes.GeoLocation?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["ContinentCode"].write(value.continentCode)
-        try writer["CountryCode"].write(value.countryCode)
-        try writer["SubdivisionCode"].write(value.subdivisionCode)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.GeoLocation {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Route53ClientTypes.GeoLocation()
-        value.continentCode = try reader["ContinentCode"].readIfPresent()
-        value.countryCode = try reader["CountryCode"].readIfPresent()
-        value.subdivisionCode = try reader["SubdivisionCode"].readIfPresent()
-        return value
-    }
-}
-
 extension Route53ClientTypes.ResourceTagSet {
 
     static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.ResourceTagSet {
@@ -11948,6 +11911,28 @@ extension Route53ClientTypes.ResourceTagSet {
         value.resourceType = try reader["ResourceType"].readIfPresent()
         value.resourceId = try reader["ResourceId"].readIfPresent()
         value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: Route53ClientTypes.Tag.read(from:), memberNodeInfo: "Tag", isFlattened: false)
+        return value
+    }
+}
+
+extension Route53ClientTypes.ReusableDelegationSetLimit {
+
+    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.ReusableDelegationSetLimit {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Route53ClientTypes.ReusableDelegationSetLimit()
+        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
+        value.value = try reader["Value"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension Route53ClientTypes.StatusReport {
+
+    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.StatusReport {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Route53ClientTypes.StatusReport()
+        value.status = try reader["Status"].readIfPresent()
+        value.checkedTime = try reader["CheckedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         return value
     }
 }
@@ -11969,6 +11954,39 @@ extension Route53ClientTypes.Tag {
     }
 }
 
+extension Route53ClientTypes.TrafficPolicy {
+
+    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.TrafficPolicy {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Route53ClientTypes.TrafficPolicy()
+        value.id = try reader["Id"].readIfPresent() ?? ""
+        value.version = try reader["Version"].readIfPresent() ?? 0
+        value.name = try reader["Name"].readIfPresent() ?? ""
+        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
+        value.document = try reader["Document"].readIfPresent() ?? ""
+        value.comment = try reader["Comment"].readIfPresent()
+        return value
+    }
+}
+
+extension Route53ClientTypes.TrafficPolicyInstance {
+
+    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.TrafficPolicyInstance {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Route53ClientTypes.TrafficPolicyInstance()
+        value.id = try reader["Id"].readIfPresent() ?? ""
+        value.hostedZoneId = try reader["HostedZoneId"].readIfPresent() ?? ""
+        value.name = try reader["Name"].readIfPresent() ?? ""
+        value.ttl = try reader["TTL"].readIfPresent() ?? 0
+        value.state = try reader["State"].readIfPresent() ?? ""
+        value.message = try reader["Message"].readIfPresent() ?? ""
+        value.trafficPolicyId = try reader["TrafficPolicyId"].readIfPresent() ?? ""
+        value.trafficPolicyVersion = try reader["TrafficPolicyVersion"].readIfPresent() ?? 0
+        value.trafficPolicyType = try reader["TrafficPolicyType"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
 extension Route53ClientTypes.TrafficPolicySummary {
 
     static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.TrafficPolicySummary {
@@ -11983,31 +12001,20 @@ extension Route53ClientTypes.TrafficPolicySummary {
     }
 }
 
-extension Route53ClientTypes.CidrCollectionChange {
+extension Route53ClientTypes.VPC {
 
-    static func write(value: Route53ClientTypes.CidrCollectionChange?, to writer: SmithyXML.Writer) throws {
+    static func write(value: Route53ClientTypes.VPC?, to writer: SmithyXML.Writer) throws {
         guard let value else { return }
-        try writer["Action"].write(value.action)
-        try writer["CidrList"].writeList(value.cidrList, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "Cidr", isFlattened: false)
-        try writer["LocationName"].write(value.locationName)
+        try writer["VPCId"].write(value.vpcId)
+        try writer["VPCRegion"].write(value.vpcRegion)
     }
-}
 
-extension Route53ClientTypes.ChangeBatch {
-
-    static func write(value: Route53ClientTypes.ChangeBatch?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["Changes"].writeList(value.changes, memberWritingClosure: Route53ClientTypes.Change.write(value:to:), memberNodeInfo: "Change", isFlattened: false)
-        try writer["Comment"].write(value.comment)
-    }
-}
-
-extension Route53ClientTypes.Change {
-
-    static func write(value: Route53ClientTypes.Change?, to writer: SmithyXML.Writer) throws {
-        guard let value else { return }
-        try writer["Action"].write(value.action)
-        try writer["ResourceRecordSet"].write(value.resourceRecordSet, with: Route53ClientTypes.ResourceRecordSet.write(value:to:))
+    static func read(from reader: SmithyXML.Reader) throws -> Route53ClientTypes.VPC {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Route53ClientTypes.VPC()
+        value.vpcRegion = try reader["VPCRegion"].readIfPresent()
+        value.vpcId = try reader["VPCId"].readIfPresent()
+        return value
     }
 }
 

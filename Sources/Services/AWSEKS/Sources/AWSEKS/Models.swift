@@ -23,8 +23,8 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.ReadingClosureBox
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.WritingClosureBox
@@ -73,8 +73,7 @@ extension EKSClientTypes {
         public init(
             authenticationMode: EKSClientTypes.AuthenticationMode? = nil,
             bootstrapClusterCreatorAdminPermissions: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.authenticationMode = authenticationMode
             self.bootstrapClusterCreatorAdminPermissions = bootstrapClusterCreatorAdminPermissions
         }
@@ -82,9 +81,9 @@ extension EKSClientTypes {
 }
 
 /// You don't have permissions to perform the requested operation. The [IAM principal](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_terms-and-concepts.html) making the request must have at least one IAM permissions policy attached that grants the required permissions. For more information, see [Access management](https://docs.aws.amazon.com/IAM/latest/UserGuide/access.html) in the IAM User Guide.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// You do not have sufficient access to perform this action.
         public internal(set) var message: Swift.String? = nil
     }
@@ -94,14 +93,13 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -139,8 +137,7 @@ extension EKSClientTypes {
             tags: [Swift.String: Swift.String]? = nil,
             type: Swift.String? = nil,
             username: Swift.String? = nil
-        )
-        {
+        ) {
             self.accessEntryArn = accessEntryArn
             self.clusterName = clusterName
             self.createdAt = createdAt
@@ -166,8 +163,7 @@ extension EKSClientTypes {
         public init(
             arn: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.name = name
         }
@@ -215,8 +211,7 @@ extension EKSClientTypes {
         public init(
             namespaces: [Swift.String]? = nil,
             type: EKSClientTypes.AccessScopeType? = nil
-        )
-        {
+        ) {
             self.namespaces = namespaces
             self.type = type
         }
@@ -225,445 +220,46 @@ extension EKSClientTypes {
 
 extension EKSClientTypes {
 
-    public enum AddonIssueCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case accessDenied
-        case addonPermissionFailure
-        case addonSubscriptionNeeded
-        case admissionRequestDenied
-        case clusterUnreachable
-        case configurationConflict
-        case insufficientNumberOfReplicas
-        case internalFailure
-        case k8sResourceNotFound
-        case unsupportedAddonModification
-        case sdkUnknown(Swift.String)
-
-        public static var allCases: [AddonIssueCode] {
-            return [
-                .accessDenied,
-                .addonPermissionFailure,
-                .addonSubscriptionNeeded,
-                .admissionRequestDenied,
-                .clusterUnreachable,
-                .configurationConflict,
-                .insufficientNumberOfReplicas,
-                .internalFailure,
-                .k8sResourceNotFound,
-                .unsupportedAddonModification
-            ]
-        }
-
-        public init?(rawValue: Swift.String) {
-            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
-            self = value ?? Self.sdkUnknown(rawValue)
-        }
-
-        public var rawValue: Swift.String {
-            switch self {
-            case .accessDenied: return "AccessDenied"
-            case .addonPermissionFailure: return "AddonPermissionFailure"
-            case .addonSubscriptionNeeded: return "AddonSubscriptionNeeded"
-            case .admissionRequestDenied: return "AdmissionRequestDenied"
-            case .clusterUnreachable: return "ClusterUnreachable"
-            case .configurationConflict: return "ConfigurationConflict"
-            case .insufficientNumberOfReplicas: return "InsufficientNumberOfReplicas"
-            case .internalFailure: return "InternalFailure"
-            case .k8sResourceNotFound: return "K8sResourceNotFound"
-            case .unsupportedAddonModification: return "UnsupportedAddonModification"
-            case let .sdkUnknown(s): return s
-            }
-        }
-    }
-}
-
-extension EKSClientTypes {
-
-    /// An issue related to an add-on.
-    public struct AddonIssue: Swift.Sendable {
-        /// A code that describes the type of issue.
-        public var code: EKSClientTypes.AddonIssueCode?
-        /// A message that provides details about the issue and what might cause it.
-        public var message: Swift.String?
-        /// The resource IDs of the issue.
-        public var resourceIds: [Swift.String]?
+    /// Configuration settings for an ACK (Amazon Web Services Controllers for Kubernetes) capability. This includes whether controllers can resolve cross-namespace resource references and which ACK service controllers are disabled.
+    public struct AckConfigRequest: Swift.Sendable {
+        /// A list of ACK service names whose controllers are turned off for this capability, for example s3, ec2, and iam. Resources of a disabled service aren't reconciled until you re-enable the service. To keep all services enabled, omit this field or specify an empty list. An unrecognized service name is accepted and stored but turns nothing off, and DescribeCapability returns the list exactly as you supplied it. For more information, see [ACK capability configuration options](https://docs.aws.amazon.com/eks/latest/userguide/create-ack-capability.html#ack-configuration-options) in the Amazon EKS User Guide.
+        public var disabledServices: [Swift.String]?
+        /// Specifies whether ACK controllers resolve resource references to resources in a different Kubernetes namespace. Set this value to true to allow references to resolve to resources in another namespace. If you don't specify this value, or you omit the ack configuration entirely, the capability is created with this value set to false and references must remain within the same namespace.
+        public var enableCrossNamespace: Swift.Bool?
 
         public init(
-            code: EKSClientTypes.AddonIssueCode? = nil,
-            message: Swift.String? = nil,
-            resourceIds: [Swift.String]? = nil
-        )
-        {
-            self.code = code
-            self.message = message
-            self.resourceIds = resourceIds
+            disabledServices: [Swift.String]? = nil,
+            enableCrossNamespace: Swift.Bool? = nil
+        ) {
+            self.disabledServices = disabledServices
+            self.enableCrossNamespace = enableCrossNamespace
         }
     }
 }
 
 extension EKSClientTypes {
 
-    /// The health of the add-on.
-    public struct AddonHealth: Swift.Sendable {
-        /// An object representing the health issues for an add-on.
-        public var issues: [EKSClientTypes.AddonIssue]?
+    /// The response object containing configuration details for an ACK (Amazon Web Services Controllers for Kubernetes) capability.
+    public struct AckConfigResponse: Swift.Sendable {
+        /// The list of ACK service names whose controllers are turned off for this capability. Existing custom resource definitions remain installed, and resources of a disabled service aren't reconciled until the service is re-enabled.
+        public var disabledServices: [Swift.String]?
+        /// Indicates whether ACK controllers resolve resource references to resources in a different Kubernetes namespace. This value reflects the setting that's in effect, and is false if you never specified a value. Capabilities that were using cross-namespace references before this setting became available have this value set to true, so their behavior is unchanged.
+        public var enableCrossNamespace: Swift.Bool?
 
         public init(
-            issues: [EKSClientTypes.AddonIssue]? = nil
-        )
-        {
-            self.issues = issues
-        }
-    }
-}
-
-extension EKSClientTypes {
-
-    /// Information about an Amazon EKS add-on from the Amazon Web Services Marketplace.
-    public struct MarketplaceInformation: Swift.Sendable {
-        /// The product ID from the Amazon Web Services Marketplace.
-        public var productId: Swift.String?
-        /// The product URL from the Amazon Web Services Marketplace.
-        public var productUrl: Swift.String?
-
-        public init(
-            productId: Swift.String? = nil,
-            productUrl: Swift.String? = nil
-        )
-        {
-            self.productId = productId
-            self.productUrl = productUrl
-        }
-    }
-}
-
-extension EKSClientTypes {
-
-    public enum AddonStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case active
-        case createFailed
-        case creating
-        case degraded
-        case deleteFailed
-        case deleting
-        case updateFailed
-        case updating
-        case sdkUnknown(Swift.String)
-
-        public static var allCases: [AddonStatus] {
-            return [
-                .active,
-                .createFailed,
-                .creating,
-                .degraded,
-                .deleteFailed,
-                .deleting,
-                .updateFailed,
-                .updating
-            ]
-        }
-
-        public init?(rawValue: Swift.String) {
-            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
-            self = value ?? Self.sdkUnknown(rawValue)
-        }
-
-        public var rawValue: Swift.String {
-            switch self {
-            case .active: return "ACTIVE"
-            case .createFailed: return "CREATE_FAILED"
-            case .creating: return "CREATING"
-            case .degraded: return "DEGRADED"
-            case .deleteFailed: return "DELETE_FAILED"
-            case .deleting: return "DELETING"
-            case .updateFailed: return "UPDATE_FAILED"
-            case .updating: return "UPDATING"
-            case let .sdkUnknown(s): return s
-            }
-        }
-    }
-}
-
-extension EKSClientTypes {
-
-    /// An Amazon EKS add-on. For more information, see [Amazon EKS add-ons](https://docs.aws.amazon.com/eks/latest/userguide/eks-add-ons.html) in the Amazon EKS User Guide.
-    public struct Addon: Swift.Sendable {
-        /// The Amazon Resource Name (ARN) of the add-on.
-        public var addonArn: Swift.String?
-        /// The name of the add-on.
-        public var addonName: Swift.String?
-        /// The version of the add-on.
-        public var addonVersion: Swift.String?
-        /// The name of your cluster.
-        public var clusterName: Swift.String?
-        /// The configuration values that you provided.
-        public var configurationValues: Swift.String?
-        /// The Unix epoch timestamp at object creation.
-        public var createdAt: Foundation.Date?
-        /// An object that represents the health of the add-on.
-        public var health: EKSClientTypes.AddonHealth?
-        /// Information about an Amazon EKS add-on from the Amazon Web Services Marketplace.
-        public var marketplaceInformation: EKSClientTypes.MarketplaceInformation?
-        /// The Unix epoch timestamp for the last modification to the object.
-        public var modifiedAt: Foundation.Date?
-        /// The owner of the add-on.
-        public var owner: Swift.String?
-        /// An array of Pod Identity Assocations owned by the Addon. Each EKS Pod Identity association maps a role to a service account in a namespace in the cluster. For more information, see [Attach an IAM Role to an Amazon EKS add-on using Pod Identity](https://docs.aws.amazon.com/eks/latest/userguide/add-ons-iam.html) in the EKS User Guide.
-        public var podIdentityAssociations: [Swift.String]?
-        /// The publisher of the add-on.
-        public var publisher: Swift.String?
-        /// The Amazon Resource Name (ARN) of the IAM role that's bound to the Kubernetes ServiceAccount object that the add-on uses.
-        public var serviceAccountRoleArn: Swift.String?
-        /// The status of the add-on.
-        public var status: EKSClientTypes.AddonStatus?
-        /// Metadata that assists with categorization and organization. Each tag consists of a key and an optional value. You define both. Tags don't propagate to any other cluster or Amazon Web Services resources.
-        public var tags: [Swift.String: Swift.String]?
-
-        public init(
-            addonArn: Swift.String? = nil,
-            addonName: Swift.String? = nil,
-            addonVersion: Swift.String? = nil,
-            clusterName: Swift.String? = nil,
-            configurationValues: Swift.String? = nil,
-            createdAt: Foundation.Date? = nil,
-            health: EKSClientTypes.AddonHealth? = nil,
-            marketplaceInformation: EKSClientTypes.MarketplaceInformation? = nil,
-            modifiedAt: Foundation.Date? = nil,
-            owner: Swift.String? = nil,
-            podIdentityAssociations: [Swift.String]? = nil,
-            publisher: Swift.String? = nil,
-            serviceAccountRoleArn: Swift.String? = nil,
-            status: EKSClientTypes.AddonStatus? = nil,
-            tags: [Swift.String: Swift.String]? = nil
-        )
-        {
-            self.addonArn = addonArn
-            self.addonName = addonName
-            self.addonVersion = addonVersion
-            self.clusterName = clusterName
-            self.configurationValues = configurationValues
-            self.createdAt = createdAt
-            self.health = health
-            self.marketplaceInformation = marketplaceInformation
-            self.modifiedAt = modifiedAt
-            self.owner = owner
-            self.podIdentityAssociations = podIdentityAssociations
-            self.publisher = publisher
-            self.serviceAccountRoleArn = serviceAccountRoleArn
-            self.status = status
-            self.tags = tags
-        }
-    }
-}
-
-extension EKSClientTypes {
-
-    /// Compatibility information.
-    public struct Compatibility: Swift.Sendable {
-        /// The supported Kubernetes version of the cluster.
-        public var clusterVersion: Swift.String?
-        /// The supported default version.
-        public var defaultVersion: Swift.Bool
-        /// The supported compute platform.
-        public var platformVersions: [Swift.String]?
-
-        public init(
-            clusterVersion: Swift.String? = nil,
-            defaultVersion: Swift.Bool = false,
-            platformVersions: [Swift.String]? = nil
-        )
-        {
-            self.clusterVersion = clusterVersion
-            self.defaultVersion = defaultVersion
-            self.platformVersions = platformVersions
-        }
-    }
-}
-
-extension EKSClientTypes {
-
-    /// Information about an add-on version.
-    public struct AddonVersionInfo: Swift.Sendable {
-        /// The version of the add-on.
-        public var addonVersion: Swift.String?
-        /// The architectures that the version supports.
-        public var architecture: [Swift.String]?
-        /// An object representing the compatibilities of a version.
-        public var compatibilities: [EKSClientTypes.Compatibility]?
-        /// Whether the add-on requires configuration.
-        public var requiresConfiguration: Swift.Bool
-        /// Indicates if the Addon requires IAM Permissions to operate, such as networking permissions.
-        public var requiresIamPermissions: Swift.Bool
-
-        public init(
-            addonVersion: Swift.String? = nil,
-            architecture: [Swift.String]? = nil,
-            compatibilities: [EKSClientTypes.Compatibility]? = nil,
-            requiresConfiguration: Swift.Bool = false,
-            requiresIamPermissions: Swift.Bool = false
-        )
-        {
-            self.addonVersion = addonVersion
-            self.architecture = architecture
-            self.compatibilities = compatibilities
-            self.requiresConfiguration = requiresConfiguration
-            self.requiresIamPermissions = requiresIamPermissions
-        }
-    }
-}
-
-extension EKSClientTypes {
-
-    /// Information about an add-on.
-    public struct AddonInfo: Swift.Sendable {
-        /// The name of the add-on.
-        public var addonName: Swift.String?
-        /// An object representing information about available add-on versions and compatible Kubernetes versions.
-        public var addonVersions: [EKSClientTypes.AddonVersionInfo]?
-        /// Information about the add-on from the Amazon Web Services Marketplace.
-        public var marketplaceInformation: EKSClientTypes.MarketplaceInformation?
-        /// The owner of the add-on.
-        public var owner: Swift.String?
-        /// The publisher of the add-on.
-        public var publisher: Swift.String?
-        /// The type of the add-on.
-        public var type: Swift.String?
-
-        public init(
-            addonName: Swift.String? = nil,
-            addonVersions: [EKSClientTypes.AddonVersionInfo]? = nil,
-            marketplaceInformation: EKSClientTypes.MarketplaceInformation? = nil,
-            owner: Swift.String? = nil,
-            publisher: Swift.String? = nil,
-            type: Swift.String? = nil
-        )
-        {
-            self.addonName = addonName
-            self.addonVersions = addonVersions
-            self.marketplaceInformation = marketplaceInformation
-            self.owner = owner
-            self.publisher = publisher
-            self.type = type
-        }
-    }
-}
-
-extension EKSClientTypes {
-
-    /// A type of Pod Identity Association owned by an Amazon EKS Add-on. Each EKS Pod Identity Association maps a role to a service account in a namespace in the cluster. For more information, see [Attach an IAM Role to an Amazon EKS add-on using Pod Identity](https://docs.aws.amazon.com/eks/latest/userguide/add-ons-iam.html) in the EKS User Guide.
-    public struct AddonPodIdentityAssociations: Swift.Sendable {
-        /// The ARN of an IAM Role.
-        /// This member is required.
-        public var roleArn: Swift.String?
-        /// The name of a Kubernetes Service Account.
-        /// This member is required.
-        public var serviceAccount: Swift.String?
-
-        public init(
-            roleArn: Swift.String? = nil,
-            serviceAccount: Swift.String? = nil
-        )
-        {
-            self.roleArn = roleArn
-            self.serviceAccount = serviceAccount
-        }
-    }
-}
-
-extension EKSClientTypes {
-
-    /// Information about how to configure IAM for an Addon.
-    public struct AddonPodIdentityConfiguration: Swift.Sendable {
-        /// A suggested IAM Policy for the addon.
-        public var recommendedManagedPolicies: [Swift.String]?
-        /// The Kubernetes Service Account name used by the addon.
-        public var serviceAccount: Swift.String?
-
-        public init(
-            recommendedManagedPolicies: [Swift.String]? = nil,
-            serviceAccount: Swift.String? = nil
-        )
-        {
-            self.recommendedManagedPolicies = recommendedManagedPolicies
-            self.serviceAccount = serviceAccount
-        }
-    }
-}
-
-extension EKSClientTypes {
-
-    public enum AMITypes: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case al2023Arm64Standard
-        case al2023X8664Neuron
-        case al2023X8664Nvidia
-        case al2023X8664Standard
-        case al2Arm64
-        case al2X8664
-        case al2X8664Gpu
-        case bottlerocketArm64
-        case bottlerocketArm64Nvidia
-        case bottlerocketX8664
-        case bottlerocketX8664Nvidia
-        case custom
-        case windowsCore2019X8664
-        case windowsCore2022X8664
-        case windowsFull2019X8664
-        case windowsFull2022X8664
-        case sdkUnknown(Swift.String)
-
-        public static var allCases: [AMITypes] {
-            return [
-                .al2023Arm64Standard,
-                .al2023X8664Neuron,
-                .al2023X8664Nvidia,
-                .al2023X8664Standard,
-                .al2Arm64,
-                .al2X8664,
-                .al2X8664Gpu,
-                .bottlerocketArm64,
-                .bottlerocketArm64Nvidia,
-                .bottlerocketX8664,
-                .bottlerocketX8664Nvidia,
-                .custom,
-                .windowsCore2019X8664,
-                .windowsCore2022X8664,
-                .windowsFull2019X8664,
-                .windowsFull2022X8664
-            ]
-        }
-
-        public init?(rawValue: Swift.String) {
-            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
-            self = value ?? Self.sdkUnknown(rawValue)
-        }
-
-        public var rawValue: Swift.String {
-            switch self {
-            case .al2023Arm64Standard: return "AL2023_ARM_64_STANDARD"
-            case .al2023X8664Neuron: return "AL2023_x86_64_NEURON"
-            case .al2023X8664Nvidia: return "AL2023_x86_64_NVIDIA"
-            case .al2023X8664Standard: return "AL2023_x86_64_STANDARD"
-            case .al2Arm64: return "AL2_ARM_64"
-            case .al2X8664: return "AL2_x86_64"
-            case .al2X8664Gpu: return "AL2_x86_64_GPU"
-            case .bottlerocketArm64: return "BOTTLEROCKET_ARM_64"
-            case .bottlerocketArm64Nvidia: return "BOTTLEROCKET_ARM_64_NVIDIA"
-            case .bottlerocketX8664: return "BOTTLEROCKET_x86_64"
-            case .bottlerocketX8664Nvidia: return "BOTTLEROCKET_x86_64_NVIDIA"
-            case .custom: return "CUSTOM"
-            case .windowsCore2019X8664: return "WINDOWS_CORE_2019_x86_64"
-            case .windowsCore2022X8664: return "WINDOWS_CORE_2022_x86_64"
-            case .windowsFull2019X8664: return "WINDOWS_FULL_2019_x86_64"
-            case .windowsFull2022X8664: return "WINDOWS_FULL_2022_x86_64"
-            case let .sdkUnknown(s): return s
-            }
+            disabledServices: [Swift.String]? = nil,
+            enableCrossNamespace: Swift.Bool? = nil
+        ) {
+            self.disabledServices = disabledServices
+            self.enableCrossNamespace = enableCrossNamespace
         }
     }
 }
 
 /// The specified parameter is invalid. Review the available parameters for the API request.
-public struct InvalidParameterException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidParameterException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The specified parameter for the add-on name is invalid. Review the available parameters for the API request
         public internal(set) var addonName: Swift.String? = nil
         /// The Amazon EKS cluster associated with the exception.
@@ -683,9 +279,9 @@ public struct InvalidParameterException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         addonName: Swift.String? = nil,
@@ -694,8 +290,7 @@ public struct InvalidParameterException: ClientRuntime.ModeledError, AWSClientRu
         message: Swift.String? = nil,
         nodegroupName: Swift.String? = nil,
         subscriptionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.addonName = addonName
         self.properties.clusterName = clusterName
         self.properties.fargateProfileName = fargateProfileName
@@ -705,51 +300,10 @@ public struct InvalidParameterException: ClientRuntime.ModeledError, AWSClientRu
     }
 }
 
-/// The request is invalid given the state of the cluster. Check the state of the cluster and the associated operations.
-public struct InvalidRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
-
-    public struct Properties {
-        /// The request is invalid given the state of the add-on name. Check the state of the cluster and the associated operations.
-        public internal(set) var addonName: Swift.String? = nil
-        /// The Amazon EKS cluster associated with the exception.
-        public internal(set) var clusterName: Swift.String? = nil
-        /// The Amazon EKS add-on name associated with the exception.
-        public internal(set) var message: Swift.String? = nil
-        /// The Amazon EKS managed node group associated with the exception.
-        public internal(set) var nodegroupName: Swift.String? = nil
-        /// The Amazon EKS subscription ID with the exception.
-        public internal(set) var subscriptionId: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "InvalidRequestException" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
-
-    public init(
-        addonName: Swift.String? = nil,
-        clusterName: Swift.String? = nil,
-        message: Swift.String? = nil,
-        nodegroupName: Swift.String? = nil,
-        subscriptionId: Swift.String? = nil
-    )
-    {
-        self.properties.addonName = addonName
-        self.properties.clusterName = clusterName
-        self.properties.message = message
-        self.properties.nodegroupName = nodegroupName
-        self.properties.subscriptionId = subscriptionId
-    }
-}
-
 /// The specified resource could not be found. You can view your available clusters with ListClusters. You can view your available managed node groups with ListNodegroups. Amazon EKS clusters and node groups are Amazon Web Services Region specific.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The Amazon EKS add-on name associated with the exception.
         public internal(set) var addonName: Swift.String? = nil
         /// The Amazon EKS cluster associated with the exception.
@@ -769,9 +323,9 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         addonName: Swift.String? = nil,
@@ -780,8 +334,7 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
         message: Swift.String? = nil,
         nodegroupName: Swift.String? = nil,
         subscriptionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.addonName = addonName
         self.properties.clusterName = clusterName
         self.properties.fargateProfileName = fargateProfileName
@@ -792,9 +345,9 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
 }
 
 /// These errors are usually caused by a server-side issue.
-public struct ServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The Amazon EKS add-on name associated with the exception.
         public internal(set) var addonName: Swift.String? = nil
         /// The Amazon EKS cluster associated with the exception.
@@ -812,9 +365,9 @@ public struct ServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSS
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         addonName: Swift.String? = nil,
@@ -822,8 +375,7 @@ public struct ServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSS
         message: Swift.String? = nil,
         nodegroupName: Swift.String? = nil,
         subscriptionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.addonName = addonName
         self.properties.clusterName = clusterName
         self.properties.message = message
@@ -832,215 +384,263 @@ public struct ServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSS
     }
 }
 
-public struct AssociateAccessPolicyInput: Swift.Sendable {
-    /// The scope for the AccessPolicy. You can scope access policies to an entire cluster or to specific Kubernetes namespaces.
-    /// This member is required.
-    public var accessScope: EKSClientTypes.AccessScope?
-    /// The name of your cluster.
-    /// This member is required.
-    public var clusterName: Swift.String?
-    /// The ARN of the AccessPolicy that you're associating. For a list of ARNs, use ListAccessPolicies.
-    /// This member is required.
-    public var policyArn: Swift.String?
-    /// The Amazon Resource Name (ARN) of the IAM user or role for the AccessEntry that you're associating the access policy to.
-    /// This member is required.
-    public var principalArn: Swift.String?
+/// The service is unavailable. Back off and retry the operation.
+public struct ServiceUnavailableException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public init(
-        accessScope: EKSClientTypes.AccessScope? = nil,
-        clusterName: Swift.String? = nil,
-        policyArn: Swift.String? = nil,
-        principalArn: Swift.String? = nil
-    )
-    {
-        self.accessScope = accessScope
-        self.clusterName = clusterName
-        self.policyArn = policyArn
-        self.principalArn = principalArn
-    }
-}
-
-extension EKSClientTypes {
-
-    /// An access policy association.
-    public struct AssociatedAccessPolicy: Swift.Sendable {
-        /// The scope of the access policy.
-        public var accessScope: EKSClientTypes.AccessScope?
-        /// The date and time the AccessPolicy was associated with an AccessEntry.
-        public var associatedAt: Foundation.Date?
-        /// The Unix epoch timestamp for the last modification to the object.
-        public var modifiedAt: Foundation.Date?
-        /// The ARN of the AccessPolicy.
-        public var policyArn: Swift.String?
-
-        public init(
-            accessScope: EKSClientTypes.AccessScope? = nil,
-            associatedAt: Foundation.Date? = nil,
-            modifiedAt: Foundation.Date? = nil,
-            policyArn: Swift.String? = nil
-        )
-        {
-            self.accessScope = accessScope
-            self.associatedAt = associatedAt
-            self.modifiedAt = modifiedAt
-            self.policyArn = policyArn
-        }
-    }
-}
-
-public struct AssociateAccessPolicyOutput: Swift.Sendable {
-    /// The AccessPolicy and scope associated to the AccessEntry.
-    public var associatedAccessPolicy: EKSClientTypes.AssociatedAccessPolicy?
-    /// The name of your cluster.
-    public var clusterName: Swift.String?
-    /// The ARN of the IAM principal for the AccessEntry.
-    public var principalArn: Swift.String?
-
-    public init(
-        associatedAccessPolicy: EKSClientTypes.AssociatedAccessPolicy? = nil,
-        clusterName: Swift.String? = nil,
-        principalArn: Swift.String? = nil
-    )
-    {
-        self.associatedAccessPolicy = associatedAccessPolicy
-        self.clusterName = clusterName
-        self.principalArn = principalArn
-    }
-}
-
-/// These errors are usually caused by a client action. Actions can include using an action or resource on behalf of an [IAM principal](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_terms-and-concepts.html) that doesn't have permissions to use the action or resource or specifying an identifier that is not valid.
-public struct ClientException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
-
-    public struct Properties {
-        /// The Amazon EKS add-on name associated with the exception.
-        public internal(set) var addonName: Swift.String? = nil
-        /// The Amazon EKS cluster associated with the exception.
-        public internal(set) var clusterName: Swift.String? = nil
-        /// These errors are usually caused by a client action. Actions can include using an action or resource on behalf of an [IAM principal](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_terms-and-concepts.html) that doesn't have permissions to use the action or resource or specifying an identifier that is not valid.
+    public struct Properties: Swift.Sendable {
+        /// The request has failed due to a temporary failure of the server.
         public internal(set) var message: Swift.String? = nil
-        /// The Amazon EKS managed node group associated with the exception.
-        public internal(set) var nodegroupName: Swift.String? = nil
-        /// The Amazon EKS subscription ID with the exception.
-        public internal(set) var subscriptionId: Swift.String? = nil
     }
 
     public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "ClientException" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var typeName: Swift.String { "ServiceUnavailableException" }
+    public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
-        addonName: Swift.String? = nil,
-        clusterName: Swift.String? = nil,
-        message: Swift.String? = nil,
-        nodegroupName: Swift.String? = nil,
-        subscriptionId: Swift.String? = nil
-    )
-    {
-        self.properties.addonName = addonName
-        self.properties.clusterName = clusterName
+        message: Swift.String? = nil
+    ) {
         self.properties.message = message
-        self.properties.nodegroupName = nodegroupName
-        self.properties.subscriptionId = subscriptionId
     }
 }
 
-/// The specified resource is in use.
-public struct ResourceInUseException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
-
-    public struct Properties {
-        /// The specified add-on name is in use.
-        public internal(set) var addonName: Swift.String? = nil
-        /// The Amazon EKS cluster associated with the exception.
-        public internal(set) var clusterName: Swift.String? = nil
-        /// The Amazon EKS message associated with the exception.
-        public internal(set) var message: Swift.String? = nil
-        /// The Amazon EKS managed node group associated with the exception.
-        public internal(set) var nodegroupName: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "ResourceInUseException" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
-
-    public init(
-        addonName: Swift.String? = nil,
-        clusterName: Swift.String? = nil,
-        message: Swift.String? = nil,
-        nodegroupName: Swift.String? = nil
-    )
-    {
-        self.properties.addonName = addonName
-        self.properties.clusterName = clusterName
-        self.properties.message = message
-        self.properties.nodegroupName = nodegroupName
-    }
-}
-
-extension EKSClientTypes {
-
-    /// Identifies the Key Management Service (KMS) key used to encrypt the secrets.
-    public struct Provider: Swift.Sendable {
-        /// Amazon Resource Name (ARN) or alias of the KMS key. The KMS key must be symmetric and created in the same Amazon Web Services Region as the cluster. If the KMS key was created in a different account, the [IAM principal](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_terms-and-concepts.html) must have access to the KMS key. For more information, see [Allowing users in other accounts to use a KMS key](https://docs.aws.amazon.com/kms/latest/developerguide/key-policy-modifying-external-accounts.html) in the Key Management Service Developer Guide.
-        public var keyArn: Swift.String?
-
-        public init(
-            keyArn: Swift.String? = nil
-        )
-        {
-            self.keyArn = keyArn
-        }
-    }
-}
-
-extension EKSClientTypes {
-
-    /// The encryption configuration for the cluster.
-    public struct EncryptionConfig: Swift.Sendable {
-        /// Key Management Service (KMS) key. Either the ARN or the alias can be used.
-        public var provider: EKSClientTypes.Provider?
-        /// Specifies the resources to be encrypted. The only supported value is secrets.
-        public var resources: [Swift.String]?
-
-        public init(
-            provider: EKSClientTypes.Provider? = nil,
-            resources: [Swift.String]? = nil
-        )
-        {
-            self.provider = provider
-            self.resources = resources
-        }
-    }
-}
-
-public struct AssociateEncryptionConfigInput: Swift.Sendable {
+public struct ActivateCertificateAuthorityInput: Swift.Sendable {
+    /// The ID of the certificate authority to activate as the cluster's signing certificate authority. This certificate authority must already exist on the cluster and have a distributionStatus of COMPLETE.
+    /// This member is required.
+    public var certificateAuthorityId: Swift.String?
     /// A unique, case-sensitive identifier that you provide to ensure the idempotency of the request.
     public var clientRequestToken: Swift.String?
     /// The name of your cluster.
     /// This member is required.
     public var clusterName: Swift.String?
-    /// The configuration you are using for encryption.
-    /// This member is required.
-    public var encryptionConfig: [EKSClientTypes.EncryptionConfig]?
 
     public init(
+        certificateAuthorityId: Swift.String? = nil,
         clientRequestToken: Swift.String? = nil,
-        clusterName: Swift.String? = nil,
-        encryptionConfig: [EKSClientTypes.EncryptionConfig]? = nil
-    )
-    {
+        clusterName: Swift.String? = nil
+    ) {
+        self.certificateAuthorityId = certificateAuthorityId
         self.clientRequestToken = clientRequestToken
         self.clusterName = clusterName
-        self.encryptionConfig = encryptionConfig
+    }
+}
+
+extension EKSClientTypes {
+
+    public enum CertificateAuthorityActivatedBy: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case customer
+        case eks
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [CertificateAuthorityActivatedBy] {
+            return [
+                .customer,
+                .eks
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .customer: return "CUSTOMER"
+            case .eks: return "EKS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    public enum CertificateAuthorityCreatedBy: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case customer
+        case eks
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [CertificateAuthorityCreatedBy] {
+            return [
+                .customer,
+                .eks
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .customer: return "CUSTOMER"
+            case .eks: return "EKS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    public enum CertificateAuthorityDistributionStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case complete
+        case deleting
+        case failed
+        case inProgress
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [CertificateAuthorityDistributionStatus] {
+            return [
+                .complete,
+                .deleting,
+                .failed,
+                .inProgress
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .complete: return "COMPLETE"
+            case .deleting: return "DELETING"
+            case .failed: return "FAILED"
+            case .inProgress: return "IN_PROGRESS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    public enum CertificateAuthoritySigningStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case activating
+        case inUse
+        case notUsed
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [CertificateAuthoritySigningStatus] {
+            return [
+                .activating,
+                .inUse,
+                .notUsed
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .activating: return "ACTIVATING"
+            case .inUse: return "IN_USE"
+            case .notUsed: return "NOT_USED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// Summary information about a certificate authority (CA) for an Amazon EKS cluster, returned by [ListCertificateAuthorities](https://docs.aws.amazon.com/eks/latest/APIReference/API_ListCertificateAuthorities.html) and the certificate-authority write operations.
+    public struct CertificateAuthoritySummary: Swift.Sendable {
+        /// The Unix epoch timestamp in seconds for when the certificate authority was last activated. This value is absent if the certificate authority has never been activated.
+        public var activatedAt: Foundation.Date?
+        /// The entity that most recently activated the certificate authority, either CUSTOMER or EKS.
+        public var activatedBy: EKSClientTypes.CertificateAuthorityActivatedBy?
+        /// The Unix epoch timestamp in seconds for when the certificate authority was created.
+        public var createdAt: Foundation.Date?
+        /// The entity that created the certificate authority, either CUSTOMER or EKS.
+        public var createdBy: EKSClientTypes.CertificateAuthorityCreatedBy?
+        /// The distribution status of the certificate authority: IN_PROGRESS, COMPLETE, FAILED, or DELETING.
+        public var distributionStatus: EKSClientTypes.CertificateAuthorityDistributionStatus?
+        /// The unique identifier of the certificate authority.
+        public var id: Swift.String?
+        /// The signing status of the certificate authority: IN_USE, ACTIVATING, or NOT_USED.
+        public var signingStatus: EKSClientTypes.CertificateAuthoritySigningStatus?
+
+        public init(
+            activatedAt: Foundation.Date? = nil,
+            activatedBy: EKSClientTypes.CertificateAuthorityActivatedBy? = nil,
+            createdAt: Foundation.Date? = nil,
+            createdBy: EKSClientTypes.CertificateAuthorityCreatedBy? = nil,
+            distributionStatus: EKSClientTypes.CertificateAuthorityDistributionStatus? = nil,
+            id: Swift.String? = nil,
+            signingStatus: EKSClientTypes.CertificateAuthoritySigningStatus? = nil
+        ) {
+            self.activatedAt = activatedAt
+            self.activatedBy = activatedBy
+            self.createdAt = createdAt
+            self.createdBy = createdBy
+            self.distributionStatus = distributionStatus
+            self.id = id
+            self.signingStatus = signingStatus
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    public enum CancellationStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case failed
+        case inProgress
+        case successful
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [CancellationStatus] {
+            return [
+                .failed,
+                .inProgress,
+                .successful
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .failed: return "Failed"
+            case .inProgress: return "InProgress"
+            case .successful: return "Successful"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// Contains information about the latest cancellation of an update to an Amazon EKS cluster.
+    public struct Cancellation: Swift.Sendable {
+        /// A message providing additional details about the cancellation, such as the reason for the cancellation or failure details.
+        public var reason: Swift.String?
+        /// The current status of the cancellation. Valid values are InProgress, Failed, and Successful.
+        public var status: EKSClientTypes.CancellationStatus?
+
+        public init(
+            reason: Swift.String? = nil,
+            status: EKSClientTypes.CancellationStatus? = nil
+        ) {
+            self.reason = reason
+            self.status = status
+        }
     }
 }
 
@@ -1147,8 +747,7 @@ extension EKSClientTypes {
             errorCode: EKSClientTypes.ErrorCode? = nil,
             errorMessage: Swift.String? = nil,
             resourceIds: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.errorCode = errorCode
             self.errorMessage = errorMessage
             self.resourceIds = resourceIds
@@ -1159,15 +758,26 @@ extension EKSClientTypes {
 extension EKSClientTypes {
 
     public enum UpdateParamType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case activeCertificateAuthority
         case addonVersion
         case authenticationMode
+        case certificateAuthorityId
         case clusterLogging
+        case computeConfig
         case configurationValues
+        case controlPlaneEgressMode
+        case deletionProtection
         case desiredSize
+        case disabledServices
+        case enableCrossNamespace
         case encryptionConfig
         case endpointPrivateAccess
         case endpointPublicAccess
         case identityProviderConfig
+        case kubernetesNetworkConfig
+        case kubeApiServerConfig
+        case kubeControllerManagerConfig
+        case kubeSchedulerConfig
         case labelsToAdd
         case labelsToRemove
         case launchTemplateName
@@ -1176,32 +786,62 @@ extension EKSClientTypes {
         case maxUnavailable
         case maxUnavailablePercentage
         case minSize
+        case networkAccess
+        case nodeRepairConfig
+        case nodeRepairEnabled
         case platformVersion
         case podIdentityAssociations
+        case previousTier
         case publicAccessCidrs
         case releaseVersion
+        case remoteNetworkConfig
         case resolveConflicts
+        case roleArn
+        case roleMappingsToAddOrUpdate
+        case roleMappingsToRemove
         case securityGroups
         case serviceAccountRoleArn
+        case signingStatus
+        case storageConfig
         case subnets
         case taintsToAdd
         case taintsToRemove
+        case trustedCertificateAuthorities
+        case updatedTier
+        case updateStrategy
         case upgradePolicy
+        case vendedLogs
         case version
+        case warmPoolEnabled
+        case warmPoolMaxGroupPreparedCapacity
+        case warmPoolMinSize
+        case warmPoolReuseOnScaleIn
+        case warmPoolState
         case zonalShiftConfig
         case sdkUnknown(Swift.String)
 
         public static var allCases: [UpdateParamType] {
             return [
+                .activeCertificateAuthority,
                 .addonVersion,
                 .authenticationMode,
+                .certificateAuthorityId,
                 .clusterLogging,
+                .computeConfig,
                 .configurationValues,
+                .controlPlaneEgressMode,
+                .deletionProtection,
                 .desiredSize,
+                .disabledServices,
+                .enableCrossNamespace,
                 .encryptionConfig,
                 .endpointPrivateAccess,
                 .endpointPublicAccess,
                 .identityProviderConfig,
+                .kubernetesNetworkConfig,
+                .kubeApiServerConfig,
+                .kubeControllerManagerConfig,
+                .kubeSchedulerConfig,
                 .labelsToAdd,
                 .labelsToRemove,
                 .launchTemplateName,
@@ -1210,18 +850,37 @@ extension EKSClientTypes {
                 .maxUnavailable,
                 .maxUnavailablePercentage,
                 .minSize,
+                .networkAccess,
+                .nodeRepairConfig,
+                .nodeRepairEnabled,
                 .platformVersion,
                 .podIdentityAssociations,
+                .previousTier,
                 .publicAccessCidrs,
                 .releaseVersion,
+                .remoteNetworkConfig,
                 .resolveConflicts,
+                .roleArn,
+                .roleMappingsToAddOrUpdate,
+                .roleMappingsToRemove,
                 .securityGroups,
                 .serviceAccountRoleArn,
+                .signingStatus,
+                .storageConfig,
                 .subnets,
                 .taintsToAdd,
                 .taintsToRemove,
+                .trustedCertificateAuthorities,
+                .updatedTier,
+                .updateStrategy,
                 .upgradePolicy,
+                .vendedLogs,
                 .version,
+                .warmPoolEnabled,
+                .warmPoolMaxGroupPreparedCapacity,
+                .warmPoolMinSize,
+                .warmPoolReuseOnScaleIn,
+                .warmPoolState,
                 .zonalShiftConfig
             ]
         }
@@ -1233,15 +892,26 @@ extension EKSClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .activeCertificateAuthority: return "ActiveCertificateAuthority"
             case .addonVersion: return "AddonVersion"
             case .authenticationMode: return "AuthenticationMode"
+            case .certificateAuthorityId: return "CertificateAuthorityId"
             case .clusterLogging: return "ClusterLogging"
+            case .computeConfig: return "ComputeConfig"
             case .configurationValues: return "ConfigurationValues"
+            case .controlPlaneEgressMode: return "ControlPlaneEgressMode"
+            case .deletionProtection: return "DeletionProtection"
             case .desiredSize: return "DesiredSize"
+            case .disabledServices: return "DisabledServices"
+            case .enableCrossNamespace: return "EnableCrossNamespace"
             case .encryptionConfig: return "EncryptionConfig"
             case .endpointPrivateAccess: return "EndpointPrivateAccess"
             case .endpointPublicAccess: return "EndpointPublicAccess"
             case .identityProviderConfig: return "IdentityProviderConfig"
+            case .kubernetesNetworkConfig: return "KubernetesNetworkConfig"
+            case .kubeApiServerConfig: return "KubeApiServerConfig"
+            case .kubeControllerManagerConfig: return "KubeControllerManagerConfig"
+            case .kubeSchedulerConfig: return "KubeSchedulerConfig"
             case .labelsToAdd: return "LabelsToAdd"
             case .labelsToRemove: return "LabelsToRemove"
             case .launchTemplateName: return "LaunchTemplateName"
@@ -1250,18 +920,37 @@ extension EKSClientTypes {
             case .maxUnavailable: return "MaxUnavailable"
             case .maxUnavailablePercentage: return "MaxUnavailablePercentage"
             case .minSize: return "MinSize"
+            case .networkAccess: return "NetworkAccess"
+            case .nodeRepairConfig: return "NodeRepairConfig"
+            case .nodeRepairEnabled: return "NodeRepairEnabled"
             case .platformVersion: return "PlatformVersion"
             case .podIdentityAssociations: return "PodIdentityAssociations"
+            case .previousTier: return "PreviousTier"
             case .publicAccessCidrs: return "PublicAccessCidrs"
             case .releaseVersion: return "ReleaseVersion"
+            case .remoteNetworkConfig: return "RemoteNetworkConfig"
             case .resolveConflicts: return "ResolveConflicts"
+            case .roleArn: return "RoleArn"
+            case .roleMappingsToAddOrUpdate: return "RoleMappingsToAddOrUpdate"
+            case .roleMappingsToRemove: return "RoleMappingsToRemove"
             case .securityGroups: return "SecurityGroups"
             case .serviceAccountRoleArn: return "ServiceAccountRoleArn"
+            case .signingStatus: return "SigningStatus"
+            case .storageConfig: return "StorageConfig"
             case .subnets: return "Subnets"
             case .taintsToAdd: return "TaintsToAdd"
             case .taintsToRemove: return "TaintsToRemove"
+            case .trustedCertificateAuthorities: return "TrustedCertificateAuthorities"
+            case .updatedTier: return "UpdatedTier"
+            case .updateStrategy: return "UpdateStrategy"
             case .upgradePolicy: return "UpgradePolicy"
+            case .vendedLogs: return "VendedLogs"
             case .version: return "Version"
+            case .warmPoolEnabled: return "WarmPoolEnabled"
+            case .warmPoolMaxGroupPreparedCapacity: return "WarmPoolMaxGroupPreparedCapacity"
+            case .warmPoolMinSize: return "WarmPoolMinSize"
+            case .warmPoolReuseOnScaleIn: return "WarmPoolReuseOnScaleIn"
+            case .warmPoolState: return "WarmPoolState"
             case .zonalShiftConfig: return "ZonalShiftConfig"
             case let .sdkUnknown(s): return s
             }
@@ -1281,8 +970,7 @@ extension EKSClientTypes {
         public init(
             type: EKSClientTypes.UpdateParamType? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.type = type
             self.value = value
         }
@@ -1331,11 +1019,21 @@ extension EKSClientTypes {
         case addonUpdate
         case associateEncryptionConfig
         case associateIdentityProviderConfig
+        case autoModeUpdate
+        case capabilityUpdate
+        case certificateAuthorityUpdate
         case configUpdate
+        case controlPlaneComponentConfigUpdate
+        case controlPlaneEgressUpdate
+        case controlPlaneScalingConfigUpdate
+        case deletionProtectionUpdate
         case disassociateIdentityProviderConfig
         case endpointAccessUpdate
         case loggingUpdate
+        case remoteNetworkConfigUpdate
         case upgradePolicyUpdate
+        case vendedLogsUpdate
+        case versionRollback
         case versionUpdate
         case vpcConfigUpdate
         case zonalShiftConfigUpdate
@@ -1347,11 +1045,21 @@ extension EKSClientTypes {
                 .addonUpdate,
                 .associateEncryptionConfig,
                 .associateIdentityProviderConfig,
+                .autoModeUpdate,
+                .capabilityUpdate,
+                .certificateAuthorityUpdate,
                 .configUpdate,
+                .controlPlaneComponentConfigUpdate,
+                .controlPlaneEgressUpdate,
+                .controlPlaneScalingConfigUpdate,
+                .deletionProtectionUpdate,
                 .disassociateIdentityProviderConfig,
                 .endpointAccessUpdate,
                 .loggingUpdate,
+                .remoteNetworkConfigUpdate,
                 .upgradePolicyUpdate,
+                .vendedLogsUpdate,
+                .versionRollback,
                 .versionUpdate,
                 .vpcConfigUpdate,
                 .zonalShiftConfigUpdate
@@ -1369,11 +1077,21 @@ extension EKSClientTypes {
             case .addonUpdate: return "AddonUpdate"
             case .associateEncryptionConfig: return "AssociateEncryptionConfig"
             case .associateIdentityProviderConfig: return "AssociateIdentityProviderConfig"
+            case .autoModeUpdate: return "AutoModeUpdate"
+            case .capabilityUpdate: return "CapabilityUpdate"
+            case .certificateAuthorityUpdate: return "CertificateAuthorityUpdate"
             case .configUpdate: return "ConfigUpdate"
+            case .controlPlaneComponentConfigUpdate: return "ControlPlaneComponentConfigUpdate"
+            case .controlPlaneEgressUpdate: return "ControlPlaneEgressUpdate"
+            case .controlPlaneScalingConfigUpdate: return "ControlPlaneScalingConfigUpdate"
+            case .deletionProtectionUpdate: return "DeletionProtectionUpdate"
             case .disassociateIdentityProviderConfig: return "DisassociateIdentityProviderConfig"
             case .endpointAccessUpdate: return "EndpointAccessUpdate"
             case .loggingUpdate: return "LoggingUpdate"
+            case .remoteNetworkConfigUpdate: return "RemoteNetworkConfigUpdate"
             case .upgradePolicyUpdate: return "UpgradePolicyUpdate"
+            case .vendedLogsUpdate: return "VendedLogsUpdate"
+            case .versionRollback: return "VersionRollback"
             case .versionUpdate: return "VersionUpdate"
             case .vpcConfigUpdate: return "VpcConfigUpdate"
             case .zonalShiftConfigUpdate: return "ZonalShiftConfigUpdate"
@@ -1387,6 +1105,8 @@ extension EKSClientTypes {
 
     /// An object representing an asynchronous update.
     public struct Update: Swift.Sendable {
+        /// The latest cancellation information for the update. This field is present only if any cancellation is attempted for the update.
+        public var cancellation: EKSClientTypes.Cancellation?
         /// The Unix epoch timestamp at object creation.
         public var createdAt: Foundation.Date?
         /// Any errors associated with a Failed update.
@@ -1401,14 +1121,15 @@ extension EKSClientTypes {
         public var type: EKSClientTypes.UpdateType?
 
         public init(
+            cancellation: EKSClientTypes.Cancellation? = nil,
             createdAt: Foundation.Date? = nil,
             errors: [EKSClientTypes.ErrorDetail]? = nil,
             id: Swift.String? = nil,
             params: [EKSClientTypes.UpdateParam]? = nil,
             status: EKSClientTypes.UpdateStatus? = nil,
             type: EKSClientTypes.UpdateType? = nil
-        )
-        {
+        ) {
+            self.cancellation = cancellation
             self.createdAt = createdAt
             self.errors = errors
             self.id = id
@@ -1419,14 +1140,1093 @@ extension EKSClientTypes {
     }
 }
 
+public struct ActivateCertificateAuthorityOutput: Swift.Sendable {
+    /// Summary information about the certificate authority that is being activated.
+    public var certificateAuthority: EKSClientTypes.CertificateAuthoritySummary?
+    /// An object representing the asynchronous update that promotes the certificate authority to be the cluster's signer.
+    public var update: EKSClientTypes.Update?
+
+    public init(
+        certificateAuthority: EKSClientTypes.CertificateAuthoritySummary? = nil,
+        update: EKSClientTypes.Update? = nil
+    ) {
+        self.certificateAuthority = certificateAuthority
+        self.update = update
+    }
+}
+
+extension EKSClientTypes {
+
+    /// Identifies the certificate authority that is currently signing certificates for the cluster.
+    public struct ActiveCertificateAuthority: Swift.Sendable {
+        /// The entity that activated the current signing certificate authority, either CUSTOMER or EKS.
+        public var activatedBy: EKSClientTypes.CertificateAuthorityActivatedBy?
+        /// The unique identifier of the certificate authority that is currently signing certificates for the cluster.
+        public var id: Swift.String?
+
+        public init(
+            activatedBy: EKSClientTypes.CertificateAuthorityActivatedBy? = nil,
+            id: Swift.String? = nil
+        ) {
+            self.activatedBy = activatedBy
+            self.id = id
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    public enum AddonIssueCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case accessDenied
+        case addonPermissionFailure
+        case addonSubscriptionNeeded
+        case admissionRequestDenied
+        case clusterUnreachable
+        case configurationConflict
+        case insufficientNumberOfReplicas
+        case internalFailure
+        case k8sResourceNotFound
+        case unsupportedAddonModification
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AddonIssueCode] {
+            return [
+                .accessDenied,
+                .addonPermissionFailure,
+                .addonSubscriptionNeeded,
+                .admissionRequestDenied,
+                .clusterUnreachable,
+                .configurationConflict,
+                .insufficientNumberOfReplicas,
+                .internalFailure,
+                .k8sResourceNotFound,
+                .unsupportedAddonModification
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .accessDenied: return "AccessDenied"
+            case .addonPermissionFailure: return "AddonPermissionFailure"
+            case .addonSubscriptionNeeded: return "AddonSubscriptionNeeded"
+            case .admissionRequestDenied: return "AdmissionRequestDenied"
+            case .clusterUnreachable: return "ClusterUnreachable"
+            case .configurationConflict: return "ConfigurationConflict"
+            case .insufficientNumberOfReplicas: return "InsufficientNumberOfReplicas"
+            case .internalFailure: return "InternalFailure"
+            case .k8sResourceNotFound: return "K8sResourceNotFound"
+            case .unsupportedAddonModification: return "UnsupportedAddonModification"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// An issue related to an add-on.
+    public struct AddonIssue: Swift.Sendable {
+        /// A code that describes the type of issue.
+        public var code: EKSClientTypes.AddonIssueCode?
+        /// A message that provides details about the issue and what might cause it.
+        public var message: Swift.String?
+        /// The resource IDs of the issue.
+        public var resourceIds: [Swift.String]?
+
+        public init(
+            code: EKSClientTypes.AddonIssueCode? = nil,
+            message: Swift.String? = nil,
+            resourceIds: [Swift.String]? = nil
+        ) {
+            self.code = code
+            self.message = message
+            self.resourceIds = resourceIds
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// The health of the add-on.
+    public struct AddonHealth: Swift.Sendable {
+        /// An object representing the health issues for an add-on.
+        public var issues: [EKSClientTypes.AddonIssue]?
+
+        public init(
+            issues: [EKSClientTypes.AddonIssue]? = nil
+        ) {
+            self.issues = issues
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// Information about an Amazon EKS add-on from the Amazon Web Services Marketplace.
+    public struct MarketplaceInformation: Swift.Sendable {
+        /// The product ID from the Amazon Web Services Marketplace.
+        public var productId: Swift.String?
+        /// The product URL from the Amazon Web Services Marketplace.
+        public var productUrl: Swift.String?
+
+        public init(
+            productId: Swift.String? = nil,
+            productUrl: Swift.String? = nil
+        ) {
+            self.productId = productId
+            self.productUrl = productUrl
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// The namespace configuration response object containing information about the namespace where an addon is installed.
+    public struct AddonNamespaceConfigResponse: Swift.Sendable {
+        /// The name of the Kubernetes namespace where the addon is installed.
+        public var namespace: Swift.String?
+
+        public init(
+            namespace: Swift.String? = nil
+        ) {
+            self.namespace = namespace
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    public enum AddonStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case active
+        case createFailed
+        case creating
+        case degraded
+        case deleteFailed
+        case deleting
+        case updateFailed
+        case updating
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AddonStatus] {
+            return [
+                .active,
+                .createFailed,
+                .creating,
+                .degraded,
+                .deleteFailed,
+                .deleting,
+                .updateFailed,
+                .updating
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "ACTIVE"
+            case .createFailed: return "CREATE_FAILED"
+            case .creating: return "CREATING"
+            case .degraded: return "DEGRADED"
+            case .deleteFailed: return "DELETE_FAILED"
+            case .deleting: return "DELETING"
+            case .updateFailed: return "UPDATE_FAILED"
+            case .updating: return "UPDATING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// An Amazon EKS add-on. For more information, see [Amazon EKS add-ons](https://docs.aws.amazon.com/eks/latest/userguide/eks-add-ons.html) in the Amazon EKS User Guide.
+    public struct Addon: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the add-on.
+        public var addonArn: Swift.String?
+        /// The name of the add-on.
+        public var addonName: Swift.String?
+        /// The version of the add-on.
+        public var addonVersion: Swift.String?
+        /// The name of your cluster.
+        public var clusterName: Swift.String?
+        /// The configuration values that you provided.
+        public var configurationValues: Swift.String?
+        /// The Unix epoch timestamp at object creation.
+        public var createdAt: Foundation.Date?
+        /// An object that represents the health of the add-on.
+        public var health: EKSClientTypes.AddonHealth?
+        /// Information about an Amazon EKS add-on from the Amazon Web Services Marketplace.
+        public var marketplaceInformation: EKSClientTypes.MarketplaceInformation?
+        /// The Unix epoch timestamp for the last modification to the object.
+        public var modifiedAt: Foundation.Date?
+        /// The namespace configuration for the addon. This specifies the Kubernetes namespace where the addon is installed.
+        public var namespaceConfig: EKSClientTypes.AddonNamespaceConfigResponse?
+        /// The owner of the add-on.
+        public var owner: Swift.String?
+        /// An array of EKS Pod Identity associations owned by the add-on. Each association maps a role to a service account in a namespace in the cluster. For more information, see [Attach an IAM Role to an Amazon EKS add-on using EKS Pod Identity](https://docs.aws.amazon.com/eks/latest/userguide/add-ons-iam.html) in the Amazon EKS User Guide.
+        public var podIdentityAssociations: [Swift.String]?
+        /// The publisher of the add-on.
+        public var publisher: Swift.String?
+        /// The Amazon Resource Name (ARN) of the IAM role that's bound to the Kubernetes ServiceAccount object that the add-on uses.
+        public var serviceAccountRoleArn: Swift.String?
+        /// The status of the add-on.
+        public var status: EKSClientTypes.AddonStatus?
+        /// Metadata that assists with categorization and organization. Each tag consists of a key and an optional value. You define both. Tags don't propagate to any other cluster or Amazon Web Services resources.
+        public var tags: [Swift.String: Swift.String]?
+
+        public init(
+            addonArn: Swift.String? = nil,
+            addonName: Swift.String? = nil,
+            addonVersion: Swift.String? = nil,
+            clusterName: Swift.String? = nil,
+            configurationValues: Swift.String? = nil,
+            createdAt: Foundation.Date? = nil,
+            health: EKSClientTypes.AddonHealth? = nil,
+            marketplaceInformation: EKSClientTypes.MarketplaceInformation? = nil,
+            modifiedAt: Foundation.Date? = nil,
+            namespaceConfig: EKSClientTypes.AddonNamespaceConfigResponse? = nil,
+            owner: Swift.String? = nil,
+            podIdentityAssociations: [Swift.String]? = nil,
+            publisher: Swift.String? = nil,
+            serviceAccountRoleArn: Swift.String? = nil,
+            status: EKSClientTypes.AddonStatus? = nil,
+            tags: [Swift.String: Swift.String]? = nil
+        ) {
+            self.addonArn = addonArn
+            self.addonName = addonName
+            self.addonVersion = addonVersion
+            self.clusterName = clusterName
+            self.configurationValues = configurationValues
+            self.createdAt = createdAt
+            self.health = health
+            self.marketplaceInformation = marketplaceInformation
+            self.modifiedAt = modifiedAt
+            self.namespaceConfig = namespaceConfig
+            self.owner = owner
+            self.podIdentityAssociations = podIdentityAssociations
+            self.publisher = publisher
+            self.serviceAccountRoleArn = serviceAccountRoleArn
+            self.status = status
+            self.tags = tags
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// The summary information about the Amazon EKS add-on compatibility for the next Kubernetes version for an insight check in the UPGRADE_READINESS category.
+    public struct AddonCompatibilityDetail: Swift.Sendable {
+        /// The list of compatible Amazon EKS add-on versions for the next Kubernetes version.
+        public var compatibleVersions: [Swift.String]?
+        /// The name of the Amazon EKS add-on.
+        public var name: Swift.String?
+
+        public init(
+            compatibleVersions: [Swift.String]? = nil,
+            name: Swift.String? = nil
+        ) {
+            self.compatibleVersions = compatibleVersions
+            self.name = name
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// Compatibility information.
+    public struct Compatibility: Swift.Sendable {
+        /// The supported Kubernetes version of the cluster.
+        public var clusterVersion: Swift.String?
+        /// The supported default version.
+        public var defaultVersion: Swift.Bool
+        /// The supported compute platform.
+        public var platformVersions: [Swift.String]?
+
+        public init(
+            clusterVersion: Swift.String? = nil,
+            defaultVersion: Swift.Bool = false,
+            platformVersions: [Swift.String]? = nil
+        ) {
+            self.clusterVersion = clusterVersion
+            self.defaultVersion = defaultVersion
+            self.platformVersions = platformVersions
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// Information about an add-on version.
+    public struct AddonVersionInfo: Swift.Sendable {
+        /// The version of the add-on.
+        public var addonVersion: Swift.String?
+        /// The architectures that the version supports.
+        public var architecture: [Swift.String]?
+        /// An object representing the compatibilities of a version.
+        public var compatibilities: [EKSClientTypes.Compatibility]?
+        /// Indicates the compute type of the add-on version.
+        public var computeTypes: [Swift.String]?
+        /// Whether the add-on requires configuration.
+        public var requiresConfiguration: Swift.Bool
+        /// Indicates if the add-on requires IAM Permissions to operate, such as networking permissions.
+        public var requiresIamPermissions: Swift.Bool
+
+        public init(
+            addonVersion: Swift.String? = nil,
+            architecture: [Swift.String]? = nil,
+            compatibilities: [EKSClientTypes.Compatibility]? = nil,
+            computeTypes: [Swift.String]? = nil,
+            requiresConfiguration: Swift.Bool = false,
+            requiresIamPermissions: Swift.Bool = false
+        ) {
+            self.addonVersion = addonVersion
+            self.architecture = architecture
+            self.compatibilities = compatibilities
+            self.computeTypes = computeTypes
+            self.requiresConfiguration = requiresConfiguration
+            self.requiresIamPermissions = requiresIamPermissions
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// Information about an add-on.
+    public struct AddonInfo: Swift.Sendable {
+        /// The name of the add-on.
+        public var addonName: Swift.String?
+        /// An object representing information about available add-on versions and compatible Kubernetes versions.
+        public var addonVersions: [EKSClientTypes.AddonVersionInfo]?
+        /// The default Kubernetes namespace where this addon is typically installed if no custom namespace is specified.
+        public var defaultNamespace: Swift.String?
+        /// Information about the add-on from the Amazon Web Services Marketplace.
+        public var marketplaceInformation: EKSClientTypes.MarketplaceInformation?
+        /// The owner of the add-on.
+        public var owner: Swift.String?
+        /// The publisher of the add-on.
+        public var publisher: Swift.String?
+        /// The type of the add-on.
+        public var type: Swift.String?
+
+        public init(
+            addonName: Swift.String? = nil,
+            addonVersions: [EKSClientTypes.AddonVersionInfo]? = nil,
+            defaultNamespace: Swift.String? = nil,
+            marketplaceInformation: EKSClientTypes.MarketplaceInformation? = nil,
+            owner: Swift.String? = nil,
+            publisher: Swift.String? = nil,
+            type: Swift.String? = nil
+        ) {
+            self.addonName = addonName
+            self.addonVersions = addonVersions
+            self.defaultNamespace = defaultNamespace
+            self.marketplaceInformation = marketplaceInformation
+            self.owner = owner
+            self.publisher = publisher
+            self.type = type
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// The namespace configuration request object for specifying a custom namespace when creating an addon.
+    public struct AddonNamespaceConfigRequest: Swift.Sendable {
+        /// The name of the Kubernetes namespace to install the addon in. Must be a valid RFC 1123 DNS label.
+        public var namespace: Swift.String?
+
+        public init(
+            namespace: Swift.String? = nil
+        ) {
+            self.namespace = namespace
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// A type of EKS Pod Identity association owned by an Amazon EKS add-on. Each association maps a role to a service account in a namespace in the cluster. For more information, see [Attach an IAM Role to an Amazon EKS add-on using EKS Pod Identity](https://docs.aws.amazon.com/eks/latest/userguide/add-ons-iam.html) in the Amazon EKS User Guide.
+    public struct AddonPodIdentityAssociations: Swift.Sendable {
+        /// The ARN of an IAM Role.
+        /// This member is required.
+        public var roleArn: Swift.String?
+        /// The name of a Kubernetes Service Account.
+        /// This member is required.
+        public var serviceAccount: Swift.String?
+
+        public init(
+            roleArn: Swift.String? = nil,
+            serviceAccount: Swift.String? = nil
+        ) {
+            self.roleArn = roleArn
+            self.serviceAccount = serviceAccount
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// Information about how to configure IAM for an add-on.
+    public struct AddonPodIdentityConfiguration: Swift.Sendable {
+        /// A suggested IAM Policy for the add-on.
+        public var recommendedManagedPolicies: [Swift.String]?
+        /// The Kubernetes Service Account name used by the add-on.
+        public var serviceAccount: Swift.String?
+
+        public init(
+            recommendedManagedPolicies: [Swift.String]? = nil,
+            serviceAccount: Swift.String? = nil
+        ) {
+            self.recommendedManagedPolicies = recommendedManagedPolicies
+            self.serviceAccount = serviceAccount
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// A constraint specifying the allowed values for a parameter.
+    public struct AllowedValuesConstraint: Swift.Sendable {
+        /// The list of allowed values.
+        public var allowedValues: [Swift.String]?
+
+        public init(
+            allowedValues: [Swift.String]? = nil
+        ) {
+            self.allowedValues = allowedValues
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    public enum AMITypes: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case al2023Arm64Nvidia
+        case al2023Arm64Standard
+        case al2023X8664Neuron
+        case al2023X8664Nvidia
+        case al2023X8664Standard
+        case al2Arm64
+        case al2X8664
+        case al2X8664Gpu
+        case bottlerocketArm64
+        case bottlerocketArm64Fips
+        case bottlerocketArm64Nvidia
+        case bottlerocketArm64NvidiaFips
+        case bottlerocketX8664
+        case bottlerocketX8664Fips
+        case bottlerocketX8664Nvidia
+        case bottlerocketX8664NvidiaFips
+        case custom
+        case windowsCore2019X8664
+        case windowsCore2022X8664
+        case windowsCore2025X8664
+        case windowsFull2019X8664
+        case windowsFull2022X8664
+        case windowsFull2025X8664
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AMITypes] {
+            return [
+                .al2023Arm64Nvidia,
+                .al2023Arm64Standard,
+                .al2023X8664Neuron,
+                .al2023X8664Nvidia,
+                .al2023X8664Standard,
+                .al2Arm64,
+                .al2X8664,
+                .al2X8664Gpu,
+                .bottlerocketArm64,
+                .bottlerocketArm64Fips,
+                .bottlerocketArm64Nvidia,
+                .bottlerocketArm64NvidiaFips,
+                .bottlerocketX8664,
+                .bottlerocketX8664Fips,
+                .bottlerocketX8664Nvidia,
+                .bottlerocketX8664NvidiaFips,
+                .custom,
+                .windowsCore2019X8664,
+                .windowsCore2022X8664,
+                .windowsCore2025X8664,
+                .windowsFull2019X8664,
+                .windowsFull2022X8664,
+                .windowsFull2025X8664
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .al2023Arm64Nvidia: return "AL2023_ARM_64_NVIDIA"
+            case .al2023Arm64Standard: return "AL2023_ARM_64_STANDARD"
+            case .al2023X8664Neuron: return "AL2023_x86_64_NEURON"
+            case .al2023X8664Nvidia: return "AL2023_x86_64_NVIDIA"
+            case .al2023X8664Standard: return "AL2023_x86_64_STANDARD"
+            case .al2Arm64: return "AL2_ARM_64"
+            case .al2X8664: return "AL2_x86_64"
+            case .al2X8664Gpu: return "AL2_x86_64_GPU"
+            case .bottlerocketArm64: return "BOTTLEROCKET_ARM_64"
+            case .bottlerocketArm64Fips: return "BOTTLEROCKET_ARM_64_FIPS"
+            case .bottlerocketArm64Nvidia: return "BOTTLEROCKET_ARM_64_NVIDIA"
+            case .bottlerocketArm64NvidiaFips: return "BOTTLEROCKET_ARM_64_NVIDIA_FIPS"
+            case .bottlerocketX8664: return "BOTTLEROCKET_x86_64"
+            case .bottlerocketX8664Fips: return "BOTTLEROCKET_x86_64_FIPS"
+            case .bottlerocketX8664Nvidia: return "BOTTLEROCKET_x86_64_NVIDIA"
+            case .bottlerocketX8664NvidiaFips: return "BOTTLEROCKET_x86_64_NVIDIA_FIPS"
+            case .custom: return "CUSTOM"
+            case .windowsCore2019X8664: return "WINDOWS_CORE_2019_x86_64"
+            case .windowsCore2022X8664: return "WINDOWS_CORE_2022_x86_64"
+            case .windowsCore2025X8664: return "WINDOWS_CORE_2025_x86_64"
+            case .windowsFull2019X8664: return "WINDOWS_FULL_2019_x86_64"
+            case .windowsFull2022X8664: return "WINDOWS_FULL_2022_x86_64"
+            case .windowsFull2025X8664: return "WINDOWS_FULL_2025_x86_64"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// Configuration for integrating Argo CD with IAM Identity CenterIAM; Identity Center. This allows you to use your organization's identity provider for authentication to Argo CD.
+    public struct ArgoCdAwsIdcConfigRequest: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the IAM Identity CenterIAM; Identity Center instance to use for authentication.
+        /// This member is required.
+        public var idcInstanceArn: Swift.String?
+        /// The Region where your IAM Identity CenterIAM; Identity Center instance is located.
+        public var idcRegion: Swift.String?
+
+        public init(
+            idcInstanceArn: Swift.String? = nil,
+            idcRegion: Swift.String? = nil
+        ) {
+            self.idcInstanceArn = idcInstanceArn
+            self.idcRegion = idcRegion
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// The response object containing IAM Identity CenterIAM; Identity Center configuration details for an Argo CD capability.
+    public struct ArgoCdAwsIdcConfigResponse: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the IAM Identity CenterIAM; Identity Center instance used for authentication.
+        public var idcInstanceArn: Swift.String?
+        /// The Amazon Resource Name (ARN) of the managed application created in IAM Identity CenterIAM; Identity Center for this Argo CD capability. This application is automatically created and managed by Amazon EKS.
+        public var idcManagedApplicationArn: Swift.String?
+        /// The Region where the IAM Identity CenterIAM; Identity Center instance is located.
+        public var idcRegion: Swift.String?
+
+        public init(
+            idcInstanceArn: Swift.String? = nil,
+            idcManagedApplicationArn: Swift.String? = nil,
+            idcRegion: Swift.String? = nil
+        ) {
+            self.idcInstanceArn = idcInstanceArn
+            self.idcManagedApplicationArn = idcManagedApplicationArn
+            self.idcRegion = idcRegion
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// Configuration for network access to the Argo CD capability's managed API server endpoint. When VPC endpoint IDs are specified, public access is blocked and the Argo CD server is only accessible through the specified VPC endpoints.
+    public struct ArgoCdNetworkAccessConfigRequest: Swift.Sendable {
+        /// A list of VPC endpoint IDs to associate with the managed Argo CD API server endpoint. Each VPC endpoint provides private connectivity from a specific VPC to the Argo CD server. You can specify multiple VPC endpoint IDs to enable access from multiple VPCs.
+        public var vpceIds: [Swift.String]?
+
+        public init(
+            vpceIds: [Swift.String]? = nil
+        ) {
+            self.vpceIds = vpceIds
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    public enum SsoIdentityType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case ssoGroup
+        case ssoUser
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SsoIdentityType] {
+            return [
+                .ssoGroup,
+                .ssoUser
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .ssoGroup: return "SSO_GROUP"
+            case .ssoUser: return "SSO_USER"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// An IAM Identity CenterIAM; Identity Center identity (user or group) that can be assigned permissions in a capability.
+    public struct SsoIdentity: Swift.Sendable {
+        /// The unique identifier of the IAM Identity CenterIAM; Identity Center user or group.
+        /// This member is required.
+        public var id: Swift.String?
+        /// The type of identity. Valid values are SSO_USER or SSO_GROUP.
+        /// This member is required.
+        public var type: EKSClientTypes.SsoIdentityType?
+
+        public init(
+            id: Swift.String? = nil,
+            type: EKSClientTypes.SsoIdentityType? = nil
+        ) {
+            self.id = id
+            self.type = type
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    public enum ArgoCdRole: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case admin
+        case editor
+        case viewer
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ArgoCdRole] {
+            return [
+                .admin,
+                .editor,
+                .viewer
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .admin: return "ADMIN"
+            case .editor: return "EDITOR"
+            case .viewer: return "VIEWER"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// A mapping between an Argo CD role and IAM Identity CenterIAM; Identity Center identities. This defines which users or groups have specific permissions in Argo CD.
+    public struct ArgoCdRoleMapping: Swift.Sendable {
+        /// A list of IAM Identity CenterIAM; Identity Center identities (users or groups) that should be assigned this Argo CD role.
+        /// This member is required.
+        public var identities: [EKSClientTypes.SsoIdentity]?
+        /// The Argo CD role to assign. Valid values are:
+        ///
+        /// * ADMIN – Full administrative access to Argo CD.
+        ///
+        /// * EDITOR – Edit access to Argo CD resources.
+        ///
+        /// * VIEWER – Read-only access to Argo CD resources.
+        /// This member is required.
+        public var role: EKSClientTypes.ArgoCdRole?
+
+        public init(
+            identities: [EKSClientTypes.SsoIdentity]? = nil,
+            role: EKSClientTypes.ArgoCdRole? = nil
+        ) {
+            self.identities = identities
+            self.role = role
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// Configuration settings for an Argo CD capability. This includes the Kubernetes namespace, IAM Identity CenterIAM; Identity Center integration, RBAC role mappings, and network access configuration.
+    public struct ArgoCdConfigRequest: Swift.Sendable {
+        /// Configuration for IAM Identity CenterIAM; Identity Center integration. When configured, users can authenticate to Argo CD using their IAM Identity CenterIAM; Identity Center credentials.
+        /// This member is required.
+        public var awsIdc: EKSClientTypes.ArgoCdAwsIdcConfigRequest?
+        /// An optional prefix used to construct the hostname of the Argo CD server endpoint. If not specified, Amazon EKS automatically generates the endpoint. This value can't be changed after the capability is created.
+        public var endpointPrefix: Swift.String?
+        /// The Kubernetes namespace where Argo CD resources will be created. If not specified, the default namespace is used.
+        public var namespace: Swift.String?
+        /// Configuration for network access to the Argo CD capability's managed API server endpoint. By default, the Argo CD server is accessible via a public endpoint. You can optionally specify one or more VPC endpoint IDs to enable private connectivity from your VPCs. When VPC endpoints are configured, public access is blocked and the Argo CD server is only accessible through the specified VPC endpoints.
+        public var networkAccess: EKSClientTypes.ArgoCdNetworkAccessConfigRequest?
+        /// A list of role mappings that define which IAM Identity CenterIAM; Identity Center users or groups have which Argo CD roles. Each mapping associates an Argo CD role (ADMIN, EDITOR, or VIEWER) with one or more IAM Identity CenterIAM; Identity Center identities.
+        public var rbacRoleMappings: [EKSClientTypes.ArgoCdRoleMapping]?
+
+        public init(
+            awsIdc: EKSClientTypes.ArgoCdAwsIdcConfigRequest? = nil,
+            endpointPrefix: Swift.String? = nil,
+            namespace: Swift.String? = nil,
+            networkAccess: EKSClientTypes.ArgoCdNetworkAccessConfigRequest? = nil,
+            rbacRoleMappings: [EKSClientTypes.ArgoCdRoleMapping]? = nil
+        ) {
+            self.awsIdc = awsIdc
+            self.endpointPrefix = endpointPrefix
+            self.namespace = namespace
+            self.networkAccess = networkAccess
+            self.rbacRoleMappings = rbacRoleMappings
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// The response object containing network access configuration for the Argo CD capability's managed API server endpoint. If VPC endpoint IDs are present, public access is blocked and the Argo CD server is only accessible through the specified VPC endpoints.
+    public struct ArgoCdNetworkAccessConfigResponse: Swift.Sendable {
+        /// The list of VPC endpoint IDs associated with the managed Argo CD API server endpoint. Each VPC endpoint provides private connectivity from a specific VPC to the Argo CD server.
+        public var vpceIds: [Swift.String]?
+
+        public init(
+            vpceIds: [Swift.String]? = nil
+        ) {
+            self.vpceIds = vpceIds
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// The response object containing Argo CD configuration details, including the server URL that you use to access the Argo CD web interface and API.
+    public struct ArgoCdConfigResponse: Swift.Sendable {
+        /// The IAM Identity CenterIAM; Identity Center integration configuration.
+        public var awsIdc: EKSClientTypes.ArgoCdAwsIdcConfigResponse?
+        /// The prefix that was configured for the hostname of the Argo CD server endpoint when the capability was created.
+        public var endpointPrefix: Swift.String?
+        /// The Kubernetes namespace where Argo CD resources are monitored by your Argo CD Capability.
+        public var namespace: Swift.String?
+        /// The network access configuration for the Argo CD capability's managed API server endpoint. If VPC endpoint IDs are specified, public access is blocked and the Argo CD server is only accessible through the specified VPC endpoints.
+        public var networkAccess: EKSClientTypes.ArgoCdNetworkAccessConfigResponse?
+        /// The list of role mappings that define which IAM Identity CenterIAM; Identity Center users or groups have which Argo CD roles.
+        public var rbacRoleMappings: [EKSClientTypes.ArgoCdRoleMapping]?
+        /// The URL of the Argo CD server. Use this URL to access the Argo CD web interface and API.
+        public var serverUrl: Swift.String?
+
+        public init(
+            awsIdc: EKSClientTypes.ArgoCdAwsIdcConfigResponse? = nil,
+            endpointPrefix: Swift.String? = nil,
+            namespace: Swift.String? = nil,
+            networkAccess: EKSClientTypes.ArgoCdNetworkAccessConfigResponse? = nil,
+            rbacRoleMappings: [EKSClientTypes.ArgoCdRoleMapping]? = nil,
+            serverUrl: Swift.String? = nil
+        ) {
+            self.awsIdc = awsIdc
+            self.endpointPrefix = endpointPrefix
+            self.namespace = namespace
+            self.networkAccess = networkAccess
+            self.rbacRoleMappings = rbacRoleMappings
+            self.serverUrl = serverUrl
+        }
+    }
+}
+
+/// The request is invalid given the state of the cluster. Check the state of the cluster and the associated operations.
+public struct InvalidRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// The request is invalid given the state of the add-on name. Check the state of the cluster and the associated operations.
+        public internal(set) var addonName: Swift.String? = nil
+        /// The Amazon EKS cluster associated with the exception.
+        public internal(set) var clusterName: Swift.String? = nil
+        /// The Amazon EKS add-on name associated with the exception.
+        public internal(set) var message: Swift.String? = nil
+        /// The Amazon EKS managed node group associated with the exception.
+        public internal(set) var nodegroupName: Swift.String? = nil
+        /// The Amazon EKS subscription ID with the exception.
+        public internal(set) var subscriptionId: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "InvalidRequestException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        addonName: Swift.String? = nil,
+        clusterName: Swift.String? = nil,
+        message: Swift.String? = nil,
+        nodegroupName: Swift.String? = nil,
+        subscriptionId: Swift.String? = nil
+    ) {
+        self.properties.addonName = addonName
+        self.properties.clusterName = clusterName
+        self.properties.message = message
+        self.properties.nodegroupName = nodegroupName
+        self.properties.subscriptionId = subscriptionId
+    }
+}
+
+public struct AssociateAccessPolicyInput: Swift.Sendable {
+    /// The scope for the AccessPolicy. You can scope access policies to an entire cluster or to specific Kubernetes namespaces.
+    /// This member is required.
+    public var accessScope: EKSClientTypes.AccessScope?
+    /// The name of your cluster.
+    /// This member is required.
+    public var clusterName: Swift.String?
+    /// The ARN of the AccessPolicy that you're associating. For a list of ARNs, use ListAccessPolicies.
+    /// This member is required.
+    public var policyArn: Swift.String?
+    /// The Amazon Resource Name (ARN) of the IAM user or role for the AccessEntry that you're associating the access policy to.
+    /// This member is required.
+    public var principalArn: Swift.String?
+
+    public init(
+        accessScope: EKSClientTypes.AccessScope? = nil,
+        clusterName: Swift.String? = nil,
+        policyArn: Swift.String? = nil,
+        principalArn: Swift.String? = nil
+    ) {
+        self.accessScope = accessScope
+        self.clusterName = clusterName
+        self.policyArn = policyArn
+        self.principalArn = principalArn
+    }
+}
+
+extension EKSClientTypes {
+
+    /// An access policy association.
+    public struct AssociatedAccessPolicy: Swift.Sendable {
+        /// The scope of the access policy.
+        public var accessScope: EKSClientTypes.AccessScope?
+        /// The date and time the AccessPolicy was associated with an AccessEntry.
+        public var associatedAt: Foundation.Date?
+        /// The Unix epoch timestamp for the last modification to the object.
+        public var modifiedAt: Foundation.Date?
+        /// The ARN of the AccessPolicy.
+        public var policyArn: Swift.String?
+
+        public init(
+            accessScope: EKSClientTypes.AccessScope? = nil,
+            associatedAt: Foundation.Date? = nil,
+            modifiedAt: Foundation.Date? = nil,
+            policyArn: Swift.String? = nil
+        ) {
+            self.accessScope = accessScope
+            self.associatedAt = associatedAt
+            self.modifiedAt = modifiedAt
+            self.policyArn = policyArn
+        }
+    }
+}
+
+public struct AssociateAccessPolicyOutput: Swift.Sendable {
+    /// The AccessPolicy and scope associated to the AccessEntry.
+    public var associatedAccessPolicy: EKSClientTypes.AssociatedAccessPolicy?
+    /// The name of your cluster.
+    public var clusterName: Swift.String?
+    /// The ARN of the IAM principal for the AccessEntry.
+    public var principalArn: Swift.String?
+
+    public init(
+        associatedAccessPolicy: EKSClientTypes.AssociatedAccessPolicy? = nil,
+        clusterName: Swift.String? = nil,
+        principalArn: Swift.String? = nil
+    ) {
+        self.associatedAccessPolicy = associatedAccessPolicy
+        self.clusterName = clusterName
+        self.principalArn = principalArn
+    }
+}
+
+/// These errors are usually caused by a client action. Actions can include using an action or resource on behalf of an [IAM principal](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_terms-and-concepts.html) that doesn't have permissions to use the action or resource or specifying an identifier that is not valid.
+public struct ClientException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// The Amazon EKS add-on name associated with the exception.
+        public internal(set) var addonName: Swift.String? = nil
+        /// The Amazon EKS cluster associated with the exception.
+        public internal(set) var clusterName: Swift.String? = nil
+        /// These errors are usually caused by a client action. Actions can include using an action or resource on behalf of an [IAM principal](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_terms-and-concepts.html) that doesn't have permissions to use the action or resource or specifying an identifier that is not valid.
+        public internal(set) var message: Swift.String? = nil
+        /// The Amazon EKS managed node group associated with the exception.
+        public internal(set) var nodegroupName: Swift.String? = nil
+        /// The Amazon EKS subscription ID with the exception.
+        public internal(set) var subscriptionId: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ClientException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        addonName: Swift.String? = nil,
+        clusterName: Swift.String? = nil,
+        message: Swift.String? = nil,
+        nodegroupName: Swift.String? = nil,
+        subscriptionId: Swift.String? = nil
+    ) {
+        self.properties.addonName = addonName
+        self.properties.clusterName = clusterName
+        self.properties.message = message
+        self.properties.nodegroupName = nodegroupName
+        self.properties.subscriptionId = subscriptionId
+    }
+}
+
+/// The specified resource is in use.
+public struct ResourceInUseException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// The specified add-on name is in use.
+        public internal(set) var addonName: Swift.String? = nil
+        /// The Amazon EKS cluster associated with the exception.
+        public internal(set) var clusterName: Swift.String? = nil
+        /// The Amazon EKS message associated with the exception.
+        public internal(set) var message: Swift.String? = nil
+        /// The Amazon EKS managed node group associated with the exception.
+        public internal(set) var nodegroupName: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ResourceInUseException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        addonName: Swift.String? = nil,
+        clusterName: Swift.String? = nil,
+        message: Swift.String? = nil,
+        nodegroupName: Swift.String? = nil
+    ) {
+        self.properties.addonName = addonName
+        self.properties.clusterName = clusterName
+        self.properties.message = message
+        self.properties.nodegroupName = nodegroupName
+    }
+}
+
+/// The request or operation couldn't be performed because a service is throttling requests.
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// The Amazon EKS cluster associated with the exception.
+        public internal(set) var clusterName: Swift.String? = nil
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ThrottlingException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        clusterName: Swift.String? = nil,
+        message: Swift.String? = nil
+    ) {
+        self.properties.clusterName = clusterName
+        self.properties.message = message
+    }
+}
+
+extension EKSClientTypes {
+
+    /// Identifies the Key Management Service (KMS) key used to encrypt the secrets.
+    public struct Provider: Swift.Sendable {
+        /// Amazon Resource Name (ARN) or alias of the KMS key. The KMS key must be symmetric and created in the same Amazon Web Services Region as the cluster. If the KMS key was created in a different account, the [IAM principal](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_terms-and-concepts.html) must have access to the KMS key. For more information, see [Allowing users in other accounts to use a KMS key](https://docs.aws.amazon.com/kms/latest/developerguide/key-policy-modifying-external-accounts.html) in the Key Management Service Developer Guide.
+        public var keyArn: Swift.String?
+
+        public init(
+            keyArn: Swift.String? = nil
+        ) {
+            self.keyArn = keyArn
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// The encryption configuration for the cluster.
+    public struct EncryptionConfig: Swift.Sendable {
+        /// Key Management Service (KMS) key. Either the ARN or the alias can be used.
+        public var provider: EKSClientTypes.Provider?
+        /// Amazon EKS encrypts all Kubernetes API data with envelope encryption by default for clusters running Kubernetes version 1.28 or higher, so this field no longer affects which resources are encrypted. Specifies the resources to be encrypted. The only supported value is secrets.
+        @available(*, deprecated, message: "Deprecated. Amazon EKS encrypts all Kubernetes API data by default, so this value no longer determines which resources are encrypted. API deprecated since 2025-03-05")
+        public var resources: [Swift.String]?
+
+        public init(
+            provider: EKSClientTypes.Provider? = nil,
+            resources: [Swift.String]? = nil
+        ) {
+            self.provider = provider
+            self.resources = resources
+        }
+    }
+}
+
+public struct AssociateEncryptionConfigInput: Swift.Sendable {
+    /// A unique, case-sensitive identifier that you provide to ensure the idempotency of the request.
+    public var clientRequestToken: Swift.String?
+    /// The name of your cluster.
+    /// This member is required.
+    public var clusterName: Swift.String?
+    /// The configuration you are using for encryption.
+    /// This member is required.
+    public var encryptionConfig: [EKSClientTypes.EncryptionConfig]?
+
+    public init(
+        clientRequestToken: Swift.String? = nil,
+        clusterName: Swift.String? = nil,
+        encryptionConfig: [EKSClientTypes.EncryptionConfig]? = nil
+    ) {
+        self.clientRequestToken = clientRequestToken
+        self.clusterName = clusterName
+        self.encryptionConfig = encryptionConfig
+    }
+}
+
 public struct AssociateEncryptionConfigOutput: Swift.Sendable {
     /// An object representing an asynchronous update.
     public var update: EKSClientTypes.Update?
 
     public init(
         update: EKSClientTypes.Update? = nil
-    )
-    {
+    ) {
         self.update = update
     }
 }
@@ -1464,8 +2264,7 @@ extension EKSClientTypes {
             requiredClaims: [Swift.String: Swift.String]? = nil,
             usernameClaim: Swift.String? = nil,
             usernamePrefix: Swift.String? = nil
-        )
-        {
+        ) {
             self.clientId = clientId
             self.groupsClaim = groupsClaim
             self.groupsPrefix = groupsPrefix
@@ -1495,8 +2294,7 @@ public struct AssociateIdentityProviderConfigInput: Swift.Sendable {
         clusterName: Swift.String? = nil,
         oidc: EKSClientTypes.OidcIdentityProviderConfigRequest? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.clientRequestToken = clientRequestToken
         self.clusterName = clusterName
         self.oidc = oidc
@@ -1513,8 +2311,7 @@ public struct AssociateIdentityProviderConfigOutput: Swift.Sendable {
     public init(
         tags: [Swift.String: Swift.String]? = nil,
         update: EKSClientTypes.Update? = nil
-    )
-    {
+    ) {
         self.tags = tags
         self.update = update
     }
@@ -1529,17 +2326,75 @@ extension EKSClientTypes {
 
         public init(
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.name = name
         }
     }
 }
 
-/// You have encountered a service limit on the specified resource.
-public struct ResourceLimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+/// Amazon EKS detected upgrade readiness issues. Call the [ListInsights](https://docs.aws.amazon.com/eks/latest/APIReference/API_ListInsights.html) API to view detected upgrade blocking issues. Pass the [force](https://docs.aws.amazon.com/eks/latest/APIReference/API_UpdateClusterVersion.html#API_UpdateClusterVersion_RequestBody) flag when updating to override upgrade readiness errors.
+public struct InvalidStateException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
+        /// The Amazon EKS cluster associated with the exception.
+        public internal(set) var clusterName: Swift.String? = nil
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "InvalidStateException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        clusterName: Swift.String? = nil,
+        message: Swift.String? = nil
+    ) {
+        self.properties.clusterName = clusterName
+        self.properties.message = message
+    }
+}
+
+public struct CancelUpdateInput: Swift.Sendable {
+    /// A unique, case-sensitive identifier that you provide to ensure the idempotency of the request.
+    public var clientRequestToken: Swift.String?
+    /// The name of the Amazon EKS cluster associated with the update.
+    /// This member is required.
+    public var name: Swift.String?
+    /// The ID of the update to cancel.
+    /// This member is required.
+    public var updateId: Swift.String?
+
+    public init(
+        clientRequestToken: Swift.String? = nil,
+        name: Swift.String? = nil,
+        updateId: Swift.String? = nil
+    ) {
+        self.clientRequestToken = clientRequestToken
+        self.name = name
+        self.updateId = updateId
+    }
+}
+
+public struct CancelUpdateOutput: Swift.Sendable {
+    /// The full description of the specified update.
+    public var update: EKSClientTypes.Update?
+
+    public init(
+        update: EKSClientTypes.Update? = nil
+    ) {
+        self.update = update
+    }
+}
+
+/// You have encountered a service limit on the specified resource.
+public struct ResourceLimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
         /// The Amazon EKS cluster associated with the exception.
         public internal(set) var clusterName: Swift.String? = nil
         /// The Amazon EKS message associated with the exception.
@@ -1555,17 +2410,16 @@ public struct ResourceLimitExceededException: ClientRuntime.ModeledError, AWSCli
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         clusterName: Swift.String? = nil,
         message: Swift.String? = nil,
         nodegroupName: Swift.String? = nil,
         subscriptionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.clusterName = clusterName
         self.properties.message = message
         self.properties.nodegroupName = nodegroupName
@@ -1581,12 +2435,12 @@ public struct CreateAccessEntryInput: Swift.Sendable {
     public var clusterName: Swift.String?
     /// The value for name that you've specified for kind: Group as a subject in a Kubernetes RoleBinding or ClusterRoleBinding object. Amazon EKS doesn't confirm that the value for name exists in any bindings on your cluster. You can specify one or more names. Kubernetes authorizes the principalArn of the access entry to access any cluster objects that you've specified in a Kubernetes Role or ClusterRole object that is also specified in a binding's roleRef. For more information about creating Kubernetes RoleBinding, ClusterRoleBinding, Role, or ClusterRole objects, see [Using RBAC Authorization in the Kubernetes documentation](https://kubernetes.io/docs/reference/access-authn-authz/rbac/). If you want Amazon EKS to authorize the principalArn (instead of, or in addition to Kubernetes authorizing the principalArn), you can associate one or more access policies to the access entry using AssociateAccessPolicy. If you associate any access policies, the principalARN has all permissions assigned in the associated access policies and all permissions in any Kubernetes Role or ClusterRole objects that the group names are bound to.
     public var kubernetesGroups: [Swift.String]?
-    /// The ARN of the IAM principal for the AccessEntry. You can specify one ARN for each access entry. You can't specify the same ARN in more than one access entry. This value can't be changed after access entry creation. The valid principals differ depending on the type of the access entry in the type field. The only valid ARN is IAM roles for the types of access entries for nodes: . You can use every IAM principal type for STANDARD access entries. You can't use the STS session principal type with access entries because this is a temporary principal for each session and not a permanent identity that can be assigned permissions. [IAM best practices](https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html#bp-users-federation-idp) recommend using IAM roles with temporary credentials, rather than IAM users with long-term credentials.
+    /// The ARN of the IAM principal for the AccessEntry. You can specify one ARN for each access entry. You can't specify the same ARN in more than one access entry. This value can't be changed after access entry creation. The valid principals differ depending on the type of the access entry in the type field. For STANDARD access entries, you can use every IAM principal type. For nodes (EC2 (for EKS Auto Mode), EC2_LINUX, EC2_WINDOWS, FARGATE_LINUX, and HYBRID_LINUX), the only valid ARN is IAM roles. You can't use the STS session principal type with access entries because this is a temporary principal for each session and not a permanent identity that can be assigned permissions. [IAM best practices](https://docs.aws.amazon.com/IAM/latest/UserGuide/best-practices.html#bp-users-federation-idp) recommend using IAM roles with temporary credentials, rather than IAM users with long-term credentials.
     /// This member is required.
     public var principalArn: Swift.String?
     /// Metadata that assists with categorization and organization. Each tag consists of a key and an optional value. You define both. Tags don't propagate to any other cluster or Amazon Web Services resources.
     public var tags: [Swift.String: Swift.String]?
-    /// The type of the new access entry. Valid values are Standard, FARGATE_LINUX, EC2_LINUX, and EC2_WINDOWS. If the principalArn is for an IAM role that's used for self-managed Amazon EC2 nodes, specify EC2_LINUX or EC2_WINDOWS. Amazon EKS grants the necessary permissions to the node for you. If the principalArn is for any other purpose, specify STANDARD. If you don't specify a value, Amazon EKS sets the value to STANDARD. It's unnecessary to create access entries for IAM roles used with Fargate profiles or managed Amazon EC2 nodes, because Amazon EKS creates entries in the aws-authConfigMap for the roles. You can't change this value once you've created the access entry. If you set the value to EC2_LINUX or EC2_WINDOWS, you can't specify values for kubernetesGroups, or associate an AccessPolicy to the access entry.
+    /// The type of the new access entry. Valid values are STANDARD, FARGATE_LINUX, EC2_LINUX, EC2_WINDOWS, EC2 (for EKS Auto Mode), HYBRID_LINUX, and HYPERPOD_LINUX. If the principalArn is for an IAM role that's used for self-managed Amazon EC2 nodes, specify EC2_LINUX or EC2_WINDOWS. Amazon EKS grants the necessary permissions to the node for you. If the principalArn is for any other purpose, specify STANDARD. If you don't specify a value, Amazon EKS sets the value to STANDARD. If you have the access mode of the cluster set to API_AND_CONFIG_MAP, it's unnecessary to create access entries for IAM roles used with Fargate profiles or managed Amazon EC2 nodes, because Amazon EKS creates entries in the aws-authConfigMap for the roles. You can't change this value once you've created the access entry. If you set the value to EC2_LINUX or EC2_WINDOWS, you can't specify values for kubernetesGroups, or associate an AccessPolicy to the access entry.
     public var type: Swift.String?
     /// The username to authenticate to Kubernetes with. We recommend not specifying a username and letting Amazon EKS specify it for you. For more information about the value Amazon EKS specifies for you, or constraints before specifying your own username, see [Creating access entries](https://docs.aws.amazon.com/eks/latest/userguide/access-entries.html#creating-access-entries) in the Amazon EKS User Guide.
     public var username: Swift.String?
@@ -1599,8 +2453,7 @@ public struct CreateAccessEntryInput: Swift.Sendable {
         tags: [Swift.String: Swift.String]? = nil,
         type: Swift.String? = nil,
         username: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientRequestToken = clientRequestToken
         self.clusterName = clusterName
         self.kubernetesGroups = kubernetesGroups
@@ -1617,8 +2470,7 @@ public struct CreateAccessEntryOutput: Swift.Sendable {
 
     public init(
         accessEntry: EKSClientTypes.AccessEntry? = nil
-    )
-    {
+    ) {
         self.accessEntry = accessEntry
     }
 }
@@ -1668,7 +2520,9 @@ public struct CreateAddonInput: Swift.Sendable {
     public var clusterName: Swift.String?
     /// The set of configuration values for the add-on that's created. The values that you provide are validated against the schema returned by DescribeAddonConfiguration.
     public var configurationValues: Swift.String?
-    /// An array of Pod Identity Assocations to be created. Each EKS Pod Identity association maps a Kubernetes service account to an IAM Role. For more information, see [Attach an IAM Role to an Amazon EKS add-on using Pod Identity](https://docs.aws.amazon.com/eks/latest/userguide/add-ons-iam.html) in the EKS User Guide.
+    /// The namespace configuration for the addon. If specified, this will override the default namespace for the addon.
+    public var namespaceConfig: EKSClientTypes.AddonNamespaceConfigRequest?
+    /// An array of EKS Pod Identity associations to be created. Each association maps a Kubernetes service account to an IAM role. For more information, see [Attach an IAM Role to an Amazon EKS add-on using EKS Pod Identity](https://docs.aws.amazon.com/eks/latest/userguide/add-ons-iam.html) in the Amazon EKS User Guide.
     public var podIdentityAssociations: [EKSClientTypes.AddonPodIdentityAssociations]?
     /// How to resolve field value conflicts for an Amazon EKS add-on. Conflicts are handled based on the value you choose:
     ///
@@ -1692,17 +2546,18 @@ public struct CreateAddonInput: Swift.Sendable {
         clientRequestToken: Swift.String? = nil,
         clusterName: Swift.String? = nil,
         configurationValues: Swift.String? = nil,
+        namespaceConfig: EKSClientTypes.AddonNamespaceConfigRequest? = nil,
         podIdentityAssociations: [EKSClientTypes.AddonPodIdentityAssociations]? = nil,
         resolveConflicts: EKSClientTypes.ResolveConflicts? = nil,
         serviceAccountRoleArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.addonName = addonName
         self.addonVersion = addonVersion
         self.clientRequestToken = clientRequestToken
         self.clusterName = clusterName
         self.configurationValues = configurationValues
+        self.namespaceConfig = namespaceConfig
         self.podIdentityAssociations = podIdentityAssociations
         self.resolveConflicts = resolveConflicts
         self.serviceAccountRoleArn = serviceAccountRoleArn
@@ -1716,41 +2571,415 @@ public struct CreateAddonOutput: Swift.Sendable {
 
     public init(
         addon: EKSClientTypes.Addon? = nil
-    )
-    {
+    ) {
         self.addon = addon
     }
 }
 
-/// The service is unavailable. Back off and retry the operation.
-public struct ServiceUnavailableException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+extension EKSClientTypes {
 
-    public struct Properties {
-        /// The request has failed due to a temporary failure of the server.
-        public internal(set) var message: Swift.String? = nil
+    /// Configuration settings for a capability. The structure of this object varies depending on the capability type.
+    public struct CapabilityConfigurationRequest: Swift.Sendable {
+        /// Configuration settings specific to ACK (Amazon Web Services Controllers for Kubernetes) capabilities. This field is only used when creating or updating an ACK capability.
+        public var ack: EKSClientTypes.AckConfigRequest?
+        /// Configuration settings specific to Argo CD capabilities. This field is only used when creating or updating an Argo CD capability.
+        public var argoCd: EKSClientTypes.ArgoCdConfigRequest?
+
+        public init(
+            ack: EKSClientTypes.AckConfigRequest? = nil,
+            argoCd: EKSClientTypes.ArgoCdConfigRequest? = nil
+        ) {
+            self.ack = ack
+            self.argoCd = argoCd
+        }
     }
+}
 
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "ServiceUnavailableException" }
-    public static var fault: ClientRuntime.ErrorFault { .server }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+extension EKSClientTypes {
+
+    public enum CapabilityDeletePropagationPolicy: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case retain
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [CapabilityDeletePropagationPolicy] {
+            return [
+                .retain
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .retain: return "RETAIN"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    public enum CapabilityType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case ack
+        case argocd
+        case kro
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [CapabilityType] {
+            return [
+                .ack,
+                .argocd,
+                .kro
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .ack: return "ACK"
+            case .argocd: return "ARGOCD"
+            case .kro: return "KRO"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct CreateCapabilityInput: Swift.Sendable {
+    /// A unique name for the capability. The name must be unique within your cluster and can contain alphanumeric characters, hyphens, and underscores.
+    /// This member is required.
+    public var capabilityName: Swift.String?
+    /// A unique, case-sensitive identifier that you provide to ensure the idempotency of the request. This token is valid for 24 hours after creation. If you retry a request with the same client request token and the same parameters after the original request has completed successfully, the result of the original request is returned.
+    public var clientRequestToken: Swift.String?
+    /// The name of the Amazon EKS cluster where you want to create the capability.
+    /// This member is required.
+    public var clusterName: Swift.String?
+    /// The configuration settings for the capability. The structure of this object varies depending on the capability type. For Argo CD capabilities, you can configure IAM Identity CenterIAM; Identity Center integration, RBAC role mappings, and network access settings.
+    public var configuration: EKSClientTypes.CapabilityConfigurationRequest?
+    /// Specifies how Kubernetes resources managed by the capability should be handled when the capability is deleted. Currently, the only supported value is RETAIN which retains all Kubernetes resources managed by the capability when the capability is deleted. Because resources are retained, all Kubernetes resources created by the capability should be deleted from the cluster before deleting the capability itself. After the capability is deleted, these resources become difficult to manage because the controller is no longer available.
+    /// This member is required.
+    public var deletePropagationPolicy: EKSClientTypes.CapabilityDeletePropagationPolicy?
+    /// The Amazon Resource Name (ARN) of the IAM role that the capability uses to interact with Amazon Web Services services. This role must have a trust policy that allows the EKS service principal to assume it, and it must have the necessary permissions for the capability type you're creating. For ACK capabilities, the role needs permissions to manage the resources you want to control through Kubernetes. For Argo CD capabilities, the role needs permissions to access Git repositories and Secrets Manager. For KRO capabilities, the role needs permissions based on the resources you'll be orchestrating.
+    /// This member is required.
+    public var roleArn: Swift.String?
+    /// The metadata that you apply to a resource to help you categorize and organize them. Each tag consists of a key and an optional value. You define them. The following basic restrictions apply to tags:
+    ///
+    /// * Maximum number of tags per resource – 50
+    ///
+    /// * For each resource, each tag key must be unique, and each tag key can have only one value.
+    ///
+    /// * Maximum key length – 128 Unicode characters in UTF-8
+    ///
+    /// * Maximum value length – 256 Unicode characters in UTF-8
+    ///
+    /// * If your tagging schema is used across multiple services and resources, remember that other services may have restrictions on allowed characters. Generally allowed characters are: letters, numbers, and spaces representable in UTF-8, and the following characters: + - = . _ : / @.
+    ///
+    /// * Tag keys and values are case-sensitive.
+    ///
+    /// * Do not use aws:, AWS:, or any upper or lowercase combination of such as a prefix for either keys or values as it is reserved for Amazon Web Services use. You cannot edit or delete tag keys or values with this prefix. Tags with this prefix do not count against your tags per resource limit.
+    public var tags: [Swift.String: Swift.String]?
+    /// The type of capability to create. Valid values are:
+    ///
+    /// * ACK – Amazon Web Services Controllers for Kubernetes (ACK), which lets you manage resources directly from Kubernetes.
+    ///
+    /// * ARGOCD – Argo CD for GitOps-based continuous delivery.
+    ///
+    /// * KRO – Kube Resource Orchestrator (KRO) for composing and managing custom Kubernetes resources.
+    /// This member is required.
+    public var type: EKSClientTypes.CapabilityType?
 
     public init(
-        message: Swift.String? = nil
-    )
-    {
-        self.properties.message = message
+        capabilityName: Swift.String? = nil,
+        clientRequestToken: Swift.String? = nil,
+        clusterName: Swift.String? = nil,
+        configuration: EKSClientTypes.CapabilityConfigurationRequest? = nil,
+        deletePropagationPolicy: EKSClientTypes.CapabilityDeletePropagationPolicy? = nil,
+        roleArn: Swift.String? = nil,
+        tags: [Swift.String: Swift.String]? = nil,
+        type: EKSClientTypes.CapabilityType? = nil
+    ) {
+        self.capabilityName = capabilityName
+        self.clientRequestToken = clientRequestToken
+        self.clusterName = clusterName
+        self.configuration = configuration
+        self.deletePropagationPolicy = deletePropagationPolicy
+        self.roleArn = roleArn
+        self.tags = tags
+        self.type = type
+    }
+}
+
+extension EKSClientTypes {
+
+    /// The response object containing capability configuration details.
+    public struct CapabilityConfigurationResponse: Swift.Sendable {
+        /// Configuration settings for an ACK (Amazon Web Services Controllers for Kubernetes) capability, including the cross-namespace reference setting and the list of disabled services.
+        public var ack: EKSClientTypes.AckConfigResponse?
+        /// Configuration settings for an Argo CD capability, including the server URL and other Argo CD-specific settings.
+        public var argoCd: EKSClientTypes.ArgoCdConfigResponse?
+
+        public init(
+            ack: EKSClientTypes.AckConfigResponse? = nil,
+            argoCd: EKSClientTypes.ArgoCdConfigResponse? = nil
+        ) {
+            self.ack = ack
+            self.argoCd = argoCd
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    public enum CapabilityIssueCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case accessDenied
+        case clusterUnreachable
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [CapabilityIssueCode] {
+            return [
+                .accessDenied,
+                .clusterUnreachable
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .accessDenied: return "AccessDenied"
+            case .clusterUnreachable: return "ClusterUnreachable"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// An issue affecting a capability's health or operation.
+    public struct CapabilityIssue: Swift.Sendable {
+        /// A code identifying the type of issue. This can be used to programmatically handle specific issue types.
+        public var code: EKSClientTypes.CapabilityIssueCode?
+        /// A human-readable message describing the issue and potential remediation steps.
+        public var message: Swift.String?
+
+        public init(
+            code: EKSClientTypes.CapabilityIssueCode? = nil,
+            message: Swift.String? = nil
+        ) {
+            self.code = code
+            self.message = message
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// Health information for a capability, including any issues that may be affecting its operation.
+    public struct CapabilityHealth: Swift.Sendable {
+        /// A list of issues affecting the capability. If this list is empty, the capability is healthy.
+        public var issues: [EKSClientTypes.CapabilityIssue]?
+
+        public init(
+            issues: [EKSClientTypes.CapabilityIssue]? = nil
+        ) {
+            self.issues = issues
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    public enum CapabilityStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case active
+        case createFailed
+        case creating
+        case degraded
+        case deleteFailed
+        case deleting
+        case updating
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [CapabilityStatus] {
+            return [
+                .active,
+                .createFailed,
+                .creating,
+                .degraded,
+                .deleteFailed,
+                .deleting,
+                .updating
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "ACTIVE"
+            case .createFailed: return "CREATE_FAILED"
+            case .creating: return "CREATING"
+            case .degraded: return "DEGRADED"
+            case .deleteFailed: return "DELETE_FAILED"
+            case .deleting: return "DELETING"
+            case .updating: return "UPDATING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// An object representing a managed capability in an Amazon EKS cluster. This includes all configuration, status, and health information for the capability.
+    public struct Capability: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the capability.
+        public var arn: Swift.String?
+        /// The unique name of the capability within the cluster.
+        public var capabilityName: Swift.String?
+        /// The name of the Amazon EKS cluster that contains this capability.
+        public var clusterName: Swift.String?
+        /// The configuration settings for the capability. The structure varies depending on the capability type.
+        public var configuration: EKSClientTypes.CapabilityConfigurationResponse?
+        /// The Unix epoch timestamp in seconds for when the capability was created.
+        public var createdAt: Foundation.Date?
+        /// The delete propagation policy for the capability. Currently, the only supported value is RETAIN, which keeps all resources managed by the capability when the capability is deleted.
+        public var deletePropagationPolicy: EKSClientTypes.CapabilityDeletePropagationPolicy?
+        /// Health information for the capability, including any issues that may be affecting its operation.
+        public var health: EKSClientTypes.CapabilityHealth?
+        /// The Unix epoch timestamp in seconds for when the capability was last modified.
+        public var modifiedAt: Foundation.Date?
+        /// The Amazon Resource Name (ARN) of the IAM role that the capability uses to interact with Amazon Web Services services.
+        public var roleArn: Swift.String?
+        /// The current status of the capability. Valid values include:
+        ///
+        /// * CREATING – The capability is being created.
+        ///
+        /// * ACTIVE – The capability is running and available.
+        ///
+        /// * UPDATING – The capability is being updated.
+        ///
+        /// * DELETING – The capability is being deleted.
+        ///
+        /// * CREATE_FAILED – The capability creation failed.
+        ///
+        /// * UPDATE_FAILED – The capability update failed.
+        ///
+        /// * DELETE_FAILED – The capability deletion failed.
+        public var status: EKSClientTypes.CapabilityStatus?
+        /// The metadata that you apply to a resource to help you categorize and organize them. Each tag consists of a key and an optional value. You define them. The following basic restrictions apply to tags:
+        ///
+        /// * Maximum number of tags per resource – 50
+        ///
+        /// * For each resource, each tag key must be unique, and each tag key can have only one value.
+        ///
+        /// * Maximum key length – 128 Unicode characters in UTF-8
+        ///
+        /// * Maximum value length – 256 Unicode characters in UTF-8
+        ///
+        /// * If your tagging schema is used across multiple services and resources, remember that other services may have restrictions on allowed characters. Generally allowed characters are: letters, numbers, and spaces representable in UTF-8, and the following characters: + - = . _ : / @.
+        ///
+        /// * Tag keys and values are case-sensitive.
+        ///
+        /// * Do not use aws:, AWS:, or any upper or lowercase combination of such as a prefix for either keys or values as it is reserved for Amazon Web Services use. You cannot edit or delete tag keys or values with this prefix. Tags with this prefix do not count against your tags per resource limit.
+        public var tags: [Swift.String: Swift.String]?
+        /// The type of capability. Valid values are ACK, ARGOCD, or KRO.
+        public var type: EKSClientTypes.CapabilityType?
+        /// The version of the capability software that is currently running.
+        public var version: Swift.String?
+
+        public init(
+            arn: Swift.String? = nil,
+            capabilityName: Swift.String? = nil,
+            clusterName: Swift.String? = nil,
+            configuration: EKSClientTypes.CapabilityConfigurationResponse? = nil,
+            createdAt: Foundation.Date? = nil,
+            deletePropagationPolicy: EKSClientTypes.CapabilityDeletePropagationPolicy? = nil,
+            health: EKSClientTypes.CapabilityHealth? = nil,
+            modifiedAt: Foundation.Date? = nil,
+            roleArn: Swift.String? = nil,
+            status: EKSClientTypes.CapabilityStatus? = nil,
+            tags: [Swift.String: Swift.String]? = nil,
+            type: EKSClientTypes.CapabilityType? = nil,
+            version: Swift.String? = nil
+        ) {
+            self.arn = arn
+            self.capabilityName = capabilityName
+            self.clusterName = clusterName
+            self.configuration = configuration
+            self.createdAt = createdAt
+            self.deletePropagationPolicy = deletePropagationPolicy
+            self.health = health
+            self.modifiedAt = modifiedAt
+            self.roleArn = roleArn
+            self.status = status
+            self.tags = tags
+            self.type = type
+            self.version = version
+        }
+    }
+}
+
+public struct CreateCapabilityOutput: Swift.Sendable {
+    /// An object containing information about the newly created capability, including its name, ARN, status, and configuration.
+    public var capability: EKSClientTypes.Capability?
+
+    public init(
+        capability: EKSClientTypes.Capability? = nil
+    ) {
+        self.capability = capability
+    }
+}
+
+public struct CreateCertificateAuthorityInput: Swift.Sendable {
+    /// A unique, case-sensitive identifier that you provide to ensure the idempotency of the request.
+    public var clientRequestToken: Swift.String?
+    /// The name of your cluster.
+    /// This member is required.
+    public var clusterName: Swift.String?
+
+    public init(
+        clientRequestToken: Swift.String? = nil,
+        clusterName: Swift.String? = nil
+    ) {
+        self.clientRequestToken = clientRequestToken
+        self.clusterName = clusterName
+    }
+}
+
+public struct CreateCertificateAuthorityOutput: Swift.Sendable {
+    /// Summary information about the certificate authority that was created, including its ID and initial signing and distribution status.
+    public var certificateAuthority: EKSClientTypes.CertificateAuthoritySummary?
+    /// An object representing the asynchronous update that adds the certificate authority to the cluster's trust bundle.
+    public var update: EKSClientTypes.Update?
+
+    public init(
+        certificateAuthority: EKSClientTypes.CertificateAuthoritySummary? = nil,
+        update: EKSClientTypes.Update? = nil
+    ) {
+        self.certificateAuthority = certificateAuthority
+        self.update = update
     }
 }
 
 /// At least one of your specified cluster subnets is in an Availability Zone that does not support Amazon EKS. The exception output specifies the supported Availability Zones for your account, from which you can choose subnets for your cluster.
-public struct UnsupportedAvailabilityZoneException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct UnsupportedAvailabilityZoneException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The Amazon EKS cluster associated with the exception.
         public internal(set) var clusterName: Swift.String? = nil
         /// At least one of your specified cluster subnets is in an Availability Zone that does not support Amazon EKS. The exception output specifies the supported Availability Zones for your account, from which you can choose subnets for your cluster.
@@ -1766,17 +2995,16 @@ public struct UnsupportedAvailabilityZoneException: ClientRuntime.ModeledError, 
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         clusterName: Swift.String? = nil,
         message: Swift.String? = nil,
         nodegroupName: Swift.String? = nil,
         validZones: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.properties.clusterName = clusterName
         self.properties.message = message
         self.properties.nodegroupName = nodegroupName
@@ -1796,10 +3024,187 @@ extension EKSClientTypes {
         public init(
             authenticationMode: EKSClientTypes.AuthenticationMode? = nil,
             bootstrapClusterCreatorAdminPermissions: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.authenticationMode = authenticationMode
             self.bootstrapClusterCreatorAdminPermissions = bootstrapClusterCreatorAdminPermissions
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// Request to update the configuration of the compute capability of your EKS Auto Mode cluster. For example, enable the capability. For more information, see EKS Auto Mode compute capability in the Amazon EKS User Guide.
+    public struct ComputeConfigRequest: Swift.Sendable {
+        /// Request to enable or disable the compute capability on your EKS Auto Mode cluster. If the compute capability is enabled, EKS Auto Mode will create and delete EC2 Managed Instances in your Amazon Web Services account.
+        public var enabled: Swift.Bool?
+        /// Configuration for node pools that defines the compute resources for your EKS Auto Mode cluster. For more information, see EKS Auto Mode Node Pools in the Amazon EKS User Guide.
+        public var nodePools: [Swift.String]?
+        /// The ARN of the IAM Role EKS will assign to EC2 Managed Instances in your EKS Auto Mode cluster. This value cannot be changed after the compute capability of EKS Auto Mode is enabled. For more information, see the IAM Reference in the Amazon EKS User Guide.
+        public var nodeRoleArn: Swift.String?
+
+        public init(
+            enabled: Swift.Bool? = nil,
+            nodePools: [Swift.String]? = nil,
+            nodeRoleArn: Swift.String? = nil
+        ) {
+            self.enabled = enabled
+            self.nodePools = nodePools
+            self.nodeRoleArn = nodeRoleArn
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    public enum ProvisionedControlPlaneTier: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case standard
+        case tier2xl
+        case tier4xl
+        case tier8xl
+        case tierXl
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ProvisionedControlPlaneTier] {
+            return [
+                .standard,
+                .tier2xl,
+                .tier4xl,
+                .tier8xl,
+                .tierXl
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .standard: return "standard"
+            case .tier2xl: return "tier-2xl"
+            case .tier4xl: return "tier-4xl"
+            case .tier8xl: return "tier-8xl"
+            case .tierXl: return "tier-xl"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// The control plane scaling tier configuration. For more information, see EKS Provisioned Control Plane in the Amazon EKS User Guide.
+    public struct ControlPlaneScalingConfig: Swift.Sendable {
+        /// The control plane scaling tier configuration. Available options are standard, tier-xl, tier-2xl, tier-4xl, or tier-8xl. For more information, see EKS Provisioned Control Plane in the Amazon EKS User Guide.
+        public var tier: EKSClientTypes.ProvisionedControlPlaneTier?
+
+        public init(
+            tier: EKSClientTypes.ProvisionedControlPlaneTier? = nil
+        ) {
+            self.tier = tier
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// The port range for Kubernetes NodePort services.
+    public struct ServiceNodePortRange: Swift.Sendable {
+        /// The maximum port number in the range.
+        public var maxPort: Swift.Int
+        /// The minimum port number in the range.
+        public var minPort: Swift.Int
+
+        public init(
+            maxPort: Swift.Int = 0,
+            minPort: Swift.Int = 0
+        ) {
+            self.maxPort = maxPort
+            self.minPort = minPort
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// The configuration for the Kubernetes API server on an Amazon EKS cluster.
+    public struct KubeApiServerConfigRequest: Swift.Sendable {
+        /// The duration that Kubernetes events are retained. Valid values are single-unit durations such as 30m or 1h.
+        public var eventTtl: Swift.String?
+        /// The port range for NodePort services.
+        public var serviceNodePortRange: EKSClientTypes.ServiceNodePortRange?
+
+        public init(
+            eventTtl: Swift.String? = nil,
+            serviceNodePortRange: EKSClientTypes.ServiceNodePortRange? = nil
+        ) {
+            self.eventTtl = eventTtl
+            self.serviceNodePortRange = serviceNodePortRange
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// The horizontal pod autoscaler controller configuration for the Kubernetes controller manager.
+    public struct HorizontalPodAutoscalerControllerConfigRequest: Swift.Sendable {
+        /// The interval between each sync of the horizontal pod autoscaler. Valid values are single-unit durations such as 15s or 1m.
+        public var horizontalPodAutoscalerSyncPeriod: Swift.String?
+
+        public init(
+            horizontalPodAutoscalerSyncPeriod: Swift.String? = nil
+        ) {
+            self.horizontalPodAutoscalerSyncPeriod = horizontalPodAutoscalerSyncPeriod
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// The pod garbage collection controller configuration for the Kubernetes controller manager.
+    public struct PodGcControllerConfigRequest: Swift.Sendable {
+        /// The number of terminated pods that can exist before the garbage collector starts deleting them.
+        public var terminatedPodGcThreshold: Swift.Int?
+
+        public init(
+            terminatedPodGcThreshold: Swift.Int? = nil
+        ) {
+            self.terminatedPodGcThreshold = terminatedPodGcThreshold
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// The configuration for the Kubernetes controller manager on an Amazon EKS cluster.
+    public struct KubeControllerManagerConfigRequest: Swift.Sendable {
+        /// The horizontal pod autoscaler controller configuration.
+        public var horizontalPodAutoscalerControllerConfig: EKSClientTypes.HorizontalPodAutoscalerControllerConfigRequest?
+        /// The pod garbage collection controller configuration.
+        public var podGcControllerConfig: EKSClientTypes.PodGcControllerConfigRequest?
+
+        public init(
+            horizontalPodAutoscalerControllerConfig: EKSClientTypes.HorizontalPodAutoscalerControllerConfigRequest? = nil,
+            podGcControllerConfig: EKSClientTypes.PodGcControllerConfigRequest? = nil
+        ) {
+            self.horizontalPodAutoscalerControllerConfig = horizontalPodAutoscalerControllerConfig
+            self.podGcControllerConfig = podGcControllerConfig
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// Indicates the current configuration of the load balancing capability on your EKS Auto Mode cluster. For example, if the capability is enabled or disabled. For more information, see EKS Auto Mode load balancing capability in the Amazon EKS User Guide.
+    public struct ElasticLoadBalancing: Swift.Sendable {
+        /// Indicates if the load balancing capability is enabled on your EKS Auto Mode cluster. If the load balancing capability is enabled, EKS Auto Mode will create and delete load balancers in your Amazon Web Services account.
+        public var enabled: Swift.Bool?
+
+        public init(
+            enabled: Swift.Bool? = nil
+        ) {
+            self.enabled = enabled
         }
     }
 }
@@ -1837,6 +3242,8 @@ extension EKSClientTypes {
 
     /// The Kubernetes network configuration for the cluster.
     public struct KubernetesNetworkConfigRequest: Swift.Sendable {
+        /// Request to enable or disable the load balancing capability on your EKS Auto Mode cluster. For more information, see EKS Auto Mode load balancing capability in the Amazon EKS User Guide.
+        public var elasticLoadBalancing: EKSClientTypes.ElasticLoadBalancing?
         /// Specify which IP family is used to assign Kubernetes pod and service IP addresses. If you don't specify a value, ipv4 is used by default. You can only specify an IP family when you create a cluster and can't change this value once the cluster is created. If you specify ipv6, the VPC and subnets that you specify for cluster creation must have both IPv4 and IPv6 CIDR blocks assigned to them. You can't specify ipv6 for clusters in China Regions. You can only specify ipv6 for 1.21 and later clusters that use version 1.10.1 or later of the Amazon VPC CNI add-on. If you specify ipv6, then ensure that your VPC meets the requirements listed in the considerations listed in [Assigning IPv6 addresses to pods and services](https://docs.aws.amazon.com/eks/latest/userguide/cni-ipv6.html) in the Amazon EKS User Guide. Kubernetes assigns services IPv6 addresses from the unique local address range (fc00::/7). You can't specify a custom IPv6 CIDR block. Pod addresses are assigned from the subnet's IPv6 CIDR.
         public var ipFamily: EKSClientTypes.IpFamily?
         /// Don't specify a value if you select ipv6 for ipFamily. The CIDR block to assign Kubernetes service IP addresses from. If you don't specify a block, Kubernetes assigns addresses from either the 10.100.0.0/16 or 172.20.0.0/16 CIDR blocks. We recommend that you specify a block that does not overlap with resources in other networks that are peered or connected to your VPC. The block must meet the following requirements:
@@ -1852,12 +3259,111 @@ extension EKSClientTypes {
         public var serviceIpv4Cidr: Swift.String?
 
         public init(
+            elasticLoadBalancing: EKSClientTypes.ElasticLoadBalancing? = nil,
             ipFamily: EKSClientTypes.IpFamily? = nil,
             serviceIpv4Cidr: Swift.String? = nil
-        )
-        {
+        ) {
+            self.elasticLoadBalancing = elasticLoadBalancing
             self.ipFamily = ipFamily
             self.serviceIpv4Cidr = serviceIpv4Cidr
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// A resource weight entry for the scheduler scoring strategy.
+    public struct ResourceWeight: Swift.Sendable {
+        /// The name of the resource (for example, cpu or memory).
+        public var name: Swift.String?
+        /// The weight assigned to the resource for scoring. Must be between 1 and 100.
+        public var weight: Swift.Int?
+
+        public init(
+            name: Swift.String? = nil,
+            weight: Swift.Int? = nil
+        ) {
+            self.name = name
+            self.weight = weight
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// The scoring strategy type for the NodeResourcesFit scheduler plugin.
+    public enum ScoringStrategyType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case leastAllocated
+        case mostAllocated
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ScoringStrategyType] {
+            return [
+                .leastAllocated,
+                .mostAllocated
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .leastAllocated: return "LeastAllocated"
+            case .mostAllocated: return "MostAllocated"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// The scoring strategy configuration for the NodeResourcesFit scheduler plugin.
+    public struct ScoringStrategy: Swift.Sendable {
+        /// The resource weights used for scoring nodes.
+        public var resources: [EKSClientTypes.ResourceWeight]?
+        /// The scoring strategy type. Valid values are LeastAllocated or MostAllocated.
+        public var type: EKSClientTypes.ScoringStrategyType?
+
+        public init(
+            resources: [EKSClientTypes.ResourceWeight]? = nil,
+            type: EKSClientTypes.ScoringStrategyType? = nil
+        ) {
+            self.resources = resources
+            self.type = type
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// The NodeResourcesFit plugin configuration for the Kubernetes scheduler.
+    public struct NodeResourcesFitConfig: Swift.Sendable {
+        /// The scoring strategy used to rank nodes during scheduling.
+        public var scoringStrategy: EKSClientTypes.ScoringStrategy?
+
+        public init(
+            scoringStrategy: EKSClientTypes.ScoringStrategy? = nil
+        ) {
+            self.scoringStrategy = scoringStrategy
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// The configuration for the Kubernetes scheduler on an Amazon EKS cluster.
+    public struct KubeSchedulerConfigRequest: Swift.Sendable {
+        /// The node resource fit scoring configuration for the scheduler.
+        public var nodeResourcesFit: EKSClientTypes.NodeResourcesFitConfig?
+
+        public init(
+            nodeResourcesFit: EKSClientTypes.NodeResourcesFitConfig? = nil
+        ) {
+            self.nodeResourcesFit = nodeResourcesFit
         }
     }
 }
@@ -1904,7 +3410,7 @@ extension EKSClientTypes {
 
     /// An object representing the enabled or disabled Kubernetes control plane logs for your cluster.
     public struct LogSetup: Swift.Sendable {
-        /// If a log type is enabled, that log type exports its control plane logs to CloudWatch Logs. If a log type isn't enabled, that log type doesn't export its control plane logs. Each individual log type can be enabled or disabled independently.
+        /// If a log type is enabled, that log type exports its control plane logs to CloudWatch Logs . If a log type isn't enabled, that log type doesn't export its control plane logs. Each individual log type can be enabled or disabled independently.
         public var enabled: Swift.Bool?
         /// The available cluster control plane log types.
         public var types: [EKSClientTypes.LogType]?
@@ -1912,8 +3418,7 @@ extension EKSClientTypes {
         public init(
             enabled: Swift.Bool? = nil,
             types: [EKSClientTypes.LogType]? = nil
-        )
-        {
+        ) {
             self.enabled = enabled
             self.types = types
         }
@@ -1929,9 +3434,37 @@ extension EKSClientTypes {
 
         public init(
             clusterLogging: [EKSClientTypes.LogSetup]? = nil
-        )
-        {
+        ) {
             self.clusterLogging = clusterLogging
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    public enum SpreadLevel: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case host
+        case rack
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SpreadLevel] {
+            return [
+                .host,
+                .rack
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .host: return "host"
+            case .rack: return "rack"
+            case let .sdkUnknown(s): return s
+            }
         }
     }
 }
@@ -1942,12 +3475,30 @@ extension EKSClientTypes {
     public struct ControlPlanePlacementRequest: Swift.Sendable {
         /// The name of the placement group for the Kubernetes control plane instances. This setting can't be changed after cluster creation.
         public var groupName: Swift.String?
+        /// Optional parameter to specify the placement group spread level for control plane instances. If not provided, Amazon EKS will deploy control plane instances without a placement group.
+        public var spreadLevel: EKSClientTypes.SpreadLevel?
 
         public init(
-            groupName: Swift.String? = nil
-        )
-        {
+            groupName: Swift.String? = nil,
+            spreadLevel: EKSClientTypes.SpreadLevel? = nil
+        ) {
             self.groupName = groupName
+            self.spreadLevel = spreadLevel
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// The placement configuration for the etcd instances of your local Amazon EKS cluster on an Amazon Web Services Outpost. For more information, see [Capacity considerations](https://docs.aws.amazon.com/eks/latest/userguide/eks-outposts-capacity-considerations.html) in the Amazon EKS User Guide.
+    public struct EtcdPlacementRequest: Swift.Sendable {
+        /// Optional parameter to specify the placement group spread level for etcd instances. If not provided, Amazon EKS will deploy etcd instances without a placement group.
+        public var spreadLevel: EKSClientTypes.SpreadLevel?
+
+        public init(
+            spreadLevel: EKSClientTypes.SpreadLevel? = nil
+        ) {
+            self.spreadLevel = spreadLevel
         }
     }
 }
@@ -1956,11 +3507,15 @@ extension EKSClientTypes {
 
     /// The configuration of your local Amazon EKS cluster on an Amazon Web Services Outpost. Before creating a cluster on an Outpost, review [Creating a local cluster on an Outpost](https://docs.aws.amazon.com/eks/latest/userguide/eks-outposts-local-cluster-create.html) in the Amazon EKS User Guide. This API isn't available for Amazon EKS clusters on the Amazon Web Services cloud.
     public struct OutpostConfigRequest: Swift.Sendable {
-        /// The Amazon EC2 instance type that you want to use for your local Amazon EKS cluster on Outposts. Choose an instance type based on the number of nodes that your cluster will have. For more information, see [Capacity considerations](https://docs.aws.amazon.com/eks/latest/userguide/eks-outposts-capacity-considerations.html) in the Amazon EKS User Guide. The instance type that you specify is used for all Kubernetes control plane instances. The instance type can't be changed after cluster creation. The control plane is not automatically scaled by Amazon EKS.
+        /// The Amazon EC2 instance type for the Kubernetes control plane instances of your local Amazon EKS cluster on Amazon Web Services Outposts. This instance type applies to all control plane instances and cannot be changed after cluster creation. For more information, see [Capacity considerations](https://docs.aws.amazon.com/eks/latest/userguide/eks-outposts-capacity-considerations.html) in the Amazon EKS User Guide.
         /// This member is required.
         public var controlPlaneInstanceType: Swift.String?
         /// An object representing the placement configuration for all the control plane instances of your local Amazon EKS cluster on an Amazon Web Services Outpost. For more information, see [Capacity considerations](https://docs.aws.amazon.com/eks/latest/userguide/eks-outposts-capacity-considerations.html) in the Amazon EKS User Guide.
         public var controlPlanePlacement: EKSClientTypes.ControlPlanePlacementRequest?
+        /// The Amazon EC2 instance type for etcd instances of your local Amazon EKS cluster on Amazon Web Services Outposts. This instance type applies to all etcd instances and cannot be changed after cluster creation.
+        public var etcdInstanceType: Swift.String?
+        /// An object representing the placement configuration for the etcd instances of your local Amazon EKS cluster on an Amazon Web Services Outpost. For more information, see [Capacity considerations](https://docs.aws.amazon.com/eks/latest/userguide/eks-outposts-capacity-considerations.html) in the Amazon EKS User Guide.
+        public var etcdPlacement: EKSClientTypes.EtcdPlacementRequest?
         /// The ARN of the Outpost that you want to use for your local Amazon EKS cluster on Outposts. Only a single Outpost ARN is supported.
         /// This member is required.
         public var outpostArns: [Swift.String]?
@@ -1968,12 +3523,144 @@ extension EKSClientTypes {
         public init(
             controlPlaneInstanceType: Swift.String? = nil,
             controlPlanePlacement: EKSClientTypes.ControlPlanePlacementRequest? = nil,
+            etcdInstanceType: Swift.String? = nil,
+            etcdPlacement: EKSClientTypes.EtcdPlacementRequest? = nil,
             outpostArns: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.controlPlaneInstanceType = controlPlaneInstanceType
             self.controlPlanePlacement = controlPlanePlacement
+            self.etcdInstanceType = etcdInstanceType
+            self.etcdPlacement = etcdPlacement
             self.outpostArns = outpostArns
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// A network CIDR that can contain hybrid nodes. These CIDR blocks define the expected IP address range of the hybrid nodes that join the cluster. These blocks are typically determined by your network administrator. Enter one or more IPv4 CIDR blocks in decimal dotted-quad notation (for example,  10.2.0.0/16). It must satisfy the following requirements:
+    ///
+    /// * Each block must be within an IPv4 RFC-1918 network range. Minimum allowed size is /32, maximum allowed size is /8. Publicly-routable addresses aren't supported.
+    ///
+    /// * Each block cannot overlap with the range of the VPC CIDR blocks for your EKS resources, or the block of the Kubernetes service IP range.
+    ///
+    /// * Each block must have a route to the VPC that uses the VPC CIDR blocks, not public IPs or Elastic IPs. There are many options including Transit Gateway, Site-to-Site VPN, or Direct Connect.
+    ///
+    /// * Each host must allow outbound connection to the EKS cluster control plane on TCP ports 443 and 10250.
+    ///
+    /// * Each host must allow inbound connection from the EKS cluster control plane on TCP port 10250 for logs, exec and port-forward operations.
+    ///
+    /// * Each host must allow TCP and UDP network connectivity to and from other hosts that are running CoreDNS on UDP port 53 for service and pod DNS names.
+    public struct RemoteNodeNetwork: Swift.Sendable {
+        /// A network CIDR that can contain hybrid nodes. These CIDR blocks define the expected IP address range of the hybrid nodes that join the cluster. These blocks are typically determined by your network administrator. Enter one or more IPv4 CIDR blocks in decimal dotted-quad notation (for example,  10.2.0.0/16). It must satisfy the following requirements:
+        ///
+        /// * Each block must be within an IPv4 RFC-1918 network range. Minimum allowed size is /32, maximum allowed size is /8. Publicly-routable addresses aren't supported.
+        ///
+        /// * Each block cannot overlap with the range of the VPC CIDR blocks for your EKS resources, or the block of the Kubernetes service IP range.
+        ///
+        /// * Each block must have a route to the VPC that uses the VPC CIDR blocks, not public IPs or Elastic IPs. There are many options including Transit Gateway, Site-to-Site VPN, or Direct Connect.
+        ///
+        /// * Each host must allow outbound connection to the EKS cluster control plane on TCP ports 443 and 10250.
+        ///
+        /// * Each host must allow inbound connection from the EKS cluster control plane on TCP port 10250 for logs, exec and port-forward operations.
+        ///
+        /// * Each host must allow TCP and UDP network connectivity to and from other hosts that are running CoreDNS on UDP port 53 for service and pod DNS names.
+        public var cidrs: [Swift.String]?
+
+        public init(
+            cidrs: [Swift.String]? = nil
+        ) {
+            self.cidrs = cidrs
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// A network CIDR that can contain pods that run Kubernetes webhooks on hybrid nodes. These CIDR blocks are determined by configuring your Container Network Interface (CNI) plugin. We recommend the Calico CNI or Cilium CNI. Note that the Amazon VPC CNI plugin for Kubernetes isn't available for on-premises and edge locations. Enter one or more IPv4 CIDR blocks in decimal dotted-quad notation (for example,  10.2.0.0/16). It must satisfy the following requirements:
+    ///
+    /// * Each block must be within an IPv4 RFC-1918 network range. Minimum allowed size is /32, maximum allowed size is /8. Publicly-routable addresses aren't supported.
+    ///
+    /// * Each block cannot overlap with the range of the VPC CIDR blocks for your EKS resources, or the block of the Kubernetes service IP range.
+    public struct RemotePodNetwork: Swift.Sendable {
+        /// A network CIDR that can contain pods that run Kubernetes webhooks on hybrid nodes. These CIDR blocks are determined by configuring your Container Network Interface (CNI) plugin. We recommend the Calico CNI or Cilium CNI. Note that the Amazon VPC CNI plugin for Kubernetes isn't available for on-premises and edge locations. Enter one or more IPv4 CIDR blocks in decimal dotted-quad notation (for example,  10.2.0.0/16). It must satisfy the following requirements:
+        ///
+        /// * Each block must be within an IPv4 RFC-1918 network range. Minimum allowed size is /32, maximum allowed size is /8. Publicly-routable addresses aren't supported.
+        ///
+        /// * Each block cannot overlap with the range of the VPC CIDR blocks for your EKS resources, or the block of the Kubernetes service IP range.
+        public var cidrs: [Swift.String]?
+
+        public init(
+            cidrs: [Swift.String]? = nil
+        ) {
+            self.cidrs = cidrs
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// The configuration in the cluster for EKS Hybrid Nodes. You can add, change, or remove this configuration after the cluster is created.
+    public struct RemoteNetworkConfigRequest: Swift.Sendable {
+        /// The list of network CIDRs that can contain hybrid nodes. These CIDR blocks define the expected IP address range of the hybrid nodes that join the cluster. These blocks are typically determined by your network administrator. Enter one or more IPv4 CIDR blocks in decimal dotted-quad notation (for example,  10.2.0.0/16). It must satisfy the following requirements:
+        ///
+        /// * Each block must be within an IPv4 RFC-1918 network range. Minimum allowed size is /32, maximum allowed size is /8. Publicly-routable addresses aren't supported.
+        ///
+        /// * Each block cannot overlap with the range of the VPC CIDR blocks for your EKS resources, or the block of the Kubernetes service IP range.
+        ///
+        /// * Each block must have a route to the VPC that uses the VPC CIDR blocks, not public IPs or Elastic IPs. There are many options including Transit Gateway, Site-to-Site VPN, or Direct Connect.
+        ///
+        /// * Each host must allow outbound connection to the EKS cluster control plane on TCP ports 443 and 10250.
+        ///
+        /// * Each host must allow inbound connection from the EKS cluster control plane on TCP port 10250 for logs, exec and port-forward operations.
+        ///
+        /// * Each host must allow TCP and UDP network connectivity to and from other hosts that are running CoreDNS on UDP port 53 for service and pod DNS names.
+        public var remoteNodeNetworks: [EKSClientTypes.RemoteNodeNetwork]?
+        /// The list of network CIDRs that can contain pods that run Kubernetes webhooks on hybrid nodes. These CIDR blocks are determined by configuring your Container Network Interface (CNI) plugin. We recommend the Calico CNI or Cilium CNI. Note that the Amazon VPC CNI plugin for Kubernetes isn't available for on-premises and edge locations. Enter one or more IPv4 CIDR blocks in decimal dotted-quad notation (for example,  10.2.0.0/16). It must satisfy the following requirements:
+        ///
+        /// * Each block must be within an IPv4 RFC-1918 network range. Minimum allowed size is /32, maximum allowed size is /8. Publicly-routable addresses aren't supported.
+        ///
+        /// * Each block cannot overlap with the range of the VPC CIDR blocks for your EKS resources, or the block of the Kubernetes service IP range.
+        public var remotePodNetworks: [EKSClientTypes.RemotePodNetwork]?
+
+        public init(
+            remoteNodeNetworks: [EKSClientTypes.RemoteNodeNetwork]? = nil,
+            remotePodNetworks: [EKSClientTypes.RemotePodNetwork]? = nil
+        ) {
+            self.remoteNodeNetworks = remoteNodeNetworks
+            self.remotePodNetworks = remotePodNetworks
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    public enum ControlPlaneEgressModeType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case awsManaged
+        case customerIsolated
+        case customerRouted
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ControlPlaneEgressModeType] {
+            return [
+                .awsManaged,
+                .customerIsolated,
+                .customerRouted
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .awsManaged: return "AWS_MANAGED"
+            case .customerIsolated: return "CUSTOMER_ISOLATED"
+            case .customerRouted: return "CUSTOMER_ROUTED"
+            case let .sdkUnknown(s): return s
+            }
         }
     }
 }
@@ -1982,11 +3669,13 @@ extension EKSClientTypes {
 
     /// An object representing the VPC configuration to use for an Amazon EKS cluster.
     public struct VpcConfigRequest: Swift.Sendable {
-        /// Set this value to true to enable private access for your cluster's Kubernetes API server endpoint. If you enable private access, Kubernetes API requests from within your cluster's VPC use the private VPC endpoint. The default value for this parameter is false, which disables private access for your Kubernetes API server. If you disable private access and you have nodes or Fargate pods in the cluster, then ensure that publicAccessCidrs includes the necessary CIDR blocks for communication with the nodes or Fargate pods. For more information, see [Amazon EKS cluster endpoint access control](https://docs.aws.amazon.com/eks/latest/userguide/cluster-endpoint.html) in the Amazon EKS User Guide .
+        /// Specifies the control plane egress routing mode for the cluster. If the cluster is set to AWS_MANAGED, Amazon EKS manages the egress path from the control plane and you don't need to configure NAT gateways or other routing infrastructure for control plane traffic. If the cluster is set to CUSTOMER_ROUTED, you manage the egress path from the control plane in your VPC subnets. You are responsible for ensuring that the control plane can reach required endpoints such as webhook servers and OIDC providers. The default value is AWS_MANAGED. Once set to CUSTOMER_ROUTED, this setting cannot be changed back to AWS_MANAGED on the same cluster. [Learn more about control plane egress routing in the Amazon EKS User Guide.](https://docs.aws.amazon.com/eks/latest/userguide/control-plane-egress.html)
+        public var controlPlaneEgressMode: EKSClientTypes.ControlPlaneEgressModeType?
+        /// Set this value to true to enable private access for your cluster's Kubernetes API server endpoint. If you enable private access, Kubernetes API requests from within your cluster's VPC use the private VPC endpoint. The default value for this parameter is false, which disables private access for your Kubernetes API server. If you disable private access and you have nodes or Fargate pods in the cluster, then ensure that publicAccessCidrs includes the necessary CIDR blocks for communication with the nodes or Fargate pods. For more information, see [Cluster API server endpoint](https://docs.aws.amazon.com/eks/latest/userguide/cluster-endpoint.html) in the Amazon EKS User Guide .
         public var endpointPrivateAccess: Swift.Bool?
-        /// Set this value to false to disable public access to your cluster's Kubernetes API server endpoint. If you disable public access, your cluster's Kubernetes API server can only receive requests from within the cluster VPC. The default value for this parameter is true, which enables public access for your Kubernetes API server. For more information, see [Amazon EKS cluster endpoint access control](https://docs.aws.amazon.com/eks/latest/userguide/cluster-endpoint.html) in the Amazon EKS User Guide .
+        /// Set this value to false to disable public access to your cluster's Kubernetes API server endpoint. If you disable public access, your cluster's Kubernetes API server can only receive requests from within the cluster VPC. The default value for this parameter is true, which enables public access for your Kubernetes API server. The endpoint domain name and IP address family depends on the value of the ipFamily for the cluster. For more information, see [Cluster API server endpoint](https://docs.aws.amazon.com/eks/latest/userguide/cluster-endpoint.html) in the Amazon EKS User Guide .
         public var endpointPublicAccess: Swift.Bool?
-        /// The CIDR blocks that are allowed access to your cluster's public Kubernetes API server endpoint. Communication to the endpoint from addresses outside of the CIDR blocks that you specify is denied. The default value is 0.0.0.0/0. If you've disabled private endpoint access, make sure that you specify the necessary CIDR blocks for every node and Fargate Pod in the cluster. For more information, see [Amazon EKS cluster endpoint access control](https://docs.aws.amazon.com/eks/latest/userguide/cluster-endpoint.html) in the Amazon EKS User Guide .
+        /// The CIDR blocks that are allowed access to your cluster's public Kubernetes API server endpoint. Communication to the endpoint from addresses outside of the CIDR blocks that you specify is denied. The default value is 0.0.0.0/0 and additionally ::/0 for dual-stack `IPv6` clusters. If you've disabled private endpoint access, make sure that you specify the necessary CIDR blocks for every node and Fargate Pod in the cluster. For more information, see [Cluster API server endpoint](https://docs.aws.amazon.com/eks/latest/userguide/cluster-endpoint.html) in the Amazon EKS User Guide . Note that the public endpoints are dual-stack for only IPv6 clusters that are made after October 2024. You can't add IPv6 CIDR blocks to IPv4 clusters or IPv6 clusters that were made before October 2024.
         public var publicAccessCidrs: [Swift.String]?
         /// Specify one or more security groups for the cross-account elastic network interfaces that Amazon EKS creates to use that allow communication between your nodes and the Kubernetes control plane. If you don't specify any security groups, then familiarize yourself with the difference between Amazon EKS defaults for clusters deployed with Kubernetes. For more information, see [Amazon EKS security group considerations](https://docs.aws.amazon.com/eks/latest/userguide/sec-group-reqs.html) in the Amazon EKS User Guide .
         public var securityGroupIds: [Swift.String]?
@@ -1994,18 +3683,49 @@ extension EKSClientTypes {
         public var subnetIds: [Swift.String]?
 
         public init(
+            controlPlaneEgressMode: EKSClientTypes.ControlPlaneEgressModeType? = nil,
             endpointPrivateAccess: Swift.Bool? = nil,
             endpointPublicAccess: Swift.Bool? = nil,
             publicAccessCidrs: [Swift.String]? = nil,
             securityGroupIds: [Swift.String]? = nil,
             subnetIds: [Swift.String]? = nil
-        )
-        {
+        ) {
+            self.controlPlaneEgressMode = controlPlaneEgressMode
             self.endpointPrivateAccess = endpointPrivateAccess
             self.endpointPublicAccess = endpointPublicAccess
             self.publicAccessCidrs = publicAccessCidrs
             self.securityGroupIds = securityGroupIds
             self.subnetIds = subnetIds
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// Indicates the current configuration of the block storage capability on your EKS Auto Mode cluster. For example, if the capability is enabled or disabled. If the block storage capability is enabled, EKS Auto Mode will create and delete EBS volumes in your Amazon Web Services account. For more information, see EKS Auto Mode block storage capability in the Amazon EKS User Guide.
+    public struct BlockStorage: Swift.Sendable {
+        /// Indicates if the block storage capability is enabled on your EKS Auto Mode cluster. If the block storage capability is enabled, EKS Auto Mode will create and delete EBS volumes in your Amazon Web Services account.
+        public var enabled: Swift.Bool?
+
+        public init(
+            enabled: Swift.Bool? = nil
+        ) {
+            self.enabled = enabled
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// Request to update the configuration of the storage capability of your EKS Auto Mode cluster. For example, enable the capability. For more information, see EKS Auto Mode block storage capability in the Amazon EKS User Guide.
+    public struct StorageConfigRequest: Swift.Sendable {
+        /// Request to configure EBS Block Storage settings for your EKS Auto Mode cluster.
+        public var blockStorage: EKSClientTypes.BlockStorage?
+
+        public init(
+            blockStorage: EKSClientTypes.BlockStorage? = nil
+        ) {
+            self.blockStorage = blockStorage
         }
     }
 }
@@ -2041,15 +3761,14 @@ extension EKSClientTypes {
 
 extension EKSClientTypes {
 
-    /// The support policy to use for the cluster. Extended support allows you to remain on specific Kubernetes versions for longer. Clusters in extended support have higher costs. The default value is EXTENDED. Use STANDARD to disable extended support. [Learn more about EKS Extended Support in the EKS User Guide.](https://docs.aws.amazon.com/eks/latest/userguide/extended-support-control.html)
+    /// The support policy to use for the cluster. Extended support allows you to remain on specific Kubernetes versions for longer. Clusters in extended support have higher costs. The default value is EXTENDED. Use STANDARD to disable extended support. [Learn more about EKS Extended Support in the Amazon EKS User Guide.](https://docs.aws.amazon.com/eks/latest/userguide/extended-support-control.html)
     public struct UpgradePolicyRequest: Swift.Sendable {
-        /// If the cluster is set to EXTENDED, it will enter extended support at the end of standard support. If the cluster is set to STANDARD, it will be automatically upgraded at the end of standard support. [Learn more about EKS Extended Support in the EKS User Guide.](https://docs.aws.amazon.com/eks/latest/userguide/extended-support-control.html)
+        /// If the cluster is set to EXTENDED, it will enter extended support at the end of standard support. If the cluster is set to STANDARD, it will be automatically upgraded at the end of standard support. [Learn more about EKS Extended Support in the Amazon EKS User Guide.](https://docs.aws.amazon.com/eks/latest/userguide/extended-support-control.html)
         public var supportType: EKSClientTypes.SupportType?
 
         public init(
             supportType: EKSClientTypes.SupportType? = nil
-        )
-        {
+        ) {
             self.supportType = supportType
         }
     }
@@ -2064,8 +3783,7 @@ extension EKSClientTypes {
 
         public init(
             enabled: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.enabled = enabled
         }
     }
@@ -2074,63 +3792,94 @@ extension EKSClientTypes {
 public struct CreateClusterInput: Swift.Sendable {
     /// The access configuration for the cluster.
     public var accessConfig: EKSClientTypes.CreateAccessConfigRequest?
-    /// If you set this value to False when creating a cluster, the default networking add-ons will not be installed. The default networking addons include vpc-cni, coredns, and kube-proxy. Use this option when you plan to install third-party alternative add-ons or self-manage the default networking add-ons.
+    /// If you set this value to False when creating a cluster, the default networking add-ons will not be installed. The default networking add-ons include vpc-cni, coredns, and kube-proxy. Use this option when you plan to install third-party alternative add-ons or self-manage the default networking add-ons.
     public var bootstrapSelfManagedAddons: Swift.Bool?
     /// A unique, case-sensitive identifier that you provide to ensure the idempotency of the request.
     public var clientRequestToken: Swift.String?
+    /// Enable or disable the compute capability of EKS Auto Mode when creating your EKS Auto Mode cluster. If the compute capability is enabled, EKS Auto Mode will create and delete EC2 Managed Instances in your Amazon Web Services account
+    public var computeConfig: EKSClientTypes.ComputeConfigRequest?
+    /// The control plane scaling tier configuration. For more information, see EKS Provisioned Control Plane in the Amazon EKS User Guide.
+    public var controlPlaneScalingConfig: EKSClientTypes.ControlPlaneScalingConfig?
+    /// Indicates whether to enable deletion protection for the cluster. When enabled, the cluster cannot be deleted unless deletion protection is first disabled. This helps prevent accidental cluster deletion. Default value is false.
+    public var deletionProtection: Swift.Bool?
     /// The encryption configuration for the cluster.
     public var encryptionConfig: [EKSClientTypes.EncryptionConfig]?
+    /// The Kubernetes API server configuration for the new cluster.
+    public var kubeApiServerConfig: EKSClientTypes.KubeApiServerConfigRequest?
+    /// The Kubernetes controller manager configuration for the new cluster.
+    public var kubeControllerManagerConfig: EKSClientTypes.KubeControllerManagerConfigRequest?
+    /// The Kubernetes scheduler configuration for the new cluster.
+    public var kubeSchedulerConfig: EKSClientTypes.KubeSchedulerConfigRequest?
     /// The Kubernetes network configuration for the cluster.
     public var kubernetesNetworkConfig: EKSClientTypes.KubernetesNetworkConfigRequest?
-    /// Enable or disable exporting the Kubernetes control plane logs for your cluster to CloudWatch Logs. By default, cluster control plane logs aren't exported to CloudWatch Logs. For more information, see [Amazon EKS Cluster control plane logs](https://docs.aws.amazon.com/eks/latest/userguide/control-plane-logs.html) in the Amazon EKS User Guide . CloudWatch Logs ingestion, archive storage, and data scanning rates apply to exported control plane logs. For more information, see [CloudWatch Pricing](http://aws.amazon.com/cloudwatch/pricing/).
+    /// Enable or disable exporting the Kubernetes control plane logs for your cluster to CloudWatch Logs . By default, cluster control plane logs aren't exported to CloudWatch Logs . For more information, see [Amazon EKS Cluster control plane logs](https://docs.aws.amazon.com/eks/latest/userguide/control-plane-logs.html) in the Amazon EKS User Guide . CloudWatch Logs ingestion, archive storage, and data scanning rates apply to exported control plane logs. For more information, see [CloudWatch Pricing](http://aws.amazon.com/cloudwatch/pricing/).
     public var logging: EKSClientTypes.Logging?
     /// The unique name to give to your cluster. The name can contain only alphanumeric characters (case-sensitive), hyphens, and underscores. It must start with an alphanumeric character and can't be longer than 100 characters. The name must be unique within the Amazon Web Services Region and Amazon Web Services account that you're creating the cluster in.
     /// This member is required.
     public var name: Swift.String?
     /// An object representing the configuration of your local Amazon EKS cluster on an Amazon Web Services Outpost. Before creating a local cluster on an Outpost, review [Local clusters for Amazon EKS on Amazon Web Services Outposts](https://docs.aws.amazon.com/eks/latest/userguide/eks-outposts-local-cluster-overview.html) in the Amazon EKS User Guide. This object isn't available for creating Amazon EKS clusters on the Amazon Web Services cloud.
     public var outpostConfig: EKSClientTypes.OutpostConfigRequest?
+    /// The configuration in the cluster for EKS Hybrid Nodes. You can add, change, or remove this configuration after the cluster is created.
+    public var remoteNetworkConfig: EKSClientTypes.RemoteNetworkConfigRequest?
     /// The VPC configuration that's used by the cluster control plane. Amazon EKS VPC resources have specific requirements to work properly with Kubernetes. For more information, see [Cluster VPC Considerations](https://docs.aws.amazon.com/eks/latest/userguide/network_reqs.html) and [Cluster Security Group Considerations](https://docs.aws.amazon.com/eks/latest/userguide/sec-group-reqs.html) in the Amazon EKS User Guide. You must specify at least two subnets. You can specify up to five security groups. However, we recommend that you use a dedicated security group for your cluster control plane.
     /// This member is required.
     public var resourcesVpcConfig: EKSClientTypes.VpcConfigRequest?
     /// The Amazon Resource Name (ARN) of the IAM role that provides permissions for the Kubernetes control plane to make calls to Amazon Web Services API operations on your behalf. For more information, see [Amazon EKS Service IAM Role](https://docs.aws.amazon.com/eks/latest/userguide/service_IAM_role.html) in the Amazon EKS User Guide .
     /// This member is required.
     public var roleArn: Swift.String?
+    /// Enable or disable the block storage capability of EKS Auto Mode when creating your EKS Auto Mode cluster. If the block storage capability is enabled, EKS Auto Mode will create and delete EBS volumes in your Amazon Web Services account.
+    public var storageConfig: EKSClientTypes.StorageConfigRequest?
     /// Metadata that assists with categorization and organization. Each tag consists of a key and an optional value. You define both. Tags don't propagate to any other cluster or Amazon Web Services resources.
     public var tags: [Swift.String: Swift.String]?
     /// New clusters, by default, have extended support enabled. You can disable extended support when creating a cluster by setting this value to STANDARD.
     public var upgradePolicy: EKSClientTypes.UpgradePolicyRequest?
     /// The desired Kubernetes version for your cluster. If you don't specify a value here, the default version available in Amazon EKS is used. The default version might not be the latest version available.
     public var version: Swift.String?
-    /// Enable or disable ARC zonal shift for the cluster. If zonal shift is enabled, Amazon Web Services configures zonal autoshift for the cluster. Zonal shift is a feature of Amazon Application Recovery Controller (ARC). ARC zonal shift is designed to be a temporary measure that allows you to move traffic for a resource away from an impaired AZ until the zonal shift expires or you cancel it. You can extend the zonal shift if necessary. You can start a zonal shift for an EKS cluster, or you can allow Amazon Web Services to do it for you by enabling zonal autoshift. This shift updates the flow of east-to-west network traffic in your cluster to only consider network endpoints for Pods running on worker nodes in healthy AZs. Additionally, any ALB or NLB handling ingress traffic for applications in your EKS cluster will automatically route traffic to targets in the healthy AZs. For more information about zonal shift in EKS, see [Learn about Amazon Application Recovery Controller (ARC) Zonal Shift in Amazon EKS](https://docs.aws.amazon.com/eks/latest/userguide/zone-shift.html) in the Amazon EKS User Guide .
+    /// Enable or disable ARC zonal shift for the cluster. If zonal shift is enabled, Amazon Web Services configures zonal autoshift for the cluster. Zonal shift is a feature of Amazon Application Recovery Controller (ARC). ARC zonal shift is designed to be a temporary measure that allows you to move traffic for a resource away from an impaired AZ until the zonal shift expires or you cancel it. You can extend the zonal shift if necessary. You can start a zonal shift for an Amazon EKS cluster, or you can allow Amazon Web Services to do it for you by enabling zonal autoshift. This shift updates the flow of east-to-west network traffic in your cluster to only consider network endpoints for Pods running on worker nodes in healthy AZs. Additionally, any ALB or NLB handling ingress traffic for applications in your Amazon EKS cluster will automatically route traffic to targets in the healthy AZs. For more information about zonal shift in EKS, see [Learn about Amazon Application Recovery Controller (ARC) Zonal Shift in Amazon EKS](https://docs.aws.amazon.com/eks/latest/userguide/zone-shift.html) in the Amazon EKS User Guide .
     public var zonalShiftConfig: EKSClientTypes.ZonalShiftConfigRequest?
 
     public init(
         accessConfig: EKSClientTypes.CreateAccessConfigRequest? = nil,
         bootstrapSelfManagedAddons: Swift.Bool? = nil,
         clientRequestToken: Swift.String? = nil,
+        computeConfig: EKSClientTypes.ComputeConfigRequest? = nil,
+        controlPlaneScalingConfig: EKSClientTypes.ControlPlaneScalingConfig? = nil,
+        deletionProtection: Swift.Bool? = nil,
         encryptionConfig: [EKSClientTypes.EncryptionConfig]? = nil,
+        kubeApiServerConfig: EKSClientTypes.KubeApiServerConfigRequest? = nil,
+        kubeControllerManagerConfig: EKSClientTypes.KubeControllerManagerConfigRequest? = nil,
+        kubeSchedulerConfig: EKSClientTypes.KubeSchedulerConfigRequest? = nil,
         kubernetesNetworkConfig: EKSClientTypes.KubernetesNetworkConfigRequest? = nil,
         logging: EKSClientTypes.Logging? = nil,
         name: Swift.String? = nil,
         outpostConfig: EKSClientTypes.OutpostConfigRequest? = nil,
+        remoteNetworkConfig: EKSClientTypes.RemoteNetworkConfigRequest? = nil,
         resourcesVpcConfig: EKSClientTypes.VpcConfigRequest? = nil,
         roleArn: Swift.String? = nil,
+        storageConfig: EKSClientTypes.StorageConfigRequest? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         upgradePolicy: EKSClientTypes.UpgradePolicyRequest? = nil,
         version: Swift.String? = nil,
         zonalShiftConfig: EKSClientTypes.ZonalShiftConfigRequest? = nil
-    )
-    {
+    ) {
         self.accessConfig = accessConfig
         self.bootstrapSelfManagedAddons = bootstrapSelfManagedAddons
         self.clientRequestToken = clientRequestToken
+        self.computeConfig = computeConfig
+        self.controlPlaneScalingConfig = controlPlaneScalingConfig
+        self.deletionProtection = deletionProtection
         self.encryptionConfig = encryptionConfig
+        self.kubeApiServerConfig = kubeApiServerConfig
+        self.kubeControllerManagerConfig = kubeControllerManagerConfig
+        self.kubeSchedulerConfig = kubeSchedulerConfig
         self.kubernetesNetworkConfig = kubernetesNetworkConfig
         self.logging = logging
         self.name = name
         self.outpostConfig = outpostConfig
+        self.remoteNetworkConfig = remoteNetworkConfig
         self.resourcesVpcConfig = resourcesVpcConfig
         self.roleArn = roleArn
+        self.storageConfig = storageConfig
         self.tags = tags
         self.upgradePolicy = upgradePolicy
         self.version = version
@@ -2142,14 +3891,40 @@ extension EKSClientTypes {
 
     /// An object representing the certificate-authority-data for your cluster.
     public struct Certificate: Swift.Sendable {
+        /// An object identifying the certificate authority that is currently signing certificates for the cluster.
+        public var active: EKSClientTypes.ActiveCertificateAuthority?
         /// The Base64-encoded certificate data required to communicate with your cluster. Add this to the certificate-authority-data section of the kubeconfig file for your cluster.
         public var data: Swift.String?
 
         public init(
+            active: EKSClientTypes.ActiveCertificateAuthority? = nil,
             data: Swift.String? = nil
-        )
-        {
+        ) {
+            self.active = active
             self.data = data
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// Indicates the status of the request to update the compute capability of your EKS Auto Mode cluster.
+    public struct ComputeConfigResponse: Swift.Sendable {
+        /// Indicates if the compute capability is enabled on your EKS Auto Mode cluster. If the compute capability is enabled, EKS Auto Mode will create and delete EC2 Managed Instances in your Amazon Web Services account.
+        public var enabled: Swift.Bool?
+        /// Indicates the current configuration of node pools in your EKS Auto Mode cluster. For more information, see EKS Auto Mode Node Pools in the Amazon EKS User Guide.
+        public var nodePools: [Swift.String]?
+        /// The ARN of the IAM Role EKS will assign to EC2 Managed Instances in your EKS Auto Mode cluster.
+        public var nodeRoleArn: Swift.String?
+
+        public init(
+            enabled: Swift.Bool? = nil,
+            nodePools: [Swift.String]? = nil,
+            nodeRoleArn: Swift.String? = nil
+        ) {
+            self.enabled = enabled
+            self.nodePools = nodePools
+            self.nodeRoleArn = nodeRoleArn
         }
     }
 }
@@ -2175,8 +3950,7 @@ extension EKSClientTypes {
             activationId: Swift.String? = nil,
             provider: Swift.String? = nil,
             roleArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.activationCode = activationCode
             self.activationExpiry = activationExpiry
             self.activationId = activationId
@@ -2281,8 +4055,7 @@ extension EKSClientTypes {
             code: EKSClientTypes.ClusterIssueCode? = nil,
             message: Swift.String? = nil,
             resourceIds: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.code = code
             self.message = message
             self.resourceIds = resourceIds
@@ -2299,8 +4072,7 @@ extension EKSClientTypes {
 
         public init(
             issues: [EKSClientTypes.ClusterIssue]? = nil
-        )
-        {
+        ) {
             self.issues = issues
         }
     }
@@ -2315,8 +4087,7 @@ extension EKSClientTypes {
 
         public init(
             issuer: Swift.String? = nil
-        )
-        {
+        ) {
             self.issuer = issuer
         }
     }
@@ -2331,9 +4102,76 @@ extension EKSClientTypes {
 
         public init(
             oidc: EKSClientTypes.OIDC? = nil
-        )
-        {
+        ) {
             self.oidc = oidc
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// The Kubernetes API server configuration for an Amazon EKS cluster.
+    public struct KubeApiServerConfigResponse: Swift.Sendable {
+        /// The duration that Kubernetes events are retained.
+        public var eventTtl: Swift.String?
+        /// The port range for NodePort services.
+        public var serviceNodePortRange: EKSClientTypes.ServiceNodePortRange?
+
+        public init(
+            eventTtl: Swift.String? = nil,
+            serviceNodePortRange: EKSClientTypes.ServiceNodePortRange? = nil
+        ) {
+            self.eventTtl = eventTtl
+            self.serviceNodePortRange = serviceNodePortRange
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// The horizontal pod autoscaler controller configuration for the Kubernetes controller manager.
+    public struct HorizontalPodAutoscalerControllerConfigResponse: Swift.Sendable {
+        /// The interval between each sync of the horizontal pod autoscaler.
+        public var horizontalPodAutoscalerSyncPeriod: Swift.String?
+
+        public init(
+            horizontalPodAutoscalerSyncPeriod: Swift.String? = nil
+        ) {
+            self.horizontalPodAutoscalerSyncPeriod = horizontalPodAutoscalerSyncPeriod
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// The pod garbage collection controller configuration for the Kubernetes controller manager.
+    public struct PodGcControllerConfigResponse: Swift.Sendable {
+        /// The number of terminated pods that can exist before the garbage collector starts deleting them.
+        public var terminatedPodGcThreshold: Swift.Int?
+
+        public init(
+            terminatedPodGcThreshold: Swift.Int? = nil
+        ) {
+            self.terminatedPodGcThreshold = terminatedPodGcThreshold
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// The Kubernetes controller manager configuration for an Amazon EKS cluster.
+    public struct KubeControllerManagerConfigResponse: Swift.Sendable {
+        /// The horizontal pod autoscaler controller configuration.
+        public var horizontalPodAutoscalerControllerConfig: EKSClientTypes.HorizontalPodAutoscalerControllerConfigResponse?
+        /// The pod garbage collection controller configuration.
+        public var podGcControllerConfig: EKSClientTypes.PodGcControllerConfigResponse?
+
+        public init(
+            horizontalPodAutoscalerControllerConfig: EKSClientTypes.HorizontalPodAutoscalerControllerConfigResponse? = nil,
+            podGcControllerConfig: EKSClientTypes.PodGcControllerConfigResponse? = nil
+        ) {
+            self.horizontalPodAutoscalerControllerConfig = horizontalPodAutoscalerControllerConfig
+            self.podGcControllerConfig = podGcControllerConfig
         }
     }
 }
@@ -2342,6 +4180,8 @@ extension EKSClientTypes {
 
     /// The Kubernetes network configuration for the cluster. The response contains a value for serviceIpv6Cidr or serviceIpv4Cidr, but not both.
     public struct KubernetesNetworkConfigResponse: Swift.Sendable {
+        /// Indicates the current configuration of the load balancing capability on your EKS Auto Mode cluster. For example, if the capability is enabled or disabled.
+        public var elasticLoadBalancing: EKSClientTypes.ElasticLoadBalancing?
         /// The IP family used to assign Kubernetes Pod and Service objects IP addresses. The IP family is always ipv4, unless you have a 1.21 or later cluster running version 1.10.1 or later of the Amazon VPC CNI plugin for Kubernetes and specified ipv6 when you created the cluster.
         public var ipFamily: EKSClientTypes.IpFamily?
         /// The CIDR block that Kubernetes Pod and Service object IP addresses are assigned from. Kubernetes assigns addresses from an IPv4 CIDR block assigned to a subnet that the node is in. If you didn't specify a CIDR block when you created the cluster, then Kubernetes assigns addresses from either the 10.100.0.0/16 or 172.20.0.0/16 CIDR blocks. If this was specified, then it was specified when the cluster was created and it can't be changed.
@@ -2350,14 +4190,30 @@ extension EKSClientTypes {
         public var serviceIpv6Cidr: Swift.String?
 
         public init(
+            elasticLoadBalancing: EKSClientTypes.ElasticLoadBalancing? = nil,
             ipFamily: EKSClientTypes.IpFamily? = nil,
             serviceIpv4Cidr: Swift.String? = nil,
             serviceIpv6Cidr: Swift.String? = nil
-        )
-        {
+        ) {
+            self.elasticLoadBalancing = elasticLoadBalancing
             self.ipFamily = ipFamily
             self.serviceIpv4Cidr = serviceIpv4Cidr
             self.serviceIpv6Cidr = serviceIpv6Cidr
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// The Kubernetes scheduler configuration for an Amazon EKS cluster.
+    public struct KubeSchedulerConfigResponse: Swift.Sendable {
+        /// The node resource fit scoring configuration for the scheduler.
+        public var nodeResourcesFit: EKSClientTypes.NodeResourcesFitConfig?
+
+        public init(
+            nodeResourcesFit: EKSClientTypes.NodeResourcesFitConfig? = nil
+        ) {
+            self.nodeResourcesFit = nodeResourcesFit
         }
     }
 }
@@ -2368,12 +4224,30 @@ extension EKSClientTypes {
     public struct ControlPlanePlacementResponse: Swift.Sendable {
         /// The name of the placement group for the Kubernetes control plane instances.
         public var groupName: Swift.String?
+        /// The spread level used with the placement group for control plane instances on your local Amazon EKS cluster on Amazon Web Services Outposts.
+        public var spreadLevel: EKSClientTypes.SpreadLevel?
 
         public init(
-            groupName: Swift.String? = nil
-        )
-        {
+            groupName: Swift.String? = nil,
+            spreadLevel: EKSClientTypes.SpreadLevel? = nil
+        ) {
             self.groupName = groupName
+            self.spreadLevel = spreadLevel
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// The placement configuration for the etcd instances of your local Amazon EKS cluster on an Amazon Web Services Outpost. For more information, see [Capacity considerations](https://docs.aws.amazon.com/eks/latest/userguide/eks-outposts-capacity-considerations.html) in the Amazon EKS User Guide.
+    public struct EtcdPlacementResponse: Swift.Sendable {
+        /// The spread level used with the placement group for etcd instances on your local Amazon EKS cluster on Amazon Web Services Outposts.
+        public var spreadLevel: EKSClientTypes.SpreadLevel?
+
+        public init(
+            spreadLevel: EKSClientTypes.SpreadLevel? = nil
+        ) {
+            self.spreadLevel = spreadLevel
         }
     }
 }
@@ -2382,11 +4256,15 @@ extension EKSClientTypes {
 
     /// An object representing the configuration of your local Amazon EKS cluster on an Amazon Web Services Outpost. This API isn't available for Amazon EKS clusters on the Amazon Web Services cloud.
     public struct OutpostConfigResponse: Swift.Sendable {
-        /// The Amazon EC2 instance type used for the control plane. The instance type is the same for all control plane instances.
+        /// The Amazon EC2 instance type for the Kubernetes control plane instances of your local Amazon EKS cluster on Amazon Web Services Outposts. The instance type is the same for all control plane instances.
         /// This member is required.
         public var controlPlaneInstanceType: Swift.String?
         /// An object representing the placement configuration for all the control plane instances of your local Amazon EKS cluster on an Amazon Web Services Outpost. For more information, see [Capacity considerations](https://docs.aws.amazon.com/eks/latest/userguide/eks-outposts-capacity-considerations.html) in the Amazon EKS User Guide.
         public var controlPlanePlacement: EKSClientTypes.ControlPlanePlacementResponse?
+        /// The Amazon EC2 instance type for etcd instances of your local Amazon EKS cluster on Amazon Web Services Outposts. The instance type is the same for all etcd instances.
+        public var etcdInstanceType: Swift.String?
+        /// An object representing the placement configuration for the etcd instances of your local Amazon EKS cluster on an Amazon Web Services Outpost. For more information, see [Capacity considerations](https://docs.aws.amazon.com/eks/latest/userguide/eks-outposts-capacity-considerations.html) in the Amazon EKS User Guide.
+        public var etcdPlacement: EKSClientTypes.EtcdPlacementResponse?
         /// The ARN of the Outpost that you specified for use with your local Amazon EKS cluster on Outposts.
         /// This member is required.
         public var outpostArns: [Swift.String]?
@@ -2394,12 +4272,34 @@ extension EKSClientTypes {
         public init(
             controlPlaneInstanceType: Swift.String? = nil,
             controlPlanePlacement: EKSClientTypes.ControlPlanePlacementResponse? = nil,
+            etcdInstanceType: Swift.String? = nil,
+            etcdPlacement: EKSClientTypes.EtcdPlacementResponse? = nil,
             outpostArns: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.controlPlaneInstanceType = controlPlaneInstanceType
             self.controlPlanePlacement = controlPlanePlacement
+            self.etcdInstanceType = etcdInstanceType
+            self.etcdPlacement = etcdPlacement
             self.outpostArns = outpostArns
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// The configuration in the cluster for EKS Hybrid Nodes. You can add, change, or remove this configuration after the cluster is created.
+    public struct RemoteNetworkConfigResponse: Swift.Sendable {
+        /// The list of network CIDRs that can contain hybrid nodes.
+        public var remoteNodeNetworks: [EKSClientTypes.RemoteNodeNetwork]?
+        /// The list of network CIDRs that can contain pods that run Kubernetes webhooks on hybrid nodes.
+        public var remotePodNetworks: [EKSClientTypes.RemotePodNetwork]?
+
+        public init(
+            remoteNodeNetworks: [EKSClientTypes.RemoteNodeNetwork]? = nil,
+            remotePodNetworks: [EKSClientTypes.RemotePodNetwork]? = nil
+        ) {
+            self.remoteNodeNetworks = remoteNodeNetworks
+            self.remotePodNetworks = remotePodNetworks
         }
     }
 }
@@ -2410,11 +4310,13 @@ extension EKSClientTypes {
     public struct VpcConfigResponse: Swift.Sendable {
         /// The cluster security group that was created by Amazon EKS for the cluster. Managed node groups use this security group for control-plane-to-data-plane communication.
         public var clusterSecurityGroupId: Swift.String?
-        /// This parameter indicates whether the Amazon EKS private API server endpoint is enabled. If the Amazon EKS private API server endpoint is enabled, Kubernetes API requests that originate from within your cluster's VPC use the private VPC endpoint instead of traversing the internet. If this value is disabled and you have nodes or Fargate pods in the cluster, then ensure that publicAccessCidrs includes the necessary CIDR blocks for communication with the nodes or Fargate pods. For more information, see [Amazon EKS cluster endpoint access control](https://docs.aws.amazon.com/eks/latest/userguide/cluster-endpoint.html) in the Amazon EKS User Guide .
+        /// The current control plane egress routing mode for the cluster. If the cluster is set to AWS_MANAGED, Amazon EKS manages the egress path from the control plane. If the cluster is set to CUSTOMER_ROUTED, you manage the egress path from the control plane in your VPC subnets. [Learn more about control plane egress routing in the Amazon EKS User Guide.](https://docs.aws.amazon.com/eks/latest/userguide/control-plane-egress.html)
+        public var controlPlaneEgressMode: EKSClientTypes.ControlPlaneEgressModeType?
+        /// This parameter indicates whether the Amazon EKS private API server endpoint is enabled. If the Amazon EKS private API server endpoint is enabled, Kubernetes API requests that originate from within your cluster's VPC use the private VPC endpoint instead of traversing the internet. If this value is disabled and you have nodes or Fargate pods in the cluster, then ensure that publicAccessCidrs includes the necessary CIDR blocks for communication with the nodes or Fargate pods. For more information, see [Cluster API server endpoint](https://docs.aws.amazon.com/eks/latest/userguide/cluster-endpoint.html) in the Amazon EKS User Guide .
         public var endpointPrivateAccess: Swift.Bool
         /// Whether the public API server endpoint is enabled.
         public var endpointPublicAccess: Swift.Bool
-        /// The CIDR blocks that are allowed access to your cluster's public Kubernetes API server endpoint.
+        /// The CIDR blocks that are allowed access to your cluster's public Kubernetes API server endpoint. Communication to the endpoint from addresses outside of the CIDR blocks that you specify is denied. The default value is 0.0.0.0/0 and additionally ::/0 for dual-stack `IPv6` clusters. If you've disabled private endpoint access, make sure that you specify the necessary CIDR blocks for every node and Fargate Pod in the cluster. For more information, see [Cluster API server endpoint](https://docs.aws.amazon.com/eks/latest/userguide/cluster-endpoint.html) in the Amazon EKS User Guide . Note that the public endpoints are dual-stack for only IPv6 clusters that are made after October 2024. You can't add IPv6 CIDR blocks to IPv4 clusters or IPv6 clusters that were made before October 2024.
         public var publicAccessCidrs: [Swift.String]?
         /// The security groups associated with the cross-account elastic network interfaces that are used to allow communication between your nodes and the Kubernetes control plane.
         public var securityGroupIds: [Swift.String]?
@@ -2425,15 +4327,16 @@ extension EKSClientTypes {
 
         public init(
             clusterSecurityGroupId: Swift.String? = nil,
+            controlPlaneEgressMode: EKSClientTypes.ControlPlaneEgressModeType? = nil,
             endpointPrivateAccess: Swift.Bool = false,
             endpointPublicAccess: Swift.Bool = false,
             publicAccessCidrs: [Swift.String]? = nil,
             securityGroupIds: [Swift.String]? = nil,
             subnetIds: [Swift.String]? = nil,
             vpcId: Swift.String? = nil
-        )
-        {
+        ) {
             self.clusterSecurityGroupId = clusterSecurityGroupId
+            self.controlPlaneEgressMode = controlPlaneEgressMode
             self.endpointPrivateAccess = endpointPrivateAccess
             self.endpointPublicAccess = endpointPublicAccess
             self.publicAccessCidrs = publicAccessCidrs
@@ -2487,15 +4390,29 @@ extension EKSClientTypes {
 
 extension EKSClientTypes {
 
-    /// This value indicates if extended support is enabled or disabled for the cluster. [Learn more about EKS Extended Support in the EKS User Guide.](https://docs.aws.amazon.com/eks/latest/userguide/extended-support-control.html)
+    /// Indicates the status of the request to update the block storage capability of your EKS Auto Mode cluster.
+    public struct StorageConfigResponse: Swift.Sendable {
+        /// Indicates the current configuration of the block storage capability on your EKS Auto Mode cluster. For example, if the capability is enabled or disabled.
+        public var blockStorage: EKSClientTypes.BlockStorage?
+
+        public init(
+            blockStorage: EKSClientTypes.BlockStorage? = nil
+        ) {
+            self.blockStorage = blockStorage
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// This value indicates if extended support is enabled or disabled for the cluster. [Learn more about EKS Extended Support in the Amazon EKS User Guide.](https://docs.aws.amazon.com/eks/latest/userguide/extended-support-control.html)
     public struct UpgradePolicyResponse: Swift.Sendable {
-        /// If the cluster is set to EXTENDED, it will enter extended support at the end of standard support. If the cluster is set to STANDARD, it will be automatically upgraded at the end of standard support. [Learn more about EKS Extended Support in the EKS User Guide.](https://docs.aws.amazon.com/eks/latest/userguide/extended-support-control.html)
+        /// If the cluster is set to EXTENDED, it will enter extended support at the end of standard support. If the cluster is set to STANDARD, it will be automatically upgraded at the end of standard support. [Learn more about EKS Extended Support in the Amazon EKS User Guide.](https://docs.aws.amazon.com/eks/latest/userguide/extended-support-control.html)
         public var supportType: EKSClientTypes.SupportType?
 
         public init(
             supportType: EKSClientTypes.SupportType? = nil
-        )
-        {
+        ) {
             self.supportType = supportType
         }
     }
@@ -2510,8 +4427,7 @@ extension EKSClientTypes {
 
         public init(
             enabled: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.enabled = enabled
         }
     }
@@ -2529,10 +4445,16 @@ extension EKSClientTypes {
         public var certificateAuthority: EKSClientTypes.Certificate?
         /// A unique, case-sensitive identifier that you provide to ensure the idempotency of the request.
         public var clientRequestToken: Swift.String?
+        /// Indicates the current configuration of the compute capability on your EKS Auto Mode cluster. For example, if the capability is enabled or disabled. If the compute capability is enabled, EKS Auto Mode will create and delete EC2 Managed Instances in your Amazon Web Services account. For more information, see EKS Auto Mode compute capability in the Amazon EKS User Guide.
+        public var computeConfig: EKSClientTypes.ComputeConfigResponse?
         /// The configuration used to connect to a cluster for registration.
         public var connectorConfig: EKSClientTypes.ConnectorConfigResponse?
+        /// The control plane scaling tier configuration. For more information, see EKS Provisioned Control Plane in the Amazon EKS User Guide.
+        public var controlPlaneScalingConfig: EKSClientTypes.ControlPlaneScalingConfig?
         /// The Unix epoch timestamp at object creation.
         public var createdAt: Foundation.Date?
+        /// The current deletion protection setting for the cluster. When true, deletion protection is enabled and the cluster cannot be deleted until protection is disabled. When false, the cluster can be deleted normally. This setting only applies to clusters in an active state.
+        public var deletionProtection: Swift.Bool?
         /// The encryption configuration for the cluster.
         public var encryptionConfig: [EKSClientTypes.EncryptionConfig]?
         /// The endpoint for your Kubernetes API server.
@@ -2543,6 +4465,12 @@ extension EKSClientTypes {
         public var id: Swift.String?
         /// The identity provider information for the cluster.
         public var identity: EKSClientTypes.Identity?
+        /// The Kubernetes API server configuration for the cluster.
+        public var kubeApiServerConfig: EKSClientTypes.KubeApiServerConfigResponse?
+        /// The Kubernetes controller manager configuration for the cluster.
+        public var kubeControllerManagerConfig: EKSClientTypes.KubeControllerManagerConfigResponse?
+        /// The Kubernetes scheduler configuration for the cluster.
+        public var kubeSchedulerConfig: EKSClientTypes.KubeSchedulerConfigResponse?
         /// The Kubernetes network configuration for the cluster.
         public var kubernetesNetworkConfig: EKSClientTypes.KubernetesNetworkConfigResponse?
         /// The logging configuration for your cluster.
@@ -2553,15 +4481,19 @@ extension EKSClientTypes {
         public var outpostConfig: EKSClientTypes.OutpostConfigResponse?
         /// The platform version of your Amazon EKS cluster. For more information about clusters deployed on the Amazon Web Services Cloud, see [Platform versions](https://docs.aws.amazon.com/eks/latest/userguide/platform-versions.html) in the Amazon EKS User Guide . For more information about local clusters deployed on an Outpost, see [Amazon EKS local cluster platform versions](https://docs.aws.amazon.com/eks/latest/userguide/eks-outposts-platform-versions.html) in the Amazon EKS User Guide .
         public var platformVersion: Swift.String?
+        /// The configuration in the cluster for EKS Hybrid Nodes. You can add, change, or remove this configuration after the cluster is created.
+        public var remoteNetworkConfig: EKSClientTypes.RemoteNetworkConfigResponse?
         /// The VPC configuration used by the cluster control plane. Amazon EKS VPC resources have specific requirements to work properly with Kubernetes. For more information, see [Cluster VPC considerations](https://docs.aws.amazon.com/eks/latest/userguide/network_reqs.html) and [Cluster security group considerations](https://docs.aws.amazon.com/eks/latest/userguide/sec-group-reqs.html) in the Amazon EKS User Guide.
         public var resourcesVpcConfig: EKSClientTypes.VpcConfigResponse?
         /// The Amazon Resource Name (ARN) of the IAM role that provides permissions for the Kubernetes control plane to make calls to Amazon Web Services API operations on your behalf.
         public var roleArn: Swift.String?
         /// The current status of the cluster.
         public var status: EKSClientTypes.ClusterStatus?
+        /// Indicates the current configuration of the block storage capability on your EKS Auto Mode cluster. For example, if the capability is enabled or disabled. If the block storage capability is enabled, EKS Auto Mode will create and delete EBS volumes in your Amazon Web Services account. For more information, see EKS Auto Mode block storage capability in the Amazon EKS User Guide.
+        public var storageConfig: EKSClientTypes.StorageConfigResponse?
         /// Metadata that assists with categorization and organization. Each tag consists of a key and an optional value. You define both. Tags don't propagate to any other cluster or Amazon Web Services resources.
         public var tags: [Swift.String: Swift.String]?
-        /// This value indicates if extended support is enabled or disabled for the cluster. [Learn more about EKS Extended Support in the EKS User Guide.](https://docs.aws.amazon.com/eks/latest/userguide/extended-support-control.html)
+        /// This value indicates if extended support is enabled or disabled for the cluster. [Learn more about EKS Extended Support in the Amazon EKS User Guide.](https://docs.aws.amazon.com/eks/latest/userguide/extended-support-control.html)
         public var upgradePolicy: EKSClientTypes.UpgradePolicyResponse?
         /// The Kubernetes server version for the cluster.
         public var version: Swift.String?
@@ -2573,46 +4505,61 @@ extension EKSClientTypes {
             arn: Swift.String? = nil,
             certificateAuthority: EKSClientTypes.Certificate? = nil,
             clientRequestToken: Swift.String? = nil,
+            computeConfig: EKSClientTypes.ComputeConfigResponse? = nil,
             connectorConfig: EKSClientTypes.ConnectorConfigResponse? = nil,
+            controlPlaneScalingConfig: EKSClientTypes.ControlPlaneScalingConfig? = nil,
             createdAt: Foundation.Date? = nil,
+            deletionProtection: Swift.Bool? = nil,
             encryptionConfig: [EKSClientTypes.EncryptionConfig]? = nil,
             endpoint: Swift.String? = nil,
             health: EKSClientTypes.ClusterHealth? = nil,
             id: Swift.String? = nil,
             identity: EKSClientTypes.Identity? = nil,
+            kubeApiServerConfig: EKSClientTypes.KubeApiServerConfigResponse? = nil,
+            kubeControllerManagerConfig: EKSClientTypes.KubeControllerManagerConfigResponse? = nil,
+            kubeSchedulerConfig: EKSClientTypes.KubeSchedulerConfigResponse? = nil,
             kubernetesNetworkConfig: EKSClientTypes.KubernetesNetworkConfigResponse? = nil,
             logging: EKSClientTypes.Logging? = nil,
             name: Swift.String? = nil,
             outpostConfig: EKSClientTypes.OutpostConfigResponse? = nil,
             platformVersion: Swift.String? = nil,
+            remoteNetworkConfig: EKSClientTypes.RemoteNetworkConfigResponse? = nil,
             resourcesVpcConfig: EKSClientTypes.VpcConfigResponse? = nil,
             roleArn: Swift.String? = nil,
             status: EKSClientTypes.ClusterStatus? = nil,
+            storageConfig: EKSClientTypes.StorageConfigResponse? = nil,
             tags: [Swift.String: Swift.String]? = nil,
             upgradePolicy: EKSClientTypes.UpgradePolicyResponse? = nil,
             version: Swift.String? = nil,
             zonalShiftConfig: EKSClientTypes.ZonalShiftConfigResponse? = nil
-        )
-        {
+        ) {
             self.accessConfig = accessConfig
             self.arn = arn
             self.certificateAuthority = certificateAuthority
             self.clientRequestToken = clientRequestToken
+            self.computeConfig = computeConfig
             self.connectorConfig = connectorConfig
+            self.controlPlaneScalingConfig = controlPlaneScalingConfig
             self.createdAt = createdAt
+            self.deletionProtection = deletionProtection
             self.encryptionConfig = encryptionConfig
             self.endpoint = endpoint
             self.health = health
             self.id = id
             self.identity = identity
+            self.kubeApiServerConfig = kubeApiServerConfig
+            self.kubeControllerManagerConfig = kubeControllerManagerConfig
+            self.kubeSchedulerConfig = kubeSchedulerConfig
             self.kubernetesNetworkConfig = kubernetesNetworkConfig
             self.logging = logging
             self.name = name
             self.outpostConfig = outpostConfig
             self.platformVersion = platformVersion
+            self.remoteNetworkConfig = remoteNetworkConfig
             self.resourcesVpcConfig = resourcesVpcConfig
             self.roleArn = roleArn
             self.status = status
+            self.storageConfig = storageConfig
             self.tags = tags
             self.upgradePolicy = upgradePolicy
             self.version = version
@@ -2627,8 +4574,7 @@ public struct CreateClusterOutput: Swift.Sendable {
 
     public init(
         cluster: EKSClientTypes.Cluster? = nil
-    )
-    {
+    ) {
         self.cluster = cluster
     }
 }
@@ -2697,8 +4643,7 @@ extension EKSClientTypes {
         public init(
             duration: Swift.Int = 0,
             unit: EKSClientTypes.EksAnywhereSubscriptionTermUnit? = nil
-        )
-        {
+        ) {
             self.duration = duration
             self.unit = unit
         }
@@ -2731,8 +4676,7 @@ public struct CreateEksAnywhereSubscriptionInput: Swift.Sendable {
         name: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         term: EKSClientTypes.EksAnywhereSubscriptionTerm? = nil
-    )
-    {
+    ) {
         self.autoRenew = autoRenew
         self.clientRequestToken = clientRequestToken
         self.licenseQuantity = licenseQuantity
@@ -2740,6 +4684,25 @@ public struct CreateEksAnywhereSubscriptionInput: Swift.Sendable {
         self.name = name
         self.tags = tags
         self.term = term
+    }
+}
+
+extension EKSClientTypes {
+
+    /// An EKS Anywhere license associated with a subscription.
+    public struct License: Swift.Sendable {
+        /// An id associated with an EKS Anywhere subscription license.
+        public var id: Swift.String?
+        /// An optional license token that can be used for extended support verification.
+        public var token: Swift.String?
+
+        public init(
+            id: Swift.String? = nil,
+            token: Swift.String? = nil
+        ) {
+            self.id = id
+            self.token = token
+        }
     }
 }
 
@@ -2765,6 +4728,8 @@ extension EKSClientTypes {
         public var licenseQuantity: Swift.Int
         /// The type of licenses included in the subscription. Valid value is CLUSTER. With the CLUSTER license type, each license covers support for a single EKS Anywhere cluster.
         public var licenseType: EKSClientTypes.EksAnywhereSubscriptionLicenseType?
+        /// Includes all of the claims in the license token necessary to validate the license for extended support.
+        public var licenses: [EKSClientTypes.License]?
         /// The status of a subscription.
         public var status: Swift.String?
         /// The metadata for a subscription to assist with categorization and organization. Each tag consists of a key and an optional value. Subscription tags do not propagate to any other resources associated with the subscription.
@@ -2782,11 +4747,11 @@ extension EKSClientTypes {
             licenseArns: [Swift.String]? = nil,
             licenseQuantity: Swift.Int = 0,
             licenseType: EKSClientTypes.EksAnywhereSubscriptionLicenseType? = nil,
+            licenses: [EKSClientTypes.License]? = nil,
             status: Swift.String? = nil,
             tags: [Swift.String: Swift.String]? = nil,
             term: EKSClientTypes.EksAnywhereSubscriptionTerm? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.autoRenew = autoRenew
             self.createdAt = createdAt
@@ -2796,6 +4761,7 @@ extension EKSClientTypes {
             self.licenseArns = licenseArns
             self.licenseQuantity = licenseQuantity
             self.licenseType = licenseType
+            self.licenses = licenses
             self.status = status
             self.tags = tags
             self.term = term
@@ -2809,8 +4775,7 @@ public struct CreateEksAnywhereSubscriptionOutput: Swift.Sendable {
 
     public init(
         subscription: EKSClientTypes.EksAnywhereSubscription? = nil
-    )
-    {
+    ) {
         self.subscription = subscription
     }
 }
@@ -2827,8 +4792,7 @@ extension EKSClientTypes {
         public init(
             labels: [Swift.String: Swift.String]? = nil,
             namespace: Swift.String? = nil
-        )
-        {
+        ) {
             self.labels = labels
             self.namespace = namespace
         }
@@ -2862,8 +4826,7 @@ public struct CreateFargateProfileInput: Swift.Sendable {
         selectors: [EKSClientTypes.FargateProfileSelector]? = nil,
         subnets: [Swift.String]? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.clientRequestToken = clientRequestToken
         self.clusterName = clusterName
         self.fargateProfileName = fargateProfileName
@@ -2924,8 +4887,7 @@ extension EKSClientTypes {
             code: EKSClientTypes.FargateProfileIssueCode? = nil,
             message: Swift.String? = nil,
             resourceIds: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.code = code
             self.message = message
             self.resourceIds = resourceIds
@@ -2942,8 +4904,7 @@ extension EKSClientTypes {
 
         public init(
             issues: [EKSClientTypes.FargateProfileIssue]? = nil
-        )
-        {
+        ) {
             self.issues = issues
         }
     }
@@ -3023,8 +4984,7 @@ extension EKSClientTypes {
             status: EKSClientTypes.FargateProfileStatus? = nil,
             subnets: [Swift.String]? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.clusterName = clusterName
             self.createdAt = createdAt
             self.fargateProfileArn = fargateProfileArn
@@ -3045,8 +5005,7 @@ public struct CreateFargateProfileOutput: Swift.Sendable {
 
     public init(
         fargateProfile: EKSClientTypes.FargateProfile? = nil
-    )
-    {
+    ) {
         self.fargateProfile = fargateProfile
     }
 }
@@ -3087,22 +5046,115 @@ extension EKSClientTypes {
 
     /// An object representing a node group launch template specification. The launch template can't include [SubnetId](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_CreateNetworkInterface.html), [IamInstanceProfile](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_IamInstanceProfile.html), [RequestSpotInstances](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_RequestSpotInstances.html), [HibernationOptions](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_HibernationOptionsRequest.html), or [TerminateInstances](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_TerminateInstances.html), or the node group deployment or update will fail. For more information about launch templates, see [CreateLaunchTemplate](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_CreateLaunchTemplate.html) in the Amazon EC2 API Reference. For more information about using launch templates with Amazon EKS, see [Customizing managed nodes with launch templates](https://docs.aws.amazon.com/eks/latest/userguide/launch-templates.html) in the Amazon EKS User Guide. You must specify either the launch template ID or the launch template name in the request, but not both.
     public struct LaunchTemplateSpecification: Swift.Sendable {
-        /// The ID of the launch template. You must specify either the launch template ID or the launch template name in the request, but not both.
+        /// The ID of the launch template. You must specify either the launch template ID or the launch template name in the request, but not both. After node group creation, you cannot use a different ID.
         public var id: Swift.String?
-        /// The name of the launch template. You must specify either the launch template name or the launch template ID in the request, but not both.
+        /// The name of the launch template. You must specify either the launch template name or the launch template ID in the request, but not both. After node group creation, you cannot use a different name.
         public var name: Swift.String?
-        /// The version number of the launch template to use. If no version is specified, then the template's default version is used.
+        /// The version number of the launch template to use. If no version is specified, then the template's default version is used. You can use a different version for node group updates.
         public var version: Swift.String?
 
         public init(
             id: Swift.String? = nil,
             name: Swift.String? = nil,
             version: Swift.String? = nil
-        )
-        {
+        ) {
             self.id = id
             self.name = name
             self.version = version
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    public enum RepairAction: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case noaction
+        case reboot
+        case replace
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RepairAction] {
+            return [
+                .noaction,
+                .reboot,
+                .replace
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .noaction: return "NoAction"
+            case .reboot: return "Reboot"
+            case .replace: return "Replace"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// Specify granular overrides for specific repair actions. These overrides control the repair action and the repair delay time before a node is considered eligible for repair. If you use this, you must specify all the values.
+    public struct NodeRepairConfigOverrides: Swift.Sendable {
+        /// Specify the minimum time in minutes to wait before attempting to repair a node with this specific nodeMonitoringCondition and nodeUnhealthyReason.
+        public var minRepairWaitTimeMins: Swift.Int?
+        /// Specify an unhealthy condition reported by the node monitoring agent that this override would apply to.
+        public var nodeMonitoringCondition: Swift.String?
+        /// Specify a reason reported by the node monitoring agent that this override would apply to.
+        public var nodeUnhealthyReason: Swift.String?
+        /// Specify the repair action to take for nodes when all of the specified conditions are met.
+        public var repairAction: EKSClientTypes.RepairAction?
+
+        public init(
+            minRepairWaitTimeMins: Swift.Int? = nil,
+            nodeMonitoringCondition: Swift.String? = nil,
+            nodeUnhealthyReason: Swift.String? = nil,
+            repairAction: EKSClientTypes.RepairAction? = nil
+        ) {
+            self.minRepairWaitTimeMins = minRepairWaitTimeMins
+            self.nodeMonitoringCondition = nodeMonitoringCondition
+            self.nodeUnhealthyReason = nodeUnhealthyReason
+            self.repairAction = repairAction
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// The node auto repair configuration for the node group.
+    public struct NodeRepairConfig: Swift.Sendable {
+        /// Specifies whether to enable node auto repair for the node group. Node auto repair is disabled by default.
+        public var enabled: Swift.Bool?
+        /// Specify the maximum number of nodes that can be repaired concurrently or in parallel, expressed as a count of unhealthy nodes. This gives you finer-grained control over the pace of node replacements. When using this, you cannot also set maxParallelNodesRepairedPercentage at the same time.
+        public var maxParallelNodesRepairedCount: Swift.Int?
+        /// Specify the maximum number of nodes that can be repaired concurrently or in parallel, expressed as a percentage of unhealthy nodes. This gives you finer-grained control over the pace of node replacements. When using this, you cannot also set maxParallelNodesRepairedCount at the same time.
+        public var maxParallelNodesRepairedPercentage: Swift.Int?
+        /// Specify a count threshold of unhealthy nodes, above which node auto repair actions will stop. When using this, you cannot also set maxUnhealthyNodeThresholdPercentage at the same time.
+        public var maxUnhealthyNodeThresholdCount: Swift.Int?
+        /// Specify a percentage threshold of unhealthy nodes, above which node auto repair actions will stop. When using this, you cannot also set maxUnhealthyNodeThresholdCount at the same time.
+        public var maxUnhealthyNodeThresholdPercentage: Swift.Int?
+        /// Specify granular overrides for specific repair actions. These overrides control the repair action and the repair delay time before a node is considered eligible for repair. If you use this, you must specify all the values.
+        public var nodeRepairConfigOverrides: [EKSClientTypes.NodeRepairConfigOverrides]?
+
+        public init(
+            enabled: Swift.Bool? = nil,
+            maxParallelNodesRepairedCount: Swift.Int? = nil,
+            maxParallelNodesRepairedPercentage: Swift.Int? = nil,
+            maxUnhealthyNodeThresholdCount: Swift.Int? = nil,
+            maxUnhealthyNodeThresholdPercentage: Swift.Int? = nil,
+            nodeRepairConfigOverrides: [EKSClientTypes.NodeRepairConfigOverrides]? = nil
+        ) {
+            self.enabled = enabled
+            self.maxParallelNodesRepairedCount = maxParallelNodesRepairedCount
+            self.maxParallelNodesRepairedPercentage = maxParallelNodesRepairedPercentage
+            self.maxUnhealthyNodeThresholdCount = maxUnhealthyNodeThresholdCount
+            self.maxUnhealthyNodeThresholdPercentage = maxUnhealthyNodeThresholdPercentage
+            self.nodeRepairConfigOverrides = nodeRepairConfigOverrides
         }
     }
 }
@@ -3119,8 +5171,7 @@ extension EKSClientTypes {
         public init(
             ec2SshKey: Swift.String? = nil,
             sourceSecurityGroups: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.ec2SshKey = ec2SshKey
             self.sourceSecurityGroups = sourceSecurityGroups
         }
@@ -3142,8 +5193,7 @@ extension EKSClientTypes {
             desiredSize: Swift.Int? = nil,
             maxSize: Swift.Int? = nil,
             minSize: Swift.Int? = nil
-        )
-        {
+        ) {
             self.desiredSize = desiredSize
             self.maxSize = maxSize
             self.minSize = minSize
@@ -3198,8 +5248,7 @@ extension EKSClientTypes {
             effect: EKSClientTypes.TaintEffect? = nil,
             key: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.effect = effect
             self.key = key
             self.value = value
@@ -3209,20 +5258,115 @@ extension EKSClientTypes {
 
 extension EKSClientTypes {
 
-    /// The node group update configuration.
+    public enum NodegroupUpdateStrategies: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case `default`
+        case minimal
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [NodegroupUpdateStrategies] {
+            return [
+                .default,
+                .minimal
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .default: return "DEFAULT"
+            case .minimal: return "MINIMAL"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// The node group update configuration. An Amazon EKS managed node group updates by replacing nodes with new nodes of newer AMI versions in parallel. You choose the maximum unavailable and the update strategy.
     public struct NodegroupUpdateConfig: Swift.Sendable {
         /// The maximum number of nodes unavailable at once during a version update. Nodes are updated in parallel. This value or maxUnavailablePercentage is required to have a value.The maximum number is 100.
         public var maxUnavailable: Swift.Int?
         /// The maximum percentage of nodes unavailable during a version update. This percentage of nodes are updated in parallel, up to 100 nodes at once. This value or maxUnavailable is required to have a value.
         public var maxUnavailablePercentage: Swift.Int?
+        /// The configuration for the behavior to follow during a node group version update of this managed node group. You choose between two possible strategies for replacing nodes during an [UpdateNodegroupVersion](https://docs.aws.amazon.com/eks/latest/APIReference/API_UpdateNodegroupVersion.html) action. An Amazon EKS managed node group updates by replacing nodes with new nodes of newer AMI versions in parallel. The update strategy changes the managed node update behavior of the managed node group for each quantity. The default strategy has guardrails to protect you from misconfiguration and launches the new instances first, before terminating the old instances. The minimal strategy removes the guardrails and terminates the old instances before launching the new instances. This minimal strategy is useful in scenarios where you are constrained to resources or costs (for example, with hardware accelerators such as GPUs).
+        public var updateStrategy: EKSClientTypes.NodegroupUpdateStrategies?
 
         public init(
             maxUnavailable: Swift.Int? = nil,
-            maxUnavailablePercentage: Swift.Int? = nil
-        )
-        {
+            maxUnavailablePercentage: Swift.Int? = nil,
+            updateStrategy: EKSClientTypes.NodegroupUpdateStrategies? = nil
+        ) {
             self.maxUnavailable = maxUnavailable
             self.maxUnavailablePercentage = maxUnavailablePercentage
+            self.updateStrategy = updateStrategy
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    public enum WarmPoolState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case hibernated
+        case running
+        case stopped
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [WarmPoolState] {
+            return [
+                .hibernated,
+                .running,
+                .stopped
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .hibernated: return "HIBERNATED"
+            case .running: return "RUNNING"
+            case .stopped: return "STOPPED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// The configuration for an Amazon EC2 Auto Scaling warm pool attached to an Amazon EKS managed node group. Warm pools maintain pre-initialized EC2 instances alongside your Auto Scaling group that have already completed the bootup initialization process and can be kept in a Stopped, Running, or Hibernated state.
+    public struct WarmPoolConfig: Swift.Sendable {
+        /// Specifies whether to attach warm pools on the managed node group. Set to true to enable the warm pool, or false to disable and remove it. If not specified during an update, the current value is preserved.
+        public var enabled: Swift.Bool?
+        /// The maximum total number of instances across the warm pool and Auto Scaling group combined. This value controls the total prepared capacity available for your node group.
+        public var maxGroupPreparedCapacity: Swift.Int?
+        /// The minimum number of instances to maintain in the warm pool. Default: 0. Size your warm pool based on scaling patterns to balance cost and availability. Start with 10-20% of expected peak capacity.
+        public var minSize: Swift.Int?
+        /// The desired state for warm pool instances. Default: Stopped. Valid values are Stopped (most cost-effective with EBS storage costs only), Running (fastest transition time with full EC2 costs), and Hibernated (balance between cost and speed, only supported on specific instance types). Warm pool instances in the Hibernated state are not supported with Bottlerocket AMIs.
+        public var poolState: EKSClientTypes.WarmPoolState?
+        /// Indicates whether instances should return to the warm pool during scale-in events instead of being terminated. Default: false. Enable this to reduce costs by reusing instances. This feature is not supported for Bottlerocket AMIs.
+        public var reuseOnScaleIn: Swift.Bool?
+
+        public init(
+            enabled: Swift.Bool? = nil,
+            maxGroupPreparedCapacity: Swift.Int? = nil,
+            minSize: Swift.Int? = nil,
+            poolState: EKSClientTypes.WarmPoolState? = nil,
+            reuseOnScaleIn: Swift.Bool? = nil
+        ) {
+            self.enabled = enabled
+            self.maxGroupPreparedCapacity = maxGroupPreparedCapacity
+            self.minSize = minSize
+            self.poolState = poolState
+            self.reuseOnScaleIn = reuseOnScaleIn
         }
     }
 }
@@ -3243,8 +5387,10 @@ public struct CreateNodegroupInput: Swift.Sendable {
     public var instanceTypes: [Swift.String]?
     /// The Kubernetes labels to apply to the nodes in the node group when they are created.
     public var labels: [Swift.String: Swift.String]?
-    /// An object representing a node group's launch template specification. When using this object, don't directly specify instanceTypes, diskSize, or remoteAccess. Make sure that the launch template meets the requirements in launchTemplateSpecification. Also refer to [Customizing managed nodes with launch templates](https://docs.aws.amazon.com/eks/latest/userguide/launch-templates.html) in the Amazon EKS User Guide.
+    /// An object representing a node group's launch template specification. When using this object, don't directly specify instanceTypes, diskSize, or remoteAccess. You cannot later specify a different launch template ID or name than what was used to create the node group. Make sure that the launch template meets the requirements in launchTemplateSpecification. Also refer to [Customizing managed nodes with launch templates](https://docs.aws.amazon.com/eks/latest/userguide/launch-templates.html) in the Amazon EKS User Guide.
     public var launchTemplate: EKSClientTypes.LaunchTemplateSpecification?
+    /// The node auto repair configuration for the node group.
+    public var nodeRepairConfig: EKSClientTypes.NodeRepairConfig?
     /// The Amazon Resource Name (ARN) of the IAM role to associate with your node group. The Amazon EKS worker node kubelet daemon makes calls to Amazon Web Services APIs on your behalf. Nodes receive permissions for these API calls through an IAM instance profile and associated policies. Before you can launch nodes and register them into a cluster, you must create an IAM role for those nodes to use when they are launched. For more information, see [Amazon EKS node IAM role](https://docs.aws.amazon.com/eks/latest/userguide/create-node-role.html) in the Amazon EKS User Guide . If you specify launchTemplate, then don't specify [IamInstanceProfile](https://docs.aws.amazon.com/AWSEC2/latest/APIReference/API_IamInstanceProfile.html) in your launch template, or the node group deployment will fail. For more information about using launch templates with Amazon EKS, see [Customizing managed nodes with launch templates](https://docs.aws.amazon.com/eks/latest/userguide/launch-templates.html) in the Amazon EKS User Guide.
     /// This member is required.
     public var nodeRole: Swift.String?
@@ -3268,6 +5414,8 @@ public struct CreateNodegroupInput: Swift.Sendable {
     public var updateConfig: EKSClientTypes.NodegroupUpdateConfig?
     /// The Kubernetes version to use for your managed nodes. By default, the Kubernetes version of the cluster is used, and this is the only accepted specified value. If you specify launchTemplate, and your launch template uses a custom AMI, then don't specify version, or the node group deployment will fail. For more information about using launch templates with Amazon EKS, see [Customizing managed nodes with launch templates](https://docs.aws.amazon.com/eks/latest/userguide/launch-templates.html) in the Amazon EKS User Guide.
     public var version: Swift.String?
+    /// The warm pool configuration for the node group. Warm pools maintain pre-initialized EC2 instances that can quickly join your cluster during scale-out events, improving application scaling performance and reducing costs.
+    public var warmPoolConfig: EKSClientTypes.WarmPoolConfig?
 
     public init(
         amiType: EKSClientTypes.AMITypes? = nil,
@@ -3278,6 +5426,7 @@ public struct CreateNodegroupInput: Swift.Sendable {
         instanceTypes: [Swift.String]? = nil,
         labels: [Swift.String: Swift.String]? = nil,
         launchTemplate: EKSClientTypes.LaunchTemplateSpecification? = nil,
+        nodeRepairConfig: EKSClientTypes.NodeRepairConfig? = nil,
         nodeRole: Swift.String? = nil,
         nodegroupName: Swift.String? = nil,
         releaseVersion: Swift.String? = nil,
@@ -3287,9 +5436,9 @@ public struct CreateNodegroupInput: Swift.Sendable {
         tags: [Swift.String: Swift.String]? = nil,
         taints: [EKSClientTypes.Taint]? = nil,
         updateConfig: EKSClientTypes.NodegroupUpdateConfig? = nil,
-        version: Swift.String? = nil
-    )
-    {
+        version: Swift.String? = nil,
+        warmPoolConfig: EKSClientTypes.WarmPoolConfig? = nil
+    ) {
         self.amiType = amiType
         self.capacityType = capacityType
         self.clientRequestToken = clientRequestToken
@@ -3298,6 +5447,7 @@ public struct CreateNodegroupInput: Swift.Sendable {
         self.instanceTypes = instanceTypes
         self.labels = labels
         self.launchTemplate = launchTemplate
+        self.nodeRepairConfig = nodeRepairConfig
         self.nodeRole = nodeRole
         self.nodegroupName = nodegroupName
         self.releaseVersion = releaseVersion
@@ -3308,6 +5458,7 @@ public struct CreateNodegroupInput: Swift.Sendable {
         self.taints = taints
         self.updateConfig = updateConfig
         self.version = version
+        self.warmPoolConfig = warmPoolConfig
     }
 }
 
@@ -3489,8 +5640,7 @@ extension EKSClientTypes {
             code: EKSClientTypes.NodegroupIssueCode? = nil,
             message: Swift.String? = nil,
             resourceIds: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.code = code
             self.message = message
             self.resourceIds = resourceIds
@@ -3507,8 +5657,7 @@ extension EKSClientTypes {
 
         public init(
             issues: [EKSClientTypes.Issue]? = nil
-        )
-        {
+        ) {
             self.issues = issues
         }
     }
@@ -3526,8 +5675,7 @@ extension EKSClientTypes {
         public init(
             autoScalingGroups: [EKSClientTypes.AutoScalingGroup]? = nil,
             remoteAccessSecurityGroup: Swift.String? = nil
-        )
-        {
+        ) {
             self.autoScalingGroups = autoScalingGroups
             self.remoteAccessSecurityGroup = remoteAccessSecurityGroup
         }
@@ -3602,6 +5750,8 @@ extension EKSClientTypes {
         public var launchTemplate: EKSClientTypes.LaunchTemplateSpecification?
         /// The Unix epoch timestamp for the last modification to the object.
         public var modifiedAt: Foundation.Date?
+        /// The node auto repair configuration for the node group.
+        public var nodeRepairConfig: EKSClientTypes.NodeRepairConfig?
         /// The IAM role associated with your node group. The Amazon EKS node kubelet daemon makes calls to Amazon Web Services APIs on your behalf. Nodes receive permissions for these API calls through an IAM instance profile and associated policies.
         public var nodeRole: Swift.String?
         /// The Amazon Resource Name (ARN) associated with the managed node group.
@@ -3628,6 +5778,8 @@ extension EKSClientTypes {
         public var updateConfig: EKSClientTypes.NodegroupUpdateConfig?
         /// The Kubernetes version of the managed node group.
         public var version: Swift.String?
+        /// The warm pool configuration attached to the node group. Amazon EKS manages warm pools throughout the node group lifecycle using the AWSServiceRoleForAmazonEKSNodegroup service-linked role to create, update, and delete warm pool resources.
+        public var warmPoolConfig: EKSClientTypes.WarmPoolConfig?
 
         public init(
             amiType: EKSClientTypes.AMITypes? = nil,
@@ -3640,6 +5792,7 @@ extension EKSClientTypes {
             labels: [Swift.String: Swift.String]? = nil,
             launchTemplate: EKSClientTypes.LaunchTemplateSpecification? = nil,
             modifiedAt: Foundation.Date? = nil,
+            nodeRepairConfig: EKSClientTypes.NodeRepairConfig? = nil,
             nodeRole: Swift.String? = nil,
             nodegroupArn: Swift.String? = nil,
             nodegroupName: Swift.String? = nil,
@@ -3652,9 +5805,9 @@ extension EKSClientTypes {
             tags: [Swift.String: Swift.String]? = nil,
             taints: [EKSClientTypes.Taint]? = nil,
             updateConfig: EKSClientTypes.NodegroupUpdateConfig? = nil,
-            version: Swift.String? = nil
-        )
-        {
+            version: Swift.String? = nil,
+            warmPoolConfig: EKSClientTypes.WarmPoolConfig? = nil
+        ) {
             self.amiType = amiType
             self.capacityType = capacityType
             self.clusterName = clusterName
@@ -3665,6 +5818,7 @@ extension EKSClientTypes {
             self.labels = labels
             self.launchTemplate = launchTemplate
             self.modifiedAt = modifiedAt
+            self.nodeRepairConfig = nodeRepairConfig
             self.nodeRole = nodeRole
             self.nodegroupArn = nodegroupArn
             self.nodegroupName = nodegroupName
@@ -3678,6 +5832,7 @@ extension EKSClientTypes {
             self.taints = taints
             self.updateConfig = updateConfig
             self.version = version
+            self.warmPoolConfig = warmPoolConfig
         }
     }
 }
@@ -3688,8 +5843,7 @@ public struct CreateNodegroupOutput: Swift.Sendable {
 
     public init(
         nodegroup: EKSClientTypes.Nodegroup? = nil
-    )
-    {
+    ) {
         self.nodegroup = nodegroup
     }
 }
@@ -3697,13 +5851,21 @@ public struct CreateNodegroupOutput: Swift.Sendable {
 public struct CreatePodIdentityAssociationInput: Swift.Sendable {
     /// A unique, case-sensitive identifier that you provide to ensure the idempotency of the request.
     public var clientRequestToken: Swift.String?
-    /// The name of the cluster to create the association in.
+    /// The name of the cluster to create the EKS Pod Identity association in.
     /// This member is required.
     public var clusterName: Swift.String?
-    /// The name of the Kubernetes namespace inside the cluster to create the association in. The service account and the pods that use the service account must be in this namespace.
+    /// Disable the automatic sessions tags that are appended by EKS Pod Identity. EKS Pod Identity adds a pre-defined set of session tags when it assumes the role. You can use these tags to author a single role that can work across resources by allowing access to Amazon Web Services resources based on matching tags. By default, EKS Pod Identity attaches six tags, including tags for cluster name, namespace, and service account name. For the list of tags added by EKS Pod Identity, see [List of session tags added by EKS Pod Identity](https://docs.aws.amazon.com/eks/latest/userguide/pod-id-abac.html#pod-id-abac-tags) in the Amazon EKS User Guide. Amazon Web Services compresses inline session policies, managed policy ARNs, and session tags into a packed binary format that has a separate limit. If you receive a PackedPolicyTooLarge error indicating the packed binary format has exceeded the size limit, you can attempt to reduce the size by disabling the session tags added by EKS Pod Identity.
+    public var disableSessionTags: Swift.Bool?
+    /// The name of the Kubernetes namespace inside the cluster to create the EKS Pod Identity association in. The service account and the Pods that use the service account must be in this namespace.
     /// This member is required.
     public var namespace: Swift.String?
-    /// The Amazon Resource Name (ARN) of the IAM role to associate with the service account. The EKS Pod Identity agent manages credentials to assume this role for applications in the containers in the pods that use this service account.
+    /// An optional IAM policy in JSON format (as an escaped string) that applies additional restrictions to this pod identity association beyond the IAM policies attached to the IAM role. This policy is applied as the intersection of the role's policies and this policy, allowing you to reduce the permissions that applications in the pods can use. Use this policy to enforce least privilege access while still leveraging a shared IAM role across multiple applications. Important considerations
+    ///
+    /// * Session tags: When using this policy, disableSessionTags must be set to true.
+    ///
+    /// * Target role permissions: If you specify both a TargetRoleArn and a policy, the policy restrictions apply only to the target role's permissions, not to the initial role used for assuming the target role.
+    public var policy: Swift.String?
+    /// The Amazon Resource Name (ARN) of the IAM role to associate with the service account. The EKS Pod Identity agent manages credentials to assume this role for applications in the containers in the Pods that use this service account.
     /// This member is required.
     public var roleArn: Swift.String?
     /// The name of the Kubernetes service account inside the cluster to associate the IAM credentials with.
@@ -3725,22 +5887,29 @@ public struct CreatePodIdentityAssociationInput: Swift.Sendable {
     ///
     /// * Do not use aws:, AWS:, or any upper or lowercase combination of such as a prefix for either keys or values as it is reserved for Amazon Web Services use. You cannot edit or delete tag keys or values with this prefix. Tags with this prefix do not count against your tags per resource limit.
     public var tags: [Swift.String: Swift.String]?
+    /// The Amazon Resource Name (ARN) of the target IAM role to associate with the service account. This role is assumed by using the EKS Pod Identity association role, then the credentials for this role are injected into the Pod. When you run applications on Amazon EKS, your application might need to access Amazon Web Services resources from a different role that exists in the same or different Amazon Web Services account. For example, your application running in “Account A” might need to access resources, such as Amazon S3 buckets in “Account B” or within “Account A” itself. You can create a association to access Amazon Web Services resources in “Account B” by creating two IAM roles: a role in “Account A” and a role in “Account B” (which can be the same or different account), each with the necessary trust and permission policies. After you provide these roles in the IAM role and Target IAM role fields, EKS will perform role chaining to ensure your application gets the required permissions. This means Role A will assume Role B, allowing your Pods to securely access resources like S3 buckets in the target account.
+    public var targetRoleArn: Swift.String?
 
     public init(
         clientRequestToken: Swift.String? = nil,
         clusterName: Swift.String? = nil,
+        disableSessionTags: Swift.Bool? = nil,
         namespace: Swift.String? = nil,
+        policy: Swift.String? = nil,
         roleArn: Swift.String? = nil,
         serviceAccount: Swift.String? = nil,
-        tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+        tags: [Swift.String: Swift.String]? = nil,
+        targetRoleArn: Swift.String? = nil
+    ) {
         self.clientRequestToken = clientRequestToken
         self.clusterName = clusterName
+        self.disableSessionTags = disableSessionTags
         self.namespace = namespace
+        self.policy = policy
         self.roleArn = roleArn
         self.serviceAccount = serviceAccount
         self.tags = tags
+        self.targetRoleArn = targetRoleArn
     }
 }
 
@@ -3756,13 +5925,19 @@ extension EKSClientTypes {
         public var clusterName: Swift.String?
         /// The timestamp that the association was created at.
         public var createdAt: Foundation.Date?
-        /// The most recent timestamp that the association was modified at
+        /// The state of the automatic sessions tags. The value of true disables these tags. EKS Pod Identity adds a pre-defined set of session tags when it assumes the role. You can use these tags to author a single role that can work across resources by allowing access to Amazon Web Services resources based on matching tags. By default, EKS Pod Identity attaches six tags, including tags for cluster name, namespace, and service account name. For the list of tags added by EKS Pod Identity, see [List of session tags added by EKS Pod Identity](https://docs.aws.amazon.com/eks/latest/userguide/pod-id-abac.html#pod-id-abac-tags) in the Amazon EKS User Guide.
+        public var disableSessionTags: Swift.Bool?
+        /// The unique identifier for this EKS Pod Identity association for a target IAM role. You put this value in the trust policy of the target role, in a Condition to match the sts.ExternalId. This ensures that the target role can only be assumed by this association. This prevents the confused deputy problem. For more information about the confused deputy problem, see [The confused deputy problem](https://docs.aws.amazon.com/IAM/latest/UserGuide/confused-deputy.html) in the IAM User Guide. If you want to use the same target role with multiple associations or other roles, use independent statements in the trust policy to allow sts:AssumeRole access from each role.
+        public var externalId: Swift.String?
+        /// The most recent timestamp that the association was modified at.
         public var modifiedAt: Foundation.Date?
-        /// The name of the Kubernetes namespace inside the cluster to create the association in. The service account and the pods that use the service account must be in this namespace.
+        /// The name of the Kubernetes namespace inside the cluster to create the association in. The service account and the Pods that use the service account must be in this namespace.
         public var namespace: Swift.String?
-        /// If defined, the Pod Identity Association is owned by an Amazon EKS Addon.
+        /// If defined, the EKS Pod Identity association is owned by an Amazon EKS add-on.
         public var ownerArn: Swift.String?
-        /// The Amazon Resource Name (ARN) of the IAM role to associate with the service account. The EKS Pod Identity agent manages credentials to assume this role for applications in the containers in the pods that use this service account.
+        /// An optional IAM policy in JSON format (as an escaped string) that applies additional restrictions to this pod identity association beyond the IAM policies attached to the IAM role. This policy is applied as the intersection of the role's policies and this policy, allowing you to reduce the permissions that applications in the pods can use. Use this policy to enforce least privilege access while still leveraging a shared IAM role across multiple applications.
+        public var policy: Swift.String?
+        /// The Amazon Resource Name (ARN) of the IAM role to associate with the service account. The EKS Pod Identity agent manages credentials to assume this role for applications in the containers in the Pods that use this service account.
         public var roleArn: Swift.String?
         /// The name of the Kubernetes service account inside the cluster to associate the IAM credentials with.
         public var serviceAccount: Swift.String?
@@ -3782,30 +5957,39 @@ extension EKSClientTypes {
         ///
         /// * Do not use aws:, AWS:, or any upper or lowercase combination of such as a prefix for either keys or values as it is reserved for Amazon Web Services use. You cannot edit or delete tag keys or values with this prefix. Tags with this prefix do not count against your tags per resource limit.
         public var tags: [Swift.String: Swift.String]?
+        /// The Amazon Resource Name (ARN) of the target IAM role to associate with the service account. This role is assumed by using the EKS Pod Identity association role, then the credentials for this role are injected into the Pod.
+        public var targetRoleArn: Swift.String?
 
         public init(
             associationArn: Swift.String? = nil,
             associationId: Swift.String? = nil,
             clusterName: Swift.String? = nil,
             createdAt: Foundation.Date? = nil,
+            disableSessionTags: Swift.Bool? = nil,
+            externalId: Swift.String? = nil,
             modifiedAt: Foundation.Date? = nil,
             namespace: Swift.String? = nil,
             ownerArn: Swift.String? = nil,
+            policy: Swift.String? = nil,
             roleArn: Swift.String? = nil,
             serviceAccount: Swift.String? = nil,
-            tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+            tags: [Swift.String: Swift.String]? = nil,
+            targetRoleArn: Swift.String? = nil
+        ) {
             self.associationArn = associationArn
             self.associationId = associationId
             self.clusterName = clusterName
             self.createdAt = createdAt
+            self.disableSessionTags = disableSessionTags
+            self.externalId = externalId
             self.modifiedAt = modifiedAt
             self.namespace = namespace
             self.ownerArn = ownerArn
+            self.policy = policy
             self.roleArn = roleArn
             self.serviceAccount = serviceAccount
             self.tags = tags
+            self.targetRoleArn = targetRoleArn
         }
     }
 }
@@ -3816,8 +6000,7 @@ public struct CreatePodIdentityAssociationOutput: Swift.Sendable {
 
     public init(
         association: EKSClientTypes.PodIdentityAssociation? = nil
-    )
-    {
+    ) {
         self.association = association
     }
 }
@@ -3833,8 +6016,7 @@ public struct DeleteAccessEntryInput: Swift.Sendable {
     public init(
         clusterName: Swift.String? = nil,
         principalArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.clusterName = clusterName
         self.principalArn = principalArn
     }
@@ -3859,8 +6041,7 @@ public struct DeleteAddonInput: Swift.Sendable {
         addonName: Swift.String? = nil,
         clusterName: Swift.String? = nil,
         preserve: Swift.Bool? = false
-    )
-    {
+    ) {
         self.addonName = addonName
         self.clusterName = clusterName
         self.preserve = preserve
@@ -3873,9 +6054,72 @@ public struct DeleteAddonOutput: Swift.Sendable {
 
     public init(
         addon: EKSClientTypes.Addon? = nil
-    )
-    {
+    ) {
         self.addon = addon
+    }
+}
+
+public struct DeleteCapabilityInput: Swift.Sendable {
+    /// The name of the capability to delete.
+    /// This member is required.
+    public var capabilityName: Swift.String?
+    /// The name of the Amazon EKS cluster that contains the capability you want to delete.
+    /// This member is required.
+    public var clusterName: Swift.String?
+
+    public init(
+        capabilityName: Swift.String? = nil,
+        clusterName: Swift.String? = nil
+    ) {
+        self.capabilityName = capabilityName
+        self.clusterName = clusterName
+    }
+}
+
+public struct DeleteCapabilityOutput: Swift.Sendable {
+    /// An object containing information about the deleted capability, including its final status and configuration.
+    public var capability: EKSClientTypes.Capability?
+
+    public init(
+        capability: EKSClientTypes.Capability? = nil
+    ) {
+        self.capability = capability
+    }
+}
+
+public struct DeleteCertificateAuthorityInput: Swift.Sendable {
+    /// The ID of the certificate authority to delete. You can't delete the certificate authority that's currently signing certificates for the cluster.
+    /// This member is required.
+    public var certificateAuthorityId: Swift.String?
+    /// A unique, case-sensitive identifier that you provide to ensure the idempotency of the request.
+    public var clientRequestToken: Swift.String?
+    /// The name of your cluster.
+    /// This member is required.
+    public var clusterName: Swift.String?
+
+    public init(
+        certificateAuthorityId: Swift.String? = nil,
+        clientRequestToken: Swift.String? = nil,
+        clusterName: Swift.String? = nil
+    ) {
+        self.certificateAuthorityId = certificateAuthorityId
+        self.clientRequestToken = clientRequestToken
+        self.clusterName = clusterName
+    }
+}
+
+public struct DeleteCertificateAuthorityOutput: Swift.Sendable {
+    /// Summary information about the certificate authority that is being deleted.
+    public var certificateAuthority: EKSClientTypes.CertificateAuthoritySummary?
+    /// An object representing the asynchronous update that removes the certificate authority from the cluster's trust bundle.
+    public var update: EKSClientTypes.Update?
+
+    public init(
+        certificateAuthority: EKSClientTypes.CertificateAuthoritySummary? = nil,
+        update: EKSClientTypes.Update? = nil
+    ) {
+        self.certificateAuthority = certificateAuthority
+        self.update = update
     }
 }
 
@@ -3886,8 +6130,7 @@ public struct DeleteClusterInput: Swift.Sendable {
 
     public init(
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
     }
 }
@@ -3898,8 +6141,7 @@ public struct DeleteClusterOutput: Swift.Sendable {
 
     public init(
         cluster: EKSClientTypes.Cluster? = nil
-    )
-    {
+    ) {
         self.cluster = cluster
     }
 }
@@ -3911,8 +6153,7 @@ public struct DeleteEksAnywhereSubscriptionInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -3923,8 +6164,7 @@ public struct DeleteEksAnywhereSubscriptionOutput: Swift.Sendable {
 
     public init(
         subscription: EKSClientTypes.EksAnywhereSubscription? = nil
-    )
-    {
+    ) {
         self.subscription = subscription
     }
 }
@@ -3940,8 +6180,7 @@ public struct DeleteFargateProfileInput: Swift.Sendable {
     public init(
         clusterName: Swift.String? = nil,
         fargateProfileName: Swift.String? = nil
-    )
-    {
+    ) {
         self.clusterName = clusterName
         self.fargateProfileName = fargateProfileName
     }
@@ -3953,8 +6192,7 @@ public struct DeleteFargateProfileOutput: Swift.Sendable {
 
     public init(
         fargateProfile: EKSClientTypes.FargateProfile? = nil
-    )
-    {
+    ) {
         self.fargateProfile = fargateProfile
     }
 }
@@ -3970,8 +6208,7 @@ public struct DeleteNodegroupInput: Swift.Sendable {
     public init(
         clusterName: Swift.String? = nil,
         nodegroupName: Swift.String? = nil
-    )
-    {
+    ) {
         self.clusterName = clusterName
         self.nodegroupName = nodegroupName
     }
@@ -3983,8 +6220,7 @@ public struct DeleteNodegroupOutput: Swift.Sendable {
 
     public init(
         nodegroup: EKSClientTypes.Nodegroup? = nil
-    )
-    {
+    ) {
         self.nodegroup = nodegroup
     }
 }
@@ -4000,8 +6236,7 @@ public struct DeletePodIdentityAssociationInput: Swift.Sendable {
     public init(
         associationId: Swift.String? = nil,
         clusterName: Swift.String? = nil
-    )
-    {
+    ) {
         self.associationId = associationId
         self.clusterName = clusterName
     }
@@ -4013,8 +6248,7 @@ public struct DeletePodIdentityAssociationOutput: Swift.Sendable {
 
     public init(
         association: EKSClientTypes.PodIdentityAssociation? = nil
-    )
-    {
+    ) {
         self.association = association
     }
 }
@@ -4026,8 +6260,7 @@ public struct DeregisterClusterInput: Swift.Sendable {
 
     public init(
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
     }
 }
@@ -4038,8 +6271,7 @@ public struct DeregisterClusterOutput: Swift.Sendable {
 
     public init(
         cluster: EKSClientTypes.Cluster? = nil
-    )
-    {
+    ) {
         self.cluster = cluster
     }
 }
@@ -4055,8 +6287,7 @@ public struct DescribeAccessEntryInput: Swift.Sendable {
     public init(
         clusterName: Swift.String? = nil,
         principalArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.clusterName = clusterName
         self.principalArn = principalArn
     }
@@ -4068,8 +6299,7 @@ public struct DescribeAccessEntryOutput: Swift.Sendable {
 
     public init(
         accessEntry: EKSClientTypes.AccessEntry? = nil
-    )
-    {
+    ) {
         self.accessEntry = accessEntry
     }
 }
@@ -4085,8 +6315,7 @@ public struct DescribeAddonInput: Swift.Sendable {
     public init(
         addonName: Swift.String? = nil,
         clusterName: Swift.String? = nil
-    )
-    {
+    ) {
         self.addonName = addonName
         self.clusterName = clusterName
     }
@@ -4098,8 +6327,7 @@ public struct DescribeAddonOutput: Swift.Sendable {
 
     public init(
         addon: EKSClientTypes.Addon? = nil
-    )
-    {
+    ) {
         self.addon = addon
     }
 }
@@ -4115,8 +6343,7 @@ public struct DescribeAddonConfigurationInput: Swift.Sendable {
     public init(
         addonName: Swift.String? = nil,
         addonVersion: Swift.String? = nil
-    )
-    {
+    ) {
         self.addonName = addonName
         self.addonVersion = addonVersion
     }
@@ -4129,7 +6356,7 @@ public struct DescribeAddonConfigurationOutput: Swift.Sendable {
     public var addonVersion: Swift.String?
     /// A JSON schema that's used to validate the configuration values you provide when an add-on is created or updated.
     public var configurationSchema: Swift.String?
-    /// The Kubernetes service account name used by the addon, and any suggested IAM policies. Use this information to create an IAM Role for the Addon.
+    /// The Kubernetes service account name used by the add-on, and any suggested IAM policies. Use this information to create an IAM Role for the add-on.
     public var podIdentityConfiguration: [EKSClientTypes.AddonPodIdentityConfiguration]?
 
     public init(
@@ -4137,8 +6364,7 @@ public struct DescribeAddonConfigurationOutput: Swift.Sendable {
         addonVersion: Swift.String? = nil,
         configurationSchema: Swift.String? = nil,
         podIdentityConfiguration: [EKSClientTypes.AddonPodIdentityConfiguration]? = nil
-    )
-    {
+    ) {
         self.addonName = addonName
         self.addonVersion = addonVersion
         self.configurationSchema = configurationSchema
@@ -4170,8 +6396,7 @@ public struct DescribeAddonVersionsInput: Swift.Sendable {
         owners: [Swift.String]? = nil,
         publishers: [Swift.String]? = nil,
         types: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.addonName = addonName
         self.kubernetesVersion = kubernetesVersion
         self.maxResults = maxResults
@@ -4191,10 +6416,158 @@ public struct DescribeAddonVersionsOutput: Swift.Sendable {
     public init(
         addons: [EKSClientTypes.AddonInfo]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.addons = addons
         self.nextToken = nextToken
+    }
+}
+
+public struct DescribeCapabilityInput: Swift.Sendable {
+    /// The name of the capability to describe.
+    /// This member is required.
+    public var capabilityName: Swift.String?
+    /// The name of the Amazon EKS cluster that contains the capability you want to describe.
+    /// This member is required.
+    public var clusterName: Swift.String?
+
+    public init(
+        capabilityName: Swift.String? = nil,
+        clusterName: Swift.String? = nil
+    ) {
+        self.capabilityName = capabilityName
+        self.clusterName = clusterName
+    }
+}
+
+public struct DescribeCapabilityOutput: Swift.Sendable {
+    /// An object containing detailed information about the capability, including its name, ARN, type, status, version, configuration, health status, and timestamps for when it was created and last modified.
+    public var capability: EKSClientTypes.Capability?
+
+    public init(
+        capability: EKSClientTypes.Capability? = nil
+    ) {
+        self.capability = capability
+    }
+}
+
+public struct DescribeCertificateAuthorityInput: Swift.Sendable {
+    /// The ID of the certificate authority to describe.
+    /// This member is required.
+    public var certificateAuthorityId: Swift.String?
+    /// The name of your cluster.
+    /// This member is required.
+    public var clusterName: Swift.String?
+
+    public init(
+        certificateAuthorityId: Swift.String? = nil,
+        clusterName: Swift.String? = nil
+    ) {
+        self.certificateAuthorityId = certificateAuthorityId
+        self.clusterName = clusterName
+    }
+}
+
+extension EKSClientTypes {
+
+    /// The scheduled events during which Amazon EKS may automatically activate a certificate authority, computed from its validity period. These events help ensure that a cluster's signing certificate authority is rotated before its certificate expires.
+    public struct CertificateAuthorityScheduledEvents: Swift.Sendable {
+        /// The Unix epoch timestamp in seconds by which Amazon EKS will automatically activate this certificate authority if you haven't already activated it.
+        public var finalAutoActivation: Foundation.Date?
+        /// The earliest Unix epoch timestamp in seconds at which Amazon EKS may automatically activate this certificate authority.
+        public var firstAutoActivation: Foundation.Date?
+
+        public init(
+            finalAutoActivation: Foundation.Date? = nil,
+            firstAutoActivation: Foundation.Date? = nil
+        ) {
+            self.finalAutoActivation = finalAutoActivation
+            self.firstAutoActivation = firstAutoActivation
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// The validity period of a certificate authority's certificate.
+    public struct CertificateAuthorityValidity: Swift.Sendable {
+        /// The Unix epoch timestamp in seconds for the end of the certificate authority's validity period.
+        public var notAfter: Foundation.Date?
+        /// The Unix epoch timestamp in seconds for the start of the certificate authority's validity period.
+        public var notBefore: Foundation.Date?
+
+        public init(
+            notAfter: Foundation.Date? = nil,
+            notBefore: Foundation.Date? = nil
+        ) {
+            self.notAfter = notAfter
+            self.notBefore = notBefore
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// An object representing a certificate authority (CA) for an Amazon EKS cluster.
+    public struct CertificateAuthority: Swift.Sendable {
+        /// The Unix epoch timestamp in seconds for when the certificate authority was last activated as the cluster's signer. This value is absent if the certificate authority has never been activated.
+        public var activatedAt: Foundation.Date?
+        /// The entity that most recently activated the certificate authority. A value of EKS indicates that Amazon EKS activated it automatically; CUSTOMER indicates that you activated it.
+        public var activatedBy: EKSClientTypes.CertificateAuthorityActivatedBy?
+        /// The Unix epoch timestamp in seconds for when the certificate authority was created.
+        public var createdAt: Foundation.Date?
+        /// The entity that created the certificate authority. Certificate authorities that you create are CUSTOMER; those that Amazon EKS provisions on your behalf, such as a cluster's initial certificate authority, are EKS.
+        public var createdBy: EKSClientTypes.CertificateAuthorityCreatedBy?
+        /// The Base64-encoded public certificate of the certificate authority.
+        public var data: Swift.String?
+        /// The distribution status of the certificate authority, which tracks whether Amazon EKS has distributed its trust to the Amazon Web Services managed components in your cluster (the control plane, Amazon EKS Auto Mode instances, and Amazon Web Services Fargate nodes). Valid values are IN_PROGRESS, COMPLETE, FAILED, and DELETING. A successor CA can only be activated after its distribution status is COMPLETE.
+        public var distributionStatus: EKSClientTypes.CertificateAuthorityDistributionStatus?
+        /// The unique identifier of the certificate authority.
+        public var id: Swift.String?
+        /// Indicates whether CA rollback is still available for this certificate authority. After you activate a successor CA, rollback lets you revert to the outgoing CA for a limited period while you finish updating any worker nodes or clients that were missed.
+        public var rollbackAvailable: Swift.Bool?
+        /// The scheduled auto-activation events for the certificate authority, computed from its validity period.
+        public var scheduledEvents: EKSClientTypes.CertificateAuthorityScheduledEvents?
+        /// The signing status of the certificate authority. IN_USE means the certificate authority is currently signing certificates for the cluster, ACTIVATING means it's being promoted to the signer, and NOT_USED means it's trusted by the cluster (for example, a successor CA during a rotation, or a retired outgoing CA) but isn't the signer.
+        public var signingStatus: EKSClientTypes.CertificateAuthoritySigningStatus?
+        /// The validity period of the certificate authority's certificate.
+        public var validity: EKSClientTypes.CertificateAuthorityValidity?
+
+        public init(
+            activatedAt: Foundation.Date? = nil,
+            activatedBy: EKSClientTypes.CertificateAuthorityActivatedBy? = nil,
+            createdAt: Foundation.Date? = nil,
+            createdBy: EKSClientTypes.CertificateAuthorityCreatedBy? = nil,
+            data: Swift.String? = nil,
+            distributionStatus: EKSClientTypes.CertificateAuthorityDistributionStatus? = nil,
+            id: Swift.String? = nil,
+            rollbackAvailable: Swift.Bool? = nil,
+            scheduledEvents: EKSClientTypes.CertificateAuthorityScheduledEvents? = nil,
+            signingStatus: EKSClientTypes.CertificateAuthoritySigningStatus? = nil,
+            validity: EKSClientTypes.CertificateAuthorityValidity? = nil
+        ) {
+            self.activatedAt = activatedAt
+            self.activatedBy = activatedBy
+            self.createdAt = createdAt
+            self.createdBy = createdBy
+            self.data = data
+            self.distributionStatus = distributionStatus
+            self.id = id
+            self.rollbackAvailable = rollbackAvailable
+            self.scheduledEvents = scheduledEvents
+            self.signingStatus = signingStatus
+            self.validity = validity
+        }
+    }
+}
+
+public struct DescribeCertificateAuthorityOutput: Swift.Sendable {
+    /// An object containing detailed information about the certificate authority.
+    public var certificateAuthority: EKSClientTypes.CertificateAuthority?
+
+    public init(
+        certificateAuthority: EKSClientTypes.CertificateAuthority? = nil
+    ) {
+        self.certificateAuthority = certificateAuthority
     }
 }
 
@@ -4205,8 +6578,7 @@ public struct DescribeClusterInput: Swift.Sendable {
 
     public init(
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
     }
 }
@@ -4217,9 +6589,528 @@ public struct DescribeClusterOutput: Swift.Sendable {
 
     public init(
         cluster: EKSClientTypes.Cluster? = nil
-    )
-    {
+    ) {
         self.cluster = cluster
+    }
+}
+
+extension EKSClientTypes {
+
+    public enum ClusterVersionStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case extendedSupport
+        case standardSupport
+        case unsupported
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ClusterVersionStatus] {
+            return [
+                .extendedSupport,
+                .standardSupport,
+                .unsupported
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .extendedSupport: return "extended-support"
+            case .standardSupport: return "standard-support"
+            case .unsupported: return "unsupported"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    public enum VersionStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case extendedSupport
+        case standardSupport
+        case unsupported
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [VersionStatus] {
+            return [
+                .extendedSupport,
+                .standardSupport,
+                .unsupported
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .extendedSupport: return "EXTENDED_SUPPORT"
+            case .standardSupport: return "STANDARD_SUPPORT"
+            case .unsupported: return "UNSUPPORTED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct DescribeClusterVersionsInput: Swift.Sendable {
+    /// The type of cluster to filter versions by.
+    public var clusterType: Swift.String?
+    /// List of specific cluster versions to describe.
+    public var clusterVersions: [Swift.String]?
+    /// Filter to show only default versions.
+    public var defaultOnly: Swift.Bool?
+    /// Include all available versions in the response.
+    public var includeAll: Swift.Bool?
+    /// Maximum number of results to return.
+    public var maxResults: Swift.Int?
+    /// Pagination token for the next set of results.
+    public var nextToken: Swift.String?
+    /// This field is deprecated. Use versionStatus instead, as that field matches for input and output of this action. Filter versions by their current status.
+    @available(*, deprecated, message: "status has been replaced by versionStatus API deprecated since 2025-02-15")
+    public var status: EKSClientTypes.ClusterVersionStatus?
+    /// Filter versions by their current status.
+    public var versionStatus: EKSClientTypes.VersionStatus?
+
+    public init(
+        clusterType: Swift.String? = nil,
+        clusterVersions: [Swift.String]? = nil,
+        defaultOnly: Swift.Bool? = nil,
+        includeAll: Swift.Bool? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        status: EKSClientTypes.ClusterVersionStatus? = nil,
+        versionStatus: EKSClientTypes.VersionStatus? = nil
+    ) {
+        self.clusterType = clusterType
+        self.clusterVersions = clusterVersions
+        self.defaultOnly = defaultOnly
+        self.includeAll = includeAll
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.status = status
+        self.versionStatus = versionStatus
+    }
+}
+
+extension EKSClientTypes {
+
+    /// Constraints for a duration parameter.
+    public struct DurationConstraints: Swift.Sendable {
+        /// The maximum allowed duration value.
+        public var max: Swift.String?
+        /// The minimum allowed duration value.
+        public var min: Swift.String?
+
+        public init(
+            max: Swift.String? = nil,
+            min: Swift.String? = nil
+        ) {
+            self.max = max
+            self.min = min
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// A duration parameter configuration with default value and constraints.
+    public struct DurationParameterConfig: Swift.Sendable {
+        /// The constraints for the duration parameter.
+        public var constraints: EKSClientTypes.DurationConstraints?
+        /// The default value for the duration parameter.
+        public var defaultValue: Swift.String?
+
+        public init(
+            constraints: EKSClientTypes.DurationConstraints? = nil,
+            defaultValue: Swift.String? = nil
+        ) {
+            self.constraints = constraints
+            self.defaultValue = defaultValue
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// An integer range constraint specifying minimum and maximum allowed values.
+    public struct IntegerRangeConstraint: Swift.Sendable {
+        /// The maximum allowed value.
+        public var max: Swift.Int?
+        /// The minimum allowed value.
+        public var min: Swift.Int?
+
+        public init(
+            max: Swift.Int? = nil,
+            min: Swift.Int? = nil
+        ) {
+            self.max = max
+            self.min = min
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// Constraints for a port range parameter.
+    public struct PortRangeConstraints: Swift.Sendable {
+        /// The constraints for the maximum port value.
+        public var maxPort: EKSClientTypes.IntegerRangeConstraint?
+        /// The constraints for the minimum port value.
+        public var minPort: EKSClientTypes.IntegerRangeConstraint?
+
+        public init(
+            maxPort: EKSClientTypes.IntegerRangeConstraint? = nil,
+            minPort: EKSClientTypes.IntegerRangeConstraint? = nil
+        ) {
+            self.maxPort = maxPort
+            self.minPort = minPort
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// A port range parameter configuration with default value and constraints.
+    public struct PortRangeParameterConfig: Swift.Sendable {
+        /// The constraints for the port range parameter.
+        public var constraints: EKSClientTypes.PortRangeConstraints?
+        /// The default port range value.
+        public var defaultValue: EKSClientTypes.ServiceNodePortRange?
+
+        public init(
+            constraints: EKSClientTypes.PortRangeConstraints? = nil,
+            defaultValue: EKSClientTypes.ServiceNodePortRange? = nil
+        ) {
+            self.constraints = constraints
+            self.defaultValue = defaultValue
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// The Kubernetes API server version-specific configuration defaults and constraints.
+    public struct KubeApiServerVersionConfig: Swift.Sendable {
+        /// The event TTL configuration with default value and constraints.
+        public var eventTtl: EKSClientTypes.DurationParameterConfig?
+        /// The service node port range configuration with default value and constraints.
+        public var serviceNodePortRange: EKSClientTypes.PortRangeParameterConfig?
+
+        public init(
+            eventTtl: EKSClientTypes.DurationParameterConfig? = nil,
+            serviceNodePortRange: EKSClientTypes.PortRangeParameterConfig? = nil
+        ) {
+            self.eventTtl = eventTtl
+            self.serviceNodePortRange = serviceNodePortRange
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// The horizontal pod autoscaler controller version configuration.
+    public struct HorizontalPodAutoscalerControllerVersionConfig: Swift.Sendable {
+        /// The HPA sync period configuration with default value and constraints.
+        public var horizontalPodAutoscalerSyncPeriod: EKSClientTypes.DurationParameterConfig?
+
+        public init(
+            horizontalPodAutoscalerSyncPeriod: EKSClientTypes.DurationParameterConfig? = nil
+        ) {
+            self.horizontalPodAutoscalerSyncPeriod = horizontalPodAutoscalerSyncPeriod
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// Constraints for an integer parameter specifying allowed range.
+    public struct IntegerConstraints: Swift.Sendable {
+        /// The maximum allowed value.
+        public var max: Swift.Int?
+        /// The minimum allowed value.
+        public var min: Swift.Int?
+
+        public init(
+            max: Swift.Int? = nil,
+            min: Swift.Int? = nil
+        ) {
+            self.max = max
+            self.min = min
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// An integer parameter configuration with default value and constraints.
+    public struct IntegerParameterConfig: Swift.Sendable {
+        /// The constraints for the integer parameter.
+        public var constraints: EKSClientTypes.IntegerConstraints?
+        /// The default value for the integer parameter.
+        public var defaultValue: Swift.Int?
+
+        public init(
+            constraints: EKSClientTypes.IntegerConstraints? = nil,
+            defaultValue: Swift.Int? = nil
+        ) {
+            self.constraints = constraints
+            self.defaultValue = defaultValue
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// The pod garbage collection controller version configuration.
+    public struct PodGcControllerVersionConfig: Swift.Sendable {
+        /// The terminated pod garbage collection threshold configuration with default value and constraints.
+        public var terminatedPodGcThreshold: EKSClientTypes.IntegerParameterConfig?
+
+        public init(
+            terminatedPodGcThreshold: EKSClientTypes.IntegerParameterConfig? = nil
+        ) {
+            self.terminatedPodGcThreshold = terminatedPodGcThreshold
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// The Kubernetes controller manager version-specific configuration defaults and constraints.
+    public struct KubeControllerManagerVersionConfig: Swift.Sendable {
+        /// The horizontal pod autoscaler controller configuration with default value and constraints.
+        public var horizontalPodAutoscalerControllerConfig: EKSClientTypes.HorizontalPodAutoscalerControllerVersionConfig?
+        /// The pod garbage collection controller configuration with default value and constraints.
+        public var podGcControllerConfig: EKSClientTypes.PodGcControllerVersionConfig?
+
+        public init(
+            horizontalPodAutoscalerControllerConfig: EKSClientTypes.HorizontalPodAutoscalerControllerVersionConfig? = nil,
+            podGcControllerConfig: EKSClientTypes.PodGcControllerVersionConfig? = nil
+        ) {
+            self.horizontalPodAutoscalerControllerConfig = horizontalPodAutoscalerControllerConfig
+            self.podGcControllerConfig = podGcControllerConfig
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// Constraints for resource weight entries.
+    public struct ResourceConstraints: Swift.Sendable {
+        /// The allowed values for resource names.
+        public var name: EKSClientTypes.AllowedValuesConstraint?
+        /// The allowed range for resource weight values.
+        public var weight: EKSClientTypes.IntegerRangeConstraint?
+
+        public init(
+            name: EKSClientTypes.AllowedValuesConstraint? = nil,
+            weight: EKSClientTypes.IntegerRangeConstraint? = nil
+        ) {
+            self.name = name
+            self.weight = weight
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// Constraints for the scoring strategy configuration.
+    public struct ScoringStrategyConstraints: Swift.Sendable {
+        /// The constraints for resource weights.
+        public var resources: EKSClientTypes.ResourceConstraints?
+        /// The allowed values for the scoring strategy type.
+        public var scoringStrategy: EKSClientTypes.AllowedValuesConstraint?
+
+        public init(
+            resources: EKSClientTypes.ResourceConstraints? = nil,
+            scoringStrategy: EKSClientTypes.AllowedValuesConstraint? = nil
+        ) {
+            self.resources = resources
+            self.scoringStrategy = scoringStrategy
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// The scoring strategy configuration with default value and constraints.
+    public struct ScoringStrategyConfig: Swift.Sendable {
+        /// The constraints for the scoring strategy.
+        public var constraints: EKSClientTypes.ScoringStrategyConstraints?
+        /// The default scoring strategy.
+        public var defaultValue: EKSClientTypes.ScoringStrategy?
+
+        public init(
+            constraints: EKSClientTypes.ScoringStrategyConstraints? = nil,
+            defaultValue: EKSClientTypes.ScoringStrategy? = nil
+        ) {
+            self.constraints = constraints
+            self.defaultValue = defaultValue
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// The NodeResourcesFit version configuration with default value and constraints.
+    public struct NodeResourcesFitVersionConfig: Swift.Sendable {
+        /// The scoring strategy configuration with default value and constraints.
+        public var scoringStrategy: EKSClientTypes.ScoringStrategyConfig?
+
+        public init(
+            scoringStrategy: EKSClientTypes.ScoringStrategyConfig? = nil
+        ) {
+            self.scoringStrategy = scoringStrategy
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// The Kubernetes scheduler version-specific configuration defaults and constraints.
+    public struct KubeSchedulerVersionConfig: Swift.Sendable {
+        /// The NodeResourcesFit configuration with default value and constraints.
+        public var nodeResourcesFit: EKSClientTypes.NodeResourcesFitVersionConfig?
+
+        public init(
+            nodeResourcesFit: EKSClientTypes.NodeResourcesFitVersionConfig? = nil
+        ) {
+            self.nodeResourcesFit = nodeResourcesFit
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// The control plane component configuration defaults and constraints.
+    public struct ControlPlaneConfigInfo: Swift.Sendable {
+        /// The Kubernetes API server configuration defaults and constraints.
+        public var kubeApiServerConfig: EKSClientTypes.KubeApiServerVersionConfig?
+        /// The Kubernetes controller manager configuration defaults and constraints.
+        public var kubeControllerManagerConfig: EKSClientTypes.KubeControllerManagerVersionConfig?
+        /// The Kubernetes scheduler configuration defaults and constraints.
+        public var kubeSchedulerConfig: EKSClientTypes.KubeSchedulerVersionConfig?
+
+        public init(
+            kubeApiServerConfig: EKSClientTypes.KubeApiServerVersionConfig? = nil,
+            kubeControllerManagerConfig: EKSClientTypes.KubeControllerManagerVersionConfig? = nil,
+            kubeSchedulerConfig: EKSClientTypes.KubeSchedulerVersionConfig? = nil
+        ) {
+            self.kubeApiServerConfig = kubeApiServerConfig
+            self.kubeControllerManagerConfig = kubeControllerManagerConfig
+            self.kubeSchedulerConfig = kubeSchedulerConfig
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// Information about a provisioned control plane scaling tier.
+    public struct ControlPlaneScalingTierInfo: Swift.Sendable {
+        /// The maximum API request concurrency supported by this tier.
+        public var apiRequestConcurrency: Swift.Int?
+        /// The maximum cluster database size in GB supported by this tier.
+        public var clusterDatabaseSizeGb: Swift.Int?
+        /// The control plane component configuration overrides specific to this scaling tier.
+        public var controlPlaneComponentConfigOverrides: EKSClientTypes.ControlPlaneConfigInfo?
+        /// The maximum pod scheduling rate per second supported by this tier.
+        public var podSchedulingRatePerSecond: Swift.Int?
+        /// The name of the scaling tier.
+        public var tierName: Swift.String?
+
+        public init(
+            apiRequestConcurrency: Swift.Int? = nil,
+            clusterDatabaseSizeGb: Swift.Int? = nil,
+            controlPlaneComponentConfigOverrides: EKSClientTypes.ControlPlaneConfigInfo? = nil,
+            podSchedulingRatePerSecond: Swift.Int? = nil,
+            tierName: Swift.String? = nil
+        ) {
+            self.apiRequestConcurrency = apiRequestConcurrency
+            self.clusterDatabaseSizeGb = clusterDatabaseSizeGb
+            self.controlPlaneComponentConfigOverrides = controlPlaneComponentConfigOverrides
+            self.podSchedulingRatePerSecond = podSchedulingRatePerSecond
+            self.tierName = tierName
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// Contains details about a specific EKS cluster version.
+    public struct ClusterVersionInformation: Swift.Sendable {
+        /// The type of cluster this version is for.
+        public var clusterType: Swift.String?
+        /// The Kubernetes version for the cluster.
+        public var clusterVersion: Swift.String?
+        /// The default control plane component configuration and constraints for this Kubernetes version.
+        public var controlPlaneComponentConfig: EKSClientTypes.ControlPlaneConfigInfo?
+        /// The available provisioned control plane scaling tiers and their capabilities for this Kubernetes version.
+        public var controlPlaneScalingTiers: [EKSClientTypes.ControlPlaneScalingTierInfo]?
+        /// Default platform version for this Kubernetes version.
+        public var defaultPlatformVersion: Swift.String?
+        /// Indicates if this is a default version.
+        public var defaultVersion: Swift.Bool
+        /// Date when extended support ends for this version.
+        public var endOfExtendedSupportDate: Foundation.Date?
+        /// Date when standard support ends for this version.
+        public var endOfStandardSupportDate: Foundation.Date?
+        /// The patch version of Kubernetes for this cluster version.
+        public var kubernetesPatchVersion: Swift.String?
+        /// The release date of this cluster version.
+        public var releaseDate: Foundation.Date?
+        /// This field is deprecated. Use versionStatus instead, as that field matches for input and output of this action. Current status of this cluster version.
+        public var status: EKSClientTypes.ClusterVersionStatus?
+        /// Current status of this cluster version.
+        public var versionStatus: EKSClientTypes.VersionStatus?
+
+        public init(
+            clusterType: Swift.String? = nil,
+            clusterVersion: Swift.String? = nil,
+            controlPlaneComponentConfig: EKSClientTypes.ControlPlaneConfigInfo? = nil,
+            controlPlaneScalingTiers: [EKSClientTypes.ControlPlaneScalingTierInfo]? = nil,
+            defaultPlatformVersion: Swift.String? = nil,
+            defaultVersion: Swift.Bool = false,
+            endOfExtendedSupportDate: Foundation.Date? = nil,
+            endOfStandardSupportDate: Foundation.Date? = nil,
+            kubernetesPatchVersion: Swift.String? = nil,
+            releaseDate: Foundation.Date? = nil,
+            status: EKSClientTypes.ClusterVersionStatus? = nil,
+            versionStatus: EKSClientTypes.VersionStatus? = nil
+        ) {
+            self.clusterType = clusterType
+            self.clusterVersion = clusterVersion
+            self.controlPlaneComponentConfig = controlPlaneComponentConfig
+            self.controlPlaneScalingTiers = controlPlaneScalingTiers
+            self.defaultPlatformVersion = defaultPlatformVersion
+            self.defaultVersion = defaultVersion
+            self.endOfExtendedSupportDate = endOfExtendedSupportDate
+            self.endOfStandardSupportDate = endOfStandardSupportDate
+            self.kubernetesPatchVersion = kubernetesPatchVersion
+            self.releaseDate = releaseDate
+            self.status = status
+            self.versionStatus = versionStatus
+        }
+    }
+}
+
+public struct DescribeClusterVersionsOutput: Swift.Sendable {
+    /// List of cluster version information objects.
+    public var clusterVersions: [EKSClientTypes.ClusterVersionInformation]?
+    /// Pagination token for the next set of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        clusterVersions: [EKSClientTypes.ClusterVersionInformation]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.clusterVersions = clusterVersions
+        self.nextToken = nextToken
     }
 }
 
@@ -4230,8 +7121,7 @@ public struct DescribeEksAnywhereSubscriptionInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -4242,8 +7132,7 @@ public struct DescribeEksAnywhereSubscriptionOutput: Swift.Sendable {
 
     public init(
         subscription: EKSClientTypes.EksAnywhereSubscription? = nil
-    )
-    {
+    ) {
         self.subscription = subscription
     }
 }
@@ -4259,8 +7148,7 @@ public struct DescribeFargateProfileInput: Swift.Sendable {
     public init(
         clusterName: Swift.String? = nil,
         fargateProfileName: Swift.String? = nil
-    )
-    {
+    ) {
         self.clusterName = clusterName
         self.fargateProfileName = fargateProfileName
     }
@@ -4272,8 +7160,7 @@ public struct DescribeFargateProfileOutput: Swift.Sendable {
 
     public init(
         fargateProfile: EKSClientTypes.FargateProfile? = nil
-    )
-    {
+    ) {
         self.fargateProfile = fargateProfile
     }
 }
@@ -4292,8 +7179,7 @@ extension EKSClientTypes {
         public init(
             name: Swift.String? = nil,
             type: Swift.String? = nil
-        )
-        {
+        ) {
             self.name = name
             self.type = type
         }
@@ -4311,8 +7197,7 @@ public struct DescribeIdentityProviderConfigInput: Swift.Sendable {
     public init(
         clusterName: Swift.String? = nil,
         identityProviderConfig: EKSClientTypes.IdentityProviderConfig? = nil
-    )
-    {
+    ) {
         self.clusterName = clusterName
         self.identityProviderConfig = identityProviderConfig
     }
@@ -4392,8 +7277,7 @@ extension EKSClientTypes {
             tags: [Swift.String: Swift.String]? = nil,
             usernameClaim: Swift.String? = nil,
             usernamePrefix: Swift.String? = nil
-        )
-        {
+        ) {
             self.clientId = clientId
             self.clusterName = clusterName
             self.groupsClaim = groupsClaim
@@ -4419,8 +7303,7 @@ extension EKSClientTypes {
 
         public init(
             oidc: EKSClientTypes.OidcIdentityProviderConfig? = nil
-        )
-        {
+        ) {
             self.oidc = oidc
         }
     }
@@ -4432,8 +7315,7 @@ public struct DescribeIdentityProviderConfigOutput: Swift.Sendable {
 
     public init(
         identityProviderConfig: EKSClientTypes.IdentityProviderConfigResponse? = nil
-    )
-    {
+    ) {
         self.identityProviderConfig = identityProviderConfig
     }
 }
@@ -4449,8 +7331,7 @@ public struct DescribeInsightInput: Swift.Sendable {
     public init(
         clusterName: Swift.String? = nil,
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.clusterName = clusterName
         self.id = id
     }
@@ -4459,11 +7340,15 @@ public struct DescribeInsightInput: Swift.Sendable {
 extension EKSClientTypes {
 
     public enum Category: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case misconfiguration
+        case rollbackReadiness
         case upgradeReadiness
         case sdkUnknown(Swift.String)
 
         public static var allCases: [Category] {
             return [
+                .misconfiguration,
+                .rollbackReadiness,
                 .upgradeReadiness
             ]
         }
@@ -4475,6 +7360,8 @@ extension EKSClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .misconfiguration: return "MISCONFIGURATION"
+            case .rollbackReadiness: return "ROLLBACK_READINESS"
             case .upgradeReadiness: return "UPGRADE_READINESS"
             case let .sdkUnknown(s): return s
             }
@@ -4497,8 +7384,7 @@ extension EKSClientTypes {
             lastRequestTime: Foundation.Date? = nil,
             numberOfRequestsLast30Days: Swift.Int = 0,
             userAgent: Swift.String? = nil
-        )
-        {
+        ) {
             self.lastRequestTime = lastRequestTime
             self.numberOfRequestsLast30Days = numberOfRequestsLast30Days
             self.userAgent = userAgent
@@ -4527,8 +7413,7 @@ extension EKSClientTypes {
             startServingReplacementVersion: Swift.String? = nil,
             stopServingVersion: Swift.String? = nil,
             usage: Swift.String? = nil
-        )
-        {
+        ) {
             self.clientStats = clientStats
             self.replacedWith = replacedWith
             self.startServingReplacementVersion = startServingReplacementVersion
@@ -4542,13 +7427,16 @@ extension EKSClientTypes {
 
     /// Summary information that relates to the category of the insight. Currently only returned with certain insights having category UPGRADE_READINESS.
     public struct InsightCategorySpecificSummary: Swift.Sendable {
+        /// A list of AddonCompatibilityDetail objects for Amazon EKS add-ons.
+        public var addonCompatibilityDetails: [EKSClientTypes.AddonCompatibilityDetail]?
         /// The summary information about deprecated resource usage for an insight check in the UPGRADE_READINESS category.
         public var deprecationDetails: [EKSClientTypes.DeprecationDetail]?
 
         public init(
+            addonCompatibilityDetails: [EKSClientTypes.AddonCompatibilityDetail]? = nil,
             deprecationDetails: [EKSClientTypes.DeprecationDetail]? = nil
-        )
-        {
+        ) {
+            self.addonCompatibilityDetails = addonCompatibilityDetails
             self.deprecationDetails = deprecationDetails
         }
     }
@@ -4601,8 +7489,7 @@ extension EKSClientTypes {
         public init(
             reason: Swift.String? = nil,
             status: EKSClientTypes.InsightStatusValue? = nil
-        )
-        {
+        ) {
             self.reason = reason
             self.status = status
         }
@@ -4624,8 +7511,7 @@ extension EKSClientTypes {
             arn: Swift.String? = nil,
             insightStatus: EKSClientTypes.InsightStatus? = nil,
             kubernetesResourceUri: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.insightStatus = insightStatus
             self.kubernetesResourceUri = kubernetesResourceUri
@@ -4675,8 +7561,7 @@ extension EKSClientTypes {
             name: Swift.String? = nil,
             recommendation: Swift.String? = nil,
             resources: [EKSClientTypes.InsightResourceDetail]? = nil
-        )
-        {
+        ) {
             self.additionalInfo = additionalInfo
             self.category = category
             self.categorySpecificSummary = categorySpecificSummary
@@ -4699,9 +7584,75 @@ public struct DescribeInsightOutput: Swift.Sendable {
 
     public init(
         insight: EKSClientTypes.Insight? = nil
-    )
-    {
+    ) {
         self.insight = insight
+    }
+}
+
+public struct DescribeInsightsRefreshInput: Swift.Sendable {
+    /// The name of the cluster associated with the insights refresh operation.
+    /// This member is required.
+    public var clusterName: Swift.String?
+
+    public init(
+        clusterName: Swift.String? = nil
+    ) {
+        self.clusterName = clusterName
+    }
+}
+
+extension EKSClientTypes {
+
+    public enum InsightsRefreshStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case completed
+        case failed
+        case inProgress
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [InsightsRefreshStatus] {
+            return [
+                .completed,
+                .failed,
+                .inProgress
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .completed: return "COMPLETED"
+            case .failed: return "FAILED"
+            case .inProgress: return "IN_PROGRESS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct DescribeInsightsRefreshOutput: Swift.Sendable {
+    /// The date and time when the insights refresh operation ended.
+    public var endedAt: Foundation.Date?
+    /// The message associated with the insights refresh operation.
+    public var message: Swift.String?
+    /// The date and time when the insights refresh operation started.
+    public var startedAt: Foundation.Date?
+    /// The current status of the insights refresh operation.
+    public var status: EKSClientTypes.InsightsRefreshStatus?
+
+    public init(
+        endedAt: Foundation.Date? = nil,
+        message: Swift.String? = nil,
+        startedAt: Foundation.Date? = nil,
+        status: EKSClientTypes.InsightsRefreshStatus? = nil
+    ) {
+        self.endedAt = endedAt
+        self.message = message
+        self.startedAt = startedAt
+        self.status = status
     }
 }
 
@@ -4716,8 +7667,7 @@ public struct DescribeNodegroupInput: Swift.Sendable {
     public init(
         clusterName: Swift.String? = nil,
         nodegroupName: Swift.String? = nil
-    )
-    {
+    ) {
         self.clusterName = clusterName
         self.nodegroupName = nodegroupName
     }
@@ -4729,8 +7679,7 @@ public struct DescribeNodegroupOutput: Swift.Sendable {
 
     public init(
         nodegroup: EKSClientTypes.Nodegroup? = nil
-    )
-    {
+    ) {
         self.nodegroup = nodegroup
     }
 }
@@ -4746,8 +7695,7 @@ public struct DescribePodIdentityAssociationInput: Swift.Sendable {
     public init(
         associationId: Swift.String? = nil,
         clusterName: Swift.String? = nil
-    )
-    {
+    ) {
         self.associationId = associationId
         self.clusterName = clusterName
     }
@@ -4759,8 +7707,7 @@ public struct DescribePodIdentityAssociationOutput: Swift.Sendable {
 
     public init(
         association: EKSClientTypes.PodIdentityAssociation? = nil
-    )
-    {
+    ) {
         self.association = association
     }
 }
@@ -4769,6 +7716,8 @@ public struct DescribePodIdentityAssociationOutput: Swift.Sendable {
 public struct DescribeUpdateInput: Swift.Sendable {
     /// The name of the add-on. The name must match one of the names returned by [ListAddons](https://docs.aws.amazon.com/eks/latest/APIReference/API_ListAddons.html). This parameter is required if the update is an add-on update.
     public var addonName: Swift.String?
+    /// The name of the capability for which you want to describe updates.
+    public var capabilityName: Swift.String?
     /// The name of the Amazon EKS cluster associated with the update.
     /// This member is required.
     public var name: Swift.String?
@@ -4780,12 +7729,13 @@ public struct DescribeUpdateInput: Swift.Sendable {
 
     public init(
         addonName: Swift.String? = nil,
+        capabilityName: Swift.String? = nil,
         name: Swift.String? = nil,
         nodegroupName: Swift.String? = nil,
         updateId: Swift.String? = nil
-    )
-    {
+    ) {
         self.addonName = addonName
+        self.capabilityName = capabilityName
         self.name = name
         self.nodegroupName = nodegroupName
         self.updateId = updateId
@@ -4798,8 +7748,7 @@ public struct DescribeUpdateOutput: Swift.Sendable {
 
     public init(
         update: EKSClientTypes.Update? = nil
-    )
-    {
+    ) {
         self.update = update
     }
 }
@@ -4819,8 +7768,7 @@ public struct DisassociateAccessPolicyInput: Swift.Sendable {
         clusterName: Swift.String? = nil,
         policyArn: Swift.String? = nil,
         principalArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.clusterName = clusterName
         self.policyArn = policyArn
         self.principalArn = principalArn
@@ -4846,8 +7794,7 @@ public struct DisassociateIdentityProviderConfigInput: Swift.Sendable {
         clientRequestToken: Swift.String? = nil,
         clusterName: Swift.String? = nil,
         identityProviderConfig: EKSClientTypes.IdentityProviderConfig? = nil
-    )
-    {
+    ) {
         self.clientRequestToken = clientRequestToken
         self.clusterName = clusterName
         self.identityProviderConfig = identityProviderConfig
@@ -4860,8 +7807,7 @@ public struct DisassociateIdentityProviderConfigOutput: Swift.Sendable {
 
     public init(
         update: EKSClientTypes.Update? = nil
-    )
-    {
+    ) {
         self.update = update
     }
 }
@@ -4882,8 +7828,7 @@ public struct ListAccessEntriesInput: Swift.Sendable {
         clusterName: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.associatedPolicyArn = associatedPolicyArn
         self.clusterName = clusterName
         self.maxResults = maxResults
@@ -4900,8 +7845,7 @@ public struct ListAccessEntriesOutput: Swift.Sendable {
     public init(
         accessEntries: [Swift.String]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.accessEntries = accessEntries
         self.nextToken = nextToken
     }
@@ -4916,8 +7860,7 @@ public struct ListAccessPoliciesInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -4932,8 +7875,7 @@ public struct ListAccessPoliciesOutput: Swift.Sendable {
     public init(
         accessPolicies: [EKSClientTypes.AccessPolicy]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.accessPolicies = accessPolicies
         self.nextToken = nextToken
     }
@@ -4952,8 +7894,7 @@ public struct ListAddonsInput: Swift.Sendable {
         clusterName: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.clusterName = clusterName
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -4969,8 +7910,7 @@ public struct ListAddonsOutput: Swift.Sendable {
     public init(
         addons: [Swift.String]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.addons = addons
         self.nextToken = nextToken
     }
@@ -4993,8 +7933,7 @@ public struct ListAssociatedAccessPoliciesInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         principalArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.clusterName = clusterName
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -5017,12 +7956,120 @@ public struct ListAssociatedAccessPoliciesOutput: Swift.Sendable {
         clusterName: Swift.String? = nil,
         nextToken: Swift.String? = nil,
         principalArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.associatedAccessPolicies = associatedAccessPolicies
         self.clusterName = clusterName
         self.nextToken = nextToken
         self.principalArn = principalArn
+    }
+}
+
+public struct ListCapabilitiesInput: Swift.Sendable {
+    /// The name of the Amazon EKS cluster for which you want to list capabilities.
+    /// This member is required.
+    public var clusterName: Swift.String?
+    /// The maximum number of results to return in a single call. To retrieve the remaining results, make another call with the returned nextToken value. If you don't specify a value, the default is 100 results.
+    public var maxResults: Swift.Int?
+    /// The nextToken value returned from a previous paginated request, where maxResults was used and the results exceeded the value of that parameter. Pagination continues from the end of the previous results that returned the nextToken value. This value is null when there are no more results to return.
+    public var nextToken: Swift.String?
+
+    public init(
+        clusterName: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.clusterName = clusterName
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension EKSClientTypes {
+
+    /// A summary of a capability, containing basic information without the full configuration details. This is returned by the ListCapabilities operation.
+    public struct CapabilitySummary: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the capability.
+        public var arn: Swift.String?
+        /// The unique name of the capability within the cluster.
+        public var capabilityName: Swift.String?
+        /// The Unix epoch timestamp in seconds for when the capability was created.
+        public var createdAt: Foundation.Date?
+        /// The Unix epoch timestamp in seconds for when the capability was last modified.
+        public var modifiedAt: Foundation.Date?
+        /// The current status of the capability.
+        public var status: EKSClientTypes.CapabilityStatus?
+        /// The type of capability. Valid values are ACK, ARGOCD, or KRO.
+        public var type: EKSClientTypes.CapabilityType?
+        /// The version of the capability software that is currently running.
+        public var version: Swift.String?
+
+        public init(
+            arn: Swift.String? = nil,
+            capabilityName: Swift.String? = nil,
+            createdAt: Foundation.Date? = nil,
+            modifiedAt: Foundation.Date? = nil,
+            status: EKSClientTypes.CapabilityStatus? = nil,
+            type: EKSClientTypes.CapabilityType? = nil,
+            version: Swift.String? = nil
+        ) {
+            self.arn = arn
+            self.capabilityName = capabilityName
+            self.createdAt = createdAt
+            self.modifiedAt = modifiedAt
+            self.status = status
+            self.type = type
+            self.version = version
+        }
+    }
+}
+
+public struct ListCapabilitiesOutput: Swift.Sendable {
+    /// A list of capability summary objects, each containing basic information about a capability including its name, ARN, type, status, version, and timestamps.
+    public var capabilities: [EKSClientTypes.CapabilitySummary]?
+    /// The nextToken value to include in a future ListCapabilities request. When the results of a ListCapabilities request exceed maxResults, you can use this value to retrieve the next page of results. This value is null when there are no more results to return.
+    public var nextToken: Swift.String?
+
+    public init(
+        capabilities: [EKSClientTypes.CapabilitySummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.capabilities = capabilities
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListCertificateAuthoritiesInput: Swift.Sendable {
+    /// The name of your cluster.
+    /// This member is required.
+    public var clusterName: Swift.String?
+    /// The maximum number of results to return in a single call. To retrieve the remaining results, make another call with the returned nextToken value. If you don't specify a value, the default is 100 results.
+    public var maxResults: Swift.Int?
+    /// The nextToken value returned from a previous paginated request, where maxResults was used and the results exceeded the value of that parameter. Pagination continues from the end of the previous results that returned the nextToken value. This value is null when there are no more results to return. This token should be treated as an opaque identifier that is used only to retrieve the next items in a list and not for other programmatic purposes.
+    public var nextToken: Swift.String?
+
+    public init(
+        clusterName: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.clusterName = clusterName
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListCertificateAuthoritiesOutput: Swift.Sendable {
+    /// A list of certificate authority summary objects, each containing basic information about a certificate authority, including its ID, signing status, and distribution status.
+    public var certificateAuthorities: [EKSClientTypes.CertificateAuthoritySummary]?
+    /// The nextToken value to include in a future ListCertificateAuthorities request. When the results of a ListCertificateAuthorities request exceed maxResults, you can use this value to retrieve the next page of results. This value is null when there are no more results to return. This token should be treated as an opaque identifier that is used only to retrieve the next items in a list and not for other programmatic purposes.
+    public var nextToken: Swift.String?
+
+    public init(
+        certificateAuthorities: [EKSClientTypes.CertificateAuthoritySummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.certificateAuthorities = certificateAuthorities
+        self.nextToken = nextToken
     }
 }
 
@@ -5038,8 +8085,7 @@ public struct ListClustersInput: Swift.Sendable {
         include: [Swift.String]? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.include = include
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -5047,7 +8093,7 @@ public struct ListClustersInput: Swift.Sendable {
 }
 
 public struct ListClustersOutput: Swift.Sendable {
-    /// A list of all of the clusters for your account in the specified Amazon Web Services Region.
+    /// A list of all of the clusters for your account in the specified Amazon Web Services Region .
     public var clusters: [Swift.String]?
     /// The nextToken value returned from a previous paginated request, where maxResults was used and the results exceeded the value of that parameter. Pagination continues from the end of the previous results that returned the nextToken value. This value is null when there are no more results to return. This token should be treated as an opaque identifier that is used only to retrieve the next items in a list and not for other programmatic purposes.
     public var nextToken: Swift.String?
@@ -5055,8 +8101,7 @@ public struct ListClustersOutput: Swift.Sendable {
     public init(
         clusters: [Swift.String]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.clusters = clusters
         self.nextToken = nextToken
     }
@@ -5115,8 +8160,7 @@ public struct ListEksAnywhereSubscriptionsInput: Swift.Sendable {
         includeStatus: [EKSClientTypes.EksAnywhereSubscriptionStatus]? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.includeStatus = includeStatus
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -5132,8 +8176,7 @@ public struct ListEksAnywhereSubscriptionsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         subscriptions: [EKSClientTypes.EksAnywhereSubscription]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.subscriptions = subscriptions
     }
@@ -5152,8 +8195,7 @@ public struct ListFargateProfilesInput: Swift.Sendable {
         clusterName: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.clusterName = clusterName
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -5169,8 +8211,7 @@ public struct ListFargateProfilesOutput: Swift.Sendable {
     public init(
         fargateProfileNames: [Swift.String]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.fargateProfileNames = fargateProfileNames
         self.nextToken = nextToken
     }
@@ -5189,8 +8230,7 @@ public struct ListIdentityProviderConfigsInput: Swift.Sendable {
         clusterName: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.clusterName = clusterName
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -5206,8 +8246,7 @@ public struct ListIdentityProviderConfigsOutput: Swift.Sendable {
     public init(
         identityProviderConfigs: [EKSClientTypes.IdentityProviderConfig]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.identityProviderConfigs = identityProviderConfigs
         self.nextToken = nextToken
     }
@@ -5217,7 +8256,11 @@ extension EKSClientTypes {
 
     /// The criteria to use for the insights.
     public struct InsightsFilter: Swift.Sendable {
-        /// The categories to use to filter insights.
+        /// The categories to use to filter insights. The following lists the available categories:
+        ///
+        /// * UPGRADE_READINESS: Amazon EKS identifies issues that could impact your ability to upgrade to new versions of Kubernetes. These are called upgrade insights.
+        ///
+        /// * MISCONFIGURATION: Amazon EKS identifies misconfiguration in your EKS Hybrid Nodes setup that could impair functionality of your cluster or workloads. These are called configuration insights.
         public var categories: [EKSClientTypes.Category]?
         /// The Kubernetes versions to use to filter the insights.
         public var kubernetesVersions: [Swift.String]?
@@ -5228,8 +8271,7 @@ extension EKSClientTypes {
             categories: [EKSClientTypes.Category]? = nil,
             kubernetesVersions: [Swift.String]? = nil,
             statuses: [EKSClientTypes.InsightStatusValue]? = nil
-        )
-        {
+        ) {
             self.categories = categories
             self.kubernetesVersions = kubernetesVersions
             self.statuses = statuses
@@ -5253,8 +8295,7 @@ public struct ListInsightsInput: Swift.Sendable {
         filter: EKSClientTypes.InsightsFilter? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.clusterName = clusterName
         self.filter = filter
         self.maxResults = maxResults
@@ -5292,8 +8333,7 @@ extension EKSClientTypes {
             lastRefreshTime: Foundation.Date? = nil,
             lastTransitionTime: Foundation.Date? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.category = category
             self.description = description
             self.id = id
@@ -5315,8 +8355,7 @@ public struct ListInsightsOutput: Swift.Sendable {
     public init(
         insights: [EKSClientTypes.InsightSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.insights = insights
         self.nextToken = nextToken
     }
@@ -5335,8 +8374,7 @@ public struct ListNodegroupsInput: Swift.Sendable {
         clusterName: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.clusterName = clusterName
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -5352,8 +8390,7 @@ public struct ListNodegroupsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         nodegroups: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.nodegroups = nodegroups
     }
@@ -5378,8 +8415,7 @@ public struct ListPodIdentityAssociationsInput: Swift.Sendable {
         namespace: Swift.String? = nil,
         nextToken: Swift.String? = nil,
         serviceAccount: Swift.String? = nil
-    )
-    {
+    ) {
         self.clusterName = clusterName
         self.maxResults = maxResults
         self.namespace = namespace
@@ -5390,7 +8426,7 @@ public struct ListPodIdentityAssociationsInput: Swift.Sendable {
 
 extension EKSClientTypes {
 
-    /// The summarized description of the association. Each summary is simplified by removing these fields compared to the full [PodIdentityAssociation]:
+    /// The summarized description of the association. Each summary is simplified by removing these fields compared to the full [PodIdentityAssociation](https://docs.aws.amazon.com/eks/latest/APIReference/API_PodIdentityAssociation.html):
     ///
     /// * The IAM role: roleArn
     ///
@@ -5406,9 +8442,9 @@ extension EKSClientTypes {
         public var associationId: Swift.String?
         /// The name of the cluster that the association is in.
         public var clusterName: Swift.String?
-        /// The name of the Kubernetes namespace inside the cluster to create the association in. The service account and the pods that use the service account must be in this namespace.
+        /// The name of the Kubernetes namespace inside the cluster to create the association in. The service account and the Pods that use the service account must be in this namespace.
         public var namespace: Swift.String?
-        /// If defined, the Pod Identity Association is owned by an Amazon EKS Addon.
+        /// If defined, the association is owned by an Amazon EKS add-on.
         public var ownerArn: Swift.String?
         /// The name of the Kubernetes service account inside the cluster to associate the IAM credentials with.
         public var serviceAccount: Swift.String?
@@ -5420,8 +8456,7 @@ extension EKSClientTypes {
             namespace: Swift.String? = nil,
             ownerArn: Swift.String? = nil,
             serviceAccount: Swift.String? = nil
-        )
-        {
+        ) {
             self.associationArn = associationArn
             self.associationId = associationId
             self.clusterName = clusterName
@@ -5433,7 +8468,7 @@ extension EKSClientTypes {
 }
 
 public struct ListPodIdentityAssociationsOutput: Swift.Sendable {
-    /// The list of summarized descriptions of the associations that are in the cluster and match any filters that you provided. Each summary is simplified by removing these fields compared to the full [PodIdentityAssociation]:
+    /// The list of summarized descriptions of the associations that are in the cluster and match any filters that you provided. Each summary is simplified by removing these fields compared to the full [PodIdentityAssociation](https://docs.aws.amazon.com/eks/latest/APIReference/API_PodIdentityAssociation.html):
     ///
     /// * The IAM role: roleArn
     ///
@@ -5449,17 +8484,16 @@ public struct ListPodIdentityAssociationsOutput: Swift.Sendable {
     public init(
         associations: [EKSClientTypes.PodIdentityAssociationSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.associations = associations
         self.nextToken = nextToken
     }
 }
 
 /// This exception is thrown if the request contains a semantic error. The precise meaning will depend on the API, and will be documented in the error message.
-public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This exception is thrown if the request contains a semantic error. The precise meaning will depend on the API, and will be documented in the error message.
         public internal(set) var message: Swift.String? = nil
     }
@@ -5469,22 +8503,21 @@ public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// A service resource associated with the request could not be found. Clients should not retry such requests.
-public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A service resource associated with the request could not be found. Clients should not retry such requests.
         public internal(set) var message: Swift.String? = nil
     }
@@ -5494,14 +8527,13 @@ public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -5513,8 +8545,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -5525,8 +8556,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -5534,6 +8564,8 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 public struct ListUpdatesInput: Swift.Sendable {
     /// The names of the installed add-ons that have available updates.
     public var addonName: Swift.String?
+    /// The name of the capability for which you want to list updates.
+    public var capabilityName: Swift.String?
     /// The maximum number of results, returned in paginated output. You receive maxResults in a single page, along with a nextToken response element. You can see the remaining results of the initial request by sending another request with the returned nextToken value. This value can be between 1 and 100. If you don't use this parameter, 100 results and a nextToken value, if applicable, are returned.
     public var maxResults: Swift.Int?
     /// The name of the Amazon EKS cluster to list updates for.
@@ -5546,13 +8578,14 @@ public struct ListUpdatesInput: Swift.Sendable {
 
     public init(
         addonName: Swift.String? = nil,
+        capabilityName: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         name: Swift.String? = nil,
         nextToken: Swift.String? = nil,
         nodegroupName: Swift.String? = nil
-    )
-    {
+    ) {
         self.addonName = addonName
+        self.capabilityName = capabilityName
         self.maxResults = maxResults
         self.name = name
         self.nextToken = nextToken
@@ -5569,17 +8602,16 @@ public struct ListUpdatesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         updateIds: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.updateIds = updateIds
     }
 }
 
 /// Required resources (such as service-linked roles) were created and are still propagating. Retry later.
-public struct ResourcePropagationDelayException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourcePropagationDelayException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// Required resources (such as service-linked roles) were created and are still propagating. Retry later.
         public internal(set) var message: Swift.String? = nil
     }
@@ -5589,14 +8621,13 @@ public struct ResourcePropagationDelayException: ClientRuntime.ModeledError, AWS
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -5665,8 +8696,7 @@ extension EKSClientTypes {
         public init(
             provider: EKSClientTypes.ConnectorConfigProvider? = nil,
             roleArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.provider = provider
             self.roleArn = roleArn
         }
@@ -5690,8 +8720,7 @@ public struct RegisterClusterInput: Swift.Sendable {
         connectorConfig: EKSClientTypes.ConnectorConfigRequest? = nil,
         name: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.clientRequestToken = clientRequestToken
         self.connectorConfig = connectorConfig
         self.name = name
@@ -5705,9 +8734,35 @@ public struct RegisterClusterOutput: Swift.Sendable {
 
     public init(
         cluster: EKSClientTypes.Cluster? = nil
-    )
-    {
+    ) {
         self.cluster = cluster
+    }
+}
+
+public struct StartInsightsRefreshInput: Swift.Sendable {
+    /// The name of the cluster for the refresh insights operation.
+    /// This member is required.
+    public var clusterName: Swift.String?
+
+    public init(
+        clusterName: Swift.String? = nil
+    ) {
+        self.clusterName = clusterName
+    }
+}
+
+public struct StartInsightsRefreshOutput: Swift.Sendable {
+    /// The message associated with the insights refresh operation.
+    public var message: Swift.String?
+    /// The current status of the insights refresh operation.
+    public var status: EKSClientTypes.InsightsRefreshStatus?
+
+    public init(
+        message: Swift.String? = nil,
+        status: EKSClientTypes.InsightsRefreshStatus? = nil
+    ) {
+        self.message = message
+        self.status = status
     }
 }
 
@@ -5722,8 +8777,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -5745,8 +8799,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -5777,8 +8830,7 @@ public struct UpdateAccessEntryInput: Swift.Sendable {
         kubernetesGroups: [Swift.String]? = nil,
         principalArn: Swift.String? = nil,
         username: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientRequestToken = clientRequestToken
         self.clusterName = clusterName
         self.kubernetesGroups = kubernetesGroups
@@ -5793,8 +8845,7 @@ public struct UpdateAccessEntryOutput: Swift.Sendable {
 
     public init(
         accessEntry: EKSClientTypes.AccessEntry? = nil
-    )
-    {
+    ) {
         self.accessEntry = accessEntry
     }
 }
@@ -5812,7 +8863,7 @@ public struct UpdateAddonInput: Swift.Sendable {
     public var clusterName: Swift.String?
     /// The set of configuration values for the add-on that's created. The values that you provide are validated against the schema returned by DescribeAddonConfiguration.
     public var configurationValues: Swift.String?
-    /// An array of Pod Identity Assocations to be updated. Each EKS Pod Identity association maps a Kubernetes service account to an IAM Role. If this value is left blank, no change. If an empty array is provided, existing Pod Identity Assocations owned by the Addon are deleted. For more information, see [Attach an IAM Role to an Amazon EKS add-on using Pod Identity](https://docs.aws.amazon.com/eks/latest/userguide/add-ons-iam.html) in the EKS User Guide.
+    /// An array of EKS Pod Identity associations to be updated. Each association maps a Kubernetes service account to an IAM role. If this value is left blank, no change. If an empty array is provided, existing associations owned by the add-on are deleted. For more information, see [Attach an IAM Role to an Amazon EKS add-on using EKS Pod Identity](https://docs.aws.amazon.com/eks/latest/userguide/add-ons-iam.html) in the Amazon EKS User Guide.
     public var podIdentityAssociations: [EKSClientTypes.AddonPodIdentityAssociations]?
     /// How to resolve field value conflicts for an Amazon EKS add-on if you've changed a value from the Amazon EKS default value. Conflicts are handled based on the option you choose:
     ///
@@ -5834,8 +8885,7 @@ public struct UpdateAddonInput: Swift.Sendable {
         podIdentityAssociations: [EKSClientTypes.AddonPodIdentityAssociations]? = nil,
         resolveConflicts: EKSClientTypes.ResolveConflicts? = nil,
         serviceAccountRoleArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.addonName = addonName
         self.addonVersion = addonVersion
         self.clientRequestToken = clientRequestToken
@@ -5853,8 +8903,127 @@ public struct UpdateAddonOutput: Swift.Sendable {
 
     public init(
         update: EKSClientTypes.Update? = nil
-    )
-    {
+    ) {
+        self.update = update
+    }
+}
+
+extension EKSClientTypes {
+
+    /// Configuration updates for an ACK (Amazon Web Services Controllers for Kubernetes) capability. You only need to specify the fields that you want to update.
+    public struct UpdateAckConfig: Swift.Sendable {
+        /// An updated list of ACK service names whose controllers are turned off for this capability. This list replaces the previous list instead of merging with it, so specify the complete set of services that you want turned off. If you omit this field, the previous list is unchanged. To turn all services back on, specify an empty list.
+        public var disabledServices: [Swift.String]?
+        /// Specifies whether ACK controllers resolve resource references to resources in a different Kubernetes namespace. Set this value to false to require references to remain within the same namespace, or true to allow cross-namespace references. If you omit this field, the current value is unchanged.
+        public var enableCrossNamespace: Swift.Bool?
+
+        public init(
+            disabledServices: [Swift.String]? = nil,
+            enableCrossNamespace: Swift.Bool? = nil
+        ) {
+            self.disabledServices = disabledServices
+            self.enableCrossNamespace = enableCrossNamespace
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// Updates to RBAC role mappings for an Argo CD capability. You can add, update, or remove role mappings in a single operation.
+    public struct UpdateRoleMappings: Swift.Sendable {
+        /// A list of role mappings to add or update. If a mapping for the specified role already exists, it will be updated with the new identities. If it doesn't exist, a new mapping will be created.
+        public var addOrUpdateRoleMappings: [EKSClientTypes.ArgoCdRoleMapping]?
+        /// A list of role mappings to remove from the RBAC configuration. Each mapping specifies an Argo CD role (ADMIN, EDITOR, or VIEWER) and the identities to remove from that role.
+        public var removeRoleMappings: [EKSClientTypes.ArgoCdRoleMapping]?
+
+        public init(
+            addOrUpdateRoleMappings: [EKSClientTypes.ArgoCdRoleMapping]? = nil,
+            removeRoleMappings: [EKSClientTypes.ArgoCdRoleMapping]? = nil
+        ) {
+            self.addOrUpdateRoleMappings = addOrUpdateRoleMappings
+            self.removeRoleMappings = removeRoleMappings
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// Configuration updates for an Argo CD capability. You only need to specify the fields you want to update.
+    public struct UpdateArgoCdConfig: Swift.Sendable {
+        /// Updated network access configuration for the Argo CD capability's managed API server endpoint. You can add or remove VPC endpoint associations to control which VPCs have private access to the Argo CD server.
+        public var networkAccess: EKSClientTypes.ArgoCdNetworkAccessConfigRequest?
+        /// Updated RBAC role mappings for the Argo CD capability. You can add, update, or remove role mappings.
+        public var rbacRoleMappings: EKSClientTypes.UpdateRoleMappings?
+
+        public init(
+            networkAccess: EKSClientTypes.ArgoCdNetworkAccessConfigRequest? = nil,
+            rbacRoleMappings: EKSClientTypes.UpdateRoleMappings? = nil
+        ) {
+            self.networkAccess = networkAccess
+            self.rbacRoleMappings = rbacRoleMappings
+        }
+    }
+}
+
+extension EKSClientTypes {
+
+    /// Configuration updates for a capability. The structure varies depending on the capability type.
+    public struct UpdateCapabilityConfiguration: Swift.Sendable {
+        /// Configuration updates specific to ACK (Amazon Web Services Controllers for Kubernetes) capabilities.
+        public var ack: EKSClientTypes.UpdateAckConfig?
+        /// Configuration updates specific to Argo CD capabilities.
+        public var argoCd: EKSClientTypes.UpdateArgoCdConfig?
+
+        public init(
+            ack: EKSClientTypes.UpdateAckConfig? = nil,
+            argoCd: EKSClientTypes.UpdateArgoCdConfig? = nil
+        ) {
+            self.ack = ack
+            self.argoCd = argoCd
+        }
+    }
+}
+
+public struct UpdateCapabilityInput: Swift.Sendable {
+    /// The name of the capability to update configuration for.
+    /// This member is required.
+    public var capabilityName: Swift.String?
+    /// A unique, case-sensitive identifier that you provide to ensure the idempotency of the request. This token is valid for 24 hours after creation.
+    public var clientRequestToken: Swift.String?
+    /// The name of the Amazon EKS cluster that contains the capability you want to update configuration for.
+    /// This member is required.
+    public var clusterName: Swift.String?
+    /// The updated configuration settings for the capability. You only need to specify the configuration parameters you want to change. For Argo CD capabilities, you can update RBAC role mappings and network access settings.
+    public var configuration: EKSClientTypes.UpdateCapabilityConfiguration?
+    /// The updated delete propagation policy for the capability. Currently, the only supported value is RETAIN.
+    public var deletePropagationPolicy: EKSClientTypes.CapabilityDeletePropagationPolicy?
+    /// The Amazon Resource Name (ARN) of the IAM role that the capability uses to interact with Amazon Web Services services. If you specify a new role ARN, the capability will start using the new role for all subsequent operations.
+    public var roleArn: Swift.String?
+
+    public init(
+        capabilityName: Swift.String? = nil,
+        clientRequestToken: Swift.String? = nil,
+        clusterName: Swift.String? = nil,
+        configuration: EKSClientTypes.UpdateCapabilityConfiguration? = nil,
+        deletePropagationPolicy: EKSClientTypes.CapabilityDeletePropagationPolicy? = nil,
+        roleArn: Swift.String? = nil
+    ) {
+        self.capabilityName = capabilityName
+        self.clientRequestToken = clientRequestToken
+        self.clusterName = clusterName
+        self.configuration = configuration
+        self.deletePropagationPolicy = deletePropagationPolicy
+        self.roleArn = roleArn
+    }
+}
+
+public struct UpdateCapabilityOutput: Swift.Sendable {
+    /// An object representing an asynchronous update.
+    public var update: EKSClientTypes.Update?
+
+    public init(
+        update: EKSClientTypes.Update? = nil
+    ) {
         self.update = update
     }
 }
@@ -5868,8 +9037,7 @@ extension EKSClientTypes {
 
         public init(
             authenticationMode: EKSClientTypes.AuthenticationMode? = nil
-        )
-        {
+        ) {
             self.authenticationMode = authenticationMode
         }
     }
@@ -5880,13 +9048,31 @@ public struct UpdateClusterConfigInput: Swift.Sendable {
     public var accessConfig: EKSClientTypes.UpdateAccessConfigRequest?
     /// A unique, case-sensitive identifier that you provide to ensure the idempotency of the request.
     public var clientRequestToken: Swift.String?
-    /// Enable or disable exporting the Kubernetes control plane logs for your cluster to CloudWatch Logs. By default, cluster control plane logs aren't exported to CloudWatch Logs. For more information, see [Amazon EKS cluster control plane logs](https://docs.aws.amazon.com/eks/latest/userguide/control-plane-logs.html) in the Amazon EKS User Guide . CloudWatch Logs ingestion, archive storage, and data scanning rates apply to exported control plane logs. For more information, see [CloudWatch Pricing](http://aws.amazon.com/cloudwatch/pricing/).
+    /// Update the configuration of the compute capability of your EKS Auto Mode cluster. For example, enable the capability.
+    public var computeConfig: EKSClientTypes.ComputeConfigRequest?
+    /// The control plane scaling tier configuration. For more information, see EKS Provisioned Control Plane in the Amazon EKS User Guide.
+    public var controlPlaneScalingConfig: EKSClientTypes.ControlPlaneScalingConfig?
+    /// Specifies whether to enable or disable deletion protection for the cluster. When enabled (true), the cluster cannot be deleted until deletion protection is explicitly disabled. When disabled (false), the cluster can be deleted normally.
+    public var deletionProtection: Swift.Bool?
+    /// The Kubernetes API server configuration for the updated cluster.
+    public var kubeApiServerConfig: EKSClientTypes.KubeApiServerConfigRequest?
+    /// The Kubernetes controller manager configuration for the updated cluster.
+    public var kubeControllerManagerConfig: EKSClientTypes.KubeControllerManagerConfigRequest?
+    /// The Kubernetes scheduler configuration for the updated cluster.
+    public var kubeSchedulerConfig: EKSClientTypes.KubeSchedulerConfigRequest?
+    /// The Kubernetes network configuration for the cluster.
+    public var kubernetesNetworkConfig: EKSClientTypes.KubernetesNetworkConfigRequest?
+    /// Enable or disable exporting the Kubernetes control plane logs for your cluster to CloudWatch Logs . By default, cluster control plane logs aren't exported to CloudWatch Logs . For more information, see [Amazon EKS cluster control plane logs](https://docs.aws.amazon.com/eks/latest/userguide/control-plane-logs.html) in the Amazon EKS User Guide . CloudWatch Logs ingestion, archive storage, and data scanning rates apply to exported control plane logs. For more information, see [CloudWatch Pricing](http://aws.amazon.com/cloudwatch/pricing/).
     public var logging: EKSClientTypes.Logging?
     /// The name of the Amazon EKS cluster to update.
     /// This member is required.
     public var name: Swift.String?
-    /// An object representing the VPC configuration to use for an Amazon EKS cluster.
+    /// The configuration in the cluster for EKS Hybrid Nodes. You can add, change, or remove this configuration after the cluster is created.
+    public var remoteNetworkConfig: EKSClientTypes.RemoteNetworkConfigRequest?
+    /// An object representing the VPC configuration to use for the cluster update. You can use this parameter to update the control plane egress mode, the subnets used by the cluster, the security groups, and the endpoint access settings.
     public var resourcesVpcConfig: EKSClientTypes.VpcConfigRequest?
+    /// Update the configuration of the block storage capability of your EKS Auto Mode cluster. For example, enable the capability.
+    public var storageConfig: EKSClientTypes.StorageConfigRequest?
     /// You can enable or disable extended support for clusters currently on standard support. You cannot disable extended support once it starts. You must enable extended support before your cluster exits standard support.
     public var upgradePolicy: EKSClientTypes.UpgradePolicyRequest?
     /// Enable or disable ARC zonal shift for the cluster. If zonal shift is enabled, Amazon Web Services configures zonal autoshift for the cluster. Zonal shift is a feature of Amazon Application Recovery Controller (ARC). ARC zonal shift is designed to be a temporary measure that allows you to move traffic for a resource away from an impaired AZ until the zonal shift expires or you cancel it. You can extend the zonal shift if necessary. You can start a zonal shift for an EKS cluster, or you can allow Amazon Web Services to do it for you by enabling zonal autoshift. This shift updates the flow of east-to-west network traffic in your cluster to only consider network endpoints for Pods running on worker nodes in healthy AZs. Additionally, any ALB or NLB handling ingress traffic for applications in your EKS cluster will automatically route traffic to targets in the healthy AZs. For more information about zonal shift in EKS, see [Learn about Amazon Application Recovery Controller (ARC) Zonal Shift in Amazon EKS](https://docs.aws.amazon.com/eks/latest/userguide/zone-shift.html) in the Amazon EKS User Guide .
@@ -5895,18 +9081,35 @@ public struct UpdateClusterConfigInput: Swift.Sendable {
     public init(
         accessConfig: EKSClientTypes.UpdateAccessConfigRequest? = nil,
         clientRequestToken: Swift.String? = nil,
+        computeConfig: EKSClientTypes.ComputeConfigRequest? = nil,
+        controlPlaneScalingConfig: EKSClientTypes.ControlPlaneScalingConfig? = nil,
+        deletionProtection: Swift.Bool? = nil,
+        kubeApiServerConfig: EKSClientTypes.KubeApiServerConfigRequest? = nil,
+        kubeControllerManagerConfig: EKSClientTypes.KubeControllerManagerConfigRequest? = nil,
+        kubeSchedulerConfig: EKSClientTypes.KubeSchedulerConfigRequest? = nil,
+        kubernetesNetworkConfig: EKSClientTypes.KubernetesNetworkConfigRequest? = nil,
         logging: EKSClientTypes.Logging? = nil,
         name: Swift.String? = nil,
+        remoteNetworkConfig: EKSClientTypes.RemoteNetworkConfigRequest? = nil,
         resourcesVpcConfig: EKSClientTypes.VpcConfigRequest? = nil,
+        storageConfig: EKSClientTypes.StorageConfigRequest? = nil,
         upgradePolicy: EKSClientTypes.UpgradePolicyRequest? = nil,
         zonalShiftConfig: EKSClientTypes.ZonalShiftConfigRequest? = nil
-    )
-    {
+    ) {
         self.accessConfig = accessConfig
         self.clientRequestToken = clientRequestToken
+        self.computeConfig = computeConfig
+        self.controlPlaneScalingConfig = controlPlaneScalingConfig
+        self.deletionProtection = deletionProtection
+        self.kubeApiServerConfig = kubeApiServerConfig
+        self.kubeControllerManagerConfig = kubeControllerManagerConfig
+        self.kubeSchedulerConfig = kubeSchedulerConfig
+        self.kubernetesNetworkConfig = kubernetesNetworkConfig
         self.logging = logging
         self.name = name
+        self.remoteNetworkConfig = remoteNetworkConfig
         self.resourcesVpcConfig = resourcesVpcConfig
+        self.storageConfig = storageConfig
         self.upgradePolicy = upgradePolicy
         self.zonalShiftConfig = zonalShiftConfig
     }
@@ -5918,30 +9121,51 @@ public struct UpdateClusterConfigOutput: Swift.Sendable {
 
     public init(
         update: EKSClientTypes.Update? = nil
-    )
-    {
+    ) {
         self.update = update
+    }
+}
+
+extension EKSClientTypes {
+
+    /// The rollback configuration for the cluster version rollback.
+    public struct RollbackConfig: Swift.Sendable {
+        /// The length of time in minutes to wait before cancelling the update. Timeout is a minimum-bound property, meaning the timeout occurs no sooner than the time you specify, but can occur shortly thereafter. This value can be between 120 (2 hours) and 10080 (7 days). Default: 720 (12 hours) if not specified.
+        public var timeoutMinutes: Swift.Int?
+
+        public init(
+            timeoutMinutes: Swift.Int? = nil
+        ) {
+            self.timeoutMinutes = timeoutMinutes
+        }
     }
 }
 
 public struct UpdateClusterVersionInput: Swift.Sendable {
     /// A unique, case-sensitive identifier that you provide to ensure the idempotency of the request.
     public var clientRequestToken: Swift.String?
+    /// Set this value to true to override upgrade-blocking or rollback-blocking readiness checks when updating a cluster.
+    public var force: Swift.Bool?
     /// The name of the Amazon EKS cluster to update.
     /// This member is required.
     public var name: Swift.String?
+    /// The rollback configuration for the cluster version rollback.
+    public var rollbackConfig: EKSClientTypes.RollbackConfig?
     /// The desired Kubernetes version following a successful update.
     /// This member is required.
     public var version: Swift.String?
 
     public init(
         clientRequestToken: Swift.String? = nil,
+        force: Swift.Bool? = false,
         name: Swift.String? = nil,
+        rollbackConfig: EKSClientTypes.RollbackConfig? = nil,
         version: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientRequestToken = clientRequestToken
+        self.force = force
         self.name = name
+        self.rollbackConfig = rollbackConfig
         self.version = version
     }
 }
@@ -5952,8 +9176,7 @@ public struct UpdateClusterVersionOutput: Swift.Sendable {
 
     public init(
         update: EKSClientTypes.Update? = nil
-    )
-    {
+    ) {
         self.update = update
     }
 }
@@ -5972,8 +9195,7 @@ public struct UpdateEksAnywhereSubscriptionInput: Swift.Sendable {
         autoRenew: Swift.Bool? = false,
         clientRequestToken: Swift.String? = nil,
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.autoRenew = autoRenew
         self.clientRequestToken = clientRequestToken
         self.id = id
@@ -5986,8 +9208,7 @@ public struct UpdateEksAnywhereSubscriptionOutput: Swift.Sendable {
 
     public init(
         subscription: EKSClientTypes.EksAnywhereSubscription? = nil
-    )
-    {
+    ) {
         self.subscription = subscription
     }
 }
@@ -6004,8 +9225,7 @@ extension EKSClientTypes {
         public init(
             addOrUpdateLabels: [Swift.String: Swift.String]? = nil,
             removeLabels: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.addOrUpdateLabels = addOrUpdateLabels
             self.removeLabels = removeLabels
         }
@@ -6024,8 +9244,7 @@ extension EKSClientTypes {
         public init(
             addOrUpdateTaints: [EKSClientTypes.Taint]? = nil,
             removeTaints: [EKSClientTypes.Taint]? = nil
-        )
-        {
+        ) {
             self.addOrUpdateTaints = addOrUpdateTaints
             self.removeTaints = removeTaints
         }
@@ -6040,6 +9259,8 @@ public struct UpdateNodegroupConfigInput: Swift.Sendable {
     public var clusterName: Swift.String?
     /// The Kubernetes labels to apply to the nodes in the node group after the update.
     public var labels: EKSClientTypes.UpdateLabelsPayload?
+    /// The node auto repair configuration for the node group.
+    public var nodeRepairConfig: EKSClientTypes.NodeRepairConfig?
     /// The name of the managed node group to update.
     /// This member is required.
     public var nodegroupName: Swift.String?
@@ -6049,24 +9270,29 @@ public struct UpdateNodegroupConfigInput: Swift.Sendable {
     public var taints: EKSClientTypes.UpdateTaintsPayload?
     /// The node group update configuration.
     public var updateConfig: EKSClientTypes.NodegroupUpdateConfig?
+    /// The warm pool configuration to apply to the node group. You can use this to add a warm pool to an existing node group or modify the settings of an existing warm pool.
+    public var warmPoolConfig: EKSClientTypes.WarmPoolConfig?
 
     public init(
         clientRequestToken: Swift.String? = nil,
         clusterName: Swift.String? = nil,
         labels: EKSClientTypes.UpdateLabelsPayload? = nil,
+        nodeRepairConfig: EKSClientTypes.NodeRepairConfig? = nil,
         nodegroupName: Swift.String? = nil,
         scalingConfig: EKSClientTypes.NodegroupScalingConfig? = nil,
         taints: EKSClientTypes.UpdateTaintsPayload? = nil,
-        updateConfig: EKSClientTypes.NodegroupUpdateConfig? = nil
-    )
-    {
+        updateConfig: EKSClientTypes.NodegroupUpdateConfig? = nil,
+        warmPoolConfig: EKSClientTypes.WarmPoolConfig? = nil
+    ) {
         self.clientRequestToken = clientRequestToken
         self.clusterName = clusterName
         self.labels = labels
+        self.nodeRepairConfig = nodeRepairConfig
         self.nodegroupName = nodegroupName
         self.scalingConfig = scalingConfig
         self.taints = taints
         self.updateConfig = updateConfig
+        self.warmPoolConfig = warmPoolConfig
     }
 }
 
@@ -6076,8 +9302,7 @@ public struct UpdateNodegroupConfigOutput: Swift.Sendable {
 
     public init(
         update: EKSClientTypes.Update? = nil
-    )
-    {
+    ) {
         self.update = update
     }
 }
@@ -6090,14 +9315,14 @@ public struct UpdateNodegroupVersionInput: Swift.Sendable {
     public var clusterName: Swift.String?
     /// Force the update if any Pod on the existing node group can't be drained due to a Pod disruption budget issue. If an update fails because all Pods can't be drained, you can force the update after it fails to terminate the old node whether or not any Pod is running on the node.
     public var force: Swift.Bool?
-    /// An object representing a node group's launch template specification. You can only update a node group using a launch template if the node group was originally deployed with a launch template.
+    /// An object representing a node group's launch template specification. You can only update a node group using a launch template if the node group was originally deployed with a launch template. When updating, you must specify the same launch template ID or name that was used to create the node group.
     public var launchTemplate: EKSClientTypes.LaunchTemplateSpecification?
     /// The name of the managed node group to update.
     /// This member is required.
     public var nodegroupName: Swift.String?
     /// The AMI version of the Amazon EKS optimized AMI to use for the update. By default, the latest available AMI version for the node group's Kubernetes version is used. For information about Linux versions, see [Amazon EKS optimized Amazon Linux AMI versions](https://docs.aws.amazon.com/eks/latest/userguide/eks-linux-ami-versions.html) in the Amazon EKS User Guide. Amazon EKS managed node groups support the November 2022 and later releases of the Windows AMIs. For information about Windows versions, see [Amazon EKS optimized Windows AMI versions](https://docs.aws.amazon.com/eks/latest/userguide/eks-ami-versions-windows.html) in the Amazon EKS User Guide. If you specify launchTemplate, and your launch template uses a custom AMI, then don't specify releaseVersion, or the node group update will fail. For more information about using launch templates with Amazon EKS, see [Customizing managed nodes with launch templates](https://docs.aws.amazon.com/eks/latest/userguide/launch-templates.html) in the Amazon EKS User Guide.
     public var releaseVersion: Swift.String?
-    /// The Kubernetes version to update to. If no version is specified, then the Kubernetes version of the node group does not change. You can specify the Kubernetes version of the cluster to update the node group to the latest AMI version of the cluster's Kubernetes version. If you specify launchTemplate, and your launch template uses a custom AMI, then don't specify version, or the node group update will fail. For more information about using launch templates with Amazon EKS, see [Customizing managed nodes with launch templates](https://docs.aws.amazon.com/eks/latest/userguide/launch-templates.html) in the Amazon EKS User Guide.
+    /// The Kubernetes version to update to. If no version is specified, then the node group will be updated to match the cluster's current Kubernetes version, and the latest available AMI for that version will be used. You can also specify the Kubernetes version of the cluster to update the node group to the latest AMI version of the cluster's Kubernetes version. If you specify launchTemplate, and your launch template uses a custom AMI, then don't specify version, or the node group update will fail. For more information about using launch templates with Amazon EKS, see [Customizing managed nodes with launch templates](https://docs.aws.amazon.com/eks/latest/userguide/launch-templates.html) in the Amazon EKS User Guide.
     public var version: Swift.String?
 
     public init(
@@ -6108,8 +9333,7 @@ public struct UpdateNodegroupVersionInput: Swift.Sendable {
         nodegroupName: Swift.String? = nil,
         releaseVersion: Swift.String? = nil,
         version: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientRequestToken = clientRequestToken
         self.clusterName = clusterName
         self.force = force
@@ -6126,8 +9350,7 @@ public struct UpdateNodegroupVersionOutput: Swift.Sendable {
 
     public init(
         update: EKSClientTypes.Update? = nil
-    )
-    {
+    ) {
         self.update = update
     }
 }
@@ -6141,32 +9364,59 @@ public struct UpdatePodIdentityAssociationInput: Swift.Sendable {
     /// The name of the cluster that you want to update the association in.
     /// This member is required.
     public var clusterName: Swift.String?
-    /// The new IAM role to change the
+    /// Disable the automatic sessions tags that are appended by EKS Pod Identity. EKS Pod Identity adds a pre-defined set of session tags when it assumes the role. You can use these tags to author a single role that can work across resources by allowing access to Amazon Web Services resources based on matching tags. By default, EKS Pod Identity attaches six tags, including tags for cluster name, namespace, and service account name. For the list of tags added by EKS Pod Identity, see [List of session tags added by EKS Pod Identity](https://docs.aws.amazon.com/eks/latest/userguide/pod-id-abac.html#pod-id-abac-tags) in the Amazon EKS User Guide. Amazon Web Services compresses inline session policies, managed policy ARNs, and session tags into a packed binary format that has a separate limit. If you receive a PackedPolicyTooLarge error indicating the packed binary format has exceeded the size limit, you can attempt to reduce the size by disabling the session tags added by EKS Pod Identity.
+    public var disableSessionTags: Swift.Bool?
+    /// An optional IAM policy in JSON format (as an escaped string) that applies additional restrictions to this pod identity association beyond the IAM policies attached to the IAM role. This policy is applied as the intersection of the role's policies and this policy, allowing you to reduce the permissions that applications in the pods can use. Use this policy to enforce least privilege access while still leveraging a shared IAM role across multiple applications. Important considerations
+    ///
+    /// * Session tags: When using this policy, disableSessionTags must be set to true.
+    ///
+    /// * Target role permissions: If you specify both a TargetRoleArn and a policy, the policy restrictions apply only to the target role's permissions, not to the initial role used for assuming the target role.
+    public var policy: Swift.String?
+    /// The new IAM role to change in the association.
     public var roleArn: Swift.String?
+    /// The Amazon Resource Name (ARN) of the target IAM role to associate with the service account. This role is assumed by using the EKS Pod Identity association role, then the credentials for this role are injected into the Pod. When you run applications on Amazon EKS, your application might need to access Amazon Web Services resources from a different role that exists in the same or different Amazon Web Services account. For example, your application running in “Account A” might need to access resources, such as buckets in “Account B” or within “Account A” itself. You can create a association to access Amazon Web Services resources in “Account B” by creating two IAM roles: a role in “Account A” and a role in “Account B” (which can be the same or different account), each with the necessary trust and permission policies. After you provide these roles in the IAM role and Target IAM role fields, EKS will perform role chaining to ensure your application gets the required permissions. This means Role A will assume Role B, allowing your Pods to securely access resources like S3 buckets in the target account.
+    public var targetRoleArn: Swift.String?
 
     public init(
         associationId: Swift.String? = nil,
         clientRequestToken: Swift.String? = nil,
         clusterName: Swift.String? = nil,
-        roleArn: Swift.String? = nil
-    )
-    {
+        disableSessionTags: Swift.Bool? = nil,
+        policy: Swift.String? = nil,
+        roleArn: Swift.String? = nil,
+        targetRoleArn: Swift.String? = nil
+    ) {
         self.associationId = associationId
         self.clientRequestToken = clientRequestToken
         self.clusterName = clusterName
+        self.disableSessionTags = disableSessionTags
+        self.policy = policy
         self.roleArn = roleArn
+        self.targetRoleArn = targetRoleArn
     }
 }
 
 public struct UpdatePodIdentityAssociationOutput: Swift.Sendable {
-    /// The full description of the EKS Pod Identity association that was updated.
+    /// The full description of the association that was updated.
     public var association: EKSClientTypes.PodIdentityAssociation?
 
     public init(
         association: EKSClientTypes.PodIdentityAssociation? = nil
-    )
-    {
+    ) {
         self.association = association
+    }
+}
+
+extension ActivateCertificateAuthorityInput {
+
+    static func urlPathProvider(_ value: ActivateCertificateAuthorityInput) -> Swift.String? {
+        guard let clusterName = value.clusterName else {
+            return nil
+        }
+        guard let certificateAuthorityId = value.certificateAuthorityId else {
+            return nil
+        }
+        return "/clusters/\(clusterName.urlPercentEncoding())/certificate-authorities/\(certificateAuthorityId.urlPercentEncoding())/activate"
     }
 }
 
@@ -6203,6 +9453,19 @@ extension AssociateIdentityProviderConfigInput {
     }
 }
 
+extension CancelUpdateInput {
+
+    static func urlPathProvider(_ value: CancelUpdateInput) -> Swift.String? {
+        guard let name = value.name else {
+            return nil
+        }
+        guard let updateId = value.updateId else {
+            return nil
+        }
+        return "/clusters/\(name.urlPercentEncoding())/updates/\(updateId.urlPercentEncoding())/cancel-update"
+    }
+}
+
 extension CreateAccessEntryInput {
 
     static func urlPathProvider(_ value: CreateAccessEntryInput) -> Swift.String? {
@@ -6220,6 +9483,26 @@ extension CreateAddonInput {
             return nil
         }
         return "/clusters/\(clusterName.urlPercentEncoding())/addons"
+    }
+}
+
+extension CreateCapabilityInput {
+
+    static func urlPathProvider(_ value: CreateCapabilityInput) -> Swift.String? {
+        guard let clusterName = value.clusterName else {
+            return nil
+        }
+        return "/clusters/\(clusterName.urlPercentEncoding())/capabilities"
+    }
+}
+
+extension CreateCertificateAuthorityInput {
+
+    static func urlPathProvider(_ value: CreateCertificateAuthorityInput) -> Swift.String? {
+        guard let clusterName = value.clusterName else {
+            return nil
+        }
+        return "/clusters/\(clusterName.urlPercentEncoding())/certificate-authorities"
     }
 }
 
@@ -6300,6 +9583,44 @@ extension DeleteAddonInput {
         if let preserve = value.preserve {
             let preserveQueryItem = Smithy.URIQueryItem(name: "preserve".urlPercentEncoding(), value: Swift.String(preserve).urlPercentEncoding())
             items.append(preserveQueryItem)
+        }
+        return items
+    }
+}
+
+extension DeleteCapabilityInput {
+
+    static func urlPathProvider(_ value: DeleteCapabilityInput) -> Swift.String? {
+        guard let clusterName = value.clusterName else {
+            return nil
+        }
+        guard let capabilityName = value.capabilityName else {
+            return nil
+        }
+        return "/clusters/\(clusterName.urlPercentEncoding())/capabilities/\(capabilityName.urlPercentEncoding())"
+    }
+}
+
+extension DeleteCertificateAuthorityInput {
+
+    static func urlPathProvider(_ value: DeleteCertificateAuthorityInput) -> Swift.String? {
+        guard let clusterName = value.clusterName else {
+            return nil
+        }
+        guard let certificateAuthorityId = value.certificateAuthorityId else {
+            return nil
+        }
+        return "/clusters/\(clusterName.urlPercentEncoding())/certificate-authorities/\(certificateAuthorityId.urlPercentEncoding())"
+    }
+}
+
+extension DeleteCertificateAuthorityInput {
+
+    static func queryItemProvider(_ value: DeleteCertificateAuthorityInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let clientRequestToken = value.clientRequestToken {
+            let clientRequestTokenQueryItem = Smithy.URIQueryItem(name: "clientRequestToken".urlPercentEncoding(), value: Swift.String(clientRequestToken).urlPercentEncoding())
+            items.append(clientRequestTokenQueryItem)
         }
         return items
     }
@@ -6476,6 +9797,32 @@ extension DescribeAddonVersionsInput {
     }
 }
 
+extension DescribeCapabilityInput {
+
+    static func urlPathProvider(_ value: DescribeCapabilityInput) -> Swift.String? {
+        guard let clusterName = value.clusterName else {
+            return nil
+        }
+        guard let capabilityName = value.capabilityName else {
+            return nil
+        }
+        return "/clusters/\(clusterName.urlPercentEncoding())/capabilities/\(capabilityName.urlPercentEncoding())"
+    }
+}
+
+extension DescribeCertificateAuthorityInput {
+
+    static func urlPathProvider(_ value: DescribeCertificateAuthorityInput) -> Swift.String? {
+        guard let clusterName = value.clusterName else {
+            return nil
+        }
+        guard let certificateAuthorityId = value.certificateAuthorityId else {
+            return nil
+        }
+        return "/clusters/\(clusterName.urlPercentEncoding())/certificate-authorities/\(certificateAuthorityId.urlPercentEncoding())"
+    }
+}
+
 extension DescribeClusterInput {
 
     static func urlPathProvider(_ value: DescribeClusterInput) -> Swift.String? {
@@ -6483,6 +9830,55 @@ extension DescribeClusterInput {
             return nil
         }
         return "/clusters/\(name.urlPercentEncoding())"
+    }
+}
+
+extension DescribeClusterVersionsInput {
+
+    static func urlPathProvider(_ value: DescribeClusterVersionsInput) -> Swift.String? {
+        return "/cluster-versions"
+    }
+}
+
+extension DescribeClusterVersionsInput {
+
+    static func queryItemProvider(_ value: DescribeClusterVersionsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let clusterType = value.clusterType {
+            let clusterTypeQueryItem = Smithy.URIQueryItem(name: "clusterType".urlPercentEncoding(), value: Swift.String(clusterType).urlPercentEncoding())
+            items.append(clusterTypeQueryItem)
+        }
+        if let clusterVersions = value.clusterVersions {
+            clusterVersions.forEach { queryItemValue in
+                let queryItem = Smithy.URIQueryItem(name: "clusterVersions".urlPercentEncoding(), value: Swift.String(queryItemValue).urlPercentEncoding())
+                items.append(queryItem)
+            }
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let includeAll = value.includeAll {
+            let includeAllQueryItem = Smithy.URIQueryItem(name: "includeAll".urlPercentEncoding(), value: Swift.String(includeAll).urlPercentEncoding())
+            items.append(includeAllQueryItem)
+        }
+        if let versionStatus = value.versionStatus {
+            let versionStatusQueryItem = Smithy.URIQueryItem(name: "versionStatus".urlPercentEncoding(), value: Swift.String(versionStatus.rawValue).urlPercentEncoding())
+            items.append(versionStatusQueryItem)
+        }
+        if let defaultOnly = value.defaultOnly {
+            let defaultOnlyQueryItem = Smithy.URIQueryItem(name: "defaultOnly".urlPercentEncoding(), value: Swift.String(defaultOnly).urlPercentEncoding())
+            items.append(defaultOnlyQueryItem)
+        }
+        if let status = value.status {
+            let statusQueryItem = Smithy.URIQueryItem(name: "status".urlPercentEncoding(), value: Swift.String(status.rawValue).urlPercentEncoding())
+            items.append(statusQueryItem)
+        }
+        return items
     }
 }
 
@@ -6529,6 +9925,16 @@ extension DescribeInsightInput {
             return nil
         }
         return "/clusters/\(clusterName.urlPercentEncoding())/insights/\(id.urlPercentEncoding())"
+    }
+}
+
+extension DescribeInsightsRefreshInput {
+
+    static func urlPathProvider(_ value: DescribeInsightsRefreshInput) -> Swift.String? {
+        guard let clusterName = value.clusterName else {
+            return nil
+        }
+        return "/clusters/\(clusterName.urlPercentEncoding())/insights-refresh"
     }
 }
 
@@ -6582,6 +9988,10 @@ extension DescribeUpdateInput {
         if let addonName = value.addonName {
             let addonNameQueryItem = Smithy.URIQueryItem(name: "addonName".urlPercentEncoding(), value: Swift.String(addonName).urlPercentEncoding())
             items.append(addonNameQueryItem)
+        }
+        if let capabilityName = value.capabilityName {
+            let capabilityNameQueryItem = Smithy.URIQueryItem(name: "capabilityName".urlPercentEncoding(), value: Swift.String(capabilityName).urlPercentEncoding())
+            items.append(capabilityNameQueryItem)
         }
         return items
     }
@@ -6708,6 +10118,58 @@ extension ListAssociatedAccessPoliciesInput {
 extension ListAssociatedAccessPoliciesInput {
 
     static func queryItemProvider(_ value: ListAssociatedAccessPoliciesInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListCapabilitiesInput {
+
+    static func urlPathProvider(_ value: ListCapabilitiesInput) -> Swift.String? {
+        guard let clusterName = value.clusterName else {
+            return nil
+        }
+        return "/clusters/\(clusterName.urlPercentEncoding())/capabilities"
+    }
+}
+
+extension ListCapabilitiesInput {
+
+    static func queryItemProvider(_ value: ListCapabilitiesInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListCertificateAuthoritiesInput {
+
+    static func urlPathProvider(_ value: ListCertificateAuthoritiesInput) -> Swift.String? {
+        guard let clusterName = value.clusterName else {
+            return nil
+        }
+        return "/clusters/\(clusterName.urlPercentEncoding())/certificate-authorities"
+    }
+}
+
+extension ListCertificateAuthoritiesInput {
+
+    static func queryItemProvider(_ value: ListCertificateAuthoritiesInput) throws -> [Smithy.URIQueryItem] {
         var items = [Smithy.URIQueryItem]()
         if let maxResults = value.maxResults {
             let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
@@ -6933,6 +10395,10 @@ extension ListUpdatesInput {
             let addonNameQueryItem = Smithy.URIQueryItem(name: "addonName".urlPercentEncoding(), value: Swift.String(addonName).urlPercentEncoding())
             items.append(addonNameQueryItem)
         }
+        if let capabilityName = value.capabilityName {
+            let capabilityNameQueryItem = Smithy.URIQueryItem(name: "capabilityName".urlPercentEncoding(), value: Swift.String(capabilityName).urlPercentEncoding())
+            items.append(capabilityNameQueryItem)
+        }
         if let nextToken = value.nextToken {
             let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
             items.append(nextTokenQueryItem)
@@ -6949,6 +10415,16 @@ extension RegisterClusterInput {
 
     static func urlPathProvider(_ value: RegisterClusterInput) -> Swift.String? {
         return "/cluster-registrations"
+    }
+}
+
+extension StartInsightsRefreshInput {
+
+    static func urlPathProvider(_ value: StartInsightsRefreshInput) -> Swift.String? {
+        guard let clusterName = value.clusterName else {
+            return nil
+        }
+        return "/clusters/\(clusterName.urlPercentEncoding())/insights-refresh"
     }
 }
 
@@ -7011,6 +10487,19 @@ extension UpdateAddonInput {
             return nil
         }
         return "/clusters/\(clusterName.urlPercentEncoding())/addons/\(addonName.urlPercentEncoding())/update"
+    }
+}
+
+extension UpdateCapabilityInput {
+
+    static func urlPathProvider(_ value: UpdateCapabilityInput) -> Swift.String? {
+        guard let clusterName = value.clusterName else {
+            return nil
+        }
+        guard let capabilityName = value.capabilityName else {
+            return nil
+        }
+        return "/clusters/\(clusterName.urlPercentEncoding())/capabilities/\(capabilityName.urlPercentEncoding())"
     }
 }
 
@@ -7083,6 +10572,14 @@ extension UpdatePodIdentityAssociationInput {
     }
 }
 
+extension ActivateCertificateAuthorityInput {
+
+    static func write(value: ActivateCertificateAuthorityInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["clientRequestToken"].write(value.clientRequestToken)
+    }
+}
+
 extension AssociateAccessPolicyInput {
 
     static func write(value: AssociateAccessPolicyInput?, to writer: SmithyJSON.Writer) throws {
@@ -7111,6 +10608,14 @@ extension AssociateIdentityProviderConfigInput {
     }
 }
 
+extension CancelUpdateInput {
+
+    static func write(value: CancelUpdateInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["clientRequestToken"].write(value.clientRequestToken)
+    }
+}
+
 extension CreateAccessEntryInput {
 
     static func write(value: CreateAccessEntryInput?, to writer: SmithyJSON.Writer) throws {
@@ -7132,10 +10637,33 @@ extension CreateAddonInput {
         try writer["addonVersion"].write(value.addonVersion)
         try writer["clientRequestToken"].write(value.clientRequestToken)
         try writer["configurationValues"].write(value.configurationValues)
+        try writer["namespaceConfig"].write(value.namespaceConfig, with: EKSClientTypes.AddonNamespaceConfigRequest.write(value:to:))
         try writer["podIdentityAssociations"].writeList(value.podIdentityAssociations, memberWritingClosure: EKSClientTypes.AddonPodIdentityAssociations.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["resolveConflicts"].write(value.resolveConflicts)
         try writer["serviceAccountRoleArn"].write(value.serviceAccountRoleArn)
         try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension CreateCapabilityInput {
+
+    static func write(value: CreateCapabilityInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["capabilityName"].write(value.capabilityName)
+        try writer["clientRequestToken"].write(value.clientRequestToken)
+        try writer["configuration"].write(value.configuration, with: EKSClientTypes.CapabilityConfigurationRequest.write(value:to:))
+        try writer["deletePropagationPolicy"].write(value.deletePropagationPolicy)
+        try writer["roleArn"].write(value.roleArn)
+        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["type"].write(value.type)
+    }
+}
+
+extension CreateCertificateAuthorityInput {
+
+    static func write(value: CreateCertificateAuthorityInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["clientRequestToken"].write(value.clientRequestToken)
     }
 }
 
@@ -7146,13 +10674,21 @@ extension CreateClusterInput {
         try writer["accessConfig"].write(value.accessConfig, with: EKSClientTypes.CreateAccessConfigRequest.write(value:to:))
         try writer["bootstrapSelfManagedAddons"].write(value.bootstrapSelfManagedAddons)
         try writer["clientRequestToken"].write(value.clientRequestToken)
+        try writer["computeConfig"].write(value.computeConfig, with: EKSClientTypes.ComputeConfigRequest.write(value:to:))
+        try writer["controlPlaneScalingConfig"].write(value.controlPlaneScalingConfig, with: EKSClientTypes.ControlPlaneScalingConfig.write(value:to:))
+        try writer["deletionProtection"].write(value.deletionProtection)
         try writer["encryptionConfig"].writeList(value.encryptionConfig, memberWritingClosure: EKSClientTypes.EncryptionConfig.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["kubeApiServerConfig"].write(value.kubeApiServerConfig, with: EKSClientTypes.KubeApiServerConfigRequest.write(value:to:))
+        try writer["kubeControllerManagerConfig"].write(value.kubeControllerManagerConfig, with: EKSClientTypes.KubeControllerManagerConfigRequest.write(value:to:))
+        try writer["kubeSchedulerConfig"].write(value.kubeSchedulerConfig, with: EKSClientTypes.KubeSchedulerConfigRequest.write(value:to:))
         try writer["kubernetesNetworkConfig"].write(value.kubernetesNetworkConfig, with: EKSClientTypes.KubernetesNetworkConfigRequest.write(value:to:))
         try writer["logging"].write(value.logging, with: EKSClientTypes.Logging.write(value:to:))
         try writer["name"].write(value.name)
         try writer["outpostConfig"].write(value.outpostConfig, with: EKSClientTypes.OutpostConfigRequest.write(value:to:))
+        try writer["remoteNetworkConfig"].write(value.remoteNetworkConfig, with: EKSClientTypes.RemoteNetworkConfigRequest.write(value:to:))
         try writer["resourcesVpcConfig"].write(value.resourcesVpcConfig, with: EKSClientTypes.VpcConfigRequest.write(value:to:))
         try writer["roleArn"].write(value.roleArn)
+        try writer["storageConfig"].write(value.storageConfig, with: EKSClientTypes.StorageConfigRequest.write(value:to:))
         try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["upgradePolicy"].write(value.upgradePolicy, with: EKSClientTypes.UpgradePolicyRequest.write(value:to:))
         try writer["version"].write(value.version)
@@ -7198,6 +10734,7 @@ extension CreateNodegroupInput {
         try writer["instanceTypes"].writeList(value.instanceTypes, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["labels"].writeMap(value.labels, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["launchTemplate"].write(value.launchTemplate, with: EKSClientTypes.LaunchTemplateSpecification.write(value:to:))
+        try writer["nodeRepairConfig"].write(value.nodeRepairConfig, with: EKSClientTypes.NodeRepairConfig.write(value:to:))
         try writer["nodeRole"].write(value.nodeRole)
         try writer["nodegroupName"].write(value.nodegroupName)
         try writer["releaseVersion"].write(value.releaseVersion)
@@ -7208,6 +10745,7 @@ extension CreateNodegroupInput {
         try writer["taints"].writeList(value.taints, memberWritingClosure: EKSClientTypes.Taint.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["updateConfig"].write(value.updateConfig, with: EKSClientTypes.NodegroupUpdateConfig.write(value:to:))
         try writer["version"].write(value.version)
+        try writer["warmPoolConfig"].write(value.warmPoolConfig, with: EKSClientTypes.WarmPoolConfig.write(value:to:))
     }
 }
 
@@ -7216,10 +10754,13 @@ extension CreatePodIdentityAssociationInput {
     static func write(value: CreatePodIdentityAssociationInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["clientRequestToken"].write(value.clientRequestToken)
+        try writer["disableSessionTags"].write(value.disableSessionTags)
         try writer["namespace"].write(value.namespace)
+        try writer["policy"].write(value.policy)
         try writer["roleArn"].write(value.roleArn)
         try writer["serviceAccount"].write(value.serviceAccount)
         try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["targetRoleArn"].write(value.targetRoleArn)
     }
 }
 
@@ -7292,14 +10833,34 @@ extension UpdateAddonInput {
     }
 }
 
+extension UpdateCapabilityInput {
+
+    static func write(value: UpdateCapabilityInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["clientRequestToken"].write(value.clientRequestToken)
+        try writer["configuration"].write(value.configuration, with: EKSClientTypes.UpdateCapabilityConfiguration.write(value:to:))
+        try writer["deletePropagationPolicy"].write(value.deletePropagationPolicy)
+        try writer["roleArn"].write(value.roleArn)
+    }
+}
+
 extension UpdateClusterConfigInput {
 
     static func write(value: UpdateClusterConfigInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["accessConfig"].write(value.accessConfig, with: EKSClientTypes.UpdateAccessConfigRequest.write(value:to:))
         try writer["clientRequestToken"].write(value.clientRequestToken)
+        try writer["computeConfig"].write(value.computeConfig, with: EKSClientTypes.ComputeConfigRequest.write(value:to:))
+        try writer["controlPlaneScalingConfig"].write(value.controlPlaneScalingConfig, with: EKSClientTypes.ControlPlaneScalingConfig.write(value:to:))
+        try writer["deletionProtection"].write(value.deletionProtection)
+        try writer["kubeApiServerConfig"].write(value.kubeApiServerConfig, with: EKSClientTypes.KubeApiServerConfigRequest.write(value:to:))
+        try writer["kubeControllerManagerConfig"].write(value.kubeControllerManagerConfig, with: EKSClientTypes.KubeControllerManagerConfigRequest.write(value:to:))
+        try writer["kubeSchedulerConfig"].write(value.kubeSchedulerConfig, with: EKSClientTypes.KubeSchedulerConfigRequest.write(value:to:))
+        try writer["kubernetesNetworkConfig"].write(value.kubernetesNetworkConfig, with: EKSClientTypes.KubernetesNetworkConfigRequest.write(value:to:))
         try writer["logging"].write(value.logging, with: EKSClientTypes.Logging.write(value:to:))
+        try writer["remoteNetworkConfig"].write(value.remoteNetworkConfig, with: EKSClientTypes.RemoteNetworkConfigRequest.write(value:to:))
         try writer["resourcesVpcConfig"].write(value.resourcesVpcConfig, with: EKSClientTypes.VpcConfigRequest.write(value:to:))
+        try writer["storageConfig"].write(value.storageConfig, with: EKSClientTypes.StorageConfigRequest.write(value:to:))
         try writer["upgradePolicy"].write(value.upgradePolicy, with: EKSClientTypes.UpgradePolicyRequest.write(value:to:))
         try writer["zonalShiftConfig"].write(value.zonalShiftConfig, with: EKSClientTypes.ZonalShiftConfigRequest.write(value:to:))
     }
@@ -7310,6 +10871,8 @@ extension UpdateClusterVersionInput {
     static func write(value: UpdateClusterVersionInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["clientRequestToken"].write(value.clientRequestToken)
+        try writer["force"].write(value.force)
+        try writer["rollbackConfig"].write(value.rollbackConfig, with: EKSClientTypes.RollbackConfig.write(value:to:))
         try writer["version"].write(value.version)
     }
 }
@@ -7329,9 +10892,11 @@ extension UpdateNodegroupConfigInput {
         guard let value else { return }
         try writer["clientRequestToken"].write(value.clientRequestToken)
         try writer["labels"].write(value.labels, with: EKSClientTypes.UpdateLabelsPayload.write(value:to:))
+        try writer["nodeRepairConfig"].write(value.nodeRepairConfig, with: EKSClientTypes.NodeRepairConfig.write(value:to:))
         try writer["scalingConfig"].write(value.scalingConfig, with: EKSClientTypes.NodegroupScalingConfig.write(value:to:))
         try writer["taints"].write(value.taints, with: EKSClientTypes.UpdateTaintsPayload.write(value:to:))
         try writer["updateConfig"].write(value.updateConfig, with: EKSClientTypes.NodegroupUpdateConfig.write(value:to:))
+        try writer["warmPoolConfig"].write(value.warmPoolConfig, with: EKSClientTypes.WarmPoolConfig.write(value:to:))
     }
 }
 
@@ -7352,7 +10917,23 @@ extension UpdatePodIdentityAssociationInput {
     static func write(value: UpdatePodIdentityAssociationInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["clientRequestToken"].write(value.clientRequestToken)
+        try writer["disableSessionTags"].write(value.disableSessionTags)
+        try writer["policy"].write(value.policy)
         try writer["roleArn"].write(value.roleArn)
+        try writer["targetRoleArn"].write(value.targetRoleArn)
+    }
+}
+
+extension ActivateCertificateAuthorityOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ActivateCertificateAuthorityOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ActivateCertificateAuthorityOutput()
+        value.certificateAuthority = try reader["certificateAuthority"].readIfPresent(with: EKSClientTypes.CertificateAuthoritySummary.read(from:))
+        value.update = try reader["update"].readIfPresent(with: EKSClientTypes.Update.read(from:))
+        return value
     }
 }
 
@@ -7395,6 +10976,18 @@ extension AssociateIdentityProviderConfigOutput {
     }
 }
 
+extension CancelUpdateOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CancelUpdateOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CancelUpdateOutput()
+        value.update = try reader["update"].readIfPresent(with: EKSClientTypes.Update.read(from:))
+        return value
+    }
+}
+
 extension CreateAccessEntryOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateAccessEntryOutput {
@@ -7415,6 +11008,31 @@ extension CreateAddonOutput {
         let reader = responseReader
         var value = CreateAddonOutput()
         value.addon = try reader["addon"].readIfPresent(with: EKSClientTypes.Addon.read(from:))
+        return value
+    }
+}
+
+extension CreateCapabilityOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateCapabilityOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateCapabilityOutput()
+        value.capability = try reader["capability"].readIfPresent(with: EKSClientTypes.Capability.read(from:))
+        return value
+    }
+}
+
+extension CreateCertificateAuthorityOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateCertificateAuthorityOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateCertificateAuthorityOutput()
+        value.certificateAuthority = try reader["certificateAuthority"].readIfPresent(with: EKSClientTypes.CertificateAuthoritySummary.read(from:))
+        value.update = try reader["update"].readIfPresent(with: EKSClientTypes.Update.read(from:))
         return value
     }
 }
@@ -7494,6 +11112,31 @@ extension DeleteAddonOutput {
         let reader = responseReader
         var value = DeleteAddonOutput()
         value.addon = try reader["addon"].readIfPresent(with: EKSClientTypes.Addon.read(from:))
+        return value
+    }
+}
+
+extension DeleteCapabilityOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteCapabilityOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = DeleteCapabilityOutput()
+        value.capability = try reader["capability"].readIfPresent(with: EKSClientTypes.Capability.read(from:))
+        return value
+    }
+}
+
+extension DeleteCertificateAuthorityOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteCertificateAuthorityOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = DeleteCertificateAuthorityOutput()
+        value.certificateAuthority = try reader["certificateAuthority"].readIfPresent(with: EKSClientTypes.CertificateAuthoritySummary.read(from:))
+        value.update = try reader["update"].readIfPresent(with: EKSClientTypes.Update.read(from:))
         return value
     }
 }
@@ -7622,6 +11265,30 @@ extension DescribeAddonVersionsOutput {
     }
 }
 
+extension DescribeCapabilityOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DescribeCapabilityOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = DescribeCapabilityOutput()
+        value.capability = try reader["capability"].readIfPresent(with: EKSClientTypes.Capability.read(from:))
+        return value
+    }
+}
+
+extension DescribeCertificateAuthorityOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DescribeCertificateAuthorityOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = DescribeCertificateAuthorityOutput()
+        value.certificateAuthority = try reader["certificateAuthority"].readIfPresent(with: EKSClientTypes.CertificateAuthority.read(from:))
+        return value
+    }
+}
+
 extension DescribeClusterOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DescribeClusterOutput {
@@ -7630,6 +11297,19 @@ extension DescribeClusterOutput {
         let reader = responseReader
         var value = DescribeClusterOutput()
         value.cluster = try reader["cluster"].readIfPresent(with: EKSClientTypes.Cluster.read(from:))
+        return value
+    }
+}
+
+extension DescribeClusterVersionsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DescribeClusterVersionsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = DescribeClusterVersionsOutput()
+        value.clusterVersions = try reader["clusterVersions"].readListIfPresent(memberReadingClosure: EKSClientTypes.ClusterVersionInformation.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextToken = try reader["nextToken"].readIfPresent()
         return value
     }
 }
@@ -7678,6 +11358,21 @@ extension DescribeInsightOutput {
         let reader = responseReader
         var value = DescribeInsightOutput()
         value.insight = try reader["insight"].readIfPresent(with: EKSClientTypes.Insight.read(from:))
+        return value
+    }
+}
+
+extension DescribeInsightsRefreshOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DescribeInsightsRefreshOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = DescribeInsightsRefreshOutput()
+        value.endedAt = try reader["endedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.message = try reader["message"].readIfPresent()
+        value.startedAt = try reader["startedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.status = try reader["status"].readIfPresent()
         return value
     }
 }
@@ -7787,6 +11482,32 @@ extension ListAssociatedAccessPoliciesOutput {
         value.clusterName = try reader["clusterName"].readIfPresent()
         value.nextToken = try reader["nextToken"].readIfPresent()
         value.principalArn = try reader["principalArn"].readIfPresent()
+        return value
+    }
+}
+
+extension ListCapabilitiesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListCapabilitiesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListCapabilitiesOutput()
+        value.capabilities = try reader["capabilities"].readListIfPresent(memberReadingClosure: EKSClientTypes.CapabilitySummary.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ListCertificateAuthoritiesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListCertificateAuthoritiesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListCertificateAuthoritiesOutput()
+        value.certificateAuthorities = try reader["certificateAuthorities"].readListIfPresent(memberReadingClosure: EKSClientTypes.CertificateAuthoritySummary.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextToken = try reader["nextToken"].readIfPresent()
         return value
     }
 }
@@ -7919,6 +11640,19 @@ extension RegisterClusterOutput {
     }
 }
 
+extension StartInsightsRefreshOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> StartInsightsRefreshOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = StartInsightsRefreshOutput()
+        value.message = try reader["message"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        return value
+    }
+}
+
 extension TagResourceOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> TagResourceOutput {
@@ -7952,6 +11686,18 @@ extension UpdateAddonOutput {
         let responseReader = try SmithyJSON.Reader.from(data: data)
         let reader = responseReader
         var value = UpdateAddonOutput()
+        value.update = try reader["update"].readIfPresent(with: EKSClientTypes.Update.read(from:))
+        return value
+    }
+}
+
+extension UpdateCapabilityOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateCapabilityOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UpdateCapabilityOutput()
         value.update = try reader["update"].readIfPresent(with: EKSClientTypes.Update.read(from:))
         return value
     }
@@ -8029,12 +11775,29 @@ extension UpdatePodIdentityAssociationOutput {
     }
 }
 
+enum ActivateCertificateAuthorityOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidParameterException": return try InvalidParameterException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServerException": return try ServerException.makeError(baseError: baseError)
+            case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum AssociateAccessPolicyOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterException": return try InvalidParameterException.makeError(baseError: baseError)
@@ -8051,7 +11814,7 @@ enum AssociateEncryptionConfigOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientException": return try ClientException.makeError(baseError: baseError)
@@ -8060,6 +11823,7 @@ enum AssociateEncryptionConfigOutputError {
             case "ResourceInUseException": return try ResourceInUseException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServerException": return try ServerException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
     }
@@ -8070,7 +11834,7 @@ enum AssociateIdentityProviderConfigOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientException": return try ClientException.makeError(baseError: baseError)
@@ -8079,6 +11843,28 @@ enum AssociateIdentityProviderConfigOutputError {
             case "ResourceInUseException": return try ResourceInUseException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServerException": return try ServerException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CancelUpdateOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ClientException": return try ClientException.makeError(baseError: baseError)
+            case "InvalidParameterException": return try InvalidParameterException.makeError(baseError: baseError)
+            case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
+            case "InvalidStateException": return try InvalidStateException.makeError(baseError: baseError)
+            case "ResourceInUseException": return try ResourceInUseException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServerException": return try ServerException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
     }
@@ -8089,7 +11875,7 @@ enum CreateAccessEntryOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterException": return try InvalidParameterException.makeError(baseError: baseError)
@@ -8108,7 +11894,7 @@ enum CreateAddonOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientException": return try ClientException.makeError(baseError: baseError)
@@ -8122,12 +11908,51 @@ enum CreateAddonOutputError {
     }
 }
 
+enum CreateCapabilityOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InvalidParameterException": return try InvalidParameterException.makeError(baseError: baseError)
+            case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
+            case "ResourceInUseException": return try ResourceInUseException.makeError(baseError: baseError)
+            case "ResourceLimitExceededException": return try ResourceLimitExceededException.makeError(baseError: baseError)
+            case "ServerException": return try ServerException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateCertificateAuthorityOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidParameterException": return try InvalidParameterException.makeError(baseError: baseError)
+            case "ResourceInUseException": return try ResourceInUseException.makeError(baseError: baseError)
+            case "ResourceLimitExceededException": return try ResourceLimitExceededException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServerException": return try ServerException.makeError(baseError: baseError)
+            case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum CreateClusterOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientException": return try ClientException.makeError(baseError: baseError)
@@ -8147,7 +11972,7 @@ enum CreateEksAnywhereSubscriptionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientException": return try ClientException.makeError(baseError: baseError)
@@ -8165,7 +11990,7 @@ enum CreateFargateProfileOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientException": return try ClientException.makeError(baseError: baseError)
@@ -8184,7 +12009,7 @@ enum CreateNodegroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientException": return try ClientException.makeError(baseError: baseError)
@@ -8204,7 +12029,7 @@ enum CreatePodIdentityAssociationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterException": return try InvalidParameterException.makeError(baseError: baseError)
@@ -8223,7 +12048,7 @@ enum DeleteAccessEntryOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
@@ -8239,7 +12064,7 @@ enum DeleteAddonOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientException": return try ClientException.makeError(baseError: baseError)
@@ -8252,15 +12077,52 @@ enum DeleteAddonOutputError {
     }
 }
 
+enum DeleteCapabilityOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InvalidParameterException": return try InvalidParameterException.makeError(baseError: baseError)
+            case "ResourceInUseException": return try ResourceInUseException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServerException": return try ServerException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteCertificateAuthorityOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidParameterException": return try InvalidParameterException.makeError(baseError: baseError)
+            case "ResourceInUseException": return try ResourceInUseException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServerException": return try ServerException.makeError(baseError: baseError)
+            case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum DeleteClusterOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientException": return try ClientException.makeError(baseError: baseError)
+            case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
             case "ResourceInUseException": return try ResourceInUseException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServerException": return try ServerException.makeError(baseError: baseError)
@@ -8275,7 +12137,7 @@ enum DeleteEksAnywhereSubscriptionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientException": return try ClientException.makeError(baseError: baseError)
@@ -8292,7 +12154,7 @@ enum DeleteFargateProfileOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientException": return try ClientException.makeError(baseError: baseError)
@@ -8309,7 +12171,7 @@ enum DeleteNodegroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientException": return try ClientException.makeError(baseError: baseError)
@@ -8328,7 +12190,7 @@ enum DeletePodIdentityAssociationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterException": return try InvalidParameterException.makeError(baseError: baseError)
@@ -8345,7 +12207,7 @@ enum DeregisterClusterOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8364,7 +12226,7 @@ enum DescribeAccessEntryOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
@@ -8380,7 +12242,7 @@ enum DescribeAddonOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientException": return try ClientException.makeError(baseError: baseError)
@@ -8398,7 +12260,7 @@ enum DescribeAddonConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterException": return try InvalidParameterException.makeError(baseError: baseError)
@@ -8414,7 +12276,7 @@ enum DescribeAddonVersionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterException": return try InvalidParameterException.makeError(baseError: baseError)
@@ -8425,12 +12287,45 @@ enum DescribeAddonVersionsOutputError {
     }
 }
 
+enum DescribeCapabilityOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InvalidParameterException": return try InvalidParameterException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServerException": return try ServerException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DescribeCertificateAuthorityOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServerException": return try ServerException.makeError(baseError: baseError)
+            case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum DescribeClusterOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientException": return try ClientException.makeError(baseError: baseError)
@@ -8442,12 +12337,28 @@ enum DescribeClusterOutputError {
     }
 }
 
+enum DescribeClusterVersionsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidParameterException": return try InvalidParameterException.makeError(baseError: baseError)
+            case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
+            case "ServerException": return try ServerException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum DescribeEksAnywhereSubscriptionOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientException": return try ClientException.makeError(baseError: baseError)
@@ -8464,7 +12375,7 @@ enum DescribeFargateProfileOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientException": return try ClientException.makeError(baseError: baseError)
@@ -8481,7 +12392,7 @@ enum DescribeIdentityProviderConfigOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientException": return try ClientException.makeError(baseError: baseError)
@@ -8499,7 +12410,24 @@ enum DescribeInsightOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidParameterException": return try InvalidParameterException.makeError(baseError: baseError)
+            case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServerException": return try ServerException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DescribeInsightsRefreshOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterException": return try InvalidParameterException.makeError(baseError: baseError)
@@ -8516,7 +12444,7 @@ enum DescribeNodegroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientException": return try ClientException.makeError(baseError: baseError)
@@ -8534,7 +12462,7 @@ enum DescribePodIdentityAssociationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterException": return try InvalidParameterException.makeError(baseError: baseError)
@@ -8551,7 +12479,7 @@ enum DescribeUpdateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientException": return try ClientException.makeError(baseError: baseError)
@@ -8568,7 +12496,7 @@ enum DisassociateAccessPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
@@ -8584,7 +12512,7 @@ enum DisassociateIdentityProviderConfigOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientException": return try ClientException.makeError(baseError: baseError)
@@ -8593,6 +12521,7 @@ enum DisassociateIdentityProviderConfigOutputError {
             case "ResourceInUseException": return try ResourceInUseException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServerException": return try ServerException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
     }
@@ -8603,7 +12532,7 @@ enum ListAccessEntriesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterException": return try InvalidParameterException.makeError(baseError: baseError)
@@ -8620,7 +12549,7 @@ enum ListAccessPoliciesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ServerException": return try ServerException.makeError(baseError: baseError)
@@ -8634,7 +12563,7 @@ enum ListAddonsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientException": return try ClientException.makeError(baseError: baseError)
@@ -8652,7 +12581,7 @@ enum ListAssociatedAccessPoliciesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
@@ -8663,12 +12592,44 @@ enum ListAssociatedAccessPoliciesOutputError {
     }
 }
 
+enum ListCapabilitiesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidParameterException": return try InvalidParameterException.makeError(baseError: baseError)
+            case "ServerException": return try ServerException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListCertificateAuthoritiesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidParameterException": return try InvalidParameterException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServerException": return try ServerException.makeError(baseError: baseError)
+            case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum ListClustersOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientException": return try ClientException.makeError(baseError: baseError)
@@ -8685,7 +12646,7 @@ enum ListEksAnywhereSubscriptionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientException": return try ClientException.makeError(baseError: baseError)
@@ -8702,7 +12663,7 @@ enum ListFargateProfilesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientException": return try ClientException.makeError(baseError: baseError)
@@ -8719,7 +12680,7 @@ enum ListIdentityProviderConfigsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientException": return try ClientException.makeError(baseError: baseError)
@@ -8737,7 +12698,7 @@ enum ListInsightsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterException": return try InvalidParameterException.makeError(baseError: baseError)
@@ -8754,7 +12715,7 @@ enum ListNodegroupsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientException": return try ClientException.makeError(baseError: baseError)
@@ -8772,7 +12733,7 @@ enum ListPodIdentityAssociationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterException": return try InvalidParameterException.makeError(baseError: baseError)
@@ -8789,7 +12750,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -8804,7 +12765,7 @@ enum ListUpdatesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientException": return try ClientException.makeError(baseError: baseError)
@@ -8821,7 +12782,7 @@ enum RegisterClusterOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8837,12 +12798,29 @@ enum RegisterClusterOutputError {
     }
 }
 
+enum StartInsightsRefreshOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidParameterException": return try InvalidParameterException.makeError(baseError: baseError)
+            case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServerException": return try ServerException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum TagResourceOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -8857,7 +12835,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -8872,7 +12850,7 @@ enum UpdateAccessEntryOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterException": return try InvalidParameterException.makeError(baseError: baseError)
@@ -8889,12 +12867,30 @@ enum UpdateAddonOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientException": return try ClientException.makeError(baseError: baseError)
             case "InvalidParameterException": return try InvalidParameterException.makeError(baseError: baseError)
             case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
+            case "ResourceInUseException": return try ResourceInUseException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServerException": return try ServerException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum UpdateCapabilityOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InvalidParameterException": return try InvalidParameterException.makeError(baseError: baseError)
             case "ResourceInUseException": return try ResourceInUseException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServerException": return try ServerException.makeError(baseError: baseError)
@@ -8908,7 +12904,7 @@ enum UpdateClusterConfigOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientException": return try ClientException.makeError(baseError: baseError)
@@ -8917,6 +12913,7 @@ enum UpdateClusterConfigOutputError {
             case "ResourceInUseException": return try ResourceInUseException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServerException": return try ServerException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
     }
@@ -8927,15 +12924,17 @@ enum UpdateClusterVersionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientException": return try ClientException.makeError(baseError: baseError)
             case "InvalidParameterException": return try InvalidParameterException.makeError(baseError: baseError)
             case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
+            case "InvalidStateException": return try InvalidStateException.makeError(baseError: baseError)
             case "ResourceInUseException": return try ResourceInUseException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServerException": return try ServerException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
     }
@@ -8946,7 +12945,7 @@ enum UpdateEksAnywhereSubscriptionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientException": return try ClientException.makeError(baseError: baseError)
@@ -8964,7 +12963,7 @@ enum UpdateNodegroupConfigOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientException": return try ClientException.makeError(baseError: baseError)
@@ -8983,7 +12982,7 @@ enum UpdateNodegroupVersionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientException": return try ClientException.makeError(baseError: baseError)
@@ -9002,7 +13001,7 @@ enum UpdatePodIdentityAssociationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterException": return try InvalidParameterException.makeError(baseError: baseError)
@@ -9014,13 +13013,14 @@ enum UpdatePodIdentityAssociationOutputError {
     }
 }
 
-extension InvalidRequestException {
+extension InvalidParameterException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidRequestException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidParameterException {
         let reader = baseError.errorBodyReader
-        var value = InvalidRequestException()
+        var value = InvalidParameterException()
         value.properties.addonName = try reader["addonName"].readIfPresent()
         value.properties.clusterName = try reader["clusterName"].readIfPresent()
+        value.properties.fargateProfileName = try reader["fargateProfileName"].readIfPresent()
         value.properties.message = try reader["message"].readIfPresent()
         value.properties.nodegroupName = try reader["nodegroupName"].readIfPresent()
         value.properties.subscriptionId = try reader["subscriptionId"].readIfPresent()
@@ -9033,7 +13033,7 @@ extension InvalidRequestException {
 
 extension ResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
         var value = ResourceNotFoundException()
         value.properties.addonName = try reader["addonName"].readIfPresent()
@@ -9051,7 +13051,7 @@ extension ResourceNotFoundException {
 
 extension ServerException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServerException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServerException {
         let reader = baseError.errorBodyReader
         var value = ServerException()
         value.properties.addonName = try reader["addonName"].readIfPresent()
@@ -9066,14 +13066,26 @@ extension ServerException {
     }
 }
 
-extension InvalidParameterException {
+extension ServiceUnavailableException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidParameterException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceUnavailableException {
         let reader = baseError.errorBodyReader
-        var value = InvalidParameterException()
+        var value = ServiceUnavailableException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension InvalidRequestException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidRequestException {
+        let reader = baseError.errorBodyReader
+        var value = InvalidRequestException()
         value.properties.addonName = try reader["addonName"].readIfPresent()
         value.properties.clusterName = try reader["clusterName"].readIfPresent()
-        value.properties.fargateProfileName = try reader["fargateProfileName"].readIfPresent()
         value.properties.message = try reader["message"].readIfPresent()
         value.properties.nodegroupName = try reader["nodegroupName"].readIfPresent()
         value.properties.subscriptionId = try reader["subscriptionId"].readIfPresent()
@@ -9084,25 +13096,9 @@ extension InvalidParameterException {
     }
 }
 
-extension ResourceInUseException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceInUseException {
-        let reader = baseError.errorBodyReader
-        var value = ResourceInUseException()
-        value.properties.addonName = try reader["addonName"].readIfPresent()
-        value.properties.clusterName = try reader["clusterName"].readIfPresent()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.properties.nodegroupName = try reader["nodegroupName"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension ClientException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ClientException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ClientException {
         let reader = baseError.errorBodyReader
         var value = ClientException()
         value.properties.addonName = try reader["addonName"].readIfPresent()
@@ -9117,9 +13113,53 @@ extension ClientException {
     }
 }
 
+extension ResourceInUseException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceInUseException {
+        let reader = baseError.errorBodyReader
+        var value = ResourceInUseException()
+        value.properties.addonName = try reader["addonName"].readIfPresent()
+        value.properties.clusterName = try reader["clusterName"].readIfPresent()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.properties.nodegroupName = try reader["nodegroupName"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ThrottlingException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
+        let reader = baseError.errorBodyReader
+        var value = ThrottlingException()
+        value.properties.clusterName = try reader["clusterName"].readIfPresent()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension InvalidStateException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidStateException {
+        let reader = baseError.errorBodyReader
+        var value = InvalidStateException()
+        value.properties.clusterName = try reader["clusterName"].readIfPresent()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ResourceLimitExceededException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceLimitExceededException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceLimitExceededException {
         let reader = baseError.errorBodyReader
         var value = ResourceLimitExceededException()
         value.properties.clusterName = try reader["clusterName"].readIfPresent()
@@ -9133,11 +13173,11 @@ extension ResourceLimitExceededException {
     }
 }
 
-extension ServiceUnavailableException {
+extension AccessDeniedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceUnavailableException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
         let reader = baseError.errorBodyReader
-        var value = ServiceUnavailableException()
+        var value = AccessDeniedException()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -9148,7 +13188,7 @@ extension ServiceUnavailableException {
 
 extension UnsupportedAvailabilityZoneException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> UnsupportedAvailabilityZoneException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> UnsupportedAvailabilityZoneException {
         let reader = baseError.errorBodyReader
         var value = UnsupportedAvailabilityZoneException()
         value.properties.clusterName = try reader["clusterName"].readIfPresent()
@@ -9162,35 +13202,9 @@ extension UnsupportedAvailabilityZoneException {
     }
 }
 
-extension AccessDeniedException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
-        let reader = baseError.errorBodyReader
-        var value = AccessDeniedException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension NotFoundException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> NotFoundException {
-        let reader = baseError.errorBodyReader
-        var value = NotFoundException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension BadRequestException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> BadRequestException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> BadRequestException {
         let reader = baseError.errorBodyReader
         var value = BadRequestException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -9201,9 +13215,22 @@ extension BadRequestException {
     }
 }
 
+extension NotFoundException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> NotFoundException {
+        let reader = baseError.errorBodyReader
+        var value = NotFoundException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ResourcePropagationDelayException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourcePropagationDelayException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourcePropagationDelayException {
         let reader = baseError.errorBodyReader
         var value = ResourcePropagationDelayException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -9214,15 +13241,42 @@ extension ResourcePropagationDelayException {
     }
 }
 
-extension EKSClientTypes.AssociatedAccessPolicy {
+extension EKSClientTypes.AccessConfigResponse {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.AssociatedAccessPolicy {
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.AccessConfigResponse {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EKSClientTypes.AssociatedAccessPolicy()
-        value.policyArn = try reader["policyArn"].readIfPresent()
-        value.accessScope = try reader["accessScope"].readIfPresent(with: EKSClientTypes.AccessScope.read(from:))
-        value.associatedAt = try reader["associatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        var value = EKSClientTypes.AccessConfigResponse()
+        value.bootstrapClusterCreatorAdminPermissions = try reader["bootstrapClusterCreatorAdminPermissions"].readIfPresent()
+        value.authenticationMode = try reader["authenticationMode"].readIfPresent()
+        return value
+    }
+}
+
+extension EKSClientTypes.AccessEntry {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.AccessEntry {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.AccessEntry()
+        value.clusterName = try reader["clusterName"].readIfPresent()
+        value.principalArn = try reader["principalArn"].readIfPresent()
+        value.kubernetesGroups = try reader["kubernetesGroups"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.accessEntryArn = try reader["accessEntryArn"].readIfPresent()
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.modifiedAt = try reader["modifiedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.username = try reader["username"].readIfPresent()
+        value.type = try reader["type"].readIfPresent()
+        return value
+    }
+}
+
+extension EKSClientTypes.AccessPolicy {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.AccessPolicy {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.AccessPolicy()
+        value.name = try reader["name"].readIfPresent()
+        value.arn = try reader["arn"].readIfPresent()
         return value
     }
 }
@@ -9244,58 +13298,33 @@ extension EKSClientTypes.AccessScope {
     }
 }
 
-extension EKSClientTypes.Update {
+extension EKSClientTypes.AckConfigRequest {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.Update {
+    static func write(value: EKSClientTypes.AckConfigRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["disabledServices"].writeList(value.disabledServices, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["enableCrossNamespace"].write(value.enableCrossNamespace)
+    }
+}
+
+extension EKSClientTypes.AckConfigResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.AckConfigResponse {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EKSClientTypes.Update()
+        var value = EKSClientTypes.AckConfigResponse()
+        value.enableCrossNamespace = try reader["enableCrossNamespace"].readIfPresent()
+        value.disabledServices = try reader["disabledServices"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension EKSClientTypes.ActiveCertificateAuthority {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.ActiveCertificateAuthority {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.ActiveCertificateAuthority()
         value.id = try reader["id"].readIfPresent()
-        value.status = try reader["status"].readIfPresent()
-        value.type = try reader["type"].readIfPresent()
-        value.params = try reader["params"].readListIfPresent(memberReadingClosure: EKSClientTypes.UpdateParam.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.errors = try reader["errors"].readListIfPresent(memberReadingClosure: EKSClientTypes.ErrorDetail.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension EKSClientTypes.ErrorDetail {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.ErrorDetail {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EKSClientTypes.ErrorDetail()
-        value.errorCode = try reader["errorCode"].readIfPresent()
-        value.errorMessage = try reader["errorMessage"].readIfPresent()
-        value.resourceIds = try reader["resourceIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension EKSClientTypes.UpdateParam {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.UpdateParam {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EKSClientTypes.UpdateParam()
-        value.type = try reader["type"].readIfPresent()
-        value.value = try reader["value"].readIfPresent()
-        return value
-    }
-}
-
-extension EKSClientTypes.AccessEntry {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.AccessEntry {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EKSClientTypes.AccessEntry()
-        value.clusterName = try reader["clusterName"].readIfPresent()
-        value.principalArn = try reader["principalArn"].readIfPresent()
-        value.kubernetesGroups = try reader["kubernetesGroups"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.accessEntryArn = try reader["accessEntryArn"].readIfPresent()
-        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.modifiedAt = try reader["modifiedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.username = try reader["username"].readIfPresent()
-        value.type = try reader["type"].readIfPresent()
+        value.activatedBy = try reader["activatedBy"].readIfPresent()
         return value
     }
 }
@@ -9320,17 +13349,18 @@ extension EKSClientTypes.Addon {
         value.marketplaceInformation = try reader["marketplaceInformation"].readIfPresent(with: EKSClientTypes.MarketplaceInformation.read(from:))
         value.configurationValues = try reader["configurationValues"].readIfPresent()
         value.podIdentityAssociations = try reader["podIdentityAssociations"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.namespaceConfig = try reader["namespaceConfig"].readIfPresent(with: EKSClientTypes.AddonNamespaceConfigResponse.read(from:))
         return value
     }
 }
 
-extension EKSClientTypes.MarketplaceInformation {
+extension EKSClientTypes.AddonCompatibilityDetail {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.MarketplaceInformation {
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.AddonCompatibilityDetail {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EKSClientTypes.MarketplaceInformation()
-        value.productId = try reader["productId"].readIfPresent()
-        value.productUrl = try reader["productUrl"].readIfPresent()
+        var value = EKSClientTypes.AddonCompatibilityDetail()
+        value.name = try reader["name"].readIfPresent()
+        value.compatibleVersions = try reader["compatibleVersions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -9345,6 +13375,22 @@ extension EKSClientTypes.AddonHealth {
     }
 }
 
+extension EKSClientTypes.AddonInfo {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.AddonInfo {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.AddonInfo()
+        value.addonName = try reader["addonName"].readIfPresent()
+        value.type = try reader["type"].readIfPresent()
+        value.addonVersions = try reader["addonVersions"].readListIfPresent(memberReadingClosure: EKSClientTypes.AddonVersionInfo.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.publisher = try reader["publisher"].readIfPresent()
+        value.owner = try reader["owner"].readIfPresent()
+        value.marketplaceInformation = try reader["marketplaceInformation"].readIfPresent(with: EKSClientTypes.MarketplaceInformation.read(from:))
+        value.defaultNamespace = try reader["defaultNamespace"].readIfPresent()
+        return value
+    }
+}
+
 extension EKSClientTypes.AddonIssue {
 
     static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.AddonIssue {
@@ -9353,6 +13399,361 @@ extension EKSClientTypes.AddonIssue {
         value.code = try reader["code"].readIfPresent()
         value.message = try reader["message"].readIfPresent()
         value.resourceIds = try reader["resourceIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension EKSClientTypes.AddonNamespaceConfigRequest {
+
+    static func write(value: EKSClientTypes.AddonNamespaceConfigRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["namespace"].write(value.namespace)
+    }
+}
+
+extension EKSClientTypes.AddonNamespaceConfigResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.AddonNamespaceConfigResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.AddonNamespaceConfigResponse()
+        value.namespace = try reader["namespace"].readIfPresent()
+        return value
+    }
+}
+
+extension EKSClientTypes.AddonPodIdentityAssociations {
+
+    static func write(value: EKSClientTypes.AddonPodIdentityAssociations?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["roleArn"].write(value.roleArn)
+        try writer["serviceAccount"].write(value.serviceAccount)
+    }
+}
+
+extension EKSClientTypes.AddonPodIdentityConfiguration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.AddonPodIdentityConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.AddonPodIdentityConfiguration()
+        value.serviceAccount = try reader["serviceAccount"].readIfPresent()
+        value.recommendedManagedPolicies = try reader["recommendedManagedPolicies"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension EKSClientTypes.AddonVersionInfo {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.AddonVersionInfo {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.AddonVersionInfo()
+        value.addonVersion = try reader["addonVersion"].readIfPresent()
+        value.architecture = try reader["architecture"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.computeTypes = try reader["computeTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.compatibilities = try reader["compatibilities"].readListIfPresent(memberReadingClosure: EKSClientTypes.Compatibility.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.requiresConfiguration = try reader["requiresConfiguration"].readIfPresent() ?? false
+        value.requiresIamPermissions = try reader["requiresIamPermissions"].readIfPresent() ?? false
+        return value
+    }
+}
+
+extension EKSClientTypes.AllowedValuesConstraint {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.AllowedValuesConstraint {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.AllowedValuesConstraint()
+        value.allowedValues = try reader["allowedValues"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension EKSClientTypes.ArgoCdAwsIdcConfigRequest {
+
+    static func write(value: EKSClientTypes.ArgoCdAwsIdcConfigRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["idcInstanceArn"].write(value.idcInstanceArn)
+        try writer["idcRegion"].write(value.idcRegion)
+    }
+}
+
+extension EKSClientTypes.ArgoCdAwsIdcConfigResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.ArgoCdAwsIdcConfigResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.ArgoCdAwsIdcConfigResponse()
+        value.idcInstanceArn = try reader["idcInstanceArn"].readIfPresent()
+        value.idcRegion = try reader["idcRegion"].readIfPresent()
+        value.idcManagedApplicationArn = try reader["idcManagedApplicationArn"].readIfPresent()
+        return value
+    }
+}
+
+extension EKSClientTypes.ArgoCdConfigRequest {
+
+    static func write(value: EKSClientTypes.ArgoCdConfigRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["awsIdc"].write(value.awsIdc, with: EKSClientTypes.ArgoCdAwsIdcConfigRequest.write(value:to:))
+        try writer["endpointPrefix"].write(value.endpointPrefix)
+        try writer["namespace"].write(value.namespace)
+        try writer["networkAccess"].write(value.networkAccess, with: EKSClientTypes.ArgoCdNetworkAccessConfigRequest.write(value:to:))
+        try writer["rbacRoleMappings"].writeList(value.rbacRoleMappings, memberWritingClosure: EKSClientTypes.ArgoCdRoleMapping.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension EKSClientTypes.ArgoCdConfigResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.ArgoCdConfigResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.ArgoCdConfigResponse()
+        value.namespace = try reader["namespace"].readIfPresent()
+        value.awsIdc = try reader["awsIdc"].readIfPresent(with: EKSClientTypes.ArgoCdAwsIdcConfigResponse.read(from:))
+        value.rbacRoleMappings = try reader["rbacRoleMappings"].readListIfPresent(memberReadingClosure: EKSClientTypes.ArgoCdRoleMapping.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.networkAccess = try reader["networkAccess"].readIfPresent(with: EKSClientTypes.ArgoCdNetworkAccessConfigResponse.read(from:))
+        value.serverUrl = try reader["serverUrl"].readIfPresent()
+        value.endpointPrefix = try reader["endpointPrefix"].readIfPresent()
+        return value
+    }
+}
+
+extension EKSClientTypes.ArgoCdNetworkAccessConfigRequest {
+
+    static func write(value: EKSClientTypes.ArgoCdNetworkAccessConfigRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["vpceIds"].writeList(value.vpceIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension EKSClientTypes.ArgoCdNetworkAccessConfigResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.ArgoCdNetworkAccessConfigResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.ArgoCdNetworkAccessConfigResponse()
+        value.vpceIds = try reader["vpceIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension EKSClientTypes.ArgoCdRoleMapping {
+
+    static func write(value: EKSClientTypes.ArgoCdRoleMapping?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["identities"].writeList(value.identities, memberWritingClosure: EKSClientTypes.SsoIdentity.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["role"].write(value.role)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.ArgoCdRoleMapping {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.ArgoCdRoleMapping()
+        value.role = try reader["role"].readIfPresent() ?? .sdkUnknown("")
+        value.identities = try reader["identities"].readListIfPresent(memberReadingClosure: EKSClientTypes.SsoIdentity.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension EKSClientTypes.AssociatedAccessPolicy {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.AssociatedAccessPolicy {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.AssociatedAccessPolicy()
+        value.policyArn = try reader["policyArn"].readIfPresent()
+        value.accessScope = try reader["accessScope"].readIfPresent(with: EKSClientTypes.AccessScope.read(from:))
+        value.associatedAt = try reader["associatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.modifiedAt = try reader["modifiedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension EKSClientTypes.AutoScalingGroup {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.AutoScalingGroup {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.AutoScalingGroup()
+        value.name = try reader["name"].readIfPresent()
+        return value
+    }
+}
+
+extension EKSClientTypes.BlockStorage {
+
+    static func write(value: EKSClientTypes.BlockStorage?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["enabled"].write(value.enabled)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.BlockStorage {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.BlockStorage()
+        value.enabled = try reader["enabled"].readIfPresent()
+        return value
+    }
+}
+
+extension EKSClientTypes.Cancellation {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.Cancellation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.Cancellation()
+        value.status = try reader["status"].readIfPresent()
+        value.reason = try reader["reason"].readIfPresent()
+        return value
+    }
+}
+
+extension EKSClientTypes.Capability {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.Capability {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.Capability()
+        value.capabilityName = try reader["capabilityName"].readIfPresent()
+        value.arn = try reader["arn"].readIfPresent()
+        value.clusterName = try reader["clusterName"].readIfPresent()
+        value.type = try reader["type"].readIfPresent()
+        value.roleArn = try reader["roleArn"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.version = try reader["version"].readIfPresent()
+        value.configuration = try reader["configuration"].readIfPresent(with: EKSClientTypes.CapabilityConfigurationResponse.read(from:))
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.health = try reader["health"].readIfPresent(with: EKSClientTypes.CapabilityHealth.read(from:))
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.modifiedAt = try reader["modifiedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.deletePropagationPolicy = try reader["deletePropagationPolicy"].readIfPresent()
+        return value
+    }
+}
+
+extension EKSClientTypes.CapabilityConfigurationRequest {
+
+    static func write(value: EKSClientTypes.CapabilityConfigurationRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ack"].write(value.ack, with: EKSClientTypes.AckConfigRequest.write(value:to:))
+        try writer["argoCd"].write(value.argoCd, with: EKSClientTypes.ArgoCdConfigRequest.write(value:to:))
+    }
+}
+
+extension EKSClientTypes.CapabilityConfigurationResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.CapabilityConfigurationResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.CapabilityConfigurationResponse()
+        value.argoCd = try reader["argoCd"].readIfPresent(with: EKSClientTypes.ArgoCdConfigResponse.read(from:))
+        value.ack = try reader["ack"].readIfPresent(with: EKSClientTypes.AckConfigResponse.read(from:))
+        return value
+    }
+}
+
+extension EKSClientTypes.CapabilityHealth {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.CapabilityHealth {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.CapabilityHealth()
+        value.issues = try reader["issues"].readListIfPresent(memberReadingClosure: EKSClientTypes.CapabilityIssue.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension EKSClientTypes.CapabilityIssue {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.CapabilityIssue {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.CapabilityIssue()
+        value.code = try reader["code"].readIfPresent()
+        value.message = try reader["message"].readIfPresent()
+        return value
+    }
+}
+
+extension EKSClientTypes.CapabilitySummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.CapabilitySummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.CapabilitySummary()
+        value.capabilityName = try reader["capabilityName"].readIfPresent()
+        value.arn = try reader["arn"].readIfPresent()
+        value.type = try reader["type"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.version = try reader["version"].readIfPresent()
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.modifiedAt = try reader["modifiedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension EKSClientTypes.Certificate {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.Certificate {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.Certificate()
+        value.data = try reader["data"].readIfPresent()
+        value.active = try reader["active"].readIfPresent(with: EKSClientTypes.ActiveCertificateAuthority.read(from:))
+        return value
+    }
+}
+
+extension EKSClientTypes.CertificateAuthority {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.CertificateAuthority {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.CertificateAuthority()
+        value.id = try reader["id"].readIfPresent()
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.createdBy = try reader["createdBy"].readIfPresent()
+        value.activatedAt = try reader["activatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.activatedBy = try reader["activatedBy"].readIfPresent()
+        value.signingStatus = try reader["signingStatus"].readIfPresent()
+        value.distributionStatus = try reader["distributionStatus"].readIfPresent()
+        value.validity = try reader["validity"].readIfPresent(with: EKSClientTypes.CertificateAuthorityValidity.read(from:))
+        value.scheduledEvents = try reader["scheduledEvents"].readIfPresent(with: EKSClientTypes.CertificateAuthorityScheduledEvents.read(from:))
+        value.rollbackAvailable = try reader["rollbackAvailable"].readIfPresent()
+        value.data = try reader["data"].readIfPresent()
+        return value
+    }
+}
+
+extension EKSClientTypes.CertificateAuthorityScheduledEvents {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.CertificateAuthorityScheduledEvents {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.CertificateAuthorityScheduledEvents()
+        value.firstAutoActivation = try reader["firstAutoActivation"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.finalAutoActivation = try reader["finalAutoActivation"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension EKSClientTypes.CertificateAuthoritySummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.CertificateAuthoritySummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.CertificateAuthoritySummary()
+        value.id = try reader["id"].readIfPresent()
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.createdBy = try reader["createdBy"].readIfPresent()
+        value.activatedAt = try reader["activatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.activatedBy = try reader["activatedBy"].readIfPresent()
+        value.signingStatus = try reader["signingStatus"].readIfPresent()
+        value.distributionStatus = try reader["distributionStatus"].readIfPresent()
+        return value
+    }
+}
+
+extension EKSClientTypes.CertificateAuthorityValidity {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.CertificateAuthorityValidity {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.CertificateAuthorityValidity()
+        value.notBefore = try reader["notBefore"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.notAfter = try reader["notAfter"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension EKSClientTypes.ClientStat {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.ClientStat {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.ClientStat()
+        value.userAgent = try reader["userAgent"].readIfPresent()
+        value.numberOfRequestsLast30Days = try reader["numberOfRequestsLast30Days"].readIfPresent() ?? 0
+        value.lastRequestTime = try reader["lastRequestTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         return value
     }
 }
@@ -9385,59 +13786,14 @@ extension EKSClientTypes.Cluster {
         value.accessConfig = try reader["accessConfig"].readIfPresent(with: EKSClientTypes.AccessConfigResponse.read(from:))
         value.upgradePolicy = try reader["upgradePolicy"].readIfPresent(with: EKSClientTypes.UpgradePolicyResponse.read(from:))
         value.zonalShiftConfig = try reader["zonalShiftConfig"].readIfPresent(with: EKSClientTypes.ZonalShiftConfigResponse.read(from:))
-        return value
-    }
-}
-
-extension EKSClientTypes.ZonalShiftConfigResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.ZonalShiftConfigResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EKSClientTypes.ZonalShiftConfigResponse()
-        value.enabled = try reader["enabled"].readIfPresent()
-        return value
-    }
-}
-
-extension EKSClientTypes.UpgradePolicyResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.UpgradePolicyResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EKSClientTypes.UpgradePolicyResponse()
-        value.supportType = try reader["supportType"].readIfPresent()
-        return value
-    }
-}
-
-extension EKSClientTypes.AccessConfigResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.AccessConfigResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EKSClientTypes.AccessConfigResponse()
-        value.bootstrapClusterCreatorAdminPermissions = try reader["bootstrapClusterCreatorAdminPermissions"].readIfPresent()
-        value.authenticationMode = try reader["authenticationMode"].readIfPresent()
-        return value
-    }
-}
-
-extension EKSClientTypes.OutpostConfigResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.OutpostConfigResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EKSClientTypes.OutpostConfigResponse()
-        value.outpostArns = try reader["outpostArns"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.controlPlaneInstanceType = try reader["controlPlaneInstanceType"].readIfPresent() ?? ""
-        value.controlPlanePlacement = try reader["controlPlanePlacement"].readIfPresent(with: EKSClientTypes.ControlPlanePlacementResponse.read(from:))
-        return value
-    }
-}
-
-extension EKSClientTypes.ControlPlanePlacementResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.ControlPlanePlacementResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EKSClientTypes.ControlPlanePlacementResponse()
-        value.groupName = try reader["groupName"].readIfPresent()
+        value.remoteNetworkConfig = try reader["remoteNetworkConfig"].readIfPresent(with: EKSClientTypes.RemoteNetworkConfigResponse.read(from:))
+        value.computeConfig = try reader["computeConfig"].readIfPresent(with: EKSClientTypes.ComputeConfigResponse.read(from:))
+        value.storageConfig = try reader["storageConfig"].readIfPresent(with: EKSClientTypes.StorageConfigResponse.read(from:))
+        value.deletionProtection = try reader["deletionProtection"].readIfPresent()
+        value.controlPlaneScalingConfig = try reader["controlPlaneScalingConfig"].readIfPresent(with: EKSClientTypes.ControlPlaneScalingConfig.read(from:))
+        value.kubeApiServerConfig = try reader["kubeApiServerConfig"].readIfPresent(with: EKSClientTypes.KubeApiServerConfigResponse.read(from:))
+        value.kubeSchedulerConfig = try reader["kubeSchedulerConfig"].readIfPresent(with: EKSClientTypes.KubeSchedulerConfigResponse.read(from:))
+        value.kubeControllerManagerConfig = try reader["kubeControllerManagerConfig"].readIfPresent(with: EKSClientTypes.KubeControllerManagerConfigResponse.read(from:))
         return value
     }
 }
@@ -9464,6 +13820,70 @@ extension EKSClientTypes.ClusterIssue {
     }
 }
 
+extension EKSClientTypes.ClusterVersionInformation {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.ClusterVersionInformation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.ClusterVersionInformation()
+        value.clusterVersion = try reader["clusterVersion"].readIfPresent()
+        value.clusterType = try reader["clusterType"].readIfPresent()
+        value.defaultPlatformVersion = try reader["defaultPlatformVersion"].readIfPresent()
+        value.defaultVersion = try reader["defaultVersion"].readIfPresent() ?? false
+        value.releaseDate = try reader["releaseDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.endOfStandardSupportDate = try reader["endOfStandardSupportDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.endOfExtendedSupportDate = try reader["endOfExtendedSupportDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.status = try reader["status"].readIfPresent()
+        value.versionStatus = try reader["versionStatus"].readIfPresent()
+        value.kubernetesPatchVersion = try reader["kubernetesPatchVersion"].readIfPresent()
+        value.controlPlaneScalingTiers = try reader["controlPlaneScalingTiers"].readListIfPresent(memberReadingClosure: EKSClientTypes.ControlPlaneScalingTierInfo.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.controlPlaneComponentConfig = try reader["controlPlaneComponentConfig"].readIfPresent(with: EKSClientTypes.ControlPlaneConfigInfo.read(from:))
+        return value
+    }
+}
+
+extension EKSClientTypes.Compatibility {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.Compatibility {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.Compatibility()
+        value.clusterVersion = try reader["clusterVersion"].readIfPresent()
+        value.platformVersions = try reader["platformVersions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.defaultVersion = try reader["defaultVersion"].readIfPresent() ?? false
+        return value
+    }
+}
+
+extension EKSClientTypes.ComputeConfigRequest {
+
+    static func write(value: EKSClientTypes.ComputeConfigRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["enabled"].write(value.enabled)
+        try writer["nodePools"].writeList(value.nodePools, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["nodeRoleArn"].write(value.nodeRoleArn)
+    }
+}
+
+extension EKSClientTypes.ComputeConfigResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.ComputeConfigResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.ComputeConfigResponse()
+        value.enabled = try reader["enabled"].readIfPresent()
+        value.nodePools = try reader["nodePools"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nodeRoleArn = try reader["nodeRoleArn"].readIfPresent()
+        return value
+    }
+}
+
+extension EKSClientTypes.ConnectorConfigRequest {
+
+    static func write(value: EKSClientTypes.ConnectorConfigRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["provider"].write(value.provider)
+        try writer["roleArn"].write(value.roleArn)
+    }
+}
+
 extension EKSClientTypes.ConnectorConfigResponse {
 
     static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.ConnectorConfigResponse {
@@ -9474,6 +13894,166 @@ extension EKSClientTypes.ConnectorConfigResponse {
         value.activationExpiry = try reader["activationExpiry"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.provider = try reader["provider"].readIfPresent()
         value.roleArn = try reader["roleArn"].readIfPresent()
+        return value
+    }
+}
+
+extension EKSClientTypes.ControlPlaneConfigInfo {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.ControlPlaneConfigInfo {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.ControlPlaneConfigInfo()
+        value.kubeApiServerConfig = try reader["kubeApiServerConfig"].readIfPresent(with: EKSClientTypes.KubeApiServerVersionConfig.read(from:))
+        value.kubeSchedulerConfig = try reader["kubeSchedulerConfig"].readIfPresent(with: EKSClientTypes.KubeSchedulerVersionConfig.read(from:))
+        value.kubeControllerManagerConfig = try reader["kubeControllerManagerConfig"].readIfPresent(with: EKSClientTypes.KubeControllerManagerVersionConfig.read(from:))
+        return value
+    }
+}
+
+extension EKSClientTypes.ControlPlanePlacementRequest {
+
+    static func write(value: EKSClientTypes.ControlPlanePlacementRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["groupName"].write(value.groupName)
+        try writer["spreadLevel"].write(value.spreadLevel)
+    }
+}
+
+extension EKSClientTypes.ControlPlanePlacementResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.ControlPlanePlacementResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.ControlPlanePlacementResponse()
+        value.groupName = try reader["groupName"].readIfPresent()
+        value.spreadLevel = try reader["spreadLevel"].readIfPresent()
+        return value
+    }
+}
+
+extension EKSClientTypes.ControlPlaneScalingConfig {
+
+    static func write(value: EKSClientTypes.ControlPlaneScalingConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["tier"].write(value.tier)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.ControlPlaneScalingConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.ControlPlaneScalingConfig()
+        value.tier = try reader["tier"].readIfPresent()
+        return value
+    }
+}
+
+extension EKSClientTypes.ControlPlaneScalingTierInfo {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.ControlPlaneScalingTierInfo {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.ControlPlaneScalingTierInfo()
+        value.tierName = try reader["tierName"].readIfPresent()
+        value.apiRequestConcurrency = try reader["apiRequestConcurrency"].readIfPresent()
+        value.podSchedulingRatePerSecond = try reader["podSchedulingRatePerSecond"].readIfPresent()
+        value.clusterDatabaseSizeGb = try reader["clusterDatabaseSizeGb"].readIfPresent()
+        value.controlPlaneComponentConfigOverrides = try reader["controlPlaneComponentConfigOverrides"].readIfPresent(with: EKSClientTypes.ControlPlaneConfigInfo.read(from:))
+        return value
+    }
+}
+
+extension EKSClientTypes.CreateAccessConfigRequest {
+
+    static func write(value: EKSClientTypes.CreateAccessConfigRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["authenticationMode"].write(value.authenticationMode)
+        try writer["bootstrapClusterCreatorAdminPermissions"].write(value.bootstrapClusterCreatorAdminPermissions)
+    }
+}
+
+extension EKSClientTypes.DeprecationDetail {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.DeprecationDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.DeprecationDetail()
+        value.usage = try reader["usage"].readIfPresent()
+        value.replacedWith = try reader["replacedWith"].readIfPresent()
+        value.stopServingVersion = try reader["stopServingVersion"].readIfPresent()
+        value.startServingReplacementVersion = try reader["startServingReplacementVersion"].readIfPresent()
+        value.clientStats = try reader["clientStats"].readListIfPresent(memberReadingClosure: EKSClientTypes.ClientStat.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension EKSClientTypes.DurationConstraints {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.DurationConstraints {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.DurationConstraints()
+        value.min = try reader["min"].readIfPresent()
+        value.max = try reader["max"].readIfPresent()
+        return value
+    }
+}
+
+extension EKSClientTypes.DurationParameterConfig {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.DurationParameterConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.DurationParameterConfig()
+        value.defaultValue = try reader["defaultValue"].readIfPresent()
+        value.constraints = try reader["constraints"].readIfPresent(with: EKSClientTypes.DurationConstraints.read(from:))
+        return value
+    }
+}
+
+extension EKSClientTypes.EksAnywhereSubscription {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.EksAnywhereSubscription {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.EksAnywhereSubscription()
+        value.id = try reader["id"].readIfPresent()
+        value.arn = try reader["arn"].readIfPresent()
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.effectiveDate = try reader["effectiveDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.expirationDate = try reader["expirationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.licenseQuantity = try reader["licenseQuantity"].readIfPresent() ?? 0
+        value.licenseType = try reader["licenseType"].readIfPresent()
+        value.term = try reader["term"].readIfPresent(with: EKSClientTypes.EksAnywhereSubscriptionTerm.read(from:))
+        value.status = try reader["status"].readIfPresent()
+        value.autoRenew = try reader["autoRenew"].readIfPresent() ?? false
+        value.licenseArns = try reader["licenseArns"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.licenses = try reader["licenses"].readListIfPresent(memberReadingClosure: EKSClientTypes.License.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension EKSClientTypes.EksAnywhereSubscriptionTerm {
+
+    static func write(value: EKSClientTypes.EksAnywhereSubscriptionTerm?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["duration"].write(value.duration)
+        try writer["unit"].write(value.unit)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.EksAnywhereSubscriptionTerm {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.EksAnywhereSubscriptionTerm()
+        value.duration = try reader["duration"].readIfPresent() ?? 0
+        value.unit = try reader["unit"].readIfPresent()
+        return value
+    }
+}
+
+extension EKSClientTypes.ElasticLoadBalancing {
+
+    static func write(value: EKSClientTypes.ElasticLoadBalancing?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["enabled"].write(value.enabled)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.ElasticLoadBalancing {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.ElasticLoadBalancing()
+        value.enabled = try reader["enabled"].readIfPresent()
         return value
     }
 }
@@ -9495,145 +14075,32 @@ extension EKSClientTypes.EncryptionConfig {
     }
 }
 
-extension EKSClientTypes.Provider {
+extension EKSClientTypes.ErrorDetail {
 
-    static func write(value: EKSClientTypes.Provider?, to writer: SmithyJSON.Writer) throws {
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.ErrorDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.ErrorDetail()
+        value.errorCode = try reader["errorCode"].readIfPresent()
+        value.errorMessage = try reader["errorMessage"].readIfPresent()
+        value.resourceIds = try reader["resourceIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension EKSClientTypes.EtcdPlacementRequest {
+
+    static func write(value: EKSClientTypes.EtcdPlacementRequest?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["keyArn"].write(value.keyArn)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.Provider {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EKSClientTypes.Provider()
-        value.keyArn = try reader["keyArn"].readIfPresent()
-        return value
+        try writer["spreadLevel"].write(value.spreadLevel)
     }
 }
 
-extension EKSClientTypes.Certificate {
+extension EKSClientTypes.EtcdPlacementResponse {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.Certificate {
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.EtcdPlacementResponse {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EKSClientTypes.Certificate()
-        value.data = try reader["data"].readIfPresent()
-        return value
-    }
-}
-
-extension EKSClientTypes.Identity {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.Identity {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EKSClientTypes.Identity()
-        value.oidc = try reader["oidc"].readIfPresent(with: EKSClientTypes.OIDC.read(from:))
-        return value
-    }
-}
-
-extension EKSClientTypes.OIDC {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.OIDC {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EKSClientTypes.OIDC()
-        value.issuer = try reader["issuer"].readIfPresent()
-        return value
-    }
-}
-
-extension EKSClientTypes.Logging {
-
-    static func write(value: EKSClientTypes.Logging?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["clusterLogging"].writeList(value.clusterLogging, memberWritingClosure: EKSClientTypes.LogSetup.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.Logging {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EKSClientTypes.Logging()
-        value.clusterLogging = try reader["clusterLogging"].readListIfPresent(memberReadingClosure: EKSClientTypes.LogSetup.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension EKSClientTypes.LogSetup {
-
-    static func write(value: EKSClientTypes.LogSetup?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["enabled"].write(value.enabled)
-        try writer["types"].writeList(value.types, memberWritingClosure: SmithyReadWrite.WritingClosureBox<EKSClientTypes.LogType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.LogSetup {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EKSClientTypes.LogSetup()
-        value.types = try reader["types"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<EKSClientTypes.LogType>().read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.enabled = try reader["enabled"].readIfPresent()
-        return value
-    }
-}
-
-extension EKSClientTypes.KubernetesNetworkConfigResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.KubernetesNetworkConfigResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EKSClientTypes.KubernetesNetworkConfigResponse()
-        value.serviceIpv4Cidr = try reader["serviceIpv4Cidr"].readIfPresent()
-        value.serviceIpv6Cidr = try reader["serviceIpv6Cidr"].readIfPresent()
-        value.ipFamily = try reader["ipFamily"].readIfPresent()
-        return value
-    }
-}
-
-extension EKSClientTypes.VpcConfigResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.VpcConfigResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EKSClientTypes.VpcConfigResponse()
-        value.subnetIds = try reader["subnetIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.securityGroupIds = try reader["securityGroupIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.clusterSecurityGroupId = try reader["clusterSecurityGroupId"].readIfPresent()
-        value.vpcId = try reader["vpcId"].readIfPresent()
-        value.endpointPublicAccess = try reader["endpointPublicAccess"].readIfPresent() ?? false
-        value.endpointPrivateAccess = try reader["endpointPrivateAccess"].readIfPresent() ?? false
-        value.publicAccessCidrs = try reader["publicAccessCidrs"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension EKSClientTypes.EksAnywhereSubscription {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.EksAnywhereSubscription {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EKSClientTypes.EksAnywhereSubscription()
-        value.id = try reader["id"].readIfPresent()
-        value.arn = try reader["arn"].readIfPresent()
-        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.effectiveDate = try reader["effectiveDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.expirationDate = try reader["expirationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.licenseQuantity = try reader["licenseQuantity"].readIfPresent() ?? 0
-        value.licenseType = try reader["licenseType"].readIfPresent()
-        value.term = try reader["term"].readIfPresent(with: EKSClientTypes.EksAnywhereSubscriptionTerm.read(from:))
-        value.status = try reader["status"].readIfPresent()
-        value.autoRenew = try reader["autoRenew"].readIfPresent() ?? false
-        value.licenseArns = try reader["licenseArns"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension EKSClientTypes.EksAnywhereSubscriptionTerm {
-
-    static func write(value: EKSClientTypes.EksAnywhereSubscriptionTerm?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["duration"].write(value.duration)
-        try writer["unit"].write(value.unit)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.EksAnywhereSubscriptionTerm {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EKSClientTypes.EksAnywhereSubscriptionTerm()
-        value.duration = try reader["duration"].readIfPresent() ?? 0
-        value.unit = try reader["unit"].readIfPresent()
+        var value = EKSClientTypes.EtcdPlacementResponse()
+        value.spreadLevel = try reader["spreadLevel"].readIfPresent()
         return value
     }
 }
@@ -9696,239 +14163,57 @@ extension EKSClientTypes.FargateProfileSelector {
     }
 }
 
-extension EKSClientTypes.Nodegroup {
+extension EKSClientTypes.HorizontalPodAutoscalerControllerConfigRequest {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.Nodegroup {
+    static func write(value: EKSClientTypes.HorizontalPodAutoscalerControllerConfigRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["horizontalPodAutoscalerSyncPeriod"].write(value.horizontalPodAutoscalerSyncPeriod)
+    }
+}
+
+extension EKSClientTypes.HorizontalPodAutoscalerControllerConfigResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.HorizontalPodAutoscalerControllerConfigResponse {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EKSClientTypes.Nodegroup()
-        value.nodegroupName = try reader["nodegroupName"].readIfPresent()
-        value.nodegroupArn = try reader["nodegroupArn"].readIfPresent()
-        value.clusterName = try reader["clusterName"].readIfPresent()
-        value.version = try reader["version"].readIfPresent()
-        value.releaseVersion = try reader["releaseVersion"].readIfPresent()
-        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.modifiedAt = try reader["modifiedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.status = try reader["status"].readIfPresent()
-        value.capacityType = try reader["capacityType"].readIfPresent()
-        value.scalingConfig = try reader["scalingConfig"].readIfPresent(with: EKSClientTypes.NodegroupScalingConfig.read(from:))
-        value.instanceTypes = try reader["instanceTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.subnets = try reader["subnets"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.remoteAccess = try reader["remoteAccess"].readIfPresent(with: EKSClientTypes.RemoteAccessConfig.read(from:))
-        value.amiType = try reader["amiType"].readIfPresent()
-        value.nodeRole = try reader["nodeRole"].readIfPresent()
-        value.labels = try reader["labels"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.taints = try reader["taints"].readListIfPresent(memberReadingClosure: EKSClientTypes.Taint.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.resources = try reader["resources"].readIfPresent(with: EKSClientTypes.NodegroupResources.read(from:))
-        value.diskSize = try reader["diskSize"].readIfPresent()
-        value.health = try reader["health"].readIfPresent(with: EKSClientTypes.NodegroupHealth.read(from:))
-        value.updateConfig = try reader["updateConfig"].readIfPresent(with: EKSClientTypes.NodegroupUpdateConfig.read(from:))
-        value.launchTemplate = try reader["launchTemplate"].readIfPresent(with: EKSClientTypes.LaunchTemplateSpecification.read(from:))
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        var value = EKSClientTypes.HorizontalPodAutoscalerControllerConfigResponse()
+        value.horizontalPodAutoscalerSyncPeriod = try reader["horizontalPodAutoscalerSyncPeriod"].readIfPresent()
         return value
     }
 }
 
-extension EKSClientTypes.LaunchTemplateSpecification {
+extension EKSClientTypes.HorizontalPodAutoscalerControllerVersionConfig {
 
-    static func write(value: EKSClientTypes.LaunchTemplateSpecification?, to writer: SmithyJSON.Writer) throws {
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.HorizontalPodAutoscalerControllerVersionConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.HorizontalPodAutoscalerControllerVersionConfig()
+        value.horizontalPodAutoscalerSyncPeriod = try reader["horizontalPodAutoscalerSyncPeriod"].readIfPresent(with: EKSClientTypes.DurationParameterConfig.read(from:))
+        return value
+    }
+}
+
+extension EKSClientTypes.Identity {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.Identity {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.Identity()
+        value.oidc = try reader["oidc"].readIfPresent(with: EKSClientTypes.OIDC.read(from:))
+        return value
+    }
+}
+
+extension EKSClientTypes.IdentityProviderConfig {
+
+    static func write(value: EKSClientTypes.IdentityProviderConfig?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["id"].write(value.id)
         try writer["name"].write(value.name)
-        try writer["version"].write(value.version)
+        try writer["type"].write(value.type)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.LaunchTemplateSpecification {
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.IdentityProviderConfig {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EKSClientTypes.LaunchTemplateSpecification()
-        value.name = try reader["name"].readIfPresent()
-        value.version = try reader["version"].readIfPresent()
-        value.id = try reader["id"].readIfPresent()
-        return value
-    }
-}
-
-extension EKSClientTypes.NodegroupUpdateConfig {
-
-    static func write(value: EKSClientTypes.NodegroupUpdateConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["maxUnavailable"].write(value.maxUnavailable)
-        try writer["maxUnavailablePercentage"].write(value.maxUnavailablePercentage)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.NodegroupUpdateConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EKSClientTypes.NodegroupUpdateConfig()
-        value.maxUnavailable = try reader["maxUnavailable"].readIfPresent()
-        value.maxUnavailablePercentage = try reader["maxUnavailablePercentage"].readIfPresent()
-        return value
-    }
-}
-
-extension EKSClientTypes.NodegroupHealth {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.NodegroupHealth {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EKSClientTypes.NodegroupHealth()
-        value.issues = try reader["issues"].readListIfPresent(memberReadingClosure: EKSClientTypes.Issue.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension EKSClientTypes.Issue {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.Issue {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EKSClientTypes.Issue()
-        value.code = try reader["code"].readIfPresent()
-        value.message = try reader["message"].readIfPresent()
-        value.resourceIds = try reader["resourceIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension EKSClientTypes.NodegroupResources {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.NodegroupResources {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EKSClientTypes.NodegroupResources()
-        value.autoScalingGroups = try reader["autoScalingGroups"].readListIfPresent(memberReadingClosure: EKSClientTypes.AutoScalingGroup.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.remoteAccessSecurityGroup = try reader["remoteAccessSecurityGroup"].readIfPresent()
-        return value
-    }
-}
-
-extension EKSClientTypes.AutoScalingGroup {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.AutoScalingGroup {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EKSClientTypes.AutoScalingGroup()
-        value.name = try reader["name"].readIfPresent()
-        return value
-    }
-}
-
-extension EKSClientTypes.Taint {
-
-    static func write(value: EKSClientTypes.Taint?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["effect"].write(value.effect)
-        try writer["key"].write(value.key)
-        try writer["value"].write(value.value)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.Taint {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EKSClientTypes.Taint()
-        value.key = try reader["key"].readIfPresent()
-        value.value = try reader["value"].readIfPresent()
-        value.effect = try reader["effect"].readIfPresent()
-        return value
-    }
-}
-
-extension EKSClientTypes.RemoteAccessConfig {
-
-    static func write(value: EKSClientTypes.RemoteAccessConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ec2SshKey"].write(value.ec2SshKey)
-        try writer["sourceSecurityGroups"].writeList(value.sourceSecurityGroups, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.RemoteAccessConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EKSClientTypes.RemoteAccessConfig()
-        value.ec2SshKey = try reader["ec2SshKey"].readIfPresent()
-        value.sourceSecurityGroups = try reader["sourceSecurityGroups"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension EKSClientTypes.NodegroupScalingConfig {
-
-    static func write(value: EKSClientTypes.NodegroupScalingConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["desiredSize"].write(value.desiredSize)
-        try writer["maxSize"].write(value.maxSize)
-        try writer["minSize"].write(value.minSize)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.NodegroupScalingConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EKSClientTypes.NodegroupScalingConfig()
-        value.minSize = try reader["minSize"].readIfPresent()
-        value.maxSize = try reader["maxSize"].readIfPresent()
-        value.desiredSize = try reader["desiredSize"].readIfPresent()
-        return value
-    }
-}
-
-extension EKSClientTypes.PodIdentityAssociation {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.PodIdentityAssociation {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EKSClientTypes.PodIdentityAssociation()
-        value.clusterName = try reader["clusterName"].readIfPresent()
-        value.namespace = try reader["namespace"].readIfPresent()
-        value.serviceAccount = try reader["serviceAccount"].readIfPresent()
-        value.roleArn = try reader["roleArn"].readIfPresent()
-        value.associationArn = try reader["associationArn"].readIfPresent()
-        value.associationId = try reader["associationId"].readIfPresent()
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.modifiedAt = try reader["modifiedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.ownerArn = try reader["ownerArn"].readIfPresent()
-        return value
-    }
-}
-
-extension EKSClientTypes.AddonPodIdentityConfiguration {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.AddonPodIdentityConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EKSClientTypes.AddonPodIdentityConfiguration()
-        value.serviceAccount = try reader["serviceAccount"].readIfPresent()
-        value.recommendedManagedPolicies = try reader["recommendedManagedPolicies"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension EKSClientTypes.AddonInfo {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.AddonInfo {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EKSClientTypes.AddonInfo()
-        value.addonName = try reader["addonName"].readIfPresent()
-        value.type = try reader["type"].readIfPresent()
-        value.addonVersions = try reader["addonVersions"].readListIfPresent(memberReadingClosure: EKSClientTypes.AddonVersionInfo.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.publisher = try reader["publisher"].readIfPresent()
-        value.owner = try reader["owner"].readIfPresent()
-        value.marketplaceInformation = try reader["marketplaceInformation"].readIfPresent(with: EKSClientTypes.MarketplaceInformation.read(from:))
-        return value
-    }
-}
-
-extension EKSClientTypes.AddonVersionInfo {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.AddonVersionInfo {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EKSClientTypes.AddonVersionInfo()
-        value.addonVersion = try reader["addonVersion"].readIfPresent()
-        value.architecture = try reader["architecture"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.compatibilities = try reader["compatibilities"].readListIfPresent(memberReadingClosure: EKSClientTypes.Compatibility.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.requiresConfiguration = try reader["requiresConfiguration"].readIfPresent() ?? false
-        value.requiresIamPermissions = try reader["requiresIamPermissions"].readIfPresent() ?? false
-        return value
-    }
-}
-
-extension EKSClientTypes.Compatibility {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.Compatibility {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EKSClientTypes.Compatibility()
-        value.clusterVersion = try reader["clusterVersion"].readIfPresent()
-        value.platformVersions = try reader["platformVersions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.defaultVersion = try reader["defaultVersion"].readIfPresent() ?? false
+        var value = EKSClientTypes.IdentityProviderConfig()
+        value.type = try reader["type"].readIfPresent() ?? ""
+        value.name = try reader["name"].readIfPresent() ?? ""
         return value
     }
 }
@@ -9939,27 +14224,6 @@ extension EKSClientTypes.IdentityProviderConfigResponse {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         var value = EKSClientTypes.IdentityProviderConfigResponse()
         value.oidc = try reader["oidc"].readIfPresent(with: EKSClientTypes.OidcIdentityProviderConfig.read(from:))
-        return value
-    }
-}
-
-extension EKSClientTypes.OidcIdentityProviderConfig {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.OidcIdentityProviderConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EKSClientTypes.OidcIdentityProviderConfig()
-        value.identityProviderConfigName = try reader["identityProviderConfigName"].readIfPresent()
-        value.identityProviderConfigArn = try reader["identityProviderConfigArn"].readIfPresent()
-        value.clusterName = try reader["clusterName"].readIfPresent()
-        value.issuerUrl = try reader["issuerUrl"].readIfPresent()
-        value.clientId = try reader["clientId"].readIfPresent()
-        value.usernameClaim = try reader["usernameClaim"].readIfPresent()
-        value.usernamePrefix = try reader["usernamePrefix"].readIfPresent()
-        value.groupsClaim = try reader["groupsClaim"].readIfPresent()
-        value.groupsPrefix = try reader["groupsPrefix"].readIfPresent()
-        value.requiredClaims = try reader["requiredClaims"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.status = try reader["status"].readIfPresent()
         return value
     }
 }
@@ -9991,32 +14255,7 @@ extension EKSClientTypes.InsightCategorySpecificSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         var value = EKSClientTypes.InsightCategorySpecificSummary()
         value.deprecationDetails = try reader["deprecationDetails"].readListIfPresent(memberReadingClosure: EKSClientTypes.DeprecationDetail.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension EKSClientTypes.DeprecationDetail {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.DeprecationDetail {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EKSClientTypes.DeprecationDetail()
-        value.usage = try reader["usage"].readIfPresent()
-        value.replacedWith = try reader["replacedWith"].readIfPresent()
-        value.stopServingVersion = try reader["stopServingVersion"].readIfPresent()
-        value.startServingReplacementVersion = try reader["startServingReplacementVersion"].readIfPresent()
-        value.clientStats = try reader["clientStats"].readListIfPresent(memberReadingClosure: EKSClientTypes.ClientStat.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension EKSClientTypes.ClientStat {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.ClientStat {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EKSClientTypes.ClientStat()
-        value.userAgent = try reader["userAgent"].readIfPresent()
-        value.numberOfRequestsLast30Days = try reader["numberOfRequestsLast30Days"].readIfPresent() ?? 0
-        value.lastRequestTime = try reader["lastRequestTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.addonCompatibilityDetails = try reader["addonCompatibilityDetails"].readListIfPresent(memberReadingClosure: EKSClientTypes.AddonCompatibilityDetail.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -10033,6 +14272,16 @@ extension EKSClientTypes.InsightResourceDetail {
     }
 }
 
+extension EKSClientTypes.InsightsFilter {
+
+    static func write(value: EKSClientTypes.InsightsFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["categories"].writeList(value.categories, memberWritingClosure: SmithyReadWrite.WritingClosureBox<EKSClientTypes.Category>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["kubernetesVersions"].writeList(value.kubernetesVersions, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["statuses"].writeList(value.statuses, memberWritingClosure: SmithyReadWrite.WritingClosureBox<EKSClientTypes.InsightStatusValue>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
 extension EKSClientTypes.InsightStatus {
 
     static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.InsightStatus {
@@ -10040,34 +14289,6 @@ extension EKSClientTypes.InsightStatus {
         var value = EKSClientTypes.InsightStatus()
         value.status = try reader["status"].readIfPresent()
         value.reason = try reader["reason"].readIfPresent()
-        return value
-    }
-}
-
-extension EKSClientTypes.AccessPolicy {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.AccessPolicy {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EKSClientTypes.AccessPolicy()
-        value.name = try reader["name"].readIfPresent()
-        value.arn = try reader["arn"].readIfPresent()
-        return value
-    }
-}
-
-extension EKSClientTypes.IdentityProviderConfig {
-
-    static func write(value: EKSClientTypes.IdentityProviderConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["name"].write(value.name)
-        try writer["type"].write(value.type)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.IdentityProviderConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EKSClientTypes.IdentityProviderConfig()
-        value.type = try reader["type"].readIfPresent() ?? ""
-        value.name = try reader["name"].readIfPresent() ?? ""
         return value
     }
 }
@@ -10089,17 +14310,428 @@ extension EKSClientTypes.InsightSummary {
     }
 }
 
-extension EKSClientTypes.PodIdentityAssociationSummary {
+extension EKSClientTypes.IntegerConstraints {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.PodIdentityAssociationSummary {
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.IntegerConstraints {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EKSClientTypes.PodIdentityAssociationSummary()
+        var value = EKSClientTypes.IntegerConstraints()
+        value.min = try reader["min"].readIfPresent()
+        value.max = try reader["max"].readIfPresent()
+        return value
+    }
+}
+
+extension EKSClientTypes.IntegerParameterConfig {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.IntegerParameterConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.IntegerParameterConfig()
+        value.defaultValue = try reader["defaultValue"].readIfPresent()
+        value.constraints = try reader["constraints"].readIfPresent(with: EKSClientTypes.IntegerConstraints.read(from:))
+        return value
+    }
+}
+
+extension EKSClientTypes.IntegerRangeConstraint {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.IntegerRangeConstraint {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.IntegerRangeConstraint()
+        value.min = try reader["min"].readIfPresent()
+        value.max = try reader["max"].readIfPresent()
+        return value
+    }
+}
+
+extension EKSClientTypes.Issue {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.Issue {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.Issue()
+        value.code = try reader["code"].readIfPresent()
+        value.message = try reader["message"].readIfPresent()
+        value.resourceIds = try reader["resourceIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension EKSClientTypes.KubeApiServerConfigRequest {
+
+    static func write(value: EKSClientTypes.KubeApiServerConfigRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["eventTtl"].write(value.eventTtl)
+        try writer["serviceNodePortRange"].write(value.serviceNodePortRange, with: EKSClientTypes.ServiceNodePortRange.write(value:to:))
+    }
+}
+
+extension EKSClientTypes.KubeApiServerConfigResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.KubeApiServerConfigResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.KubeApiServerConfigResponse()
+        value.eventTtl = try reader["eventTtl"].readIfPresent()
+        value.serviceNodePortRange = try reader["serviceNodePortRange"].readIfPresent(with: EKSClientTypes.ServiceNodePortRange.read(from:))
+        return value
+    }
+}
+
+extension EKSClientTypes.KubeApiServerVersionConfig {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.KubeApiServerVersionConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.KubeApiServerVersionConfig()
+        value.eventTtl = try reader["eventTtl"].readIfPresent(with: EKSClientTypes.DurationParameterConfig.read(from:))
+        value.serviceNodePortRange = try reader["serviceNodePortRange"].readIfPresent(with: EKSClientTypes.PortRangeParameterConfig.read(from:))
+        return value
+    }
+}
+
+extension EKSClientTypes.KubeControllerManagerConfigRequest {
+
+    static func write(value: EKSClientTypes.KubeControllerManagerConfigRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["horizontalPodAutoscalerControllerConfig"].write(value.horizontalPodAutoscalerControllerConfig, with: EKSClientTypes.HorizontalPodAutoscalerControllerConfigRequest.write(value:to:))
+        try writer["podGcControllerConfig"].write(value.podGcControllerConfig, with: EKSClientTypes.PodGcControllerConfigRequest.write(value:to:))
+    }
+}
+
+extension EKSClientTypes.KubeControllerManagerConfigResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.KubeControllerManagerConfigResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.KubeControllerManagerConfigResponse()
+        value.podGcControllerConfig = try reader["podGcControllerConfig"].readIfPresent(with: EKSClientTypes.PodGcControllerConfigResponse.read(from:))
+        value.horizontalPodAutoscalerControllerConfig = try reader["horizontalPodAutoscalerControllerConfig"].readIfPresent(with: EKSClientTypes.HorizontalPodAutoscalerControllerConfigResponse.read(from:))
+        return value
+    }
+}
+
+extension EKSClientTypes.KubeControllerManagerVersionConfig {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.KubeControllerManagerVersionConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.KubeControllerManagerVersionConfig()
+        value.podGcControllerConfig = try reader["podGcControllerConfig"].readIfPresent(with: EKSClientTypes.PodGcControllerVersionConfig.read(from:))
+        value.horizontalPodAutoscalerControllerConfig = try reader["horizontalPodAutoscalerControllerConfig"].readIfPresent(with: EKSClientTypes.HorizontalPodAutoscalerControllerVersionConfig.read(from:))
+        return value
+    }
+}
+
+extension EKSClientTypes.KubernetesNetworkConfigRequest {
+
+    static func write(value: EKSClientTypes.KubernetesNetworkConfigRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["elasticLoadBalancing"].write(value.elasticLoadBalancing, with: EKSClientTypes.ElasticLoadBalancing.write(value:to:))
+        try writer["ipFamily"].write(value.ipFamily)
+        try writer["serviceIpv4Cidr"].write(value.serviceIpv4Cidr)
+    }
+}
+
+extension EKSClientTypes.KubernetesNetworkConfigResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.KubernetesNetworkConfigResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.KubernetesNetworkConfigResponse()
+        value.serviceIpv4Cidr = try reader["serviceIpv4Cidr"].readIfPresent()
+        value.serviceIpv6Cidr = try reader["serviceIpv6Cidr"].readIfPresent()
+        value.ipFamily = try reader["ipFamily"].readIfPresent()
+        value.elasticLoadBalancing = try reader["elasticLoadBalancing"].readIfPresent(with: EKSClientTypes.ElasticLoadBalancing.read(from:))
+        return value
+    }
+}
+
+extension EKSClientTypes.KubeSchedulerConfigRequest {
+
+    static func write(value: EKSClientTypes.KubeSchedulerConfigRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["nodeResourcesFit"].write(value.nodeResourcesFit, with: EKSClientTypes.NodeResourcesFitConfig.write(value:to:))
+    }
+}
+
+extension EKSClientTypes.KubeSchedulerConfigResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.KubeSchedulerConfigResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.KubeSchedulerConfigResponse()
+        value.nodeResourcesFit = try reader["nodeResourcesFit"].readIfPresent(with: EKSClientTypes.NodeResourcesFitConfig.read(from:))
+        return value
+    }
+}
+
+extension EKSClientTypes.KubeSchedulerVersionConfig {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.KubeSchedulerVersionConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.KubeSchedulerVersionConfig()
+        value.nodeResourcesFit = try reader["nodeResourcesFit"].readIfPresent(with: EKSClientTypes.NodeResourcesFitVersionConfig.read(from:))
+        return value
+    }
+}
+
+extension EKSClientTypes.LaunchTemplateSpecification {
+
+    static func write(value: EKSClientTypes.LaunchTemplateSpecification?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["id"].write(value.id)
+        try writer["name"].write(value.name)
+        try writer["version"].write(value.version)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.LaunchTemplateSpecification {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.LaunchTemplateSpecification()
+        value.name = try reader["name"].readIfPresent()
+        value.version = try reader["version"].readIfPresent()
+        value.id = try reader["id"].readIfPresent()
+        return value
+    }
+}
+
+extension EKSClientTypes.License {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.License {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.License()
+        value.id = try reader["id"].readIfPresent()
+        value.token = try reader["token"].readIfPresent()
+        return value
+    }
+}
+
+extension EKSClientTypes.Logging {
+
+    static func write(value: EKSClientTypes.Logging?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["clusterLogging"].writeList(value.clusterLogging, memberWritingClosure: EKSClientTypes.LogSetup.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.Logging {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.Logging()
+        value.clusterLogging = try reader["clusterLogging"].readListIfPresent(memberReadingClosure: EKSClientTypes.LogSetup.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension EKSClientTypes.LogSetup {
+
+    static func write(value: EKSClientTypes.LogSetup?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["enabled"].write(value.enabled)
+        try writer["types"].writeList(value.types, memberWritingClosure: SmithyReadWrite.WritingClosureBox<EKSClientTypes.LogType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.LogSetup {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.LogSetup()
+        value.types = try reader["types"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<EKSClientTypes.LogType>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.enabled = try reader["enabled"].readIfPresent()
+        return value
+    }
+}
+
+extension EKSClientTypes.MarketplaceInformation {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.MarketplaceInformation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.MarketplaceInformation()
+        value.productId = try reader["productId"].readIfPresent()
+        value.productUrl = try reader["productUrl"].readIfPresent()
+        return value
+    }
+}
+
+extension EKSClientTypes.Nodegroup {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.Nodegroup {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.Nodegroup()
+        value.nodegroupName = try reader["nodegroupName"].readIfPresent()
+        value.nodegroupArn = try reader["nodegroupArn"].readIfPresent()
         value.clusterName = try reader["clusterName"].readIfPresent()
-        value.namespace = try reader["namespace"].readIfPresent()
-        value.serviceAccount = try reader["serviceAccount"].readIfPresent()
-        value.associationArn = try reader["associationArn"].readIfPresent()
-        value.associationId = try reader["associationId"].readIfPresent()
-        value.ownerArn = try reader["ownerArn"].readIfPresent()
+        value.version = try reader["version"].readIfPresent()
+        value.releaseVersion = try reader["releaseVersion"].readIfPresent()
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.modifiedAt = try reader["modifiedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.status = try reader["status"].readIfPresent()
+        value.capacityType = try reader["capacityType"].readIfPresent()
+        value.scalingConfig = try reader["scalingConfig"].readIfPresent(with: EKSClientTypes.NodegroupScalingConfig.read(from:))
+        value.instanceTypes = try reader["instanceTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.subnets = try reader["subnets"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.remoteAccess = try reader["remoteAccess"].readIfPresent(with: EKSClientTypes.RemoteAccessConfig.read(from:))
+        value.amiType = try reader["amiType"].readIfPresent()
+        value.nodeRole = try reader["nodeRole"].readIfPresent()
+        value.labels = try reader["labels"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.taints = try reader["taints"].readListIfPresent(memberReadingClosure: EKSClientTypes.Taint.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.resources = try reader["resources"].readIfPresent(with: EKSClientTypes.NodegroupResources.read(from:))
+        value.diskSize = try reader["diskSize"].readIfPresent()
+        value.health = try reader["health"].readIfPresent(with: EKSClientTypes.NodegroupHealth.read(from:))
+        value.updateConfig = try reader["updateConfig"].readIfPresent(with: EKSClientTypes.NodegroupUpdateConfig.read(from:))
+        value.nodeRepairConfig = try reader["nodeRepairConfig"].readIfPresent(with: EKSClientTypes.NodeRepairConfig.read(from:))
+        value.launchTemplate = try reader["launchTemplate"].readIfPresent(with: EKSClientTypes.LaunchTemplateSpecification.read(from:))
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.warmPoolConfig = try reader["warmPoolConfig"].readIfPresent(with: EKSClientTypes.WarmPoolConfig.read(from:))
+        return value
+    }
+}
+
+extension EKSClientTypes.NodegroupHealth {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.NodegroupHealth {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.NodegroupHealth()
+        value.issues = try reader["issues"].readListIfPresent(memberReadingClosure: EKSClientTypes.Issue.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension EKSClientTypes.NodegroupResources {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.NodegroupResources {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.NodegroupResources()
+        value.autoScalingGroups = try reader["autoScalingGroups"].readListIfPresent(memberReadingClosure: EKSClientTypes.AutoScalingGroup.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.remoteAccessSecurityGroup = try reader["remoteAccessSecurityGroup"].readIfPresent()
+        return value
+    }
+}
+
+extension EKSClientTypes.NodegroupScalingConfig {
+
+    static func write(value: EKSClientTypes.NodegroupScalingConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["desiredSize"].write(value.desiredSize)
+        try writer["maxSize"].write(value.maxSize)
+        try writer["minSize"].write(value.minSize)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.NodegroupScalingConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.NodegroupScalingConfig()
+        value.minSize = try reader["minSize"].readIfPresent()
+        value.maxSize = try reader["maxSize"].readIfPresent()
+        value.desiredSize = try reader["desiredSize"].readIfPresent()
+        return value
+    }
+}
+
+extension EKSClientTypes.NodegroupUpdateConfig {
+
+    static func write(value: EKSClientTypes.NodegroupUpdateConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["maxUnavailable"].write(value.maxUnavailable)
+        try writer["maxUnavailablePercentage"].write(value.maxUnavailablePercentage)
+        try writer["updateStrategy"].write(value.updateStrategy)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.NodegroupUpdateConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.NodegroupUpdateConfig()
+        value.maxUnavailable = try reader["maxUnavailable"].readIfPresent()
+        value.maxUnavailablePercentage = try reader["maxUnavailablePercentage"].readIfPresent()
+        value.updateStrategy = try reader["updateStrategy"].readIfPresent()
+        return value
+    }
+}
+
+extension EKSClientTypes.NodeRepairConfig {
+
+    static func write(value: EKSClientTypes.NodeRepairConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["enabled"].write(value.enabled)
+        try writer["maxParallelNodesRepairedCount"].write(value.maxParallelNodesRepairedCount)
+        try writer["maxParallelNodesRepairedPercentage"].write(value.maxParallelNodesRepairedPercentage)
+        try writer["maxUnhealthyNodeThresholdCount"].write(value.maxUnhealthyNodeThresholdCount)
+        try writer["maxUnhealthyNodeThresholdPercentage"].write(value.maxUnhealthyNodeThresholdPercentage)
+        try writer["nodeRepairConfigOverrides"].writeList(value.nodeRepairConfigOverrides, memberWritingClosure: EKSClientTypes.NodeRepairConfigOverrides.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.NodeRepairConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.NodeRepairConfig()
+        value.enabled = try reader["enabled"].readIfPresent()
+        value.maxUnhealthyNodeThresholdCount = try reader["maxUnhealthyNodeThresholdCount"].readIfPresent()
+        value.maxUnhealthyNodeThresholdPercentage = try reader["maxUnhealthyNodeThresholdPercentage"].readIfPresent()
+        value.maxParallelNodesRepairedCount = try reader["maxParallelNodesRepairedCount"].readIfPresent()
+        value.maxParallelNodesRepairedPercentage = try reader["maxParallelNodesRepairedPercentage"].readIfPresent()
+        value.nodeRepairConfigOverrides = try reader["nodeRepairConfigOverrides"].readListIfPresent(memberReadingClosure: EKSClientTypes.NodeRepairConfigOverrides.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension EKSClientTypes.NodeRepairConfigOverrides {
+
+    static func write(value: EKSClientTypes.NodeRepairConfigOverrides?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["minRepairWaitTimeMins"].write(value.minRepairWaitTimeMins)
+        try writer["nodeMonitoringCondition"].write(value.nodeMonitoringCondition)
+        try writer["nodeUnhealthyReason"].write(value.nodeUnhealthyReason)
+        try writer["repairAction"].write(value.repairAction)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.NodeRepairConfigOverrides {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.NodeRepairConfigOverrides()
+        value.nodeMonitoringCondition = try reader["nodeMonitoringCondition"].readIfPresent()
+        value.nodeUnhealthyReason = try reader["nodeUnhealthyReason"].readIfPresent()
+        value.minRepairWaitTimeMins = try reader["minRepairWaitTimeMins"].readIfPresent()
+        value.repairAction = try reader["repairAction"].readIfPresent()
+        return value
+    }
+}
+
+extension EKSClientTypes.NodeResourcesFitConfig {
+
+    static func write(value: EKSClientTypes.NodeResourcesFitConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["scoringStrategy"].write(value.scoringStrategy, with: EKSClientTypes.ScoringStrategy.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.NodeResourcesFitConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.NodeResourcesFitConfig()
+        value.scoringStrategy = try reader["scoringStrategy"].readIfPresent(with: EKSClientTypes.ScoringStrategy.read(from:))
+        return value
+    }
+}
+
+extension EKSClientTypes.NodeResourcesFitVersionConfig {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.NodeResourcesFitVersionConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.NodeResourcesFitVersionConfig()
+        value.scoringStrategy = try reader["scoringStrategy"].readIfPresent(with: EKSClientTypes.ScoringStrategyConfig.read(from:))
+        return value
+    }
+}
+
+extension EKSClientTypes.OIDC {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.OIDC {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.OIDC()
+        value.issuer = try reader["issuer"].readIfPresent()
+        return value
+    }
+}
+
+extension EKSClientTypes.OidcIdentityProviderConfig {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.OidcIdentityProviderConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.OidcIdentityProviderConfig()
+        value.identityProviderConfigName = try reader["identityProviderConfigName"].readIfPresent()
+        value.identityProviderConfigArn = try reader["identityProviderConfigArn"].readIfPresent()
+        value.clusterName = try reader["clusterName"].readIfPresent()
+        value.issuerUrl = try reader["issuerUrl"].readIfPresent()
+        value.clientId = try reader["clientId"].readIfPresent()
+        value.usernameClaim = try reader["usernameClaim"].readIfPresent()
+        value.usernamePrefix = try reader["usernamePrefix"].readIfPresent()
+        value.groupsClaim = try reader["groupsClaim"].readIfPresent()
+        value.groupsPrefix = try reader["groupsPrefix"].readIfPresent()
+        value.requiredClaims = try reader["requiredClaims"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.status = try reader["status"].readIfPresent()
         return value
     }
 }
@@ -10119,95 +14751,361 @@ extension EKSClientTypes.OidcIdentityProviderConfigRequest {
     }
 }
 
-extension EKSClientTypes.AddonPodIdentityAssociations {
-
-    static func write(value: EKSClientTypes.AddonPodIdentityAssociations?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["roleArn"].write(value.roleArn)
-        try writer["serviceAccount"].write(value.serviceAccount)
-    }
-}
-
-extension EKSClientTypes.VpcConfigRequest {
-
-    static func write(value: EKSClientTypes.VpcConfigRequest?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["endpointPrivateAccess"].write(value.endpointPrivateAccess)
-        try writer["endpointPublicAccess"].write(value.endpointPublicAccess)
-        try writer["publicAccessCidrs"].writeList(value.publicAccessCidrs, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["securityGroupIds"].writeList(value.securityGroupIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["subnetIds"].writeList(value.subnetIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension EKSClientTypes.KubernetesNetworkConfigRequest {
-
-    static func write(value: EKSClientTypes.KubernetesNetworkConfigRequest?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ipFamily"].write(value.ipFamily)
-        try writer["serviceIpv4Cidr"].write(value.serviceIpv4Cidr)
-    }
-}
-
 extension EKSClientTypes.OutpostConfigRequest {
 
     static func write(value: EKSClientTypes.OutpostConfigRequest?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["controlPlaneInstanceType"].write(value.controlPlaneInstanceType)
         try writer["controlPlanePlacement"].write(value.controlPlanePlacement, with: EKSClientTypes.ControlPlanePlacementRequest.write(value:to:))
+        try writer["etcdInstanceType"].write(value.etcdInstanceType)
+        try writer["etcdPlacement"].write(value.etcdPlacement, with: EKSClientTypes.EtcdPlacementRequest.write(value:to:))
         try writer["outpostArns"].writeList(value.outpostArns, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
 
-extension EKSClientTypes.ControlPlanePlacementRequest {
+extension EKSClientTypes.OutpostConfigResponse {
 
-    static func write(value: EKSClientTypes.ControlPlanePlacementRequest?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["groupName"].write(value.groupName)
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.OutpostConfigResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.OutpostConfigResponse()
+        value.outpostArns = try reader["outpostArns"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.controlPlaneInstanceType = try reader["controlPlaneInstanceType"].readIfPresent() ?? ""
+        value.controlPlanePlacement = try reader["controlPlanePlacement"].readIfPresent(with: EKSClientTypes.ControlPlanePlacementResponse.read(from:))
+        value.etcdInstanceType = try reader["etcdInstanceType"].readIfPresent()
+        value.etcdPlacement = try reader["etcdPlacement"].readIfPresent(with: EKSClientTypes.EtcdPlacementResponse.read(from:))
+        return value
     }
 }
 
-extension EKSClientTypes.CreateAccessConfigRequest {
+extension EKSClientTypes.PodGcControllerConfigRequest {
 
-    static func write(value: EKSClientTypes.CreateAccessConfigRequest?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: EKSClientTypes.PodGcControllerConfigRequest?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["authenticationMode"].write(value.authenticationMode)
-        try writer["bootstrapClusterCreatorAdminPermissions"].write(value.bootstrapClusterCreatorAdminPermissions)
+        try writer["terminatedPodGcThreshold"].write(value.terminatedPodGcThreshold)
     }
 }
 
-extension EKSClientTypes.UpgradePolicyRequest {
+extension EKSClientTypes.PodGcControllerConfigResponse {
 
-    static func write(value: EKSClientTypes.UpgradePolicyRequest?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["supportType"].write(value.supportType)
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.PodGcControllerConfigResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.PodGcControllerConfigResponse()
+        value.terminatedPodGcThreshold = try reader["terminatedPodGcThreshold"].readIfPresent()
+        return value
     }
 }
 
-extension EKSClientTypes.ZonalShiftConfigRequest {
+extension EKSClientTypes.PodGcControllerVersionConfig {
 
-    static func write(value: EKSClientTypes.ZonalShiftConfigRequest?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["enabled"].write(value.enabled)
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.PodGcControllerVersionConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.PodGcControllerVersionConfig()
+        value.terminatedPodGcThreshold = try reader["terminatedPodGcThreshold"].readIfPresent(with: EKSClientTypes.IntegerParameterConfig.read(from:))
+        return value
     }
 }
 
-extension EKSClientTypes.InsightsFilter {
+extension EKSClientTypes.PodIdentityAssociation {
 
-    static func write(value: EKSClientTypes.InsightsFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["categories"].writeList(value.categories, memberWritingClosure: SmithyReadWrite.WritingClosureBox<EKSClientTypes.Category>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["kubernetesVersions"].writeList(value.kubernetesVersions, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["statuses"].writeList(value.statuses, memberWritingClosure: SmithyReadWrite.WritingClosureBox<EKSClientTypes.InsightStatusValue>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.PodIdentityAssociation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.PodIdentityAssociation()
+        value.clusterName = try reader["clusterName"].readIfPresent()
+        value.namespace = try reader["namespace"].readIfPresent()
+        value.serviceAccount = try reader["serviceAccount"].readIfPresent()
+        value.roleArn = try reader["roleArn"].readIfPresent()
+        value.associationArn = try reader["associationArn"].readIfPresent()
+        value.associationId = try reader["associationId"].readIfPresent()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.modifiedAt = try reader["modifiedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.ownerArn = try reader["ownerArn"].readIfPresent()
+        value.disableSessionTags = try reader["disableSessionTags"].readIfPresent()
+        value.targetRoleArn = try reader["targetRoleArn"].readIfPresent()
+        value.externalId = try reader["externalId"].readIfPresent()
+        value.policy = try reader["policy"].readIfPresent()
+        return value
     }
 }
 
-extension EKSClientTypes.ConnectorConfigRequest {
+extension EKSClientTypes.PodIdentityAssociationSummary {
 
-    static func write(value: EKSClientTypes.ConnectorConfigRequest?, to writer: SmithyJSON.Writer) throws {
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.PodIdentityAssociationSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.PodIdentityAssociationSummary()
+        value.clusterName = try reader["clusterName"].readIfPresent()
+        value.namespace = try reader["namespace"].readIfPresent()
+        value.serviceAccount = try reader["serviceAccount"].readIfPresent()
+        value.associationArn = try reader["associationArn"].readIfPresent()
+        value.associationId = try reader["associationId"].readIfPresent()
+        value.ownerArn = try reader["ownerArn"].readIfPresent()
+        return value
+    }
+}
+
+extension EKSClientTypes.PortRangeConstraints {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.PortRangeConstraints {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.PortRangeConstraints()
+        value.minPort = try reader["minPort"].readIfPresent(with: EKSClientTypes.IntegerRangeConstraint.read(from:))
+        value.maxPort = try reader["maxPort"].readIfPresent(with: EKSClientTypes.IntegerRangeConstraint.read(from:))
+        return value
+    }
+}
+
+extension EKSClientTypes.PortRangeParameterConfig {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.PortRangeParameterConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.PortRangeParameterConfig()
+        value.defaultValue = try reader["defaultValue"].readIfPresent(with: EKSClientTypes.ServiceNodePortRange.read(from:))
+        value.constraints = try reader["constraints"].readIfPresent(with: EKSClientTypes.PortRangeConstraints.read(from:))
+        return value
+    }
+}
+
+extension EKSClientTypes.Provider {
+
+    static func write(value: EKSClientTypes.Provider?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["provider"].write(value.provider)
-        try writer["roleArn"].write(value.roleArn)
+        try writer["keyArn"].write(value.keyArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.Provider {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.Provider()
+        value.keyArn = try reader["keyArn"].readIfPresent()
+        return value
+    }
+}
+
+extension EKSClientTypes.RemoteAccessConfig {
+
+    static func write(value: EKSClientTypes.RemoteAccessConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ec2SshKey"].write(value.ec2SshKey)
+        try writer["sourceSecurityGroups"].writeList(value.sourceSecurityGroups, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.RemoteAccessConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.RemoteAccessConfig()
+        value.ec2SshKey = try reader["ec2SshKey"].readIfPresent()
+        value.sourceSecurityGroups = try reader["sourceSecurityGroups"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension EKSClientTypes.RemoteNetworkConfigRequest {
+
+    static func write(value: EKSClientTypes.RemoteNetworkConfigRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["remoteNodeNetworks"].writeList(value.remoteNodeNetworks, memberWritingClosure: EKSClientTypes.RemoteNodeNetwork.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["remotePodNetworks"].writeList(value.remotePodNetworks, memberWritingClosure: EKSClientTypes.RemotePodNetwork.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension EKSClientTypes.RemoteNetworkConfigResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.RemoteNetworkConfigResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.RemoteNetworkConfigResponse()
+        value.remoteNodeNetworks = try reader["remoteNodeNetworks"].readListIfPresent(memberReadingClosure: EKSClientTypes.RemoteNodeNetwork.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.remotePodNetworks = try reader["remotePodNetworks"].readListIfPresent(memberReadingClosure: EKSClientTypes.RemotePodNetwork.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension EKSClientTypes.RemoteNodeNetwork {
+
+    static func write(value: EKSClientTypes.RemoteNodeNetwork?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["cidrs"].writeList(value.cidrs, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.RemoteNodeNetwork {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.RemoteNodeNetwork()
+        value.cidrs = try reader["cidrs"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension EKSClientTypes.RemotePodNetwork {
+
+    static func write(value: EKSClientTypes.RemotePodNetwork?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["cidrs"].writeList(value.cidrs, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.RemotePodNetwork {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.RemotePodNetwork()
+        value.cidrs = try reader["cidrs"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension EKSClientTypes.ResourceConstraints {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.ResourceConstraints {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.ResourceConstraints()
+        value.name = try reader["name"].readIfPresent(with: EKSClientTypes.AllowedValuesConstraint.read(from:))
+        value.weight = try reader["weight"].readIfPresent(with: EKSClientTypes.IntegerRangeConstraint.read(from:))
+        return value
+    }
+}
+
+extension EKSClientTypes.ResourceWeight {
+
+    static func write(value: EKSClientTypes.ResourceWeight?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["name"].write(value.name)
+        try writer["weight"].write(value.weight)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.ResourceWeight {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.ResourceWeight()
+        value.name = try reader["name"].readIfPresent()
+        value.weight = try reader["weight"].readIfPresent()
+        return value
+    }
+}
+
+extension EKSClientTypes.RollbackConfig {
+
+    static func write(value: EKSClientTypes.RollbackConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["timeoutMinutes"].write(value.timeoutMinutes)
+    }
+}
+
+extension EKSClientTypes.ScoringStrategy {
+
+    static func write(value: EKSClientTypes.ScoringStrategy?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["resources"].writeList(value.resources, memberWritingClosure: EKSClientTypes.ResourceWeight.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["type"].write(value.type)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.ScoringStrategy {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.ScoringStrategy()
+        value.type = try reader["type"].readIfPresent()
+        value.resources = try reader["resources"].readListIfPresent(memberReadingClosure: EKSClientTypes.ResourceWeight.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension EKSClientTypes.ScoringStrategyConfig {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.ScoringStrategyConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.ScoringStrategyConfig()
+        value.defaultValue = try reader["defaultValue"].readIfPresent(with: EKSClientTypes.ScoringStrategy.read(from:))
+        value.constraints = try reader["constraints"].readIfPresent(with: EKSClientTypes.ScoringStrategyConstraints.read(from:))
+        return value
+    }
+}
+
+extension EKSClientTypes.ScoringStrategyConstraints {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.ScoringStrategyConstraints {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.ScoringStrategyConstraints()
+        value.scoringStrategy = try reader["scoringStrategy"].readIfPresent(with: EKSClientTypes.AllowedValuesConstraint.read(from:))
+        value.resources = try reader["resources"].readIfPresent(with: EKSClientTypes.ResourceConstraints.read(from:))
+        return value
+    }
+}
+
+extension EKSClientTypes.ServiceNodePortRange {
+
+    static func write(value: EKSClientTypes.ServiceNodePortRange?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["maxPort"].write(value.maxPort)
+        try writer["minPort"].write(value.minPort)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.ServiceNodePortRange {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.ServiceNodePortRange()
+        value.minPort = try reader["minPort"].readIfPresent() ?? 0
+        value.maxPort = try reader["maxPort"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension EKSClientTypes.SsoIdentity {
+
+    static func write(value: EKSClientTypes.SsoIdentity?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["id"].write(value.id)
+        try writer["type"].write(value.type)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.SsoIdentity {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.SsoIdentity()
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension EKSClientTypes.StorageConfigRequest {
+
+    static func write(value: EKSClientTypes.StorageConfigRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["blockStorage"].write(value.blockStorage, with: EKSClientTypes.BlockStorage.write(value:to:))
+    }
+}
+
+extension EKSClientTypes.StorageConfigResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.StorageConfigResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.StorageConfigResponse()
+        value.blockStorage = try reader["blockStorage"].readIfPresent(with: EKSClientTypes.BlockStorage.read(from:))
+        return value
+    }
+}
+
+extension EKSClientTypes.Taint {
+
+    static func write(value: EKSClientTypes.Taint?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["effect"].write(value.effect)
+        try writer["key"].write(value.key)
+        try writer["value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.Taint {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.Taint()
+        value.key = try reader["key"].readIfPresent()
+        value.value = try reader["value"].readIfPresent()
+        value.effect = try reader["effect"].readIfPresent()
+        return value
+    }
+}
+
+extension EKSClientTypes.Update {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.Update {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.Update()
+        value.id = try reader["id"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.type = try reader["type"].readIfPresent()
+        value.params = try reader["params"].readListIfPresent(memberReadingClosure: EKSClientTypes.UpdateParam.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.errors = try reader["errors"].readListIfPresent(memberReadingClosure: EKSClientTypes.ErrorDetail.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.cancellation = try reader["cancellation"].readIfPresent(with: EKSClientTypes.Cancellation.read(from:))
+        return value
     }
 }
 
@@ -10216,6 +15114,33 @@ extension EKSClientTypes.UpdateAccessConfigRequest {
     static func write(value: EKSClientTypes.UpdateAccessConfigRequest?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["authenticationMode"].write(value.authenticationMode)
+    }
+}
+
+extension EKSClientTypes.UpdateAckConfig {
+
+    static func write(value: EKSClientTypes.UpdateAckConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["disabledServices"].writeList(value.disabledServices, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["enableCrossNamespace"].write(value.enableCrossNamespace)
+    }
+}
+
+extension EKSClientTypes.UpdateArgoCdConfig {
+
+    static func write(value: EKSClientTypes.UpdateArgoCdConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["networkAccess"].write(value.networkAccess, with: EKSClientTypes.ArgoCdNetworkAccessConfigRequest.write(value:to:))
+        try writer["rbacRoleMappings"].write(value.rbacRoleMappings, with: EKSClientTypes.UpdateRoleMappings.write(value:to:))
+    }
+}
+
+extension EKSClientTypes.UpdateCapabilityConfiguration {
+
+    static func write(value: EKSClientTypes.UpdateCapabilityConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ack"].write(value.ack, with: EKSClientTypes.UpdateAckConfig.write(value:to:))
+        try writer["argoCd"].write(value.argoCd, with: EKSClientTypes.UpdateArgoCdConfig.write(value:to:))
     }
 }
 
@@ -10228,12 +15153,121 @@ extension EKSClientTypes.UpdateLabelsPayload {
     }
 }
 
+extension EKSClientTypes.UpdateParam {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.UpdateParam {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.UpdateParam()
+        value.type = try reader["type"].readIfPresent()
+        value.value = try reader["value"].readIfPresent()
+        return value
+    }
+}
+
+extension EKSClientTypes.UpdateRoleMappings {
+
+    static func write(value: EKSClientTypes.UpdateRoleMappings?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["addOrUpdateRoleMappings"].writeList(value.addOrUpdateRoleMappings, memberWritingClosure: EKSClientTypes.ArgoCdRoleMapping.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["removeRoleMappings"].writeList(value.removeRoleMappings, memberWritingClosure: EKSClientTypes.ArgoCdRoleMapping.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
 extension EKSClientTypes.UpdateTaintsPayload {
 
     static func write(value: EKSClientTypes.UpdateTaintsPayload?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["addOrUpdateTaints"].writeList(value.addOrUpdateTaints, memberWritingClosure: EKSClientTypes.Taint.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["removeTaints"].writeList(value.removeTaints, memberWritingClosure: EKSClientTypes.Taint.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension EKSClientTypes.UpgradePolicyRequest {
+
+    static func write(value: EKSClientTypes.UpgradePolicyRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["supportType"].write(value.supportType)
+    }
+}
+
+extension EKSClientTypes.UpgradePolicyResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.UpgradePolicyResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.UpgradePolicyResponse()
+        value.supportType = try reader["supportType"].readIfPresent()
+        return value
+    }
+}
+
+extension EKSClientTypes.VpcConfigRequest {
+
+    static func write(value: EKSClientTypes.VpcConfigRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["controlPlaneEgressMode"].write(value.controlPlaneEgressMode)
+        try writer["endpointPrivateAccess"].write(value.endpointPrivateAccess)
+        try writer["endpointPublicAccess"].write(value.endpointPublicAccess)
+        try writer["publicAccessCidrs"].writeList(value.publicAccessCidrs, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["securityGroupIds"].writeList(value.securityGroupIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["subnetIds"].writeList(value.subnetIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension EKSClientTypes.VpcConfigResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.VpcConfigResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.VpcConfigResponse()
+        value.subnetIds = try reader["subnetIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.securityGroupIds = try reader["securityGroupIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.clusterSecurityGroupId = try reader["clusterSecurityGroupId"].readIfPresent()
+        value.vpcId = try reader["vpcId"].readIfPresent()
+        value.endpointPublicAccess = try reader["endpointPublicAccess"].readIfPresent() ?? false
+        value.endpointPrivateAccess = try reader["endpointPrivateAccess"].readIfPresent() ?? false
+        value.publicAccessCidrs = try reader["publicAccessCidrs"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.controlPlaneEgressMode = try reader["controlPlaneEgressMode"].readIfPresent()
+        return value
+    }
+}
+
+extension EKSClientTypes.WarmPoolConfig {
+
+    static func write(value: EKSClientTypes.WarmPoolConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["enabled"].write(value.enabled)
+        try writer["maxGroupPreparedCapacity"].write(value.maxGroupPreparedCapacity)
+        try writer["minSize"].write(value.minSize)
+        try writer["poolState"].write(value.poolState)
+        try writer["reuseOnScaleIn"].write(value.reuseOnScaleIn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.WarmPoolConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.WarmPoolConfig()
+        value.enabled = try reader["enabled"].readIfPresent()
+        value.minSize = try reader["minSize"].readIfPresent()
+        value.maxGroupPreparedCapacity = try reader["maxGroupPreparedCapacity"].readIfPresent()
+        value.poolState = try reader["poolState"].readIfPresent()
+        value.reuseOnScaleIn = try reader["reuseOnScaleIn"].readIfPresent()
+        return value
+    }
+}
+
+extension EKSClientTypes.ZonalShiftConfigRequest {
+
+    static func write(value: EKSClientTypes.ZonalShiftConfigRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["enabled"].write(value.enabled)
+    }
+}
+
+extension EKSClientTypes.ZonalShiftConfigResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EKSClientTypes.ZonalShiftConfigResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EKSClientTypes.ZonalShiftConfigResponse()
+        value.enabled = try reader["enabled"].readIfPresent()
+        return value
     }
 }
 

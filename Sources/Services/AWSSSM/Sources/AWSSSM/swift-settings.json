@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.ssm#AmazonSSM",
+    "modelPath": "codegen/sdk-codegen/aws-models/ssm.json"
+}

@@ -24,8 +24,8 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.ReadingClosureBox
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.WritingClosureBox
@@ -72,8 +72,7 @@ extension Macie2ClientTypes {
         public init(
             accountId: Swift.String? = nil,
             status: Macie2ClientTypes.AdminStatus? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.status = status
         }
@@ -104,8 +103,7 @@ extension Macie2ClientTypes {
             id: Swift.String? = nil,
             name: Swift.String? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.createdAt = createdAt
             self.description = description
@@ -158,8 +156,7 @@ extension Macie2ClientTypes {
         public init(
             accountId: Swift.String? = nil,
             status: Macie2ClientTypes.AutomatedDiscoveryAccountStatus? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.status = status
         }
@@ -178,8 +175,7 @@ extension Macie2ClientTypes {
         public init(
             accountId: Swift.String? = nil,
             status: Macie2ClientTypes.AutomatedDiscoveryAccountStatus? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.status = status
         }
@@ -222,14 +218,13 @@ extension Macie2ClientTypes {
     public struct AutomatedDiscoveryAccountUpdateError: Swift.Sendable {
         /// The Amazon Web Services account ID for the account that the request applied to.
         public var accountId: Swift.String?
-        /// The error code for the error that caused the request to fail for the account (accountId). Possible values are: ACCOUNT_NOT_FOUND, the account doesn’t exist or you're not the Amazon Macie administrator for the account; and, ACCOUNT_PAUSED, Macie isn’t enabled for the account in the current Amazon Web Services Region.
+        /// The error code for the error that caused the request to fail for the account (accountId). Possible values are: ACCOUNT_NOT_FOUND, the account doesn't exist or you're not the Amazon Macie administrator for the account; and, ACCOUNT_PAUSED, Macie isn't enabled for the account in the current Amazon Web Services Region.
         public var errorCode: Macie2ClientTypes.AutomatedDiscoveryAccountUpdateErrorCode?
 
         public init(
             accountId: Swift.String? = nil,
             errorCode: Macie2ClientTypes.AutomatedDiscoveryAccountUpdateErrorCode? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.errorCode = errorCode
         }
@@ -260,8 +255,7 @@ extension Macie2ClientTypes {
             description: Swift.String? = nil,
             id: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.createdAt = createdAt
             self.deleted = deleted
@@ -336,14 +330,16 @@ extension Macie2ClientTypes {
 
 extension Macie2ClientTypes {
 
-    /// The error code for an error that prevented Amazon Macie from retrieving and processing information about an S3 bucket and the bucket's objects.
+    /// The code for an error or issue that prevented Amazon Macie from retrieving and processing information about an S3 bucket and the bucket's objects.
     public enum BucketMetadataErrorCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case accessDenied
+        case bucketCountExceedsQuota
         case sdkUnknown(Swift.String)
 
         public static var allCases: [BucketMetadataErrorCode] {
             return [
-                .accessDenied
+                .accessDenied,
+                .bucketCountExceedsQuota
             ]
         }
 
@@ -355,6 +351,7 @@ extension Macie2ClientTypes {
         public var rawValue: Swift.String {
             switch self {
             case .accessDenied: return "ACCESS_DENIED"
+            case .bucketCountExceedsQuota: return "BUCKET_COUNT_EXCEEDS_QUOTA"
             case let .sdkUnknown(s): return s
             }
         }
@@ -455,8 +452,7 @@ extension Macie2ClientTypes {
             isMonitoredByJob: Macie2ClientTypes.IsMonitoredByJob? = nil,
             lastJobId: Swift.String? = nil,
             lastJobRunTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.isDefinedInJob = isDefinedInJob
             self.isMonitoredByJob = isMonitoredByJob
             self.lastJobId = lastJobId
@@ -486,8 +482,7 @@ extension Macie2ClientTypes {
             s3Managed: Swift.Int? = nil,
             unencrypted: Swift.Int? = nil,
             unknown: Swift.Int? = nil
-        )
-        {
+        ) {
             self.customerManaged = customerManaged
             self.kmsManaged = kmsManaged
             self.s3Managed = s3Managed
@@ -547,8 +542,7 @@ extension Macie2ClientTypes {
             blockPublicPolicy: Swift.Bool? = nil,
             ignorePublicAcls: Swift.Bool? = nil,
             restrictPublicBuckets: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.blockPublicAcls = blockPublicAcls
             self.blockPublicPolicy = blockPublicPolicy
             self.ignorePublicAcls = ignorePublicAcls
@@ -566,8 +560,7 @@ extension Macie2ClientTypes {
 
         public init(
             blockPublicAccess: Macie2ClientTypes.BlockPublicAccess? = nil
-        )
-        {
+        ) {
             self.blockPublicAccess = blockPublicAccess
         }
     }
@@ -585,8 +578,7 @@ extension Macie2ClientTypes {
         public init(
             allowsPublicReadAccess: Swift.Bool? = nil,
             allowsPublicWriteAccess: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.allowsPublicReadAccess = allowsPublicReadAccess
             self.allowsPublicWriteAccess = allowsPublicWriteAccess
         }
@@ -605,8 +597,7 @@ extension Macie2ClientTypes {
         public init(
             allowsPublicReadAccess: Swift.Bool? = nil,
             allowsPublicWriteAccess: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.allowsPublicReadAccess = allowsPublicReadAccess
             self.allowsPublicWriteAccess = allowsPublicWriteAccess
         }
@@ -628,8 +619,7 @@ extension Macie2ClientTypes {
             accessControlList: Macie2ClientTypes.AccessControlList? = nil,
             blockPublicAccess: Macie2ClientTypes.BlockPublicAccess? = nil,
             bucketPolicy: Macie2ClientTypes.BucketPolicy? = nil
-        )
-        {
+        ) {
             self.accessControlList = accessControlList
             self.blockPublicAccess = blockPublicAccess
             self.bucketPolicy = bucketPolicy
@@ -649,8 +639,7 @@ extension Macie2ClientTypes {
         public init(
             accountLevelPermissions: Macie2ClientTypes.AccountLevelPermissions? = nil,
             bucketLevelPermissions: Macie2ClientTypes.BucketLevelPermissions? = nil
-        )
-        {
+        ) {
             self.accountLevelPermissions = accountLevelPermissions
             self.bucketLevelPermissions = bucketLevelPermissions
         }
@@ -675,8 +664,7 @@ extension Macie2ClientTypes {
         public init(
             effectivePermission: Macie2ClientTypes.EffectivePermission? = nil,
             permissionConfiguration: Macie2ClientTypes.BucketPermissionConfiguration? = nil
-        )
-        {
+        ) {
             self.effectivePermission = effectivePermission
             self.permissionConfiguration = permissionConfiguration
         }
@@ -698,8 +686,7 @@ extension Macie2ClientTypes {
             replicated: Swift.Bool? = nil,
             replicatedExternally: Swift.Bool? = nil,
             replicationAccounts: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.replicated = replicated
             self.replicatedExternally = replicatedExternally
             self.replicationAccounts = replicationAccounts
@@ -762,8 +749,7 @@ extension Macie2ClientTypes {
         public init(
             kmsMasterKeyId: Swift.String? = nil,
             type: Macie2ClientTypes.ModelType? = nil
-        )
-        {
+        ) {
             self.kmsMasterKeyId = kmsMasterKeyId
             self.type = type
         }
@@ -817,8 +803,7 @@ extension Macie2ClientTypes {
         public init(
             key: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.key = key
             self.value = value
         }
@@ -840,8 +825,7 @@ extension Macie2ClientTypes {
             fileType: Swift.Int? = nil,
             storageClass: Swift.Int? = nil,
             total: Swift.Int? = nil
-        )
-        {
+        ) {
             self.fileType = fileType
             self.storageClass = storageClass
             self.total = total
@@ -851,7 +835,7 @@ extension Macie2ClientTypes {
 
 extension Macie2ClientTypes {
 
-    /// Provides statistical data and other information about an S3 bucket that Amazon Macie monitors and analyzes for your account. By default, object count and storage size values include data for object parts that are the result of incomplete multipart uploads. For more information, see [How Macie monitors Amazon S3 data security](https://docs.aws.amazon.com/macie/latest/user/monitoring-s3-how-it-works.html) in the Amazon Macie User Guide. If an error occurs when Macie attempts to retrieve and process metadata from Amazon S3 for the bucket or the bucket's objects, the value for the versioning property is false and the value for most other properties is null. Key exceptions are accountId, bucketArn, bucketCreatedAt, bucketName, lastUpdated, and region. To identify the cause of the error, refer to the errorCode and errorMessage values.
+    /// Provides statistical data and other information about an S3 bucket that Amazon Macie monitors and analyzes for your account. By default, object count and storage size values include data for object parts that are the result of incomplete multipart uploads. For more information, see [How Macie monitors Amazon S3 data security](https://docs.aws.amazon.com/macie/latest/user/monitoring-s3-how-it-works.html) in the Amazon Macie User Guide. If an error or issue prevents Macie from retrieving and processing metadata from Amazon S3 for the bucket or the bucket's objects, the value for the versioning property is false and the value for most other properties is null or UNKNOWN. Key exceptions are accountId, bucketArn, bucketCreatedAt, bucketName, lastUpdated, and region. To identify the cause, refer to the errorCode and errorMessage values.
     public struct BucketMetadata: Swift.Sendable {
         /// The unique identifier for the Amazon Web Services account that owns the bucket.
         public var accountId: Swift.String?
@@ -878,13 +862,20 @@ extension Macie2ClientTypes {
         public var classifiableObjectCount: Swift.Int?
         /// The total storage size, in bytes, of the objects that Amazon Macie can analyze in the bucket. These objects use a supported storage class and have a file name extension for a supported file or storage format. If versioning is enabled for the bucket, Macie calculates this value based on the size of the latest version of each applicable object in the bucket. This value doesn't reflect the storage size of all versions of each applicable object in the bucket.
         public var classifiableSizeInBytes: Swift.Int?
-        /// The error code for an error that prevented Amazon Macie from retrieving and processing information about the bucket and the bucket's objects. If this value is ACCESS_DENIED, Macie doesn't have permission to retrieve the information. For example, the bucket has a restrictive bucket policy and Amazon S3 denied the request. If this value is null, Macie was able to retrieve and process the information.
+        /// The code for an error or issue that prevented Amazon Macie from retrieving and processing information about the bucket and the bucket's objects. Possible values are:
+        ///
+        /// * ACCESS_DENIED - Macie doesn't have permission to retrieve the information. For example, the bucket has a restrictive bucket policy and Amazon S3 denied the request.
+        ///
+        /// * BUCKET_COUNT_EXCEEDS_QUOTA - Retrieving and processing the information would exceed the quota for the number of buckets that Macie monitors for an account (10,000).
+        ///
+        ///
+        /// If this value is null, Macie was able to retrieve and process the information.
         public var errorCode: Macie2ClientTypes.BucketMetadataErrorCode?
-        /// A brief description of the error (errorCode) that prevented Amazon Macie from retrieving and processing information about the bucket and the bucket's objects. This value is null if Macie was able to retrieve and process the information.
+        /// A brief description of the error or issue (errorCode) that prevented Amazon Macie from retrieving and processing information about the bucket and the bucket's objects. This value is null if Macie was able to retrieve and process the information.
         public var errorMessage: Swift.String?
         /// Specifies whether any one-time or recurring classification jobs are configured to analyze objects in the bucket, and, if so, the details of the job that ran most recently.
         public var jobDetails: Macie2ClientTypes.JobDetails?
-        /// The date and time, in UTC and extended ISO 8601 format, when Amazon Macie most recently analyzed objects in the bucket while performing automated sensitive data discovery. This value is null if automated sensitive data discovery is disabled for your account.
+        /// The date and time, in UTC and extended ISO 8601 format, when Amazon Macie most recently analyzed objects in the bucket while performing automated sensitive data discovery. This value is null if this analysis hasn't occurred.
         public var lastAutomatedDiscoveryTime: Foundation.Date?
         /// The date and time, in UTC and extended ISO 8601 format, when Amazon Macie most recently retrieved bucket or object metadata from Amazon S3 for the bucket.
         public var lastUpdated: Foundation.Date?
@@ -898,7 +889,7 @@ extension Macie2ClientTypes {
         public var region: Swift.String?
         /// Specifies whether the bucket is configured to replicate one or more objects to buckets for other Amazon Web Services accounts and, if so, which accounts.
         public var replicationDetails: Macie2ClientTypes.ReplicationDetails?
-        /// The sensitivity score for the bucket, ranging from -1 (classification error) to 100 (sensitive).If automated sensitive data discovery has never been enabled for your account or it’s been disabled for your organization or your standalone account for more than 30 days, possible values are: 1, the bucket is empty; or, 50, the bucket stores objects but it’s been excluded from recent analyses.
+        /// The sensitivity score for the bucket, ranging from -1 (classification error) to 100 (sensitive).If automated sensitive data discovery has never been enabled for your account or it's been disabled for your organization or standalone account for more than 30 days, possible values are: 1, the bucket is empty; or, 50, the bucket stores objects but it's been excluded from recent analyses.
         public var sensitivityScore: Swift.Int?
         /// The default server-side encryption settings for the bucket.
         public var serverSideEncryption: Macie2ClientTypes.BucketServerSideEncryption?
@@ -956,8 +947,7 @@ extension Macie2ClientTypes {
             unclassifiableObjectCount: Macie2ClientTypes.ObjectLevelStatistics? = nil,
             unclassifiableObjectSizeInBytes: Macie2ClientTypes.ObjectLevelStatistics? = nil,
             versioning: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.allowsUnencryptedObjectUploads = allowsUnencryptedObjectUploads
             self.automatedDiscoveryMonitoringStatus = automatedDiscoveryMonitoringStatus
@@ -1001,8 +991,7 @@ extension Macie2ClientTypes {
         public init(
             id: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.id = id
             self.name = name
         }
@@ -1119,8 +1108,7 @@ extension Macie2ClientTypes {
             comparator: Macie2ClientTypes.JobComparator? = nil,
             key: Macie2ClientTypes.SimpleCriterionKeyForJob? = nil,
             values: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.comparator = comparator
             self.key = key
             self.values = values
@@ -1140,8 +1128,7 @@ extension Macie2ClientTypes {
         public init(
             key: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.key = key
             self.value = value
         }
@@ -1160,8 +1147,7 @@ extension Macie2ClientTypes {
         public init(
             comparator: Macie2ClientTypes.JobComparator? = nil,
             tagValues: [Macie2ClientTypes.TagCriterionPairForJob]? = nil
-        )
-        {
+        ) {
             self.comparator = comparator
             self.tagValues = tagValues
         }
@@ -1180,8 +1166,7 @@ extension Macie2ClientTypes {
         public init(
             simpleCriterion: Macie2ClientTypes.SimpleCriterionForJob? = nil,
             tagCriterion: Macie2ClientTypes.TagCriterionForJob? = nil
-        )
-        {
+        ) {
             self.simpleCriterion = simpleCriterion
             self.tagCriterion = tagCriterion
         }
@@ -1209,8 +1194,7 @@ extension Macie2ClientTypes {
             description: Swift.String? = nil,
             id: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.createdAt = createdAt
             self.description = description
@@ -1230,8 +1214,7 @@ extension Macie2ClientTypes {
 
         public init(
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.value = value
         }
     }
@@ -1279,7 +1262,7 @@ extension Macie2ClientTypes {
         public var id: Swift.String?
         /// The name of the custom data identifier or managed data identifier that detected the sensitive data. For a managed data identifier, this value is the same as the unique identifier (id).
         public var name: Swift.String?
-        /// Specifies whether occurrences of this type of sensitive data are excluded (true) or included (false) in the bucket's sensitivity score.
+        /// Specifies whether occurrences of this type of sensitive data are excluded (true) or included (false) in the bucket's sensitivity score, if the score is calculated by Amazon Macie.
         public var suppressed: Swift.Bool?
         /// The type of data identifier that detected the sensitive data. Possible values are: CUSTOM, for a custom data identifier; and, MANAGED, for a managed data identifier.
         public var type: Macie2ClientTypes.DataIdentifierType?
@@ -1291,8 +1274,7 @@ extension Macie2ClientTypes {
             name: Swift.String? = nil,
             suppressed: Swift.Bool? = nil,
             type: Macie2ClientTypes.DataIdentifierType? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.count = count
             self.id = id
@@ -1381,8 +1363,7 @@ extension Macie2ClientTypes {
             column: Swift.Int? = nil,
             columnName: Swift.String? = nil,
             row: Swift.Int? = nil
-        )
-        {
+        ) {
             self.cellReference = cellReference
             self.column = column
             self.columnName = columnName
@@ -1406,8 +1387,7 @@ extension Macie2ClientTypes {
             end: Swift.Int? = nil,
             start: Swift.Int? = nil,
             startColumn: Swift.Int? = nil
-        )
-        {
+        ) {
             self.end = end
             self.start = start
             self.startColumn = startColumn
@@ -1430,8 +1410,7 @@ extension Macie2ClientTypes {
             lineRange: Macie2ClientTypes.Range? = nil,
             offsetRange: Macie2ClientTypes.Range? = nil,
             pageNumber: Swift.Int? = nil
-        )
-        {
+        ) {
             self.lineRange = lineRange
             self.offsetRange = offsetRange
             self.pageNumber = pageNumber
@@ -1451,8 +1430,7 @@ extension Macie2ClientTypes {
         public init(
             jsonPath: Swift.String? = nil,
             recordIndex: Swift.Int? = nil
-        )
-        {
+        ) {
             self.jsonPath = jsonPath
             self.recordIndex = recordIndex
         }
@@ -1480,8 +1458,7 @@ extension Macie2ClientTypes {
             offsetRanges: [Macie2ClientTypes.Range]? = nil,
             pages: [Macie2ClientTypes.Page]? = nil,
             records: [Macie2ClientTypes.Record]? = nil
-        )
-        {
+        ) {
             self.cells = cells
             self.lineRanges = lineRanges
             self.offsetRanges = offsetRanges
@@ -1509,8 +1486,7 @@ extension Macie2ClientTypes {
             count: Swift.Int? = nil,
             name: Swift.String? = nil,
             occurrences: Macie2ClientTypes.Occurrences? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.count = count
             self.name = name
@@ -1531,8 +1507,7 @@ extension Macie2ClientTypes {
         public init(
             detections: [Macie2ClientTypes.CustomDetection]? = nil,
             totalCount: Swift.Int? = nil
-        )
-        {
+        ) {
             self.detections = detections
             self.totalCount = totalCount
         }
@@ -1590,8 +1565,7 @@ extension Macie2ClientTypes {
             count: Swift.Int? = nil,
             occurrences: Macie2ClientTypes.Occurrences? = nil,
             type: Swift.String? = nil
-        )
-        {
+        ) {
             self.count = count
             self.occurrences = occurrences
             self.type = type
@@ -1614,8 +1588,7 @@ extension Macie2ClientTypes {
             category: Macie2ClientTypes.SensitiveDataItemCategory? = nil,
             detections: [Macie2ClientTypes.DefaultDetection]? = nil,
             totalCount: Swift.Int? = nil
-        )
-        {
+        ) {
             self.category = category
             self.detections = detections
             self.totalCount = totalCount
@@ -1686,8 +1659,7 @@ extension Macie2ClientTypes {
         public init(
             code: Swift.String? = nil,
             reason: Swift.String? = nil
-        )
-        {
+        ) {
             self.code = code
             self.reason = reason
         }
@@ -1718,8 +1690,7 @@ extension Macie2ClientTypes {
             sensitiveData: [Macie2ClientTypes.SensitiveDataItem]? = nil,
             sizeClassified: Swift.Int? = nil,
             status: Macie2ClientTypes.ClassificationResultStatus? = nil
-        )
-        {
+        ) {
             self.additionalOccurrences = additionalOccurrences
             self.customDataIdentifiers = customDataIdentifiers
             self.mimeType = mimeType
@@ -1751,8 +1722,7 @@ extension Macie2ClientTypes {
             jobId: Swift.String? = nil,
             originType: Macie2ClientTypes.OriginType? = nil,
             result: Macie2ClientTypes.ClassificationResult? = nil
-        )
-        {
+        ) {
             self.detailedResultsLocation = detailedResultsLocation
             self.jobArn = jobArn
             self.jobId = jobId
@@ -1795,7 +1765,7 @@ extension Macie2ClientTypes {
     public struct ApiCallDetails: Swift.Sendable {
         /// The name of the operation that was invoked most recently and produced the finding.
         public var api: Swift.String?
-        /// The URL of the Amazon Web Service that provides the operation, for example: s3.amazonaws.com.
+        /// The URL of the Amazon Web Services service that provides the operation, for example: s3.amazonaws.com.
         public var apiServiceName: Swift.String?
         /// The first date and time, in UTC and extended ISO 8601 format, when any operation was invoked and produced the finding.
         public var firstSeen: Foundation.Date?
@@ -1807,8 +1777,7 @@ extension Macie2ClientTypes {
             apiServiceName: Swift.String? = nil,
             firstSeen: Foundation.Date? = nil,
             lastSeen: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.api = api
             self.apiServiceName = apiServiceName
             self.firstSeen = firstSeen
@@ -1829,8 +1798,7 @@ extension Macie2ClientTypes {
         public init(
             actionType: Macie2ClientTypes.FindingActionType? = nil,
             apiCallDetails: Macie2ClientTypes.ApiCallDetails? = nil
-        )
-        {
+        ) {
             self.actionType = actionType
             self.apiCallDetails = apiCallDetails
         }
@@ -1846,8 +1814,7 @@ extension Macie2ClientTypes {
 
         public init(
             domainName: Swift.String? = nil
-        )
-        {
+        ) {
             self.domainName = domainName
         }
     }
@@ -1862,8 +1829,7 @@ extension Macie2ClientTypes {
 
         public init(
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.name = name
         }
     }
@@ -1881,8 +1847,7 @@ extension Macie2ClientTypes {
         public init(
             code: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.code = code
             self.name = name
         }
@@ -1901,8 +1866,7 @@ extension Macie2ClientTypes {
         public init(
             lat: Swift.Double? = nil,
             lon: Swift.Double? = nil
-        )
-        {
+        ) {
             self.lat = lat
             self.lon = lon
         }
@@ -1927,8 +1891,7 @@ extension Macie2ClientTypes {
             asnOrg: Swift.String? = nil,
             isp: Swift.String? = nil,
             org: Swift.String? = nil
-        )
-        {
+        ) {
             self.asn = asn
             self.asnOrg = asnOrg
             self.isp = isp
@@ -1958,8 +1921,7 @@ extension Macie2ClientTypes {
             ipCountry: Macie2ClientTypes.IpCountry? = nil,
             ipGeoLocation: Macie2ClientTypes.IpGeoLocation? = nil,
             ipOwner: Macie2ClientTypes.IpOwner? = nil
-        )
-        {
+        ) {
             self.ipAddressV4 = ipAddressV4
             self.ipCity = ipCity
             self.ipCountry = ipCountry
@@ -1981,8 +1943,7 @@ extension Macie2ClientTypes {
         public init(
             creationDate: Foundation.Date? = nil,
             mfaAuthenticated: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.creationDate = creationDate
             self.mfaAuthenticated = mfaAuthenticated
         }
@@ -2010,8 +1971,7 @@ extension Macie2ClientTypes {
             principalId: Swift.String? = nil,
             type: Swift.String? = nil,
             userName: Swift.String? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.arn = arn
             self.principalId = principalId
@@ -2033,8 +1993,7 @@ extension Macie2ClientTypes {
         public init(
             attributes: Macie2ClientTypes.SessionContextAttributes? = nil,
             sessionIssuer: Macie2ClientTypes.SessionIssuer? = nil
-        )
-        {
+        ) {
             self.attributes = attributes
             self.sessionIssuer = sessionIssuer
         }
@@ -2062,8 +2021,7 @@ extension Macie2ClientTypes {
             arn: Swift.String? = nil,
             principalId: Swift.String? = nil,
             sessionContext: Macie2ClientTypes.SessionContext? = nil
-        )
-        {
+        ) {
             self.accessKeyId = accessKeyId
             self.accountId = accountId
             self.arn = arn
@@ -2085,8 +2043,7 @@ extension Macie2ClientTypes {
         public init(
             accountId: Swift.String? = nil,
             principalId: Swift.String? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.principalId = principalId
         }
@@ -2102,8 +2059,7 @@ extension Macie2ClientTypes {
 
         public init(
             invokedBy: Swift.String? = nil
-        )
-        {
+        ) {
             self.invokedBy = invokedBy
         }
     }
@@ -2130,8 +2086,7 @@ extension Macie2ClientTypes {
             arn: Swift.String? = nil,
             principalId: Swift.String? = nil,
             sessionContext: Macie2ClientTypes.SessionContext? = nil
-        )
-        {
+        ) {
             self.accessKeyId = accessKeyId
             self.accountId = accountId
             self.arn = arn
@@ -2159,8 +2114,7 @@ extension Macie2ClientTypes {
             arn: Swift.String? = nil,
             principalId: Swift.String? = nil,
             userName: Swift.String? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.arn = arn
             self.principalId = principalId
@@ -2184,8 +2138,7 @@ extension Macie2ClientTypes {
             accountId: Swift.String? = nil,
             arn: Swift.String? = nil,
             principalId: Swift.String? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.arn = arn
             self.principalId = principalId
@@ -2243,7 +2196,7 @@ extension Macie2ClientTypes {
         public var assumedRole: Macie2ClientTypes.AssumedRole?
         /// If the action was performed using the credentials for another Amazon Web Services account, the details of that account.
         public var awsAccount: Macie2ClientTypes.AwsAccount?
-        /// If the action was performed by an Amazon Web Services account that belongs to an Amazon Web Service, the name of the service.
+        /// If the action was performed by an Amazon Web Services account that belongs to an Amazon Web Services service, the name of the service.
         public var awsService: Macie2ClientTypes.AwsService?
         /// If the action was performed with temporary security credentials that were obtained using the GetFederationToken operation of the Security Token Service (STS) API, the identifiers, session context, and other details about the identity.
         public var federatedUser: Macie2ClientTypes.FederatedUser?
@@ -2262,8 +2215,7 @@ extension Macie2ClientTypes {
             iamUser: Macie2ClientTypes.IamUser? = nil,
             root: Macie2ClientTypes.UserIdentityRoot? = nil,
             type: Macie2ClientTypes.UserIdentityType? = nil
-        )
-        {
+        ) {
             self.assumedRole = assumedRole
             self.awsAccount = awsAccount
             self.awsService = awsService
@@ -2290,8 +2242,7 @@ extension Macie2ClientTypes {
             domainDetails: Macie2ClientTypes.DomainDetails? = nil,
             ipAddressDetails: Macie2ClientTypes.IpAddressDetails? = nil,
             userIdentity: Macie2ClientTypes.UserIdentity? = nil
-        )
-        {
+        ) {
             self.domainDetails = domainDetails
             self.ipAddressDetails = ipAddressDetails
             self.userIdentity = userIdentity
@@ -2311,8 +2262,7 @@ extension Macie2ClientTypes {
         public init(
             action: Macie2ClientTypes.FindingAction? = nil,
             actor: Macie2ClientTypes.FindingActor? = nil
-        )
-        {
+        ) {
             self.action = action
             self.actor = actor
         }
@@ -2370,8 +2320,7 @@ extension Macie2ClientTypes {
         public init(
             encryptionType: Macie2ClientTypes.EncryptionType? = nil,
             kmsMasterKeyId: Swift.String? = nil
-        )
-        {
+        ) {
             self.encryptionType = encryptionType
             self.kmsMasterKeyId = kmsMasterKeyId
         }
@@ -2390,8 +2339,7 @@ extension Macie2ClientTypes {
         public init(
             displayName: Swift.String? = nil,
             id: Swift.String? = nil
-        )
-        {
+        ) {
             self.displayName = displayName
             self.id = id
         }
@@ -2400,7 +2348,7 @@ extension Macie2ClientTypes {
 
 extension Macie2ClientTypes {
 
-    /// Provides information about the S3 bucket that a finding applies to.
+    /// Provides information about the S3 bucket that a finding applies to. If a quota prevented Amazon Macie from retrieving and processing all the bucket's information prior to generating the finding, the following values are UNKNOWN or null: allowsUnencryptedObjectUploads, defaultServerSideEncryption, publicAccess, and tags.
     public struct S3Bucket: Swift.Sendable {
         /// Specifies whether the bucket policy for the bucket requires server-side encryption of objects when objects are added to the bucket. Possible values are:
         ///
@@ -2437,8 +2385,7 @@ extension Macie2ClientTypes {
             owner: Macie2ClientTypes.S3BucketOwner? = nil,
             publicAccess: Macie2ClientTypes.BucketPublicAccess? = nil,
             tags: [Macie2ClientTypes.KeyValuePair]? = nil
-        )
-        {
+        ) {
             self.allowsUnencryptedObjectUploads = allowsUnencryptedObjectUploads
             self.arn = arn
             self.createdAt = createdAt
@@ -2544,8 +2491,7 @@ extension Macie2ClientTypes {
             storageClass: Macie2ClientTypes.StorageClass? = nil,
             tags: [Macie2ClientTypes.KeyValuePair]? = nil,
             versionId: Swift.String? = nil
-        )
-        {
+        ) {
             self.bucketArn = bucketArn
             self.eTag = eTag
             self.`extension` = `extension`
@@ -2574,8 +2520,7 @@ extension Macie2ClientTypes {
         public init(
             s3Bucket: Macie2ClientTypes.S3Bucket? = nil,
             s3Object: Macie2ClientTypes.S3Object? = nil
-        )
-        {
+        ) {
             self.s3Bucket = s3Bucket
             self.s3Object = s3Object
         }
@@ -2627,8 +2572,7 @@ extension Macie2ClientTypes {
         public init(
             description: Macie2ClientTypes.SeverityDescription? = nil,
             score: Swift.Int? = nil
-        )
-        {
+        ) {
             self.description = description
             self.score = score
         }
@@ -2637,7 +2581,7 @@ extension Macie2ClientTypes {
 
 extension Macie2ClientTypes {
 
-    /// The type of finding. For details about each type, see [Types of Amazon Macie findings](https://docs.aws.amazon.com/macie/latest/user/findings-types.html) in the Amazon Macie User Guide. Possible values are:
+    /// The type of finding. For details about each type, see [Types of findings](https://docs.aws.amazon.com/macie/latest/user/findings-types.html) in the Amazon Macie User Guide. Possible values are:
     public enum FindingType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case policyIamuserS3blockpublicaccessdisabled
         case policyIamuserS3bucketencryptiondisabled
@@ -2752,8 +2696,7 @@ extension Macie2ClientTypes {
             title: Swift.String? = nil,
             type: Macie2ClientTypes.FindingType? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.archived = archived
             self.category = category
@@ -2827,8 +2770,7 @@ extension Macie2ClientTypes {
             id: Swift.String? = nil,
             name: Swift.String? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.action = action
             self.arn = arn
             self.id = id
@@ -2850,8 +2792,7 @@ extension Macie2ClientTypes {
         public init(
             count: Swift.Int? = nil,
             groupKey: Swift.String? = nil
-        )
-        {
+        ) {
             self.count = count
             self.groupKey = groupKey
         }
@@ -2930,8 +2871,7 @@ extension Macie2ClientTypes {
             invitationId: Swift.String? = nil,
             invitedAt: Foundation.Date? = nil,
             relationshipStatus: Macie2ClientTypes.RelationshipStatus? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.invitationId = invitationId
             self.invitedAt = invitedAt
@@ -3010,8 +2950,7 @@ extension Macie2ClientTypes {
             comparator: Macie2ClientTypes.JobComparator? = nil,
             key: Macie2ClientTypes.ScopeFilterKey? = nil,
             values: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.comparator = comparator
             self.key = key
             self.values = values
@@ -3031,8 +2970,7 @@ extension Macie2ClientTypes {
         public init(
             key: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.key = key
             self.value = value
         }
@@ -3084,8 +3022,7 @@ extension Macie2ClientTypes {
             key: Swift.String? = nil,
             tagValues: [Macie2ClientTypes.TagValuePair]? = nil,
             target: Macie2ClientTypes.TagTarget? = nil
-        )
-        {
+        ) {
             self.comparator = comparator
             self.key = key
             self.tagValues = tagValues
@@ -3106,8 +3043,7 @@ extension Macie2ClientTypes {
         public init(
             simpleScopeTerm: Macie2ClientTypes.SimpleScopeTerm? = nil,
             tagScopeTerm: Macie2ClientTypes.TagScopeTerm? = nil
-        )
-        {
+        ) {
             self.simpleScopeTerm = simpleScopeTerm
             self.tagScopeTerm = tagScopeTerm
         }
@@ -3123,8 +3059,7 @@ extension Macie2ClientTypes {
 
         public init(
             and: [Macie2ClientTypes.CriteriaForJob]? = nil
-        )
-        {
+        ) {
             self.and = and
         }
     }
@@ -3142,8 +3077,7 @@ extension Macie2ClientTypes {
         public init(
             excludes: Macie2ClientTypes.CriteriaBlockForJob? = nil,
             includes: Macie2ClientTypes.CriteriaBlockForJob? = nil
-        )
-        {
+        ) {
             self.excludes = excludes
             self.includes = includes
         }
@@ -3164,8 +3098,7 @@ extension Macie2ClientTypes {
         public init(
             accountId: Swift.String? = nil,
             buckets: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.buckets = buckets
         }
@@ -3287,8 +3220,7 @@ extension Macie2ClientTypes {
 
         public init(
             code: Macie2ClientTypes.LastRunErrorStatusCode? = nil
-        )
-        {
+        ) {
             self.code = code
         }
     }
@@ -3309,8 +3241,7 @@ extension Macie2ClientTypes {
             jobExpiresAt: Foundation.Date? = nil,
             jobImminentExpirationHealthEventArn: Swift.String? = nil,
             jobPausedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.jobExpiresAt = jobExpiresAt
             self.jobImminentExpirationHealthEventArn = jobImminentExpirationHealthEventArn
             self.jobPausedAt = jobPausedAt
@@ -3367,8 +3298,7 @@ extension Macie2ClientTypes {
             lastRunErrorStatus: Macie2ClientTypes.LastRunErrorStatus? = nil,
             name: Swift.String? = nil,
             userPausedDetails: Macie2ClientTypes.UserPausedDetails? = nil
-        )
-        {
+        ) {
             self.bucketCriteria = bucketCriteria
             self.bucketDefinitions = bucketDefinitions
             self.createdAt = createdAt
@@ -3433,8 +3363,7 @@ extension Macie2ClientTypes {
             comparator: Macie2ClientTypes.JobComparator? = nil,
             key: Macie2ClientTypes.ListJobsFilterKey? = nil,
             values: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.comparator = comparator
             self.key = key
             self.values = values
@@ -3454,8 +3383,7 @@ extension Macie2ClientTypes {
         public init(
             category: Macie2ClientTypes.SensitiveDataItemCategory? = nil,
             id: Swift.String? = nil
-        )
-        {
+        ) {
             self.category = category
             self.id = id
         }
@@ -3464,7 +3392,7 @@ extension Macie2ClientTypes {
 
 extension Macie2ClientTypes {
 
-    /// Provides statistical data and other information about an S3 bucket that Amazon Macie monitors and analyzes for your account. By default, object count and storage size values include data for object parts that are the result of incomplete multipart uploads. For more information, see [How Macie monitors Amazon S3 data security](https://docs.aws.amazon.com/macie/latest/user/monitoring-s3-how-it-works.html) in the Amazon Macie User Guide. If an error occurs when Macie attempts to retrieve and process information about the bucket or the bucket's objects, the value for most of these properties is null. Key exceptions are accountId and bucketName. To identify the cause of the error, refer to the errorCode and errorMessage values.
+    /// Provides statistical data and other information about an S3 bucket that Amazon Macie monitors and analyzes for your account. By default, object count and storage size values include data for object parts that are the result of incomplete multipart uploads. For more information, see [How Macie monitors Amazon S3 data security](https://docs.aws.amazon.com/macie/latest/user/monitoring-s3-how-it-works.html) in the Amazon Macie User Guide. If an error or issue prevents Macie from retrieving and processing information about the bucket or the bucket's objects, the value for many of these properties is null. Key exceptions are accountId and bucketName. To identify the cause, refer to the errorCode and errorMessage values.
     public struct MatchingBucket: Swift.Sendable {
         /// The unique identifier for the Amazon Web Services account that owns the bucket.
         public var accountId: Swift.String?
@@ -3476,19 +3404,26 @@ extension Macie2ClientTypes {
         public var classifiableObjectCount: Swift.Int?
         /// The total storage size, in bytes, of the objects that Amazon Macie can analyze in the bucket. These objects use a supported storage class and have a file name extension for a supported file or storage format. If versioning is enabled for the bucket, Macie calculates this value based on the size of the latest version of each applicable object in the bucket. This value doesn't reflect the storage size of all versions of each applicable object in the bucket.
         public var classifiableSizeInBytes: Swift.Int?
-        /// The error code for an error that prevented Amazon Macie from retrieving and processing information about the bucket and the bucket's objects. If this value is ACCESS_DENIED, Macie doesn't have permission to retrieve the information. For example, the bucket has a restrictive bucket policy and Amazon S3 denied the request. If this value is null, Macie was able to retrieve and process the information.
+        /// The code for an error or issue that prevented Amazon Macie from retrieving and processing information about the bucket and the bucket's objects. Possible values are:
+        ///
+        /// * ACCESS_DENIED - Macie doesn't have permission to retrieve the information. For example, the bucket has a restrictive bucket policy and Amazon S3 denied the request.
+        ///
+        /// * BUCKET_COUNT_EXCEEDS_QUOTA - Retrieving and processing the information would exceed the quota for the number of buckets that Macie monitors for an account (10,000).
+        ///
+        ///
+        /// If this value is null, Macie was able to retrieve and process the information.
         public var errorCode: Macie2ClientTypes.BucketMetadataErrorCode?
-        /// A brief description of the error (errorCode) that prevented Amazon Macie from retrieving and processing information about the bucket and the bucket's objects. This value is null if Macie was able to retrieve and process the information.
+        /// A brief description of the error or issue (errorCode) that prevented Amazon Macie from retrieving and processing information about the bucket and the bucket's objects. This value is null if Macie was able to retrieve and process the information.
         public var errorMessage: Swift.String?
         /// Specifies whether any one-time or recurring classification jobs are configured to analyze objects in the bucket, and, if so, the details of the job that ran most recently.
         public var jobDetails: Macie2ClientTypes.JobDetails?
-        /// The date and time, in UTC and extended ISO 8601 format, when Amazon Macie most recently analyzed objects in the bucket while performing automated sensitive data discovery. This value is null if automated sensitive data discovery is disabled for your account.
+        /// The date and time, in UTC and extended ISO 8601 format, when Amazon Macie most recently analyzed objects in the bucket while performing automated sensitive data discovery. This value is null if this analysis hasn't occurred.
         public var lastAutomatedDiscoveryTime: Foundation.Date?
         /// The total number of objects in the bucket.
         public var objectCount: Swift.Int?
         /// The total number of objects in the bucket, grouped by server-side encryption type. This includes a grouping that reports the total number of objects that aren't encrypted or use client-side encryption.
         public var objectCountByEncryptionType: Macie2ClientTypes.ObjectCountByEncryptionType?
-        /// The sensitivity score for the bucket, ranging from -1 (classification error) to 100 (sensitive).If automated sensitive data discovery has never been enabled for your account or it’s been disabled for your organization or your standalone account for more than 30 days, possible values are: 1, the bucket is empty; or, 50, the bucket stores objects but it’s been excluded from recent analyses.
+        /// The sensitivity score for the bucket, ranging from -1 (classification error) to 100 (sensitive).If automated sensitive data discovery has never been enabled for your account or it's been disabled for your organization or standalone account for more than 30 days, possible values are: 1, the bucket is empty; or, 50, the bucket stores objects but it's been excluded from recent analyses.
         public var sensitivityScore: Swift.Int?
         /// The total storage size, in bytes, of the bucket. If versioning is enabled for the bucket, Amazon Macie calculates this value based on the size of the latest version of each object in the bucket. This value doesn't reflect the storage size of all versions of each object in the bucket.
         public var sizeInBytes: Swift.Int?
@@ -3516,8 +3451,7 @@ extension Macie2ClientTypes {
             sizeInBytesCompressed: Swift.Int? = nil,
             unclassifiableObjectCount: Macie2ClientTypes.ObjectLevelStatistics? = nil,
             unclassifiableObjectSizeInBytes: Macie2ClientTypes.ObjectLevelStatistics? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.automatedDiscoveryMonitoringStatus = automatedDiscoveryMonitoringStatus
             self.bucketName = bucketName
@@ -3542,13 +3476,12 @@ extension Macie2ClientTypes {
 
     /// Provides statistical data and other information about an Amazon Web Services resource that Amazon Macie monitors and analyzes for your account.
     public struct MatchingResource: Swift.Sendable {
-        /// The details of an S3 bucket that Amazon Macie monitors and analyzes.
+        /// The details of an S3 bucket that Amazon Macie monitors and analyzes for your account.
         public var matchingBucket: Macie2ClientTypes.MatchingBucket?
 
         public init(
             matchingBucket: Macie2ClientTypes.MatchingBucket? = nil
-        )
-        {
+        ) {
             self.matchingBucket = matchingBucket
         }
     }
@@ -3587,8 +3520,7 @@ extension Macie2ClientTypes {
             relationshipStatus: Macie2ClientTypes.RelationshipStatus? = nil,
             tags: [Swift.String: Swift.String]? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.administratorAccountId = administratorAccountId
             self.arn = arn
@@ -3625,8 +3557,7 @@ extension Macie2ClientTypes {
             arn: Swift.String? = nil,
             classificationResultStatus: Swift.String? = nil,
             sensitive: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.classificationResultStatus = classificationResultStatus
             self.sensitive = sensitive
@@ -3731,8 +3662,7 @@ extension Macie2ClientTypes {
             comparator: Macie2ClientTypes.SearchResourcesComparator? = nil,
             key: Macie2ClientTypes.SearchResourcesSimpleCriterionKey? = nil,
             values: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.comparator = comparator
             self.key = key
             self.values = values
@@ -3752,8 +3682,7 @@ extension Macie2ClientTypes {
         public init(
             key: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.key = key
             self.value = value
         }
@@ -3772,8 +3701,7 @@ extension Macie2ClientTypes {
         public init(
             comparator: Macie2ClientTypes.SearchResourcesComparator? = nil,
             tagValues: [Macie2ClientTypes.SearchResourcesTagCriterionPair]? = nil
-        )
-        {
+        ) {
             self.comparator = comparator
             self.tagValues = tagValues
         }
@@ -3792,8 +3720,7 @@ extension Macie2ClientTypes {
         public init(
             simpleCriterion: Macie2ClientTypes.SearchResourcesSimpleCriterion? = nil,
             tagCriterion: Macie2ClientTypes.SearchResourcesTagCriterion? = nil
-        )
-        {
+        ) {
             self.simpleCriterion = simpleCriterion
             self.tagCriterion = tagCriterion
         }
@@ -3812,8 +3739,7 @@ extension Macie2ClientTypes {
         public init(
             id: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.id = id
             self.name = name
         }
@@ -3822,9 +3748,9 @@ extension Macie2ClientTypes {
 
 extension Macie2ClientTypes {
 
-    /// Specifies a custom data identifier or managed data identifier that detected a type of sensitive data to start excluding or including in an S3 bucket's sensitivity score.
+    /// Specifies a custom data identifier or managed data identifier that detected a type of sensitive data to exclude from an S3 bucket's sensitivity score.
     public struct SuppressDataIdentifier: Swift.Sendable {
-        /// The unique identifier for the custom data identifier or managed data identifier that detected the type of sensitive data to exclude or include in the score.
+        /// The unique identifier for the custom data identifier or managed data identifier that detected the type of sensitive data to exclude from the score.
         public var id: Swift.String?
         /// The type of data identifier that detected the sensitive data. Possible values are: CUSTOM, for a custom data identifier; and, MANAGED, for a managed data identifier.
         public var type: Macie2ClientTypes.DataIdentifierType?
@@ -3832,8 +3758,7 @@ extension Macie2ClientTypes {
         public init(
             id: Swift.String? = nil,
             type: Macie2ClientTypes.DataIdentifierType? = nil
-        )
-        {
+        ) {
             self.id = id
             self.type = type
         }
@@ -3942,8 +3867,7 @@ extension Macie2ClientTypes {
             accountId: Swift.String? = nil,
             errorCode: Macie2ClientTypes.ErrorCode? = nil,
             errorMessage: Swift.String? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.errorCode = errorCode
             self.errorMessage = errorMessage
@@ -4019,8 +3943,7 @@ extension Macie2ClientTypes {
             isServiceLimited: Swift.Bool? = nil,
             unit: Macie2ClientTypes.Unit? = nil,
             value: Swift.Int? = nil
-        )
-        {
+        ) {
             self.isServiceLimited = isServiceLimited
             self.unit = unit
             self.value = value
@@ -4082,8 +4005,7 @@ extension Macie2ClientTypes {
             estimatedCost: Swift.String? = nil,
             serviceLimit: Macie2ClientTypes.ServiceLimit? = nil,
             type: Macie2ClientTypes.UsageType? = nil
-        )
-        {
+        ) {
             self.currency = currency
             self.estimatedCost = estimatedCost
             self.serviceLimit = serviceLimit
@@ -4110,8 +4032,7 @@ extension Macie2ClientTypes {
             automatedDiscoveryFreeTrialStartDate: Foundation.Date? = nil,
             freeTrialStartDate: Foundation.Date? = nil,
             usage: [Macie2ClientTypes.UsageByAccount]? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.automatedDiscoveryFreeTrialStartDate = automatedDiscoveryFreeTrialStartDate
             self.freeTrialStartDate = freeTrialStartDate
@@ -4224,8 +4145,7 @@ extension Macie2ClientTypes {
             comparator: Macie2ClientTypes.UsageStatisticsFilterComparator? = nil,
             key: Macie2ClientTypes.UsageStatisticsFilterKey? = nil,
             values: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.comparator = comparator
             self.key = key
             self.values = values
@@ -4248,8 +4168,7 @@ extension Macie2ClientTypes {
             currency: Macie2ClientTypes.Currency? = nil,
             estimatedCost: Swift.String? = nil,
             type: Macie2ClientTypes.UsageType? = nil
-        )
-        {
+        ) {
             self.currency = currency
             self.estimatedCost = estimatedCost
             self.type = type
@@ -4258,9 +4177,9 @@ extension Macie2ClientTypes {
 }
 
 /// Provides information about an error that occurred due to insufficient access to a specified resource.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The explanation of the error that occurred.
         public internal(set) var message: Swift.String? = nil
     }
@@ -4270,22 +4189,21 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// Provides information about an error that occurred due to a versioning conflict for a specified resource.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The explanation of the error that occurred.
         public internal(set) var message: Swift.String? = nil
     }
@@ -4295,22 +4213,21 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// Provides information about an error that occurred due to an unknown internal server error, exception, or failure.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The explanation of the error that occurred.
         public internal(set) var message: Swift.String? = nil
     }
@@ -4320,22 +4237,21 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// Provides information about an error that occurred because a specified resource wasn't found.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The explanation of the error that occurred.
         public internal(set) var message: Swift.String? = nil
     }
@@ -4345,22 +4261,21 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// Provides information about an error that occurred due to one or more service quotas for an account.
-public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The explanation of the error that occurred.
         public internal(set) var message: Swift.String? = nil
     }
@@ -4370,22 +4285,21 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// Provides information about an error that occurred because too many requests were sent during a certain amount of time.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The explanation of the error that occurred.
         public internal(set) var message: Swift.String? = nil
     }
@@ -4395,22 +4309,21 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// Provides information about an error that occurred due to a syntax error in a request.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The explanation of the error that occurred.
         public internal(set) var message: Swift.String? = nil
     }
@@ -4420,14 +4333,13 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -4445,8 +4357,7 @@ public struct AcceptInvitationInput: Swift.Sendable {
         administratorAccountId: Swift.String? = nil,
         invitationId: Swift.String? = nil,
         masterAccount: Swift.String? = nil
-    )
-    {
+    ) {
         self.administratorAccountId = administratorAccountId
         self.invitationId = invitationId
         self.masterAccount = masterAccount
@@ -4472,8 +4383,7 @@ extension Macie2ClientTypes {
         public init(
             accountId: Swift.String? = nil,
             email: Swift.String? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.email = email
         }
@@ -4494,8 +4404,7 @@ extension Macie2ClientTypes {
         public init(
             bucketName: Swift.String? = nil,
             objectKey: Swift.String? = nil
-        )
-        {
+        ) {
             self.bucketName = bucketName
             self.objectKey = objectKey
         }
@@ -4514,8 +4423,7 @@ extension Macie2ClientTypes {
         public init(
             regex: Swift.String? = nil,
             s3WordsList: Macie2ClientTypes.S3WordsList? = nil
-        )
-        {
+        ) {
             self.regex = regex
             self.s3WordsList = s3WordsList
         }
@@ -4599,8 +4507,7 @@ extension Macie2ClientTypes {
         public init(
             code: Macie2ClientTypes.AllowListStatusCode? = nil,
             description: Swift.String? = nil
-        )
-        {
+        ) {
             self.code = code
             self.description = description
         }
@@ -4706,8 +4613,7 @@ public struct BatchGetCustomDataIdentifiersInput: Swift.Sendable {
 
     public init(
         ids: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.ids = ids
     }
 }
@@ -4721,8 +4627,7 @@ public struct BatchGetCustomDataIdentifiersOutput: Swift.Sendable {
     public init(
         customDataIdentifiers: [Macie2ClientTypes.BatchGetCustomDataIdentifierSummary]? = nil,
         notFoundIdentifierIds: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.customDataIdentifiers = customDataIdentifiers
         self.notFoundIdentifierIds = notFoundIdentifierIds
     }
@@ -4734,20 +4639,18 @@ public struct BatchUpdateAutomatedDiscoveryAccountsInput: Swift.Sendable {
 
     public init(
         accounts: [Macie2ClientTypes.AutomatedDiscoveryAccountUpdate]? = nil
-    )
-    {
+    ) {
         self.accounts = accounts
     }
 }
 
 public struct BatchUpdateAutomatedDiscoveryAccountsOutput: Swift.Sendable {
-    /// An array of objects, one for each account whose status wasn’t changed. Each object identifies the account and explains why the status of automated sensitive data discovery wasn’t changed for the account. This value is null if the request succeeded for all specified accounts.
+    /// An array of objects, one for each account whose status wasn't changed. Each object identifies the account and explains why the status of automated sensitive data discovery wasn't changed for the account. This value is null if the request succeeded for all specified accounts.
     public var errors: [Macie2ClientTypes.AutomatedDiscoveryAccountUpdateError]?
 
     public init(
         errors: [Macie2ClientTypes.AutomatedDiscoveryAccountUpdateError]? = nil
-    )
-    {
+    ) {
         self.errors = errors
     }
 }
@@ -4762,7 +4665,7 @@ extension Macie2ClientTypes {
         public var publiclyReadable: Swift.Int?
         /// The total number of buckets that allow the general public to have write access to the bucket.
         public var publiclyWritable: Swift.Int?
-        /// The total number of buckets that Amazon Macie wasn't able to evaluate permissions settings for. Macie can't determine whether these buckets are publicly accessible.
+        /// The total number of buckets that Amazon Macie wasn't able to evaluate permissions settings for. For example, the buckets' policies or a quota prevented Macie from retrieving the requisite data. Macie can't determine whether the buckets are publicly accessible.
         public var unknown: Swift.Int?
 
         public init(
@@ -4770,8 +4673,7 @@ extension Macie2ClientTypes {
             publiclyReadable: Swift.Int? = nil,
             publiclyWritable: Swift.Int? = nil,
             unknown: Swift.Int? = nil
-        )
-        {
+        ) {
             self.publiclyAccessible = publiclyAccessible
             self.publiclyReadable = publiclyReadable
             self.publiclyWritable = publiclyWritable
@@ -4790,7 +4692,7 @@ extension Macie2ClientTypes {
         public var s3Managed: Swift.Int?
         /// The total number of buckets that don't specify default server-side encryption behavior for new objects. Default encryption settings aren't configured for these buckets.
         public var unencrypted: Swift.Int?
-        /// The total number of buckets that Amazon Macie doesn't have current encryption metadata for. Macie can't provide current data about the default encryption settings for these buckets.
+        /// The total number of buckets that Amazon Macie doesn't have current encryption metadata for. For example, the buckets' permissions settings or a quota prevented Macie from retrieving the default encryption settings for the buckets.
         public var unknown: Swift.Int?
 
         public init(
@@ -4798,8 +4700,7 @@ extension Macie2ClientTypes {
             s3Managed: Swift.Int? = nil,
             unencrypted: Swift.Int? = nil,
             unknown: Swift.Int? = nil
-        )
-        {
+        ) {
             self.kmsManaged = kmsManaged
             self.s3Managed = s3Managed
             self.unencrypted = unencrypted
@@ -4818,7 +4719,7 @@ extension Macie2ClientTypes {
         public var `internal`: Swift.Int?
         /// The total number of buckets that aren't shared with other Amazon Web Services accounts, Amazon CloudFront OAIs, or CloudFront OACs.
         public var notShared: Swift.Int?
-        /// The total number of buckets that Amazon Macie wasn't able to evaluate shared access settings for. Macie can't determine whether these buckets are shared with other Amazon Web Services accounts, Amazon CloudFront OAIs, or CloudFront OACs.
+        /// The total number of buckets that Amazon Macie wasn't able to evaluate shared access settings for. For example, the buckets' permissions settings or a quota prevented Macie from retrieving the requisite data. Macie can't determine whether the buckets are shared with other Amazon Web Services accounts, Amazon CloudFront OAIs, or CloudFront OACs.
         public var unknown: Swift.Int?
 
         public init(
@@ -4826,8 +4727,7 @@ extension Macie2ClientTypes {
             `internal`: Swift.Int? = nil,
             notShared: Swift.Int? = nil,
             unknown: Swift.Int? = nil
-        )
-        {
+        ) {
             self.external = external
             self.`internal` = `internal`
             self.notShared = notShared
@@ -4844,15 +4744,14 @@ extension Macie2ClientTypes {
         public var allowsUnencryptedObjectUploads: Swift.Int?
         /// The total number of buckets whose bucket policies require server-side encryption of new objects. PutObject requests for these buckets must include a valid server-side encryption header: the x-amz-server-side-encryption header with a value of AES256 or aws:kms, or the x-amz-server-side-encryption-customer-algorithm header with a value of AES256.
         public var deniesUnencryptedObjectUploads: Swift.Int?
-        /// The total number of buckets that Amazon Macie wasn't able to evaluate server-side encryption requirements for. Macie can't determine whether the bucket policies for these buckets require server-side encryption of new objects.
+        /// The total number of buckets that Amazon Macie wasn't able to evaluate server-side encryption requirements for. For example, the buckets' permissions settings or a quota prevented Macie from retrieving the requisite data. Macie can't determine whether bucket policies for the buckets require server-side encryption of new objects.
         public var unknown: Swift.Int?
 
         public init(
             allowsUnencryptedObjectUploads: Swift.Int? = nil,
             deniesUnencryptedObjectUploads: Swift.Int? = nil,
             unknown: Swift.Int? = nil
-        )
-        {
+        ) {
             self.allowsUnencryptedObjectUploads = allowsUnencryptedObjectUploads
             self.deniesUnencryptedObjectUploads = deniesUnencryptedObjectUploads
             self.unknown = unknown
@@ -4887,8 +4786,7 @@ extension Macie2ClientTypes {
             lte: Swift.Int? = nil,
             neq: [Swift.String]? = nil,
             `prefix`: Swift.String? = nil
-        )
-        {
+        ) {
             self.eq = eq
             self.gt = gt
             self.gte = gte
@@ -4941,8 +4839,7 @@ extension Macie2ClientTypes {
         public init(
             attributeName: Swift.String? = nil,
             orderBy: Macie2ClientTypes.OrderBy? = nil
-        )
-        {
+        ) {
             self.attributeName = attributeName
             self.orderBy = orderBy
         }
@@ -4951,7 +4848,7 @@ extension Macie2ClientTypes {
 
 extension Macie2ClientTypes {
 
-    /// Provides aggregated statistical data for sensitive data discovery metrics that apply to S3 buckets. Each field contains aggregated data for all the buckets that have a sensitivity score (sensitivityScore) of a specified value or within a specified range (BucketStatisticsBySensitivity). If automated sensitive data discovery is currently disabled for your account, the value for each field is 0.
+    /// Provides aggregated statistical data for sensitive data discovery metrics that apply to S3 buckets. Each field contains aggregated data for all the buckets that have a sensitivity score (sensitivityScore) of a specified value or within a specified range (BucketStatisticsBySensitivity). If automated sensitive data discovery is currently disabled for your account, the value for most fields is 0.
     public struct SensitivityAggregations: Swift.Sendable {
         /// The total storage size, in bytes, of all the objects that Amazon Macie can analyze in the buckets. These objects use a supported storage class and have a file name extension for a supported file or storage format. If versioning is enabled for any of the buckets, this value is based on the size of the latest version of each applicable object in the buckets. This value doesn't reflect the storage size of all versions of all applicable objects in the buckets.
         public var classifiableSizeInBytes: Swift.Int?
@@ -4967,8 +4864,7 @@ extension Macie2ClientTypes {
             publiclyAccessibleCount: Swift.Int? = nil,
             totalCount: Swift.Int? = nil,
             totalSizeInBytes: Swift.Int? = nil
-        )
-        {
+        ) {
             self.classifiableSizeInBytes = classifiableSizeInBytes
             self.publiclyAccessibleCount = publiclyAccessibleCount
             self.totalCount = totalCount
@@ -4979,7 +4875,7 @@ extension Macie2ClientTypes {
 
 extension Macie2ClientTypes {
 
-    /// Provides aggregated statistical data for sensitive data discovery metrics that apply to S3 buckets, grouped by bucket sensitivity score (sensitivityScore). If automated sensitive data discovery is currently disabled for your account, the value for each metric is 0.
+    /// Provides aggregated statistical data for sensitive data discovery metrics that apply to S3 buckets, grouped by bucket sensitivity score (sensitivityScore). If automated sensitive data discovery is currently disabled for your account, the value for most of these metrics is 0.
     public struct BucketStatisticsBySensitivity: Swift.Sendable {
         /// The aggregated statistical data for all buckets that have a sensitivity score of -1.
         public var classificationError: Macie2ClientTypes.SensitivityAggregations?
@@ -4995,8 +4891,7 @@ extension Macie2ClientTypes {
             notClassified: Macie2ClientTypes.SensitivityAggregations? = nil,
             notSensitive: Macie2ClientTypes.SensitivityAggregations? = nil,
             sensitive: Macie2ClientTypes.SensitivityAggregations? = nil
-        )
-        {
+        ) {
             self.classificationError = classificationError
             self.notClassified = notClassified
             self.notSensitive = notSensitive
@@ -5007,11 +4902,13 @@ extension Macie2ClientTypes {
 
 extension Macie2ClientTypes {
 
-    /// Specifies an S3 bucket to store data classification results in, and the encryption settings to use when storing results in that bucket.
+    /// Specifies an S3 bucket to store data classification results in, and the encryption settings to use when storing results in that bucket. The bucket must be an existing general purpose bucket. It can be a bucket in your own account or a bucket that another account owns. If another account owns the bucket, you must specify both the unique identifier for the account and the name of the bucket.
     public struct S3Destination: Swift.Sendable {
         /// The name of the bucket. This must be the name of an existing general purpose bucket.
         /// This member is required.
         public var bucketName: Swift.String?
+        /// The unique identifier (ID) for the Amazon Web Services account that owns the bucket. This must be the ID for the account that owns the specified bucket.
+        public var expectedBucketOwner: Swift.String?
         /// The path prefix to use in the path to the location in the bucket. This prefix specifies where to store classification results in the bucket.
         public var keyPrefix: Swift.String?
         /// The Amazon Resource Name (ARN) of the customer managed KMS key to use for encryption of the results. This must be the ARN of an existing, symmetric encryption KMS key that's enabled in the same Amazon Web Services Region as the bucket.
@@ -5020,11 +4917,12 @@ extension Macie2ClientTypes {
 
         public init(
             bucketName: Swift.String? = nil,
+            expectedBucketOwner: Swift.String? = nil,
             keyPrefix: Swift.String? = nil,
             kmsKeyArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.bucketName = bucketName
+            self.expectedBucketOwner = expectedBucketOwner
             self.keyPrefix = keyPrefix
             self.kmsKeyArn = kmsKeyArn
         }
@@ -5040,8 +4938,7 @@ extension Macie2ClientTypes {
 
         public init(
             s3Destination: Macie2ClientTypes.S3Destination? = nil
-        )
-        {
+        ) {
             self.s3Destination = s3Destination
         }
     }
@@ -5101,8 +4998,7 @@ public struct CreateAllowListInput: Swift.Sendable {
         description: Swift.String? = nil,
         name: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.criteria = criteria
         self.description = description
@@ -5120,8 +5016,7 @@ public struct CreateAllowListOutput: Swift.Sendable {
     public init(
         arn: Swift.String? = nil,
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.id = id
     }
@@ -5175,8 +5070,7 @@ extension Macie2ClientTypes {
 
         public init(
             and: [Macie2ClientTypes.JobScopeTerm]? = nil
-        )
-        {
+        ) {
             self.and = and
         }
     }
@@ -5194,8 +5088,7 @@ extension Macie2ClientTypes {
         public init(
             excludes: Macie2ClientTypes.JobScopingBlock? = nil,
             includes: Macie2ClientTypes.JobScopingBlock? = nil
-        )
-        {
+        ) {
             self.excludes = excludes
             self.includes = includes
         }
@@ -5217,8 +5110,7 @@ extension Macie2ClientTypes {
             bucketCriteria: Macie2ClientTypes.S3BucketCriteriaForJob? = nil,
             bucketDefinitions: [Macie2ClientTypes.S3BucketDefinitionForJob]? = nil,
             scoping: Macie2ClientTypes.Scoping? = nil
-        )
-        {
+        ) {
             self.bucketCriteria = bucketCriteria
             self.bucketDefinitions = bucketDefinitions
             self.scoping = scoping
@@ -5244,8 +5136,7 @@ extension Macie2ClientTypes {
 
         public init(
             dayOfMonth: Swift.Int? = nil
-        )
-        {
+        ) {
             self.dayOfMonth = dayOfMonth
         }
     }
@@ -5304,8 +5195,7 @@ extension Macie2ClientTypes {
 
         public init(
             dayOfWeek: Macie2ClientTypes.DayOfWeek? = nil
-        )
-        {
+        ) {
             self.dayOfWeek = dayOfWeek
         }
     }
@@ -5326,8 +5216,7 @@ extension Macie2ClientTypes {
             dailySchedule: Macie2ClientTypes.DailySchedule? = nil,
             monthlySchedule: Macie2ClientTypes.MonthlySchedule? = nil,
             weeklySchedule: Macie2ClientTypes.WeeklySchedule? = nil
-        )
-        {
+        ) {
             self.dailySchedule = dailySchedule
             self.monthlySchedule = monthlySchedule
             self.weeklySchedule = weeklySchedule
@@ -5398,8 +5287,7 @@ public struct CreateClassificationJobInput: Swift.Sendable {
         samplingPercentage: Swift.Int? = nil,
         scheduleFrequency: Macie2ClientTypes.JobScheduleFrequency? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.allowListIds = allowListIds
         self.clientToken = clientToken
         self.customDataIdentifierIds = customDataIdentifierIds
@@ -5425,8 +5313,7 @@ public struct CreateClassificationJobOutput: Swift.Sendable {
     public init(
         jobArn: Swift.String? = nil,
         jobId: Swift.String? = nil
-    )
-    {
+    ) {
         self.jobArn = jobArn
         self.jobId = jobId
     }
@@ -5479,8 +5366,7 @@ extension Macie2ClientTypes {
         public init(
             occurrencesThreshold: Swift.Int? = nil,
             severity: Macie2ClientTypes.DataIdentifierSeverity? = nil
-        )
-        {
+        ) {
             self.occurrencesThreshold = occurrencesThreshold
             self.severity = severity
         }
@@ -5519,8 +5405,7 @@ public struct CreateCustomDataIdentifierInput: Swift.Sendable {
         regex: Swift.String? = nil,
         severityLevels: [Macie2ClientTypes.SeverityLevel]? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.description = description
         self.ignoreWords = ignoreWords
@@ -5539,8 +5424,7 @@ public struct CreateCustomDataIdentifierOutput: Swift.Sendable {
 
     public init(
         customDataIdentifierId: Swift.String? = nil
-    )
-    {
+    ) {
         self.customDataIdentifierId = customDataIdentifierId
     }
 }
@@ -5572,8 +5456,7 @@ extension Macie2ClientTypes {
             lt: Swift.Int? = nil,
             lte: Swift.Int? = nil,
             neq: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.eq = eq
             self.eqExactMatch = eqExactMatch
             self.gt = gt
@@ -5594,8 +5477,7 @@ extension Macie2ClientTypes {
 
         public init(
             criterion: [Swift.String: Macie2ClientTypes.CriterionAdditionalProperties]? = nil
-        )
-        {
+        ) {
             self.criterion = criterion
         }
     }
@@ -5628,8 +5510,7 @@ public struct CreateFindingsFilterInput: Swift.Sendable {
         name: Swift.String? = nil,
         position: Swift.Int? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.action = action
         self.clientToken = clientToken
         self.description = description
@@ -5649,8 +5530,7 @@ public struct CreateFindingsFilterOutput: Swift.Sendable {
     public init(
         arn: Swift.String? = nil,
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.id = id
     }
@@ -5669,8 +5549,7 @@ public struct CreateInvitationsInput: Swift.Sendable {
         accountIds: [Swift.String]? = nil,
         disableEmailNotification: Swift.Bool? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountIds = accountIds
         self.disableEmailNotification = disableEmailNotification
         self.message = message
@@ -5683,8 +5562,7 @@ public struct CreateInvitationsOutput: Swift.Sendable {
 
     public init(
         unprocessedAccounts: [Macie2ClientTypes.UnprocessedAccount]? = nil
-    )
-    {
+    ) {
         self.unprocessedAccounts = unprocessedAccounts
     }
 }
@@ -5699,8 +5577,7 @@ public struct CreateMemberInput: Swift.Sendable {
     public init(
         account: Macie2ClientTypes.AccountDetail? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.account = account
         self.tags = tags
     }
@@ -5712,8 +5589,7 @@ public struct CreateMemberOutput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
@@ -5724,8 +5600,7 @@ public struct CreateSampleFindingsInput: Swift.Sendable {
 
     public init(
         findingTypes: [Macie2ClientTypes.FindingType]? = nil
-    )
-    {
+    ) {
         self.findingTypes = findingTypes
     }
 }
@@ -5742,8 +5617,7 @@ public struct DeclineInvitationsInput: Swift.Sendable {
 
     public init(
         accountIds: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.accountIds = accountIds
     }
 }
@@ -5754,8 +5628,7 @@ public struct DeclineInvitationsOutput: Swift.Sendable {
 
     public init(
         unprocessedAccounts: [Macie2ClientTypes.UnprocessedAccount]? = nil
-    )
-    {
+    ) {
         self.unprocessedAccounts = unprocessedAccounts
     }
 }
@@ -5770,8 +5643,7 @@ public struct DeleteAllowListInput: Swift.Sendable {
     public init(
         id: Swift.String? = nil,
         ignoreJobChecks: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
         self.ignoreJobChecks = ignoreJobChecks
     }
@@ -5789,8 +5661,7 @@ public struct DeleteCustomDataIdentifierInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -5807,8 +5678,7 @@ public struct DeleteFindingsFilterInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -5825,8 +5695,7 @@ public struct DeleteInvitationsInput: Swift.Sendable {
 
     public init(
         accountIds: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.accountIds = accountIds
     }
 }
@@ -5837,8 +5706,7 @@ public struct DeleteInvitationsOutput: Swift.Sendable {
 
     public init(
         unprocessedAccounts: [Macie2ClientTypes.UnprocessedAccount]? = nil
-    )
-    {
+    ) {
         self.unprocessedAccounts = unprocessedAccounts
     }
 }
@@ -5850,8 +5718,7 @@ public struct DeleteMemberInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -5876,8 +5743,7 @@ public struct DescribeBucketsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         sortCriteria: Macie2ClientTypes.BucketSortCriteria? = nil
-    )
-    {
+    ) {
         self.criteria = criteria
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -5894,8 +5760,7 @@ public struct DescribeBucketsOutput: Swift.Sendable {
     public init(
         buckets: [Macie2ClientTypes.BucketMetadata]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.buckets = buckets
         self.nextToken = nextToken
     }
@@ -5908,8 +5773,7 @@ public struct DescribeClassificationJobInput: Swift.Sendable {
 
     public init(
         jobId: Swift.String? = nil
-    )
-    {
+    ) {
         self.jobId = jobId
     }
 }
@@ -5926,8 +5790,7 @@ extension Macie2ClientTypes {
         public init(
             approximateNumberOfObjectsToProcess: Swift.Double? = nil,
             numberOfRuns: Swift.Double? = nil
-        )
-        {
+        ) {
             self.approximateNumberOfObjectsToProcess = approximateNumberOfObjectsToProcess
             self.numberOfRuns = numberOfRuns
         }
@@ -6029,8 +5892,7 @@ public struct DescribeClassificationJobOutput: Swift.Sendable {
         statistics: Macie2ClientTypes.Statistics? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         userPausedDetails: Macie2ClientTypes.UserPausedDetails? = nil
-    )
-    {
+    ) {
         self.allowListIds = allowListIds
         self.clientToken = clientToken
         self.createdAt = createdAt
@@ -6069,8 +5931,7 @@ public struct DescribeOrganizationConfigurationOutput: Swift.Sendable {
     public init(
         autoEnable: Swift.Bool? = nil,
         maxAccountLimitReached: Swift.Bool? = nil
-    )
-    {
+    ) {
         self.autoEnable = autoEnable
         self.maxAccountLimitReached = maxAccountLimitReached
     }
@@ -6093,8 +5954,7 @@ public struct DisableOrganizationAdminAccountInput: Swift.Sendable {
 
     public init(
         adminAccountId: Swift.String? = nil
-    )
-    {
+    ) {
         self.adminAccountId = adminAccountId
     }
 }
@@ -6131,8 +5991,7 @@ public struct DisassociateMemberInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -6217,8 +6076,7 @@ public struct EnableMacieInput: Swift.Sendable {
         clientToken: Swift.String? = nil,
         findingPublishingFrequency: Macie2ClientTypes.FindingPublishingFrequency? = nil,
         status: Macie2ClientTypes.MacieStatus? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.findingPublishingFrequency = findingPublishingFrequency
         self.status = status
@@ -6240,8 +6098,7 @@ public struct EnableOrganizationAdminAccountInput: Swift.Sendable {
     public init(
         adminAccountId: Swift.String? = nil,
         clientToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.adminAccountId = adminAccountId
         self.clientToken = clientToken
     }
@@ -6294,8 +6151,7 @@ extension Macie2ClientTypes {
         public init(
             attributeName: Macie2ClientTypes.FindingStatisticsSortAttributeName? = nil,
             orderBy: Macie2ClientTypes.OrderBy? = nil
-        )
-        {
+        ) {
             self.attributeName = attributeName
             self.orderBy = orderBy
         }
@@ -6313,8 +6169,7 @@ public struct GetAdministratorAccountOutput: Swift.Sendable {
 
     public init(
         administrator: Macie2ClientTypes.Invitation? = nil
-    )
-    {
+    ) {
         self.administrator = administrator
     }
 }
@@ -6326,8 +6181,7 @@ public struct GetAllowListInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -6362,8 +6216,7 @@ public struct GetAllowListOutput: Swift.Sendable {
         status: Macie2ClientTypes.AllowListStatus? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         updatedAt: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.createdAt = createdAt
         self.criteria = criteria
@@ -6405,8 +6258,7 @@ public struct GetAutomatedDiscoveryConfigurationOutput: Swift.Sendable {
         lastUpdatedAt: Foundation.Date? = nil,
         sensitivityInspectionTemplateId: Swift.String? = nil,
         status: Macie2ClientTypes.AutomatedDiscoveryStatus? = nil
-    )
-    {
+    ) {
         self.autoEnableOrganizationMembers = autoEnableOrganizationMembers
         self.classificationScopeId = classificationScopeId
         self.disabledAt = disabledAt
@@ -6423,8 +6275,7 @@ public struct GetBucketStatisticsInput: Swift.Sendable {
 
     public init(
         accountId: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
     }
 }
@@ -6440,7 +6291,7 @@ public struct GetBucketStatisticsOutput: Swift.Sendable {
     public var bucketCountByObjectEncryptionRequirement: Macie2ClientTypes.BucketCountPolicyAllowsUnencryptedObjectUploads?
     /// The total number of buckets that are or aren't shared with other Amazon Web Services accounts, Amazon CloudFront origin access identities (OAIs), or CloudFront origin access controls (OACs).
     public var bucketCountBySharedAccessType: Macie2ClientTypes.BucketCountBySharedAccessType?
-    /// The aggregated sensitive data discovery statistics for the buckets. If automated sensitive data discovery is currently disabled for your account, the value for each statistic is 0.
+    /// The aggregated sensitive data discovery statistics for the buckets. If automated sensitive data discovery is currently disabled for your account, the value for most statistics is 0.
     public var bucketStatisticsBySensitivity: Macie2ClientTypes.BucketStatisticsBySensitivity?
     /// The total number of objects that Amazon Macie can analyze in the buckets. These objects use a supported storage class and have a file name extension for a supported file or storage format.
     public var classifiableObjectCount: Swift.Int?
@@ -6474,8 +6325,7 @@ public struct GetBucketStatisticsOutput: Swift.Sendable {
         sizeInBytesCompressed: Swift.Int? = nil,
         unclassifiableObjectCount: Macie2ClientTypes.ObjectLevelStatistics? = nil,
         unclassifiableObjectSizeInBytes: Macie2ClientTypes.ObjectLevelStatistics? = nil
-    )
-    {
+    ) {
         self.bucketCount = bucketCount
         self.bucketCountByEffectivePermission = bucketCountByEffectivePermission
         self.bucketCountByEncryptionType = bucketCountByEncryptionType
@@ -6504,8 +6354,7 @@ public struct GetClassificationExportConfigurationOutput: Swift.Sendable {
 
     public init(
         configuration: Macie2ClientTypes.ClassificationExportConfiguration? = nil
-    )
-    {
+    ) {
         self.configuration = configuration
     }
 }
@@ -6517,8 +6366,7 @@ public struct GetClassificationScopeInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -6533,8 +6381,7 @@ extension Macie2ClientTypes {
 
         public init(
             bucketNames: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.bucketNames = bucketNames
         }
     }
@@ -6550,8 +6397,7 @@ extension Macie2ClientTypes {
 
         public init(
             excludes: Macie2ClientTypes.S3ClassificationScopeExclusion? = nil
-        )
-        {
+        ) {
             self.excludes = excludes
         }
     }
@@ -6569,8 +6415,7 @@ public struct GetClassificationScopeOutput: Swift.Sendable {
         id: Swift.String? = nil,
         name: Swift.String? = nil,
         s3: Macie2ClientTypes.S3ClassificationScope? = nil
-    )
-    {
+    ) {
         self.id = id
         self.name = name
         self.s3 = s3
@@ -6584,8 +6429,7 @@ public struct GetCustomDataIdentifierInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -6629,8 +6473,7 @@ public struct GetCustomDataIdentifierOutput: Swift.Sendable {
         regex: Swift.String? = nil,
         severityLevels: [Macie2ClientTypes.SeverityLevel]? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.createdAt = createdAt
         self.deleted = deleted
@@ -6658,8 +6501,7 @@ extension Macie2ClientTypes {
         public init(
             attributeName: Swift.String? = nil,
             orderBy: Macie2ClientTypes.OrderBy? = nil
-        )
-        {
+        ) {
             self.attributeName = attributeName
             self.orderBy = orderBy
         }
@@ -6676,8 +6518,7 @@ public struct GetFindingsInput: Swift.Sendable {
     public init(
         findingIds: [Swift.String]? = nil,
         sortCriteria: Macie2ClientTypes.SortCriteria? = nil
-    )
-    {
+    ) {
         self.findingIds = findingIds
         self.sortCriteria = sortCriteria
     }
@@ -6689,8 +6530,7 @@ public struct GetFindingsOutput: Swift.Sendable {
 
     public init(
         findings: [Macie2ClientTypes.Finding]? = nil
-    )
-    {
+    ) {
         self.findings = findings
     }
 }
@@ -6702,8 +6542,7 @@ public struct GetFindingsFilterInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -6735,8 +6574,7 @@ public struct GetFindingsFilterOutput: Swift.Sendable {
         name: Swift.String? = nil,
         position: Swift.Int? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.action = action
         self.arn = arn
         self.description = description
@@ -6755,7 +6593,7 @@ public struct GetFindingsPublicationConfigurationInput: Swift.Sendable {
 
 extension Macie2ClientTypes {
 
-    /// Specifies configuration settings that determine which findings are published to Security Hub automatically. For information about how Macie publishes findings to Security Hub, see [Amazon Macie integration with Security Hub](https://docs.aws.amazon.com/macie/latest/user/securityhub-integration.html) in the Amazon Macie User Guide.
+    /// Specifies configuration settings that determine which findings are published to Security Hub automatically. For information about how Macie publishes findings to Security Hub, see [Evaluating findings with Security Hub](https://docs.aws.amazon.com/macie/latest/user/securityhub-integration.html) in the Amazon Macie User Guide.
     public struct SecurityHubConfiguration: Swift.Sendable {
         /// Specifies whether to publish sensitive data findings to Security Hub. If you set this value to true, Amazon Macie automatically publishes all sensitive data findings that weren't suppressed by a findings filter. The default value is false.
         /// This member is required.
@@ -6767,8 +6605,7 @@ extension Macie2ClientTypes {
         public init(
             publishClassificationFindings: Swift.Bool? = nil,
             publishPolicyFindings: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.publishClassificationFindings = publishClassificationFindings
             self.publishPolicyFindings = publishPolicyFindings
         }
@@ -6781,8 +6618,7 @@ public struct GetFindingsPublicationConfigurationOutput: Swift.Sendable {
 
     public init(
         securityHubConfiguration: Macie2ClientTypes.SecurityHubConfiguration? = nil
-    )
-    {
+    ) {
         self.securityHubConfiguration = securityHubConfiguration
     }
 }
@@ -6846,8 +6682,7 @@ public struct GetFindingStatisticsInput: Swift.Sendable {
         groupBy: Macie2ClientTypes.GroupBy? = nil,
         size: Swift.Int? = nil,
         sortCriteria: Macie2ClientTypes.FindingStatisticsSortCriteria? = nil
-    )
-    {
+    ) {
         self.findingCriteria = findingCriteria
         self.groupBy = groupBy
         self.size = size
@@ -6861,8 +6696,7 @@ public struct GetFindingStatisticsOutput: Swift.Sendable {
 
     public init(
         countsByGroup: [Macie2ClientTypes.GroupCount]? = nil
-    )
-    {
+    ) {
         self.countsByGroup = countsByGroup
     }
 }
@@ -6878,8 +6712,7 @@ public struct GetInvitationsCountOutput: Swift.Sendable {
 
     public init(
         invitationsCount: Swift.Int? = nil
-    )
-    {
+    ) {
         self.invitationsCount = invitationsCount
     }
 }
@@ -6907,8 +6740,7 @@ public struct GetMacieSessionOutput: Swift.Sendable {
         serviceRole: Swift.String? = nil,
         status: Macie2ClientTypes.MacieStatus? = nil,
         updatedAt: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.createdAt = createdAt
         self.findingPublishingFrequency = findingPublishingFrequency
         self.serviceRole = serviceRole
@@ -6928,8 +6760,7 @@ public struct GetMasterAccountOutput: Swift.Sendable {
 
     public init(
         master: Macie2ClientTypes.Invitation? = nil
-    )
-    {
+    ) {
         self.master = master
     }
 }
@@ -6941,8 +6772,7 @@ public struct GetMemberInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -6977,8 +6807,7 @@ public struct GetMemberOutput: Swift.Sendable {
         relationshipStatus: Macie2ClientTypes.RelationshipStatus? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         updatedAt: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.administratorAccountId = administratorAccountId
         self.arn = arn
@@ -6998,8 +6827,7 @@ public struct GetResourceProfileInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -7037,8 +6865,7 @@ extension Macie2ClientTypes {
             totalItemsSkippedInvalidEncryption: Swift.Int? = nil,
             totalItemsSkippedInvalidKms: Swift.Int? = nil,
             totalItemsSkippedPermissionDenied: Swift.Int? = nil
-        )
-        {
+        ) {
             self.totalBytesClassified = totalBytesClassified
             self.totalDetections = totalDetections
             self.totalDetectionsSuppressed = totalDetectionsSuppressed
@@ -7067,8 +6894,7 @@ public struct GetResourceProfileOutput: Swift.Sendable {
         sensitivityScore: Swift.Int? = nil,
         sensitivityScoreOverridden: Swift.Bool? = nil,
         statistics: Macie2ClientTypes.ResourceStatistics? = nil
-    )
-    {
+    ) {
         self.profileUpdatedAt = profileUpdatedAt
         self.sensitivityScore = sensitivityScore
         self.sensitivityScoreOverridden = sensitivityScoreOverridden
@@ -7124,8 +6950,7 @@ extension Macie2ClientTypes {
         public init(
             kmsKeyId: Swift.String? = nil,
             status: Macie2ClientTypes.RevealStatus? = nil
-        )
-        {
+        ) {
             self.kmsKeyId = kmsKeyId
             self.status = status
         }
@@ -7178,8 +7003,7 @@ extension Macie2ClientTypes {
             externalId: Swift.String? = nil,
             retrievalMode: Macie2ClientTypes.RetrievalMode? = nil,
             roleName: Swift.String? = nil
-        )
-        {
+        ) {
             self.externalId = externalId
             self.retrievalMode = retrievalMode
             self.roleName = roleName
@@ -7196,17 +7020,16 @@ public struct GetRevealConfigurationOutput: Swift.Sendable {
     public init(
         configuration: Macie2ClientTypes.RevealConfiguration? = nil,
         retrievalConfiguration: Macie2ClientTypes.RetrievalConfiguration? = nil
-    )
-    {
+    ) {
         self.configuration = configuration
         self.retrievalConfiguration = retrievalConfiguration
     }
 }
 
 /// Provides information about an error that occurred due to an unprocessable entity.
-public struct UnprocessableEntityException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct UnprocessableEntityException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The type of error that occurred and prevented Amazon Macie from retrieving occurrences of sensitive data reported by the finding. Possible values are:
         ///
         /// * ACCOUNT_NOT_IN_ORGANIZATION - The affected account isn't currently part of your organization. Or the account is part of your organization but Macie isn't currently enabled for the account. You're not allowed to access the affected S3 object by using Macie.
@@ -7221,7 +7044,7 @@ public struct UnprocessableEntityException: ClientRuntime.ModeledError, AWSClien
         ///
         /// * OBJECT_EXCEEDS_SIZE_QUOTA - The storage size of the affected S3 object exceeds the size quota for retrieving occurrences of sensitive data from this type of file.
         ///
-        /// * OBJECT_UNAVAILABLE - The affected S3 object isn't available. The object was renamed, moved, deleted, or changed after Macie created the finding. Or the object is encrypted with an KMS key that's currently disabled.
+        /// * OBJECT_UNAVAILABLE - The affected S3 object isn't available. The object was renamed, moved, deleted, or changed after Macie created the finding. Or the object is encrypted with an KMS key that isn’t available. For example, the key is disabled, is scheduled for deletion, or was deleted.
         ///
         /// * RESULT_NOT_SIGNED - The corresponding sensitive data discovery result is stored in an S3 object that hasn't been signed. Macie can't verify the integrity and authenticity of the sensitive data discovery result. Therefore, Macie can't verify the location of the sensitive data to retrieve.
         ///
@@ -7239,14 +7062,13 @@ public struct UnprocessableEntityException: ClientRuntime.ModeledError, AWSClien
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -7258,8 +7080,7 @@ public struct GetSensitiveDataOccurrencesInput: Swift.Sendable {
 
     public init(
         findingId: Swift.String? = nil
-    )
-    {
+    ) {
         self.findingId = findingId
     }
 }
@@ -7315,8 +7136,7 @@ public struct GetSensitiveDataOccurrencesOutput: Swift.Sendable {
         error: Swift.String? = nil,
         sensitiveDataOccurrences: [Swift.String: [Macie2ClientTypes.DetectedDataDetails]]? = nil,
         status: Macie2ClientTypes.RevealRequestStatus? = nil
-    )
-    {
+    ) {
         self.error = error
         self.sensitiveDataOccurrences = sensitiveDataOccurrences
         self.status = status
@@ -7330,8 +7150,7 @@ public struct GetSensitiveDataOccurrencesAvailabilityInput: Swift.Sendable {
 
     public init(
         findingId: Swift.String? = nil
-    )
-    {
+    ) {
         self.findingId = findingId
     }
 }
@@ -7353,7 +7172,7 @@ public struct GetSensitiveDataOccurrencesAvailabilityOutput: Swift.Sendable {
     ///
     /// * OBJECT_EXCEEDS_SIZE_QUOTA - The storage size of the affected S3 object exceeds the size quota for retrieving occurrences of sensitive data from this type of file.
     ///
-    /// * OBJECT_UNAVAILABLE - The affected S3 object isn't available. The object was renamed, moved, deleted, or changed after Macie created the finding. Or the object is encrypted with an KMS key that's currently disabled.
+    /// * OBJECT_UNAVAILABLE - The affected S3 object isn't available. The object was renamed, moved, deleted, or changed after Macie created the finding. Or the object is encrypted with an KMS key that isn’t available. For example, the key is disabled, is scheduled for deletion, or was deleted.
     ///
     /// * RESULT_NOT_SIGNED - The corresponding sensitive data discovery result is stored in an S3 object that hasn't been signed. Macie can't verify the integrity and authenticity of the sensitive data discovery result. Therefore, Macie can't verify the location of the sensitive data to retrieve.
     ///
@@ -7370,8 +7189,7 @@ public struct GetSensitiveDataOccurrencesAvailabilityOutput: Swift.Sendable {
     public init(
         code: Macie2ClientTypes.AvailabilityCode? = nil,
         reasons: [Macie2ClientTypes.UnavailabilityReasonCode]? = nil
-    )
-    {
+    ) {
         self.code = code
         self.reasons = reasons
     }
@@ -7384,8 +7202,7 @@ public struct GetSensitivityInspectionTemplateInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -7399,8 +7216,7 @@ extension Macie2ClientTypes {
 
         public init(
             managedDataIdentifierIds: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.managedDataIdentifierIds = managedDataIdentifierIds
         }
     }
@@ -7421,8 +7237,7 @@ extension Macie2ClientTypes {
             allowListIds: [Swift.String]? = nil,
             customDataIdentifierIds: [Swift.String]? = nil,
             managedDataIdentifierIds: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.allowListIds = allowListIds
             self.customDataIdentifierIds = customDataIdentifierIds
             self.managedDataIdentifierIds = managedDataIdentifierIds
@@ -7448,8 +7263,7 @@ public struct GetSensitivityInspectionTemplateOutput: Swift.Sendable {
         includes: Macie2ClientTypes.SensitivityInspectionTemplateIncludes? = nil,
         name: Swift.String? = nil,
         sensitivityInspectionTemplateId: Swift.String? = nil
-    )
-    {
+    ) {
         self.description = description
         self.excludes = excludes
         self.includes = includes
@@ -7506,8 +7320,7 @@ extension Macie2ClientTypes {
         public init(
             key: Macie2ClientTypes.UsageStatisticsSortKey? = nil,
             orderBy: Macie2ClientTypes.OrderBy? = nil
-        )
-        {
+        ) {
             self.key = key
             self.orderBy = orderBy
         }
@@ -7562,8 +7375,7 @@ public struct GetUsageStatisticsInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         sortBy: Macie2ClientTypes.UsageStatisticsSortBy? = nil,
         timeRange: Macie2ClientTypes.TimeRange? = nil
-    )
-    {
+    ) {
         self.filterBy = filterBy
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -7584,8 +7396,7 @@ public struct GetUsageStatisticsOutput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         records: [Macie2ClientTypes.UsageRecord]? = nil,
         timeRange: Macie2ClientTypes.TimeRange? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.records = records
         self.timeRange = timeRange
@@ -7598,8 +7409,7 @@ public struct GetUsageTotalsInput: Swift.Sendable {
 
     public init(
         timeRange: Swift.String? = nil
-    )
-    {
+    ) {
         self.timeRange = timeRange
     }
 }
@@ -7613,8 +7423,7 @@ public struct GetUsageTotalsOutput: Swift.Sendable {
     public init(
         timeRange: Macie2ClientTypes.TimeRange? = nil,
         usageTotals: [Macie2ClientTypes.UsageTotal]? = nil
-    )
-    {
+    ) {
         self.timeRange = timeRange
         self.usageTotals = usageTotals
     }
@@ -7629,8 +7438,7 @@ public struct ListAllowListsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -7645,8 +7453,7 @@ public struct ListAllowListsOutput: Swift.Sendable {
     public init(
         allowLists: [Macie2ClientTypes.AllowListSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.allowLists = allowLists
         self.nextToken = nextToken
     }
@@ -7664,8 +7471,7 @@ public struct ListAutomatedDiscoveryAccountsInput: Swift.Sendable {
         accountIds: [Swift.String]? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountIds = accountIds
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -7681,8 +7487,7 @@ public struct ListAutomatedDiscoveryAccountsOutput: Swift.Sendable {
     public init(
         items: [Macie2ClientTypes.AutomatedDiscoveryAccount]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
@@ -7700,8 +7505,7 @@ extension Macie2ClientTypes {
         public init(
             excludes: [Macie2ClientTypes.ListJobsFilterTerm]? = nil,
             includes: [Macie2ClientTypes.ListJobsFilterTerm]? = nil
-        )
-        {
+        ) {
             self.excludes = excludes
             self.includes = includes
         }
@@ -7756,8 +7560,7 @@ extension Macie2ClientTypes {
         public init(
             attributeName: Macie2ClientTypes.ListJobsSortAttributeName? = nil,
             orderBy: Macie2ClientTypes.OrderBy? = nil
-        )
-        {
+        ) {
             self.attributeName = attributeName
             self.orderBy = orderBy
         }
@@ -7779,8 +7582,7 @@ public struct ListClassificationJobsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         sortCriteria: Macie2ClientTypes.ListJobsSortCriteria? = nil
-    )
-    {
+    ) {
         self.filterCriteria = filterCriteria
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -7797,8 +7599,7 @@ public struct ListClassificationJobsOutput: Swift.Sendable {
     public init(
         items: [Macie2ClientTypes.JobSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
@@ -7813,8 +7614,7 @@ public struct ListClassificationScopesInput: Swift.Sendable {
     public init(
         name: Swift.String? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.name = name
         self.nextToken = nextToken
     }
@@ -7829,8 +7629,7 @@ public struct ListClassificationScopesOutput: Swift.Sendable {
     public init(
         classificationScopes: [Macie2ClientTypes.ClassificationScopeSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.classificationScopes = classificationScopes
         self.nextToken = nextToken
     }
@@ -7845,8 +7644,7 @@ public struct ListCustomDataIdentifiersInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -7861,8 +7659,7 @@ public struct ListCustomDataIdentifiersOutput: Swift.Sendable {
     public init(
         items: [Macie2ClientTypes.CustomDataIdentifierSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
@@ -7883,8 +7680,7 @@ public struct ListFindingsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         sortCriteria: Macie2ClientTypes.SortCriteria? = nil
-    )
-    {
+    ) {
         self.findingCriteria = findingCriteria
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -7901,8 +7697,7 @@ public struct ListFindingsOutput: Swift.Sendable {
     public init(
         findingIds: [Swift.String]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.findingIds = findingIds
         self.nextToken = nextToken
     }
@@ -7917,8 +7712,7 @@ public struct ListFindingsFiltersInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -7933,8 +7727,7 @@ public struct ListFindingsFiltersOutput: Swift.Sendable {
     public init(
         findingsFilterListItems: [Macie2ClientTypes.FindingsFilterListItem]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.findingsFilterListItems = findingsFilterListItems
         self.nextToken = nextToken
     }
@@ -7949,8 +7742,7 @@ public struct ListInvitationsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -7965,8 +7757,7 @@ public struct ListInvitationsOutput: Swift.Sendable {
     public init(
         invitations: [Macie2ClientTypes.Invitation]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.invitations = invitations
         self.nextToken = nextToken
     }
@@ -7978,8 +7769,7 @@ public struct ListManagedDataIdentifiersInput: Swift.Sendable {
 
     public init(
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
     }
 }
@@ -7993,8 +7783,7 @@ public struct ListManagedDataIdentifiersOutput: Swift.Sendable {
     public init(
         items: [Macie2ClientTypes.ManagedDataIdentifierSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
@@ -8012,8 +7801,7 @@ public struct ListMembersInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         onlyAssociated: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.onlyAssociated = onlyAssociated
@@ -8029,8 +7817,7 @@ public struct ListMembersOutput: Swift.Sendable {
     public init(
         members: [Macie2ClientTypes.Member]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.members = members
         self.nextToken = nextToken
     }
@@ -8045,8 +7832,7 @@ public struct ListOrganizationAdminAccountsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -8061,8 +7847,7 @@ public struct ListOrganizationAdminAccountsOutput: Swift.Sendable {
     public init(
         adminAccounts: [Macie2ClientTypes.AdminAccount]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.adminAccounts = adminAccounts
         self.nextToken = nextToken
     }
@@ -8078,8 +7863,7 @@ public struct ListResourceProfileArtifactsInput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.resourceArn = resourceArn
     }
@@ -8094,8 +7878,7 @@ public struct ListResourceProfileArtifactsOutput: Swift.Sendable {
     public init(
         artifacts: [Macie2ClientTypes.ResourceProfileArtifact]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.artifacts = artifacts
         self.nextToken = nextToken
     }
@@ -8114,8 +7897,7 @@ public struct ListResourceProfileDetectionsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.resourceArn = resourceArn
@@ -8131,8 +7913,7 @@ public struct ListResourceProfileDetectionsOutput: Swift.Sendable {
     public init(
         detections: [Macie2ClientTypes.Detection]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.detections = detections
         self.nextToken = nextToken
     }
@@ -8147,8 +7928,7 @@ public struct ListSensitivityInspectionTemplatesInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -8163,8 +7943,7 @@ public struct ListSensitivityInspectionTemplatesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         sensitivityInspectionTemplates: [Macie2ClientTypes.SensitivityInspectionTemplatesEntry]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.sensitivityInspectionTemplates = sensitivityInspectionTemplates
     }
@@ -8177,8 +7956,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -8189,8 +7967,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -8202,8 +7979,7 @@ public struct PutClassificationExportConfigurationInput: Swift.Sendable {
 
     public init(
         configuration: Macie2ClientTypes.ClassificationExportConfiguration? = nil
-    )
-    {
+    ) {
         self.configuration = configuration
     }
 }
@@ -8214,8 +7990,7 @@ public struct PutClassificationExportConfigurationOutput: Swift.Sendable {
 
     public init(
         configuration: Macie2ClientTypes.ClassificationExportConfiguration? = nil
-    )
-    {
+    ) {
         self.configuration = configuration
     }
 }
@@ -8229,8 +8004,7 @@ public struct PutFindingsPublicationConfigurationInput: Swift.Sendable {
     public init(
         clientToken: Swift.String? = nil,
         securityHubConfiguration: Macie2ClientTypes.SecurityHubConfiguration? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.securityHubConfiguration = securityHubConfiguration
     }
@@ -8250,8 +8024,7 @@ extension Macie2ClientTypes {
 
         public init(
             and: [Macie2ClientTypes.SearchResourcesCriteria]? = nil
-        )
-        {
+        ) {
             self.and = and
         }
     }
@@ -8269,8 +8042,7 @@ extension Macie2ClientTypes {
         public init(
             excludes: Macie2ClientTypes.SearchResourcesCriteriaBlock? = nil,
             includes: Macie2ClientTypes.SearchResourcesCriteriaBlock? = nil
-        )
-        {
+        ) {
             self.excludes = excludes
             self.includes = includes
         }
@@ -8325,8 +8097,7 @@ extension Macie2ClientTypes {
         public init(
             attributeName: Macie2ClientTypes.SearchResourcesSortAttributeName? = nil,
             orderBy: Macie2ClientTypes.OrderBy? = nil
-        )
-        {
+        ) {
             self.attributeName = attributeName
             self.orderBy = orderBy
         }
@@ -8348,8 +8119,7 @@ public struct SearchResourcesInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         sortCriteria: Macie2ClientTypes.SearchResourcesSortCriteria? = nil
-    )
-    {
+    ) {
         self.bucketCriteria = bucketCriteria
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -8366,8 +8136,7 @@ public struct SearchResourcesOutput: Swift.Sendable {
     public init(
         matchingResources: [Macie2ClientTypes.MatchingResource]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.matchingResources = matchingResources
         self.nextToken = nextToken
     }
@@ -8384,8 +8153,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -8416,8 +8184,7 @@ public struct TestCustomDataIdentifierInput: Swift.Sendable {
         maximumMatchDistance: Swift.Int? = nil,
         regex: Swift.String? = nil,
         sampleText: Swift.String? = nil
-    )
-    {
+    ) {
         self.ignoreWords = ignoreWords
         self.keywords = keywords
         self.maximumMatchDistance = maximumMatchDistance
@@ -8432,8 +8199,7 @@ public struct TestCustomDataIdentifierOutput: Swift.Sendable {
 
     public init(
         matchCount: Swift.Int? = nil
-    )
-    {
+    ) {
         self.matchCount = matchCount
     }
 }
@@ -8449,8 +8215,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -8479,8 +8244,7 @@ public struct UpdateAllowListInput: Swift.Sendable {
         description: Swift.String? = nil,
         id: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.criteria = criteria
         self.description = description
         self.id = id
@@ -8497,8 +8261,7 @@ public struct UpdateAllowListOutput: Swift.Sendable {
     public init(
         arn: Swift.String? = nil,
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.id = id
     }
@@ -8514,8 +8277,7 @@ public struct UpdateAutomatedDiscoveryConfigurationInput: Swift.Sendable {
     public init(
         autoEnableOrganizationMembers: Macie2ClientTypes.AutoEnableMode? = nil,
         status: Macie2ClientTypes.AutomatedDiscoveryStatus? = nil
-    )
-    {
+    ) {
         self.autoEnableOrganizationMembers = autoEnableOrganizationMembers
         self.status = status
     }
@@ -8543,8 +8305,7 @@ public struct UpdateClassificationJobInput: Swift.Sendable {
     public init(
         jobId: Swift.String? = nil,
         jobStatus: Macie2ClientTypes.JobStatus? = nil
-    )
-    {
+    ) {
         self.jobId = jobId
         self.jobStatus = jobStatus
     }
@@ -8559,7 +8320,7 @@ extension Macie2ClientTypes {
 
     /// Specifies S3 buckets to add or remove from the exclusion list defined by the classification scope for an Amazon Macie account.
     public struct S3ClassificationScopeExclusionUpdate: Swift.Sendable {
-        /// Depending on the value specified for the update operation (ClassificationScopeUpdateOperation), an array of strings that: lists the names of buckets to add or remove from the list, or specifies a new set of bucket names that overwrites all existing names in the list. Each string must be the full name of an S3 bucket. Values are case sensitive.
+        /// Depending on the value specified for the update operation (ClassificationScopeUpdateOperation), an array of strings that: lists the names of buckets to add or remove from the list, or specifies a new set of bucket names that overwrites all existing names in the list. Each string must be the full name of an existing S3 bucket. Values are case sensitive.
         /// This member is required.
         public var bucketNames: [Swift.String]?
         /// Specifies how to apply the changes to the exclusion list. Valid values are:
@@ -8575,8 +8336,7 @@ extension Macie2ClientTypes {
         public init(
             bucketNames: [Swift.String]? = nil,
             operation: Macie2ClientTypes.ClassificationScopeUpdateOperation? = nil
-        )
-        {
+        ) {
             self.bucketNames = bucketNames
             self.operation = operation
         }
@@ -8593,8 +8353,7 @@ extension Macie2ClientTypes {
 
         public init(
             excludes: Macie2ClientTypes.S3ClassificationScopeExclusionUpdate? = nil
-        )
-        {
+        ) {
             self.excludes = excludes
         }
     }
@@ -8610,8 +8369,7 @@ public struct UpdateClassificationScopeInput: Swift.Sendable {
     public init(
         id: Swift.String? = nil,
         s3: Macie2ClientTypes.S3ClassificationScopeUpdate? = nil
-    )
-    {
+    ) {
         self.id = id
         self.s3 = s3
     }
@@ -8647,8 +8405,7 @@ public struct UpdateFindingsFilterInput: Swift.Sendable {
         id: Swift.String? = nil,
         name: Swift.String? = nil,
         position: Swift.Int? = nil
-    )
-    {
+    ) {
         self.action = action
         self.clientToken = clientToken
         self.description = description
@@ -8668,8 +8425,7 @@ public struct UpdateFindingsFilterOutput: Swift.Sendable {
     public init(
         arn: Swift.String? = nil,
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.id = id
     }
@@ -8684,8 +8440,7 @@ public struct UpdateMacieSessionInput: Swift.Sendable {
     public init(
         findingPublishingFrequency: Macie2ClientTypes.FindingPublishingFrequency? = nil,
         status: Macie2ClientTypes.MacieStatus? = nil
-    )
-    {
+    ) {
         self.findingPublishingFrequency = findingPublishingFrequency
         self.status = status
     }
@@ -8707,8 +8462,7 @@ public struct UpdateMemberSessionInput: Swift.Sendable {
     public init(
         id: Swift.String? = nil,
         status: Macie2ClientTypes.MacieStatus? = nil
-    )
-    {
+    ) {
         self.id = id
         self.status = status
     }
@@ -8726,8 +8480,7 @@ public struct UpdateOrganizationConfigurationInput: Swift.Sendable {
 
     public init(
         autoEnable: Swift.Bool? = nil
-    )
-    {
+    ) {
         self.autoEnable = autoEnable
     }
 }
@@ -8747,8 +8500,7 @@ public struct UpdateResourceProfileInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         sensitivityScoreOverride: Swift.Int? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.sensitivityScoreOverride = sensitivityScoreOverride
     }
@@ -8763,14 +8515,13 @@ public struct UpdateResourceProfileDetectionsInput: Swift.Sendable {
     /// The Amazon Resource Name (ARN) of the S3 bucket that the request applies to.
     /// This member is required.
     public var resourceArn: Swift.String?
-    /// An array of objects, one for each custom data identifier or managed data identifier that detected the type of sensitive data to start excluding or including in the bucket's score. To start including all sensitive data types in the score, don't specify any values for this array.
+    /// An array of objects, one for each custom data identifier or managed data identifier that detected a type of sensitive data to exclude from the bucket's score. To include all sensitive data types in the score, don't specify any values for this array.
     public var suppressDataIdentifiers: [Macie2ClientTypes.SuppressDataIdentifier]?
 
     public init(
         resourceArn: Swift.String? = nil,
         suppressDataIdentifiers: [Macie2ClientTypes.SuppressDataIdentifier]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.suppressDataIdentifiers = suppressDataIdentifiers
     }
@@ -8783,7 +8534,7 @@ public struct UpdateResourceProfileDetectionsOutput: Swift.Sendable {
 
 extension Macie2ClientTypes {
 
-    /// Specifies the access method and settings to use when retrieving occurrences of sensitive data reported by findings. If your request specifies an Identity and Access Management (IAM) role to assume, Amazon Macie verifies that the role exists and the attached policies are configured correctly. If there's an issue, Macie returns an error. For information about addressing the issue, see [Configuration options and requirements for retrieving sensitive data samples](https://docs.aws.amazon.com/macie/latest/user/findings-retrieve-sd-options.html) in the Amazon Macie User Guide.
+    /// Specifies the access method and settings to use when retrieving occurrences of sensitive data reported by findings. If your request specifies an Identity and Access Management (IAM) role to assume, Amazon Macie verifies that the role exists and the attached policies are configured correctly. If there's an issue, Macie returns an error. For information about addressing the issue, see [Configuration options for retrieving sensitive data samples](https://docs.aws.amazon.com/macie/latest/user/findings-retrieve-sd-options.html) in the Amazon Macie User Guide.
     public struct UpdateRetrievalConfiguration: Swift.Sendable {
         /// The access method to use when retrieving sensitive data from affected S3 objects. Valid values are: ASSUME_ROLE, assume an IAM role that is in the affected Amazon Web Services account and delegates access to Amazon Macie; and, CALLER_CREDENTIALS, use the credentials of the IAM user who requests the sensitive data. If you specify ASSUME_ROLE, also specify the name of an existing IAM role for Macie to assume (roleName). If you change this value from ASSUME_ROLE to CALLER_CREDENTIALS for an existing configuration, Macie permanently deletes the external ID and role name currently specified for the configuration. These settings can't be recovered after they're deleted.
         /// This member is required.
@@ -8794,8 +8545,7 @@ extension Macie2ClientTypes {
         public init(
             retrievalMode: Macie2ClientTypes.RetrievalMode? = nil,
             roleName: Swift.String? = nil
-        )
-        {
+        ) {
             self.retrievalMode = retrievalMode
             self.roleName = roleName
         }
@@ -8812,8 +8562,7 @@ public struct UpdateRevealConfigurationInput: Swift.Sendable {
     public init(
         configuration: Macie2ClientTypes.RevealConfiguration? = nil,
         retrievalConfiguration: Macie2ClientTypes.UpdateRetrievalConfiguration? = nil
-    )
-    {
+    ) {
         self.configuration = configuration
         self.retrievalConfiguration = retrievalConfiguration
     }
@@ -8828,8 +8577,7 @@ public struct UpdateRevealConfigurationOutput: Swift.Sendable {
     public init(
         configuration: Macie2ClientTypes.RevealConfiguration? = nil,
         retrievalConfiguration: Macie2ClientTypes.RetrievalConfiguration? = nil
-    )
-    {
+    ) {
         self.configuration = configuration
         self.retrievalConfiguration = retrievalConfiguration
     }
@@ -8851,8 +8599,7 @@ public struct UpdateSensitivityInspectionTemplateInput: Swift.Sendable {
         excludes: Macie2ClientTypes.SensitivityInspectionTemplateExcludes? = nil,
         id: Swift.String? = nil,
         includes: Macie2ClientTypes.SensitivityInspectionTemplateIncludes? = nil
-    )
-    {
+    ) {
         self.description = description
         self.excludes = excludes
         self.id = id
@@ -11140,7 +10887,7 @@ enum AcceptInvitationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11160,7 +10907,7 @@ enum BatchGetCustomDataIdentifiersOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11180,7 +10927,7 @@ enum BatchUpdateAutomatedDiscoveryAccountsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11198,7 +10945,7 @@ enum CreateAllowListOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11218,7 +10965,7 @@ enum CreateClassificationJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11238,7 +10985,7 @@ enum CreateCustomDataIdentifierOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11258,7 +11005,7 @@ enum CreateFindingsFilterOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11278,7 +11025,7 @@ enum CreateInvitationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11298,7 +11045,7 @@ enum CreateMemberOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11318,7 +11065,7 @@ enum CreateSampleFindingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11338,7 +11085,7 @@ enum DeclineInvitationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11358,7 +11105,7 @@ enum DeleteAllowListOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11376,7 +11123,7 @@ enum DeleteCustomDataIdentifierOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11396,7 +11143,7 @@ enum DeleteFindingsFilterOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11416,7 +11163,7 @@ enum DeleteInvitationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11436,7 +11183,7 @@ enum DeleteMemberOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11456,7 +11203,7 @@ enum DescribeBucketsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11476,7 +11223,7 @@ enum DescribeClassificationJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11496,7 +11243,7 @@ enum DescribeOrganizationConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11516,7 +11263,7 @@ enum DisableMacieOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11536,7 +11283,7 @@ enum DisableOrganizationAdminAccountOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11556,7 +11303,7 @@ enum DisassociateFromAdministratorAccountOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11576,7 +11323,7 @@ enum DisassociateFromMasterAccountOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11596,7 +11343,7 @@ enum DisassociateMemberOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11616,7 +11363,7 @@ enum EnableMacieOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11636,7 +11383,7 @@ enum EnableOrganizationAdminAccountOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11656,7 +11403,7 @@ enum GetAdministratorAccountOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11676,7 +11423,7 @@ enum GetAllowListOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11694,7 +11441,7 @@ enum GetAutomatedDiscoveryConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11711,7 +11458,7 @@ enum GetBucketStatisticsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11731,7 +11478,7 @@ enum GetClassificationExportConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11751,7 +11498,7 @@ enum GetClassificationScopeOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11769,7 +11516,7 @@ enum GetCustomDataIdentifierOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11789,7 +11536,7 @@ enum GetFindingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11809,7 +11556,7 @@ enum GetFindingsFilterOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11829,7 +11576,7 @@ enum GetFindingsPublicationConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11849,7 +11596,7 @@ enum GetFindingStatisticsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11869,7 +11616,7 @@ enum GetInvitationsCountOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11889,7 +11636,7 @@ enum GetMacieSessionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11909,7 +11656,7 @@ enum GetMasterAccountOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11929,7 +11676,7 @@ enum GetMemberOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11949,7 +11696,7 @@ enum GetResourceProfileOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11968,7 +11715,7 @@ enum GetRevealConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -11985,7 +11732,7 @@ enum GetSensitiveDataOccurrencesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12004,7 +11751,7 @@ enum GetSensitiveDataOccurrencesAvailabilityOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12021,7 +11768,7 @@ enum GetSensitivityInspectionTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12039,7 +11786,7 @@ enum GetUsageStatisticsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12059,7 +11806,7 @@ enum GetUsageTotalsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12079,7 +11826,7 @@ enum ListAllowListsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12096,7 +11843,7 @@ enum ListAutomatedDiscoveryAccountsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12114,7 +11861,7 @@ enum ListClassificationJobsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12134,7 +11881,7 @@ enum ListClassificationScopesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12151,7 +11898,7 @@ enum ListCustomDataIdentifiersOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12171,7 +11918,7 @@ enum ListFindingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12191,7 +11938,7 @@ enum ListFindingsFiltersOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12211,7 +11958,7 @@ enum ListInvitationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12231,7 +11978,7 @@ enum ListManagedDataIdentifiersOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12244,7 +11991,7 @@ enum ListMembersOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12264,7 +12011,7 @@ enum ListOrganizationAdminAccountsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12284,7 +12031,7 @@ enum ListResourceProfileArtifactsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12302,7 +12049,7 @@ enum ListResourceProfileDetectionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12321,7 +12068,7 @@ enum ListSensitivityInspectionTemplatesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12339,7 +12086,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12352,7 +12099,7 @@ enum PutClassificationExportConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12372,7 +12119,7 @@ enum PutFindingsPublicationConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12392,7 +12139,7 @@ enum SearchResourcesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12412,7 +12159,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12425,7 +12172,7 @@ enum TestCustomDataIdentifierOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12445,7 +12192,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12458,7 +12205,7 @@ enum UpdateAllowListOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12476,7 +12223,7 @@ enum UpdateAutomatedDiscoveryConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12493,7 +12240,7 @@ enum UpdateClassificationJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12513,7 +12260,7 @@ enum UpdateClassificationScopeOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12531,7 +12278,7 @@ enum UpdateFindingsFilterOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12551,7 +12298,7 @@ enum UpdateMacieSessionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12571,7 +12318,7 @@ enum UpdateMemberSessionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12591,7 +12338,7 @@ enum UpdateOrganizationConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12611,7 +12358,7 @@ enum UpdateResourceProfileOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12630,7 +12377,7 @@ enum UpdateResourceProfileDetectionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12649,7 +12396,7 @@ enum UpdateRevealConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12666,7 +12413,7 @@ enum UpdateSensitivityInspectionTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -12679,22 +12426,9 @@ enum UpdateSensitivityInspectionTemplateOutputError {
     }
 }
 
-extension ResourceNotFoundException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
-        let reader = baseError.errorBodyReader
-        var value = ResourceNotFoundException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension AccessDeniedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
         let reader = baseError.errorBodyReader
         var value = AccessDeniedException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -12705,35 +12439,9 @@ extension AccessDeniedException {
     }
 }
 
-extension InternalServerException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
-        let reader = baseError.errorBodyReader
-        var value = InternalServerException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ValidationException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
-        let reader = baseError.errorBodyReader
-        var value = ValidationException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension ConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
         let reader = baseError.errorBodyReader
         var value = ConflictException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -12744,11 +12452,24 @@ extension ConflictException {
     }
 }
 
-extension ThrottlingException {
+extension InternalServerException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
         let reader = baseError.errorBodyReader
-        var value = ThrottlingException()
+        var value = InternalServerException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ResourceNotFoundException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+        let reader = baseError.errorBodyReader
+        var value = ResourceNotFoundException()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -12759,7 +12480,7 @@ extension ThrottlingException {
 
 extension ServiceQuotaExceededException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
         let reader = baseError.errorBodyReader
         var value = ServiceQuotaExceededException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -12770,15 +12491,204 @@ extension ServiceQuotaExceededException {
     }
 }
 
+extension ThrottlingException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
+        let reader = baseError.errorBodyReader
+        var value = ThrottlingException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ValidationException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
+        let reader = baseError.errorBodyReader
+        var value = ValidationException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension UnprocessableEntityException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> UnprocessableEntityException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> UnprocessableEntityException {
         let reader = baseError.errorBodyReader
         var value = UnprocessableEntityException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
+        return value
+    }
+}
+
+extension Macie2ClientTypes.AccessControlList {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.AccessControlList {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.AccessControlList()
+        value.allowsPublicReadAccess = try reader["allowsPublicReadAccess"].readIfPresent()
+        value.allowsPublicWriteAccess = try reader["allowsPublicWriteAccess"].readIfPresent()
+        return value
+    }
+}
+
+extension Macie2ClientTypes.AccountDetail {
+
+    static func write(value: Macie2ClientTypes.AccountDetail?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["accountId"].write(value.accountId)
+        try writer["email"].write(value.email)
+    }
+}
+
+extension Macie2ClientTypes.AccountLevelPermissions {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.AccountLevelPermissions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.AccountLevelPermissions()
+        value.blockPublicAccess = try reader["blockPublicAccess"].readIfPresent(with: Macie2ClientTypes.BlockPublicAccess.read(from:))
+        return value
+    }
+}
+
+extension Macie2ClientTypes.AdminAccount {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.AdminAccount {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.AdminAccount()
+        value.accountId = try reader["accountId"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        return value
+    }
+}
+
+extension Macie2ClientTypes.AllowListCriteria {
+
+    static func write(value: Macie2ClientTypes.AllowListCriteria?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["regex"].write(value.regex)
+        try writer["s3WordsList"].write(value.s3WordsList, with: Macie2ClientTypes.S3WordsList.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.AllowListCriteria {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.AllowListCriteria()
+        value.regex = try reader["regex"].readIfPresent()
+        value.s3WordsList = try reader["s3WordsList"].readIfPresent(with: Macie2ClientTypes.S3WordsList.read(from:))
+        return value
+    }
+}
+
+extension Macie2ClientTypes.AllowListStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.AllowListStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.AllowListStatus()
+        value.code = try reader["code"].readIfPresent() ?? .sdkUnknown("")
+        value.description = try reader["description"].readIfPresent()
+        return value
+    }
+}
+
+extension Macie2ClientTypes.AllowListSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.AllowListSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.AllowListSummary()
+        value.arn = try reader["arn"].readIfPresent()
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.description = try reader["description"].readIfPresent()
+        value.id = try reader["id"].readIfPresent()
+        value.name = try reader["name"].readIfPresent()
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
+    }
+}
+
+extension Macie2ClientTypes.ApiCallDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.ApiCallDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.ApiCallDetails()
+        value.api = try reader["api"].readIfPresent()
+        value.apiServiceName = try reader["apiServiceName"].readIfPresent()
+        value.firstSeen = try reader["firstSeen"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.lastSeen = try reader["lastSeen"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
+    }
+}
+
+extension Macie2ClientTypes.AssumedRole {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.AssumedRole {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.AssumedRole()
+        value.accessKeyId = try reader["accessKeyId"].readIfPresent()
+        value.accountId = try reader["accountId"].readIfPresent()
+        value.arn = try reader["arn"].readIfPresent()
+        value.principalId = try reader["principalId"].readIfPresent()
+        value.sessionContext = try reader["sessionContext"].readIfPresent(with: Macie2ClientTypes.SessionContext.read(from:))
+        return value
+    }
+}
+
+extension Macie2ClientTypes.AutomatedDiscoveryAccount {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.AutomatedDiscoveryAccount {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.AutomatedDiscoveryAccount()
+        value.accountId = try reader["accountId"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        return value
+    }
+}
+
+extension Macie2ClientTypes.AutomatedDiscoveryAccountUpdate {
+
+    static func write(value: Macie2ClientTypes.AutomatedDiscoveryAccountUpdate?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["accountId"].write(value.accountId)
+        try writer["status"].write(value.status)
+    }
+}
+
+extension Macie2ClientTypes.AutomatedDiscoveryAccountUpdateError {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.AutomatedDiscoveryAccountUpdateError {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.AutomatedDiscoveryAccountUpdateError()
+        value.accountId = try reader["accountId"].readIfPresent()
+        value.errorCode = try reader["errorCode"].readIfPresent()
+        return value
+    }
+}
+
+extension Macie2ClientTypes.AwsAccount {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.AwsAccount {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.AwsAccount()
+        value.accountId = try reader["accountId"].readIfPresent()
+        value.principalId = try reader["principalId"].readIfPresent()
+        return value
+    }
+}
+
+extension Macie2ClientTypes.AwsService {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.AwsService {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.AwsService()
+        value.invokedBy = try reader["invokedBy"].readIfPresent()
         return value
     }
 }
@@ -12798,25 +12708,92 @@ extension Macie2ClientTypes.BatchGetCustomDataIdentifierSummary {
     }
 }
 
-extension Macie2ClientTypes.AutomatedDiscoveryAccountUpdateError {
+extension Macie2ClientTypes.BlockPublicAccess {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.AutomatedDiscoveryAccountUpdateError {
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.BlockPublicAccess {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.AutomatedDiscoveryAccountUpdateError()
-        value.accountId = try reader["accountId"].readIfPresent()
-        value.errorCode = try reader["errorCode"].readIfPresent()
+        var value = Macie2ClientTypes.BlockPublicAccess()
+        value.blockPublicAcls = try reader["blockPublicAcls"].readIfPresent()
+        value.blockPublicPolicy = try reader["blockPublicPolicy"].readIfPresent()
+        value.ignorePublicAcls = try reader["ignorePublicAcls"].readIfPresent()
+        value.restrictPublicBuckets = try reader["restrictPublicBuckets"].readIfPresent()
         return value
     }
 }
 
-extension Macie2ClientTypes.UnprocessedAccount {
+extension Macie2ClientTypes.BucketCountByEffectivePermission {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.UnprocessedAccount {
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.BucketCountByEffectivePermission {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.UnprocessedAccount()
-        value.accountId = try reader["accountId"].readIfPresent()
-        value.errorCode = try reader["errorCode"].readIfPresent()
-        value.errorMessage = try reader["errorMessage"].readIfPresent()
+        var value = Macie2ClientTypes.BucketCountByEffectivePermission()
+        value.publiclyAccessible = try reader["publiclyAccessible"].readIfPresent()
+        value.publiclyReadable = try reader["publiclyReadable"].readIfPresent()
+        value.publiclyWritable = try reader["publiclyWritable"].readIfPresent()
+        value.unknown = try reader["unknown"].readIfPresent()
+        return value
+    }
+}
+
+extension Macie2ClientTypes.BucketCountByEncryptionType {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.BucketCountByEncryptionType {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.BucketCountByEncryptionType()
+        value.kmsManaged = try reader["kmsManaged"].readIfPresent()
+        value.s3Managed = try reader["s3Managed"].readIfPresent()
+        value.unencrypted = try reader["unencrypted"].readIfPresent()
+        value.unknown = try reader["unknown"].readIfPresent()
+        return value
+    }
+}
+
+extension Macie2ClientTypes.BucketCountBySharedAccessType {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.BucketCountBySharedAccessType {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.BucketCountBySharedAccessType()
+        value.external = try reader["external"].readIfPresent()
+        value.`internal` = try reader["internal"].readIfPresent()
+        value.notShared = try reader["notShared"].readIfPresent()
+        value.unknown = try reader["unknown"].readIfPresent()
+        return value
+    }
+}
+
+extension Macie2ClientTypes.BucketCountPolicyAllowsUnencryptedObjectUploads {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.BucketCountPolicyAllowsUnencryptedObjectUploads {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.BucketCountPolicyAllowsUnencryptedObjectUploads()
+        value.allowsUnencryptedObjectUploads = try reader["allowsUnencryptedObjectUploads"].readIfPresent()
+        value.deniesUnencryptedObjectUploads = try reader["deniesUnencryptedObjectUploads"].readIfPresent()
+        value.unknown = try reader["unknown"].readIfPresent()
+        return value
+    }
+}
+
+extension Macie2ClientTypes.BucketCriteriaAdditionalProperties {
+
+    static func write(value: Macie2ClientTypes.BucketCriteriaAdditionalProperties?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["eq"].writeList(value.eq, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["gt"].write(value.gt)
+        try writer["gte"].write(value.gte)
+        try writer["lt"].write(value.lt)
+        try writer["lte"].write(value.lte)
+        try writer["neq"].writeList(value.neq, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["prefix"].write(value.`prefix`)
+    }
+}
+
+extension Macie2ClientTypes.BucketLevelPermissions {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.BucketLevelPermissions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.BucketLevelPermissions()
+        value.accessControlList = try reader["accessControlList"].readIfPresent(with: Macie2ClientTypes.AccessControlList.read(from:))
+        value.blockPublicAccess = try reader["blockPublicAccess"].readIfPresent(with: Macie2ClientTypes.BlockPublicAccess.read(from:))
+        value.bucketPolicy = try reader["bucketPolicy"].readIfPresent(with: Macie2ClientTypes.BucketPolicy.read(from:))
         return value
     }
 }
@@ -12857,63 +12834,6 @@ extension Macie2ClientTypes.BucketMetadata {
     }
 }
 
-extension Macie2ClientTypes.ObjectLevelStatistics {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.ObjectLevelStatistics {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.ObjectLevelStatistics()
-        value.fileType = try reader["fileType"].readIfPresent()
-        value.storageClass = try reader["storageClass"].readIfPresent()
-        value.total = try reader["total"].readIfPresent()
-        return value
-    }
-}
-
-extension Macie2ClientTypes.KeyValuePair {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.KeyValuePair {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.KeyValuePair()
-        value.key = try reader["key"].readIfPresent()
-        value.value = try reader["value"].readIfPresent()
-        return value
-    }
-}
-
-extension Macie2ClientTypes.BucketServerSideEncryption {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.BucketServerSideEncryption {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.BucketServerSideEncryption()
-        value.kmsMasterKeyId = try reader["kmsMasterKeyId"].readIfPresent()
-        value.type = try reader["type"].readIfPresent()
-        return value
-    }
-}
-
-extension Macie2ClientTypes.ReplicationDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.ReplicationDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.ReplicationDetails()
-        value.replicated = try reader["replicated"].readIfPresent()
-        value.replicatedExternally = try reader["replicatedExternally"].readIfPresent()
-        value.replicationAccounts = try reader["replicationAccounts"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension Macie2ClientTypes.BucketPublicAccess {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.BucketPublicAccess {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.BucketPublicAccess()
-        value.effectivePermission = try reader["effectivePermission"].readIfPresent()
-        value.permissionConfiguration = try reader["permissionConfiguration"].readIfPresent(with: Macie2ClientTypes.BucketPermissionConfiguration.read(from:))
-        return value
-    }
-}
-
 extension Macie2ClientTypes.BucketPermissionConfiguration {
 
     static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.BucketPermissionConfiguration {
@@ -12921,18 +12841,6 @@ extension Macie2ClientTypes.BucketPermissionConfiguration {
         var value = Macie2ClientTypes.BucketPermissionConfiguration()
         value.accountLevelPermissions = try reader["accountLevelPermissions"].readIfPresent(with: Macie2ClientTypes.AccountLevelPermissions.read(from:))
         value.bucketLevelPermissions = try reader["bucketLevelPermissions"].readIfPresent(with: Macie2ClientTypes.BucketLevelPermissions.read(from:))
-        return value
-    }
-}
-
-extension Macie2ClientTypes.BucketLevelPermissions {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.BucketLevelPermissions {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.BucketLevelPermissions()
-        value.accessControlList = try reader["accessControlList"].readIfPresent(with: Macie2ClientTypes.AccessControlList.read(from:))
-        value.blockPublicAccess = try reader["blockPublicAccess"].readIfPresent(with: Macie2ClientTypes.BlockPublicAccess.read(from:))
-        value.bucketPolicy = try reader["bucketPolicy"].readIfPresent(with: Macie2ClientTypes.BucketPolicy.read(from:))
         return value
     }
 }
@@ -12948,36 +12856,690 @@ extension Macie2ClientTypes.BucketPolicy {
     }
 }
 
-extension Macie2ClientTypes.BlockPublicAccess {
+extension Macie2ClientTypes.BucketPublicAccess {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.BlockPublicAccess {
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.BucketPublicAccess {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.BlockPublicAccess()
-        value.blockPublicAcls = try reader["blockPublicAcls"].readIfPresent()
-        value.blockPublicPolicy = try reader["blockPublicPolicy"].readIfPresent()
-        value.ignorePublicAcls = try reader["ignorePublicAcls"].readIfPresent()
-        value.restrictPublicBuckets = try reader["restrictPublicBuckets"].readIfPresent()
+        var value = Macie2ClientTypes.BucketPublicAccess()
+        value.effectivePermission = try reader["effectivePermission"].readIfPresent()
+        value.permissionConfiguration = try reader["permissionConfiguration"].readIfPresent(with: Macie2ClientTypes.BucketPermissionConfiguration.read(from:))
         return value
     }
 }
 
-extension Macie2ClientTypes.AccessControlList {
+extension Macie2ClientTypes.BucketServerSideEncryption {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.AccessControlList {
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.BucketServerSideEncryption {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.AccessControlList()
-        value.allowsPublicReadAccess = try reader["allowsPublicReadAccess"].readIfPresent()
-        value.allowsPublicWriteAccess = try reader["allowsPublicWriteAccess"].readIfPresent()
+        var value = Macie2ClientTypes.BucketServerSideEncryption()
+        value.kmsMasterKeyId = try reader["kmsMasterKeyId"].readIfPresent()
+        value.type = try reader["type"].readIfPresent()
         return value
     }
 }
 
-extension Macie2ClientTypes.AccountLevelPermissions {
+extension Macie2ClientTypes.BucketSortCriteria {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.AccountLevelPermissions {
+    static func write(value: Macie2ClientTypes.BucketSortCriteria?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["attributeName"].write(value.attributeName)
+        try writer["orderBy"].write(value.orderBy)
+    }
+}
+
+extension Macie2ClientTypes.BucketStatisticsBySensitivity {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.BucketStatisticsBySensitivity {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.AccountLevelPermissions()
-        value.blockPublicAccess = try reader["blockPublicAccess"].readIfPresent(with: Macie2ClientTypes.BlockPublicAccess.read(from:))
+        var value = Macie2ClientTypes.BucketStatisticsBySensitivity()
+        value.classificationError = try reader["classificationError"].readIfPresent(with: Macie2ClientTypes.SensitivityAggregations.read(from:))
+        value.notClassified = try reader["notClassified"].readIfPresent(with: Macie2ClientTypes.SensitivityAggregations.read(from:))
+        value.notSensitive = try reader["notSensitive"].readIfPresent(with: Macie2ClientTypes.SensitivityAggregations.read(from:))
+        value.sensitive = try reader["sensitive"].readIfPresent(with: Macie2ClientTypes.SensitivityAggregations.read(from:))
+        return value
+    }
+}
+
+extension Macie2ClientTypes.Cell {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.Cell {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.Cell()
+        value.cellReference = try reader["cellReference"].readIfPresent()
+        value.column = try reader["column"].readIfPresent()
+        value.columnName = try reader["columnName"].readIfPresent()
+        value.row = try reader["row"].readIfPresent()
+        return value
+    }
+}
+
+extension Macie2ClientTypes.ClassificationDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.ClassificationDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.ClassificationDetails()
+        value.detailedResultsLocation = try reader["detailedResultsLocation"].readIfPresent()
+        value.jobArn = try reader["jobArn"].readIfPresent()
+        value.jobId = try reader["jobId"].readIfPresent()
+        value.originType = try reader["originType"].readIfPresent()
+        value.result = try reader["result"].readIfPresent(with: Macie2ClientTypes.ClassificationResult.read(from:))
+        return value
+    }
+}
+
+extension Macie2ClientTypes.ClassificationExportConfiguration {
+
+    static func write(value: Macie2ClientTypes.ClassificationExportConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["s3Destination"].write(value.s3Destination, with: Macie2ClientTypes.S3Destination.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.ClassificationExportConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.ClassificationExportConfiguration()
+        value.s3Destination = try reader["s3Destination"].readIfPresent(with: Macie2ClientTypes.S3Destination.read(from:))
+        return value
+    }
+}
+
+extension Macie2ClientTypes.ClassificationResult {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.ClassificationResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.ClassificationResult()
+        value.additionalOccurrences = try reader["additionalOccurrences"].readIfPresent()
+        value.customDataIdentifiers = try reader["customDataIdentifiers"].readIfPresent(with: Macie2ClientTypes.CustomDataIdentifiers.read(from:))
+        value.mimeType = try reader["mimeType"].readIfPresent()
+        value.sensitiveData = try reader["sensitiveData"].readListIfPresent(memberReadingClosure: Macie2ClientTypes.SensitiveDataItem.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.sizeClassified = try reader["sizeClassified"].readIfPresent()
+        value.status = try reader["status"].readIfPresent(with: Macie2ClientTypes.ClassificationResultStatus.read(from:))
+        return value
+    }
+}
+
+extension Macie2ClientTypes.ClassificationResultStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.ClassificationResultStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.ClassificationResultStatus()
+        value.code = try reader["code"].readIfPresent()
+        value.reason = try reader["reason"].readIfPresent()
+        return value
+    }
+}
+
+extension Macie2ClientTypes.ClassificationScopeSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.ClassificationScopeSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.ClassificationScopeSummary()
+        value.id = try reader["id"].readIfPresent()
+        value.name = try reader["name"].readIfPresent()
+        return value
+    }
+}
+
+extension Macie2ClientTypes.CriteriaBlockForJob {
+
+    static func write(value: Macie2ClientTypes.CriteriaBlockForJob?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["and"].writeList(value.and, memberWritingClosure: Macie2ClientTypes.CriteriaForJob.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.CriteriaBlockForJob {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.CriteriaBlockForJob()
+        value.and = try reader["and"].readListIfPresent(memberReadingClosure: Macie2ClientTypes.CriteriaForJob.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension Macie2ClientTypes.CriteriaForJob {
+
+    static func write(value: Macie2ClientTypes.CriteriaForJob?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["simpleCriterion"].write(value.simpleCriterion, with: Macie2ClientTypes.SimpleCriterionForJob.write(value:to:))
+        try writer["tagCriterion"].write(value.tagCriterion, with: Macie2ClientTypes.TagCriterionForJob.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.CriteriaForJob {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.CriteriaForJob()
+        value.simpleCriterion = try reader["simpleCriterion"].readIfPresent(with: Macie2ClientTypes.SimpleCriterionForJob.read(from:))
+        value.tagCriterion = try reader["tagCriterion"].readIfPresent(with: Macie2ClientTypes.TagCriterionForJob.read(from:))
+        return value
+    }
+}
+
+extension Macie2ClientTypes.CriterionAdditionalProperties {
+
+    static func write(value: Macie2ClientTypes.CriterionAdditionalProperties?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["eq"].writeList(value.eq, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["eqExactMatch"].writeList(value.eqExactMatch, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["gt"].write(value.gt)
+        try writer["gte"].write(value.gte)
+        try writer["lt"].write(value.lt)
+        try writer["lte"].write(value.lte)
+        try writer["neq"].writeList(value.neq, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.CriterionAdditionalProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.CriterionAdditionalProperties()
+        value.eq = try reader["eq"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.eqExactMatch = try reader["eqExactMatch"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.gt = try reader["gt"].readIfPresent()
+        value.gte = try reader["gte"].readIfPresent()
+        value.lt = try reader["lt"].readIfPresent()
+        value.lte = try reader["lte"].readIfPresent()
+        value.neq = try reader["neq"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension Macie2ClientTypes.CustomDataIdentifiers {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.CustomDataIdentifiers {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.CustomDataIdentifiers()
+        value.detections = try reader["detections"].readListIfPresent(memberReadingClosure: Macie2ClientTypes.CustomDetection.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.totalCount = try reader["totalCount"].readIfPresent()
+        return value
+    }
+}
+
+extension Macie2ClientTypes.CustomDataIdentifierSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.CustomDataIdentifierSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.CustomDataIdentifierSummary()
+        value.arn = try reader["arn"].readIfPresent()
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.description = try reader["description"].readIfPresent()
+        value.id = try reader["id"].readIfPresent()
+        value.name = try reader["name"].readIfPresent()
+        return value
+    }
+}
+
+extension Macie2ClientTypes.CustomDetection {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.CustomDetection {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.CustomDetection()
+        value.arn = try reader["arn"].readIfPresent()
+        value.count = try reader["count"].readIfPresent()
+        value.name = try reader["name"].readIfPresent()
+        value.occurrences = try reader["occurrences"].readIfPresent(with: Macie2ClientTypes.Occurrences.read(from:))
+        return value
+    }
+}
+
+extension Macie2ClientTypes.DailySchedule {
+
+    static func write(value: Macie2ClientTypes.DailySchedule?, to writer: SmithyJSON.Writer) throws {
+        guard value != nil else { return }
+        _ = writer[""]  // create an empty structure
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.DailySchedule {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        return Macie2ClientTypes.DailySchedule()
+    }
+}
+
+extension Macie2ClientTypes.DefaultDetection {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.DefaultDetection {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.DefaultDetection()
+        value.count = try reader["count"].readIfPresent()
+        value.occurrences = try reader["occurrences"].readIfPresent(with: Macie2ClientTypes.Occurrences.read(from:))
+        value.type = try reader["type"].readIfPresent()
+        return value
+    }
+}
+
+extension Macie2ClientTypes.DetectedDataDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.DetectedDataDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.DetectedDataDetails()
+        value.value = try reader["value"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension Macie2ClientTypes.Detection {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.Detection {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.Detection()
+        value.arn = try reader["arn"].readIfPresent()
+        value.count = try reader["count"].readIfPresent()
+        value.id = try reader["id"].readIfPresent()
+        value.name = try reader["name"].readIfPresent()
+        value.suppressed = try reader["suppressed"].readIfPresent()
+        value.type = try reader["type"].readIfPresent()
+        return value
+    }
+}
+
+extension Macie2ClientTypes.DomainDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.DomainDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.DomainDetails()
+        value.domainName = try reader["domainName"].readIfPresent()
+        return value
+    }
+}
+
+extension Macie2ClientTypes.FederatedUser {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.FederatedUser {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.FederatedUser()
+        value.accessKeyId = try reader["accessKeyId"].readIfPresent()
+        value.accountId = try reader["accountId"].readIfPresent()
+        value.arn = try reader["arn"].readIfPresent()
+        value.principalId = try reader["principalId"].readIfPresent()
+        value.sessionContext = try reader["sessionContext"].readIfPresent(with: Macie2ClientTypes.SessionContext.read(from:))
+        return value
+    }
+}
+
+extension Macie2ClientTypes.Finding {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.Finding {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.Finding()
+        value.accountId = try reader["accountId"].readIfPresent()
+        value.archived = try reader["archived"].readIfPresent()
+        value.category = try reader["category"].readIfPresent()
+        value.classificationDetails = try reader["classificationDetails"].readIfPresent(with: Macie2ClientTypes.ClassificationDetails.read(from:))
+        value.count = try reader["count"].readIfPresent()
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.description = try reader["description"].readIfPresent()
+        value.id = try reader["id"].readIfPresent()
+        value.partition = try reader["partition"].readIfPresent()
+        value.policyDetails = try reader["policyDetails"].readIfPresent(with: Macie2ClientTypes.PolicyDetails.read(from:))
+        value.region = try reader["region"].readIfPresent()
+        value.resourcesAffected = try reader["resourcesAffected"].readIfPresent(with: Macie2ClientTypes.ResourcesAffected.read(from:))
+        value.sample = try reader["sample"].readIfPresent()
+        value.schemaVersion = try reader["schemaVersion"].readIfPresent()
+        value.severity = try reader["severity"].readIfPresent(with: Macie2ClientTypes.Severity.read(from:))
+        value.title = try reader["title"].readIfPresent()
+        value.type = try reader["type"].readIfPresent()
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
+    }
+}
+
+extension Macie2ClientTypes.FindingAction {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.FindingAction {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.FindingAction()
+        value.actionType = try reader["actionType"].readIfPresent()
+        value.apiCallDetails = try reader["apiCallDetails"].readIfPresent(with: Macie2ClientTypes.ApiCallDetails.read(from:))
+        return value
+    }
+}
+
+extension Macie2ClientTypes.FindingActor {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.FindingActor {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.FindingActor()
+        value.domainDetails = try reader["domainDetails"].readIfPresent(with: Macie2ClientTypes.DomainDetails.read(from:))
+        value.ipAddressDetails = try reader["ipAddressDetails"].readIfPresent(with: Macie2ClientTypes.IpAddressDetails.read(from:))
+        value.userIdentity = try reader["userIdentity"].readIfPresent(with: Macie2ClientTypes.UserIdentity.read(from:))
+        return value
+    }
+}
+
+extension Macie2ClientTypes.FindingCriteria {
+
+    static func write(value: Macie2ClientTypes.FindingCriteria?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["criterion"].writeMap(value.criterion, valueWritingClosure: Macie2ClientTypes.CriterionAdditionalProperties.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.FindingCriteria {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.FindingCriteria()
+        value.criterion = try reader["criterion"].readMapIfPresent(valueReadingClosure: Macie2ClientTypes.CriterionAdditionalProperties.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension Macie2ClientTypes.FindingsFilterListItem {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.FindingsFilterListItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.FindingsFilterListItem()
+        value.action = try reader["action"].readIfPresent()
+        value.arn = try reader["arn"].readIfPresent()
+        value.id = try reader["id"].readIfPresent()
+        value.name = try reader["name"].readIfPresent()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension Macie2ClientTypes.FindingStatisticsSortCriteria {
+
+    static func write(value: Macie2ClientTypes.FindingStatisticsSortCriteria?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["attributeName"].write(value.attributeName)
+        try writer["orderBy"].write(value.orderBy)
+    }
+}
+
+extension Macie2ClientTypes.GroupCount {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.GroupCount {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.GroupCount()
+        value.count = try reader["count"].readIfPresent()
+        value.groupKey = try reader["groupKey"].readIfPresent()
+        return value
+    }
+}
+
+extension Macie2ClientTypes.IamUser {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.IamUser {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.IamUser()
+        value.accountId = try reader["accountId"].readIfPresent()
+        value.arn = try reader["arn"].readIfPresent()
+        value.principalId = try reader["principalId"].readIfPresent()
+        value.userName = try reader["userName"].readIfPresent()
+        return value
+    }
+}
+
+extension Macie2ClientTypes.Invitation {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.Invitation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.Invitation()
+        value.accountId = try reader["accountId"].readIfPresent()
+        value.invitationId = try reader["invitationId"].readIfPresent()
+        value.invitedAt = try reader["invitedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.relationshipStatus = try reader["relationshipStatus"].readIfPresent()
+        return value
+    }
+}
+
+extension Macie2ClientTypes.IpAddressDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.IpAddressDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.IpAddressDetails()
+        value.ipAddressV4 = try reader["ipAddressV4"].readIfPresent()
+        value.ipCity = try reader["ipCity"].readIfPresent(with: Macie2ClientTypes.IpCity.read(from:))
+        value.ipCountry = try reader["ipCountry"].readIfPresent(with: Macie2ClientTypes.IpCountry.read(from:))
+        value.ipGeoLocation = try reader["ipGeoLocation"].readIfPresent(with: Macie2ClientTypes.IpGeoLocation.read(from:))
+        value.ipOwner = try reader["ipOwner"].readIfPresent(with: Macie2ClientTypes.IpOwner.read(from:))
+        return value
+    }
+}
+
+extension Macie2ClientTypes.IpCity {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.IpCity {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.IpCity()
+        value.name = try reader["name"].readIfPresent()
+        return value
+    }
+}
+
+extension Macie2ClientTypes.IpCountry {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.IpCountry {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.IpCountry()
+        value.code = try reader["code"].readIfPresent()
+        value.name = try reader["name"].readIfPresent()
+        return value
+    }
+}
+
+extension Macie2ClientTypes.IpGeoLocation {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.IpGeoLocation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.IpGeoLocation()
+        value.lat = try reader["lat"].readIfPresent()
+        value.lon = try reader["lon"].readIfPresent()
+        return value
+    }
+}
+
+extension Macie2ClientTypes.IpOwner {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.IpOwner {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.IpOwner()
+        value.asn = try reader["asn"].readIfPresent()
+        value.asnOrg = try reader["asnOrg"].readIfPresent()
+        value.isp = try reader["isp"].readIfPresent()
+        value.org = try reader["org"].readIfPresent()
+        return value
+    }
+}
+
+extension Macie2ClientTypes.JobDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.JobDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.JobDetails()
+        value.isDefinedInJob = try reader["isDefinedInJob"].readIfPresent()
+        value.isMonitoredByJob = try reader["isMonitoredByJob"].readIfPresent()
+        value.lastJobId = try reader["lastJobId"].readIfPresent()
+        value.lastJobRunTime = try reader["lastJobRunTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
+    }
+}
+
+extension Macie2ClientTypes.JobScheduleFrequency {
+
+    static func write(value: Macie2ClientTypes.JobScheduleFrequency?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["dailySchedule"].write(value.dailySchedule, with: Macie2ClientTypes.DailySchedule.write(value:to:))
+        try writer["monthlySchedule"].write(value.monthlySchedule, with: Macie2ClientTypes.MonthlySchedule.write(value:to:))
+        try writer["weeklySchedule"].write(value.weeklySchedule, with: Macie2ClientTypes.WeeklySchedule.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.JobScheduleFrequency {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.JobScheduleFrequency()
+        value.dailySchedule = try reader["dailySchedule"].readIfPresent(with: Macie2ClientTypes.DailySchedule.read(from:))
+        value.monthlySchedule = try reader["monthlySchedule"].readIfPresent(with: Macie2ClientTypes.MonthlySchedule.read(from:))
+        value.weeklySchedule = try reader["weeklySchedule"].readIfPresent(with: Macie2ClientTypes.WeeklySchedule.read(from:))
+        return value
+    }
+}
+
+extension Macie2ClientTypes.JobScopeTerm {
+
+    static func write(value: Macie2ClientTypes.JobScopeTerm?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["simpleScopeTerm"].write(value.simpleScopeTerm, with: Macie2ClientTypes.SimpleScopeTerm.write(value:to:))
+        try writer["tagScopeTerm"].write(value.tagScopeTerm, with: Macie2ClientTypes.TagScopeTerm.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.JobScopeTerm {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.JobScopeTerm()
+        value.simpleScopeTerm = try reader["simpleScopeTerm"].readIfPresent(with: Macie2ClientTypes.SimpleScopeTerm.read(from:))
+        value.tagScopeTerm = try reader["tagScopeTerm"].readIfPresent(with: Macie2ClientTypes.TagScopeTerm.read(from:))
+        return value
+    }
+}
+
+extension Macie2ClientTypes.JobScopingBlock {
+
+    static func write(value: Macie2ClientTypes.JobScopingBlock?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["and"].writeList(value.and, memberWritingClosure: Macie2ClientTypes.JobScopeTerm.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.JobScopingBlock {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.JobScopingBlock()
+        value.and = try reader["and"].readListIfPresent(memberReadingClosure: Macie2ClientTypes.JobScopeTerm.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension Macie2ClientTypes.JobSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.JobSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.JobSummary()
+        value.bucketCriteria = try reader["bucketCriteria"].readIfPresent(with: Macie2ClientTypes.S3BucketCriteriaForJob.read(from:))
+        value.bucketDefinitions = try reader["bucketDefinitions"].readListIfPresent(memberReadingClosure: Macie2ClientTypes.S3BucketDefinitionForJob.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.jobId = try reader["jobId"].readIfPresent()
+        value.jobStatus = try reader["jobStatus"].readIfPresent()
+        value.jobType = try reader["jobType"].readIfPresent()
+        value.lastRunErrorStatus = try reader["lastRunErrorStatus"].readIfPresent(with: Macie2ClientTypes.LastRunErrorStatus.read(from:))
+        value.name = try reader["name"].readIfPresent()
+        value.userPausedDetails = try reader["userPausedDetails"].readIfPresent(with: Macie2ClientTypes.UserPausedDetails.read(from:))
+        return value
+    }
+}
+
+extension Macie2ClientTypes.KeyValuePair {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.KeyValuePair {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.KeyValuePair()
+        value.key = try reader["key"].readIfPresent()
+        value.value = try reader["value"].readIfPresent()
+        return value
+    }
+}
+
+extension Macie2ClientTypes.LastRunErrorStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.LastRunErrorStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.LastRunErrorStatus()
+        value.code = try reader["code"].readIfPresent()
+        return value
+    }
+}
+
+extension Macie2ClientTypes.ListJobsFilterCriteria {
+
+    static func write(value: Macie2ClientTypes.ListJobsFilterCriteria?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["excludes"].writeList(value.excludes, memberWritingClosure: Macie2ClientTypes.ListJobsFilterTerm.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["includes"].writeList(value.includes, memberWritingClosure: Macie2ClientTypes.ListJobsFilterTerm.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension Macie2ClientTypes.ListJobsFilterTerm {
+
+    static func write(value: Macie2ClientTypes.ListJobsFilterTerm?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["comparator"].write(value.comparator)
+        try writer["key"].write(value.key)
+        try writer["values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension Macie2ClientTypes.ListJobsSortCriteria {
+
+    static func write(value: Macie2ClientTypes.ListJobsSortCriteria?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["attributeName"].write(value.attributeName)
+        try writer["orderBy"].write(value.orderBy)
+    }
+}
+
+extension Macie2ClientTypes.ManagedDataIdentifierSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.ManagedDataIdentifierSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.ManagedDataIdentifierSummary()
+        value.category = try reader["category"].readIfPresent()
+        value.id = try reader["id"].readIfPresent()
+        return value
+    }
+}
+
+extension Macie2ClientTypes.MatchingBucket {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.MatchingBucket {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.MatchingBucket()
+        value.accountId = try reader["accountId"].readIfPresent()
+        value.automatedDiscoveryMonitoringStatus = try reader["automatedDiscoveryMonitoringStatus"].readIfPresent()
+        value.bucketName = try reader["bucketName"].readIfPresent()
+        value.classifiableObjectCount = try reader["classifiableObjectCount"].readIfPresent()
+        value.classifiableSizeInBytes = try reader["classifiableSizeInBytes"].readIfPresent()
+        value.errorCode = try reader["errorCode"].readIfPresent()
+        value.errorMessage = try reader["errorMessage"].readIfPresent()
+        value.jobDetails = try reader["jobDetails"].readIfPresent(with: Macie2ClientTypes.JobDetails.read(from:))
+        value.lastAutomatedDiscoveryTime = try reader["lastAutomatedDiscoveryTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.objectCount = try reader["objectCount"].readIfPresent()
+        value.objectCountByEncryptionType = try reader["objectCountByEncryptionType"].readIfPresent(with: Macie2ClientTypes.ObjectCountByEncryptionType.read(from:))
+        value.sensitivityScore = try reader["sensitivityScore"].readIfPresent()
+        value.sizeInBytes = try reader["sizeInBytes"].readIfPresent()
+        value.sizeInBytesCompressed = try reader["sizeInBytesCompressed"].readIfPresent()
+        value.unclassifiableObjectCount = try reader["unclassifiableObjectCount"].readIfPresent(with: Macie2ClientTypes.ObjectLevelStatistics.read(from:))
+        value.unclassifiableObjectSizeInBytes = try reader["unclassifiableObjectSizeInBytes"].readIfPresent(with: Macie2ClientTypes.ObjectLevelStatistics.read(from:))
+        return value
+    }
+}
+
+extension Macie2ClientTypes.MatchingResource {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.MatchingResource {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.MatchingResource()
+        value.matchingBucket = try reader["matchingBucket"].readIfPresent(with: Macie2ClientTypes.MatchingBucket.read(from:))
+        return value
+    }
+}
+
+extension Macie2ClientTypes.Member {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.Member {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.Member()
+        value.accountId = try reader["accountId"].readIfPresent()
+        value.administratorAccountId = try reader["administratorAccountId"].readIfPresent()
+        value.arn = try reader["arn"].readIfPresent()
+        value.email = try reader["email"].readIfPresent()
+        value.invitedAt = try reader["invitedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.masterAccountId = try reader["masterAccountId"].readIfPresent()
+        value.relationshipStatus = try reader["relationshipStatus"].readIfPresent()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
+    }
+}
+
+extension Macie2ClientTypes.MonthlySchedule {
+
+    static func write(value: Macie2ClientTypes.MonthlySchedule?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["dayOfMonth"].write(value.dayOfMonth)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.MonthlySchedule {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.MonthlySchedule()
+        value.dayOfMonth = try reader["dayOfMonth"].readIfPresent()
         return value
     }
 }
@@ -12996,25 +13558,276 @@ extension Macie2ClientTypes.ObjectCountByEncryptionType {
     }
 }
 
-extension Macie2ClientTypes.JobDetails {
+extension Macie2ClientTypes.ObjectLevelStatistics {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.JobDetails {
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.ObjectLevelStatistics {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.JobDetails()
-        value.isDefinedInJob = try reader["isDefinedInJob"].readIfPresent()
-        value.isMonitoredByJob = try reader["isMonitoredByJob"].readIfPresent()
-        value.lastJobId = try reader["lastJobId"].readIfPresent()
-        value.lastJobRunTime = try reader["lastJobRunTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        var value = Macie2ClientTypes.ObjectLevelStatistics()
+        value.fileType = try reader["fileType"].readIfPresent()
+        value.storageClass = try reader["storageClass"].readIfPresent()
+        value.total = try reader["total"].readIfPresent()
         return value
     }
 }
 
-extension Macie2ClientTypes.LastRunErrorStatus {
+extension Macie2ClientTypes.Occurrences {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.LastRunErrorStatus {
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.Occurrences {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.LastRunErrorStatus()
-        value.code = try reader["code"].readIfPresent()
+        var value = Macie2ClientTypes.Occurrences()
+        value.cells = try reader["cells"].readListIfPresent(memberReadingClosure: Macie2ClientTypes.Cell.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.lineRanges = try reader["lineRanges"].readListIfPresent(memberReadingClosure: Macie2ClientTypes.Range.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.offsetRanges = try reader["offsetRanges"].readListIfPresent(memberReadingClosure: Macie2ClientTypes.Range.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.pages = try reader["pages"].readListIfPresent(memberReadingClosure: Macie2ClientTypes.Page.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.records = try reader["records"].readListIfPresent(memberReadingClosure: Macie2ClientTypes.Record.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension Macie2ClientTypes.Page {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.Page {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.Page()
+        value.lineRange = try reader["lineRange"].readIfPresent(with: Macie2ClientTypes.Range.read(from:))
+        value.offsetRange = try reader["offsetRange"].readIfPresent(with: Macie2ClientTypes.Range.read(from:))
+        value.pageNumber = try reader["pageNumber"].readIfPresent()
+        return value
+    }
+}
+
+extension Macie2ClientTypes.PolicyDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.PolicyDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.PolicyDetails()
+        value.action = try reader["action"].readIfPresent(with: Macie2ClientTypes.FindingAction.read(from:))
+        value.actor = try reader["actor"].readIfPresent(with: Macie2ClientTypes.FindingActor.read(from:))
+        return value
+    }
+}
+
+extension Macie2ClientTypes.Range {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.Range {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.Range()
+        value.end = try reader["end"].readIfPresent()
+        value.start = try reader["start"].readIfPresent()
+        value.startColumn = try reader["startColumn"].readIfPresent()
+        return value
+    }
+}
+
+extension Macie2ClientTypes.Record {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.Record {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.Record()
+        value.jsonPath = try reader["jsonPath"].readIfPresent()
+        value.recordIndex = try reader["recordIndex"].readIfPresent()
+        return value
+    }
+}
+
+extension Macie2ClientTypes.ReplicationDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.ReplicationDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.ReplicationDetails()
+        value.replicated = try reader["replicated"].readIfPresent()
+        value.replicatedExternally = try reader["replicatedExternally"].readIfPresent()
+        value.replicationAccounts = try reader["replicationAccounts"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension Macie2ClientTypes.ResourceProfileArtifact {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.ResourceProfileArtifact {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.ResourceProfileArtifact()
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.classificationResultStatus = try reader["classificationResultStatus"].readIfPresent() ?? ""
+        value.sensitive = try reader["sensitive"].readIfPresent()
+        return value
+    }
+}
+
+extension Macie2ClientTypes.ResourcesAffected {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.ResourcesAffected {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.ResourcesAffected()
+        value.s3Bucket = try reader["s3Bucket"].readIfPresent(with: Macie2ClientTypes.S3Bucket.read(from:))
+        value.s3Object = try reader["s3Object"].readIfPresent(with: Macie2ClientTypes.S3Object.read(from:))
+        return value
+    }
+}
+
+extension Macie2ClientTypes.ResourceStatistics {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.ResourceStatistics {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.ResourceStatistics()
+        value.totalBytesClassified = try reader["totalBytesClassified"].readIfPresent()
+        value.totalDetections = try reader["totalDetections"].readIfPresent()
+        value.totalDetectionsSuppressed = try reader["totalDetectionsSuppressed"].readIfPresent()
+        value.totalItemsClassified = try reader["totalItemsClassified"].readIfPresent()
+        value.totalItemsSensitive = try reader["totalItemsSensitive"].readIfPresent()
+        value.totalItemsSkipped = try reader["totalItemsSkipped"].readIfPresent()
+        value.totalItemsSkippedInvalidEncryption = try reader["totalItemsSkippedInvalidEncryption"].readIfPresent()
+        value.totalItemsSkippedInvalidKms = try reader["totalItemsSkippedInvalidKms"].readIfPresent()
+        value.totalItemsSkippedPermissionDenied = try reader["totalItemsSkippedPermissionDenied"].readIfPresent()
+        return value
+    }
+}
+
+extension Macie2ClientTypes.RetrievalConfiguration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.RetrievalConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.RetrievalConfiguration()
+        value.externalId = try reader["externalId"].readIfPresent()
+        value.retrievalMode = try reader["retrievalMode"].readIfPresent() ?? .sdkUnknown("")
+        value.roleName = try reader["roleName"].readIfPresent()
+        return value
+    }
+}
+
+extension Macie2ClientTypes.RevealConfiguration {
+
+    static func write(value: Macie2ClientTypes.RevealConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["kmsKeyId"].write(value.kmsKeyId)
+        try writer["status"].write(value.status)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.RevealConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.RevealConfiguration()
+        value.kmsKeyId = try reader["kmsKeyId"].readIfPresent()
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension Macie2ClientTypes.S3Bucket {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.S3Bucket {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.S3Bucket()
+        value.allowsUnencryptedObjectUploads = try reader["allowsUnencryptedObjectUploads"].readIfPresent()
+        value.arn = try reader["arn"].readIfPresent()
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.defaultServerSideEncryption = try reader["defaultServerSideEncryption"].readIfPresent(with: Macie2ClientTypes.ServerSideEncryption.read(from:))
+        value.name = try reader["name"].readIfPresent()
+        value.owner = try reader["owner"].readIfPresent(with: Macie2ClientTypes.S3BucketOwner.read(from:))
+        value.publicAccess = try reader["publicAccess"].readIfPresent(with: Macie2ClientTypes.BucketPublicAccess.read(from:))
+        value.tags = try reader["tags"].readListIfPresent(memberReadingClosure: Macie2ClientTypes.KeyValuePair.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension Macie2ClientTypes.S3BucketCriteriaForJob {
+
+    static func write(value: Macie2ClientTypes.S3BucketCriteriaForJob?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["excludes"].write(value.excludes, with: Macie2ClientTypes.CriteriaBlockForJob.write(value:to:))
+        try writer["includes"].write(value.includes, with: Macie2ClientTypes.CriteriaBlockForJob.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.S3BucketCriteriaForJob {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.S3BucketCriteriaForJob()
+        value.excludes = try reader["excludes"].readIfPresent(with: Macie2ClientTypes.CriteriaBlockForJob.read(from:))
+        value.includes = try reader["includes"].readIfPresent(with: Macie2ClientTypes.CriteriaBlockForJob.read(from:))
+        return value
+    }
+}
+
+extension Macie2ClientTypes.S3BucketDefinitionForJob {
+
+    static func write(value: Macie2ClientTypes.S3BucketDefinitionForJob?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["accountId"].write(value.accountId)
+        try writer["buckets"].writeList(value.buckets, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.S3BucketDefinitionForJob {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.S3BucketDefinitionForJob()
+        value.accountId = try reader["accountId"].readIfPresent() ?? ""
+        value.buckets = try reader["buckets"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension Macie2ClientTypes.S3BucketOwner {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.S3BucketOwner {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.S3BucketOwner()
+        value.displayName = try reader["displayName"].readIfPresent()
+        value.id = try reader["id"].readIfPresent()
+        return value
+    }
+}
+
+extension Macie2ClientTypes.S3ClassificationScope {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.S3ClassificationScope {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.S3ClassificationScope()
+        value.excludes = try reader["excludes"].readIfPresent(with: Macie2ClientTypes.S3ClassificationScopeExclusion.read(from:))
+        return value
+    }
+}
+
+extension Macie2ClientTypes.S3ClassificationScopeExclusion {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.S3ClassificationScopeExclusion {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.S3ClassificationScopeExclusion()
+        value.bucketNames = try reader["bucketNames"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension Macie2ClientTypes.S3ClassificationScopeExclusionUpdate {
+
+    static func write(value: Macie2ClientTypes.S3ClassificationScopeExclusionUpdate?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["bucketNames"].writeList(value.bucketNames, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["operation"].write(value.operation)
+    }
+}
+
+extension Macie2ClientTypes.S3ClassificationScopeUpdate {
+
+    static func write(value: Macie2ClientTypes.S3ClassificationScopeUpdate?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["excludes"].write(value.excludes, with: Macie2ClientTypes.S3ClassificationScopeExclusionUpdate.write(value:to:))
+    }
+}
+
+extension Macie2ClientTypes.S3Destination {
+
+    static func write(value: Macie2ClientTypes.S3Destination?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["bucketName"].write(value.bucketName)
+        try writer["expectedBucketOwner"].write(value.expectedBucketOwner)
+        try writer["keyPrefix"].write(value.keyPrefix)
+        try writer["kmsKeyArn"].write(value.kmsKeyArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.S3Destination {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.S3Destination()
+        value.bucketName = try reader["bucketName"].readIfPresent() ?? ""
+        value.expectedBucketOwner = try reader["expectedBucketOwner"].readIfPresent()
+        value.keyPrefix = try reader["keyPrefix"].readIfPresent()
+        value.kmsKeyArn = try reader["kmsKeyArn"].readIfPresent() ?? ""
         return value
     }
 }
@@ -13038,6 +13851,44 @@ extension Macie2ClientTypes.S3JobDefinition {
     }
 }
 
+extension Macie2ClientTypes.S3Object {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.S3Object {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.S3Object()
+        value.bucketArn = try reader["bucketArn"].readIfPresent()
+        value.eTag = try reader["eTag"].readIfPresent()
+        value.`extension` = try reader["extension"].readIfPresent()
+        value.key = try reader["key"].readIfPresent()
+        value.lastModified = try reader["lastModified"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.path = try reader["path"].readIfPresent()
+        value.publicAccess = try reader["publicAccess"].readIfPresent()
+        value.serverSideEncryption = try reader["serverSideEncryption"].readIfPresent(with: Macie2ClientTypes.ServerSideEncryption.read(from:))
+        value.size = try reader["size"].readIfPresent()
+        value.storageClass = try reader["storageClass"].readIfPresent()
+        value.tags = try reader["tags"].readListIfPresent(memberReadingClosure: Macie2ClientTypes.KeyValuePair.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.versionId = try reader["versionId"].readIfPresent()
+        return value
+    }
+}
+
+extension Macie2ClientTypes.S3WordsList {
+
+    static func write(value: Macie2ClientTypes.S3WordsList?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["bucketName"].write(value.bucketName)
+        try writer["objectKey"].write(value.objectKey)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.S3WordsList {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.S3WordsList()
+        value.bucketName = try reader["bucketName"].readIfPresent() ?? ""
+        value.objectKey = try reader["objectKey"].readIfPresent() ?? ""
+        return value
+    }
+}
+
 extension Macie2ClientTypes.Scoping {
 
     static func write(value: Macie2ClientTypes.Scoping?, to writer: SmithyJSON.Writer) throws {
@@ -13055,34 +13906,340 @@ extension Macie2ClientTypes.Scoping {
     }
 }
 
-extension Macie2ClientTypes.JobScopingBlock {
+extension Macie2ClientTypes.SearchResourcesBucketCriteria {
 
-    static func write(value: Macie2ClientTypes.JobScopingBlock?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: Macie2ClientTypes.SearchResourcesBucketCriteria?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["and"].writeList(value.and, memberWritingClosure: Macie2ClientTypes.JobScopeTerm.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["excludes"].write(value.excludes, with: Macie2ClientTypes.SearchResourcesCriteriaBlock.write(value:to:))
+        try writer["includes"].write(value.includes, with: Macie2ClientTypes.SearchResourcesCriteriaBlock.write(value:to:))
+    }
+}
+
+extension Macie2ClientTypes.SearchResourcesCriteria {
+
+    static func write(value: Macie2ClientTypes.SearchResourcesCriteria?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["simpleCriterion"].write(value.simpleCriterion, with: Macie2ClientTypes.SearchResourcesSimpleCriterion.write(value:to:))
+        try writer["tagCriterion"].write(value.tagCriterion, with: Macie2ClientTypes.SearchResourcesTagCriterion.write(value:to:))
+    }
+}
+
+extension Macie2ClientTypes.SearchResourcesCriteriaBlock {
+
+    static func write(value: Macie2ClientTypes.SearchResourcesCriteriaBlock?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["and"].writeList(value.and, memberWritingClosure: Macie2ClientTypes.SearchResourcesCriteria.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension Macie2ClientTypes.SearchResourcesSimpleCriterion {
+
+    static func write(value: Macie2ClientTypes.SearchResourcesSimpleCriterion?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["comparator"].write(value.comparator)
+        try writer["key"].write(value.key)
+        try writer["values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension Macie2ClientTypes.SearchResourcesSortCriteria {
+
+    static func write(value: Macie2ClientTypes.SearchResourcesSortCriteria?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["attributeName"].write(value.attributeName)
+        try writer["orderBy"].write(value.orderBy)
+    }
+}
+
+extension Macie2ClientTypes.SearchResourcesTagCriterion {
+
+    static func write(value: Macie2ClientTypes.SearchResourcesTagCriterion?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["comparator"].write(value.comparator)
+        try writer["tagValues"].writeList(value.tagValues, memberWritingClosure: Macie2ClientTypes.SearchResourcesTagCriterionPair.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension Macie2ClientTypes.SearchResourcesTagCriterionPair {
+
+    static func write(value: Macie2ClientTypes.SearchResourcesTagCriterionPair?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["key"].write(value.key)
+        try writer["value"].write(value.value)
+    }
+}
+
+extension Macie2ClientTypes.SecurityHubConfiguration {
+
+    static func write(value: Macie2ClientTypes.SecurityHubConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["publishClassificationFindings"].write(value.publishClassificationFindings)
+        try writer["publishPolicyFindings"].write(value.publishPolicyFindings)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.JobScopingBlock {
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.SecurityHubConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.JobScopingBlock()
-        value.and = try reader["and"].readListIfPresent(memberReadingClosure: Macie2ClientTypes.JobScopeTerm.read(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = Macie2ClientTypes.SecurityHubConfiguration()
+        value.publishClassificationFindings = try reader["publishClassificationFindings"].readIfPresent() ?? false
+        value.publishPolicyFindings = try reader["publishPolicyFindings"].readIfPresent() ?? false
         return value
     }
 }
 
-extension Macie2ClientTypes.JobScopeTerm {
+extension Macie2ClientTypes.SensitiveDataItem {
 
-    static func write(value: Macie2ClientTypes.JobScopeTerm?, to writer: SmithyJSON.Writer) throws {
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.SensitiveDataItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.SensitiveDataItem()
+        value.category = try reader["category"].readIfPresent()
+        value.detections = try reader["detections"].readListIfPresent(memberReadingClosure: Macie2ClientTypes.DefaultDetection.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.totalCount = try reader["totalCount"].readIfPresent()
+        return value
+    }
+}
+
+extension Macie2ClientTypes.SensitivityAggregations {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.SensitivityAggregations {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.SensitivityAggregations()
+        value.classifiableSizeInBytes = try reader["classifiableSizeInBytes"].readIfPresent()
+        value.publiclyAccessibleCount = try reader["publiclyAccessibleCount"].readIfPresent()
+        value.totalCount = try reader["totalCount"].readIfPresent()
+        value.totalSizeInBytes = try reader["totalSizeInBytes"].readIfPresent()
+        return value
+    }
+}
+
+extension Macie2ClientTypes.SensitivityInspectionTemplateExcludes {
+
+    static func write(value: Macie2ClientTypes.SensitivityInspectionTemplateExcludes?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["simpleScopeTerm"].write(value.simpleScopeTerm, with: Macie2ClientTypes.SimpleScopeTerm.write(value:to:))
-        try writer["tagScopeTerm"].write(value.tagScopeTerm, with: Macie2ClientTypes.TagScopeTerm.write(value:to:))
+        try writer["managedDataIdentifierIds"].writeList(value.managedDataIdentifierIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.JobScopeTerm {
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.SensitivityInspectionTemplateExcludes {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.JobScopeTerm()
-        value.simpleScopeTerm = try reader["simpleScopeTerm"].readIfPresent(with: Macie2ClientTypes.SimpleScopeTerm.read(from:))
-        value.tagScopeTerm = try reader["tagScopeTerm"].readIfPresent(with: Macie2ClientTypes.TagScopeTerm.read(from:))
+        var value = Macie2ClientTypes.SensitivityInspectionTemplateExcludes()
+        value.managedDataIdentifierIds = try reader["managedDataIdentifierIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension Macie2ClientTypes.SensitivityInspectionTemplateIncludes {
+
+    static func write(value: Macie2ClientTypes.SensitivityInspectionTemplateIncludes?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["allowListIds"].writeList(value.allowListIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["customDataIdentifierIds"].writeList(value.customDataIdentifierIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["managedDataIdentifierIds"].writeList(value.managedDataIdentifierIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.SensitivityInspectionTemplateIncludes {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.SensitivityInspectionTemplateIncludes()
+        value.allowListIds = try reader["allowListIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.customDataIdentifierIds = try reader["customDataIdentifierIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.managedDataIdentifierIds = try reader["managedDataIdentifierIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension Macie2ClientTypes.SensitivityInspectionTemplatesEntry {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.SensitivityInspectionTemplatesEntry {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.SensitivityInspectionTemplatesEntry()
+        value.id = try reader["id"].readIfPresent()
+        value.name = try reader["name"].readIfPresent()
+        return value
+    }
+}
+
+extension Macie2ClientTypes.ServerSideEncryption {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.ServerSideEncryption {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.ServerSideEncryption()
+        value.encryptionType = try reader["encryptionType"].readIfPresent()
+        value.kmsMasterKeyId = try reader["kmsMasterKeyId"].readIfPresent()
+        return value
+    }
+}
+
+extension Macie2ClientTypes.ServiceLimit {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.ServiceLimit {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.ServiceLimit()
+        value.isServiceLimited = try reader["isServiceLimited"].readIfPresent()
+        value.unit = try reader["unit"].readIfPresent()
+        value.value = try reader["value"].readIfPresent()
+        return value
+    }
+}
+
+extension Macie2ClientTypes.SessionContext {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.SessionContext {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.SessionContext()
+        value.attributes = try reader["attributes"].readIfPresent(with: Macie2ClientTypes.SessionContextAttributes.read(from:))
+        value.sessionIssuer = try reader["sessionIssuer"].readIfPresent(with: Macie2ClientTypes.SessionIssuer.read(from:))
+        return value
+    }
+}
+
+extension Macie2ClientTypes.SessionContextAttributes {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.SessionContextAttributes {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.SessionContextAttributes()
+        value.creationDate = try reader["creationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.mfaAuthenticated = try reader["mfaAuthenticated"].readIfPresent()
+        return value
+    }
+}
+
+extension Macie2ClientTypes.SessionIssuer {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.SessionIssuer {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.SessionIssuer()
+        value.accountId = try reader["accountId"].readIfPresent()
+        value.arn = try reader["arn"].readIfPresent()
+        value.principalId = try reader["principalId"].readIfPresent()
+        value.type = try reader["type"].readIfPresent()
+        value.userName = try reader["userName"].readIfPresent()
+        return value
+    }
+}
+
+extension Macie2ClientTypes.Severity {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.Severity {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.Severity()
+        value.description = try reader["description"].readIfPresent()
+        value.score = try reader["score"].readIfPresent()
+        return value
+    }
+}
+
+extension Macie2ClientTypes.SeverityLevel {
+
+    static func write(value: Macie2ClientTypes.SeverityLevel?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["occurrencesThreshold"].write(value.occurrencesThreshold)
+        try writer["severity"].write(value.severity)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.SeverityLevel {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.SeverityLevel()
+        value.occurrencesThreshold = try reader["occurrencesThreshold"].readIfPresent() ?? 0
+        value.severity = try reader["severity"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension Macie2ClientTypes.SimpleCriterionForJob {
+
+    static func write(value: Macie2ClientTypes.SimpleCriterionForJob?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["comparator"].write(value.comparator)
+        try writer["key"].write(value.key)
+        try writer["values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.SimpleCriterionForJob {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.SimpleCriterionForJob()
+        value.comparator = try reader["comparator"].readIfPresent()
+        value.key = try reader["key"].readIfPresent()
+        value.values = try reader["values"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension Macie2ClientTypes.SimpleScopeTerm {
+
+    static func write(value: Macie2ClientTypes.SimpleScopeTerm?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["comparator"].write(value.comparator)
+        try writer["key"].write(value.key)
+        try writer["values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.SimpleScopeTerm {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.SimpleScopeTerm()
+        value.comparator = try reader["comparator"].readIfPresent()
+        value.key = try reader["key"].readIfPresent()
+        value.values = try reader["values"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension Macie2ClientTypes.SortCriteria {
+
+    static func write(value: Macie2ClientTypes.SortCriteria?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["attributeName"].write(value.attributeName)
+        try writer["orderBy"].write(value.orderBy)
+    }
+}
+
+extension Macie2ClientTypes.Statistics {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.Statistics {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.Statistics()
+        value.approximateNumberOfObjectsToProcess = try reader["approximateNumberOfObjectsToProcess"].readIfPresent()
+        value.numberOfRuns = try reader["numberOfRuns"].readIfPresent()
+        return value
+    }
+}
+
+extension Macie2ClientTypes.SuppressDataIdentifier {
+
+    static func write(value: Macie2ClientTypes.SuppressDataIdentifier?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["id"].write(value.id)
+        try writer["type"].write(value.type)
+    }
+}
+
+extension Macie2ClientTypes.TagCriterionForJob {
+
+    static func write(value: Macie2ClientTypes.TagCriterionForJob?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["comparator"].write(value.comparator)
+        try writer["tagValues"].writeList(value.tagValues, memberWritingClosure: Macie2ClientTypes.TagCriterionPairForJob.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.TagCriterionForJob {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.TagCriterionForJob()
+        value.comparator = try reader["comparator"].readIfPresent()
+        value.tagValues = try reader["tagValues"].readListIfPresent(memberReadingClosure: Macie2ClientTypes.TagCriterionPairForJob.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension Macie2ClientTypes.TagCriterionPairForJob {
+
+    static func write(value: Macie2ClientTypes.TagCriterionPairForJob?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["key"].write(value.key)
+        try writer["value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.TagCriterionPairForJob {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = Macie2ClientTypes.TagCriterionPairForJob()
+        value.key = try reader["key"].readIfPresent()
+        value.value = try reader["value"].readIfPresent()
         return value
     }
 }
@@ -13125,563 +14282,80 @@ extension Macie2ClientTypes.TagValuePair {
     }
 }
 
-extension Macie2ClientTypes.SimpleScopeTerm {
+extension Macie2ClientTypes.UnprocessedAccount {
 
-    static func write(value: Macie2ClientTypes.SimpleScopeTerm?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["comparator"].write(value.comparator)
-        try writer["key"].write(value.key)
-        try writer["values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.SimpleScopeTerm {
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.UnprocessedAccount {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.SimpleScopeTerm()
-        value.comparator = try reader["comparator"].readIfPresent()
-        value.key = try reader["key"].readIfPresent()
-        value.values = try reader["values"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension Macie2ClientTypes.S3BucketDefinitionForJob {
-
-    static func write(value: Macie2ClientTypes.S3BucketDefinitionForJob?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["accountId"].write(value.accountId)
-        try writer["buckets"].writeList(value.buckets, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.S3BucketDefinitionForJob {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.S3BucketDefinitionForJob()
-        value.accountId = try reader["accountId"].readIfPresent() ?? ""
-        value.buckets = try reader["buckets"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        return value
-    }
-}
-
-extension Macie2ClientTypes.S3BucketCriteriaForJob {
-
-    static func write(value: Macie2ClientTypes.S3BucketCriteriaForJob?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["excludes"].write(value.excludes, with: Macie2ClientTypes.CriteriaBlockForJob.write(value:to:))
-        try writer["includes"].write(value.includes, with: Macie2ClientTypes.CriteriaBlockForJob.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.S3BucketCriteriaForJob {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.S3BucketCriteriaForJob()
-        value.excludes = try reader["excludes"].readIfPresent(with: Macie2ClientTypes.CriteriaBlockForJob.read(from:))
-        value.includes = try reader["includes"].readIfPresent(with: Macie2ClientTypes.CriteriaBlockForJob.read(from:))
-        return value
-    }
-}
-
-extension Macie2ClientTypes.CriteriaBlockForJob {
-
-    static func write(value: Macie2ClientTypes.CriteriaBlockForJob?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["and"].writeList(value.and, memberWritingClosure: Macie2ClientTypes.CriteriaForJob.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.CriteriaBlockForJob {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.CriteriaBlockForJob()
-        value.and = try reader["and"].readListIfPresent(memberReadingClosure: Macie2ClientTypes.CriteriaForJob.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension Macie2ClientTypes.CriteriaForJob {
-
-    static func write(value: Macie2ClientTypes.CriteriaForJob?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["simpleCriterion"].write(value.simpleCriterion, with: Macie2ClientTypes.SimpleCriterionForJob.write(value:to:))
-        try writer["tagCriterion"].write(value.tagCriterion, with: Macie2ClientTypes.TagCriterionForJob.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.CriteriaForJob {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.CriteriaForJob()
-        value.simpleCriterion = try reader["simpleCriterion"].readIfPresent(with: Macie2ClientTypes.SimpleCriterionForJob.read(from:))
-        value.tagCriterion = try reader["tagCriterion"].readIfPresent(with: Macie2ClientTypes.TagCriterionForJob.read(from:))
-        return value
-    }
-}
-
-extension Macie2ClientTypes.TagCriterionForJob {
-
-    static func write(value: Macie2ClientTypes.TagCriterionForJob?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["comparator"].write(value.comparator)
-        try writer["tagValues"].writeList(value.tagValues, memberWritingClosure: Macie2ClientTypes.TagCriterionPairForJob.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.TagCriterionForJob {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.TagCriterionForJob()
-        value.comparator = try reader["comparator"].readIfPresent()
-        value.tagValues = try reader["tagValues"].readListIfPresent(memberReadingClosure: Macie2ClientTypes.TagCriterionPairForJob.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension Macie2ClientTypes.TagCriterionPairForJob {
-
-    static func write(value: Macie2ClientTypes.TagCriterionPairForJob?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["key"].write(value.key)
-        try writer["value"].write(value.value)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.TagCriterionPairForJob {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.TagCriterionPairForJob()
-        value.key = try reader["key"].readIfPresent()
-        value.value = try reader["value"].readIfPresent()
-        return value
-    }
-}
-
-extension Macie2ClientTypes.SimpleCriterionForJob {
-
-    static func write(value: Macie2ClientTypes.SimpleCriterionForJob?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["comparator"].write(value.comparator)
-        try writer["key"].write(value.key)
-        try writer["values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.SimpleCriterionForJob {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.SimpleCriterionForJob()
-        value.comparator = try reader["comparator"].readIfPresent()
-        value.key = try reader["key"].readIfPresent()
-        value.values = try reader["values"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension Macie2ClientTypes.JobScheduleFrequency {
-
-    static func write(value: Macie2ClientTypes.JobScheduleFrequency?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["dailySchedule"].write(value.dailySchedule, with: Macie2ClientTypes.DailySchedule.write(value:to:))
-        try writer["monthlySchedule"].write(value.monthlySchedule, with: Macie2ClientTypes.MonthlySchedule.write(value:to:))
-        try writer["weeklySchedule"].write(value.weeklySchedule, with: Macie2ClientTypes.WeeklySchedule.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.JobScheduleFrequency {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.JobScheduleFrequency()
-        value.dailySchedule = try reader["dailySchedule"].readIfPresent(with: Macie2ClientTypes.DailySchedule.read(from:))
-        value.monthlySchedule = try reader["monthlySchedule"].readIfPresent(with: Macie2ClientTypes.MonthlySchedule.read(from:))
-        value.weeklySchedule = try reader["weeklySchedule"].readIfPresent(with: Macie2ClientTypes.WeeklySchedule.read(from:))
-        return value
-    }
-}
-
-extension Macie2ClientTypes.WeeklySchedule {
-
-    static func write(value: Macie2ClientTypes.WeeklySchedule?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["dayOfWeek"].write(value.dayOfWeek)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.WeeklySchedule {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.WeeklySchedule()
-        value.dayOfWeek = try reader["dayOfWeek"].readIfPresent()
-        return value
-    }
-}
-
-extension Macie2ClientTypes.MonthlySchedule {
-
-    static func write(value: Macie2ClientTypes.MonthlySchedule?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["dayOfMonth"].write(value.dayOfMonth)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.MonthlySchedule {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.MonthlySchedule()
-        value.dayOfMonth = try reader["dayOfMonth"].readIfPresent()
-        return value
-    }
-}
-
-extension Macie2ClientTypes.DailySchedule {
-
-    static func write(value: Macie2ClientTypes.DailySchedule?, to writer: SmithyJSON.Writer) throws {
-        guard value != nil else { return }
-        _ = writer[""]  // create an empty structure
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.DailySchedule {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        return Macie2ClientTypes.DailySchedule()
-    }
-}
-
-extension Macie2ClientTypes.Statistics {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.Statistics {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.Statistics()
-        value.approximateNumberOfObjectsToProcess = try reader["approximateNumberOfObjectsToProcess"].readIfPresent()
-        value.numberOfRuns = try reader["numberOfRuns"].readIfPresent()
-        return value
-    }
-}
-
-extension Macie2ClientTypes.UserPausedDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.UserPausedDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.UserPausedDetails()
-        value.jobExpiresAt = try reader["jobExpiresAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.jobImminentExpirationHealthEventArn = try reader["jobImminentExpirationHealthEventArn"].readIfPresent()
-        value.jobPausedAt = try reader["jobPausedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        return value
-    }
-}
-
-extension Macie2ClientTypes.Invitation {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.Invitation {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.Invitation()
+        var value = Macie2ClientTypes.UnprocessedAccount()
         value.accountId = try reader["accountId"].readIfPresent()
-        value.invitationId = try reader["invitationId"].readIfPresent()
-        value.invitedAt = try reader["invitedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.relationshipStatus = try reader["relationshipStatus"].readIfPresent()
+        value.errorCode = try reader["errorCode"].readIfPresent()
+        value.errorMessage = try reader["errorMessage"].readIfPresent()
         return value
     }
 }
 
-extension Macie2ClientTypes.AllowListCriteria {
+extension Macie2ClientTypes.UpdateRetrievalConfiguration {
 
-    static func write(value: Macie2ClientTypes.AllowListCriteria?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: Macie2ClientTypes.UpdateRetrievalConfiguration?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["regex"].write(value.regex)
-        try writer["s3WordsList"].write(value.s3WordsList, with: Macie2ClientTypes.S3WordsList.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.AllowListCriteria {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.AllowListCriteria()
-        value.regex = try reader["regex"].readIfPresent()
-        value.s3WordsList = try reader["s3WordsList"].readIfPresent(with: Macie2ClientTypes.S3WordsList.read(from:))
-        return value
+        try writer["retrievalMode"].write(value.retrievalMode)
+        try writer["roleName"].write(value.roleName)
     }
 }
 
-extension Macie2ClientTypes.S3WordsList {
+extension Macie2ClientTypes.UsageByAccount {
 
-    static func write(value: Macie2ClientTypes.S3WordsList?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["bucketName"].write(value.bucketName)
-        try writer["objectKey"].write(value.objectKey)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.S3WordsList {
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.UsageByAccount {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.S3WordsList()
-        value.bucketName = try reader["bucketName"].readIfPresent() ?? ""
-        value.objectKey = try reader["objectKey"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension Macie2ClientTypes.AllowListStatus {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.AllowListStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.AllowListStatus()
-        value.code = try reader["code"].readIfPresent() ?? .sdkUnknown("")
-        value.description = try reader["description"].readIfPresent()
-        return value
-    }
-}
-
-extension Macie2ClientTypes.BucketCountByEffectivePermission {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.BucketCountByEffectivePermission {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.BucketCountByEffectivePermission()
-        value.publiclyAccessible = try reader["publiclyAccessible"].readIfPresent()
-        value.publiclyReadable = try reader["publiclyReadable"].readIfPresent()
-        value.publiclyWritable = try reader["publiclyWritable"].readIfPresent()
-        value.unknown = try reader["unknown"].readIfPresent()
-        return value
-    }
-}
-
-extension Macie2ClientTypes.BucketCountByEncryptionType {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.BucketCountByEncryptionType {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.BucketCountByEncryptionType()
-        value.kmsManaged = try reader["kmsManaged"].readIfPresent()
-        value.s3Managed = try reader["s3Managed"].readIfPresent()
-        value.unencrypted = try reader["unencrypted"].readIfPresent()
-        value.unknown = try reader["unknown"].readIfPresent()
-        return value
-    }
-}
-
-extension Macie2ClientTypes.BucketCountPolicyAllowsUnencryptedObjectUploads {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.BucketCountPolicyAllowsUnencryptedObjectUploads {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.BucketCountPolicyAllowsUnencryptedObjectUploads()
-        value.allowsUnencryptedObjectUploads = try reader["allowsUnencryptedObjectUploads"].readIfPresent()
-        value.deniesUnencryptedObjectUploads = try reader["deniesUnencryptedObjectUploads"].readIfPresent()
-        value.unknown = try reader["unknown"].readIfPresent()
-        return value
-    }
-}
-
-extension Macie2ClientTypes.BucketCountBySharedAccessType {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.BucketCountBySharedAccessType {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.BucketCountBySharedAccessType()
-        value.external = try reader["external"].readIfPresent()
-        value.`internal` = try reader["internal"].readIfPresent()
-        value.notShared = try reader["notShared"].readIfPresent()
-        value.unknown = try reader["unknown"].readIfPresent()
-        return value
-    }
-}
-
-extension Macie2ClientTypes.BucketStatisticsBySensitivity {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.BucketStatisticsBySensitivity {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.BucketStatisticsBySensitivity()
-        value.classificationError = try reader["classificationError"].readIfPresent(with: Macie2ClientTypes.SensitivityAggregations.read(from:))
-        value.notClassified = try reader["notClassified"].readIfPresent(with: Macie2ClientTypes.SensitivityAggregations.read(from:))
-        value.notSensitive = try reader["notSensitive"].readIfPresent(with: Macie2ClientTypes.SensitivityAggregations.read(from:))
-        value.sensitive = try reader["sensitive"].readIfPresent(with: Macie2ClientTypes.SensitivityAggregations.read(from:))
-        return value
-    }
-}
-
-extension Macie2ClientTypes.SensitivityAggregations {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.SensitivityAggregations {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.SensitivityAggregations()
-        value.classifiableSizeInBytes = try reader["classifiableSizeInBytes"].readIfPresent()
-        value.publiclyAccessibleCount = try reader["publiclyAccessibleCount"].readIfPresent()
-        value.totalCount = try reader["totalCount"].readIfPresent()
-        value.totalSizeInBytes = try reader["totalSizeInBytes"].readIfPresent()
-        return value
-    }
-}
-
-extension Macie2ClientTypes.ClassificationExportConfiguration {
-
-    static func write(value: Macie2ClientTypes.ClassificationExportConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["s3Destination"].write(value.s3Destination, with: Macie2ClientTypes.S3Destination.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.ClassificationExportConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.ClassificationExportConfiguration()
-        value.s3Destination = try reader["s3Destination"].readIfPresent(with: Macie2ClientTypes.S3Destination.read(from:))
-        return value
-    }
-}
-
-extension Macie2ClientTypes.S3Destination {
-
-    static func write(value: Macie2ClientTypes.S3Destination?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["bucketName"].write(value.bucketName)
-        try writer["keyPrefix"].write(value.keyPrefix)
-        try writer["kmsKeyArn"].write(value.kmsKeyArn)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.S3Destination {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.S3Destination()
-        value.bucketName = try reader["bucketName"].readIfPresent() ?? ""
-        value.keyPrefix = try reader["keyPrefix"].readIfPresent()
-        value.kmsKeyArn = try reader["kmsKeyArn"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension Macie2ClientTypes.S3ClassificationScope {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.S3ClassificationScope {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.S3ClassificationScope()
-        value.excludes = try reader["excludes"].readIfPresent(with: Macie2ClientTypes.S3ClassificationScopeExclusion.read(from:))
-        return value
-    }
-}
-
-extension Macie2ClientTypes.S3ClassificationScopeExclusion {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.S3ClassificationScopeExclusion {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.S3ClassificationScopeExclusion()
-        value.bucketNames = try reader["bucketNames"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        return value
-    }
-}
-
-extension Macie2ClientTypes.SeverityLevel {
-
-    static func write(value: Macie2ClientTypes.SeverityLevel?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["occurrencesThreshold"].write(value.occurrencesThreshold)
-        try writer["severity"].write(value.severity)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.SeverityLevel {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.SeverityLevel()
-        value.occurrencesThreshold = try reader["occurrencesThreshold"].readIfPresent() ?? 0
-        value.severity = try reader["severity"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension Macie2ClientTypes.Finding {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.Finding {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.Finding()
-        value.accountId = try reader["accountId"].readIfPresent()
-        value.archived = try reader["archived"].readIfPresent()
-        value.category = try reader["category"].readIfPresent()
-        value.classificationDetails = try reader["classificationDetails"].readIfPresent(with: Macie2ClientTypes.ClassificationDetails.read(from:))
-        value.count = try reader["count"].readIfPresent()
-        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.description = try reader["description"].readIfPresent()
-        value.id = try reader["id"].readIfPresent()
-        value.partition = try reader["partition"].readIfPresent()
-        value.policyDetails = try reader["policyDetails"].readIfPresent(with: Macie2ClientTypes.PolicyDetails.read(from:))
-        value.region = try reader["region"].readIfPresent()
-        value.resourcesAffected = try reader["resourcesAffected"].readIfPresent(with: Macie2ClientTypes.ResourcesAffected.read(from:))
-        value.sample = try reader["sample"].readIfPresent()
-        value.schemaVersion = try reader["schemaVersion"].readIfPresent()
-        value.severity = try reader["severity"].readIfPresent(with: Macie2ClientTypes.Severity.read(from:))
-        value.title = try reader["title"].readIfPresent()
+        var value = Macie2ClientTypes.UsageByAccount()
+        value.currency = try reader["currency"].readIfPresent()
+        value.estimatedCost = try reader["estimatedCost"].readIfPresent()
+        value.serviceLimit = try reader["serviceLimit"].readIfPresent(with: Macie2ClientTypes.ServiceLimit.read(from:))
         value.type = try reader["type"].readIfPresent()
-        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         return value
     }
 }
 
-extension Macie2ClientTypes.Severity {
+extension Macie2ClientTypes.UsageRecord {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.Severity {
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.UsageRecord {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.Severity()
-        value.description = try reader["description"].readIfPresent()
-        value.score = try reader["score"].readIfPresent()
+        var value = Macie2ClientTypes.UsageRecord()
+        value.accountId = try reader["accountId"].readIfPresent()
+        value.automatedDiscoveryFreeTrialStartDate = try reader["automatedDiscoveryFreeTrialStartDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.freeTrialStartDate = try reader["freeTrialStartDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.usage = try reader["usage"].readListIfPresent(memberReadingClosure: Macie2ClientTypes.UsageByAccount.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
 
-extension Macie2ClientTypes.ResourcesAffected {
+extension Macie2ClientTypes.UsageStatisticsFilter {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.ResourcesAffected {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.ResourcesAffected()
-        value.s3Bucket = try reader["s3Bucket"].readIfPresent(with: Macie2ClientTypes.S3Bucket.read(from:))
-        value.s3Object = try reader["s3Object"].readIfPresent(with: Macie2ClientTypes.S3Object.read(from:))
-        return value
+    static func write(value: Macie2ClientTypes.UsageStatisticsFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["comparator"].write(value.comparator)
+        try writer["key"].write(value.key)
+        try writer["values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
 
-extension Macie2ClientTypes.S3Object {
+extension Macie2ClientTypes.UsageStatisticsSortBy {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.S3Object {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.S3Object()
-        value.bucketArn = try reader["bucketArn"].readIfPresent()
-        value.eTag = try reader["eTag"].readIfPresent()
-        value.`extension` = try reader["extension"].readIfPresent()
-        value.key = try reader["key"].readIfPresent()
-        value.lastModified = try reader["lastModified"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.path = try reader["path"].readIfPresent()
-        value.publicAccess = try reader["publicAccess"].readIfPresent()
-        value.serverSideEncryption = try reader["serverSideEncryption"].readIfPresent(with: Macie2ClientTypes.ServerSideEncryption.read(from:))
-        value.size = try reader["size"].readIfPresent()
-        value.storageClass = try reader["storageClass"].readIfPresent()
-        value.tags = try reader["tags"].readListIfPresent(memberReadingClosure: Macie2ClientTypes.KeyValuePair.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.versionId = try reader["versionId"].readIfPresent()
-        return value
+    static func write(value: Macie2ClientTypes.UsageStatisticsSortBy?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["key"].write(value.key)
+        try writer["orderBy"].write(value.orderBy)
     }
 }
 
-extension Macie2ClientTypes.ServerSideEncryption {
+extension Macie2ClientTypes.UsageTotal {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.ServerSideEncryption {
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.UsageTotal {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.ServerSideEncryption()
-        value.encryptionType = try reader["encryptionType"].readIfPresent()
-        value.kmsMasterKeyId = try reader["kmsMasterKeyId"].readIfPresent()
-        return value
-    }
-}
-
-extension Macie2ClientTypes.S3Bucket {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.S3Bucket {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.S3Bucket()
-        value.allowsUnencryptedObjectUploads = try reader["allowsUnencryptedObjectUploads"].readIfPresent()
-        value.arn = try reader["arn"].readIfPresent()
-        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.defaultServerSideEncryption = try reader["defaultServerSideEncryption"].readIfPresent(with: Macie2ClientTypes.ServerSideEncryption.read(from:))
-        value.name = try reader["name"].readIfPresent()
-        value.owner = try reader["owner"].readIfPresent(with: Macie2ClientTypes.S3BucketOwner.read(from:))
-        value.publicAccess = try reader["publicAccess"].readIfPresent(with: Macie2ClientTypes.BucketPublicAccess.read(from:))
-        value.tags = try reader["tags"].readListIfPresent(memberReadingClosure: Macie2ClientTypes.KeyValuePair.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension Macie2ClientTypes.S3BucketOwner {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.S3BucketOwner {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.S3BucketOwner()
-        value.displayName = try reader["displayName"].readIfPresent()
-        value.id = try reader["id"].readIfPresent()
-        return value
-    }
-}
-
-extension Macie2ClientTypes.PolicyDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.PolicyDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.PolicyDetails()
-        value.action = try reader["action"].readIfPresent(with: Macie2ClientTypes.FindingAction.read(from:))
-        value.actor = try reader["actor"].readIfPresent(with: Macie2ClientTypes.FindingActor.read(from:))
-        return value
-    }
-}
-
-extension Macie2ClientTypes.FindingActor {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.FindingActor {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.FindingActor()
-        value.domainDetails = try reader["domainDetails"].readIfPresent(with: Macie2ClientTypes.DomainDetails.read(from:))
-        value.ipAddressDetails = try reader["ipAddressDetails"].readIfPresent(with: Macie2ClientTypes.IpAddressDetails.read(from:))
-        value.userIdentity = try reader["userIdentity"].readIfPresent(with: Macie2ClientTypes.UserIdentity.read(from:))
+        var value = Macie2ClientTypes.UsageTotal()
+        value.currency = try reader["currency"].readIfPresent()
+        value.estimatedCost = try reader["estimatedCost"].readIfPresent()
+        value.type = try reader["type"].readIfPresent()
         return value
     }
 }
@@ -13714,955 +14388,30 @@ extension Macie2ClientTypes.UserIdentityRoot {
     }
 }
 
-extension Macie2ClientTypes.IamUser {
+extension Macie2ClientTypes.UserPausedDetails {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.IamUser {
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.UserPausedDetails {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.IamUser()
-        value.accountId = try reader["accountId"].readIfPresent()
-        value.arn = try reader["arn"].readIfPresent()
-        value.principalId = try reader["principalId"].readIfPresent()
-        value.userName = try reader["userName"].readIfPresent()
+        var value = Macie2ClientTypes.UserPausedDetails()
+        value.jobExpiresAt = try reader["jobExpiresAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.jobImminentExpirationHealthEventArn = try reader["jobImminentExpirationHealthEventArn"].readIfPresent()
+        value.jobPausedAt = try reader["jobPausedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         return value
     }
 }
 
-extension Macie2ClientTypes.FederatedUser {
+extension Macie2ClientTypes.WeeklySchedule {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.FederatedUser {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.FederatedUser()
-        value.accessKeyId = try reader["accessKeyId"].readIfPresent()
-        value.accountId = try reader["accountId"].readIfPresent()
-        value.arn = try reader["arn"].readIfPresent()
-        value.principalId = try reader["principalId"].readIfPresent()
-        value.sessionContext = try reader["sessionContext"].readIfPresent(with: Macie2ClientTypes.SessionContext.read(from:))
-        return value
-    }
-}
-
-extension Macie2ClientTypes.SessionContext {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.SessionContext {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.SessionContext()
-        value.attributes = try reader["attributes"].readIfPresent(with: Macie2ClientTypes.SessionContextAttributes.read(from:))
-        value.sessionIssuer = try reader["sessionIssuer"].readIfPresent(with: Macie2ClientTypes.SessionIssuer.read(from:))
-        return value
-    }
-}
-
-extension Macie2ClientTypes.SessionIssuer {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.SessionIssuer {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.SessionIssuer()
-        value.accountId = try reader["accountId"].readIfPresent()
-        value.arn = try reader["arn"].readIfPresent()
-        value.principalId = try reader["principalId"].readIfPresent()
-        value.type = try reader["type"].readIfPresent()
-        value.userName = try reader["userName"].readIfPresent()
-        return value
-    }
-}
-
-extension Macie2ClientTypes.SessionContextAttributes {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.SessionContextAttributes {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.SessionContextAttributes()
-        value.creationDate = try reader["creationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.mfaAuthenticated = try reader["mfaAuthenticated"].readIfPresent()
-        return value
-    }
-}
-
-extension Macie2ClientTypes.AwsService {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.AwsService {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.AwsService()
-        value.invokedBy = try reader["invokedBy"].readIfPresent()
-        return value
-    }
-}
-
-extension Macie2ClientTypes.AwsAccount {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.AwsAccount {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.AwsAccount()
-        value.accountId = try reader["accountId"].readIfPresent()
-        value.principalId = try reader["principalId"].readIfPresent()
-        return value
-    }
-}
-
-extension Macie2ClientTypes.AssumedRole {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.AssumedRole {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.AssumedRole()
-        value.accessKeyId = try reader["accessKeyId"].readIfPresent()
-        value.accountId = try reader["accountId"].readIfPresent()
-        value.arn = try reader["arn"].readIfPresent()
-        value.principalId = try reader["principalId"].readIfPresent()
-        value.sessionContext = try reader["sessionContext"].readIfPresent(with: Macie2ClientTypes.SessionContext.read(from:))
-        return value
-    }
-}
-
-extension Macie2ClientTypes.IpAddressDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.IpAddressDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.IpAddressDetails()
-        value.ipAddressV4 = try reader["ipAddressV4"].readIfPresent()
-        value.ipCity = try reader["ipCity"].readIfPresent(with: Macie2ClientTypes.IpCity.read(from:))
-        value.ipCountry = try reader["ipCountry"].readIfPresent(with: Macie2ClientTypes.IpCountry.read(from:))
-        value.ipGeoLocation = try reader["ipGeoLocation"].readIfPresent(with: Macie2ClientTypes.IpGeoLocation.read(from:))
-        value.ipOwner = try reader["ipOwner"].readIfPresent(with: Macie2ClientTypes.IpOwner.read(from:))
-        return value
-    }
-}
-
-extension Macie2ClientTypes.IpOwner {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.IpOwner {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.IpOwner()
-        value.asn = try reader["asn"].readIfPresent()
-        value.asnOrg = try reader["asnOrg"].readIfPresent()
-        value.isp = try reader["isp"].readIfPresent()
-        value.org = try reader["org"].readIfPresent()
-        return value
-    }
-}
-
-extension Macie2ClientTypes.IpGeoLocation {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.IpGeoLocation {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.IpGeoLocation()
-        value.lat = try reader["lat"].readIfPresent()
-        value.lon = try reader["lon"].readIfPresent()
-        return value
-    }
-}
-
-extension Macie2ClientTypes.IpCountry {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.IpCountry {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.IpCountry()
-        value.code = try reader["code"].readIfPresent()
-        value.name = try reader["name"].readIfPresent()
-        return value
-    }
-}
-
-extension Macie2ClientTypes.IpCity {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.IpCity {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.IpCity()
-        value.name = try reader["name"].readIfPresent()
-        return value
-    }
-}
-
-extension Macie2ClientTypes.DomainDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.DomainDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.DomainDetails()
-        value.domainName = try reader["domainName"].readIfPresent()
-        return value
-    }
-}
-
-extension Macie2ClientTypes.FindingAction {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.FindingAction {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.FindingAction()
-        value.actionType = try reader["actionType"].readIfPresent()
-        value.apiCallDetails = try reader["apiCallDetails"].readIfPresent(with: Macie2ClientTypes.ApiCallDetails.read(from:))
-        return value
-    }
-}
-
-extension Macie2ClientTypes.ApiCallDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.ApiCallDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.ApiCallDetails()
-        value.api = try reader["api"].readIfPresent()
-        value.apiServiceName = try reader["apiServiceName"].readIfPresent()
-        value.firstSeen = try reader["firstSeen"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.lastSeen = try reader["lastSeen"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        return value
-    }
-}
-
-extension Macie2ClientTypes.ClassificationDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.ClassificationDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.ClassificationDetails()
-        value.detailedResultsLocation = try reader["detailedResultsLocation"].readIfPresent()
-        value.jobArn = try reader["jobArn"].readIfPresent()
-        value.jobId = try reader["jobId"].readIfPresent()
-        value.originType = try reader["originType"].readIfPresent()
-        value.result = try reader["result"].readIfPresent(with: Macie2ClientTypes.ClassificationResult.read(from:))
-        return value
-    }
-}
-
-extension Macie2ClientTypes.ClassificationResult {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.ClassificationResult {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.ClassificationResult()
-        value.additionalOccurrences = try reader["additionalOccurrences"].readIfPresent()
-        value.customDataIdentifiers = try reader["customDataIdentifiers"].readIfPresent(with: Macie2ClientTypes.CustomDataIdentifiers.read(from:))
-        value.mimeType = try reader["mimeType"].readIfPresent()
-        value.sensitiveData = try reader["sensitiveData"].readListIfPresent(memberReadingClosure: Macie2ClientTypes.SensitiveDataItem.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.sizeClassified = try reader["sizeClassified"].readIfPresent()
-        value.status = try reader["status"].readIfPresent(with: Macie2ClientTypes.ClassificationResultStatus.read(from:))
-        return value
-    }
-}
-
-extension Macie2ClientTypes.ClassificationResultStatus {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.ClassificationResultStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.ClassificationResultStatus()
-        value.code = try reader["code"].readIfPresent()
-        value.reason = try reader["reason"].readIfPresent()
-        return value
-    }
-}
-
-extension Macie2ClientTypes.SensitiveDataItem {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.SensitiveDataItem {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.SensitiveDataItem()
-        value.category = try reader["category"].readIfPresent()
-        value.detections = try reader["detections"].readListIfPresent(memberReadingClosure: Macie2ClientTypes.DefaultDetection.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.totalCount = try reader["totalCount"].readIfPresent()
-        return value
-    }
-}
-
-extension Macie2ClientTypes.DefaultDetection {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.DefaultDetection {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.DefaultDetection()
-        value.count = try reader["count"].readIfPresent()
-        value.occurrences = try reader["occurrences"].readIfPresent(with: Macie2ClientTypes.Occurrences.read(from:))
-        value.type = try reader["type"].readIfPresent()
-        return value
-    }
-}
-
-extension Macie2ClientTypes.Occurrences {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.Occurrences {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.Occurrences()
-        value.cells = try reader["cells"].readListIfPresent(memberReadingClosure: Macie2ClientTypes.Cell.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.lineRanges = try reader["lineRanges"].readListIfPresent(memberReadingClosure: Macie2ClientTypes.Range.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.offsetRanges = try reader["offsetRanges"].readListIfPresent(memberReadingClosure: Macie2ClientTypes.Range.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.pages = try reader["pages"].readListIfPresent(memberReadingClosure: Macie2ClientTypes.Page.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.records = try reader["records"].readListIfPresent(memberReadingClosure: Macie2ClientTypes.Record.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension Macie2ClientTypes.Record {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.Record {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.Record()
-        value.jsonPath = try reader["jsonPath"].readIfPresent()
-        value.recordIndex = try reader["recordIndex"].readIfPresent()
-        return value
-    }
-}
-
-extension Macie2ClientTypes.Page {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.Page {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.Page()
-        value.lineRange = try reader["lineRange"].readIfPresent(with: Macie2ClientTypes.Range.read(from:))
-        value.offsetRange = try reader["offsetRange"].readIfPresent(with: Macie2ClientTypes.Range.read(from:))
-        value.pageNumber = try reader["pageNumber"].readIfPresent()
-        return value
-    }
-}
-
-extension Macie2ClientTypes.Range {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.Range {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.Range()
-        value.end = try reader["end"].readIfPresent()
-        value.start = try reader["start"].readIfPresent()
-        value.startColumn = try reader["startColumn"].readIfPresent()
-        return value
-    }
-}
-
-extension Macie2ClientTypes.Cell {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.Cell {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.Cell()
-        value.cellReference = try reader["cellReference"].readIfPresent()
-        value.column = try reader["column"].readIfPresent()
-        value.columnName = try reader["columnName"].readIfPresent()
-        value.row = try reader["row"].readIfPresent()
-        return value
-    }
-}
-
-extension Macie2ClientTypes.CustomDataIdentifiers {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.CustomDataIdentifiers {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.CustomDataIdentifiers()
-        value.detections = try reader["detections"].readListIfPresent(memberReadingClosure: Macie2ClientTypes.CustomDetection.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.totalCount = try reader["totalCount"].readIfPresent()
-        return value
-    }
-}
-
-extension Macie2ClientTypes.CustomDetection {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.CustomDetection {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.CustomDetection()
-        value.arn = try reader["arn"].readIfPresent()
-        value.count = try reader["count"].readIfPresent()
-        value.name = try reader["name"].readIfPresent()
-        value.occurrences = try reader["occurrences"].readIfPresent(with: Macie2ClientTypes.Occurrences.read(from:))
-        return value
-    }
-}
-
-extension Macie2ClientTypes.FindingCriteria {
-
-    static func write(value: Macie2ClientTypes.FindingCriteria?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: Macie2ClientTypes.WeeklySchedule?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["criterion"].writeMap(value.criterion, valueWritingClosure: Macie2ClientTypes.CriterionAdditionalProperties.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["dayOfWeek"].write(value.dayOfWeek)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.FindingCriteria {
+    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.WeeklySchedule {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.FindingCriteria()
-        value.criterion = try reader["criterion"].readMapIfPresent(valueReadingClosure: Macie2ClientTypes.CriterionAdditionalProperties.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        var value = Macie2ClientTypes.WeeklySchedule()
+        value.dayOfWeek = try reader["dayOfWeek"].readIfPresent()
         return value
-    }
-}
-
-extension Macie2ClientTypes.CriterionAdditionalProperties {
-
-    static func write(value: Macie2ClientTypes.CriterionAdditionalProperties?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["eq"].writeList(value.eq, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["eqExactMatch"].writeList(value.eqExactMatch, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["gt"].write(value.gt)
-        try writer["gte"].write(value.gte)
-        try writer["lt"].write(value.lt)
-        try writer["lte"].write(value.lte)
-        try writer["neq"].writeList(value.neq, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.CriterionAdditionalProperties {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.CriterionAdditionalProperties()
-        value.eq = try reader["eq"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.eqExactMatch = try reader["eqExactMatch"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.gt = try reader["gt"].readIfPresent()
-        value.gte = try reader["gte"].readIfPresent()
-        value.lt = try reader["lt"].readIfPresent()
-        value.lte = try reader["lte"].readIfPresent()
-        value.neq = try reader["neq"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension Macie2ClientTypes.SecurityHubConfiguration {
-
-    static func write(value: Macie2ClientTypes.SecurityHubConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["publishClassificationFindings"].write(value.publishClassificationFindings)
-        try writer["publishPolicyFindings"].write(value.publishPolicyFindings)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.SecurityHubConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.SecurityHubConfiguration()
-        value.publishClassificationFindings = try reader["publishClassificationFindings"].readIfPresent() ?? false
-        value.publishPolicyFindings = try reader["publishPolicyFindings"].readIfPresent() ?? false
-        return value
-    }
-}
-
-extension Macie2ClientTypes.GroupCount {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.GroupCount {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.GroupCount()
-        value.count = try reader["count"].readIfPresent()
-        value.groupKey = try reader["groupKey"].readIfPresent()
-        return value
-    }
-}
-
-extension Macie2ClientTypes.ResourceStatistics {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.ResourceStatistics {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.ResourceStatistics()
-        value.totalBytesClassified = try reader["totalBytesClassified"].readIfPresent()
-        value.totalDetections = try reader["totalDetections"].readIfPresent()
-        value.totalDetectionsSuppressed = try reader["totalDetectionsSuppressed"].readIfPresent()
-        value.totalItemsClassified = try reader["totalItemsClassified"].readIfPresent()
-        value.totalItemsSensitive = try reader["totalItemsSensitive"].readIfPresent()
-        value.totalItemsSkipped = try reader["totalItemsSkipped"].readIfPresent()
-        value.totalItemsSkippedInvalidEncryption = try reader["totalItemsSkippedInvalidEncryption"].readIfPresent()
-        value.totalItemsSkippedInvalidKms = try reader["totalItemsSkippedInvalidKms"].readIfPresent()
-        value.totalItemsSkippedPermissionDenied = try reader["totalItemsSkippedPermissionDenied"].readIfPresent()
-        return value
-    }
-}
-
-extension Macie2ClientTypes.RevealConfiguration {
-
-    static func write(value: Macie2ClientTypes.RevealConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["kmsKeyId"].write(value.kmsKeyId)
-        try writer["status"].write(value.status)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.RevealConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.RevealConfiguration()
-        value.kmsKeyId = try reader["kmsKeyId"].readIfPresent()
-        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension Macie2ClientTypes.RetrievalConfiguration {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.RetrievalConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.RetrievalConfiguration()
-        value.externalId = try reader["externalId"].readIfPresent()
-        value.retrievalMode = try reader["retrievalMode"].readIfPresent() ?? .sdkUnknown("")
-        value.roleName = try reader["roleName"].readIfPresent()
-        return value
-    }
-}
-
-extension Macie2ClientTypes.DetectedDataDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.DetectedDataDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.DetectedDataDetails()
-        value.value = try reader["value"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension Macie2ClientTypes.SensitivityInspectionTemplateExcludes {
-
-    static func write(value: Macie2ClientTypes.SensitivityInspectionTemplateExcludes?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["managedDataIdentifierIds"].writeList(value.managedDataIdentifierIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.SensitivityInspectionTemplateExcludes {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.SensitivityInspectionTemplateExcludes()
-        value.managedDataIdentifierIds = try reader["managedDataIdentifierIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension Macie2ClientTypes.SensitivityInspectionTemplateIncludes {
-
-    static func write(value: Macie2ClientTypes.SensitivityInspectionTemplateIncludes?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["allowListIds"].writeList(value.allowListIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["customDataIdentifierIds"].writeList(value.customDataIdentifierIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["managedDataIdentifierIds"].writeList(value.managedDataIdentifierIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.SensitivityInspectionTemplateIncludes {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.SensitivityInspectionTemplateIncludes()
-        value.allowListIds = try reader["allowListIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.customDataIdentifierIds = try reader["customDataIdentifierIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.managedDataIdentifierIds = try reader["managedDataIdentifierIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension Macie2ClientTypes.UsageRecord {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.UsageRecord {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.UsageRecord()
-        value.accountId = try reader["accountId"].readIfPresent()
-        value.automatedDiscoveryFreeTrialStartDate = try reader["automatedDiscoveryFreeTrialStartDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.freeTrialStartDate = try reader["freeTrialStartDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.usage = try reader["usage"].readListIfPresent(memberReadingClosure: Macie2ClientTypes.UsageByAccount.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension Macie2ClientTypes.UsageByAccount {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.UsageByAccount {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.UsageByAccount()
-        value.currency = try reader["currency"].readIfPresent()
-        value.estimatedCost = try reader["estimatedCost"].readIfPresent()
-        value.serviceLimit = try reader["serviceLimit"].readIfPresent(with: Macie2ClientTypes.ServiceLimit.read(from:))
-        value.type = try reader["type"].readIfPresent()
-        return value
-    }
-}
-
-extension Macie2ClientTypes.ServiceLimit {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.ServiceLimit {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.ServiceLimit()
-        value.isServiceLimited = try reader["isServiceLimited"].readIfPresent()
-        value.unit = try reader["unit"].readIfPresent()
-        value.value = try reader["value"].readIfPresent()
-        return value
-    }
-}
-
-extension Macie2ClientTypes.UsageTotal {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.UsageTotal {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.UsageTotal()
-        value.currency = try reader["currency"].readIfPresent()
-        value.estimatedCost = try reader["estimatedCost"].readIfPresent()
-        value.type = try reader["type"].readIfPresent()
-        return value
-    }
-}
-
-extension Macie2ClientTypes.AllowListSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.AllowListSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.AllowListSummary()
-        value.arn = try reader["arn"].readIfPresent()
-        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.description = try reader["description"].readIfPresent()
-        value.id = try reader["id"].readIfPresent()
-        value.name = try reader["name"].readIfPresent()
-        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        return value
-    }
-}
-
-extension Macie2ClientTypes.AutomatedDiscoveryAccount {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.AutomatedDiscoveryAccount {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.AutomatedDiscoveryAccount()
-        value.accountId = try reader["accountId"].readIfPresent()
-        value.status = try reader["status"].readIfPresent()
-        return value
-    }
-}
-
-extension Macie2ClientTypes.JobSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.JobSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.JobSummary()
-        value.bucketCriteria = try reader["bucketCriteria"].readIfPresent(with: Macie2ClientTypes.S3BucketCriteriaForJob.read(from:))
-        value.bucketDefinitions = try reader["bucketDefinitions"].readListIfPresent(memberReadingClosure: Macie2ClientTypes.S3BucketDefinitionForJob.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.jobId = try reader["jobId"].readIfPresent()
-        value.jobStatus = try reader["jobStatus"].readIfPresent()
-        value.jobType = try reader["jobType"].readIfPresent()
-        value.lastRunErrorStatus = try reader["lastRunErrorStatus"].readIfPresent(with: Macie2ClientTypes.LastRunErrorStatus.read(from:))
-        value.name = try reader["name"].readIfPresent()
-        value.userPausedDetails = try reader["userPausedDetails"].readIfPresent(with: Macie2ClientTypes.UserPausedDetails.read(from:))
-        return value
-    }
-}
-
-extension Macie2ClientTypes.ClassificationScopeSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.ClassificationScopeSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.ClassificationScopeSummary()
-        value.id = try reader["id"].readIfPresent()
-        value.name = try reader["name"].readIfPresent()
-        return value
-    }
-}
-
-extension Macie2ClientTypes.CustomDataIdentifierSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.CustomDataIdentifierSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.CustomDataIdentifierSummary()
-        value.arn = try reader["arn"].readIfPresent()
-        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.description = try reader["description"].readIfPresent()
-        value.id = try reader["id"].readIfPresent()
-        value.name = try reader["name"].readIfPresent()
-        return value
-    }
-}
-
-extension Macie2ClientTypes.FindingsFilterListItem {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.FindingsFilterListItem {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.FindingsFilterListItem()
-        value.action = try reader["action"].readIfPresent()
-        value.arn = try reader["arn"].readIfPresent()
-        value.id = try reader["id"].readIfPresent()
-        value.name = try reader["name"].readIfPresent()
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension Macie2ClientTypes.ManagedDataIdentifierSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.ManagedDataIdentifierSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.ManagedDataIdentifierSummary()
-        value.category = try reader["category"].readIfPresent()
-        value.id = try reader["id"].readIfPresent()
-        return value
-    }
-}
-
-extension Macie2ClientTypes.Member {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.Member {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.Member()
-        value.accountId = try reader["accountId"].readIfPresent()
-        value.administratorAccountId = try reader["administratorAccountId"].readIfPresent()
-        value.arn = try reader["arn"].readIfPresent()
-        value.email = try reader["email"].readIfPresent()
-        value.invitedAt = try reader["invitedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.masterAccountId = try reader["masterAccountId"].readIfPresent()
-        value.relationshipStatus = try reader["relationshipStatus"].readIfPresent()
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        return value
-    }
-}
-
-extension Macie2ClientTypes.AdminAccount {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.AdminAccount {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.AdminAccount()
-        value.accountId = try reader["accountId"].readIfPresent()
-        value.status = try reader["status"].readIfPresent()
-        return value
-    }
-}
-
-extension Macie2ClientTypes.ResourceProfileArtifact {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.ResourceProfileArtifact {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.ResourceProfileArtifact()
-        value.arn = try reader["arn"].readIfPresent() ?? ""
-        value.classificationResultStatus = try reader["classificationResultStatus"].readIfPresent() ?? ""
-        value.sensitive = try reader["sensitive"].readIfPresent()
-        return value
-    }
-}
-
-extension Macie2ClientTypes.Detection {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.Detection {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.Detection()
-        value.arn = try reader["arn"].readIfPresent()
-        value.count = try reader["count"].readIfPresent()
-        value.id = try reader["id"].readIfPresent()
-        value.name = try reader["name"].readIfPresent()
-        value.suppressed = try reader["suppressed"].readIfPresent()
-        value.type = try reader["type"].readIfPresent()
-        return value
-    }
-}
-
-extension Macie2ClientTypes.SensitivityInspectionTemplatesEntry {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.SensitivityInspectionTemplatesEntry {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.SensitivityInspectionTemplatesEntry()
-        value.id = try reader["id"].readIfPresent()
-        value.name = try reader["name"].readIfPresent()
-        return value
-    }
-}
-
-extension Macie2ClientTypes.MatchingResource {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.MatchingResource {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.MatchingResource()
-        value.matchingBucket = try reader["matchingBucket"].readIfPresent(with: Macie2ClientTypes.MatchingBucket.read(from:))
-        return value
-    }
-}
-
-extension Macie2ClientTypes.MatchingBucket {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> Macie2ClientTypes.MatchingBucket {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = Macie2ClientTypes.MatchingBucket()
-        value.accountId = try reader["accountId"].readIfPresent()
-        value.automatedDiscoveryMonitoringStatus = try reader["automatedDiscoveryMonitoringStatus"].readIfPresent()
-        value.bucketName = try reader["bucketName"].readIfPresent()
-        value.classifiableObjectCount = try reader["classifiableObjectCount"].readIfPresent()
-        value.classifiableSizeInBytes = try reader["classifiableSizeInBytes"].readIfPresent()
-        value.errorCode = try reader["errorCode"].readIfPresent()
-        value.errorMessage = try reader["errorMessage"].readIfPresent()
-        value.jobDetails = try reader["jobDetails"].readIfPresent(with: Macie2ClientTypes.JobDetails.read(from:))
-        value.lastAutomatedDiscoveryTime = try reader["lastAutomatedDiscoveryTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.objectCount = try reader["objectCount"].readIfPresent()
-        value.objectCountByEncryptionType = try reader["objectCountByEncryptionType"].readIfPresent(with: Macie2ClientTypes.ObjectCountByEncryptionType.read(from:))
-        value.sensitivityScore = try reader["sensitivityScore"].readIfPresent()
-        value.sizeInBytes = try reader["sizeInBytes"].readIfPresent()
-        value.sizeInBytesCompressed = try reader["sizeInBytesCompressed"].readIfPresent()
-        value.unclassifiableObjectCount = try reader["unclassifiableObjectCount"].readIfPresent(with: Macie2ClientTypes.ObjectLevelStatistics.read(from:))
-        value.unclassifiableObjectSizeInBytes = try reader["unclassifiableObjectSizeInBytes"].readIfPresent(with: Macie2ClientTypes.ObjectLevelStatistics.read(from:))
-        return value
-    }
-}
-
-extension Macie2ClientTypes.AutomatedDiscoveryAccountUpdate {
-
-    static func write(value: Macie2ClientTypes.AutomatedDiscoveryAccountUpdate?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["accountId"].write(value.accountId)
-        try writer["status"].write(value.status)
-    }
-}
-
-extension Macie2ClientTypes.AccountDetail {
-
-    static func write(value: Macie2ClientTypes.AccountDetail?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["accountId"].write(value.accountId)
-        try writer["email"].write(value.email)
-    }
-}
-
-extension Macie2ClientTypes.BucketCriteriaAdditionalProperties {
-
-    static func write(value: Macie2ClientTypes.BucketCriteriaAdditionalProperties?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["eq"].writeList(value.eq, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["gt"].write(value.gt)
-        try writer["gte"].write(value.gte)
-        try writer["lt"].write(value.lt)
-        try writer["lte"].write(value.lte)
-        try writer["neq"].writeList(value.neq, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["prefix"].write(value.`prefix`)
-    }
-}
-
-extension Macie2ClientTypes.BucketSortCriteria {
-
-    static func write(value: Macie2ClientTypes.BucketSortCriteria?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["attributeName"].write(value.attributeName)
-        try writer["orderBy"].write(value.orderBy)
-    }
-}
-
-extension Macie2ClientTypes.SortCriteria {
-
-    static func write(value: Macie2ClientTypes.SortCriteria?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["attributeName"].write(value.attributeName)
-        try writer["orderBy"].write(value.orderBy)
-    }
-}
-
-extension Macie2ClientTypes.FindingStatisticsSortCriteria {
-
-    static func write(value: Macie2ClientTypes.FindingStatisticsSortCriteria?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["attributeName"].write(value.attributeName)
-        try writer["orderBy"].write(value.orderBy)
-    }
-}
-
-extension Macie2ClientTypes.UsageStatisticsFilter {
-
-    static func write(value: Macie2ClientTypes.UsageStatisticsFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["comparator"].write(value.comparator)
-        try writer["key"].write(value.key)
-        try writer["values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension Macie2ClientTypes.UsageStatisticsSortBy {
-
-    static func write(value: Macie2ClientTypes.UsageStatisticsSortBy?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["key"].write(value.key)
-        try writer["orderBy"].write(value.orderBy)
-    }
-}
-
-extension Macie2ClientTypes.ListJobsFilterCriteria {
-
-    static func write(value: Macie2ClientTypes.ListJobsFilterCriteria?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["excludes"].writeList(value.excludes, memberWritingClosure: Macie2ClientTypes.ListJobsFilterTerm.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["includes"].writeList(value.includes, memberWritingClosure: Macie2ClientTypes.ListJobsFilterTerm.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension Macie2ClientTypes.ListJobsFilterTerm {
-
-    static func write(value: Macie2ClientTypes.ListJobsFilterTerm?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["comparator"].write(value.comparator)
-        try writer["key"].write(value.key)
-        try writer["values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension Macie2ClientTypes.ListJobsSortCriteria {
-
-    static func write(value: Macie2ClientTypes.ListJobsSortCriteria?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["attributeName"].write(value.attributeName)
-        try writer["orderBy"].write(value.orderBy)
-    }
-}
-
-extension Macie2ClientTypes.SearchResourcesBucketCriteria {
-
-    static func write(value: Macie2ClientTypes.SearchResourcesBucketCriteria?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["excludes"].write(value.excludes, with: Macie2ClientTypes.SearchResourcesCriteriaBlock.write(value:to:))
-        try writer["includes"].write(value.includes, with: Macie2ClientTypes.SearchResourcesCriteriaBlock.write(value:to:))
-    }
-}
-
-extension Macie2ClientTypes.SearchResourcesCriteriaBlock {
-
-    static func write(value: Macie2ClientTypes.SearchResourcesCriteriaBlock?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["and"].writeList(value.and, memberWritingClosure: Macie2ClientTypes.SearchResourcesCriteria.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension Macie2ClientTypes.SearchResourcesCriteria {
-
-    static func write(value: Macie2ClientTypes.SearchResourcesCriteria?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["simpleCriterion"].write(value.simpleCriterion, with: Macie2ClientTypes.SearchResourcesSimpleCriterion.write(value:to:))
-        try writer["tagCriterion"].write(value.tagCriterion, with: Macie2ClientTypes.SearchResourcesTagCriterion.write(value:to:))
-    }
-}
-
-extension Macie2ClientTypes.SearchResourcesTagCriterion {
-
-    static func write(value: Macie2ClientTypes.SearchResourcesTagCriterion?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["comparator"].write(value.comparator)
-        try writer["tagValues"].writeList(value.tagValues, memberWritingClosure: Macie2ClientTypes.SearchResourcesTagCriterionPair.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension Macie2ClientTypes.SearchResourcesTagCriterionPair {
-
-    static func write(value: Macie2ClientTypes.SearchResourcesTagCriterionPair?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["key"].write(value.key)
-        try writer["value"].write(value.value)
-    }
-}
-
-extension Macie2ClientTypes.SearchResourcesSimpleCriterion {
-
-    static func write(value: Macie2ClientTypes.SearchResourcesSimpleCriterion?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["comparator"].write(value.comparator)
-        try writer["key"].write(value.key)
-        try writer["values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension Macie2ClientTypes.SearchResourcesSortCriteria {
-
-    static func write(value: Macie2ClientTypes.SearchResourcesSortCriteria?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["attributeName"].write(value.attributeName)
-        try writer["orderBy"].write(value.orderBy)
-    }
-}
-
-extension Macie2ClientTypes.S3ClassificationScopeUpdate {
-
-    static func write(value: Macie2ClientTypes.S3ClassificationScopeUpdate?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["excludes"].write(value.excludes, with: Macie2ClientTypes.S3ClassificationScopeExclusionUpdate.write(value:to:))
-    }
-}
-
-extension Macie2ClientTypes.S3ClassificationScopeExclusionUpdate {
-
-    static func write(value: Macie2ClientTypes.S3ClassificationScopeExclusionUpdate?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["bucketNames"].writeList(value.bucketNames, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["operation"].write(value.operation)
-    }
-}
-
-extension Macie2ClientTypes.SuppressDataIdentifier {
-
-    static func write(value: Macie2ClientTypes.SuppressDataIdentifier?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["id"].write(value.id)
-        try writer["type"].write(value.type)
-    }
-}
-
-extension Macie2ClientTypes.UpdateRetrievalConfiguration {
-
-    static func write(value: Macie2ClientTypes.UpdateRetrievalConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["retrievalMode"].write(value.retrievalMode)
-        try writer["roleName"].write(value.roleName)
     }
 }
 

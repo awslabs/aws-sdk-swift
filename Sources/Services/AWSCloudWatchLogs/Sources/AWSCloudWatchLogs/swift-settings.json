@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.cloudwatchlogs#Logs_20140328",
+    "modelPath": "codegen/sdk-codegen/aws-models/cloudwatch-logs.json"
+}

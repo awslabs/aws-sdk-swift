@@ -124,6 +124,100 @@ extension PaginatorSequence where OperationStackInput == ListCoverageInput, Oper
     }
 }
 extension GuardDutyClient {
+    /// Paginate over `[ListCustomDetectionRuleAssociationsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListCustomDetectionRuleAssociationsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListCustomDetectionRuleAssociationsOutput`
+    public func listCustomDetectionRuleAssociationsPaginated(input: ListCustomDetectionRuleAssociationsInput) -> ClientRuntime.PaginatorSequence<ListCustomDetectionRuleAssociationsInput, ListCustomDetectionRuleAssociationsOutput> {
+        return ClientRuntime.PaginatorSequence<ListCustomDetectionRuleAssociationsInput, ListCustomDetectionRuleAssociationsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listCustomDetectionRuleAssociations(input:))
+    }
+}
+
+extension ListCustomDetectionRuleAssociationsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListCustomDetectionRuleAssociationsInput {
+        return ListCustomDetectionRuleAssociationsInput(
+            maxResults: self.maxResults,
+            mode: self.mode,
+            nextToken: token,
+            ruleId: self.ruleId
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListCustomDetectionRuleAssociationsInput, OperationStackOutput == ListCustomDetectionRuleAssociationsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listCustomDetectionRuleAssociationsPaginated`
+    /// to access the nested member `[GuardDutyClientTypes.AssociationSummary]`
+    /// - Returns: `[GuardDutyClientTypes.AssociationSummary]`
+    public func ruleAssociations() async throws -> [GuardDutyClientTypes.AssociationSummary] {
+        return try await self.asyncCompactMap { item in item.ruleAssociations }
+    }
+}
+extension GuardDutyClient {
+    /// Paginate over `[ListCustomDetectionRuleOrgConfigurationsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListCustomDetectionRuleOrgConfigurationsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListCustomDetectionRuleOrgConfigurationsOutput`
+    public func listCustomDetectionRuleOrgConfigurationsPaginated(input: ListCustomDetectionRuleOrgConfigurationsInput) -> ClientRuntime.PaginatorSequence<ListCustomDetectionRuleOrgConfigurationsInput, ListCustomDetectionRuleOrgConfigurationsOutput> {
+        return ClientRuntime.PaginatorSequence<ListCustomDetectionRuleOrgConfigurationsInput, ListCustomDetectionRuleOrgConfigurationsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listCustomDetectionRuleOrgConfigurations(input:))
+    }
+}
+
+extension ListCustomDetectionRuleOrgConfigurationsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListCustomDetectionRuleOrgConfigurationsInput {
+        return ListCustomDetectionRuleOrgConfigurationsInput(
+            maxResults: self.maxResults,
+            nextToken: token,
+            status: self.status
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListCustomDetectionRuleOrgConfigurationsInput, OperationStackOutput == ListCustomDetectionRuleOrgConfigurationsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listCustomDetectionRuleOrgConfigurationsPaginated`
+    /// to access the nested member `[GuardDutyClientTypes.DetectionRuleOrgConfigurationSummary]`
+    /// - Returns: `[GuardDutyClientTypes.DetectionRuleOrgConfigurationSummary]`
+    public func configurations() async throws -> [GuardDutyClientTypes.DetectionRuleOrgConfigurationSummary] {
+        return try await self.asyncCompactMap { item in item.configurations }
+    }
+}
+extension GuardDutyClient {
+    /// Paginate over `[ListCustomDetectionRulesOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListCustomDetectionRulesInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListCustomDetectionRulesOutput`
+    public func listCustomDetectionRulesPaginated(input: ListCustomDetectionRulesInput) -> ClientRuntime.PaginatorSequence<ListCustomDetectionRulesInput, ListCustomDetectionRulesOutput> {
+        return ClientRuntime.PaginatorSequence<ListCustomDetectionRulesInput, ListCustomDetectionRulesOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listCustomDetectionRules(input:))
+    }
+}
+
+extension ListCustomDetectionRulesInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListCustomDetectionRulesInput {
+        return ListCustomDetectionRulesInput(
+            filters: self.filters,
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListCustomDetectionRulesInput, OperationStackOutput == ListCustomDetectionRulesOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listCustomDetectionRulesPaginated`
+    /// to access the nested member `[GuardDutyClientTypes.RuleSummary]`
+    /// - Returns: `[GuardDutyClientTypes.RuleSummary]`
+    public func rules() async throws -> [GuardDutyClientTypes.RuleSummary] {
+        return try await self.asyncCompactMap { item in item.rules }
+    }
+}
+extension GuardDutyClient {
     /// Paginate over `[ListDetectorsOutput]` results.
     ///
     /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
@@ -218,6 +312,38 @@ extension PaginatorSequence where OperationStackInput == ListFindingsInput, Oper
     }
 }
 extension GuardDutyClient {
+    /// Paginate over `[ListInvestigationsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListInvestigationsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListInvestigationsOutput`
+    public func listInvestigationsPaginated(input: ListInvestigationsInput) -> ClientRuntime.PaginatorSequence<ListInvestigationsInput, ListInvestigationsOutput> {
+        return ClientRuntime.PaginatorSequence<ListInvestigationsInput, ListInvestigationsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listInvestigations(input:))
+    }
+}
+
+extension ListInvestigationsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListInvestigationsInput {
+        return ListInvestigationsInput(
+            detectorId: self.detectorId,
+            maxResults: self.maxResults,
+            nextToken: token,
+            sortCriteria: self.sortCriteria
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListInvestigationsInput, OperationStackOutput == ListInvestigationsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listInvestigationsPaginated`
+    /// to access the nested member `[GuardDutyClientTypes.InvestigationSummary]`
+    /// - Returns: `[GuardDutyClientTypes.InvestigationSummary]`
+    public func investigations() async throws -> [GuardDutyClientTypes.InvestigationSummary] {
+        return try await self.asyncCompactMap { item in item.investigations }
+    }
+}
+extension GuardDutyClient {
     /// Paginate over `[ListInvitationsOutput]` results.
     ///
     /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
@@ -276,6 +402,38 @@ extension PaginatorSequence where OperationStackInput == ListIPSetsInput, Operat
     /// - Returns: `[Swift.String]`
     public func ipSetIds() async throws -> [Swift.String] {
         return try await self.asyncCompactMap { item in item.ipSetIds }
+    }
+}
+extension GuardDutyClient {
+    /// Paginate over `[ListMalwareScansOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListMalwareScansInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListMalwareScansOutput`
+    public func listMalwareScansPaginated(input: ListMalwareScansInput) -> ClientRuntime.PaginatorSequence<ListMalwareScansInput, ListMalwareScansOutput> {
+        return ClientRuntime.PaginatorSequence<ListMalwareScansInput, ListMalwareScansOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listMalwareScans(input:))
+    }
+}
+
+extension ListMalwareScansInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListMalwareScansInput {
+        return ListMalwareScansInput(
+            filterCriteria: self.filterCriteria,
+            maxResults: self.maxResults,
+            nextToken: token,
+            sortCriteria: self.sortCriteria
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListMalwareScansInput, OperationStackOutput == ListMalwareScansOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listMalwareScansPaginated`
+    /// to access the nested member `[GuardDutyClientTypes.MalwareScan]`
+    /// - Returns: `[GuardDutyClientTypes.MalwareScan]`
+    public func scans() async throws -> [GuardDutyClientTypes.MalwareScan] {
+        return try await self.asyncCompactMap { item in item.scans }
     }
 }
 extension GuardDutyClient {
@@ -363,6 +521,37 @@ extension ListPublishingDestinationsInput: ClientRuntime.PaginateToken {
         )}
 }
 extension GuardDutyClient {
+    /// Paginate over `[ListThreatEntitySetsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListThreatEntitySetsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListThreatEntitySetsOutput`
+    public func listThreatEntitySetsPaginated(input: ListThreatEntitySetsInput) -> ClientRuntime.PaginatorSequence<ListThreatEntitySetsInput, ListThreatEntitySetsOutput> {
+        return ClientRuntime.PaginatorSequence<ListThreatEntitySetsInput, ListThreatEntitySetsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listThreatEntitySets(input:))
+    }
+}
+
+extension ListThreatEntitySetsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListThreatEntitySetsInput {
+        return ListThreatEntitySetsInput(
+            detectorId: self.detectorId,
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListThreatEntitySetsInput, OperationStackOutput == ListThreatEntitySetsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listThreatEntitySetsPaginated`
+    /// to access the nested member `[Swift.String]`
+    /// - Returns: `[Swift.String]`
+    public func threatEntitySetIds() async throws -> [Swift.String] {
+        return try await self.asyncCompactMap { item in item.threatEntitySetIds }
+    }
+}
+extension GuardDutyClient {
     /// Paginate over `[ListThreatIntelSetsOutput]` results.
     ///
     /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
@@ -391,5 +580,36 @@ extension PaginatorSequence where OperationStackInput == ListThreatIntelSetsInpu
     /// - Returns: `[Swift.String]`
     public func threatIntelSetIds() async throws -> [Swift.String] {
         return try await self.asyncCompactMap { item in item.threatIntelSetIds }
+    }
+}
+extension GuardDutyClient {
+    /// Paginate over `[ListTrustedEntitySetsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[ListTrustedEntitySetsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `ListTrustedEntitySetsOutput`
+    public func listTrustedEntitySetsPaginated(input: ListTrustedEntitySetsInput) -> ClientRuntime.PaginatorSequence<ListTrustedEntitySetsInput, ListTrustedEntitySetsOutput> {
+        return ClientRuntime.PaginatorSequence<ListTrustedEntitySetsInput, ListTrustedEntitySetsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.listTrustedEntitySets(input:))
+    }
+}
+
+extension ListTrustedEntitySetsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> ListTrustedEntitySetsInput {
+        return ListTrustedEntitySetsInput(
+            detectorId: self.detectorId,
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == ListTrustedEntitySetsInput, OperationStackOutput == ListTrustedEntitySetsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `listTrustedEntitySetsPaginated`
+    /// to access the nested member `[Swift.String]`
+    /// - Returns: `[Swift.String]`
+    public func trustedEntitySetIds() async throws -> [Swift.String] {
+        return try await self.asyncCompactMap { item in item.trustedEntitySetIds }
     }
 }

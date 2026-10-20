@@ -21,17 +21,17 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 import struct SmithyHTTPAPI.Header
 import struct SmithyHTTPAPI.Headers
 @_spi(SmithyTimestamps) import struct SmithyTimestamps.TimestampFormatter
 
 /// The specified container was not found for the specified account.
-public struct ContainerNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ContainerNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -40,22 +40,21 @@ public struct ContainerNotFoundException: ClientRuntime.ModeledError, AWSClientR
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The service is temporarily unavailable.
-public struct InternalServerError: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerError: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -64,22 +63,21 @@ public struct InternalServerError: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// Could not perform an operation on an object that does not exist.
-public struct ObjectNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ObjectNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -88,14 +86,13 @@ public struct ObjectNotFoundException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -107,8 +104,7 @@ public struct DeleteObjectInput: Swift.Sendable {
 
     public init(
         path: Swift.String? = nil
-    )
-    {
+    ) {
         self.path = path
     }
 }
@@ -125,8 +121,7 @@ public struct DescribeObjectInput: Swift.Sendable {
 
     public init(
         path: Swift.String? = nil
-    )
-    {
+    ) {
         self.path = path
     }
 }
@@ -149,8 +144,7 @@ public struct DescribeObjectOutput: Swift.Sendable {
         contentType: Swift.String? = nil,
         eTag: Swift.String? = nil,
         lastModified: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.cacheControl = cacheControl
         self.contentLength = contentLength
         self.contentType = contentType
@@ -160,9 +154,9 @@ public struct DescribeObjectOutput: Swift.Sendable {
 }
 
 /// The requested content range is not valid.
-public struct RequestedRangeNotSatisfiableException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct RequestedRangeNotSatisfiableException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -171,14 +165,13 @@ public struct RequestedRangeNotSatisfiableException: ClientRuntime.ModeledError,
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -193,8 +186,7 @@ public struct GetObjectInput: Swift.Sendable {
     public init(
         path: Swift.String? = nil,
         range: Swift.String? = nil
-    )
-    {
+    ) {
         self.path = path
         self.range = range
     }
@@ -220,7 +212,7 @@ public struct GetObjectOutput: Swift.Sendable {
     public var statusCode: Swift.Int
 
     public init(
-        body: Smithy.ByteStream? = Smithy.ByteStream.data(Foundation.Data("".utf8)),
+        body: Smithy.ByteStream? = Smithy.ByteStream.data(Foundation.Data(base64Encoded: "")),
         cacheControl: Swift.String? = nil,
         contentLength: Swift.Int? = nil,
         contentRange: Swift.String? = nil,
@@ -228,8 +220,7 @@ public struct GetObjectOutput: Swift.Sendable {
         eTag: Swift.String? = nil,
         lastModified: Foundation.Date? = nil,
         statusCode: Swift.Int = 0
-    )
-    {
+    ) {
         self.body = body
         self.cacheControl = cacheControl
         self.contentLength = contentLength
@@ -294,8 +285,7 @@ extension MediaStoreDataClientTypes {
             lastModified: Foundation.Date? = nil,
             name: Swift.String? = nil,
             type: MediaStoreDataClientTypes.ItemType? = nil
-        )
-        {
+        ) {
             self.contentLength = contentLength
             self.contentType = contentType
             self.eTag = eTag
@@ -318,8 +308,7 @@ public struct ListItemsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         path: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.path = path
@@ -335,8 +324,7 @@ public struct ListItemsOutput: Swift.Sendable {
     public init(
         items: [MediaStoreDataClientTypes.Item]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
@@ -420,8 +408,7 @@ public struct PutObjectInput: Swift.Sendable {
         path: Swift.String? = nil,
         storageClass: MediaStoreDataClientTypes.StorageClass? = nil,
         uploadAvailability: MediaStoreDataClientTypes.UploadAvailability? = nil
-    )
-    {
+    ) {
         self.body = body
         self.cacheControl = cacheControl
         self.contentType = contentType
@@ -443,8 +430,7 @@ public struct PutObjectOutput: Swift.Sendable {
         contentSHA256: Swift.String? = nil,
         eTag: Swift.String? = nil,
         storageClass: MediaStoreDataClientTypes.StorageClass? = nil
-    )
-    {
+    ) {
         self.contentSHA256 = contentSHA256
         self.eTag = eTag
         self.storageClass = storageClass
@@ -654,7 +640,7 @@ enum DeleteObjectOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ContainerNotFoundException": return try ContainerNotFoundException.makeError(baseError: baseError)
@@ -670,7 +656,7 @@ enum DescribeObjectOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ContainerNotFoundException": return try ContainerNotFoundException.makeError(baseError: baseError)
@@ -686,7 +672,7 @@ enum GetObjectOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ContainerNotFoundException": return try ContainerNotFoundException.makeError(baseError: baseError)
@@ -703,7 +689,7 @@ enum ListItemsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ContainerNotFoundException": return try ContainerNotFoundException.makeError(baseError: baseError)
@@ -718,7 +704,7 @@ enum PutObjectOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ContainerNotFoundException": return try ContainerNotFoundException.makeError(baseError: baseError)
@@ -728,9 +714,22 @@ enum PutObjectOutputError {
     }
 }
 
+extension ContainerNotFoundException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ContainerNotFoundException {
+        let reader = baseError.errorBodyReader
+        var value = ContainerNotFoundException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension InternalServerError {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerError {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerError {
         let reader = baseError.errorBodyReader
         var value = InternalServerError()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -743,7 +742,7 @@ extension InternalServerError {
 
 extension ObjectNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ObjectNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ObjectNotFoundException {
         let reader = baseError.errorBodyReader
         var value = ObjectNotFoundException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -754,22 +753,9 @@ extension ObjectNotFoundException {
     }
 }
 
-extension ContainerNotFoundException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ContainerNotFoundException {
-        let reader = baseError.errorBodyReader
-        var value = ContainerNotFoundException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension RequestedRangeNotSatisfiableException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> RequestedRangeNotSatisfiableException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> RequestedRangeNotSatisfiableException {
         let reader = baseError.errorBodyReader
         var value = RequestedRangeNotSatisfiableException()
         value.properties.message = try reader["Message"].readIfPresent()

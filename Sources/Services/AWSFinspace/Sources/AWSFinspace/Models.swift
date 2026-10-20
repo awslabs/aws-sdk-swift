@@ -23,14 +23,14 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 
 /// You do not have sufficient access to perform this action.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -39,14 +39,13 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -101,8 +100,7 @@ extension FinspaceClientTypes {
             minNodeCount: Swift.Int? = nil,
             scaleInCooldownSeconds: Swift.Double? = nil,
             scaleOutCooldownSeconds: Swift.Double? = nil
-        )
-        {
+        ) {
             self.autoScalingMetric = autoScalingMetric
             self.maxNodeCount = maxNodeCount
             self.metricTarget = metricTarget
@@ -114,9 +112,9 @@ extension FinspaceClientTypes {
 }
 
 /// The request processing has failed because of an unknown error, exception or failure.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -125,22 +123,21 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// A service limit or quota is exceeded.
-public struct LimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct LimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -149,22 +146,21 @@ public struct LimitExceededException: ClientRuntime.ModeledError, AWSClientRunti
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// You have exceeded your service quota. To perform the requested action, remove some of the relevant resources, or use Service Quotas to request a service quota increase.
-public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -173,22 +169,21 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The request was denied due to request throttling.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -197,22 +192,21 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The input fails to satisfy the constraints specified by an AWS service.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -221,14 +215,13 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -286,8 +279,7 @@ extension FinspaceClientTypes {
             federationURN: Swift.String? = nil,
             samlMetadataDocument: Swift.String? = nil,
             samlMetadataURL: Swift.String? = nil
-        )
-        {
+        ) {
             self.applicationCallBackURL = applicationCallBackURL
             self.attributeMap = attributeMap
             self.federationProviderName = federationProviderName
@@ -316,8 +308,7 @@ extension FinspaceClientTypes {
             emailAddress: Swift.String? = nil,
             firstName: Swift.String? = nil,
             lastName: Swift.String? = nil
-        )
-        {
+        ) {
             self.emailAddress = emailAddress
             self.firstName = firstName
             self.lastName = lastName
@@ -366,8 +357,7 @@ public struct CreateEnvironmentInput: Swift.Sendable {
         name: Swift.String? = nil,
         superuserParameters: FinspaceClientTypes.SuperuserParameters? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.dataBundles = dataBundles
         self.description = description
         self.federationMode = federationMode
@@ -391,8 +381,7 @@ public struct CreateEnvironmentOutput: Swift.Sendable {
         environmentArn: Swift.String? = nil,
         environmentId: Swift.String? = nil,
         environmentUrl: Swift.String? = nil
-    )
-    {
+    ) {
         self.environmentArn = environmentArn
         self.environmentId = environmentId
         self.environmentUrl = environmentUrl
@@ -400,9 +389,9 @@ public struct CreateEnvironmentOutput: Swift.Sendable {
 }
 
 /// There was a conflict with this action, and it could not be completed.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         /// The reason for the conflict exception.
         public internal(set) var reason: Swift.String? = nil
@@ -413,24 +402,23 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         reason: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.reason = reason
     }
 }
 
 /// One or more resources can't be found.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -439,14 +427,13 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -501,8 +488,7 @@ extension FinspaceClientTypes {
             changeType: FinspaceClientTypes.ChangeType? = nil,
             dbPath: Swift.String? = nil,
             s3Path: Swift.String? = nil
-        )
-        {
+        ) {
             self.changeType = changeType
             self.dbPath = dbPath
             self.s3Path = s3Path
@@ -546,8 +532,7 @@ public struct CreateKxChangesetInput: Swift.Sendable {
         clientToken: Swift.String? = nil,
         databaseName: Swift.String? = nil,
         environmentId: Swift.String? = nil
-    )
-    {
+    ) {
         self.changeRequests = changeRequests
         self.clientToken = clientToken
         self.databaseName = databaseName
@@ -614,8 +599,7 @@ extension FinspaceClientTypes {
         public init(
             errorMessage: Swift.String? = nil,
             errorType: FinspaceClientTypes.ErrorDetails? = nil
-        )
-        {
+        ) {
             self.errorMessage = errorMessage
             self.errorType = errorType
         }
@@ -692,8 +676,7 @@ public struct CreateKxChangesetOutput: Swift.Sendable {
         errorInfo: FinspaceClientTypes.ErrorInfo? = nil,
         lastModifiedTimestamp: Foundation.Date? = nil,
         status: FinspaceClientTypes.ChangesetStatus? = nil
-    )
-    {
+    ) {
         self.changeRequests = changeRequests
         self.changesetId = changesetId
         self.createdTimestamp = createdTimestamp
@@ -757,8 +740,7 @@ extension FinspaceClientTypes {
         public init(
             size: Swift.Int? = nil,
             type: Swift.String? = nil
-        )
-        {
+        ) {
             self.size = size
             self.type = type
         }
@@ -791,8 +773,7 @@ extension FinspaceClientTypes {
         public init(
             nodeCount: Swift.Int? = nil,
             nodeType: Swift.String? = nil
-        )
-        {
+        ) {
             self.nodeCount = nodeCount
             self.nodeType = nodeType
         }
@@ -852,8 +833,7 @@ extension FinspaceClientTypes {
             s3Bucket: Swift.String? = nil,
             s3Key: Swift.String? = nil,
             s3ObjectVersion: Swift.String? = nil
-        )
-        {
+        ) {
             self.s3Bucket = s3Bucket
             self.s3Key = s3Key
             self.s3ObjectVersion = s3ObjectVersion
@@ -873,8 +853,7 @@ extension FinspaceClientTypes {
         public init(
             key: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.key = key
             self.value = value
         }
@@ -900,8 +879,7 @@ extension FinspaceClientTypes {
             cacheType: Swift.String? = nil,
             dataviewName: Swift.String? = nil,
             dbPaths: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.cacheType = cacheType
             self.dataviewName = dataviewName
             self.dbPaths = dbPaths
@@ -926,8 +904,7 @@ extension FinspaceClientTypes {
             dbPaths: [Swift.String]? = nil,
             onDemand: Swift.Bool = false,
             volumeName: Swift.String? = nil
-        )
-        {
+        ) {
             self.dbPaths = dbPaths
             self.onDemand = onDemand
             self.volumeName = volumeName
@@ -953,8 +930,7 @@ extension FinspaceClientTypes {
             dataviewName: Swift.String? = nil,
             dataviewVersionId: Swift.String? = nil,
             segmentConfigurations: [FinspaceClientTypes.KxDataviewSegmentConfiguration]? = nil
-        )
-        {
+        ) {
             self.changesetId = changesetId
             self.dataviewName = dataviewName
             self.dataviewVersionId = dataviewVersionId
@@ -985,8 +961,7 @@ extension FinspaceClientTypes {
             databaseName: Swift.String? = nil,
             dataviewConfiguration: FinspaceClientTypes.KxDataviewConfiguration? = nil,
             dataviewName: Swift.String? = nil
-        )
-        {
+        ) {
             self.cacheConfigurations = cacheConfigurations
             self.changesetId = changesetId
             self.databaseName = databaseName
@@ -1039,8 +1014,7 @@ extension FinspaceClientTypes {
             size: Swift.Int? = nil,
             type: FinspaceClientTypes.KxSavedownStorageType? = nil,
             volumeName: Swift.String? = nil
-        )
-        {
+        ) {
             self.size = size
             self.type = type
             self.volumeName = volumeName
@@ -1072,8 +1046,7 @@ extension FinspaceClientTypes {
             memoryReservation: Swift.Int? = nil,
             nodeCount: Swift.Int? = nil,
             scalingGroupName: Swift.String? = nil
-        )
-        {
+        ) {
             self.cpu = cpu
             self.memoryLimit = memoryLimit
             self.memoryReservation = memoryReservation
@@ -1092,8 +1065,7 @@ extension FinspaceClientTypes {
 
         public init(
             tickerplantLogVolumes: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.tickerplantLogVolumes = tickerplantLogVolumes
         }
     }
@@ -1145,8 +1117,7 @@ extension FinspaceClientTypes {
             securityGroupIds: [Swift.String]? = nil,
             subnetIds: [Swift.String]? = nil,
             vpcId: Swift.String? = nil
-        )
-        {
+        ) {
             self.ipAddressType = ipAddressType
             self.securityGroupIds = securityGroupIds
             self.subnetIds = subnetIds
@@ -1241,8 +1212,7 @@ public struct CreateKxClusterInput: Swift.Sendable {
         tags: [Swift.String: Swift.String]? = nil,
         tickerplantLogConfiguration: FinspaceClientTypes.TickerplantLogConfiguration? = nil,
         vpcConfiguration: FinspaceClientTypes.VpcConfiguration? = nil
-    )
-    {
+    ) {
         self.autoScalingConfiguration = autoScalingConfiguration
         self.availabilityZoneId = availabilityZoneId
         self.azMode = azMode
@@ -1352,8 +1322,7 @@ extension FinspaceClientTypes {
         public init(
             volumeName: Swift.String? = nil,
             volumeType: FinspaceClientTypes.VolumeType? = nil
-        )
-        {
+        ) {
             self.volumeName = volumeName
             self.volumeType = volumeType
         }
@@ -1465,8 +1434,7 @@ public struct CreateKxClusterOutput: Swift.Sendable {
         tickerplantLogConfiguration: FinspaceClientTypes.TickerplantLogConfiguration? = nil,
         volumes: [FinspaceClientTypes.Volume]? = nil,
         vpcConfiguration: FinspaceClientTypes.VpcConfiguration? = nil
-    )
-    {
+    ) {
         self.autoScalingConfiguration = autoScalingConfiguration
         self.availabilityZoneId = availabilityZoneId
         self.azMode = azMode
@@ -1495,9 +1463,9 @@ public struct CreateKxClusterOutput: Swift.Sendable {
 }
 
 /// The specified resource group already exists.
-public struct ResourceAlreadyExistsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceAlreadyExistsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1506,14 +1474,13 @@ public struct ResourceAlreadyExistsException: ClientRuntime.ModeledError, AWSCli
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -1539,8 +1506,7 @@ public struct CreateKxDatabaseInput: Swift.Sendable {
         description: Swift.String? = nil,
         environmentId: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.databaseName = databaseName
         self.description = description
@@ -1570,8 +1536,7 @@ public struct CreateKxDatabaseOutput: Swift.Sendable {
         description: Swift.String? = nil,
         environmentId: Swift.String? = nil,
         lastModifiedTimestamp: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.createdTimestamp = createdTimestamp
         self.databaseArn = databaseArn
         self.databaseName = databaseName
@@ -1633,8 +1598,7 @@ public struct CreateKxDataviewInput: Swift.Sendable {
         readWrite: Swift.Bool? = false,
         segmentConfigurations: [FinspaceClientTypes.KxDataviewSegmentConfiguration]? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.autoUpdate = autoUpdate
         self.availabilityZoneId = availabilityZoneId
         self.azMode = azMode
@@ -1736,8 +1700,7 @@ public struct CreateKxDataviewOutput: Swift.Sendable {
         readWrite: Swift.Bool = false,
         segmentConfigurations: [FinspaceClientTypes.KxDataviewSegmentConfiguration]? = nil,
         status: FinspaceClientTypes.KxDataviewStatus? = nil
-    )
-    {
+    ) {
         self.autoUpdate = autoUpdate
         self.availabilityZoneId = availabilityZoneId
         self.azMode = azMode
@@ -1774,8 +1737,7 @@ public struct CreateKxEnvironmentInput: Swift.Sendable {
         kmsKeyId: Swift.String? = nil,
         name: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.description = description
         self.kmsKeyId = kmsKeyId
@@ -1870,8 +1832,7 @@ public struct CreateKxEnvironmentOutput: Swift.Sendable {
         kmsKeyId: Swift.String? = nil,
         name: Swift.String? = nil,
         status: FinspaceClientTypes.EnvironmentStatus? = nil
-    )
-    {
+    ) {
         self.creationTimestamp = creationTimestamp
         self.description = description
         self.environmentArn = environmentArn
@@ -1926,8 +1887,7 @@ public struct CreateKxScalingGroupInput: Swift.Sendable {
         hostType: Swift.String? = nil,
         scalingGroupName: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.availabilityZoneId = availabilityZoneId
         self.clientToken = clientToken
         self.environmentId = environmentId
@@ -2018,8 +1978,7 @@ public struct CreateKxScalingGroupOutput: Swift.Sendable {
         lastModifiedTimestamp: Foundation.Date? = nil,
         scalingGroupName: Swift.String? = nil,
         status: FinspaceClientTypes.KxScalingGroupStatus? = nil
-    )
-    {
+    ) {
         self.availabilityZoneId = availabilityZoneId
         self.createdTimestamp = createdTimestamp
         self.environmentId = environmentId
@@ -2051,8 +2010,7 @@ public struct CreateKxUserInput: Swift.Sendable {
         iamRole: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         userName: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.environmentId = environmentId
         self.iamRole = iamRole
@@ -2076,8 +2034,7 @@ public struct CreateKxUserOutput: Swift.Sendable {
         iamRole: Swift.String? = nil,
         userArn: Swift.String? = nil,
         userName: Swift.String? = nil
-    )
-    {
+    ) {
         self.environmentId = environmentId
         self.iamRole = iamRole
         self.userArn = userArn
@@ -2129,8 +2086,7 @@ extension FinspaceClientTypes {
         public init(
             size: Swift.Int? = nil,
             type: FinspaceClientTypes.KxNAS1Type? = nil
-        )
-        {
+        ) {
             self.size = size
             self.type = type
         }
@@ -2198,8 +2154,7 @@ public struct CreateKxVolumeInput: Swift.Sendable {
         tags: [Swift.String: Swift.String]? = nil,
         volumeName: Swift.String? = nil,
         volumeType: FinspaceClientTypes.KxVolumeType? = nil
-    )
-    {
+    ) {
         self.availabilityZoneIds = availabilityZoneIds
         self.azMode = azMode
         self.clientToken = clientToken
@@ -2316,8 +2271,7 @@ public struct CreateKxVolumeOutput: Swift.Sendable {
         volumeArn: Swift.String? = nil,
         volumeName: Swift.String? = nil,
         volumeType: FinspaceClientTypes.KxVolumeType? = nil
-    )
-    {
+    ) {
         self.availabilityZoneIds = availabilityZoneIds
         self.azMode = azMode
         self.createdTimestamp = createdTimestamp
@@ -2339,8 +2293,7 @@ public struct DeleteEnvironmentInput: Swift.Sendable {
 
     public init(
         environmentId: Swift.String? = nil
-    )
-    {
+    ) {
         self.environmentId = environmentId
     }
 }
@@ -2364,8 +2317,7 @@ public struct DeleteKxClusterInput: Swift.Sendable {
         clientToken: Swift.String? = nil,
         clusterName: Swift.String? = nil,
         environmentId: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.clusterName = clusterName
         self.environmentId = environmentId
@@ -2392,8 +2344,7 @@ public struct DeleteKxClusterNodeInput: Swift.Sendable {
         clusterName: Swift.String? = nil,
         environmentId: Swift.String? = nil,
         nodeId: Swift.String? = nil
-    )
-    {
+    ) {
         self.clusterName = clusterName
         self.environmentId = environmentId
         self.nodeId = nodeId
@@ -2420,8 +2371,7 @@ public struct DeleteKxDatabaseInput: Swift.Sendable {
         clientToken: Swift.String? = nil,
         databaseName: Swift.String? = nil,
         environmentId: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.databaseName = databaseName
         self.environmentId = environmentId
@@ -2452,8 +2402,7 @@ public struct DeleteKxDataviewInput: Swift.Sendable {
         databaseName: Swift.String? = nil,
         dataviewName: Swift.String? = nil,
         environmentId: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.databaseName = databaseName
         self.dataviewName = dataviewName
@@ -2476,8 +2425,7 @@ public struct DeleteKxEnvironmentInput: Swift.Sendable {
     public init(
         clientToken: Swift.String? = nil,
         environmentId: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.environmentId = environmentId
     }
@@ -2502,8 +2450,7 @@ public struct DeleteKxScalingGroupInput: Swift.Sendable {
         clientToken: Swift.String? = nil,
         environmentId: Swift.String? = nil,
         scalingGroupName: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.environmentId = environmentId
         self.scalingGroupName = scalingGroupName
@@ -2529,8 +2476,7 @@ public struct DeleteKxUserInput: Swift.Sendable {
         clientToken: Swift.String? = nil,
         environmentId: Swift.String? = nil,
         userName: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.environmentId = environmentId
         self.userName = userName
@@ -2556,8 +2502,7 @@ public struct DeleteKxVolumeInput: Swift.Sendable {
         clientToken: Swift.String? = nil,
         environmentId: Swift.String? = nil,
         volumeName: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.environmentId = environmentId
         self.volumeName = volumeName
@@ -2576,8 +2521,7 @@ public struct GetEnvironmentInput: Swift.Sendable {
 
     public init(
         environmentId: Swift.String? = nil
-    )
-    {
+    ) {
         self.environmentId = environmentId
     }
 }
@@ -2624,8 +2568,7 @@ extension FinspaceClientTypes {
             name: Swift.String? = nil,
             sageMakerStudioDomainUrl: Swift.String? = nil,
             status: FinspaceClientTypes.EnvironmentStatus? = nil
-        )
-        {
+        ) {
             self.awsAccountId = awsAccountId
             self.dedicatedServiceAccountId = dedicatedServiceAccountId
             self.description = description
@@ -2648,8 +2591,7 @@ public struct GetEnvironmentOutput: Swift.Sendable {
 
     public init(
         environment: FinspaceClientTypes.Environment? = nil
-    )
-    {
+    ) {
         self.environment = environment
     }
 }
@@ -2669,8 +2611,7 @@ public struct GetKxChangesetInput: Swift.Sendable {
         changesetId: Swift.String? = nil,
         databaseName: Swift.String? = nil,
         environmentId: Swift.String? = nil
-    )
-    {
+    ) {
         self.changesetId = changesetId
         self.databaseName = databaseName
         self.environmentId = environmentId
@@ -2715,8 +2656,7 @@ public struct GetKxChangesetOutput: Swift.Sendable {
         errorInfo: FinspaceClientTypes.ErrorInfo? = nil,
         lastModifiedTimestamp: Foundation.Date? = nil,
         status: FinspaceClientTypes.ChangesetStatus? = nil
-    )
-    {
+    ) {
         self.activeFromTimestamp = activeFromTimestamp
         self.changeRequests = changeRequests
         self.changesetId = changesetId
@@ -2740,8 +2680,7 @@ public struct GetKxClusterInput: Swift.Sendable {
     public init(
         clusterName: Swift.String? = nil,
         environmentId: Swift.String? = nil
-    )
-    {
+    ) {
         self.clusterName = clusterName
         self.environmentId = environmentId
     }
@@ -2849,8 +2788,7 @@ public struct GetKxClusterOutput: Swift.Sendable {
         tickerplantLogConfiguration: FinspaceClientTypes.TickerplantLogConfiguration? = nil,
         volumes: [FinspaceClientTypes.Volume]? = nil,
         vpcConfiguration: FinspaceClientTypes.VpcConfiguration? = nil
-    )
-    {
+    ) {
         self.autoScalingConfiguration = autoScalingConfiguration
         self.availabilityZoneId = availabilityZoneId
         self.azMode = azMode
@@ -2892,8 +2830,7 @@ public struct GetKxConnectionStringInput: Swift.Sendable {
         clusterName: Swift.String? = nil,
         environmentId: Swift.String? = nil,
         userArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.clusterName = clusterName
         self.environmentId = environmentId
         self.userArn = userArn
@@ -2906,8 +2843,7 @@ public struct GetKxConnectionStringOutput: Swift.Sendable {
 
     public init(
         signedConnectionString: Swift.String? = nil
-    )
-    {
+    ) {
         self.signedConnectionString = signedConnectionString
     }
 }
@@ -2928,8 +2864,7 @@ public struct GetKxDatabaseInput: Swift.Sendable {
     public init(
         databaseName: Swift.String? = nil,
         environmentId: Swift.String? = nil
-    )
-    {
+    ) {
         self.databaseName = databaseName
         self.environmentId = environmentId
     }
@@ -2968,8 +2903,7 @@ public struct GetKxDatabaseOutput: Swift.Sendable {
         numBytes: Swift.Int = 0,
         numChangesets: Swift.Int = 0,
         numFiles: Swift.Int = 0
-    )
-    {
+    ) {
         self.createdTimestamp = createdTimestamp
         self.databaseArn = databaseArn
         self.databaseName = databaseName
@@ -2998,8 +2932,7 @@ public struct GetKxDataviewInput: Swift.Sendable {
         databaseName: Swift.String? = nil,
         dataviewName: Swift.String? = nil,
         environmentId: Swift.String? = nil
-    )
-    {
+    ) {
         self.databaseName = databaseName
         self.dataviewName = dataviewName
         self.environmentId = environmentId
@@ -3027,8 +2960,7 @@ extension FinspaceClientTypes {
             createdTimestamp: Foundation.Date? = nil,
             segmentConfigurations: [FinspaceClientTypes.KxDataviewSegmentConfiguration]? = nil,
             versionId: Swift.String? = nil
-        )
-        {
+        ) {
             self.attachedClusters = attachedClusters
             self.changesetId = changesetId
             self.createdTimestamp = createdTimestamp
@@ -3092,8 +3024,7 @@ public struct GetKxDataviewOutput: Swift.Sendable {
         segmentConfigurations: [FinspaceClientTypes.KxDataviewSegmentConfiguration]? = nil,
         status: FinspaceClientTypes.KxDataviewStatus? = nil,
         statusReason: Swift.String? = nil
-    )
-    {
+    ) {
         self.activeVersions = activeVersions
         self.autoUpdate = autoUpdate
         self.availabilityZoneId = availabilityZoneId
@@ -3119,8 +3050,7 @@ public struct GetKxEnvironmentInput: Swift.Sendable {
 
     public init(
         environmentId: Swift.String? = nil
-    )
-    {
+    ) {
         self.environmentId = environmentId
     }
 }
@@ -3139,8 +3069,7 @@ extension FinspaceClientTypes {
         public init(
             customDNSServerIP: Swift.String? = nil,
             customDNSServerName: Swift.String? = nil
-        )
-        {
+        ) {
             self.customDNSServerIP = customDNSServerIP
             self.customDNSServerName = customDNSServerName
         }
@@ -3237,8 +3166,7 @@ extension FinspaceClientTypes {
         public init(
             code: Swift.Int = 0,
             type: Swift.Int = 0
-        )
-        {
+        ) {
             self.code = code
             self.type = type
         }
@@ -3259,8 +3187,7 @@ extension FinspaceClientTypes {
         public init(
             from: Swift.Int = 0,
             to: Swift.Int = 0
-        )
-        {
+        ) {
             self.from = from
             self.to = to
         }
@@ -3324,8 +3251,7 @@ extension FinspaceClientTypes {
             `protocol`: Swift.String? = nil,
             ruleAction: FinspaceClientTypes.RuleAction? = nil,
             ruleNumber: Swift.Int? = nil
-        )
-        {
+        ) {
             self.cidrBlock = cidrBlock
             self.icmpTypeCode = icmpTypeCode
             self.portRange = portRange
@@ -3353,8 +3279,7 @@ extension FinspaceClientTypes {
             attachmentNetworkAclConfiguration: [FinspaceClientTypes.NetworkACLEntry]? = nil,
             routableCIDRSpace: Swift.String? = nil,
             transitGatewayID: Swift.String? = nil
-        )
-        {
+        ) {
             self.attachmentNetworkAclConfiguration = attachmentNetworkAclConfiguration
             self.routableCIDRSpace = routableCIDRSpace
             self.transitGatewayID = transitGatewayID
@@ -3416,8 +3341,7 @@ public struct GetKxEnvironmentOutput: Swift.Sendable {
         tgwStatus: FinspaceClientTypes.TgwStatus? = nil,
         transitGatewayConfiguration: FinspaceClientTypes.TransitGatewayConfiguration? = nil,
         updateTimestamp: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.availabilityZoneIds = availabilityZoneIds
         self.awsAccountId = awsAccountId
         self.certificateAuthorityArn = certificateAuthorityArn
@@ -3449,8 +3373,7 @@ public struct GetKxScalingGroupInput: Swift.Sendable {
     public init(
         environmentId: Swift.String? = nil,
         scalingGroupName: Swift.String? = nil
-    )
-    {
+    ) {
         self.environmentId = environmentId
         self.scalingGroupName = scalingGroupName
     }
@@ -3520,8 +3443,7 @@ public struct GetKxScalingGroupOutput: Swift.Sendable {
         scalingGroupName: Swift.String? = nil,
         status: FinspaceClientTypes.KxScalingGroupStatus? = nil,
         statusReason: Swift.String? = nil
-    )
-    {
+    ) {
         self.availabilityZoneId = availabilityZoneId
         self.clusters = clusters
         self.createdTimestamp = createdTimestamp
@@ -3545,8 +3467,7 @@ public struct GetKxUserInput: Swift.Sendable {
     public init(
         environmentId: Swift.String? = nil,
         userName: Swift.String? = nil
-    )
-    {
+    ) {
         self.environmentId = environmentId
         self.userName = userName
     }
@@ -3567,8 +3488,7 @@ public struct GetKxUserOutput: Swift.Sendable {
         iamRole: Swift.String? = nil,
         userArn: Swift.String? = nil,
         userName: Swift.String? = nil
-    )
-    {
+    ) {
         self.environmentId = environmentId
         self.iamRole = iamRole
         self.userArn = userArn
@@ -3587,8 +3507,7 @@ public struct GetKxVolumeInput: Swift.Sendable {
     public init(
         environmentId: Swift.String? = nil,
         volumeName: Swift.String? = nil
-    )
-    {
+    ) {
         self.environmentId = environmentId
         self.volumeName = volumeName
     }
@@ -3625,8 +3544,7 @@ extension FinspaceClientTypes {
             clusterName: Swift.String? = nil,
             clusterStatus: FinspaceClientTypes.KxClusterStatus? = nil,
             clusterType: FinspaceClientTypes.KxClusterType? = nil
-        )
-        {
+        ) {
             self.clusterName = clusterName
             self.clusterStatus = clusterStatus
             self.clusterType = clusterType
@@ -3694,8 +3612,7 @@ public struct GetKxVolumeOutput: Swift.Sendable {
         volumeArn: Swift.String? = nil,
         volumeName: Swift.String? = nil,
         volumeType: FinspaceClientTypes.KxVolumeType? = nil
-    )
-    {
+    ) {
         self.attachedClusters = attachedClusters
         self.availabilityZoneIds = availabilityZoneIds
         self.azMode = azMode
@@ -3721,8 +3638,7 @@ public struct ListEnvironmentsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = 0,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -3737,8 +3653,7 @@ public struct ListEnvironmentsOutput: Swift.Sendable {
     public init(
         environments: [FinspaceClientTypes.Environment]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.environments = environments
         self.nextToken = nextToken
     }
@@ -3761,8 +3676,7 @@ public struct ListKxChangesetsInput: Swift.Sendable {
         environmentId: Swift.String? = nil,
         maxResults: Swift.Int? = 0,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.databaseName = databaseName
         self.environmentId = environmentId
         self.maxResults = maxResults
@@ -3799,8 +3713,7 @@ extension FinspaceClientTypes {
             createdTimestamp: Foundation.Date? = nil,
             lastModifiedTimestamp: Foundation.Date? = nil,
             status: FinspaceClientTypes.ChangesetStatus? = nil
-        )
-        {
+        ) {
             self.activeFromTimestamp = activeFromTimestamp
             self.changesetId = changesetId
             self.createdTimestamp = createdTimestamp
@@ -3819,8 +3732,7 @@ public struct ListKxChangesetsOutput: Swift.Sendable {
     public init(
         kxChangesets: [FinspaceClientTypes.KxChangesetListEntry]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.kxChangesets = kxChangesets
         self.nextToken = nextToken
     }
@@ -3843,8 +3755,7 @@ public struct ListKxClusterNodesInput: Swift.Sendable {
         environmentId: Swift.String? = nil,
         maxResults: Swift.Int? = 0,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.clusterName = clusterName
         self.environmentId = environmentId
         self.maxResults = maxResults
@@ -3903,8 +3814,7 @@ extension FinspaceClientTypes {
             launchTime: Foundation.Date? = nil,
             nodeId: Swift.String? = nil,
             status: FinspaceClientTypes.KxNodeStatus? = nil
-        )
-        {
+        ) {
             self.availabilityZoneId = availabilityZoneId
             self.launchTime = launchTime
             self.nodeId = nodeId
@@ -3922,8 +3832,7 @@ public struct ListKxClusterNodesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         nodes: [FinspaceClientTypes.KxNode]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.nodes = nodes
     }
@@ -3955,8 +3864,7 @@ public struct ListKxClustersInput: Swift.Sendable {
         environmentId: Swift.String? = nil,
         maxResults: Swift.Int? = 0,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.clusterType = clusterType
         self.environmentId = environmentId
         self.maxResults = maxResults
@@ -4039,8 +3947,7 @@ extension FinspaceClientTypes {
             status: FinspaceClientTypes.KxClusterStatus? = nil,
             statusReason: Swift.String? = nil,
             volumes: [FinspaceClientTypes.Volume]? = nil
-        )
-        {
+        ) {
             self.availabilityZoneId = availabilityZoneId
             self.azMode = azMode
             self.clusterDescription = clusterDescription
@@ -4067,8 +3974,7 @@ public struct ListKxClustersOutput: Swift.Sendable {
     public init(
         kxClusterSummaries: [FinspaceClientTypes.KxCluster]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.kxClusterSummaries = kxClusterSummaries
         self.nextToken = nextToken
     }
@@ -4087,8 +3993,7 @@ public struct ListKxDatabasesInput: Swift.Sendable {
         environmentId: Swift.String? = nil,
         maxResults: Swift.Int? = 0,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.environmentId = environmentId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -4110,8 +4015,7 @@ extension FinspaceClientTypes {
             createdTimestamp: Foundation.Date? = nil,
             databaseName: Swift.String? = nil,
             lastModifiedTimestamp: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.createdTimestamp = createdTimestamp
             self.databaseName = databaseName
             self.lastModifiedTimestamp = lastModifiedTimestamp
@@ -4128,8 +4032,7 @@ public struct ListKxDatabasesOutput: Swift.Sendable {
     public init(
         kxDatabases: [FinspaceClientTypes.KxDatabaseListEntry]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.kxDatabases = kxDatabases
         self.nextToken = nextToken
     }
@@ -4152,8 +4055,7 @@ public struct ListKxDataviewsInput: Swift.Sendable {
         environmentId: Swift.String? = nil,
         maxResults: Swift.Int? = 0,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.databaseName = databaseName
         self.environmentId = environmentId
         self.maxResults = maxResults
@@ -4212,8 +4114,7 @@ extension FinspaceClientTypes {
             segmentConfigurations: [FinspaceClientTypes.KxDataviewSegmentConfiguration]? = nil,
             status: FinspaceClientTypes.KxDataviewStatus? = nil,
             statusReason: Swift.String? = nil
-        )
-        {
+        ) {
             self.activeVersions = activeVersions
             self.autoUpdate = autoUpdate
             self.availabilityZoneId = availabilityZoneId
@@ -4242,8 +4143,7 @@ public struct ListKxDataviewsOutput: Swift.Sendable {
     public init(
         kxDataviews: [FinspaceClientTypes.KxDataviewListEntry]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.kxDataviews = kxDataviews
         self.nextToken = nextToken
     }
@@ -4258,8 +4158,7 @@ public struct ListKxEnvironmentsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -4340,8 +4239,7 @@ extension FinspaceClientTypes {
             tgwStatus: FinspaceClientTypes.TgwStatus? = nil,
             transitGatewayConfiguration: FinspaceClientTypes.TransitGatewayConfiguration? = nil,
             updateTimestamp: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.availabilityZoneIds = availabilityZoneIds
             self.awsAccountId = awsAccountId
             self.certificateAuthorityArn = certificateAuthorityArn
@@ -4372,8 +4270,7 @@ public struct ListKxEnvironmentsOutput: Swift.Sendable {
     public init(
         environments: [FinspaceClientTypes.KxEnvironment]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.environments = environments
         self.nextToken = nextToken
     }
@@ -4392,8 +4289,7 @@ public struct ListKxScalingGroupsInput: Swift.Sendable {
         environmentId: Swift.String? = nil,
         maxResults: Swift.Int? = 0,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.environmentId = environmentId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -4448,8 +4344,7 @@ extension FinspaceClientTypes {
             scalingGroupName: Swift.String? = nil,
             status: FinspaceClientTypes.KxScalingGroupStatus? = nil,
             statusReason: Swift.String? = nil
-        )
-        {
+        ) {
             self.availabilityZoneId = availabilityZoneId
             self.clusters = clusters
             self.createdTimestamp = createdTimestamp
@@ -4471,8 +4366,7 @@ public struct ListKxScalingGroupsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         scalingGroups: [FinspaceClientTypes.KxScalingGroup]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.scalingGroups = scalingGroups
     }
@@ -4491,8 +4385,7 @@ public struct ListKxUsersInput: Swift.Sendable {
         environmentId: Swift.String? = nil,
         maxResults: Swift.Int? = 0,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.environmentId = environmentId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -4520,8 +4413,7 @@ extension FinspaceClientTypes {
             updateTimestamp: Foundation.Date? = nil,
             userArn: Swift.String? = nil,
             userName: Swift.String? = nil
-        )
-        {
+        ) {
             self.createTimestamp = createTimestamp
             self.iamRole = iamRole
             self.updateTimestamp = updateTimestamp
@@ -4540,8 +4432,7 @@ public struct ListKxUsersOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         users: [FinspaceClientTypes.KxUser]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.users = users
     }
@@ -4563,8 +4454,7 @@ public struct ListKxVolumesInput: Swift.Sendable {
         maxResults: Swift.Int? = 0,
         nextToken: Swift.String? = nil,
         volumeType: FinspaceClientTypes.KxVolumeType? = nil
-    )
-    {
+    ) {
         self.environmentId = environmentId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -4623,8 +4513,7 @@ extension FinspaceClientTypes {
             statusReason: Swift.String? = nil,
             volumeName: Swift.String? = nil,
             volumeType: FinspaceClientTypes.KxVolumeType? = nil
-        )
-        {
+        ) {
             self.availabilityZoneIds = availabilityZoneIds
             self.azMode = azMode
             self.createdTimestamp = createdTimestamp
@@ -4647,17 +4536,16 @@ public struct ListKxVolumesOutput: Swift.Sendable {
     public init(
         kxVolumeSummaries: [FinspaceClientTypes.KxVolume]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.kxVolumeSummaries = kxVolumeSummaries
         self.nextToken = nextToken
     }
 }
 
 /// The request is invalid. Something is wrong with the input to the request.
-public struct InvalidRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -4666,14 +4554,13 @@ public struct InvalidRequestException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -4685,8 +4572,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -4697,8 +4583,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -4714,8 +4599,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -4737,8 +4621,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -4772,8 +4655,7 @@ public struct UpdateEnvironmentInput: Swift.Sendable {
         federationMode: FinspaceClientTypes.FederationMode? = nil,
         federationParameters: FinspaceClientTypes.FederationParameters? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.description = description
         self.environmentId = environmentId
         self.federationMode = federationMode
@@ -4788,8 +4670,7 @@ public struct UpdateEnvironmentOutput: Swift.Sendable {
 
     public init(
         environment: FinspaceClientTypes.Environment? = nil
-    )
-    {
+    ) {
         self.environment = environment
     }
 }
@@ -4842,8 +4723,7 @@ extension FinspaceClientTypes {
 
         public init(
             deploymentStrategy: FinspaceClientTypes.KxClusterCodeDeploymentStrategy? = nil
-        )
-        {
+        ) {
             self.deploymentStrategy = deploymentStrategy
         }
     }
@@ -4876,8 +4756,7 @@ public struct UpdateKxClusterCodeConfigurationInput: Swift.Sendable {
         deploymentConfiguration: FinspaceClientTypes.KxClusterCodeDeploymentConfiguration? = nil,
         environmentId: Swift.String? = nil,
         initializationScript: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.clusterName = clusterName
         self.code = code
@@ -4936,8 +4815,7 @@ extension FinspaceClientTypes {
 
         public init(
             deploymentStrategy: FinspaceClientTypes.KxDeploymentStrategy? = nil
-        )
-        {
+        ) {
             self.deploymentStrategy = deploymentStrategy
         }
     }
@@ -4964,8 +4842,7 @@ public struct UpdateKxClusterDatabasesInput: Swift.Sendable {
         databases: [FinspaceClientTypes.KxDatabaseConfiguration]? = nil,
         deploymentConfiguration: FinspaceClientTypes.KxDeploymentConfiguration? = nil,
         environmentId: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.clusterName = clusterName
         self.databases = databases
@@ -4997,8 +4874,7 @@ public struct UpdateKxDatabaseInput: Swift.Sendable {
         databaseName: Swift.String? = nil,
         description: Swift.String? = nil,
         environmentId: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.databaseName = databaseName
         self.description = description
@@ -5021,8 +4897,7 @@ public struct UpdateKxDatabaseOutput: Swift.Sendable {
         description: Swift.String? = nil,
         environmentId: Swift.String? = nil,
         lastModifiedTimestamp: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.databaseName = databaseName
         self.description = description
         self.environmentId = environmentId
@@ -5058,8 +4933,7 @@ public struct UpdateKxDataviewInput: Swift.Sendable {
         description: Swift.String? = nil,
         environmentId: Swift.String? = nil,
         segmentConfigurations: [FinspaceClientTypes.KxDataviewSegmentConfiguration]? = nil
-    )
-    {
+    ) {
         self.changesetId = changesetId
         self.clientToken = clientToken
         self.databaseName = databaseName
@@ -5121,8 +4995,7 @@ public struct UpdateKxDataviewOutput: Swift.Sendable {
         readWrite: Swift.Bool = false,
         segmentConfigurations: [FinspaceClientTypes.KxDataviewSegmentConfiguration]? = nil,
         status: FinspaceClientTypes.KxDataviewStatus? = nil
-    )
-    {
+    ) {
         self.activeVersions = activeVersions
         self.autoUpdate = autoUpdate
         self.availabilityZoneId = availabilityZoneId
@@ -5156,8 +5029,7 @@ public struct UpdateKxEnvironmentInput: Swift.Sendable {
         description: Swift.String? = nil,
         environmentId: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.description = description
         self.environmentId = environmentId
@@ -5216,8 +5088,7 @@ public struct UpdateKxEnvironmentOutput: Swift.Sendable {
         tgwStatus: FinspaceClientTypes.TgwStatus? = nil,
         transitGatewayConfiguration: FinspaceClientTypes.TransitGatewayConfiguration? = nil,
         updateTimestamp: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.availabilityZoneIds = availabilityZoneIds
         self.awsAccountId = awsAccountId
         self.creationTimestamp = creationTimestamp
@@ -5253,8 +5124,7 @@ public struct UpdateKxEnvironmentNetworkInput: Swift.Sendable {
         customDNSConfiguration: [FinspaceClientTypes.CustomDNSServer]? = nil,
         environmentId: Swift.String? = nil,
         transitGatewayConfiguration: FinspaceClientTypes.TransitGatewayConfiguration? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.customDNSConfiguration = customDNSConfiguration
         self.environmentId = environmentId
@@ -5313,8 +5183,7 @@ public struct UpdateKxEnvironmentNetworkOutput: Swift.Sendable {
         tgwStatus: FinspaceClientTypes.TgwStatus? = nil,
         transitGatewayConfiguration: FinspaceClientTypes.TransitGatewayConfiguration? = nil,
         updateTimestamp: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.availabilityZoneIds = availabilityZoneIds
         self.awsAccountId = awsAccountId
         self.creationTimestamp = creationTimestamp
@@ -5352,8 +5221,7 @@ public struct UpdateKxUserInput: Swift.Sendable {
         environmentId: Swift.String? = nil,
         iamRole: Swift.String? = nil,
         userName: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.environmentId = environmentId
         self.iamRole = iamRole
@@ -5376,8 +5244,7 @@ public struct UpdateKxUserOutput: Swift.Sendable {
         iamRole: Swift.String? = nil,
         userArn: Swift.String? = nil,
         userName: Swift.String? = nil
-    )
-    {
+    ) {
         self.environmentId = environmentId
         self.iamRole = iamRole
         self.userArn = userArn
@@ -5405,8 +5272,7 @@ public struct UpdateKxVolumeInput: Swift.Sendable {
         environmentId: Swift.String? = nil,
         nas1Configuration: FinspaceClientTypes.KxNAS1Configuration? = nil,
         volumeName: Swift.String? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.description = description
         self.environmentId = environmentId
@@ -5475,8 +5341,7 @@ public struct UpdateKxVolumeOutput: Swift.Sendable {
         volumeArn: Swift.String? = nil,
         volumeName: Swift.String? = nil,
         volumeType: FinspaceClientTypes.KxVolumeType? = nil
-    )
-    {
+    ) {
         self.attachedClusters = attachedClusters
         self.availabilityZoneIds = availabilityZoneIds
         self.azMode = azMode
@@ -7369,7 +7234,7 @@ enum CreateEnvironmentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7388,7 +7253,7 @@ enum CreateKxChangesetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7408,7 +7273,7 @@ enum CreateKxClusterOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7428,7 +7293,7 @@ enum CreateKxDatabaseOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7449,7 +7314,7 @@ enum CreateKxDataviewOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7470,7 +7335,7 @@ enum CreateKxEnvironmentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7490,7 +7355,7 @@ enum CreateKxScalingGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7510,7 +7375,7 @@ enum CreateKxUserOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7531,7 +7396,7 @@ enum CreateKxVolumeOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7552,7 +7417,7 @@ enum DeleteEnvironmentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7570,7 +7435,7 @@ enum DeleteKxClusterOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7590,7 +7455,7 @@ enum DeleteKxClusterNodeOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7608,7 +7473,7 @@ enum DeleteKxDatabaseOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7627,7 +7492,7 @@ enum DeleteKxDataviewOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7646,7 +7511,7 @@ enum DeleteKxEnvironmentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7665,7 +7530,7 @@ enum DeleteKxScalingGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7685,7 +7550,7 @@ enum DeleteKxUserOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7704,7 +7569,7 @@ enum DeleteKxVolumeOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7724,7 +7589,7 @@ enum GetEnvironmentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7741,7 +7606,7 @@ enum GetKxChangesetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7759,7 +7624,7 @@ enum GetKxClusterOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7779,7 +7644,7 @@ enum GetKxConnectionStringOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7797,7 +7662,7 @@ enum GetKxDatabaseOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7815,7 +7680,7 @@ enum GetKxDataviewOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7833,7 +7698,7 @@ enum GetKxEnvironmentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7851,7 +7716,7 @@ enum GetKxScalingGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7871,7 +7736,7 @@ enum GetKxUserOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7889,7 +7754,7 @@ enum GetKxVolumeOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7909,7 +7774,7 @@ enum ListEnvironmentsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7925,7 +7790,7 @@ enum ListKxChangesetsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7943,7 +7808,7 @@ enum ListKxClusterNodesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7962,7 +7827,7 @@ enum ListKxClustersOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7982,7 +7847,7 @@ enum ListKxDatabasesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8000,7 +7865,7 @@ enum ListKxDataviewsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8018,7 +7883,7 @@ enum ListKxEnvironmentsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8034,7 +7899,7 @@ enum ListKxScalingGroupsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8054,7 +7919,7 @@ enum ListKxUsersOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8072,7 +7937,7 @@ enum ListKxVolumesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8092,7 +7957,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -8108,7 +7973,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -8124,7 +7989,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -8140,7 +8005,7 @@ enum UpdateEnvironmentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8158,7 +8023,7 @@ enum UpdateKxClusterCodeConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8178,7 +8043,7 @@ enum UpdateKxClusterDatabasesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8198,7 +8063,7 @@ enum UpdateKxDatabaseOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8217,7 +8082,7 @@ enum UpdateKxDataviewOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8237,7 +8102,7 @@ enum UpdateKxEnvironmentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8256,7 +8121,7 @@ enum UpdateKxEnvironmentNetworkOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8275,7 +8140,7 @@ enum UpdateKxUserOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8295,7 +8160,7 @@ enum UpdateKxVolumeOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8310,9 +8175,22 @@ enum UpdateKxVolumeOutputError {
     }
 }
 
+extension AccessDeniedException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
+        let reader = baseError.errorBodyReader
+        var value = AccessDeniedException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension InternalServerException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
         let reader = baseError.errorBodyReader
         var value = InternalServerException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -8323,9 +8201,22 @@ extension InternalServerException {
     }
 }
 
+extension LimitExceededException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> LimitExceededException {
+        let reader = baseError.errorBodyReader
+        var value = LimitExceededException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ServiceQuotaExceededException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
         let reader = baseError.errorBodyReader
         var value = ServiceQuotaExceededException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -8338,7 +8229,7 @@ extension ServiceQuotaExceededException {
 
 extension ThrottlingException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
         let reader = baseError.errorBodyReader
         var value = ThrottlingException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -8349,35 +8240,9 @@ extension ThrottlingException {
     }
 }
 
-extension AccessDeniedException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
-        let reader = baseError.errorBodyReader
-        var value = AccessDeniedException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension LimitExceededException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> LimitExceededException {
-        let reader = baseError.errorBodyReader
-        var value = LimitExceededException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension ValidationException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
         let reader = baseError.errorBodyReader
         var value = ValidationException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -8388,22 +8253,9 @@ extension ValidationException {
     }
 }
 
-extension ResourceNotFoundException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
-        let reader = baseError.errorBodyReader
-        var value = ResourceNotFoundException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension ConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
         let reader = baseError.errorBodyReader
         var value = ConflictException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -8415,9 +8267,22 @@ extension ConflictException {
     }
 }
 
+extension ResourceNotFoundException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+        let reader = baseError.errorBodyReader
+        var value = ResourceNotFoundException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ResourceAlreadyExistsException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceAlreadyExistsException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceAlreadyExistsException {
         let reader = baseError.errorBodyReader
         var value = ResourceAlreadyExistsException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -8430,168 +8295,13 @@ extension ResourceAlreadyExistsException {
 
 extension InvalidRequestException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidRequestException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidRequestException {
         let reader = baseError.errorBodyReader
         var value = InvalidRequestException()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
-        return value
-    }
-}
-
-extension FinspaceClientTypes.ChangeRequest {
-
-    static func write(value: FinspaceClientTypes.ChangeRequest?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["changeType"].write(value.changeType)
-        try writer["dbPath"].write(value.dbPath)
-        try writer["s3Path"].write(value.s3Path)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> FinspaceClientTypes.ChangeRequest {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = FinspaceClientTypes.ChangeRequest()
-        value.changeType = try reader["changeType"].readIfPresent() ?? .sdkUnknown("")
-        value.s3Path = try reader["s3Path"].readIfPresent()
-        value.dbPath = try reader["dbPath"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension FinspaceClientTypes.ErrorInfo {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> FinspaceClientTypes.ErrorInfo {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = FinspaceClientTypes.ErrorInfo()
-        value.errorMessage = try reader["errorMessage"].readIfPresent()
-        value.errorType = try reader["errorType"].readIfPresent()
-        return value
-    }
-}
-
-extension FinspaceClientTypes.TickerplantLogConfiguration {
-
-    static func write(value: FinspaceClientTypes.TickerplantLogConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["tickerplantLogVolumes"].writeList(value.tickerplantLogVolumes, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> FinspaceClientTypes.TickerplantLogConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = FinspaceClientTypes.TickerplantLogConfiguration()
-        value.tickerplantLogVolumes = try reader["tickerplantLogVolumes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension FinspaceClientTypes.Volume {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> FinspaceClientTypes.Volume {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = FinspaceClientTypes.Volume()
-        value.volumeName = try reader["volumeName"].readIfPresent()
-        value.volumeType = try reader["volumeType"].readIfPresent()
-        return value
-    }
-}
-
-extension FinspaceClientTypes.KxDatabaseConfiguration {
-
-    static func write(value: FinspaceClientTypes.KxDatabaseConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["cacheConfigurations"].writeList(value.cacheConfigurations, memberWritingClosure: FinspaceClientTypes.KxDatabaseCacheConfiguration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["changesetId"].write(value.changesetId)
-        try writer["databaseName"].write(value.databaseName)
-        try writer["dataviewConfiguration"].write(value.dataviewConfiguration, with: FinspaceClientTypes.KxDataviewConfiguration.write(value:to:))
-        try writer["dataviewName"].write(value.dataviewName)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> FinspaceClientTypes.KxDatabaseConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = FinspaceClientTypes.KxDatabaseConfiguration()
-        value.databaseName = try reader["databaseName"].readIfPresent() ?? ""
-        value.cacheConfigurations = try reader["cacheConfigurations"].readListIfPresent(memberReadingClosure: FinspaceClientTypes.KxDatabaseCacheConfiguration.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.changesetId = try reader["changesetId"].readIfPresent()
-        value.dataviewName = try reader["dataviewName"].readIfPresent()
-        value.dataviewConfiguration = try reader["dataviewConfiguration"].readIfPresent(with: FinspaceClientTypes.KxDataviewConfiguration.read(from:))
-        return value
-    }
-}
-
-extension FinspaceClientTypes.KxDataviewConfiguration {
-
-    static func write(value: FinspaceClientTypes.KxDataviewConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["changesetId"].write(value.changesetId)
-        try writer["dataviewName"].write(value.dataviewName)
-        try writer["dataviewVersionId"].write(value.dataviewVersionId)
-        try writer["segmentConfigurations"].writeList(value.segmentConfigurations, memberWritingClosure: FinspaceClientTypes.KxDataviewSegmentConfiguration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> FinspaceClientTypes.KxDataviewConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = FinspaceClientTypes.KxDataviewConfiguration()
-        value.dataviewName = try reader["dataviewName"].readIfPresent()
-        value.dataviewVersionId = try reader["dataviewVersionId"].readIfPresent()
-        value.changesetId = try reader["changesetId"].readIfPresent()
-        value.segmentConfigurations = try reader["segmentConfigurations"].readListIfPresent(memberReadingClosure: FinspaceClientTypes.KxDataviewSegmentConfiguration.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension FinspaceClientTypes.KxDataviewSegmentConfiguration {
-
-    static func write(value: FinspaceClientTypes.KxDataviewSegmentConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["dbPaths"].writeList(value.dbPaths, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["onDemand"].write(value.onDemand)
-        try writer["volumeName"].write(value.volumeName)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> FinspaceClientTypes.KxDataviewSegmentConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = FinspaceClientTypes.KxDataviewSegmentConfiguration()
-        value.dbPaths = try reader["dbPaths"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.volumeName = try reader["volumeName"].readIfPresent() ?? ""
-        value.onDemand = try reader["onDemand"].readIfPresent() ?? false
-        return value
-    }
-}
-
-extension FinspaceClientTypes.KxDatabaseCacheConfiguration {
-
-    static func write(value: FinspaceClientTypes.KxDatabaseCacheConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["cacheType"].write(value.cacheType)
-        try writer["dataviewName"].write(value.dataviewName)
-        try writer["dbPaths"].writeList(value.dbPaths, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> FinspaceClientTypes.KxDatabaseCacheConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = FinspaceClientTypes.KxDatabaseCacheConfiguration()
-        value.cacheType = try reader["cacheType"].readIfPresent() ?? ""
-        value.dbPaths = try reader["dbPaths"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.dataviewName = try reader["dataviewName"].readIfPresent()
-        return value
-    }
-}
-
-extension FinspaceClientTypes.KxCacheStorageConfiguration {
-
-    static func write(value: FinspaceClientTypes.KxCacheStorageConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["size"].write(value.size)
-        try writer["type"].write(value.type)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> FinspaceClientTypes.KxCacheStorageConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = FinspaceClientTypes.KxCacheStorageConfiguration()
-        value.type = try reader["type"].readIfPresent() ?? ""
-        value.size = try reader["size"].readIfPresent() ?? 0
         return value
     }
 }
@@ -8638,40 +8348,21 @@ extension FinspaceClientTypes.CapacityConfiguration {
     }
 }
 
-extension FinspaceClientTypes.VpcConfiguration {
+extension FinspaceClientTypes.ChangeRequest {
 
-    static func write(value: FinspaceClientTypes.VpcConfiguration?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: FinspaceClientTypes.ChangeRequest?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["ipAddressType"].write(value.ipAddressType)
-        try writer["securityGroupIds"].writeList(value.securityGroupIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["subnetIds"].writeList(value.subnetIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["vpcId"].write(value.vpcId)
+        try writer["changeType"].write(value.changeType)
+        try writer["dbPath"].write(value.dbPath)
+        try writer["s3Path"].write(value.s3Path)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> FinspaceClientTypes.VpcConfiguration {
+    static func read(from reader: SmithyJSON.Reader) throws -> FinspaceClientTypes.ChangeRequest {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = FinspaceClientTypes.VpcConfiguration()
-        value.vpcId = try reader["vpcId"].readIfPresent()
-        value.securityGroupIds = try reader["securityGroupIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.subnetIds = try reader["subnetIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.ipAddressType = try reader["ipAddressType"].readIfPresent()
-        return value
-    }
-}
-
-extension FinspaceClientTypes.KxCommandLineArgument {
-
-    static func write(value: FinspaceClientTypes.KxCommandLineArgument?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["key"].write(value.key)
-        try writer["value"].write(value.value)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> FinspaceClientTypes.KxCommandLineArgument {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = FinspaceClientTypes.KxCommandLineArgument()
-        value.key = try reader["key"].readIfPresent()
-        value.value = try reader["value"].readIfPresent()
+        var value = FinspaceClientTypes.ChangeRequest()
+        value.changeType = try reader["changeType"].readIfPresent() ?? .sdkUnknown("")
+        value.s3Path = try reader["s3Path"].readIfPresent()
+        value.dbPath = try reader["dbPath"].readIfPresent() ?? ""
         return value
     }
 }
@@ -8695,61 +8386,19 @@ extension FinspaceClientTypes.CodeConfiguration {
     }
 }
 
-extension FinspaceClientTypes.KxSavedownStorageConfiguration {
+extension FinspaceClientTypes.CustomDNSServer {
 
-    static func write(value: FinspaceClientTypes.KxSavedownStorageConfiguration?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: FinspaceClientTypes.CustomDNSServer?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["size"].write(value.size)
-        try writer["type"].write(value.type)
-        try writer["volumeName"].write(value.volumeName)
+        try writer["customDNSServerIP"].write(value.customDNSServerIP)
+        try writer["customDNSServerName"].write(value.customDNSServerName)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> FinspaceClientTypes.KxSavedownStorageConfiguration {
+    static func read(from reader: SmithyJSON.Reader) throws -> FinspaceClientTypes.CustomDNSServer {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = FinspaceClientTypes.KxSavedownStorageConfiguration()
-        value.type = try reader["type"].readIfPresent()
-        value.size = try reader["size"].readIfPresent()
-        value.volumeName = try reader["volumeName"].readIfPresent()
-        return value
-    }
-}
-
-extension FinspaceClientTypes.KxScalingGroupConfiguration {
-
-    static func write(value: FinspaceClientTypes.KxScalingGroupConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["cpu"].write(value.cpu)
-        try writer["memoryLimit"].write(value.memoryLimit)
-        try writer["memoryReservation"].write(value.memoryReservation)
-        try writer["nodeCount"].write(value.nodeCount)
-        try writer["scalingGroupName"].write(value.scalingGroupName)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> FinspaceClientTypes.KxScalingGroupConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = FinspaceClientTypes.KxScalingGroupConfiguration()
-        value.scalingGroupName = try reader["scalingGroupName"].readIfPresent() ?? ""
-        value.memoryLimit = try reader["memoryLimit"].readIfPresent()
-        value.memoryReservation = try reader["memoryReservation"].readIfPresent() ?? 0
-        value.nodeCount = try reader["nodeCount"].readIfPresent() ?? 0
-        value.cpu = try reader["cpu"].readIfPresent()
-        return value
-    }
-}
-
-extension FinspaceClientTypes.KxNAS1Configuration {
-
-    static func write(value: FinspaceClientTypes.KxNAS1Configuration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["size"].write(value.size)
-        try writer["type"].write(value.type)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> FinspaceClientTypes.KxNAS1Configuration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = FinspaceClientTypes.KxNAS1Configuration()
-        value.type = try reader["type"].readIfPresent()
-        value.size = try reader["size"].readIfPresent()
+        var value = FinspaceClientTypes.CustomDNSServer()
+        value.customDNSServerName = try reader["customDNSServerName"].readIfPresent() ?? ""
+        value.customDNSServerIP = try reader["customDNSServerIP"].readIfPresent() ?? ""
         return value
     }
 }
@@ -8771,6 +8420,17 @@ extension FinspaceClientTypes.Environment {
         value.dedicatedServiceAccountId = try reader["dedicatedServiceAccountId"].readIfPresent()
         value.federationMode = try reader["federationMode"].readIfPresent()
         value.federationParameters = try reader["federationParameters"].readIfPresent(with: FinspaceClientTypes.FederationParameters.read(from:))
+        return value
+    }
+}
+
+extension FinspaceClientTypes.ErrorInfo {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FinspaceClientTypes.ErrorInfo {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FinspaceClientTypes.ErrorInfo()
+        value.errorMessage = try reader["errorMessage"].readIfPresent()
+        value.errorType = try reader["errorType"].readIfPresent()
         return value
     }
 }
@@ -8800,64 +8460,6 @@ extension FinspaceClientTypes.FederationParameters {
     }
 }
 
-extension FinspaceClientTypes.KxDataviewActiveVersion {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> FinspaceClientTypes.KxDataviewActiveVersion {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = FinspaceClientTypes.KxDataviewActiveVersion()
-        value.changesetId = try reader["changesetId"].readIfPresent()
-        value.segmentConfigurations = try reader["segmentConfigurations"].readListIfPresent(memberReadingClosure: FinspaceClientTypes.KxDataviewSegmentConfiguration.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.attachedClusters = try reader["attachedClusters"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.createdTimestamp = try reader["createdTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.versionId = try reader["versionId"].readIfPresent()
-        return value
-    }
-}
-
-extension FinspaceClientTypes.TransitGatewayConfiguration {
-
-    static func write(value: FinspaceClientTypes.TransitGatewayConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["attachmentNetworkAclConfiguration"].writeList(value.attachmentNetworkAclConfiguration, memberWritingClosure: FinspaceClientTypes.NetworkACLEntry.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["routableCIDRSpace"].write(value.routableCIDRSpace)
-        try writer["transitGatewayID"].write(value.transitGatewayID)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> FinspaceClientTypes.TransitGatewayConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = FinspaceClientTypes.TransitGatewayConfiguration()
-        value.transitGatewayID = try reader["transitGatewayID"].readIfPresent() ?? ""
-        value.routableCIDRSpace = try reader["routableCIDRSpace"].readIfPresent() ?? ""
-        value.attachmentNetworkAclConfiguration = try reader["attachmentNetworkAclConfiguration"].readListIfPresent(memberReadingClosure: FinspaceClientTypes.NetworkACLEntry.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension FinspaceClientTypes.NetworkACLEntry {
-
-    static func write(value: FinspaceClientTypes.NetworkACLEntry?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["cidrBlock"].write(value.cidrBlock)
-        try writer["icmpTypeCode"].write(value.icmpTypeCode, with: FinspaceClientTypes.IcmpTypeCode.write(value:to:))
-        try writer["portRange"].write(value.portRange, with: FinspaceClientTypes.PortRange.write(value:to:))
-        try writer["protocol"].write(value.`protocol`)
-        try writer["ruleAction"].write(value.ruleAction)
-        try writer["ruleNumber"].write(value.ruleNumber)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> FinspaceClientTypes.NetworkACLEntry {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = FinspaceClientTypes.NetworkACLEntry()
-        value.ruleNumber = try reader["ruleNumber"].readIfPresent() ?? 0
-        value.`protocol` = try reader["protocol"].readIfPresent() ?? ""
-        value.ruleAction = try reader["ruleAction"].readIfPresent() ?? .sdkUnknown("")
-        value.portRange = try reader["portRange"].readIfPresent(with: FinspaceClientTypes.PortRange.read(from:))
-        value.icmpTypeCode = try reader["icmpTypeCode"].readIfPresent(with: FinspaceClientTypes.IcmpTypeCode.read(from:))
-        value.cidrBlock = try reader["cidrBlock"].readIfPresent() ?? ""
-        return value
-    }
-}
-
 extension FinspaceClientTypes.IcmpTypeCode {
 
     static func write(value: FinspaceClientTypes.IcmpTypeCode?, to writer: SmithyJSON.Writer) throws {
@@ -8875,40 +8477,6 @@ extension FinspaceClientTypes.IcmpTypeCode {
     }
 }
 
-extension FinspaceClientTypes.PortRange {
-
-    static func write(value: FinspaceClientTypes.PortRange?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["from"].write(value.from)
-        try writer["to"].write(value.to)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> FinspaceClientTypes.PortRange {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = FinspaceClientTypes.PortRange()
-        value.from = try reader["from"].readIfPresent() ?? 0
-        value.to = try reader["to"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension FinspaceClientTypes.CustomDNSServer {
-
-    static func write(value: FinspaceClientTypes.CustomDNSServer?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["customDNSServerIP"].write(value.customDNSServerIP)
-        try writer["customDNSServerName"].write(value.customDNSServerName)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> FinspaceClientTypes.CustomDNSServer {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = FinspaceClientTypes.CustomDNSServer()
-        value.customDNSServerName = try reader["customDNSServerName"].readIfPresent() ?? ""
-        value.customDNSServerIP = try reader["customDNSServerIP"].readIfPresent() ?? ""
-        return value
-    }
-}
-
 extension FinspaceClientTypes.KxAttachedCluster {
 
     static func read(from reader: SmithyJSON.Reader) throws -> FinspaceClientTypes.KxAttachedCluster {
@@ -8917,6 +8485,23 @@ extension FinspaceClientTypes.KxAttachedCluster {
         value.clusterName = try reader["clusterName"].readIfPresent()
         value.clusterType = try reader["clusterType"].readIfPresent()
         value.clusterStatus = try reader["clusterStatus"].readIfPresent()
+        return value
+    }
+}
+
+extension FinspaceClientTypes.KxCacheStorageConfiguration {
+
+    static func write(value: FinspaceClientTypes.KxCacheStorageConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["size"].write(value.size)
+        try writer["type"].write(value.type)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FinspaceClientTypes.KxCacheStorageConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FinspaceClientTypes.KxCacheStorageConfiguration()
+        value.type = try reader["type"].readIfPresent() ?? ""
+        value.size = try reader["size"].readIfPresent() ?? 0
         return value
     }
 }
@@ -8930,19 +8515,6 @@ extension FinspaceClientTypes.KxChangesetListEntry {
         value.createdTimestamp = try reader["createdTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.activeFromTimestamp = try reader["activeFromTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.lastModifiedTimestamp = try reader["lastModifiedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.status = try reader["status"].readIfPresent()
-        return value
-    }
-}
-
-extension FinspaceClientTypes.KxNode {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> FinspaceClientTypes.KxNode {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = FinspaceClientTypes.KxNode()
-        value.nodeId = try reader["nodeId"].readIfPresent()
-        value.availabilityZoneId = try reader["availabilityZoneId"].readIfPresent()
-        value.launchTime = try reader["launchTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.status = try reader["status"].readIfPresent()
         return value
     }
@@ -8970,6 +8542,73 @@ extension FinspaceClientTypes.KxCluster {
     }
 }
 
+extension FinspaceClientTypes.KxClusterCodeDeploymentConfiguration {
+
+    static func write(value: FinspaceClientTypes.KxClusterCodeDeploymentConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["deploymentStrategy"].write(value.deploymentStrategy)
+    }
+}
+
+extension FinspaceClientTypes.KxCommandLineArgument {
+
+    static func write(value: FinspaceClientTypes.KxCommandLineArgument?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["key"].write(value.key)
+        try writer["value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FinspaceClientTypes.KxCommandLineArgument {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FinspaceClientTypes.KxCommandLineArgument()
+        value.key = try reader["key"].readIfPresent()
+        value.value = try reader["value"].readIfPresent()
+        return value
+    }
+}
+
+extension FinspaceClientTypes.KxDatabaseCacheConfiguration {
+
+    static func write(value: FinspaceClientTypes.KxDatabaseCacheConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["cacheType"].write(value.cacheType)
+        try writer["dataviewName"].write(value.dataviewName)
+        try writer["dbPaths"].writeList(value.dbPaths, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FinspaceClientTypes.KxDatabaseCacheConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FinspaceClientTypes.KxDatabaseCacheConfiguration()
+        value.cacheType = try reader["cacheType"].readIfPresent() ?? ""
+        value.dbPaths = try reader["dbPaths"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.dataviewName = try reader["dataviewName"].readIfPresent()
+        return value
+    }
+}
+
+extension FinspaceClientTypes.KxDatabaseConfiguration {
+
+    static func write(value: FinspaceClientTypes.KxDatabaseConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["cacheConfigurations"].writeList(value.cacheConfigurations, memberWritingClosure: FinspaceClientTypes.KxDatabaseCacheConfiguration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["changesetId"].write(value.changesetId)
+        try writer["databaseName"].write(value.databaseName)
+        try writer["dataviewConfiguration"].write(value.dataviewConfiguration, with: FinspaceClientTypes.KxDataviewConfiguration.write(value:to:))
+        try writer["dataviewName"].write(value.dataviewName)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FinspaceClientTypes.KxDatabaseConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FinspaceClientTypes.KxDatabaseConfiguration()
+        value.databaseName = try reader["databaseName"].readIfPresent() ?? ""
+        value.cacheConfigurations = try reader["cacheConfigurations"].readListIfPresent(memberReadingClosure: FinspaceClientTypes.KxDatabaseCacheConfiguration.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.changesetId = try reader["changesetId"].readIfPresent()
+        value.dataviewName = try reader["dataviewName"].readIfPresent()
+        value.dataviewConfiguration = try reader["dataviewConfiguration"].readIfPresent(with: FinspaceClientTypes.KxDataviewConfiguration.read(from:))
+        return value
+    }
+}
+
 extension FinspaceClientTypes.KxDatabaseListEntry {
 
     static func read(from reader: SmithyJSON.Reader) throws -> FinspaceClientTypes.KxDatabaseListEntry {
@@ -8978,6 +8617,41 @@ extension FinspaceClientTypes.KxDatabaseListEntry {
         value.databaseName = try reader["databaseName"].readIfPresent()
         value.createdTimestamp = try reader["createdTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.lastModifiedTimestamp = try reader["lastModifiedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension FinspaceClientTypes.KxDataviewActiveVersion {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FinspaceClientTypes.KxDataviewActiveVersion {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FinspaceClientTypes.KxDataviewActiveVersion()
+        value.changesetId = try reader["changesetId"].readIfPresent()
+        value.segmentConfigurations = try reader["segmentConfigurations"].readListIfPresent(memberReadingClosure: FinspaceClientTypes.KxDataviewSegmentConfiguration.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.attachedClusters = try reader["attachedClusters"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.createdTimestamp = try reader["createdTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.versionId = try reader["versionId"].readIfPresent()
+        return value
+    }
+}
+
+extension FinspaceClientTypes.KxDataviewConfiguration {
+
+    static func write(value: FinspaceClientTypes.KxDataviewConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["changesetId"].write(value.changesetId)
+        try writer["dataviewName"].write(value.dataviewName)
+        try writer["dataviewVersionId"].write(value.dataviewVersionId)
+        try writer["segmentConfigurations"].writeList(value.segmentConfigurations, memberWritingClosure: FinspaceClientTypes.KxDataviewSegmentConfiguration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FinspaceClientTypes.KxDataviewConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FinspaceClientTypes.KxDataviewConfiguration()
+        value.dataviewName = try reader["dataviewName"].readIfPresent()
+        value.dataviewVersionId = try reader["dataviewVersionId"].readIfPresent()
+        value.changesetId = try reader["changesetId"].readIfPresent()
+        value.segmentConfigurations = try reader["segmentConfigurations"].readListIfPresent(memberReadingClosure: FinspaceClientTypes.KxDataviewSegmentConfiguration.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -9003,6 +8677,33 @@ extension FinspaceClientTypes.KxDataviewListEntry {
         value.lastModifiedTimestamp = try reader["lastModifiedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.statusReason = try reader["statusReason"].readIfPresent()
         return value
+    }
+}
+
+extension FinspaceClientTypes.KxDataviewSegmentConfiguration {
+
+    static func write(value: FinspaceClientTypes.KxDataviewSegmentConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["dbPaths"].writeList(value.dbPaths, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["onDemand"].write(value.onDemand)
+        try writer["volumeName"].write(value.volumeName)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FinspaceClientTypes.KxDataviewSegmentConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FinspaceClientTypes.KxDataviewSegmentConfiguration()
+        value.dbPaths = try reader["dbPaths"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.volumeName = try reader["volumeName"].readIfPresent() ?? ""
+        value.onDemand = try reader["onDemand"].readIfPresent() ?? false
+        return value
+    }
+}
+
+extension FinspaceClientTypes.KxDeploymentConfiguration {
+
+    static func write(value: FinspaceClientTypes.KxDeploymentConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["deploymentStrategy"].write(value.deploymentStrategy)
     }
 }
 
@@ -9032,6 +8733,55 @@ extension FinspaceClientTypes.KxEnvironment {
     }
 }
 
+extension FinspaceClientTypes.KxNAS1Configuration {
+
+    static func write(value: FinspaceClientTypes.KxNAS1Configuration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["size"].write(value.size)
+        try writer["type"].write(value.type)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FinspaceClientTypes.KxNAS1Configuration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FinspaceClientTypes.KxNAS1Configuration()
+        value.type = try reader["type"].readIfPresent()
+        value.size = try reader["size"].readIfPresent()
+        return value
+    }
+}
+
+extension FinspaceClientTypes.KxNode {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FinspaceClientTypes.KxNode {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FinspaceClientTypes.KxNode()
+        value.nodeId = try reader["nodeId"].readIfPresent()
+        value.availabilityZoneId = try reader["availabilityZoneId"].readIfPresent()
+        value.launchTime = try reader["launchTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.status = try reader["status"].readIfPresent()
+        return value
+    }
+}
+
+extension FinspaceClientTypes.KxSavedownStorageConfiguration {
+
+    static func write(value: FinspaceClientTypes.KxSavedownStorageConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["size"].write(value.size)
+        try writer["type"].write(value.type)
+        try writer["volumeName"].write(value.volumeName)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FinspaceClientTypes.KxSavedownStorageConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FinspaceClientTypes.KxSavedownStorageConfiguration()
+        value.type = try reader["type"].readIfPresent()
+        value.size = try reader["size"].readIfPresent()
+        value.volumeName = try reader["volumeName"].readIfPresent()
+        return value
+    }
+}
+
 extension FinspaceClientTypes.KxScalingGroup {
 
     static func read(from reader: SmithyJSON.Reader) throws -> FinspaceClientTypes.KxScalingGroup {
@@ -9045,6 +8795,29 @@ extension FinspaceClientTypes.KxScalingGroup {
         value.statusReason = try reader["statusReason"].readIfPresent()
         value.lastModifiedTimestamp = try reader["lastModifiedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.createdTimestamp = try reader["createdTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension FinspaceClientTypes.KxScalingGroupConfiguration {
+
+    static func write(value: FinspaceClientTypes.KxScalingGroupConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["cpu"].write(value.cpu)
+        try writer["memoryLimit"].write(value.memoryLimit)
+        try writer["memoryReservation"].write(value.memoryReservation)
+        try writer["nodeCount"].write(value.nodeCount)
+        try writer["scalingGroupName"].write(value.scalingGroupName)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FinspaceClientTypes.KxScalingGroupConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FinspaceClientTypes.KxScalingGroupConfiguration()
+        value.scalingGroupName = try reader["scalingGroupName"].readIfPresent() ?? ""
+        value.memoryLimit = try reader["memoryLimit"].readIfPresent()
+        value.memoryReservation = try reader["memoryReservation"].readIfPresent() ?? 0
+        value.nodeCount = try reader["nodeCount"].readIfPresent() ?? 0
+        value.cpu = try reader["cpu"].readIfPresent()
         return value
     }
 }
@@ -9081,6 +8854,48 @@ extension FinspaceClientTypes.KxVolume {
     }
 }
 
+extension FinspaceClientTypes.NetworkACLEntry {
+
+    static func write(value: FinspaceClientTypes.NetworkACLEntry?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["cidrBlock"].write(value.cidrBlock)
+        try writer["icmpTypeCode"].write(value.icmpTypeCode, with: FinspaceClientTypes.IcmpTypeCode.write(value:to:))
+        try writer["portRange"].write(value.portRange, with: FinspaceClientTypes.PortRange.write(value:to:))
+        try writer["protocol"].write(value.`protocol`)
+        try writer["ruleAction"].write(value.ruleAction)
+        try writer["ruleNumber"].write(value.ruleNumber)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FinspaceClientTypes.NetworkACLEntry {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FinspaceClientTypes.NetworkACLEntry()
+        value.ruleNumber = try reader["ruleNumber"].readIfPresent() ?? 0
+        value.`protocol` = try reader["protocol"].readIfPresent() ?? ""
+        value.ruleAction = try reader["ruleAction"].readIfPresent() ?? .sdkUnknown("")
+        value.portRange = try reader["portRange"].readIfPresent(with: FinspaceClientTypes.PortRange.read(from:))
+        value.icmpTypeCode = try reader["icmpTypeCode"].readIfPresent(with: FinspaceClientTypes.IcmpTypeCode.read(from:))
+        value.cidrBlock = try reader["cidrBlock"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension FinspaceClientTypes.PortRange {
+
+    static func write(value: FinspaceClientTypes.PortRange?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["from"].write(value.from)
+        try writer["to"].write(value.to)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FinspaceClientTypes.PortRange {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FinspaceClientTypes.PortRange()
+        value.from = try reader["from"].readIfPresent() ?? 0
+        value.to = try reader["to"].readIfPresent() ?? 0
+        return value
+    }
+}
+
 extension FinspaceClientTypes.SuperuserParameters {
 
     static func write(value: FinspaceClientTypes.SuperuserParameters?, to writer: SmithyJSON.Writer) throws {
@@ -9091,19 +8906,69 @@ extension FinspaceClientTypes.SuperuserParameters {
     }
 }
 
-extension FinspaceClientTypes.KxClusterCodeDeploymentConfiguration {
+extension FinspaceClientTypes.TickerplantLogConfiguration {
 
-    static func write(value: FinspaceClientTypes.KxClusterCodeDeploymentConfiguration?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: FinspaceClientTypes.TickerplantLogConfiguration?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["deploymentStrategy"].write(value.deploymentStrategy)
+        try writer["tickerplantLogVolumes"].writeList(value.tickerplantLogVolumes, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FinspaceClientTypes.TickerplantLogConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FinspaceClientTypes.TickerplantLogConfiguration()
+        value.tickerplantLogVolumes = try reader["tickerplantLogVolumes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
     }
 }
 
-extension FinspaceClientTypes.KxDeploymentConfiguration {
+extension FinspaceClientTypes.TransitGatewayConfiguration {
 
-    static func write(value: FinspaceClientTypes.KxDeploymentConfiguration?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: FinspaceClientTypes.TransitGatewayConfiguration?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["deploymentStrategy"].write(value.deploymentStrategy)
+        try writer["attachmentNetworkAclConfiguration"].writeList(value.attachmentNetworkAclConfiguration, memberWritingClosure: FinspaceClientTypes.NetworkACLEntry.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["routableCIDRSpace"].write(value.routableCIDRSpace)
+        try writer["transitGatewayID"].write(value.transitGatewayID)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FinspaceClientTypes.TransitGatewayConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FinspaceClientTypes.TransitGatewayConfiguration()
+        value.transitGatewayID = try reader["transitGatewayID"].readIfPresent() ?? ""
+        value.routableCIDRSpace = try reader["routableCIDRSpace"].readIfPresent() ?? ""
+        value.attachmentNetworkAclConfiguration = try reader["attachmentNetworkAclConfiguration"].readListIfPresent(memberReadingClosure: FinspaceClientTypes.NetworkACLEntry.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension FinspaceClientTypes.Volume {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FinspaceClientTypes.Volume {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FinspaceClientTypes.Volume()
+        value.volumeName = try reader["volumeName"].readIfPresent()
+        value.volumeType = try reader["volumeType"].readIfPresent()
+        return value
+    }
+}
+
+extension FinspaceClientTypes.VpcConfiguration {
+
+    static func write(value: FinspaceClientTypes.VpcConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ipAddressType"].write(value.ipAddressType)
+        try writer["securityGroupIds"].writeList(value.securityGroupIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["subnetIds"].writeList(value.subnetIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["vpcId"].write(value.vpcId)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> FinspaceClientTypes.VpcConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = FinspaceClientTypes.VpcConfiguration()
+        value.vpcId = try reader["vpcId"].readIfPresent()
+        value.securityGroupIds = try reader["securityGroupIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.subnetIds = try reader["subnetIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.ipAddressType = try reader["ipAddressType"].readIfPresent()
+        return value
     }
 }
 

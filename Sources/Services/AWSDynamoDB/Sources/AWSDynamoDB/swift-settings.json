@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.dynamodb#DynamoDB_20120810",
+    "modelPath": "codegen/sdk-codegen/aws-models/dynamodb.json"
+}

@@ -26,8 +26,8 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.Document
 import struct Smithy.URIQueryItem
 import struct SmithyHTTPAPI.Header
@@ -37,9 +37,9 @@ import struct SmithyHTTPAPI.Headers
 @_spi(SmithyTimestamps) import struct SmithyTimestamps.TimestampFormatter
 
 /// You do not have sufficient access to perform this action.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -48,22 +48,21 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
-/// The request could not be processed because of conflict in the current state of the resource. Example: Workflow already exists, Schema already exists, Workflow is currently running, etc.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+/// The request couldn't be processed because of conflict in the current state of the resource. Example: Workflow already exists, Schema already exists, Workflow is currently running, etc.
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -72,22 +71,21 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// This exception occurs when there is an internal failure in the Entity Resolution service.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -96,22 +94,21 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
-/// The resource could not be found.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+/// The resource couldn't be found.
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -120,22 +117,21 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The request was denied due to request throttling.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -144,22 +140,21 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { true }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The input fails to satisfy the constraints specified by Entity Resolution.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -168,14 +163,13 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -235,8 +229,7 @@ public struct AddPolicyStatementInput: Swift.Sendable {
         effect: EntityResolutionClientTypes.StatementEffect? = nil,
         principal: [Swift.String]? = nil,
         statementId: Swift.String? = nil
-    )
-    {
+    ) {
         self.action = action
         self.arn = arn
         self.condition = condition
@@ -260,8 +253,7 @@ public struct AddPolicyStatementOutput: Swift.Sendable {
         arn: Swift.String? = nil,
         policy: Swift.String? = nil,
         token: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.policy = policy
         self.token = token
@@ -311,8 +303,7 @@ public struct BatchDeleteUniqueIdInput: Swift.Sendable {
         inputSource: Swift.String? = nil,
         uniqueIds: [Swift.String]? = nil,
         workflowName: Swift.String? = nil
-    )
-    {
+    ) {
         self.inputSource = inputSource
         self.uniqueIds = uniqueIds
         self.workflowName = workflowName
@@ -329,8 +320,7 @@ extension EntityResolutionClientTypes {
 
         public init(
             uniqueId: Swift.String? = nil
-        )
-        {
+        ) {
             self.uniqueId = uniqueId
         }
     }
@@ -367,20 +357,19 @@ extension EntityResolutionClientTypes {
 
 extension EntityResolutionClientTypes {
 
-    /// The Delete Unique Id error.
+    /// The error information provided when the delete unique ID operation doesn't complete.
     public struct DeleteUniqueIdError: Swift.Sendable {
-        /// The error type for the batch delete unique ID operation.
+        /// The error type for the delete unique ID operation. The SERVICE_ERROR value indicates that an internal service-side problem occurred during the deletion operation. The VALIDATION_ERROR value indicates that the deletion operation couldn't complete because of invalid input parameters or data.
         /// This member is required.
         public var errorType: EntityResolutionClientTypes.DeleteUniqueIdErrorType?
-        /// The unique ID that could not be deleted.
+        /// The unique ID that couldn't be deleted.
         /// This member is required.
         public var uniqueId: Swift.String?
 
         public init(
             errorType: EntityResolutionClientTypes.DeleteUniqueIdErrorType? = nil,
             uniqueId: Swift.String? = nil
-        )
-        {
+        ) {
             self.errorType = errorType
             self.uniqueId = uniqueId
         }
@@ -435,8 +424,7 @@ public struct BatchDeleteUniqueIdOutput: Swift.Sendable {
         disconnectedUniqueIds: [Swift.String]? = nil,
         errors: [EntityResolutionClientTypes.DeleteUniqueIdError]? = nil,
         status: EntityResolutionClientTypes.DeleteUniqueIdStatus? = nil
-    )
-    {
+    ) {
         self.deleted = deleted
         self.disconnectedUniqueIds = disconnectedUniqueIds
         self.errors = errors
@@ -445,9 +433,9 @@ public struct BatchDeleteUniqueIdOutput: Swift.Sendable {
 }
 
 /// The request was rejected because it attempted to create resources beyond the current Entity Resolution account limits. The error message describes the limit exceeded.
-public struct ExceedsLimitException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ExceedsLimitException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         /// The name of the quota that has been breached.
         public internal(set) var quotaName: Swift.String? = nil
@@ -460,16 +448,15 @@ public struct ExceedsLimitException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         quotaName: Swift.String? = nil,
         quotaValue: Swift.Int? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.quotaName = quotaName
         self.properties.quotaValue = quotaValue
@@ -515,8 +502,7 @@ extension EntityResolutionClientTypes {
 
         public init(
             intermediateS3Path: Swift.String? = nil
-        )
-        {
+        ) {
             self.intermediateS3Path = intermediateS3Path
         }
     }
@@ -538,8 +524,7 @@ extension EntityResolutionClientTypes {
             intermediateSourceConfiguration: EntityResolutionClientTypes.IntermediateSourceConfiguration? = nil,
             providerConfiguration: Smithy.Document? = nil,
             providerServiceArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.intermediateSourceConfiguration = intermediateSourceConfiguration
             self.providerConfiguration = providerConfiguration
             self.providerServiceArn = providerServiceArn
@@ -607,7 +592,7 @@ extension EntityResolutionClientTypes {
 
 extension EntityResolutionClientTypes {
 
-    /// An object containing RuleName, and MatchingKeys.
+    /// An object containing the ruleName and matchingKeys.
     public struct Rule: Swift.Sendable {
         /// A list of MatchingKeys. The MatchingKeys must have been defined in the SchemaMapping. Two records are considered to match according to this rule if all of the MatchingKeys match.
         /// This member is required.
@@ -619,8 +604,7 @@ extension EntityResolutionClientTypes {
         public init(
             matchingKeys: [Swift.String]? = nil,
             ruleName: Swift.String? = nil
-        )
-        {
+        ) {
             self.matchingKeys = matchingKeys
             self.ruleName = ruleName
         }
@@ -631,7 +615,7 @@ extension EntityResolutionClientTypes {
 
     /// An object that defines the list of matching rules to run in an ID mapping workflow.
     public struct IdMappingRuleBasedProperties: Swift.Sendable {
-        /// The comparison type. You can either choose ONE_TO_ONE or MANY_TO_MANY as the attributeMatchingModel. If you choose MANY_TO_MANY, the system can match attributes across the sub-types of an attribute type. For example, if the value of the Email field of Profile A matches the value of the BusinessEmail field of Profile B, the two profiles are matched on the Email attribute type. If you choose ONE_TO_ONE, the system can only match attributes if the sub-types are an exact match. For example, for the Email attribute type, the system will only consider it a match if the value of the Email field of Profile A matches the value of the Email field of Profile B.
+        /// The comparison type. You can either choose ONE_TO_ONE or MANY_TO_MANY as the attributeMatchingModel. If you choose ONE_TO_ONE, the system can only match attributes if the sub-types are an exact match. For example, for the Email attribute type, the system will only consider it a match if the value of the Email field of Profile A matches the value of the Email field of Profile B. If you choose MANY_TO_MANY, the system can match attributes across the sub-types of an attribute type. For example, if the value of the Email field of Profile A matches the value of the BusinessEmail field of Profile B, the two profiles are matched on the Email attribute type.
         /// This member is required.
         public var attributeMatchingModel: EntityResolutionClientTypes.AttributeMatchingModel?
         /// The type of matching record that is allowed to be used in an ID mapping workflow. If the value is set to ONE_SOURCE_TO_ONE_TARGET, only one record in the source can be matched to the same record in the target. If the value is set to MANY_SOURCE_TO_ONE_TARGET, multiple records in the source can be matched to one record in the target.
@@ -648,8 +632,7 @@ extension EntityResolutionClientTypes {
             recordMatchingModel: EntityResolutionClientTypes.RecordMatchingModel? = nil,
             ruleDefinitionType: EntityResolutionClientTypes.IdMappingWorkflowRuleDefinitionType? = nil,
             rules: [EntityResolutionClientTypes.Rule]? = nil
-        )
-        {
+        ) {
             self.attributeMatchingModel = attributeMatchingModel
             self.recordMatchingModel = recordMatchingModel
             self.ruleDefinitionType = ruleDefinitionType
@@ -674,11 +657,51 @@ extension EntityResolutionClientTypes {
             idMappingType: EntityResolutionClientTypes.IdMappingType? = nil,
             providerProperties: EntityResolutionClientTypes.ProviderProperties? = nil,
             ruleBasedProperties: EntityResolutionClientTypes.IdMappingRuleBasedProperties? = nil
-        )
-        {
+        ) {
             self.idMappingType = idMappingType
             self.providerProperties = providerProperties
             self.ruleBasedProperties = ruleBasedProperties
+        }
+    }
+}
+
+extension EntityResolutionClientTypes {
+
+    public enum IdMappingIncrementalRunType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case onDemand
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [IdMappingIncrementalRunType] {
+            return [
+                .onDemand
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .onDemand: return "ON_DEMAND"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EntityResolutionClientTypes {
+
+    /// Incremental run configuration for an ID mapping workflow.
+    public struct IdMappingIncrementalRunConfig: Swift.Sendable {
+        /// The incremental run type for an ID mapping workflow. It takes only one value: ON_DEMAND. This setting runs the ID mapping workflow when it's manually triggered through the StartIdMappingJob API.
+        public var incrementalRunType: EntityResolutionClientTypes.IdMappingIncrementalRunType?
+
+        public init(
+            incrementalRunType: EntityResolutionClientTypes.IdMappingIncrementalRunType? = nil
+        ) {
+            self.incrementalRunType = incrementalRunType
         }
     }
 }
@@ -714,7 +737,7 @@ extension EntityResolutionClientTypes {
 
 extension EntityResolutionClientTypes {
 
-    /// An object containing InputSourceARN, SchemaName, and Type.
+    /// An object containing inputSourceARN, schemaName, and type.
     public struct IdMappingWorkflowInputSource: Swift.Sendable {
         /// An Glue table Amazon Resource Name (ARN) or a matching workflow ARN for the input source table.
         /// This member is required.
@@ -728,8 +751,7 @@ extension EntityResolutionClientTypes {
             inputSourceARN: Swift.String? = nil,
             schemaName: Swift.String? = nil,
             type: EntityResolutionClientTypes.IdNamespaceType? = nil
-        )
-        {
+        ) {
             self.inputSourceARN = inputSourceARN
             self.schemaName = schemaName
             self.type = type
@@ -750,8 +772,7 @@ extension EntityResolutionClientTypes {
         public init(
             kmsArn: Swift.String? = nil,
             outputS3Path: Swift.String? = nil
-        )
-        {
+        ) {
             self.kmsArn = kmsArn
             self.outputS3Path = outputS3Path
         }
@@ -764,10 +785,12 @@ public struct CreateIdMappingWorkflowInput: Swift.Sendable {
     /// An object which defines the ID mapping technique and any additional configurations.
     /// This member is required.
     public var idMappingTechniques: EntityResolutionClientTypes.IdMappingTechniques?
+    /// The incremental run configuration for the ID mapping workflow.
+    public var incrementalRunConfig: EntityResolutionClientTypes.IdMappingIncrementalRunConfig?
     /// A list of InputSource objects, which have the fields InputSourceARN and SchemaName.
     /// This member is required.
     public var inputSourceConfig: [EntityResolutionClientTypes.IdMappingWorkflowInputSource]?
-    /// A list of IdMappingWorkflowOutputSource objects, each of which contains fields OutputS3Path and Output.
+    /// A list of IdMappingWorkflowOutputSource objects, each of which contains fields outputS3Path and KMSArn.
     public var outputSourceConfig: [EntityResolutionClientTypes.IdMappingWorkflowOutputSource]?
     /// The Amazon Resource Name (ARN) of the IAM role. Entity Resolution assumes this role to create resources on your behalf as part of workflow execution.
     public var roleArn: Swift.String?
@@ -780,15 +803,16 @@ public struct CreateIdMappingWorkflowInput: Swift.Sendable {
     public init(
         description: Swift.String? = nil,
         idMappingTechniques: EntityResolutionClientTypes.IdMappingTechniques? = nil,
+        incrementalRunConfig: EntityResolutionClientTypes.IdMappingIncrementalRunConfig? = nil,
         inputSourceConfig: [EntityResolutionClientTypes.IdMappingWorkflowInputSource]? = nil,
         outputSourceConfig: [EntityResolutionClientTypes.IdMappingWorkflowOutputSource]? = nil,
         roleArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         workflowName: Swift.String? = nil
-    )
-    {
+    ) {
         self.description = description
         self.idMappingTechniques = idMappingTechniques
+        self.incrementalRunConfig = incrementalRunConfig
         self.inputSourceConfig = inputSourceConfig
         self.outputSourceConfig = outputSourceConfig
         self.roleArn = roleArn
@@ -803,10 +827,12 @@ public struct CreateIdMappingWorkflowOutput: Swift.Sendable {
     /// An object which defines the ID mapping technique and any additional configurations.
     /// This member is required.
     public var idMappingTechniques: EntityResolutionClientTypes.IdMappingTechniques?
+    /// The incremental run configuration for the ID mapping workflow.
+    public var incrementalRunConfig: EntityResolutionClientTypes.IdMappingIncrementalRunConfig?
     /// A list of InputSource objects, which have the fields InputSourceARN and SchemaName.
     /// This member is required.
     public var inputSourceConfig: [EntityResolutionClientTypes.IdMappingWorkflowInputSource]?
-    /// A list of IdMappingWorkflowOutputSource objects, each of which contains fields OutputS3Path and Output.
+    /// A list of IdMappingWorkflowOutputSource objects, each of which contains fields outputS3Path and KMSArn.
     public var outputSourceConfig: [EntityResolutionClientTypes.IdMappingWorkflowOutputSource]?
     /// The Amazon Resource Name (ARN) of the IAM role. Entity Resolution assumes this role to create resources on your behalf as part of workflow execution.
     public var roleArn: Swift.String?
@@ -820,15 +846,16 @@ public struct CreateIdMappingWorkflowOutput: Swift.Sendable {
     public init(
         description: Swift.String? = nil,
         idMappingTechniques: EntityResolutionClientTypes.IdMappingTechniques? = nil,
+        incrementalRunConfig: EntityResolutionClientTypes.IdMappingIncrementalRunConfig? = nil,
         inputSourceConfig: [EntityResolutionClientTypes.IdMappingWorkflowInputSource]? = nil,
         outputSourceConfig: [EntityResolutionClientTypes.IdMappingWorkflowOutputSource]? = nil,
         roleArn: Swift.String? = "",
         workflowArn: Swift.String? = nil,
         workflowName: Swift.String? = nil
-    )
-    {
+    ) {
         self.description = description
         self.idMappingTechniques = idMappingTechniques
+        self.incrementalRunConfig = incrementalRunConfig
         self.inputSourceConfig = inputSourceConfig
         self.outputSourceConfig = outputSourceConfig
         self.roleArn = roleArn
@@ -839,7 +866,7 @@ public struct CreateIdMappingWorkflowOutput: Swift.Sendable {
 
 extension EntityResolutionClientTypes {
 
-    /// An object containing ProviderConfiguration and ProviderServiceArn.
+    /// An object containing providerConfiguration and providerServiceArn.
     public struct NamespaceProviderProperties: Swift.Sendable {
         /// An object which defines any additional configurations required by the provider service.
         public var providerConfiguration: Smithy.Document?
@@ -850,8 +877,7 @@ extension EntityResolutionClientTypes {
         public init(
             providerConfiguration: Smithy.Document? = nil,
             providerServiceArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.providerConfiguration = providerConfiguration
             self.providerServiceArn = providerServiceArn
         }
@@ -862,7 +888,7 @@ extension EntityResolutionClientTypes {
 
     /// The rule-based properties of an ID namespace. These properties define how the ID namespace can be used in an ID mapping workflow.
     public struct NamespaceRuleBasedProperties: Swift.Sendable {
-        /// The comparison type. You can either choose ONE_TO_ONE or MANY_TO_MANY as the attributeMatchingModel. If you choose MANY_TO_MANY, the system can match attributes across the sub-types of an attribute type. For example, if the value of the Email field of Profile A matches the value of BusinessEmail field of Profile B, the two profiles are matched on the Email attribute type. If you choose ONE_TO_ONE, the system can only match attributes if the sub-types are an exact match. For example, for the Email attribute type, the system will only consider it a match if the value of the Email field of Profile A matches the value of the Email field of Profile B.
+        /// The comparison type. You can either choose ONE_TO_ONE or MANY_TO_MANY as the attributeMatchingModel. If you choose ONE_TO_ONE, the system can only match attributes if the sub-types are an exact match. For example, for the Email attribute type, the system will only consider it a match if the value of the Email field of Profile A matches the value of the Email field of Profile B. If you choose MANY_TO_MANY, the system can match attributes across the sub-types of an attribute type. For example, if the value of the Email field of Profile A matches the value of BusinessEmail field of Profile B, the two profiles are matched on the Email attribute type.
         public var attributeMatchingModel: EntityResolutionClientTypes.AttributeMatchingModel?
         /// The type of matching record that is allowed to be used in an ID mapping workflow. If the value is set to ONE_SOURCE_TO_ONE_TARGET, only one record in the source is matched to one record in the target. If the value is set to MANY_SOURCE_TO_ONE_TARGET, all matching records in the source are matched to one record in the target.
         public var recordMatchingModels: [EntityResolutionClientTypes.RecordMatchingModel]?
@@ -876,8 +902,7 @@ extension EntityResolutionClientTypes {
             recordMatchingModels: [EntityResolutionClientTypes.RecordMatchingModel]? = nil,
             ruleDefinitionTypes: [EntityResolutionClientTypes.IdMappingWorkflowRuleDefinitionType]? = nil,
             rules: [EntityResolutionClientTypes.Rule]? = nil
-        )
-        {
+        ) {
             self.attributeMatchingModel = attributeMatchingModel
             self.recordMatchingModels = recordMatchingModels
             self.ruleDefinitionTypes = ruleDefinitionTypes
@@ -888,7 +913,7 @@ extension EntityResolutionClientTypes {
 
 extension EntityResolutionClientTypes {
 
-    /// An object containing IdMappingType, ProviderProperties, and RuleBasedProperties.
+    /// An object containing idMappingType, providerProperties, and ruleBasedProperties.
     public struct IdNamespaceIdMappingWorkflowProperties: Swift.Sendable {
         /// The type of ID mapping.
         /// This member is required.
@@ -902,8 +927,7 @@ extension EntityResolutionClientTypes {
             idMappingType: EntityResolutionClientTypes.IdMappingType? = nil,
             providerProperties: EntityResolutionClientTypes.NamespaceProviderProperties? = nil,
             ruleBasedProperties: EntityResolutionClientTypes.NamespaceRuleBasedProperties? = nil
-        )
-        {
+        ) {
             self.idMappingType = idMappingType
             self.providerProperties = providerProperties
             self.ruleBasedProperties = ruleBasedProperties
@@ -913,7 +937,7 @@ extension EntityResolutionClientTypes {
 
 extension EntityResolutionClientTypes {
 
-    /// An object containing InputSourceARN and SchemaName.
+    /// An object containing inputSourceARN and schemaName.
     public struct IdNamespaceInputSource: Swift.Sendable {
         /// An Glue table Amazon Resource Name (ARN) or a matching workflow ARN for the input source table.
         /// This member is required.
@@ -924,8 +948,7 @@ extension EntityResolutionClientTypes {
         public init(
             inputSourceARN: Swift.String? = nil,
             schemaName: Swift.String? = nil
-        )
-        {
+        ) {
             self.inputSourceARN = inputSourceARN
             self.schemaName = schemaName
         }
@@ -958,8 +981,7 @@ public struct CreateIdNamespaceInput: Swift.Sendable {
         roleArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         type: EntityResolutionClientTypes.IdNamespaceType? = nil
-    )
-    {
+    ) {
         self.description = description
         self.idMappingWorkflowProperties = idMappingWorkflowProperties
         self.idNamespaceName = idNamespaceName
@@ -1008,8 +1030,7 @@ public struct CreateIdNamespaceOutput: Swift.Sendable {
         tags: [Swift.String: Swift.String]? = nil,
         type: EntityResolutionClientTypes.IdNamespaceType? = nil,
         updatedAt: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.createdAt = createdAt
         self.description = description
         self.idMappingWorkflowProperties = idMappingWorkflowProperties
@@ -1051,15 +1072,14 @@ extension EntityResolutionClientTypes {
 
 extension EntityResolutionClientTypes {
 
-    /// An object which defines an incremental run type and has only incrementalRunType as a field.
+    /// Optional. An object that defines the incremental run type. This object contains only the incrementalRunType field, which appears as "Automatic" in the console. For workflows where resolutionType is PROVIDER, incremental processing is not supported.
     public struct IncrementalRunConfig: Swift.Sendable {
-        /// The type of incremental run. It takes only one value: IMMEDIATE.
+        /// The type of incremental run. The only valid value is IMMEDIATE. This appears as "Automatic" in the console. For workflows where resolutionType is PROVIDER, incremental processing is not supported.
         public var incrementalRunType: EntityResolutionClientTypes.IncrementalRunType?
 
         public init(
             incrementalRunType: EntityResolutionClientTypes.IncrementalRunType? = nil
-        )
-        {
+        ) {
             self.incrementalRunType = incrementalRunType
         }
     }
@@ -1067,7 +1087,7 @@ extension EntityResolutionClientTypes {
 
 extension EntityResolutionClientTypes {
 
-    /// An object containing InputSourceARN, SchemaName, and ApplyNormalization.
+    /// An object containing inputSourceARN, schemaName, and applyNormalization.
     public struct InputSource: Swift.Sendable {
         /// Normalizes the attributes defined in the schema in the input data. For example, if an attribute has an AttributeType of PHONE_NUMBER, and the data in the input table is in a format of 1234567890, Entity Resolution will normalize this field in the output to (123)-456-7890.
         public var applyNormalization: Swift.Bool?
@@ -1082,11 +1102,31 @@ extension EntityResolutionClientTypes {
             applyNormalization: Swift.Bool? = nil,
             inputSourceARN: Swift.String? = nil,
             schemaName: Swift.String? = nil
-        )
-        {
+        ) {
             self.applyNormalization = applyNormalization
             self.inputSourceARN = inputSourceARN
             self.schemaName = schemaName
+        }
+    }
+}
+
+extension EntityResolutionClientTypes {
+
+    /// Specifies the configuration for integrating with Customer Profiles. This configuration enables Entity Resolution to send matched output directly to Customer Profiles instead of Amazon S3, creating a unified customer view by automatically updating customer profiles based on match clusters.
+    public struct CustomerProfilesIntegrationConfig: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the Customer Profiles domain where the matched output will be sent.
+        /// This member is required.
+        public var domainArn: Swift.String?
+        /// The Amazon Resource Name (ARN) of the Customer Profiles object type that defines the structure for the matched customer data.
+        /// This member is required.
+        public var objectTypeArn: Swift.String?
+
+        public init(
+            domainArn: Swift.String? = nil,
+            objectTypeArn: Swift.String? = nil
+        ) {
+            self.domainArn = domainArn
+            self.objectTypeArn = objectTypeArn
         }
     }
 }
@@ -1104,8 +1144,7 @@ extension EntityResolutionClientTypes {
         public init(
             hashed: Swift.Bool? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.hashed = hashed
             self.name = name
         }
@@ -1118,23 +1157,25 @@ extension EntityResolutionClientTypes {
     public struct OutputSource: Swift.Sendable {
         /// Normalizes the attributes defined in the schema in the input data. For example, if an attribute has an AttributeType of PHONE_NUMBER, and the data in the input table is in a format of 1234567890, Entity Resolution will normalize this field in the output to (123)-456-7890.
         public var applyNormalization: Swift.Bool?
+        /// Specifies the Customer Profiles integration configuration for sending matched output directly to Customer Profiles. When configured, Entity Resolution automatically creates and updates customer profiles based on match clusters, eliminating the need for manual Amazon S3 integration setup.
+        public var customerProfilesIntegrationConfig: EntityResolutionClientTypes.CustomerProfilesIntegrationConfig?
         /// Customer KMS ARN for encryption at rest. If not provided, system will use an Entity Resolution managed KMS key.
         public var kmsArn: Swift.String?
         /// A list of OutputAttribute objects, each of which have the fields Name and Hashed. Each of these objects selects a column to be included in the output table, and whether the values of the column should be hashed.
         /// This member is required.
         public var output: [EntityResolutionClientTypes.OutputAttribute]?
         /// The S3 path to which Entity Resolution will write the output table.
-        /// This member is required.
         public var outputS3Path: Swift.String?
 
         public init(
             applyNormalization: Swift.Bool? = nil,
+            customerProfilesIntegrationConfig: EntityResolutionClientTypes.CustomerProfilesIntegrationConfig? = nil,
             kmsArn: Swift.String? = nil,
             output: [EntityResolutionClientTypes.OutputAttribute]? = nil,
-            outputS3Path: Swift.String? = nil
-        )
-        {
+            outputS3Path: Swift.String? = ""
+        ) {
             self.applyNormalization = applyNormalization
+            self.customerProfilesIntegrationConfig = customerProfilesIntegrationConfig
             self.kmsArn = kmsArn
             self.output = output
             self.outputS3Path = outputS3Path
@@ -1205,9 +1246,9 @@ extension EntityResolutionClientTypes {
 
 extension EntityResolutionClientTypes {
 
-    /// An object which defines the list of matching rules to run in a matching workflow. RuleBasedProperties contain a Rules field, which is a list of rule objects.
+    /// An object which defines the list of matching rules to run in a matching workflow.
     public struct RuleBasedProperties: Swift.Sendable {
-        /// The comparison type. You can either choose ONE_TO_ONE or MANY_TO_MANY as the attributeMatchingModel. If you choose MANY_TO_MANY, the system can match attributes across the sub-types of an attribute type. For example, if the value of the Email field of Profile A and the value of BusinessEmail field of Profile B matches, the two profiles are matched on the Email attribute type. If you choose ONE_TO_ONE, the system can only match attributes if the sub-types are an exact match. For example, for the Email attribute type, the system will only consider it a match if the value of the Email field of Profile A matches the value of the Email field of Profile B.
+        /// The comparison type. You can choose ONE_TO_ONE or MANY_TO_MANY as the attributeMatchingModel. If you choose ONE_TO_ONE, the system can only match attributes if the sub-types are an exact match. For example, for the Email attribute type, the system will only consider it a match if the value of the Email field of Profile A matches the value of the Email field of Profile B. If you choose MANY_TO_MANY, the system can match attributes across the sub-types of an attribute type. For example, if the value of the Email field of Profile A and the value of BusinessEmail field of Profile B matches, the two profiles are matched on the Email attribute type.
         /// This member is required.
         public var attributeMatchingModel: EntityResolutionClientTypes.AttributeMatchingModel?
         /// An indicator of whether to generate IDs and index the data or not. If you choose IDENTIFIER_GENERATION, the process generates IDs and indexes the data. If you choose INDEXING, the process indexes the data without generating IDs.
@@ -1220,8 +1261,7 @@ extension EntityResolutionClientTypes {
             attributeMatchingModel: EntityResolutionClientTypes.AttributeMatchingModel? = nil,
             matchPurpose: EntityResolutionClientTypes.MatchPurpose? = nil,
             rules: [EntityResolutionClientTypes.Rule]? = nil
-        )
-        {
+        ) {
             self.attributeMatchingModel = attributeMatchingModel
             self.matchPurpose = matchPurpose
             self.rules = rules
@@ -1231,25 +1271,94 @@ extension EntityResolutionClientTypes {
 
 extension EntityResolutionClientTypes {
 
-    /// An object which defines the resolutionType and the ruleBasedProperties.
-    public struct ResolutionTechniques: Swift.Sendable {
-        /// The properties of the provider service.
-        public var providerProperties: EntityResolutionClientTypes.ProviderProperties?
-        /// The type of matching. There are three types of matching: RULE_MATCHING, ML_MATCHING, and PROVIDER.
-        /// This member is required.
-        public var resolutionType: EntityResolutionClientTypes.ResolutionType?
-        /// An object which defines the list of matching rules to run and has a field Rules, which is a list of rule objects.
-        public var ruleBasedProperties: EntityResolutionClientTypes.RuleBasedProperties?
+    /// An object that contains configuration settings for the matching process in a rule-based matching workflow.
+    public struct MatchingConfig: Swift.Sendable {
+        /// Enables transitive matching for the rule-based matching workflow. When enabled, records that match through different rules are grouped together into the same match group.
+        public var enableTransitiveMatching: Swift.Bool?
 
         public init(
+            enableTransitiveMatching: Swift.Bool? = nil
+        ) {
+            self.enableTransitiveMatching = enableTransitiveMatching
+        }
+    }
+}
+
+extension EntityResolutionClientTypes {
+
+    /// An object that defines the ruleCondition and the ruleName to use in a matching workflow.
+    public struct RuleCondition: Swift.Sendable {
+        /// A statement that specifies the conditions for a matching rule. If your data is accurate, use an Exact matching function: Exact or ExactManyToMany. If your data has variations in spelling or pronunciation, use a Fuzzy matching function: Cosine, Levenshtein, or Soundex. Use operators if you want to combine (AND), separate (OR), or group matching functions (...). For example: (Cosine(a, 10) AND Exact(b, true)) OR ExactManyToMany(c, d)
+        /// This member is required.
+        public var condition: Swift.String?
+        /// A name for the matching rule. For example: Rule1
+        /// This member is required.
+        public var ruleName: Swift.String?
+
+        public init(
+            condition: Swift.String? = nil,
+            ruleName: Swift.String? = nil
+        ) {
+            self.condition = condition
+            self.ruleName = ruleName
+        }
+    }
+}
+
+extension EntityResolutionClientTypes {
+
+    /// The properties of a rule condition that provides the ability to use more complex syntax.
+    public struct RuleConditionProperties: Swift.Sendable {
+        /// An object that contains configuration settings for the matching process.
+        public var matchingConfig: EntityResolutionClientTypes.MatchingConfig?
+        /// A list of rule objects, each of which have fields ruleName and condition.
+        /// This member is required.
+        public var rules: [EntityResolutionClientTypes.RuleCondition]?
+
+        public init(
+            matchingConfig: EntityResolutionClientTypes.MatchingConfig? = nil,
+            rules: [EntityResolutionClientTypes.RuleCondition]? = nil
+        ) {
+            self.matchingConfig = matchingConfig
+            self.rules = rules
+        }
+    }
+}
+
+extension EntityResolutionClientTypes {
+
+    /// An object which defines the resolutionType and the ruleBasedProperties.
+    public struct ResolutionTechniques: Swift.Sendable {
+        /// Specifies whether real-time matching is enabled for the rule-based matching workflow. When you enable real-time matching, you can use the GenerateMatchId operation with the workflow.
+        public var enableRealTimeMatching: Swift.Bool?
+        /// The properties of the provider service.
+        public var providerProperties: EntityResolutionClientTypes.ProviderProperties?
+        /// The type of matching workflow to create. Specify one of the following types:
+        ///
+        /// * RULE_MATCHING: Match records using configurable rule-based criteria
+        ///
+        /// * ML_MATCHING: Match records using machine learning models
+        ///
+        /// * PROVIDER: Match records using a third-party matching provider
+        /// This member is required.
+        public var resolutionType: EntityResolutionClientTypes.ResolutionType?
+        /// An object which defines the list of matching rules to run and has a field rules, which is a list of rule objects.
+        public var ruleBasedProperties: EntityResolutionClientTypes.RuleBasedProperties?
+        /// An object containing the rules for a matching workflow.
+        public var ruleConditionProperties: EntityResolutionClientTypes.RuleConditionProperties?
+
+        public init(
+            enableRealTimeMatching: Swift.Bool? = nil,
             providerProperties: EntityResolutionClientTypes.ProviderProperties? = nil,
             resolutionType: EntityResolutionClientTypes.ResolutionType? = nil,
-            ruleBasedProperties: EntityResolutionClientTypes.RuleBasedProperties? = nil
-        )
-        {
+            ruleBasedProperties: EntityResolutionClientTypes.RuleBasedProperties? = nil,
+            ruleConditionProperties: EntityResolutionClientTypes.RuleConditionProperties? = nil
+        ) {
+            self.enableRealTimeMatching = enableRealTimeMatching
             self.providerProperties = providerProperties
             self.resolutionType = resolutionType
             self.ruleBasedProperties = ruleBasedProperties
+            self.ruleConditionProperties = ruleConditionProperties
         }
     }
 }
@@ -1257,12 +1366,12 @@ extension EntityResolutionClientTypes {
 public struct CreateMatchingWorkflowInput: Swift.Sendable {
     /// A description of the workflow.
     public var description: Swift.String?
-    /// An object which defines an incremental run type and has only incrementalRunType as a field.
+    /// Optional. An object that defines the incremental run type. This object contains only the incrementalRunType field, which appears as "Automatic" in the console. For workflows where resolutionType is PROVIDER, incremental processing is not supported.
     public var incrementalRunConfig: EntityResolutionClientTypes.IncrementalRunConfig?
     /// A list of InputSource objects, which have the fields InputSourceARN and SchemaName.
     /// This member is required.
     public var inputSourceConfig: [EntityResolutionClientTypes.InputSource]?
-    /// A list of OutputSource objects, each of which contains fields OutputS3Path, ApplyNormalization, and Output.
+    /// A list of OutputSource objects, each of which contains fields outputS3Path, applyNormalization, KMSArn, and output.
     /// This member is required.
     public var outputSourceConfig: [EntityResolutionClientTypes.OutputSource]?
     /// An object which defines the resolutionType and the ruleBasedProperties.
@@ -1286,8 +1395,7 @@ public struct CreateMatchingWorkflowInput: Swift.Sendable {
         roleArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         workflowName: Swift.String? = nil
-    )
-    {
+    ) {
         self.description = description
         self.incrementalRunConfig = incrementalRunConfig
         self.inputSourceConfig = inputSourceConfig
@@ -1307,7 +1415,7 @@ public struct CreateMatchingWorkflowOutput: Swift.Sendable {
     /// A list of InputSource objects, which have the fields InputSourceARN and SchemaName.
     /// This member is required.
     public var inputSourceConfig: [EntityResolutionClientTypes.InputSource]?
-    /// A list of OutputSource objects, each of which contains fields OutputS3Path, ApplyNormalization, and Output.
+    /// A list of OutputSource objects, each of which contains fields outputS3Path, applyNormalization, KMSArn, and output.
     /// This member is required.
     public var outputSourceConfig: [EntityResolutionClientTypes.OutputSource]?
     /// An object which defines the resolutionType and the ruleBasedProperties.
@@ -1332,8 +1440,7 @@ public struct CreateMatchingWorkflowOutput: Swift.Sendable {
         roleArn: Swift.String? = nil,
         workflowArn: Swift.String? = nil,
         workflowName: Swift.String? = nil
-    )
-    {
+    ) {
         self.description = description
         self.incrementalRunConfig = incrementalRunConfig
         self.inputSourceConfig = inputSourceConfig
@@ -1358,6 +1465,9 @@ extension EntityResolutionClientTypes {
         case addressStreet3
         case date
         case emailAddress
+        case ipv4
+        case ipv6
+        case maid
         case name
         case nameFirst
         case nameLast
@@ -1382,6 +1492,9 @@ extension EntityResolutionClientTypes {
                 .addressStreet3,
                 .date,
                 .emailAddress,
+                .ipv4,
+                .ipv6,
+                .maid,
                 .name,
                 .nameFirst,
                 .nameLast,
@@ -1412,6 +1525,9 @@ extension EntityResolutionClientTypes {
             case .addressStreet3: return "ADDRESS_STREET3"
             case .date: return "DATE"
             case .emailAddress: return "EMAIL_ADDRESS"
+            case .ipv4: return "IPV4"
+            case .ipv6: return "IPV6"
+            case .maid: return "MAID"
             case .name: return "NAME"
             case .nameFirst: return "NAME_FIRST"
             case .nameLast: return "NAME_LAST"
@@ -1430,12 +1546,12 @@ extension EntityResolutionClientTypes {
 
 extension EntityResolutionClientTypes {
 
-    /// An object containing FieldName, Type, GroupName, MatchKey, Hashing, and SubType.
+    /// A configuration object for defining input data fields in Entity Resolution. The SchemaInputAttribute specifies how individual fields in your input data should be processed and matched.
     public struct SchemaInputAttribute: Swift.Sendable {
         /// A string containing the field name.
         /// This member is required.
         public var fieldName: Swift.String?
-        /// A string that instructs Entity Resolution to combine several columns into a unified column with the identical attribute type. For example, when working with columns such as first_name, middle_name, and last_name, assigning them a common groupName will prompt Entity Resolution to concatenate them into a single value.
+        /// A string that instructs Entity Resolution to combine several columns into a unified column with the identical attribute type. For example, when working with columns such as NAME_FIRST, NAME_MIDDLE, and NAME_LAST, assigning them a common groupName will prompt Entity Resolution to concatenate them into a single value.
         public var groupName: Swift.String?
         /// Indicates if the column values are hashed in the schema input. If the value is set to TRUE, the column values are hashed. If the value is set to FALSE, the column values are cleartext.
         public var hashed: Swift.Bool?
@@ -1443,7 +1559,7 @@ extension EntityResolutionClientTypes {
         public var matchKey: Swift.String?
         /// The subtype of the attribute, selected from a list of values.
         public var subType: Swift.String?
-        /// The type of the attribute, selected from a list of values.
+        /// The type of the attribute, selected from a list of values. LiveRamp supports: NAME | NAME_FIRST | NAME_MIDDLE | NAME_LAST | ADDRESS | ADDRESS_STREET1 | ADDRESS_STREET2 | ADDRESS_STREET3 | ADDRESS_CITY | ADDRESS_STATE | ADDRESS_COUNTRY | ADDRESS_POSTALCODE | PHONE | PHONE_NUMBER | EMAIL_ADDRESS | UNIQUE_ID | PROVIDER_ID TransUnion supports: NAME | NAME_FIRST | NAME_LAST | ADDRESS | ADDRESS_CITY | ADDRESS_STATE | ADDRESS_COUNTRY | ADDRESS_POSTALCODE | PHONE_NUMBER | EMAIL_ADDRESS | UNIQUE_ID | IPV4 | IPV6 | MAID Unified ID 2.0 supports: PHONE_NUMBER | EMAIL_ADDRESS | UNIQUE_ID Normalization is only supported for NAME, ADDRESS, PHONE, and EMAIL_ADDRESS. If you want to normalize NAME_FIRST, NAME_MIDDLE, and NAME_LAST, you must group them by assigning them to the NAMEgroupName. If you want to normalize ADDRESS_STREET1, ADDRESS_STREET2, ADDRESS_STREET3, ADDRESS_CITY, ADDRESS_STATE, ADDRESS_COUNTRY, and ADDRESS_POSTALCODE, you must group them by assigning them to the ADDRESSgroupName. If you want to normalize PHONE_NUMBER and PHONE_COUNTRYCODE, you must group them by assigning them to the PHONEgroupName.
         /// This member is required.
         public var type: EntityResolutionClientTypes.SchemaAttributeType?
 
@@ -1454,8 +1570,7 @@ extension EntityResolutionClientTypes {
             matchKey: Swift.String? = nil,
             subType: Swift.String? = nil,
             type: EntityResolutionClientTypes.SchemaAttributeType? = nil
-        )
-        {
+        ) {
             self.fieldName = fieldName
             self.groupName = groupName
             self.hashed = hashed
@@ -1483,8 +1598,7 @@ public struct CreateSchemaMappingInput: Swift.Sendable {
         mappedInputFields: [EntityResolutionClientTypes.SchemaInputAttribute]? = nil,
         schemaName: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.description = description
         self.mappedInputFields = mappedInputFields
         self.schemaName = schemaName
@@ -1511,8 +1625,7 @@ public struct CreateSchemaMappingOutput: Swift.Sendable {
         mappedInputFields: [EntityResolutionClientTypes.SchemaInputAttribute]? = nil,
         schemaArn: Swift.String? = nil,
         schemaName: Swift.String? = nil
-    )
-    {
+    ) {
         self.description = description
         self.mappedInputFields = mappedInputFields
         self.schemaArn = schemaArn
@@ -1527,8 +1640,7 @@ public struct DeleteIdMappingWorkflowInput: Swift.Sendable {
 
     public init(
         workflowName: Swift.String? = nil
-    )
-    {
+    ) {
         self.workflowName = workflowName
     }
 }
@@ -1540,8 +1652,7 @@ public struct DeleteIdMappingWorkflowOutput: Swift.Sendable {
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.message = message
     }
 }
@@ -1553,8 +1664,7 @@ public struct DeleteIdNamespaceInput: Swift.Sendable {
 
     public init(
         idNamespaceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.idNamespaceName = idNamespaceName
     }
 }
@@ -1566,8 +1676,7 @@ public struct DeleteIdNamespaceOutput: Swift.Sendable {
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.message = message
     }
 }
@@ -1579,8 +1688,7 @@ public struct DeleteMatchingWorkflowInput: Swift.Sendable {
 
     public init(
         workflowName: Swift.String? = nil
-    )
-    {
+    ) {
         self.workflowName = workflowName
     }
 }
@@ -1592,8 +1700,7 @@ public struct DeleteMatchingWorkflowOutput: Swift.Sendable {
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.message = message
     }
 }
@@ -1609,8 +1716,7 @@ public struct DeletePolicyStatementInput: Swift.Sendable {
     public init(
         arn: Swift.String? = nil,
         statementId: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.statementId = statementId
     }
@@ -1630,8 +1736,7 @@ public struct DeletePolicyStatementOutput: Swift.Sendable {
         arn: Swift.String? = nil,
         policy: Swift.String? = nil,
         token: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.policy = policy
         self.token = token
@@ -1645,8 +1750,7 @@ public struct DeleteSchemaMappingInput: Swift.Sendable {
 
     public init(
         schemaName: Swift.String? = nil
-    )
-    {
+    ) {
         self.schemaName = schemaName
     }
 }
@@ -1658,9 +1762,182 @@ public struct DeleteSchemaMappingOutput: Swift.Sendable {
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.message = message
+    }
+}
+
+extension EntityResolutionClientTypes {
+
+    public enum ProcessingType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case consistent
+        case eventual
+        case eventualNoLookup
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ProcessingType] {
+            return [
+                .consistent,
+                .eventual,
+                .eventualNoLookup
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .consistent: return "CONSISTENT"
+            case .eventual: return "EVENTUAL"
+            case .eventualNoLookup: return "EVENTUAL_NO_LOOKUP"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EntityResolutionClientTypes {
+
+    /// The record.
+    public struct Record: Swift.Sendable {
+        /// The input source ARN of the record.
+        /// This member is required.
+        public var inputSourceARN: Swift.String?
+        /// The record's attribute map.
+        /// This member is required.
+        public var recordAttributeMap: [Swift.String: Swift.String]?
+        /// The unique ID of the record.
+        /// This member is required.
+        public var uniqueId: Swift.String?
+
+        public init(
+            inputSourceARN: Swift.String? = nil,
+            recordAttributeMap: [Swift.String: Swift.String]? = nil,
+            uniqueId: Swift.String? = nil
+        ) {
+            self.inputSourceARN = inputSourceARN
+            self.recordAttributeMap = recordAttributeMap
+            self.uniqueId = uniqueId
+        }
+    }
+}
+
+extension EntityResolutionClientTypes.Record: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "Record(inputSourceARN: \(Swift.String(describing: inputSourceARN)), uniqueId: \(Swift.String(describing: uniqueId)), recordAttributeMap: \"CONTENT_REDACTED\")"}
+}
+
+public struct GenerateMatchIdInput: Swift.Sendable {
+    /// The processing mode that determines how Match IDs are generated and results are saved. Each mode provides different levels of accuracy, response time, and completeness of results. If not specified, defaults to CONSISTENT. CONSISTENT: Performs immediate lookup and matching against all existing records, with results saved synchronously. Provides highest accuracy but slower response time. EVENTUAL (shown as Background in the console): Performs initial match ID lookup or generation immediately, with record updates processed asynchronously in the background. Offers faster initial response time, with complete matching results available later in S3. EVENTUAL_NO_LOOKUP (shown as Quick ID generation in the console): Generates new match IDs without checking existing matches, with updates processed asynchronously. Provides fastest response time but should only be used for records known to be unique. Advanced matching workflows don't support the processingType field.
+    public var processingType: EntityResolutionClientTypes.ProcessingType?
+    /// The records to match.
+    /// This member is required.
+    public var records: [EntityResolutionClientTypes.Record]?
+    /// The name of the rule-based matching workflow.
+    /// This member is required.
+    public var workflowName: Swift.String?
+
+    public init(
+        processingType: EntityResolutionClientTypes.ProcessingType? = nil,
+        records: [EntityResolutionClientTypes.Record]? = nil,
+        workflowName: Swift.String? = nil
+    ) {
+        self.processingType = processingType
+        self.records = records
+        self.workflowName = workflowName
+    }
+}
+
+extension EntityResolutionClientTypes {
+
+    /// The record that didn't generate a Match ID.
+    public struct FailedRecord: Swift.Sendable {
+        /// The error message for the record that didn't generate a Match ID.
+        /// This member is required.
+        public var errorMessage: Swift.String?
+        /// The input source ARN of the record that didn't generate a Match ID.
+        /// This member is required.
+        public var inputSourceARN: Swift.String?
+        /// The unique ID of the record that didn't generate a Match ID.
+        /// This member is required.
+        public var uniqueId: Swift.String?
+
+        public init(
+            errorMessage: Swift.String? = nil,
+            inputSourceARN: Swift.String? = nil,
+            uniqueId: Swift.String? = nil
+        ) {
+            self.errorMessage = errorMessage
+            self.inputSourceARN = inputSourceARN
+            self.uniqueId = uniqueId
+        }
+    }
+}
+
+extension EntityResolutionClientTypes {
+
+    /// The matched record.
+    public struct MatchedRecord: Swift.Sendable {
+        /// The input source ARN of the matched record.
+        /// This member is required.
+        public var inputSourceARN: Swift.String?
+        /// The record ID of the matched record.
+        /// This member is required.
+        public var recordId: Swift.String?
+
+        public init(
+            inputSourceARN: Swift.String? = nil,
+            recordId: Swift.String? = nil
+        ) {
+            self.inputSourceARN = inputSourceARN
+            self.recordId = recordId
+        }
+    }
+}
+
+extension EntityResolutionClientTypes {
+
+    /// The match group.
+    public struct MatchGroup: Swift.Sendable {
+        /// The match ID.
+        /// This member is required.
+        public var matchId: Swift.String?
+        /// The match rule of the match group.
+        /// This member is required.
+        public var matchRule: Swift.String?
+        /// The matched records.
+        /// This member is required.
+        public var records: [EntityResolutionClientTypes.MatchedRecord]?
+
+        public init(
+            matchId: Swift.String? = nil,
+            matchRule: Swift.String? = nil,
+            records: [EntityResolutionClientTypes.MatchedRecord]? = nil
+        ) {
+            self.matchId = matchId
+            self.matchRule = matchRule
+            self.records = records
+        }
+    }
+}
+
+public struct GenerateMatchIdOutput: Swift.Sendable {
+    /// The records that didn't receive a generated Match ID.
+    /// This member is required.
+    public var failedRecords: [EntityResolutionClientTypes.FailedRecord]?
+    /// The match groups from the generated match ID.
+    /// This member is required.
+    public var matchGroups: [EntityResolutionClientTypes.MatchGroup]?
+
+    public init(
+        failedRecords: [EntityResolutionClientTypes.FailedRecord]? = nil,
+        matchGroups: [EntityResolutionClientTypes.MatchGroup]? = nil
+    ) {
+        self.failedRecords = failedRecords
+        self.matchGroups = matchGroups
     }
 }
 
@@ -1675,8 +1952,7 @@ public struct GetIdMappingJobInput: Swift.Sendable {
     public init(
         jobId: Swift.String? = nil,
         workflowName: Swift.String? = nil
-    )
-    {
+    ) {
         self.jobId = jobId
         self.workflowName = workflowName
     }
@@ -1691,8 +1967,7 @@ extension EntityResolutionClientTypes {
 
         public init(
             errorMessage: Swift.String? = nil
-        )
-        {
+        ) {
             self.errorMessage = errorMessage
         }
     }
@@ -1700,10 +1975,58 @@ extension EntityResolutionClientTypes {
 
 extension EntityResolutionClientTypes {
 
-    /// An object containing InputRecords, RecordsNotProcessed, TotalRecordsProcessed, TotalMappedRecords, TotalMappedSourceRecords, and TotalMappedTargetRecords.
+    public enum JobType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case batch
+        case deleteOnly
+        case incremental
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [JobType] {
+            return [
+                .batch,
+                .deleteOnly,
+                .incremental
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .batch: return "BATCH"
+            case .deleteOnly: return "DELETE_ONLY"
+            case .incremental: return "INCREMENTAL"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension EntityResolutionClientTypes {
+
+    /// An object that contains metrics about an ID mapping job, including counts of input records, processed records, and mapped records between source and target identifiers.
     public struct IdMappingJobMetrics: Swift.Sendable {
+        /// The number of records processed that were marked for deletion in the input file using the DELETE schema mapping field. These are the records to be removed from the ID mapping table.
+        public var deleteRecordsProcessed: Swift.Int?
         /// The total number of records that were input for processing.
         public var inputRecords: Swift.Int?
+        /// The number of mapped records removed.
+        public var mappedRecordsRemoved: Swift.Int?
+        /// The number of source records removed due to ID mapping.
+        public var mappedSourceRecordsRemoved: Swift.Int?
+        /// The number of mapped target records removed.
+        public var mappedTargetRecordsRemoved: Swift.Int?
+        /// The number of new mapped records.
+        public var newMappedRecords: Swift.Int?
+        /// The number of new source records mapped.
+        public var newMappedSourceRecords: Swift.Int?
+        /// The number of new mapped target records.
+        public var newMappedTargetRecords: Swift.Int?
+        /// The number of new unique records processed in the current job run, after removing duplicates. This metric excludes deletion-related records. Duplicates are determined by the field marked as UNIQUE_ID in your schema mapping. Records sharing the same value in this field are considered duplicates. For example, if your current run processes five new records with the same UNIQUE_ID value, they would count as one new unique record in this metric.
+        public var newUniqueRecordsLoaded: Swift.Int?
         /// The total number of records that did not get processed.
         public var recordsNotProcessed: Swift.Int?
         /// The total number of records that were mapped.
@@ -1714,29 +2037,48 @@ extension EntityResolutionClientTypes {
         public var totalMappedTargetRecords: Swift.Int?
         /// The total number of records that were processed.
         public var totalRecordsProcessed: Swift.Int?
+        /// The number of de-duplicated processed records across all runs, excluding deletion-related records. Duplicates are determined by the field marked as UNIQUE_ID in your schema mapping. Records sharing the same value in this field are considered duplicates. For example, if you specified "customer_id" as a UNIQUE_ID field and had three records with the same customer_id value, they would count as one unique record in this metric.
+        public var uniqueRecordsLoaded: Swift.Int?
 
         public init(
+            deleteRecordsProcessed: Swift.Int? = nil,
             inputRecords: Swift.Int? = nil,
+            mappedRecordsRemoved: Swift.Int? = nil,
+            mappedSourceRecordsRemoved: Swift.Int? = nil,
+            mappedTargetRecordsRemoved: Swift.Int? = nil,
+            newMappedRecords: Swift.Int? = nil,
+            newMappedSourceRecords: Swift.Int? = nil,
+            newMappedTargetRecords: Swift.Int? = nil,
+            newUniqueRecordsLoaded: Swift.Int? = nil,
             recordsNotProcessed: Swift.Int? = nil,
             totalMappedRecords: Swift.Int? = nil,
             totalMappedSourceRecords: Swift.Int? = nil,
             totalMappedTargetRecords: Swift.Int? = nil,
-            totalRecordsProcessed: Swift.Int? = nil
-        )
-        {
+            totalRecordsProcessed: Swift.Int? = nil,
+            uniqueRecordsLoaded: Swift.Int? = nil
+        ) {
+            self.deleteRecordsProcessed = deleteRecordsProcessed
             self.inputRecords = inputRecords
+            self.mappedRecordsRemoved = mappedRecordsRemoved
+            self.mappedSourceRecordsRemoved = mappedSourceRecordsRemoved
+            self.mappedTargetRecordsRemoved = mappedTargetRecordsRemoved
+            self.newMappedRecords = newMappedRecords
+            self.newMappedSourceRecords = newMappedSourceRecords
+            self.newMappedTargetRecords = newMappedTargetRecords
+            self.newUniqueRecordsLoaded = newUniqueRecordsLoaded
             self.recordsNotProcessed = recordsNotProcessed
             self.totalMappedRecords = totalMappedRecords
             self.totalMappedSourceRecords = totalMappedSourceRecords
             self.totalMappedTargetRecords = totalMappedTargetRecords
             self.totalRecordsProcessed = totalRecordsProcessed
+            self.uniqueRecordsLoaded = uniqueRecordsLoaded
         }
     }
 }
 
 extension EntityResolutionClientTypes {
 
-    /// An object containing KMSArn, OutputS3Path, and RoleARN.
+    /// An object containing KMSArn, outputS3Path, and roleARN.
     public struct IdMappingJobOutputSource: Swift.Sendable {
         /// Customer KMS ARN for encryption at rest. If not provided, system will use an Entity Resolution managed KMS key.
         public var kmsArn: Swift.String?
@@ -1751,8 +2093,7 @@ extension EntityResolutionClientTypes {
             kmsArn: Swift.String? = nil,
             outputS3Path: Swift.String? = nil,
             roleArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.kmsArn = kmsArn
             self.outputS3Path = outputS3Path
             self.roleArn = roleArn
@@ -1803,6 +2144,8 @@ public struct GetIdMappingJobOutput: Swift.Sendable {
     /// The ID of the job.
     /// This member is required.
     public var jobId: Swift.String?
+    /// The job type of the ID mapping job. A value of INCREMENTAL indicates that only new or changed data was processed since the last job run. This is the default job type if the workflow was created with an incrementalRunConfig. A value of BATCH indicates that all data was processed from the input source, regardless of previous job runs. This is the default job type if the workflow wasn't created with an incrementalRunConfig. A value of DELETE_ONLY indicates that only deletion requests from BatchDeleteUniqueIds were processed.
+    public var jobType: EntityResolutionClientTypes.JobType?
     /// Metrics associated with the execution, specifically total records processed, unique IDs generated, and records the execution skipped.
     public var metrics: EntityResolutionClientTypes.IdMappingJobMetrics?
     /// A list of OutputSource objects.
@@ -1818,15 +2161,16 @@ public struct GetIdMappingJobOutput: Swift.Sendable {
         endTime: Foundation.Date? = nil,
         errorDetails: EntityResolutionClientTypes.ErrorDetails? = nil,
         jobId: Swift.String? = nil,
+        jobType: EntityResolutionClientTypes.JobType? = nil,
         metrics: EntityResolutionClientTypes.IdMappingJobMetrics? = nil,
         outputSourceConfig: [EntityResolutionClientTypes.IdMappingJobOutputSource]? = nil,
         startTime: Foundation.Date? = nil,
         status: EntityResolutionClientTypes.JobStatus? = nil
-    )
-    {
+    ) {
         self.endTime = endTime
         self.errorDetails = errorDetails
         self.jobId = jobId
+        self.jobType = jobType
         self.metrics = metrics
         self.outputSourceConfig = outputSourceConfig
         self.startTime = startTime
@@ -1841,8 +2185,7 @@ public struct GetIdMappingWorkflowInput: Swift.Sendable {
 
     public init(
         workflowName: Swift.String? = nil
-    )
-    {
+    ) {
         self.workflowName = workflowName
     }
 }
@@ -1856,10 +2199,12 @@ public struct GetIdMappingWorkflowOutput: Swift.Sendable {
     /// An object which defines the ID mapping technique and any additional configurations.
     /// This member is required.
     public var idMappingTechniques: EntityResolutionClientTypes.IdMappingTechniques?
+    /// The incremental run configuration for the ID mapping workflow.
+    public var incrementalRunConfig: EntityResolutionClientTypes.IdMappingIncrementalRunConfig?
     /// A list of InputSource objects, which have the fields InputSourceARN and SchemaName.
     /// This member is required.
     public var inputSourceConfig: [EntityResolutionClientTypes.IdMappingWorkflowInputSource]?
-    /// A list of OutputSource objects, each of which contains fields OutputS3Path and KMSArn.
+    /// A list of OutputSource objects, each of which contains fields outputS3Path and KMSArn.
     public var outputSourceConfig: [EntityResolutionClientTypes.IdMappingWorkflowOutputSource]?
     /// The Amazon Resource Name (ARN) of the IAM role. Entity Resolution assumes this role to access Amazon Web Services resources on your behalf.
     public var roleArn: Swift.String?
@@ -1879,6 +2224,7 @@ public struct GetIdMappingWorkflowOutput: Swift.Sendable {
         createdAt: Foundation.Date? = nil,
         description: Swift.String? = nil,
         idMappingTechniques: EntityResolutionClientTypes.IdMappingTechniques? = nil,
+        incrementalRunConfig: EntityResolutionClientTypes.IdMappingIncrementalRunConfig? = nil,
         inputSourceConfig: [EntityResolutionClientTypes.IdMappingWorkflowInputSource]? = nil,
         outputSourceConfig: [EntityResolutionClientTypes.IdMappingWorkflowOutputSource]? = nil,
         roleArn: Swift.String? = "",
@@ -1886,11 +2232,11 @@ public struct GetIdMappingWorkflowOutput: Swift.Sendable {
         updatedAt: Foundation.Date? = nil,
         workflowArn: Swift.String? = nil,
         workflowName: Swift.String? = nil
-    )
-    {
+    ) {
         self.createdAt = createdAt
         self.description = description
         self.idMappingTechniques = idMappingTechniques
+        self.incrementalRunConfig = incrementalRunConfig
         self.inputSourceConfig = inputSourceConfig
         self.outputSourceConfig = outputSourceConfig
         self.roleArn = roleArn
@@ -1908,8 +2254,7 @@ public struct GetIdNamespaceInput: Swift.Sendable {
 
     public init(
         idNamespaceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.idNamespaceName = idNamespaceName
     }
 }
@@ -1952,8 +2297,7 @@ public struct GetIdNamespaceOutput: Swift.Sendable {
         tags: [Swift.String: Swift.String]? = nil,
         type: EntityResolutionClientTypes.IdNamespaceType? = nil,
         updatedAt: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.createdAt = createdAt
         self.description = description
         self.idMappingWorkflowProperties = idMappingWorkflowProperties
@@ -1981,8 +2325,7 @@ public struct GetMatchIdInput: Swift.Sendable {
         applyNormalization: Swift.Bool? = nil,
         record: [Swift.String: Swift.String]? = nil,
         workflowName: Swift.String? = nil
-    )
-    {
+    ) {
         self.applyNormalization = applyNormalization
         self.record = record
         self.workflowName = workflowName
@@ -2003,8 +2346,7 @@ public struct GetMatchIdOutput: Swift.Sendable {
     public init(
         matchId: Swift.String? = nil,
         matchRule: Swift.String? = nil
-    )
-    {
+    ) {
         self.matchId = matchId
         self.matchRule = matchRule
     }
@@ -2021,8 +2363,7 @@ public struct GetMatchingJobInput: Swift.Sendable {
     public init(
         jobId: Swift.String? = nil,
         workflowName: Swift.String? = nil
-    )
-    {
+    ) {
         self.jobId = jobId
         self.workflowName = workflowName
     }
@@ -2030,8 +2371,10 @@ public struct GetMatchingJobInput: Swift.Sendable {
 
 extension EntityResolutionClientTypes {
 
-    /// An object containing InputRecords, TotalRecordsProcessed, MatchIDs, and RecordsNotProcessed.
+    /// An object containing inputRecords, totalRecordsProcessed, matchIDs, and recordsNotProcessed.
     public struct JobMetrics: Swift.Sendable {
+        /// The number of records processed that were marked for deletion (DELETE = True) in the input file. This metric tracks records flagged for removal during the job execution.
+        public var deleteRecordsProcessed: Swift.Int?
         /// The total number of input records.
         public var inputRecords: Swift.Int?
         /// The total number of matchIDs generated.
@@ -2042,12 +2385,13 @@ extension EntityResolutionClientTypes {
         public var totalRecordsProcessed: Swift.Int?
 
         public init(
+            deleteRecordsProcessed: Swift.Int? = nil,
             inputRecords: Swift.Int? = nil,
             matchIDs: Swift.Int? = nil,
             recordsNotProcessed: Swift.Int? = nil,
             totalRecordsProcessed: Swift.Int? = nil
-        )
-        {
+        ) {
+            self.deleteRecordsProcessed = deleteRecordsProcessed
             self.inputRecords = inputRecords
             self.matchIDs = matchIDs
             self.recordsNotProcessed = recordsNotProcessed
@@ -2058,7 +2402,7 @@ extension EntityResolutionClientTypes {
 
 extension EntityResolutionClientTypes {
 
-    /// An object containing KMSArn, OutputS3Path, and RoleArn.
+    /// An object containing KMSArn, outputS3Path, and roleArn.
     public struct JobOutputSource: Swift.Sendable {
         /// Customer KMS ARN for encryption at rest. If not provided, system will use an Entity Resolution managed KMS key.
         public var kmsArn: Swift.String?
@@ -2073,8 +2417,7 @@ extension EntityResolutionClientTypes {
             kmsArn: Swift.String? = nil,
             outputS3Path: Swift.String? = nil,
             roleArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.kmsArn = kmsArn
             self.outputS3Path = outputS3Path
             self.roleArn = roleArn
@@ -2087,7 +2430,7 @@ public struct GetMatchingJobOutput: Swift.Sendable {
     public var endTime: Foundation.Date?
     /// An object containing an error message, if there was an error.
     public var errorDetails: EntityResolutionClientTypes.ErrorDetails?
-    /// The ID of the job.
+    /// The unique identifier of the matching job.
     /// This member is required.
     public var jobId: Swift.String?
     /// Metrics associated with the execution, specifically total records processed, unique IDs generated, and records the execution skipped.
@@ -2109,8 +2452,7 @@ public struct GetMatchingJobOutput: Swift.Sendable {
         outputSourceConfig: [EntityResolutionClientTypes.JobOutputSource]? = nil,
         startTime: Foundation.Date? = nil,
         status: EntityResolutionClientTypes.JobStatus? = nil
-    )
-    {
+    ) {
         self.endTime = endTime
         self.errorDetails = errorDetails
         self.jobId = jobId
@@ -2128,8 +2470,7 @@ public struct GetMatchingWorkflowInput: Swift.Sendable {
 
     public init(
         workflowName: Swift.String? = nil
-    )
-    {
+    ) {
         self.workflowName = workflowName
     }
 }
@@ -2145,7 +2486,7 @@ public struct GetMatchingWorkflowOutput: Swift.Sendable {
     /// A list of InputSource objects, which have the fields InputSourceARN and SchemaName.
     /// This member is required.
     public var inputSourceConfig: [EntityResolutionClientTypes.InputSource]?
-    /// A list of OutputSource objects, each of which contains fields OutputS3Path, ApplyNormalization, and Output.
+    /// A list of OutputSource objects, each of which contains fields outputS3Path, applyNormalization, KMSArn, and output.
     /// This member is required.
     public var outputSourceConfig: [EntityResolutionClientTypes.OutputSource]?
     /// An object which defines the resolutionType and the ruleBasedProperties.
@@ -2178,8 +2519,7 @@ public struct GetMatchingWorkflowOutput: Swift.Sendable {
         updatedAt: Foundation.Date? = nil,
         workflowArn: Swift.String? = nil,
         workflowName: Swift.String? = nil
-    )
-    {
+    ) {
         self.createdAt = createdAt
         self.description = description
         self.incrementalRunConfig = incrementalRunConfig
@@ -2201,8 +2541,7 @@ public struct GetPolicyInput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
@@ -2221,8 +2560,7 @@ public struct GetPolicyOutput: Swift.Sendable {
         arn: Swift.String? = nil,
         policy: Swift.String? = nil,
         token: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.policy = policy
         self.token = token
@@ -2240,8 +2578,7 @@ public struct GetProviderServiceInput: Swift.Sendable {
     public init(
         providerName: Swift.String? = nil,
         providerServiceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.providerName = providerName
         self.providerServiceName = providerServiceName
     }
@@ -2258,7 +2595,7 @@ extension EntityResolutionClientTypes {
         public var hashing: Swift.Bool?
         /// The sub type of the provider schema attribute.
         public var subType: Swift.String?
-        /// The type of the provider schema attribute.
+        /// The type of the provider schema attribute. LiveRamp supports: NAME | NAME_FIRST | NAME_MIDDLE | NAME_LAST | ADDRESS | ADDRESS_STREET1 | ADDRESS_STREET2 | ADDRESS_STREET3 | ADDRESS_CITY | ADDRESS_STATE | ADDRESS_COUNTRY | ADDRESS_POSTALCODE | PHONE | PHONE_NUMBER | EMAIL_ADDRESS | UNIQUE_ID | PROVIDER_ID TransUnion supports: NAME | NAME_FIRST | NAME_LAST | ADDRESS | ADDRESS_CITY | ADDRESS_STATE | ADDRESS_COUNTRY | ADDRESS_POSTALCODE | PHONE_NUMBER | EMAIL_ADDRESS | UNIQUE_ID | DATE | IPV4 | IPV6 | MAID Unified ID 2.0 supports: PHONE_NUMBER | EMAIL_ADDRESS | UNIQUE_ID
         /// This member is required.
         public var type: EntityResolutionClientTypes.SchemaAttributeType?
 
@@ -2267,8 +2604,7 @@ extension EntityResolutionClientTypes {
             hashing: Swift.Bool? = nil,
             subType: Swift.String? = nil,
             type: EntityResolutionClientTypes.SchemaAttributeType? = nil
-        )
-        {
+        ) {
             self.fieldName = fieldName
             self.hashing = hashing
             self.subType = subType
@@ -2289,8 +2625,7 @@ extension EntityResolutionClientTypes {
         public init(
             providerSchemaAttributes: [EntityResolutionClientTypes.ProviderSchemaAttribute]? = nil,
             schemas: [[Swift.String]]? = nil
-        )
-        {
+        ) {
             self.providerSchemaAttributes = providerSchemaAttributes
             self.schemas = schemas
         }
@@ -2319,8 +2654,7 @@ extension EntityResolutionClientTypes {
             dataSetId: Swift.String? = nil,
             listingId: Swift.String? = nil,
             revisionId: Swift.String? = nil
-        )
-        {
+        ) {
             self.assetId = assetId
             self.dataSetId = dataSetId
             self.listingId = listingId
@@ -2354,8 +2688,7 @@ extension EntityResolutionClientTypes {
             description: Swift.String? = nil,
             providerSourceConfigurationDefinition: Smithy.Document? = nil,
             providerTargetConfigurationDefinition: Smithy.Document? = nil
-        )
-        {
+        ) {
             self.description = description
             self.providerSourceConfigurationDefinition = providerSourceConfigurationDefinition
             self.providerTargetConfigurationDefinition = providerTargetConfigurationDefinition
@@ -2375,8 +2708,7 @@ extension EntityResolutionClientTypes {
         public init(
             awsAccountIds: [Swift.String]? = nil,
             requiredBucketActions: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.awsAccountIds = awsAccountIds
             self.requiredBucketActions = requiredBucketActions
         }
@@ -2462,8 +2794,7 @@ public struct GetProviderServiceOutput: Swift.Sendable {
         providerServiceDisplayName: Swift.String? = nil,
         providerServiceName: Swift.String? = nil,
         providerServiceType: EntityResolutionClientTypes.ServiceType? = nil
-    )
-    {
+    ) {
         self.anonymizedOutput = anonymizedOutput
         self.providerComponentSchema = providerComponentSchema
         self.providerConfigurationDefinition = providerConfigurationDefinition
@@ -2487,8 +2818,7 @@ public struct GetSchemaMappingInput: Swift.Sendable {
 
     public init(
         schemaName: Swift.String? = nil
-    )
-    {
+    ) {
         self.schemaName = schemaName
     }
 }
@@ -2502,7 +2832,7 @@ public struct GetSchemaMappingOutput: Swift.Sendable {
     /// Specifies whether the schema mapping has been applied to a workflow.
     /// This member is required.
     public var hasWorkflows: Swift.Bool?
-    /// A list of MappedInputFields. Each MappedInputField corresponds to a column the source data table, and contains column name plus additional information Venice uses for matching.
+    /// A list of MappedInputFields. Each MappedInputField corresponds to a column the source data table, and contains column name plus additional information Entity Resolution uses for matching.
     /// This member is required.
     public var mappedInputFields: [EntityResolutionClientTypes.SchemaInputAttribute]?
     /// The ARN (Amazon Resource Name) that Entity Resolution generated for the SchemaMapping.
@@ -2526,8 +2856,7 @@ public struct GetSchemaMappingOutput: Swift.Sendable {
         schemaName: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         updatedAt: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.createdAt = createdAt
         self.description = description
         self.hasWorkflows = hasWorkflows
@@ -2552,8 +2881,7 @@ public struct ListIdMappingJobsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         workflowName: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.workflowName = workflowName
@@ -2562,7 +2890,7 @@ public struct ListIdMappingJobsInput: Swift.Sendable {
 
 extension EntityResolutionClientTypes {
 
-    /// An object containing the JobId, Status, StartTime, and EndTime of a job.
+    /// An object containing the jobId, status, startTime, and endTime of a job.
     public struct JobSummary: Swift.Sendable {
         /// The time at which the job has finished.
         public var endTime: Foundation.Date?
@@ -2581,8 +2909,7 @@ extension EntityResolutionClientTypes {
             jobId: Swift.String? = nil,
             startTime: Foundation.Date? = nil,
             status: EntityResolutionClientTypes.JobStatus? = nil
-        )
-        {
+        ) {
             self.endTime = endTime
             self.jobId = jobId
             self.startTime = startTime
@@ -2600,8 +2927,7 @@ public struct ListIdMappingJobsOutput: Swift.Sendable {
     public init(
         jobs: [EntityResolutionClientTypes.JobSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.jobs = jobs
         self.nextToken = nextToken
     }
@@ -2616,8 +2942,7 @@ public struct ListIdMappingWorkflowsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -2645,8 +2970,7 @@ extension EntityResolutionClientTypes {
             updatedAt: Foundation.Date? = nil,
             workflowArn: Swift.String? = nil,
             workflowName: Swift.String? = nil
-        )
-        {
+        ) {
             self.createdAt = createdAt
             self.updatedAt = updatedAt
             self.workflowArn = workflowArn
@@ -2664,8 +2988,7 @@ public struct ListIdMappingWorkflowsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         workflowSummaries: [EntityResolutionClientTypes.IdMappingWorkflowSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.workflowSummaries = workflowSummaries
     }
@@ -2680,8 +3003,7 @@ public struct ListIdNamespacesInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -2697,8 +3019,7 @@ extension EntityResolutionClientTypes {
 
         public init(
             idMappingType: EntityResolutionClientTypes.IdMappingType? = nil
-        )
-        {
+        ) {
             self.idMappingType = idMappingType
         }
     }
@@ -2736,8 +3057,7 @@ extension EntityResolutionClientTypes {
             idNamespaceName: Swift.String? = nil,
             type: EntityResolutionClientTypes.IdNamespaceType? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.createdAt = createdAt
             self.description = description
             self.idMappingWorkflowProperties = idMappingWorkflowProperties
@@ -2758,8 +3078,7 @@ public struct ListIdNamespacesOutput: Swift.Sendable {
     public init(
         idNamespaceSummaries: [EntityResolutionClientTypes.IdNamespaceSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.idNamespaceSummaries = idNamespaceSummaries
         self.nextToken = nextToken
     }
@@ -2778,8 +3097,7 @@ public struct ListMatchingJobsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         workflowName: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.workflowName = workflowName
@@ -2795,8 +3113,7 @@ public struct ListMatchingJobsOutput: Swift.Sendable {
     public init(
         jobs: [EntityResolutionClientTypes.JobSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.jobs = jobs
         self.nextToken = nextToken
     }
@@ -2811,8 +3128,7 @@ public struct ListMatchingWorkflowsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -2820,7 +3136,7 @@ public struct ListMatchingWorkflowsInput: Swift.Sendable {
 
 extension EntityResolutionClientTypes {
 
-    /// A list of MatchingWorkflowSummary objects, each of which contain the fields WorkflowName, WorkflowArn, CreatedAt, UpdatedAt.
+    /// A list of MatchingWorkflowSummary objects, each of which contain the fields workflowName, workflowArn, resolutionType, createdAt, updatedAt.
     public struct MatchingWorkflowSummary: Swift.Sendable {
         /// The timestamp of when the workflow was created.
         /// This member is required.
@@ -2844,8 +3160,7 @@ extension EntityResolutionClientTypes {
             updatedAt: Foundation.Date? = nil,
             workflowArn: Swift.String? = nil,
             workflowName: Swift.String? = nil
-        )
-        {
+        ) {
             self.createdAt = createdAt
             self.resolutionType = resolutionType
             self.updatedAt = updatedAt
@@ -2858,14 +3173,13 @@ extension EntityResolutionClientTypes {
 public struct ListMatchingWorkflowsOutput: Swift.Sendable {
     /// The pagination token from the previous API call.
     public var nextToken: Swift.String?
-    /// A list of MatchingWorkflowSummary objects, each of which contain the fields WorkflowName, WorkflowArn, CreatedAt, and UpdatedAt.
+    /// A list of MatchingWorkflowSummary objects, each of which contain the fields workflowName, workflowArn, resolutionType, createdAt, and updatedAt.
     public var workflowSummaries: [EntityResolutionClientTypes.MatchingWorkflowSummary]?
 
     public init(
         nextToken: Swift.String? = nil,
         workflowSummaries: [EntityResolutionClientTypes.MatchingWorkflowSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.workflowSummaries = workflowSummaries
     }
@@ -2883,8 +3197,7 @@ public struct ListProviderServicesInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         providerName: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.providerName = providerName
@@ -2917,8 +3230,7 @@ extension EntityResolutionClientTypes {
             providerServiceDisplayName: Swift.String? = nil,
             providerServiceName: Swift.String? = nil,
             providerServiceType: EntityResolutionClientTypes.ServiceType? = nil
-        )
-        {
+        ) {
             self.providerName = providerName
             self.providerServiceArn = providerServiceArn
             self.providerServiceDisplayName = providerServiceDisplayName
@@ -2937,8 +3249,7 @@ public struct ListProviderServicesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         providerServiceSummaries: [EntityResolutionClientTypes.ProviderServiceSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.providerServiceSummaries = providerServiceSummaries
     }
@@ -2953,8 +3264,7 @@ public struct ListSchemaMappingsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -2962,7 +3272,7 @@ public struct ListSchemaMappingsInput: Swift.Sendable {
 
 extension EntityResolutionClientTypes {
 
-    /// An object containing SchemaName, SchemaArn, CreatedAt, andUpdatedAt.
+    /// An object containing schemaName, schemaArn, createdAt, updatedAt, and hasWorkflows.
     public struct SchemaMappingSummary: Swift.Sendable {
         /// The timestamp of when the SchemaMapping was created.
         /// This member is required.
@@ -2986,8 +3296,7 @@ extension EntityResolutionClientTypes {
             schemaArn: Swift.String? = nil,
             schemaName: Swift.String? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.createdAt = createdAt
             self.hasWorkflows = hasWorkflows
             self.schemaArn = schemaArn
@@ -3006,8 +3315,7 @@ public struct ListSchemaMappingsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         schemaList: [EntityResolutionClientTypes.SchemaMappingSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.schemaList = schemaList
     }
@@ -3020,8 +3328,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -3033,8 +3340,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -3053,8 +3359,7 @@ public struct PutPolicyInput: Swift.Sendable {
         arn: Swift.String? = nil,
         policy: Swift.String? = nil,
         token: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.policy = policy
         self.token = token
@@ -3075,8 +3380,7 @@ public struct PutPolicyOutput: Swift.Sendable {
         arn: Swift.String? = nil,
         policy: Swift.String? = nil,
         token: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.policy = policy
         self.token = token
@@ -3084,6 +3388,8 @@ public struct PutPolicyOutput: Swift.Sendable {
 }
 
 public struct StartIdMappingJobInput: Swift.Sendable {
+    /// The job type for the ID mapping job. If the jobType value is set to INCREMENTAL, only new or changed data is processed since the last job run. This is the default value if the CreateIdMappingWorkflow API is configured with an incrementalRunConfig. If the jobType value is set to BATCH, all data is processed from the input source, regardless of previous job runs. This is the default value if the CreateIdMappingWorkflow API isn't configured with an incrementalRunConfig. If the jobType value is set to DELETE_ONLY, only deletion requests from BatchDeleteUniqueIds are processed.
+    public var jobType: EntityResolutionClientTypes.JobType?
     /// A list of OutputSource objects.
     public var outputSourceConfig: [EntityResolutionClientTypes.IdMappingJobOutputSource]?
     /// The name of the ID mapping job to be retrieved.
@@ -3091,10 +3397,11 @@ public struct StartIdMappingJobInput: Swift.Sendable {
     public var workflowName: Swift.String?
 
     public init(
+        jobType: EntityResolutionClientTypes.JobType? = nil,
         outputSourceConfig: [EntityResolutionClientTypes.IdMappingJobOutputSource]? = nil,
         workflowName: Swift.String? = nil
-    )
-    {
+    ) {
+        self.jobType = jobType
         self.outputSourceConfig = outputSourceConfig
         self.workflowName = workflowName
     }
@@ -3104,15 +3411,18 @@ public struct StartIdMappingJobOutput: Swift.Sendable {
     /// The ID of the job.
     /// This member is required.
     public var jobId: Swift.String?
+    /// The job type for the started ID mapping job. A value of INCREMENTAL indicates that only new or changed data was processed since the last job run. This is the default job type if the workflow was created with an incrementalRunConfig. A value of BATCH indicates that all data was processed from the input source, regardless of previous job runs. This is the default job type if the workflow wasn't created with an incrementalRunConfig. A value of DELETE_ONLY indicates that only deletion requests from BatchDeleteUniqueIds were processed.
+    public var jobType: EntityResolutionClientTypes.JobType?
     /// A list of OutputSource objects.
     public var outputSourceConfig: [EntityResolutionClientTypes.IdMappingJobOutputSource]?
 
     public init(
         jobId: Swift.String? = nil,
+        jobType: EntityResolutionClientTypes.JobType? = nil,
         outputSourceConfig: [EntityResolutionClientTypes.IdMappingJobOutputSource]? = nil
-    )
-    {
+    ) {
         self.jobId = jobId
+        self.jobType = jobType
         self.outputSourceConfig = outputSourceConfig
     }
 }
@@ -3124,8 +3434,7 @@ public struct StartMatchingJobInput: Swift.Sendable {
 
     public init(
         workflowName: Swift.String? = nil
-    )
-    {
+    ) {
         self.workflowName = workflowName
     }
 }
@@ -3137,8 +3446,7 @@ public struct StartMatchingJobOutput: Swift.Sendable {
 
     public init(
         jobId: Swift.String? = nil
-    )
-    {
+    ) {
         self.jobId = jobId
     }
 }
@@ -3154,8 +3462,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -3177,8 +3484,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -3195,10 +3501,12 @@ public struct UpdateIdMappingWorkflowInput: Swift.Sendable {
     /// An object which defines the ID mapping technique and any additional configurations.
     /// This member is required.
     public var idMappingTechniques: EntityResolutionClientTypes.IdMappingTechniques?
+    /// The incremental run configuration for the update ID mapping workflow.
+    public var incrementalRunConfig: EntityResolutionClientTypes.IdMappingIncrementalRunConfig?
     /// A list of InputSource objects, which have the fields InputSourceARN and SchemaName.
     /// This member is required.
     public var inputSourceConfig: [EntityResolutionClientTypes.IdMappingWorkflowInputSource]?
-    /// A list of OutputSource objects, each of which contains fields OutputS3Path and KMSArn.
+    /// A list of OutputSource objects, each of which contains fields outputS3Path and KMSArn.
     public var outputSourceConfig: [EntityResolutionClientTypes.IdMappingWorkflowOutputSource]?
     /// The Amazon Resource Name (ARN) of the IAM role. Entity Resolution assumes this role to access Amazon Web Services resources on your behalf.
     public var roleArn: Swift.String?
@@ -3209,14 +3517,15 @@ public struct UpdateIdMappingWorkflowInput: Swift.Sendable {
     public init(
         description: Swift.String? = nil,
         idMappingTechniques: EntityResolutionClientTypes.IdMappingTechniques? = nil,
+        incrementalRunConfig: EntityResolutionClientTypes.IdMappingIncrementalRunConfig? = nil,
         inputSourceConfig: [EntityResolutionClientTypes.IdMappingWorkflowInputSource]? = nil,
         outputSourceConfig: [EntityResolutionClientTypes.IdMappingWorkflowOutputSource]? = nil,
         roleArn: Swift.String? = nil,
         workflowName: Swift.String? = nil
-    )
-    {
+    ) {
         self.description = description
         self.idMappingTechniques = idMappingTechniques
+        self.incrementalRunConfig = incrementalRunConfig
         self.inputSourceConfig = inputSourceConfig
         self.outputSourceConfig = outputSourceConfig
         self.roleArn = roleArn
@@ -3230,10 +3539,12 @@ public struct UpdateIdMappingWorkflowOutput: Swift.Sendable {
     /// An object which defines the ID mapping technique and any additional configurations.
     /// This member is required.
     public var idMappingTechniques: EntityResolutionClientTypes.IdMappingTechniques?
+    /// The incremental run configuration for the update ID mapping workflow output.
+    public var incrementalRunConfig: EntityResolutionClientTypes.IdMappingIncrementalRunConfig?
     /// A list of InputSource objects, which have the fields InputSourceARN and SchemaName.
     /// This member is required.
     public var inputSourceConfig: [EntityResolutionClientTypes.IdMappingWorkflowInputSource]?
-    /// A list of OutputSource objects, each of which contains fields OutputS3Path and KMSArn.
+    /// A list of OutputSource objects, each of which contains fields outputS3Path and KMSArn.
     public var outputSourceConfig: [EntityResolutionClientTypes.IdMappingWorkflowOutputSource]?
     /// The Amazon Resource Name (ARN) of the IAM role. Entity Resolution assumes this role to access Amazon Web Services resources on your behalf.
     public var roleArn: Swift.String?
@@ -3247,15 +3558,16 @@ public struct UpdateIdMappingWorkflowOutput: Swift.Sendable {
     public init(
         description: Swift.String? = nil,
         idMappingTechniques: EntityResolutionClientTypes.IdMappingTechniques? = nil,
+        incrementalRunConfig: EntityResolutionClientTypes.IdMappingIncrementalRunConfig? = nil,
         inputSourceConfig: [EntityResolutionClientTypes.IdMappingWorkflowInputSource]? = nil,
         outputSourceConfig: [EntityResolutionClientTypes.IdMappingWorkflowOutputSource]? = nil,
         roleArn: Swift.String? = "",
         workflowArn: Swift.String? = nil,
         workflowName: Swift.String? = nil
-    )
-    {
+    ) {
         self.description = description
         self.idMappingTechniques = idMappingTechniques
+        self.incrementalRunConfig = incrementalRunConfig
         self.inputSourceConfig = inputSourceConfig
         self.outputSourceConfig = outputSourceConfig
         self.roleArn = roleArn
@@ -3283,8 +3595,7 @@ public struct UpdateIdNamespaceInput: Swift.Sendable {
         idNamespaceName: Swift.String? = nil,
         inputSourceConfig: [EntityResolutionClientTypes.IdNamespaceInputSource]? = nil,
         roleArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.description = description
         self.idMappingWorkflowProperties = idMappingWorkflowProperties
         self.idNamespaceName = idNamespaceName
@@ -3328,8 +3639,7 @@ public struct UpdateIdNamespaceOutput: Swift.Sendable {
         roleArn: Swift.String? = nil,
         type: EntityResolutionClientTypes.IdNamespaceType? = nil,
         updatedAt: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.createdAt = createdAt
         self.description = description
         self.idMappingWorkflowProperties = idMappingWorkflowProperties
@@ -3345,12 +3655,12 @@ public struct UpdateIdNamespaceOutput: Swift.Sendable {
 public struct UpdateMatchingWorkflowInput: Swift.Sendable {
     /// A description of the workflow.
     public var description: Swift.String?
-    /// An object which defines an incremental run type and has only incrementalRunType as a field.
+    /// Optional. An object that defines the incremental run type. This object contains only the incrementalRunType field, which appears as "Automatic" in the console. For workflows where resolutionType is PROVIDER, incremental processing is not supported.
     public var incrementalRunConfig: EntityResolutionClientTypes.IncrementalRunConfig?
     /// A list of InputSource objects, which have the fields InputSourceARN and SchemaName.
     /// This member is required.
     public var inputSourceConfig: [EntityResolutionClientTypes.InputSource]?
-    /// A list of OutputSource objects, each of which contains fields OutputS3Path, ApplyNormalization, and Output.
+    /// A list of OutputSource objects, each of which contains fields outputS3Path, applyNormalization, KMSArn, and output.
     /// This member is required.
     public var outputSourceConfig: [EntityResolutionClientTypes.OutputSource]?
     /// An object which defines the resolutionType and the ruleBasedProperties.
@@ -3371,8 +3681,7 @@ public struct UpdateMatchingWorkflowInput: Swift.Sendable {
         resolutionTechniques: EntityResolutionClientTypes.ResolutionTechniques? = nil,
         roleArn: Swift.String? = nil,
         workflowName: Swift.String? = nil
-    )
-    {
+    ) {
         self.description = description
         self.incrementalRunConfig = incrementalRunConfig
         self.inputSourceConfig = inputSourceConfig
@@ -3391,10 +3700,10 @@ public struct UpdateMatchingWorkflowOutput: Swift.Sendable {
     /// A list of InputSource objects, which have the fields InputSourceARN and SchemaName.
     /// This member is required.
     public var inputSourceConfig: [EntityResolutionClientTypes.InputSource]?
-    /// A list of OutputSource objects, each of which contains fields OutputS3Path, ApplyNormalization, and Output.
+    /// A list of OutputSource objects, each of which contains fields outputS3Path, applyNormalization, KMSArn, and output.
     /// This member is required.
     public var outputSourceConfig: [EntityResolutionClientTypes.OutputSource]?
-    /// An object which defines the resolutionType and the ruleBasedProperties
+    /// An object which defines the resolutionType and the ruleBasedProperties.
     /// This member is required.
     public var resolutionTechniques: EntityResolutionClientTypes.ResolutionTechniques?
     /// The Amazon Resource Name (ARN) of the IAM role. Entity Resolution assumes this role to create resources on your behalf as part of workflow execution.
@@ -3412,8 +3721,7 @@ public struct UpdateMatchingWorkflowOutput: Swift.Sendable {
         resolutionTechniques: EntityResolutionClientTypes.ResolutionTechniques? = nil,
         roleArn: Swift.String? = nil,
         workflowName: Swift.String? = nil
-    )
-    {
+    ) {
         self.description = description
         self.incrementalRunConfig = incrementalRunConfig
         self.inputSourceConfig = inputSourceConfig
@@ -3438,8 +3746,7 @@ public struct UpdateSchemaMappingInput: Swift.Sendable {
         description: Swift.String? = nil,
         mappedInputFields: [EntityResolutionClientTypes.SchemaInputAttribute]? = nil,
         schemaName: Swift.String? = nil
-    )
-    {
+    ) {
         self.description = description
         self.mappedInputFields = mappedInputFields
         self.schemaName = schemaName
@@ -3464,8 +3771,7 @@ public struct UpdateSchemaMappingOutput: Swift.Sendable {
         mappedInputFields: [EntityResolutionClientTypes.SchemaInputAttribute]? = nil,
         schemaArn: Swift.String? = nil,
         schemaName: Swift.String? = nil
-    )
-    {
+    ) {
         self.description = description
         self.mappedInputFields = mappedInputFields
         self.schemaArn = schemaArn
@@ -3593,6 +3899,16 @@ extension DeleteSchemaMappingInput {
             return nil
         }
         return "/schemas/\(schemaName.urlPercentEncoding())"
+    }
+}
+
+extension GenerateMatchIdInput {
+
+    static func urlPathProvider(_ value: GenerateMatchIdInput) -> Swift.String? {
+        guard let workflowName = value.workflowName else {
+            return nil
+        }
+        return "/matchingworkflows/\(workflowName.urlPercentEncoding())/generateMatches"
     }
 }
 
@@ -3999,6 +4315,7 @@ extension CreateIdMappingWorkflowInput {
         guard let value else { return }
         try writer["description"].write(value.description)
         try writer["idMappingTechniques"].write(value.idMappingTechniques, with: EntityResolutionClientTypes.IdMappingTechniques.write(value:to:))
+        try writer["incrementalRunConfig"].write(value.incrementalRunConfig, with: EntityResolutionClientTypes.IdMappingIncrementalRunConfig.write(value:to:))
         try writer["inputSourceConfig"].writeList(value.inputSourceConfig, memberWritingClosure: EntityResolutionClientTypes.IdMappingWorkflowInputSource.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["outputSourceConfig"].writeList(value.outputSourceConfig, memberWritingClosure: EntityResolutionClientTypes.IdMappingWorkflowOutputSource.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["roleArn"].write(value.roleArn)
@@ -4047,6 +4364,15 @@ extension CreateSchemaMappingInput {
     }
 }
 
+extension GenerateMatchIdInput {
+
+    static func write(value: GenerateMatchIdInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["processingType"].write(value.processingType)
+        try writer["records"].writeList(value.records, memberWritingClosure: EntityResolutionClientTypes.Record.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
 extension GetMatchIdInput {
 
     static func write(value: GetMatchIdInput?, to writer: SmithyJSON.Writer) throws {
@@ -4069,6 +4395,7 @@ extension StartIdMappingJobInput {
 
     static func write(value: StartIdMappingJobInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["jobType"].write(value.jobType)
         try writer["outputSourceConfig"].writeList(value.outputSourceConfig, memberWritingClosure: EntityResolutionClientTypes.IdMappingJobOutputSource.write(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
@@ -4087,6 +4414,7 @@ extension UpdateIdMappingWorkflowInput {
         guard let value else { return }
         try writer["description"].write(value.description)
         try writer["idMappingTechniques"].write(value.idMappingTechniques, with: EntityResolutionClientTypes.IdMappingTechniques.write(value:to:))
+        try writer["incrementalRunConfig"].write(value.incrementalRunConfig, with: EntityResolutionClientTypes.IdMappingIncrementalRunConfig.write(value:to:))
         try writer["inputSourceConfig"].writeList(value.inputSourceConfig, memberWritingClosure: EntityResolutionClientTypes.IdMappingWorkflowInputSource.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["outputSourceConfig"].writeList(value.outputSourceConfig, memberWritingClosure: EntityResolutionClientTypes.IdMappingWorkflowOutputSource.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["roleArn"].write(value.roleArn)
@@ -4164,6 +4492,7 @@ extension CreateIdMappingWorkflowOutput {
         var value = CreateIdMappingWorkflowOutput()
         value.description = try reader["description"].readIfPresent()
         value.idMappingTechniques = try reader["idMappingTechniques"].readIfPresent(with: EntityResolutionClientTypes.IdMappingTechniques.read(from:))
+        value.incrementalRunConfig = try reader["incrementalRunConfig"].readIfPresent(with: EntityResolutionClientTypes.IdMappingIncrementalRunConfig.read(from:))
         value.inputSourceConfig = try reader["inputSourceConfig"].readListIfPresent(memberReadingClosure: EntityResolutionClientTypes.IdMappingWorkflowInputSource.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         value.outputSourceConfig = try reader["outputSourceConfig"].readListIfPresent(memberReadingClosure: EntityResolutionClientTypes.IdMappingWorkflowOutputSource.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
@@ -4290,6 +4619,19 @@ extension DeleteSchemaMappingOutput {
     }
 }
 
+extension GenerateMatchIdOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GenerateMatchIdOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GenerateMatchIdOutput()
+        value.failedRecords = try reader["failedRecords"].readListIfPresent(memberReadingClosure: EntityResolutionClientTypes.FailedRecord.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.matchGroups = try reader["matchGroups"].readListIfPresent(memberReadingClosure: EntityResolutionClientTypes.MatchGroup.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
 extension GetIdMappingJobOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetIdMappingJobOutput {
@@ -4300,6 +4642,7 @@ extension GetIdMappingJobOutput {
         value.endTime = try reader["endTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.errorDetails = try reader["errorDetails"].readIfPresent(with: EntityResolutionClientTypes.ErrorDetails.read(from:))
         value.jobId = try reader["jobId"].readIfPresent() ?? ""
+        value.jobType = try reader["jobType"].readIfPresent()
         value.metrics = try reader["metrics"].readIfPresent(with: EntityResolutionClientTypes.IdMappingJobMetrics.read(from:))
         value.outputSourceConfig = try reader["outputSourceConfig"].readListIfPresent(memberReadingClosure: EntityResolutionClientTypes.IdMappingJobOutputSource.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
@@ -4318,6 +4661,7 @@ extension GetIdMappingWorkflowOutput {
         value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.description = try reader["description"].readIfPresent()
         value.idMappingTechniques = try reader["idMappingTechniques"].readIfPresent(with: EntityResolutionClientTypes.IdMappingTechniques.read(from:))
+        value.incrementalRunConfig = try reader["incrementalRunConfig"].readIfPresent(with: EntityResolutionClientTypes.IdMappingIncrementalRunConfig.read(from:))
         value.inputSourceConfig = try reader["inputSourceConfig"].readListIfPresent(memberReadingClosure: EntityResolutionClientTypes.IdMappingWorkflowInputSource.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         value.outputSourceConfig = try reader["outputSourceConfig"].readListIfPresent(memberReadingClosure: EntityResolutionClientTypes.IdMappingWorkflowOutputSource.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
@@ -4585,6 +4929,7 @@ extension StartIdMappingJobOutput {
         let reader = responseReader
         var value = StartIdMappingJobOutput()
         value.jobId = try reader["jobId"].readIfPresent() ?? ""
+        value.jobType = try reader["jobType"].readIfPresent()
         value.outputSourceConfig = try reader["outputSourceConfig"].readListIfPresent(memberReadingClosure: EntityResolutionClientTypes.IdMappingJobOutputSource.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
@@ -4625,6 +4970,7 @@ extension UpdateIdMappingWorkflowOutput {
         var value = UpdateIdMappingWorkflowOutput()
         value.description = try reader["description"].readIfPresent()
         value.idMappingTechniques = try reader["idMappingTechniques"].readIfPresent(with: EntityResolutionClientTypes.IdMappingTechniques.read(from:))
+        value.incrementalRunConfig = try reader["incrementalRunConfig"].readIfPresent(with: EntityResolutionClientTypes.IdMappingIncrementalRunConfig.read(from:))
         value.inputSourceConfig = try reader["inputSourceConfig"].readListIfPresent(memberReadingClosure: EntityResolutionClientTypes.IdMappingWorkflowInputSource.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         value.outputSourceConfig = try reader["outputSourceConfig"].readListIfPresent(memberReadingClosure: EntityResolutionClientTypes.IdMappingWorkflowOutputSource.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
@@ -4692,7 +5038,7 @@ enum AddPolicyStatementOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4711,7 +5057,7 @@ enum BatchDeleteUniqueIdOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -4727,7 +5073,7 @@ enum CreateIdMappingWorkflowOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4746,7 +5092,7 @@ enum CreateIdNamespaceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4765,7 +5111,7 @@ enum CreateMatchingWorkflowOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4784,7 +5130,7 @@ enum CreateSchemaMappingOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4803,12 +5149,13 @@ enum DeleteIdMappingWorkflowOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -4821,11 +5168,12 @@ enum DeleteIdNamespaceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -4838,12 +5186,13 @@ enum DeleteMatchingWorkflowOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -4856,7 +5205,7 @@ enum DeletePolicyStatementOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4875,12 +5224,31 @@ enum DeleteSchemaMappingOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GenerateMatchIdOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -4893,7 +5261,7 @@ enum GetIdMappingJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4911,7 +5279,7 @@ enum GetIdMappingWorkflowOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4929,7 +5297,7 @@ enum GetIdNamespaceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4947,7 +5315,7 @@ enum GetMatchIdOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4965,7 +5333,7 @@ enum GetMatchingJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4983,7 +5351,7 @@ enum GetMatchingWorkflowOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5001,7 +5369,7 @@ enum GetPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5019,7 +5387,7 @@ enum GetProviderServiceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5037,7 +5405,7 @@ enum GetSchemaMappingOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5055,7 +5423,7 @@ enum ListIdMappingJobsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5073,7 +5441,7 @@ enum ListIdMappingWorkflowsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5090,7 +5458,7 @@ enum ListIdNamespacesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5107,7 +5475,7 @@ enum ListMatchingJobsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5125,7 +5493,7 @@ enum ListMatchingWorkflowsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5142,7 +5510,7 @@ enum ListProviderServicesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5159,7 +5527,7 @@ enum ListSchemaMappingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5176,7 +5544,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -5192,7 +5560,7 @@ enum PutPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5211,7 +5579,7 @@ enum StartIdMappingJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5231,7 +5599,7 @@ enum StartMatchingJobOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5251,7 +5619,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -5267,7 +5635,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -5282,7 +5650,7 @@ enum UpdateIdMappingWorkflowOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5300,7 +5668,7 @@ enum UpdateIdNamespaceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5318,7 +5686,7 @@ enum UpdateMatchingWorkflowOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5336,7 +5704,7 @@ enum UpdateSchemaMappingOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5350,61 +5718,9 @@ enum UpdateSchemaMappingOutputError {
     }
 }
 
-extension ResourceNotFoundException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
-        let reader = baseError.errorBodyReader
-        var value = ResourceNotFoundException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension InternalServerException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
-        let reader = baseError.errorBodyReader
-        var value = InternalServerException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ValidationException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
-        let reader = baseError.errorBodyReader
-        var value = ValidationException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ThrottlingException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
-        let reader = baseError.errorBodyReader
-        var value = ThrottlingException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension AccessDeniedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
         let reader = baseError.errorBodyReader
         var value = AccessDeniedException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -5417,7 +5733,7 @@ extension AccessDeniedException {
 
 extension ConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
         let reader = baseError.errorBodyReader
         var value = ConflictException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -5428,9 +5744,61 @@ extension ConflictException {
     }
 }
 
+extension InternalServerException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
+        let reader = baseError.errorBodyReader
+        var value = InternalServerException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ResourceNotFoundException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+        let reader = baseError.errorBodyReader
+        var value = ResourceNotFoundException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ThrottlingException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
+        let reader = baseError.errorBodyReader
+        var value = ThrottlingException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ValidationException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
+        let reader = baseError.errorBodyReader
+        var value = ValidationException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ExceedsLimitException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ExceedsLimitException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ExceedsLimitException {
         let reader = baseError.errorBodyReader
         var value = ExceedsLimitException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -5439,6 +5807,33 @@ extension ExceedsLimitException {
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
+        return value
+    }
+}
+
+extension EntityResolutionClientTypes.CustomerProfilesIntegrationConfig {
+
+    static func write(value: EntityResolutionClientTypes.CustomerProfilesIntegrationConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["domainArn"].write(value.domainArn)
+        try writer["objectTypeArn"].write(value.objectTypeArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.CustomerProfilesIntegrationConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EntityResolutionClientTypes.CustomerProfilesIntegrationConfig()
+        value.domainArn = try reader["domainArn"].readIfPresent() ?? ""
+        value.objectTypeArn = try reader["objectTypeArn"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension EntityResolutionClientTypes.DeletedUniqueId {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.DeletedUniqueId {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EntityResolutionClientTypes.DeletedUniqueId()
+        value.uniqueId = try reader["uniqueId"].readIfPresent() ?? ""
         return value
     }
 }
@@ -5454,12 +5849,122 @@ extension EntityResolutionClientTypes.DeleteUniqueIdError {
     }
 }
 
-extension EntityResolutionClientTypes.DeletedUniqueId {
+extension EntityResolutionClientTypes.ErrorDetails {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.DeletedUniqueId {
+    static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.ErrorDetails {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EntityResolutionClientTypes.DeletedUniqueId()
+        var value = EntityResolutionClientTypes.ErrorDetails()
+        value.errorMessage = try reader["errorMessage"].readIfPresent()
+        return value
+    }
+}
+
+extension EntityResolutionClientTypes.FailedRecord {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.FailedRecord {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EntityResolutionClientTypes.FailedRecord()
+        value.inputSourceARN = try reader["inputSourceARN"].readIfPresent() ?? ""
         value.uniqueId = try reader["uniqueId"].readIfPresent() ?? ""
+        value.errorMessage = try reader["errorMessage"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension EntityResolutionClientTypes.IdMappingIncrementalRunConfig {
+
+    static func write(value: EntityResolutionClientTypes.IdMappingIncrementalRunConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["incrementalRunType"].write(value.incrementalRunType)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.IdMappingIncrementalRunConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EntityResolutionClientTypes.IdMappingIncrementalRunConfig()
+        value.incrementalRunType = try reader["incrementalRunType"].readIfPresent()
+        return value
+    }
+}
+
+extension EntityResolutionClientTypes.IdMappingJobMetrics {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.IdMappingJobMetrics {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EntityResolutionClientTypes.IdMappingJobMetrics()
+        value.inputRecords = try reader["inputRecords"].readIfPresent()
+        value.totalRecordsProcessed = try reader["totalRecordsProcessed"].readIfPresent()
+        value.recordsNotProcessed = try reader["recordsNotProcessed"].readIfPresent()
+        value.deleteRecordsProcessed = try reader["deleteRecordsProcessed"].readIfPresent()
+        value.totalMappedRecords = try reader["totalMappedRecords"].readIfPresent()
+        value.totalMappedSourceRecords = try reader["totalMappedSourceRecords"].readIfPresent()
+        value.totalMappedTargetRecords = try reader["totalMappedTargetRecords"].readIfPresent()
+        value.uniqueRecordsLoaded = try reader["uniqueRecordsLoaded"].readIfPresent()
+        value.newMappedRecords = try reader["newMappedRecords"].readIfPresent()
+        value.newMappedSourceRecords = try reader["newMappedSourceRecords"].readIfPresent()
+        value.newMappedTargetRecords = try reader["newMappedTargetRecords"].readIfPresent()
+        value.newUniqueRecordsLoaded = try reader["newUniqueRecordsLoaded"].readIfPresent()
+        value.mappedRecordsRemoved = try reader["mappedRecordsRemoved"].readIfPresent()
+        value.mappedSourceRecordsRemoved = try reader["mappedSourceRecordsRemoved"].readIfPresent()
+        value.mappedTargetRecordsRemoved = try reader["mappedTargetRecordsRemoved"].readIfPresent()
+        return value
+    }
+}
+
+extension EntityResolutionClientTypes.IdMappingJobOutputSource {
+
+    static func write(value: EntityResolutionClientTypes.IdMappingJobOutputSource?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["KMSArn"].write(value.kmsArn)
+        try writer["outputS3Path"].write(value.outputS3Path)
+        try writer["roleArn"].write(value.roleArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.IdMappingJobOutputSource {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EntityResolutionClientTypes.IdMappingJobOutputSource()
+        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
+        value.outputS3Path = try reader["outputS3Path"].readIfPresent() ?? ""
+        value.kmsArn = try reader["KMSArn"].readIfPresent()
+        return value
+    }
+}
+
+extension EntityResolutionClientTypes.IdMappingRuleBasedProperties {
+
+    static func write(value: EntityResolutionClientTypes.IdMappingRuleBasedProperties?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["attributeMatchingModel"].write(value.attributeMatchingModel)
+        try writer["recordMatchingModel"].write(value.recordMatchingModel)
+        try writer["ruleDefinitionType"].write(value.ruleDefinitionType)
+        try writer["rules"].writeList(value.rules, memberWritingClosure: EntityResolutionClientTypes.Rule.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.IdMappingRuleBasedProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EntityResolutionClientTypes.IdMappingRuleBasedProperties()
+        value.rules = try reader["rules"].readListIfPresent(memberReadingClosure: EntityResolutionClientTypes.Rule.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.ruleDefinitionType = try reader["ruleDefinitionType"].readIfPresent() ?? .sdkUnknown("")
+        value.attributeMatchingModel = try reader["attributeMatchingModel"].readIfPresent() ?? .sdkUnknown("")
+        value.recordMatchingModel = try reader["recordMatchingModel"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension EntityResolutionClientTypes.IdMappingTechniques {
+
+    static func write(value: EntityResolutionClientTypes.IdMappingTechniques?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["idMappingType"].write(value.idMappingType)
+        try writer["providerProperties"].write(value.providerProperties, with: EntityResolutionClientTypes.ProviderProperties.write(value:to:))
+        try writer["ruleBasedProperties"].write(value.ruleBasedProperties, with: EntityResolutionClientTypes.IdMappingRuleBasedProperties.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.IdMappingTechniques {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EntityResolutionClientTypes.IdMappingTechniques()
+        value.idMappingType = try reader["idMappingType"].readIfPresent() ?? .sdkUnknown("")
+        value.ruleBasedProperties = try reader["ruleBasedProperties"].readIfPresent(with: EntityResolutionClientTypes.IdMappingRuleBasedProperties.read(from:))
+        value.providerProperties = try reader["providerProperties"].readIfPresent(with: EntityResolutionClientTypes.ProviderProperties.read(from:))
         return value
     }
 }
@@ -5494,99 +5999,50 @@ extension EntityResolutionClientTypes.IdMappingWorkflowOutputSource {
     static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.IdMappingWorkflowOutputSource {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         var value = EntityResolutionClientTypes.IdMappingWorkflowOutputSource()
-        value.outputS3Path = try reader["outputS3Path"].readIfPresent() ?? ""
         value.kmsArn = try reader["KMSArn"].readIfPresent()
+        value.outputS3Path = try reader["outputS3Path"].readIfPresent() ?? ""
         return value
     }
 }
 
-extension EntityResolutionClientTypes.IdMappingTechniques {
+extension EntityResolutionClientTypes.IdMappingWorkflowSummary {
 
-    static func write(value: EntityResolutionClientTypes.IdMappingTechniques?, to writer: SmithyJSON.Writer) throws {
+    static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.IdMappingWorkflowSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EntityResolutionClientTypes.IdMappingWorkflowSummary()
+        value.workflowName = try reader["workflowName"].readIfPresent() ?? ""
+        value.workflowArn = try reader["workflowArn"].readIfPresent() ?? ""
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        return value
+    }
+}
+
+extension EntityResolutionClientTypes.IdNamespaceIdMappingWorkflowMetadata {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.IdNamespaceIdMappingWorkflowMetadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EntityResolutionClientTypes.IdNamespaceIdMappingWorkflowMetadata()
+        value.idMappingType = try reader["idMappingType"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension EntityResolutionClientTypes.IdNamespaceIdMappingWorkflowProperties {
+
+    static func write(value: EntityResolutionClientTypes.IdNamespaceIdMappingWorkflowProperties?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["idMappingType"].write(value.idMappingType)
-        try writer["providerProperties"].write(value.providerProperties, with: EntityResolutionClientTypes.ProviderProperties.write(value:to:))
-        try writer["ruleBasedProperties"].write(value.ruleBasedProperties, with: EntityResolutionClientTypes.IdMappingRuleBasedProperties.write(value:to:))
+        try writer["providerProperties"].write(value.providerProperties, with: EntityResolutionClientTypes.NamespaceProviderProperties.write(value:to:))
+        try writer["ruleBasedProperties"].write(value.ruleBasedProperties, with: EntityResolutionClientTypes.NamespaceRuleBasedProperties.write(value:to:))
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.IdMappingTechniques {
+    static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.IdNamespaceIdMappingWorkflowProperties {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EntityResolutionClientTypes.IdMappingTechniques()
+        var value = EntityResolutionClientTypes.IdNamespaceIdMappingWorkflowProperties()
         value.idMappingType = try reader["idMappingType"].readIfPresent() ?? .sdkUnknown("")
-        value.ruleBasedProperties = try reader["ruleBasedProperties"].readIfPresent(with: EntityResolutionClientTypes.IdMappingRuleBasedProperties.read(from:))
-        value.providerProperties = try reader["providerProperties"].readIfPresent(with: EntityResolutionClientTypes.ProviderProperties.read(from:))
-        return value
-    }
-}
-
-extension EntityResolutionClientTypes.ProviderProperties {
-
-    static func write(value: EntityResolutionClientTypes.ProviderProperties?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["intermediateSourceConfiguration"].write(value.intermediateSourceConfiguration, with: EntityResolutionClientTypes.IntermediateSourceConfiguration.write(value:to:))
-        try writer["providerConfiguration"].write(value.providerConfiguration)
-        try writer["providerServiceArn"].write(value.providerServiceArn)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.ProviderProperties {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EntityResolutionClientTypes.ProviderProperties()
-        value.providerServiceArn = try reader["providerServiceArn"].readIfPresent() ?? ""
-        value.providerConfiguration = try reader["providerConfiguration"].readIfPresent()
-        value.intermediateSourceConfiguration = try reader["intermediateSourceConfiguration"].readIfPresent(with: EntityResolutionClientTypes.IntermediateSourceConfiguration.read(from:))
-        return value
-    }
-}
-
-extension EntityResolutionClientTypes.IntermediateSourceConfiguration {
-
-    static func write(value: EntityResolutionClientTypes.IntermediateSourceConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["intermediateS3Path"].write(value.intermediateS3Path)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.IntermediateSourceConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EntityResolutionClientTypes.IntermediateSourceConfiguration()
-        value.intermediateS3Path = try reader["intermediateS3Path"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension EntityResolutionClientTypes.IdMappingRuleBasedProperties {
-
-    static func write(value: EntityResolutionClientTypes.IdMappingRuleBasedProperties?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["attributeMatchingModel"].write(value.attributeMatchingModel)
-        try writer["recordMatchingModel"].write(value.recordMatchingModel)
-        try writer["ruleDefinitionType"].write(value.ruleDefinitionType)
-        try writer["rules"].writeList(value.rules, memberWritingClosure: EntityResolutionClientTypes.Rule.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.IdMappingRuleBasedProperties {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EntityResolutionClientTypes.IdMappingRuleBasedProperties()
-        value.rules = try reader["rules"].readListIfPresent(memberReadingClosure: EntityResolutionClientTypes.Rule.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.ruleDefinitionType = try reader["ruleDefinitionType"].readIfPresent() ?? .sdkUnknown("")
-        value.attributeMatchingModel = try reader["attributeMatchingModel"].readIfPresent() ?? .sdkUnknown("")
-        value.recordMatchingModel = try reader["recordMatchingModel"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension EntityResolutionClientTypes.Rule {
-
-    static func write(value: EntityResolutionClientTypes.Rule?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["matchingKeys"].writeList(value.matchingKeys, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["ruleName"].write(value.ruleName)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.Rule {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EntityResolutionClientTypes.Rule()
-        value.ruleName = try reader["ruleName"].readIfPresent() ?? ""
-        value.matchingKeys = try reader["matchingKeys"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.ruleBasedProperties = try reader["ruleBasedProperties"].readIfPresent(with: EntityResolutionClientTypes.NamespaceRuleBasedProperties.read(from:))
+        value.providerProperties = try reader["providerProperties"].readIfPresent(with: EntityResolutionClientTypes.NamespaceProviderProperties.read(from:))
         return value
     }
 }
@@ -5608,21 +6064,158 @@ extension EntityResolutionClientTypes.IdNamespaceInputSource {
     }
 }
 
-extension EntityResolutionClientTypes.IdNamespaceIdMappingWorkflowProperties {
+extension EntityResolutionClientTypes.IdNamespaceSummary {
 
-    static func write(value: EntityResolutionClientTypes.IdNamespaceIdMappingWorkflowProperties?, to writer: SmithyJSON.Writer) throws {
+    static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.IdNamespaceSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EntityResolutionClientTypes.IdNamespaceSummary()
+        value.idNamespaceName = try reader["idNamespaceName"].readIfPresent() ?? ""
+        value.idNamespaceArn = try reader["idNamespaceArn"].readIfPresent() ?? ""
+        value.description = try reader["description"].readIfPresent()
+        value.idMappingWorkflowProperties = try reader["idMappingWorkflowProperties"].readListIfPresent(memberReadingClosure: EntityResolutionClientTypes.IdNamespaceIdMappingWorkflowMetadata.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        return value
+    }
+}
+
+extension EntityResolutionClientTypes.IncrementalRunConfig {
+
+    static func write(value: EntityResolutionClientTypes.IncrementalRunConfig?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["idMappingType"].write(value.idMappingType)
-        try writer["providerProperties"].write(value.providerProperties, with: EntityResolutionClientTypes.NamespaceProviderProperties.write(value:to:))
-        try writer["ruleBasedProperties"].write(value.ruleBasedProperties, with: EntityResolutionClientTypes.NamespaceRuleBasedProperties.write(value:to:))
+        try writer["incrementalRunType"].write(value.incrementalRunType)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.IdNamespaceIdMappingWorkflowProperties {
+    static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.IncrementalRunConfig {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EntityResolutionClientTypes.IdNamespaceIdMappingWorkflowProperties()
-        value.idMappingType = try reader["idMappingType"].readIfPresent() ?? .sdkUnknown("")
-        value.ruleBasedProperties = try reader["ruleBasedProperties"].readIfPresent(with: EntityResolutionClientTypes.NamespaceRuleBasedProperties.read(from:))
-        value.providerProperties = try reader["providerProperties"].readIfPresent(with: EntityResolutionClientTypes.NamespaceProviderProperties.read(from:))
+        var value = EntityResolutionClientTypes.IncrementalRunConfig()
+        value.incrementalRunType = try reader["incrementalRunType"].readIfPresent()
+        return value
+    }
+}
+
+extension EntityResolutionClientTypes.InputSource {
+
+    static func write(value: EntityResolutionClientTypes.InputSource?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["applyNormalization"].write(value.applyNormalization)
+        try writer["inputSourceARN"].write(value.inputSourceARN)
+        try writer["schemaName"].write(value.schemaName)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.InputSource {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EntityResolutionClientTypes.InputSource()
+        value.inputSourceARN = try reader["inputSourceARN"].readIfPresent() ?? ""
+        value.schemaName = try reader["schemaName"].readIfPresent() ?? ""
+        value.applyNormalization = try reader["applyNormalization"].readIfPresent()
+        return value
+    }
+}
+
+extension EntityResolutionClientTypes.IntermediateSourceConfiguration {
+
+    static func write(value: EntityResolutionClientTypes.IntermediateSourceConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["intermediateS3Path"].write(value.intermediateS3Path)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.IntermediateSourceConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EntityResolutionClientTypes.IntermediateSourceConfiguration()
+        value.intermediateS3Path = try reader["intermediateS3Path"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension EntityResolutionClientTypes.JobMetrics {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.JobMetrics {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EntityResolutionClientTypes.JobMetrics()
+        value.inputRecords = try reader["inputRecords"].readIfPresent()
+        value.totalRecordsProcessed = try reader["totalRecordsProcessed"].readIfPresent()
+        value.recordsNotProcessed = try reader["recordsNotProcessed"].readIfPresent()
+        value.deleteRecordsProcessed = try reader["deleteRecordsProcessed"].readIfPresent()
+        value.matchIDs = try reader["matchIDs"].readIfPresent()
+        return value
+    }
+}
+
+extension EntityResolutionClientTypes.JobOutputSource {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.JobOutputSource {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EntityResolutionClientTypes.JobOutputSource()
+        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
+        value.outputS3Path = try reader["outputS3Path"].readIfPresent() ?? ""
+        value.kmsArn = try reader["KMSArn"].readIfPresent()
+        return value
+    }
+}
+
+extension EntityResolutionClientTypes.JobSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.JobSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EntityResolutionClientTypes.JobSummary()
+        value.jobId = try reader["jobId"].readIfPresent() ?? ""
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.endTime = try reader["endTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension EntityResolutionClientTypes.MatchedRecord {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.MatchedRecord {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EntityResolutionClientTypes.MatchedRecord()
+        value.inputSourceARN = try reader["inputSourceARN"].readIfPresent() ?? ""
+        value.recordId = try reader["recordId"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension EntityResolutionClientTypes.MatchGroup {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.MatchGroup {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EntityResolutionClientTypes.MatchGroup()
+        value.records = try reader["records"].readListIfPresent(memberReadingClosure: EntityResolutionClientTypes.MatchedRecord.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.matchId = try reader["matchId"].readIfPresent() ?? ""
+        value.matchRule = try reader["matchRule"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension EntityResolutionClientTypes.MatchingConfig {
+
+    static func write(value: EntityResolutionClientTypes.MatchingConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["enableTransitiveMatching"].write(value.enableTransitiveMatching)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.MatchingConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EntityResolutionClientTypes.MatchingConfig()
+        value.enableTransitiveMatching = try reader["enableTransitiveMatching"].readIfPresent()
+        return value
+    }
+}
+
+extension EntityResolutionClientTypes.MatchingWorkflowSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.MatchingWorkflowSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EntityResolutionClientTypes.MatchingWorkflowSummary()
+        value.workflowName = try reader["workflowName"].readIfPresent() ?? ""
+        value.workflowArn = try reader["workflowArn"].readIfPresent() ?? ""
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.resolutionType = try reader["resolutionType"].readIfPresent() ?? .sdkUnknown("")
         return value
     }
 }
@@ -5665,46 +6258,6 @@ extension EntityResolutionClientTypes.NamespaceRuleBasedProperties {
     }
 }
 
-extension EntityResolutionClientTypes.InputSource {
-
-    static func write(value: EntityResolutionClientTypes.InputSource?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["applyNormalization"].write(value.applyNormalization)
-        try writer["inputSourceARN"].write(value.inputSourceARN)
-        try writer["schemaName"].write(value.schemaName)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.InputSource {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EntityResolutionClientTypes.InputSource()
-        value.inputSourceARN = try reader["inputSourceARN"].readIfPresent() ?? ""
-        value.schemaName = try reader["schemaName"].readIfPresent() ?? ""
-        value.applyNormalization = try reader["applyNormalization"].readIfPresent()
-        return value
-    }
-}
-
-extension EntityResolutionClientTypes.OutputSource {
-
-    static func write(value: EntityResolutionClientTypes.OutputSource?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["KMSArn"].write(value.kmsArn)
-        try writer["applyNormalization"].write(value.applyNormalization)
-        try writer["output"].writeList(value.output, memberWritingClosure: EntityResolutionClientTypes.OutputAttribute.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["outputS3Path"].write(value.outputS3Path)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.OutputSource {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EntityResolutionClientTypes.OutputSource()
-        value.outputS3Path = try reader["outputS3Path"].readIfPresent() ?? ""
-        value.kmsArn = try reader["KMSArn"].readIfPresent()
-        value.output = try reader["output"].readListIfPresent(memberReadingClosure: EntityResolutionClientTypes.OutputAttribute.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.applyNormalization = try reader["applyNormalization"].readIfPresent()
-        return value
-    }
-}
-
 extension EntityResolutionClientTypes.OutputAttribute {
 
     static func write(value: EntityResolutionClientTypes.OutputAttribute?, to writer: SmithyJSON.Writer) throws {
@@ -5722,13 +6275,155 @@ extension EntityResolutionClientTypes.OutputAttribute {
     }
 }
 
+extension EntityResolutionClientTypes.OutputSource {
+
+    static func write(value: EntityResolutionClientTypes.OutputSource?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["KMSArn"].write(value.kmsArn)
+        try writer["applyNormalization"].write(value.applyNormalization)
+        try writer["customerProfilesIntegrationConfig"].write(value.customerProfilesIntegrationConfig, with: EntityResolutionClientTypes.CustomerProfilesIntegrationConfig.write(value:to:))
+        try writer["output"].writeList(value.output, memberWritingClosure: EntityResolutionClientTypes.OutputAttribute.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["outputS3Path"].write(value.outputS3Path)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.OutputSource {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EntityResolutionClientTypes.OutputSource()
+        value.kmsArn = try reader["KMSArn"].readIfPresent()
+        value.outputS3Path = try reader["outputS3Path"].readIfPresent() ?? ""
+        value.output = try reader["output"].readListIfPresent(memberReadingClosure: EntityResolutionClientTypes.OutputAttribute.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.applyNormalization = try reader["applyNormalization"].readIfPresent()
+        value.customerProfilesIntegrationConfig = try reader["customerProfilesIntegrationConfig"].readIfPresent(with: EntityResolutionClientTypes.CustomerProfilesIntegrationConfig.read(from:))
+        return value
+    }
+}
+
+extension EntityResolutionClientTypes.ProviderComponentSchema {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.ProviderComponentSchema {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EntityResolutionClientTypes.ProviderComponentSchema()
+        value.schemas = try reader["schemas"].readListIfPresent(memberReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
+        value.providerSchemaAttributes = try reader["providerSchemaAttributes"].readListIfPresent(memberReadingClosure: EntityResolutionClientTypes.ProviderSchemaAttribute.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension EntityResolutionClientTypes.ProviderEndpointConfiguration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.ProviderEndpointConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "marketplaceConfiguration":
+                return .marketplaceconfiguration(try reader["marketplaceConfiguration"].read(with: EntityResolutionClientTypes.ProviderMarketplaceConfiguration.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension EntityResolutionClientTypes.ProviderIdNameSpaceConfiguration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.ProviderIdNameSpaceConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EntityResolutionClientTypes.ProviderIdNameSpaceConfiguration()
+        value.description = try reader["description"].readIfPresent()
+        value.providerTargetConfigurationDefinition = try reader["providerTargetConfigurationDefinition"].readIfPresent()
+        value.providerSourceConfigurationDefinition = try reader["providerSourceConfigurationDefinition"].readIfPresent()
+        return value
+    }
+}
+
+extension EntityResolutionClientTypes.ProviderIntermediateDataAccessConfiguration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.ProviderIntermediateDataAccessConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EntityResolutionClientTypes.ProviderIntermediateDataAccessConfiguration()
+        value.awsAccountIds = try reader["awsAccountIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.requiredBucketActions = try reader["requiredBucketActions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension EntityResolutionClientTypes.ProviderMarketplaceConfiguration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.ProviderMarketplaceConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EntityResolutionClientTypes.ProviderMarketplaceConfiguration()
+        value.dataSetId = try reader["dataSetId"].readIfPresent() ?? ""
+        value.revisionId = try reader["revisionId"].readIfPresent() ?? ""
+        value.assetId = try reader["assetId"].readIfPresent() ?? ""
+        value.listingId = try reader["listingId"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension EntityResolutionClientTypes.ProviderProperties {
+
+    static func write(value: EntityResolutionClientTypes.ProviderProperties?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["intermediateSourceConfiguration"].write(value.intermediateSourceConfiguration, with: EntityResolutionClientTypes.IntermediateSourceConfiguration.write(value:to:))
+        try writer["providerConfiguration"].write(value.providerConfiguration)
+        try writer["providerServiceArn"].write(value.providerServiceArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.ProviderProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EntityResolutionClientTypes.ProviderProperties()
+        value.providerServiceArn = try reader["providerServiceArn"].readIfPresent() ?? ""
+        value.providerConfiguration = try reader["providerConfiguration"].readIfPresent()
+        value.intermediateSourceConfiguration = try reader["intermediateSourceConfiguration"].readIfPresent(with: EntityResolutionClientTypes.IntermediateSourceConfiguration.read(from:))
+        return value
+    }
+}
+
+extension EntityResolutionClientTypes.ProviderSchemaAttribute {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.ProviderSchemaAttribute {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EntityResolutionClientTypes.ProviderSchemaAttribute()
+        value.fieldName = try reader["fieldName"].readIfPresent() ?? ""
+        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
+        value.subType = try reader["subType"].readIfPresent()
+        value.hashing = try reader["hashing"].readIfPresent()
+        return value
+    }
+}
+
+extension EntityResolutionClientTypes.ProviderServiceSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.ProviderServiceSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EntityResolutionClientTypes.ProviderServiceSummary()
+        value.providerServiceArn = try reader["providerServiceArn"].readIfPresent() ?? ""
+        value.providerName = try reader["providerName"].readIfPresent() ?? ""
+        value.providerServiceDisplayName = try reader["providerServiceDisplayName"].readIfPresent() ?? ""
+        value.providerServiceName = try reader["providerServiceName"].readIfPresent() ?? ""
+        value.providerServiceType = try reader["providerServiceType"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension EntityResolutionClientTypes.Record {
+
+    static func write(value: EntityResolutionClientTypes.Record?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["inputSourceARN"].write(value.inputSourceARN)
+        try writer["recordAttributeMap"].writeMap(value.recordAttributeMap, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["uniqueId"].write(value.uniqueId)
+    }
+}
+
 extension EntityResolutionClientTypes.ResolutionTechniques {
 
     static func write(value: EntityResolutionClientTypes.ResolutionTechniques?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["enableRealTimeMatching"].write(value.enableRealTimeMatching)
         try writer["providerProperties"].write(value.providerProperties, with: EntityResolutionClientTypes.ProviderProperties.write(value:to:))
         try writer["resolutionType"].write(value.resolutionType)
         try writer["ruleBasedProperties"].write(value.ruleBasedProperties, with: EntityResolutionClientTypes.RuleBasedProperties.write(value:to:))
+        try writer["ruleConditionProperties"].write(value.ruleConditionProperties, with: EntityResolutionClientTypes.RuleConditionProperties.write(value:to:))
     }
 
     static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.ResolutionTechniques {
@@ -5736,7 +6431,26 @@ extension EntityResolutionClientTypes.ResolutionTechniques {
         var value = EntityResolutionClientTypes.ResolutionTechniques()
         value.resolutionType = try reader["resolutionType"].readIfPresent() ?? .sdkUnknown("")
         value.ruleBasedProperties = try reader["ruleBasedProperties"].readIfPresent(with: EntityResolutionClientTypes.RuleBasedProperties.read(from:))
+        value.ruleConditionProperties = try reader["ruleConditionProperties"].readIfPresent(with: EntityResolutionClientTypes.RuleConditionProperties.read(from:))
+        value.enableRealTimeMatching = try reader["enableRealTimeMatching"].readIfPresent()
         value.providerProperties = try reader["providerProperties"].readIfPresent(with: EntityResolutionClientTypes.ProviderProperties.read(from:))
+        return value
+    }
+}
+
+extension EntityResolutionClientTypes.Rule {
+
+    static func write(value: EntityResolutionClientTypes.Rule?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["matchingKeys"].writeList(value.matchingKeys, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["ruleName"].write(value.ruleName)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.Rule {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EntityResolutionClientTypes.Rule()
+        value.ruleName = try reader["ruleName"].readIfPresent() ?? ""
+        value.matchingKeys = try reader["matchingKeys"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         return value
     }
 }
@@ -5760,17 +6474,36 @@ extension EntityResolutionClientTypes.RuleBasedProperties {
     }
 }
 
-extension EntityResolutionClientTypes.IncrementalRunConfig {
+extension EntityResolutionClientTypes.RuleCondition {
 
-    static func write(value: EntityResolutionClientTypes.IncrementalRunConfig?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: EntityResolutionClientTypes.RuleCondition?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["incrementalRunType"].write(value.incrementalRunType)
+        try writer["condition"].write(value.condition)
+        try writer["ruleName"].write(value.ruleName)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.IncrementalRunConfig {
+    static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.RuleCondition {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EntityResolutionClientTypes.IncrementalRunConfig()
-        value.incrementalRunType = try reader["incrementalRunType"].readIfPresent()
+        var value = EntityResolutionClientTypes.RuleCondition()
+        value.ruleName = try reader["ruleName"].readIfPresent() ?? ""
+        value.condition = try reader["condition"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension EntityResolutionClientTypes.RuleConditionProperties {
+
+    static func write(value: EntityResolutionClientTypes.RuleConditionProperties?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["matchingConfig"].write(value.matchingConfig, with: EntityResolutionClientTypes.MatchingConfig.write(value:to:))
+        try writer["rules"].writeList(value.rules, memberWritingClosure: EntityResolutionClientTypes.RuleCondition.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.RuleConditionProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = EntityResolutionClientTypes.RuleConditionProperties()
+        value.rules = try reader["rules"].readListIfPresent(memberReadingClosure: EntityResolutionClientTypes.RuleCondition.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.matchingConfig = try reader["matchingConfig"].readIfPresent(with: EntityResolutionClientTypes.MatchingConfig.read(from:))
         return value
     }
 }
@@ -5796,229 +6529,6 @@ extension EntityResolutionClientTypes.SchemaInputAttribute {
         value.matchKey = try reader["matchKey"].readIfPresent()
         value.subType = try reader["subType"].readIfPresent()
         value.hashed = try reader["hashed"].readIfPresent()
-        return value
-    }
-}
-
-extension EntityResolutionClientTypes.IdMappingJobMetrics {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.IdMappingJobMetrics {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EntityResolutionClientTypes.IdMappingJobMetrics()
-        value.inputRecords = try reader["inputRecords"].readIfPresent()
-        value.totalRecordsProcessed = try reader["totalRecordsProcessed"].readIfPresent()
-        value.recordsNotProcessed = try reader["recordsNotProcessed"].readIfPresent()
-        value.totalMappedRecords = try reader["totalMappedRecords"].readIfPresent()
-        value.totalMappedSourceRecords = try reader["totalMappedSourceRecords"].readIfPresent()
-        value.totalMappedTargetRecords = try reader["totalMappedTargetRecords"].readIfPresent()
-        return value
-    }
-}
-
-extension EntityResolutionClientTypes.ErrorDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.ErrorDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EntityResolutionClientTypes.ErrorDetails()
-        value.errorMessage = try reader["errorMessage"].readIfPresent()
-        return value
-    }
-}
-
-extension EntityResolutionClientTypes.IdMappingJobOutputSource {
-
-    static func write(value: EntityResolutionClientTypes.IdMappingJobOutputSource?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["KMSArn"].write(value.kmsArn)
-        try writer["outputS3Path"].write(value.outputS3Path)
-        try writer["roleArn"].write(value.roleArn)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.IdMappingJobOutputSource {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EntityResolutionClientTypes.IdMappingJobOutputSource()
-        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
-        value.outputS3Path = try reader["outputS3Path"].readIfPresent() ?? ""
-        value.kmsArn = try reader["KMSArn"].readIfPresent()
-        return value
-    }
-}
-
-extension EntityResolutionClientTypes.JobMetrics {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.JobMetrics {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EntityResolutionClientTypes.JobMetrics()
-        value.inputRecords = try reader["inputRecords"].readIfPresent()
-        value.totalRecordsProcessed = try reader["totalRecordsProcessed"].readIfPresent()
-        value.recordsNotProcessed = try reader["recordsNotProcessed"].readIfPresent()
-        value.matchIDs = try reader["matchIDs"].readIfPresent()
-        return value
-    }
-}
-
-extension EntityResolutionClientTypes.JobOutputSource {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.JobOutputSource {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EntityResolutionClientTypes.JobOutputSource()
-        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
-        value.outputS3Path = try reader["outputS3Path"].readIfPresent() ?? ""
-        value.kmsArn = try reader["KMSArn"].readIfPresent()
-        return value
-    }
-}
-
-extension EntityResolutionClientTypes.ProviderIdNameSpaceConfiguration {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.ProviderIdNameSpaceConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EntityResolutionClientTypes.ProviderIdNameSpaceConfiguration()
-        value.description = try reader["description"].readIfPresent()
-        value.providerTargetConfigurationDefinition = try reader["providerTargetConfigurationDefinition"].readIfPresent()
-        value.providerSourceConfigurationDefinition = try reader["providerSourceConfigurationDefinition"].readIfPresent()
-        return value
-    }
-}
-
-extension EntityResolutionClientTypes.ProviderEndpointConfiguration {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.ProviderEndpointConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
-        switch name {
-            case "marketplaceConfiguration":
-                return .marketplaceconfiguration(try reader["marketplaceConfiguration"].read(with: EntityResolutionClientTypes.ProviderMarketplaceConfiguration.read(from:)))
-            default:
-                return .sdkUnknown(name ?? "")
-        }
-    }
-}
-
-extension EntityResolutionClientTypes.ProviderMarketplaceConfiguration {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.ProviderMarketplaceConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EntityResolutionClientTypes.ProviderMarketplaceConfiguration()
-        value.dataSetId = try reader["dataSetId"].readIfPresent() ?? ""
-        value.revisionId = try reader["revisionId"].readIfPresent() ?? ""
-        value.assetId = try reader["assetId"].readIfPresent() ?? ""
-        value.listingId = try reader["listingId"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension EntityResolutionClientTypes.ProviderIntermediateDataAccessConfiguration {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.ProviderIntermediateDataAccessConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EntityResolutionClientTypes.ProviderIntermediateDataAccessConfiguration()
-        value.awsAccountIds = try reader["awsAccountIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.requiredBucketActions = try reader["requiredBucketActions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension EntityResolutionClientTypes.ProviderComponentSchema {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.ProviderComponentSchema {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EntityResolutionClientTypes.ProviderComponentSchema()
-        value.schemas = try reader["schemas"].readListIfPresent(memberReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
-        value.providerSchemaAttributes = try reader["providerSchemaAttributes"].readListIfPresent(memberReadingClosure: EntityResolutionClientTypes.ProviderSchemaAttribute.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension EntityResolutionClientTypes.ProviderSchemaAttribute {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.ProviderSchemaAttribute {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EntityResolutionClientTypes.ProviderSchemaAttribute()
-        value.fieldName = try reader["fieldName"].readIfPresent() ?? ""
-        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
-        value.subType = try reader["subType"].readIfPresent()
-        value.hashing = try reader["hashing"].readIfPresent()
-        return value
-    }
-}
-
-extension EntityResolutionClientTypes.JobSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.JobSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EntityResolutionClientTypes.JobSummary()
-        value.jobId = try reader["jobId"].readIfPresent() ?? ""
-        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
-        value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.endTime = try reader["endTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        return value
-    }
-}
-
-extension EntityResolutionClientTypes.IdMappingWorkflowSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.IdMappingWorkflowSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EntityResolutionClientTypes.IdMappingWorkflowSummary()
-        value.workflowName = try reader["workflowName"].readIfPresent() ?? ""
-        value.workflowArn = try reader["workflowArn"].readIfPresent() ?? ""
-        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        return value
-    }
-}
-
-extension EntityResolutionClientTypes.IdNamespaceSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.IdNamespaceSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EntityResolutionClientTypes.IdNamespaceSummary()
-        value.idNamespaceName = try reader["idNamespaceName"].readIfPresent() ?? ""
-        value.idNamespaceArn = try reader["idNamespaceArn"].readIfPresent() ?? ""
-        value.description = try reader["description"].readIfPresent()
-        value.idMappingWorkflowProperties = try reader["idMappingWorkflowProperties"].readListIfPresent(memberReadingClosure: EntityResolutionClientTypes.IdNamespaceIdMappingWorkflowMetadata.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
-        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        return value
-    }
-}
-
-extension EntityResolutionClientTypes.IdNamespaceIdMappingWorkflowMetadata {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.IdNamespaceIdMappingWorkflowMetadata {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EntityResolutionClientTypes.IdNamespaceIdMappingWorkflowMetadata()
-        value.idMappingType = try reader["idMappingType"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension EntityResolutionClientTypes.MatchingWorkflowSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.MatchingWorkflowSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EntityResolutionClientTypes.MatchingWorkflowSummary()
-        value.workflowName = try reader["workflowName"].readIfPresent() ?? ""
-        value.workflowArn = try reader["workflowArn"].readIfPresent() ?? ""
-        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.resolutionType = try reader["resolutionType"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension EntityResolutionClientTypes.ProviderServiceSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> EntityResolutionClientTypes.ProviderServiceSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = EntityResolutionClientTypes.ProviderServiceSummary()
-        value.providerServiceArn = try reader["providerServiceArn"].readIfPresent() ?? ""
-        value.providerName = try reader["providerName"].readIfPresent() ?? ""
-        value.providerServiceDisplayName = try reader["providerServiceDisplayName"].readIfPresent() ?? ""
-        value.providerServiceName = try reader["providerServiceName"].readIfPresent() ?? ""
-        value.providerServiceType = try reader["providerServiceType"].readIfPresent() ?? .sdkUnknown("")
         return value
     }
 }

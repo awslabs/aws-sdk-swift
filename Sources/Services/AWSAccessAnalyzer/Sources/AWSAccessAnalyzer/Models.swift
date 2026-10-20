@@ -18,13 +18,15 @@ import enum SmithyReadWrite.ReaderError
 @_spi(SmithyReadWrite) import enum SmithyReadWrite.ReadingClosures
 @_spi(SmithyReadWrite) import enum SmithyReadWrite.WritingClosures
 @_spi(SmithyTimestamps) import enum SmithyTimestamps.TimestampFormat
+@_spi(SmithyReadWrite) import func SmithyReadWrite.mapReadingClosure
+@_spi(SmithyReadWrite) import func SmithyReadWrite.mapWritingClosure
 import protocol AWSClientRuntime.AWSServiceError
 import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.ReadingClosureBox
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.WritingClosureBox
@@ -47,6 +49,11 @@ public struct DeleteAnalyzerOutput: Swift.Sendable {
 }
 
 public struct DeleteArchiveRuleOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct DeleteServiceLinkedAnalyzerOutput: Swift.Sendable {
 
     public init() { }
 }
@@ -77,14 +84,13 @@ extension AccessAnalyzerClientTypes {
     public struct Access: Swift.Sendable {
         /// A list of actions for the access permissions. Any strings that can be used as an action in an IAM policy can be used in the list of actions to check.
         public var actions: [Swift.String]?
-        /// A list of resources for the access permissions. Any strings that can be used as a resource in an IAM policy can be used in the list of resources to check.
+        /// A list of resources for the access permissions. Any strings that can be used as an Amazon Resource Name (ARN) in an IAM policy can be used in the list of resources to check. You can only use a wildcard in the portion of the ARN that specifies the resource ID.
         public var resources: [Swift.String]?
 
         public init(
             actions: [Swift.String]? = [],
             resources: [Swift.String]? = []
-        )
-        {
+        ) {
             self.actions = actions
             self.resources = resources
         }
@@ -92,9 +98,9 @@ extension AccessAnalyzerClientTypes {
 }
 
 /// You do not have sufficient access to perform this action.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -104,22 +110,21 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// A conflict exception error.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// The ID of the resource.
@@ -135,16 +140,15 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         resourceId: Swift.String? = nil,
         resourceType: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.resourceId = resourceId
         self.properties.resourceType = resourceType
@@ -152,9 +156,9 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
 }
 
 /// Internal server error.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// The seconds to wait to retry.
@@ -166,24 +170,23 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         retryAfterSeconds: Swift.Int? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.retryAfterSeconds = retryAfterSeconds
     }
 }
 
 /// The specified resource could not be found.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// The ID of the resource.
@@ -199,16 +202,15 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         resourceId: Swift.String? = nil,
         resourceType: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.resourceId = resourceId
         self.properties.resourceType = resourceType
@@ -216,9 +218,9 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
 }
 
 /// Service quote met error.
-public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// The resource ID.
@@ -234,16 +236,15 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         resourceId: Swift.String? = nil,
         resourceType: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.resourceId = resourceId
         self.properties.resourceType = resourceType
@@ -251,9 +252,9 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
 }
 
 /// Throttling limit exceeded error.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// The seconds to wait to retry.
@@ -265,15 +266,14 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { true }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         retryAfterSeconds: Swift.Int? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.retryAfterSeconds = retryAfterSeconds
     }
@@ -293,8 +293,7 @@ extension AccessAnalyzerClientTypes {
         public init(
             message: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.message = message
             self.name = name
         }
@@ -340,9 +339,9 @@ extension AccessAnalyzerClientTypes {
 }
 
 /// Validation exception error.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A list of fields that didn't validate.
         public internal(set) var fieldList: [AccessAnalyzerClientTypes.ValidationExceptionField]? = nil
         /// This member is required.
@@ -357,16 +356,15 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         fieldList: [AccessAnalyzerClientTypes.ValidationExceptionField]? = nil,
         message: Swift.String? = nil,
         reason: AccessAnalyzerClientTypes.ValidationExceptionReason? = nil
-    )
-    {
+    ) {
         self.properties.fieldList = fieldList
         self.properties.message = message
         self.properties.reason = reason
@@ -391,8 +389,7 @@ extension AccessAnalyzerClientTypes {
             eq: [Swift.String]? = nil,
             exists: Swift.Bool? = nil,
             neq: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.contains = contains
             self.eq = eq
             self.exists = exists
@@ -420,8 +417,7 @@ public struct CreateArchiveRuleInput: Swift.Sendable {
         clientToken: Swift.String? = nil,
         filter: [Swift.String: AccessAnalyzerClientTypes.Criterion]? = nil,
         ruleName: Swift.String? = nil
-    )
-    {
+    ) {
         self.analyzerName = analyzerName
         self.clientToken = clientToken
         self.filter = filter
@@ -444,8 +440,7 @@ public struct DeleteArchiveRuleInput: Swift.Sendable {
         analyzerName: Swift.String? = nil,
         clientToken: Swift.String? = nil,
         ruleName: Swift.String? = nil
-    )
-    {
+    ) {
         self.analyzerName = analyzerName
         self.clientToken = clientToken
         self.ruleName = ruleName
@@ -464,8 +459,7 @@ public struct GetArchiveRuleInput: Swift.Sendable {
     public init(
         analyzerName: Swift.String? = nil,
         ruleName: Swift.String? = nil
-    )
-    {
+    ) {
         self.analyzerName = analyzerName
         self.ruleName = ruleName
     }
@@ -473,7 +467,7 @@ public struct GetArchiveRuleInput: Swift.Sendable {
 
 extension AccessAnalyzerClientTypes {
 
-    /// Contains information about an archive rule.
+    /// Contains information about an archive rule. Archive rules automatically archive new findings that meet the criteria you define when you create the rule.
     public struct ArchiveRuleSummary: Swift.Sendable {
         /// The time at which the archive rule was created.
         /// This member is required.
@@ -493,8 +487,7 @@ extension AccessAnalyzerClientTypes {
             filter: [Swift.String: AccessAnalyzerClientTypes.Criterion]? = nil,
             ruleName: Swift.String? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.createdAt = createdAt
             self.filter = filter
             self.ruleName = ruleName
@@ -505,14 +498,13 @@ extension AccessAnalyzerClientTypes {
 
 /// The response to the request.
 public struct GetArchiveRuleOutput: Swift.Sendable {
-    /// Contains information about an archive rule.
+    /// Contains information about an archive rule. Archive rules automatically archive new findings that meet the criteria you define when you create the rule.
     /// This member is required.
     public var archiveRule: AccessAnalyzerClientTypes.ArchiveRuleSummary?
 
     public init(
         archiveRule: AccessAnalyzerClientTypes.ArchiveRuleSummary? = nil
-    )
-    {
+    ) {
         self.archiveRule = archiveRule
     }
 }
@@ -531,8 +523,7 @@ public struct ListArchiveRulesInput: Swift.Sendable {
         analyzerName: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.analyzerName = analyzerName
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -550,8 +541,7 @@ public struct ListArchiveRulesOutput: Swift.Sendable {
     public init(
         archiveRules: [AccessAnalyzerClientTypes.ArchiveRuleSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.archiveRules = archiveRules
         self.nextToken = nextToken
     }
@@ -576,8 +566,7 @@ public struct UpdateArchiveRuleInput: Swift.Sendable {
         clientToken: Swift.String? = nil,
         filter: [Swift.String: AccessAnalyzerClientTypes.Criterion]? = nil,
         ruleName: Swift.String? = nil
-    )
-    {
+    ) {
         self.analyzerName = analyzerName
         self.clientToken = clientToken
         self.filter = filter
@@ -599,8 +588,7 @@ extension AccessAnalyzerClientTypes {
         public init(
             filter: [Swift.String: AccessAnalyzerClientTypes.Criterion]? = nil,
             ruleName: Swift.String? = nil
-        )
-        {
+        ) {
             self.filter = filter
             self.ruleName = ruleName
         }
@@ -609,15 +597,191 @@ extension AccessAnalyzerClientTypes {
 
 extension AccessAnalyzerClientTypes {
 
+    public enum ResourceType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case awsDynamodbStream
+        case awsDynamodbTable
+        case awsEc2Snapshot
+        case awsEcrRepository
+        case awsEfsFilesystem
+        case awsIamRole
+        case awsIamUser
+        case awsKmsKey
+        case awsLambdaFunction
+        case awsLambdaLayerversion
+        case awsRdsDbclustersnapshot
+        case awsRdsDbsnapshot
+        case awsS3expressDirectorybucket
+        case awsS3Bucket
+        case awsSecretsmanagerSecret
+        case awsSnsTopic
+        case awsSqsQueue
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ResourceType] {
+            return [
+                .awsDynamodbStream,
+                .awsDynamodbTable,
+                .awsEc2Snapshot,
+                .awsEcrRepository,
+                .awsEfsFilesystem,
+                .awsIamRole,
+                .awsIamUser,
+                .awsKmsKey,
+                .awsLambdaFunction,
+                .awsLambdaLayerversion,
+                .awsRdsDbclustersnapshot,
+                .awsRdsDbsnapshot,
+                .awsS3expressDirectorybucket,
+                .awsS3Bucket,
+                .awsSecretsmanagerSecret,
+                .awsSnsTopic,
+                .awsSqsQueue
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .awsDynamodbStream: return "AWS::DynamoDB::Stream"
+            case .awsDynamodbTable: return "AWS::DynamoDB::Table"
+            case .awsEc2Snapshot: return "AWS::EC2::Snapshot"
+            case .awsEcrRepository: return "AWS::ECR::Repository"
+            case .awsEfsFilesystem: return "AWS::EFS::FileSystem"
+            case .awsIamRole: return "AWS::IAM::Role"
+            case .awsIamUser: return "AWS::IAM::User"
+            case .awsKmsKey: return "AWS::KMS::Key"
+            case .awsLambdaFunction: return "AWS::Lambda::Function"
+            case .awsLambdaLayerversion: return "AWS::Lambda::LayerVersion"
+            case .awsRdsDbclustersnapshot: return "AWS::RDS::DBClusterSnapshot"
+            case .awsRdsDbsnapshot: return "AWS::RDS::DBSnapshot"
+            case .awsS3expressDirectorybucket: return "AWS::S3Express::DirectoryBucket"
+            case .awsS3Bucket: return "AWS::S3::Bucket"
+            case .awsSecretsmanagerSecret: return "AWS::SecretsManager::Secret"
+            case .awsSnsTopic: return "AWS::SNS::Topic"
+            case .awsSqsQueue: return "AWS::SQS::Queue"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension AccessAnalyzerClientTypes {
+
+    /// The criteria for an analysis rule for an internal access analyzer.
+    public struct InternalAccessAnalysisRuleCriteria: Swift.Sendable {
+        /// A list of Amazon Web Services account IDs to apply to the internal access analysis rule criteria. Account IDs can only be applied to the analysis rule criteria for organization-level analyzers.
+        public var accountIds: [Swift.String]?
+        /// A list of resource ARNs to apply to the internal access analysis rule criteria. The analyzer will only generate findings for resources that match these ARNs.
+        public var resourceArns: [Swift.String]?
+        /// A list of resource types to apply to the internal access analysis rule criteria. The analyzer will only generate findings for resources of these types. These resource types are currently supported for internal access analyzers:
+        ///
+        /// * AWS::S3::Bucket
+        ///
+        /// * AWS::RDS::DBSnapshot
+        ///
+        /// * AWS::RDS::DBClusterSnapshot
+        ///
+        /// * AWS::S3Express::DirectoryBucket
+        ///
+        /// * AWS::DynamoDB::Table
+        ///
+        /// * AWS::DynamoDB::Stream
+        public var resourceTypes: [AccessAnalyzerClientTypes.ResourceType]?
+
+        public init(
+            accountIds: [Swift.String]? = nil,
+            resourceArns: [Swift.String]? = nil,
+            resourceTypes: [AccessAnalyzerClientTypes.ResourceType]? = nil
+        ) {
+            self.accountIds = accountIds
+            self.resourceArns = resourceArns
+            self.resourceTypes = resourceTypes
+        }
+    }
+}
+
+extension AccessAnalyzerClientTypes {
+
+    /// Contains information about analysis rules for the internal access analyzer. Analysis rules determine which entities will generate findings based on the criteria you define when you create the rule.
+    public struct InternalAccessAnalysisRule: Swift.Sendable {
+        /// A list of rules for the internal access analyzer containing criteria to include in analysis. Only resources that meet the rule criteria will generate findings.
+        public var inclusions: [AccessAnalyzerClientTypes.InternalAccessAnalysisRuleCriteria]?
+
+        public init(
+            inclusions: [AccessAnalyzerClientTypes.InternalAccessAnalysisRuleCriteria]? = nil
+        ) {
+            self.inclusions = inclusions
+        }
+    }
+}
+
+extension AccessAnalyzerClientTypes {
+
+    /// Specifies the configuration of an internal access analyzer for an Amazon Web Services organization or account. This configuration determines how the analyzer evaluates internal access within your Amazon Web Services environment.
+    public struct InternalAccessConfiguration: Swift.Sendable {
+        /// Contains information about analysis rules for the internal access analyzer. These rules determine which resources and access patterns will be analyzed.
+        public var analysisRule: AccessAnalyzerClientTypes.InternalAccessAnalysisRule?
+
+        public init(
+            analysisRule: AccessAnalyzerClientTypes.InternalAccessAnalysisRule? = nil
+        ) {
+            self.analysisRule = analysisRule
+        }
+    }
+}
+
+extension AccessAnalyzerClientTypes {
+
+    /// The criteria for an analysis rule for an analyzer. The criteria determine which entities will generate findings.
+    public struct AnalysisRuleCriteria: Swift.Sendable {
+        /// A list of Amazon Web Services account IDs to apply to the analysis rule criteria. The accounts cannot include the organization analyzer owner account. Account IDs can only be applied to the analysis rule criteria for organization-level analyzers. The list cannot include more than 2,000 account IDs.
+        public var accountIds: [Swift.String]?
+        /// An array of key-value pairs to match for your resources. You can use the set of Unicode letters, digits, whitespace, _, ., /, =, +, and -. For the tag key, you can specify a value that is 1 to 128 characters in length and cannot be prefixed with aws:. For the tag value, you can specify a value that is 0 to 256 characters in length. If the specified tag value is 0 characters, the rule is applied to all principals with the specified tag key.
+        public var resourceTags: [[Swift.String: Swift.String]]?
+
+        public init(
+            accountIds: [Swift.String]? = nil,
+            resourceTags: [[Swift.String: Swift.String]]? = nil
+        ) {
+            self.accountIds = accountIds
+            self.resourceTags = resourceTags
+        }
+    }
+}
+
+extension AccessAnalyzerClientTypes {
+
+    /// Contains information about analysis rules for the analyzer. Analysis rules determine which entities will generate findings based on the criteria you define when you create the rule.
+    public struct AnalysisRule: Swift.Sendable {
+        /// A list of rules for the analyzer containing criteria to exclude from analysis. Entities that meet the rule criteria will not generate findings.
+        public var exclusions: [AccessAnalyzerClientTypes.AnalysisRuleCriteria]?
+
+        public init(
+            exclusions: [AccessAnalyzerClientTypes.AnalysisRuleCriteria]? = nil
+        ) {
+            self.exclusions = exclusions
+        }
+    }
+}
+
+extension AccessAnalyzerClientTypes {
+
     /// Contains information about an unused access analyzer.
     public struct UnusedAccessConfiguration: Swift.Sendable {
-        /// The specified access age in days for which to generate findings for unused access. For example, if you specify 90 days, the analyzer will generate findings for IAM entities within the accounts of the selected organization for any access that hasn't been used in 90 or more days since the analyzer's last scan. You can choose a value between 1 and 180 days.
+        /// Contains information about analysis rules for the analyzer. Analysis rules determine which entities will generate findings based on the criteria you define when you create the rule.
+        public var analysisRule: AccessAnalyzerClientTypes.AnalysisRule?
+        /// The specified access age in days for which to generate findings for unused access. For example, if you specify 90 days, the analyzer will generate findings for IAM entities within the accounts of the selected organization for any access that hasn't been used in 90 or more days since the analyzer's last scan. You can choose a value between 1 and 365 days.
         public var unusedAccessAge: Swift.Int?
 
         public init(
+            analysisRule: AccessAnalyzerClientTypes.AnalysisRule? = nil,
             unusedAccessAge: Swift.Int? = nil
-        )
-        {
+        ) {
+            self.analysisRule = analysisRule
             self.unusedAccessAge = unusedAccessAge
         }
     }
@@ -625,10 +789,12 @@ extension AccessAnalyzerClientTypes {
 
 extension AccessAnalyzerClientTypes {
 
-    /// Contains information about the configuration of an unused access analyzer for an Amazon Web Services organization or account.
+    /// Contains information about the configuration of an analyzer for an Amazon Web Services organization or account.
     public enum AnalyzerConfiguration: Swift.Sendable {
-        /// Specifies the configuration of an unused access analyzer for an Amazon Web Services organization or account. External access analyzers do not support any configuration.
+        /// Specifies the configuration of an unused access analyzer for an Amazon Web Services organization or account.
         case unusedaccess(AccessAnalyzerClientTypes.UnusedAccessConfiguration)
+        /// Specifies the configuration of an internal access analyzer for an Amazon Web Services organization or account. This configuration determines how the analyzer evaluates access within your Amazon Web Services environment.
+        case internalaccess(AccessAnalyzerClientTypes.InternalAccessConfiguration)
         case sdkUnknown(Swift.String)
     }
 }
@@ -637,16 +803,20 @@ extension AccessAnalyzerClientTypes {
 
     public enum ModelType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case account
+        case accountInternalAccess
         case accountUnusedAccess
         case organization
+        case organizationInternalAccess
         case organizationUnusedAccess
         case sdkUnknown(Swift.String)
 
         public static var allCases: [ModelType] {
             return [
                 .account,
+                .accountInternalAccess,
                 .accountUnusedAccess,
                 .organization,
+                .organizationInternalAccess,
                 .organizationUnusedAccess
             ]
         }
@@ -659,8 +829,10 @@ extension AccessAnalyzerClientTypes {
         public var rawValue: Swift.String {
             switch self {
             case .account: return "ACCOUNT"
+            case .accountInternalAccess: return "ACCOUNT_INTERNAL_ACCESS"
             case .accountUnusedAccess: return "ACCOUNT_UNUSED_ACCESS"
             case .organization: return "ORGANIZATION"
+            case .organizationInternalAccess: return "ORGANIZATION_INTERNAL_ACCESS"
             case .organizationUnusedAccess: return "ORGANIZATION_UNUSED_ACCESS"
             case let .sdkUnknown(s): return s
             }
@@ -677,11 +849,11 @@ public struct CreateAnalyzerInput: Swift.Sendable {
     public var archiveRules: [AccessAnalyzerClientTypes.InlineArchiveRule]?
     /// A client token.
     public var clientToken: Swift.String?
-    /// Specifies the configuration of the analyzer. If the analyzer is an unused access analyzer, the specified scope of unused access is used for the configuration. If the analyzer is an external access analyzer, this field is not used.
+    /// Specifies the configuration of the analyzer. If the analyzer is an unused access analyzer, the specified scope of unused access is used for the configuration. If the analyzer is an internal access analyzer, the specified internal access analysis rules are used for the configuration.
     public var configuration: AccessAnalyzerClientTypes.AnalyzerConfiguration?
-    /// An array of key-value pairs to apply to the analyzer.
+    /// An array of key-value pairs to apply to the analyzer. You can use the set of Unicode letters, digits, whitespace, _, ., /, =, +, and -. For the tag key, you can specify a value that is 1 to 128 characters in length and cannot be prefixed with aws:. For the tag value, you can specify a value that is 0 to 256 characters in length.
     public var tags: [Swift.String: Swift.String]?
-    /// The type of analyzer to create. Only ACCOUNT, ORGANIZATION, ACCOUNT_UNUSED_ACCESS, and ORGANIZATION_UNUSED_ACCESS analyzers are supported. You can create only one analyzer per account per Region. You can create up to 5 analyzers per organization per Region.
+    /// The type of analyzer to create. You can create only one analyzer per account per Region. You can create up to 5 analyzers per organization per Region.
     /// This member is required.
     public var type: AccessAnalyzerClientTypes.ModelType?
 
@@ -692,8 +864,7 @@ public struct CreateAnalyzerInput: Swift.Sendable {
         configuration: AccessAnalyzerClientTypes.AnalyzerConfiguration? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         type: AccessAnalyzerClientTypes.ModelType? = nil
-    )
-    {
+    ) {
         self.analyzerName = analyzerName
         self.archiveRules = archiveRules
         self.clientToken = clientToken
@@ -710,8 +881,7 @@ public struct CreateAnalyzerOutput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
@@ -727,8 +897,24 @@ public struct DeleteAnalyzerInput: Swift.Sendable {
     public init(
         analyzerName: Swift.String? = nil,
         clientToken: Swift.String? = nil
-    )
-    {
+    ) {
+        self.analyzerName = analyzerName
+        self.clientToken = clientToken
+    }
+}
+
+/// Deletes a service-linked analyzer.
+public struct DeleteServiceLinkedAnalyzerInput: Swift.Sendable {
+    /// The name of the service-linked analyzer to delete. Service-linked analyzer names follow the format _AccessAnalyzerFor{ServiceName}-{Id}.
+    /// This member is required.
+    public var analyzerName: Swift.String?
+    /// A client token.
+    public var clientToken: Swift.String?
+
+    public init(
+        analyzerName: Swift.String? = nil,
+        clientToken: Swift.String? = nil
+    ) {
         self.analyzerName = analyzerName
         self.clientToken = clientToken
     }
@@ -742,8 +928,7 @@ public struct GetAnalyzerInput: Swift.Sendable {
 
     public init(
         analyzerName: Swift.String? = nil
-    )
-    {
+    ) {
         self.analyzerName = analyzerName
     }
 }
@@ -828,8 +1013,7 @@ extension AccessAnalyzerClientTypes {
 
         public init(
             code: AccessAnalyzerClientTypes.ReasonCode? = nil
-        )
-        {
+        ) {
             self.code = code
         }
     }
@@ -842,7 +1026,7 @@ extension AccessAnalyzerClientTypes {
         /// The ARN of the analyzer.
         /// This member is required.
         public var arn: Swift.String?
-        /// Specifies whether the analyzer is an external access or unused access analyzer.
+        /// Specifies if the analyzer is an external access, unused access, or internal access analyzer. The [GetAnalyzer](https://docs.aws.amazon.com/access-analyzer/latest/APIReference/API_GetAnalyzer.html) action includes this property in its response if a configuration is specified, while the [ListAnalyzers](https://docs.aws.amazon.com/access-analyzer/latest/APIReference/API_ListAnalyzers.html) action omits it.
         public var configuration: AccessAnalyzerClientTypes.AnalyzerConfiguration?
         /// A timestamp for the time at which the analyzer was created.
         /// This member is required.
@@ -851,6 +1035,8 @@ extension AccessAnalyzerClientTypes {
         public var lastResourceAnalyzed: Swift.String?
         /// The time at which the most recently analyzed resource was analyzed.
         public var lastResourceAnalyzedAt: Foundation.Date?
+        /// The service principal that manages this analyzer (for example, securityhubv2.amazonaws.com). This field is only present for service-linked analyzers and is not included for customer-managed analyzers.
+        public var managedBy: Swift.String?
         /// The name of the analyzer.
         /// This member is required.
         public var name: Swift.String?
@@ -859,9 +1045,9 @@ extension AccessAnalyzerClientTypes {
         public var status: AccessAnalyzerClientTypes.AnalyzerStatus?
         /// The statusReason provides more details about the current status of the analyzer. For example, if the creation for the analyzer fails, a Failed status is returned. For an analyzer with organization as the type, this failure can be due to an issue with creating the service-linked roles required in the member accounts of the Amazon Web Services organization.
         public var statusReason: AccessAnalyzerClientTypes.StatusReason?
-        /// The tags added to the analyzer.
+        /// An array of key-value pairs applied to the analyzer. The key-value pairs consist of the set of Unicode letters, digits, whitespace, _, ., /, =, +, and -. The tag key is a value that is 1 to 128 characters in length and cannot be prefixed with aws:. The tag value is a value that is 0 to 256 characters in length.
         public var tags: [Swift.String: Swift.String]?
-        /// The type of analyzer, which corresponds to the zone of trust chosen for the analyzer.
+        /// The type represents the zone of trust or scope for the analyzer.
         /// This member is required.
         public var type: AccessAnalyzerClientTypes.ModelType?
 
@@ -871,18 +1057,19 @@ extension AccessAnalyzerClientTypes {
             createdAt: Foundation.Date? = nil,
             lastResourceAnalyzed: Swift.String? = nil,
             lastResourceAnalyzedAt: Foundation.Date? = nil,
+            managedBy: Swift.String? = nil,
             name: Swift.String? = nil,
             status: AccessAnalyzerClientTypes.AnalyzerStatus? = nil,
             statusReason: AccessAnalyzerClientTypes.StatusReason? = nil,
             tags: [Swift.String: Swift.String]? = nil,
             type: AccessAnalyzerClientTypes.ModelType? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.configuration = configuration
             self.createdAt = createdAt
             self.lastResourceAnalyzed = lastResourceAnalyzed
             self.lastResourceAnalyzedAt = lastResourceAnalyzedAt
+            self.managedBy = managedBy
             self.name = name
             self.status = status
             self.statusReason = statusReason
@@ -900,8 +1087,7 @@ public struct GetAnalyzerOutput: Swift.Sendable {
 
     public init(
         analyzer: AccessAnalyzerClientTypes.AnalyzerSummary? = nil
-    )
-    {
+    ) {
         self.analyzer = analyzer
     }
 }
@@ -919,8 +1105,7 @@ public struct ListAnalyzersInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         type: AccessAnalyzerClientTypes.ModelType? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.type = type
@@ -938,10 +1123,36 @@ public struct ListAnalyzersOutput: Swift.Sendable {
     public init(
         analyzers: [AccessAnalyzerClientTypes.AnalyzerSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.analyzers = analyzers
         self.nextToken = nextToken
+    }
+}
+
+public struct UpdateAnalyzerInput: Swift.Sendable {
+    /// The name of the analyzer to modify.
+    /// This member is required.
+    public var analyzerName: Swift.String?
+    /// Contains information about the configuration of an analyzer for an Amazon Web Services organization or account.
+    public var configuration: AccessAnalyzerClientTypes.AnalyzerConfiguration?
+
+    public init(
+        analyzerName: Swift.String? = nil,
+        configuration: AccessAnalyzerClientTypes.AnalyzerConfiguration? = nil
+    ) {
+        self.analyzerName = analyzerName
+        self.configuration = configuration
+    }
+}
+
+public struct UpdateAnalyzerOutput: Swift.Sendable {
+    /// Contains information about the configuration of an analyzer for an Amazon Web Services organization or account.
+    public var configuration: AccessAnalyzerClientTypes.AnalyzerConfiguration?
+
+    public init(
+        configuration: AccessAnalyzerClientTypes.AnalyzerConfiguration? = nil
+    ) {
+        self.configuration = configuration
     }
 }
 
@@ -960,8 +1171,7 @@ public struct ApplyArchiveRuleInput: Swift.Sendable {
         analyzerArn: Swift.String? = nil,
         clientToken: Swift.String? = nil,
         ruleName: Swift.String? = nil
-    )
-    {
+    ) {
         self.analyzerArn = analyzerArn
         self.clientToken = clientToken
         self.ruleName = ruleName
@@ -975,8 +1185,7 @@ public struct CancelPolicyGenerationInput: Swift.Sendable {
 
     public init(
         jobId: Swift.String? = nil
-    )
-    {
+    ) {
         self.jobId = jobId
     }
 }
@@ -987,9 +1196,9 @@ public struct CancelPolicyGenerationOutput: Swift.Sendable {
 }
 
 /// The specified parameter is invalid.
-public struct InvalidParameterException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidParameterException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -999,22 +1208,21 @@ public struct InvalidParameterException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The specified entity could not be processed.
-public struct UnprocessableEntityException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct UnprocessableEntityException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -1024,14 +1232,13 @@ public struct UnprocessableEntityException: ClientRuntime.ModeledError, AWSClien
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -1066,13 +1273,13 @@ extension AccessAnalyzerClientTypes {
 }
 
 public struct CheckAccessNotGrantedInput: Swift.Sendable {
-    /// An access object containing the permissions that shouldn't be granted by the specified policy. If only actions are specified, IAM Access Analyzer checks for access of the actions on all resources in the policy. If only resources are specified, then IAM Access Analyzer checks which actions have access to the specified resources. If both actions and resources are specified, then IAM Access Analyzer checks which of the specified actions have access to the specified resources.
+    /// An access object containing the permissions that shouldn't be granted by the specified policy. If only actions are specified, IAM Access Analyzer checks for access to peform at least one of the actions on any resource in the policy. If only resources are specified, then IAM Access Analyzer checks for access to perform any action on at least one of the resources. If both actions and resources are specified, IAM Access Analyzer checks for access to perform at least one of the specified actions on at least one of the specified resources.
     /// This member is required.
     public var access: [AccessAnalyzerClientTypes.Access]?
     /// The JSON policy document to use as the content for the policy.
     /// This member is required.
     public var policyDocument: Swift.String?
-    /// The type of policy. Identity policies grant permissions to IAM principals. Identity policies include managed and inline policies for IAM roles, users, and groups. Resource policies grant permissions on Amazon Web Services resources. Resource policies include trust policies for IAM roles and bucket policies for Amazon S3 buckets. You can provide a generic input such as identity policy or resource policy or a specific input such as managed policy or Amazon S3 bucket policy.
+    /// The type of policy. Identity policies grant permissions to IAM principals. Identity policies include managed and inline policies for IAM roles, users, and groups. Resource policies grant permissions on Amazon Web Services resources. Resource policies include trust policies for IAM roles and bucket policies for Amazon S3 buckets.
     /// This member is required.
     public var policyType: AccessAnalyzerClientTypes.AccessCheckPolicyType?
 
@@ -1080,8 +1287,7 @@ public struct CheckAccessNotGrantedInput: Swift.Sendable {
         access: [AccessAnalyzerClientTypes.Access]? = nil,
         policyDocument: Swift.String? = nil,
         policyType: AccessAnalyzerClientTypes.AccessCheckPolicyType? = nil
-    )
-    {
+    ) {
         self.access = access
         self.policyDocument = policyDocument
         self.policyType = policyType
@@ -1108,8 +1314,7 @@ extension AccessAnalyzerClientTypes {
             description: Swift.String? = nil,
             statementId: Swift.String? = nil,
             statementIndex: Swift.Int? = nil
-        )
-        {
+        ) {
             self.description = description
             self.statementId = statementId
             self.statementIndex = statementIndex
@@ -1158,8 +1363,7 @@ public struct CheckAccessNotGrantedOutput: Swift.Sendable {
         message: Swift.String? = nil,
         reasons: [AccessAnalyzerClientTypes.ReasonSummary]? = nil,
         result: AccessAnalyzerClientTypes.CheckAccessNotGrantedResult? = nil
-    )
-    {
+    ) {
         self.message = message
         self.reasons = reasons
         self.result = result
@@ -1181,8 +1385,7 @@ public struct CheckNoNewAccessInput: Swift.Sendable {
         existingPolicyDocument: Swift.String? = nil,
         newPolicyDocument: Swift.String? = nil,
         policyType: AccessAnalyzerClientTypes.AccessCheckPolicyType? = nil
-    )
-    {
+    ) {
         self.existingPolicyDocument = existingPolicyDocument
         self.newPolicyDocument = newPolicyDocument
         self.policyType = policyType
@@ -1235,8 +1438,7 @@ public struct CheckNoNewAccessOutput: Swift.Sendable {
         message: Swift.String? = nil,
         reasons: [AccessAnalyzerClientTypes.ReasonSummary]? = nil,
         result: AccessAnalyzerClientTypes.CheckNoNewAccessResult? = nil
-    )
-    {
+    ) {
         self.message = message
         self.reasons = reasons
         self.result = result
@@ -1246,6 +1448,11 @@ public struct CheckNoNewAccessOutput: Swift.Sendable {
 extension AccessAnalyzerClientTypes {
 
     public enum AccessCheckResourceType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case apiGatewayRestApi
+        case backupVault
+        case cloudtrailDashboard
+        case cloudtrailEventDataStore
+        case codeArtifactDomain
         case dynamodbStream
         case dynamodbTable
         case efsFilesystem
@@ -1258,9 +1465,12 @@ extension AccessAnalyzerClientTypes {
         case s3expressDirectorybucket
         case s3AccessPoint
         case s3Bucket
+        case s3ExpressAccessPoint
         case s3Glacier
         case s3OutpostsAccessPoint
         case s3OutpostsBucket
+        case s3Table
+        case s3TableBucket
         case secretsmanagerSecret
         case snsTopic
         case sqsQueue
@@ -1268,6 +1478,11 @@ extension AccessAnalyzerClientTypes {
 
         public static var allCases: [AccessCheckResourceType] {
             return [
+                .apiGatewayRestApi,
+                .backupVault,
+                .cloudtrailDashboard,
+                .cloudtrailEventDataStore,
+                .codeArtifactDomain,
                 .dynamodbStream,
                 .dynamodbTable,
                 .efsFilesystem,
@@ -1280,9 +1495,12 @@ extension AccessAnalyzerClientTypes {
                 .s3expressDirectorybucket,
                 .s3AccessPoint,
                 .s3Bucket,
+                .s3ExpressAccessPoint,
                 .s3Glacier,
                 .s3OutpostsAccessPoint,
                 .s3OutpostsBucket,
+                .s3Table,
+                .s3TableBucket,
                 .secretsmanagerSecret,
                 .snsTopic,
                 .sqsQueue
@@ -1296,6 +1514,11 @@ extension AccessAnalyzerClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .apiGatewayRestApi: return "AWS::ApiGateway::RestApi"
+            case .backupVault: return "AWS::Backup::BackupVault"
+            case .cloudtrailDashboard: return "AWS::CloudTrail::Dashboard"
+            case .cloudtrailEventDataStore: return "AWS::CloudTrail::EventDataStore"
+            case .codeArtifactDomain: return "AWS::CodeArtifact::Domain"
             case .dynamodbStream: return "AWS::DynamoDB::Stream"
             case .dynamodbTable: return "AWS::DynamoDB::Table"
             case .efsFilesystem: return "AWS::EFS::FileSystem"
@@ -1308,9 +1531,12 @@ extension AccessAnalyzerClientTypes {
             case .s3expressDirectorybucket: return "AWS::S3Express::DirectoryBucket"
             case .s3AccessPoint: return "AWS::S3::AccessPoint"
             case .s3Bucket: return "AWS::S3::Bucket"
+            case .s3ExpressAccessPoint: return "AWS::S3Express::AccessPoint"
             case .s3Glacier: return "AWS::S3::Glacier"
             case .s3OutpostsAccessPoint: return "AWS::S3Outposts::AccessPoint"
             case .s3OutpostsBucket: return "AWS::S3Outposts::Bucket"
+            case .s3Table: return "AWS::S3Tables::Table"
+            case .s3TableBucket: return "AWS::S3Tables::TableBucket"
             case .secretsmanagerSecret: return "AWS::SecretsManager::Secret"
             case .snsTopic: return "AWS::SNS::Topic"
             case .sqsQueue: return "AWS::SQS::Queue"
@@ -1331,8 +1557,7 @@ public struct CheckNoPublicAccessInput: Swift.Sendable {
     public init(
         policyDocument: Swift.String? = nil,
         resourceType: AccessAnalyzerClientTypes.AccessCheckResourceType? = nil
-    )
-    {
+    ) {
         self.policyDocument = policyDocument
         self.resourceType = resourceType
     }
@@ -1384,8 +1609,7 @@ public struct CheckNoPublicAccessOutput: Swift.Sendable {
         message: Swift.String? = nil,
         reasons: [AccessAnalyzerClientTypes.ReasonSummary]? = nil,
         result: AccessAnalyzerClientTypes.CheckNoPublicAccessResult? = nil
-    )
-    {
+    ) {
         self.message = message
         self.reasons = reasons
         self.result = result
@@ -1407,8 +1631,7 @@ extension AccessAnalyzerClientTypes {
 
         public init(
             streamPolicy: Swift.String? = nil
-        )
-        {
+        ) {
             self.streamPolicy = streamPolicy
         }
     }
@@ -1429,8 +1652,7 @@ extension AccessAnalyzerClientTypes {
 
         public init(
             tablePolicy: Swift.String? = nil
-        )
-        {
+        ) {
             self.tablePolicy = tablePolicy
         }
     }
@@ -1467,8 +1689,7 @@ extension AccessAnalyzerClientTypes {
             groups: [Swift.String]? = nil,
             kmsKeyId: Swift.String? = nil,
             userIds: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.groups = groups
             self.kmsKeyId = kmsKeyId
             self.userIds = userIds
@@ -1491,8 +1712,7 @@ extension AccessAnalyzerClientTypes {
 
         public init(
             repositoryPolicy: Swift.String? = nil
-        )
-        {
+        ) {
             self.repositoryPolicy = repositoryPolicy
         }
     }
@@ -1513,8 +1733,7 @@ extension AccessAnalyzerClientTypes {
 
         public init(
             fileSystemPolicy: Swift.String? = nil
-        )
-        {
+        ) {
             self.fileSystemPolicy = fileSystemPolicy
         }
     }
@@ -1529,8 +1748,7 @@ extension AccessAnalyzerClientTypes {
 
         public init(
             trustPolicy: Swift.String? = nil
-        )
-        {
+        ) {
             self.trustPolicy = trustPolicy
         }
     }
@@ -1548,8 +1766,7 @@ extension AccessAnalyzerClientTypes {
         public init(
             encryptionContextEquals: [Swift.String: Swift.String]? = nil,
             encryptionContextSubset: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.encryptionContextEquals = encryptionContextEquals
             self.encryptionContextSubset = encryptionContextSubset
         }
@@ -1645,8 +1862,7 @@ extension AccessAnalyzerClientTypes {
             issuingAccount: Swift.String? = nil,
             operations: [AccessAnalyzerClientTypes.KmsGrantOperation]? = nil,
             retiringPrincipal: Swift.String? = nil
-        )
-        {
+        ) {
             self.constraints = constraints
             self.granteePrincipal = granteePrincipal
             self.issuingAccount = issuingAccount
@@ -1668,8 +1884,7 @@ extension AccessAnalyzerClientTypes {
         public init(
             grants: [AccessAnalyzerClientTypes.KmsGrantConfiguration]? = nil,
             keyPolicies: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.grants = grants
             self.keyPolicies = keyPolicies
         }
@@ -1708,8 +1923,7 @@ extension AccessAnalyzerClientTypes {
         public init(
             attributes: [Swift.String: AccessAnalyzerClientTypes.RdsDbClusterSnapshotAttributeValue]? = nil,
             kmsKeyId: Swift.String? = nil
-        )
-        {
+        ) {
             self.attributes = attributes
             self.kmsKeyId = kmsKeyId
         }
@@ -1748,8 +1962,7 @@ extension AccessAnalyzerClientTypes {
         public init(
             attributes: [Swift.String: AccessAnalyzerClientTypes.RdsDbSnapshotAttributeValue]? = nil,
             kmsKeyId: Swift.String? = nil
-        )
-        {
+        ) {
             self.attributes = attributes
             self.kmsKeyId = kmsKeyId
         }
@@ -1775,8 +1988,7 @@ extension AccessAnalyzerClientTypes {
 
         public init(
             vpcId: Swift.String? = nil
-        )
-        {
+        ) {
             self.vpcId = vpcId
         }
     }
@@ -1784,7 +1996,7 @@ extension AccessAnalyzerClientTypes {
 
 extension AccessAnalyzerClientTypes {
 
-    /// The proposed InternetConfiguration or VpcConfiguration to apply to the Amazon S3 access point. VpcConfiguration does not apply to multi-region access points. You can make the access point accessible from the internet, or you can specify that all requests made through that access point must originate from a specific virtual private cloud (VPC). You can specify only one type of network configuration. For more information, see [Creating access points](https://docs.aws.amazon.com/AmazonS3/latest/dev/creating-access-points.html).
+    /// The proposed InternetConfiguration or VpcConfiguration to apply to the Amazon S3 access point. You can make the access point accessible from the internet, or you can specify that all requests made through that access point must originate from a specific virtual private cloud (VPC). You can specify only one type of network configuration. For more information, see [Creating access points](https://docs.aws.amazon.com/AmazonS3/latest/dev/creating-access-points.html).
     public enum NetworkOriginConfiguration: Swift.Sendable {
         /// The proposed virtual private cloud (VPC) configuration for the Amazon S3 access point. VPC configuration does not apply to multi-region access points. For more information, see [VpcConfiguration](https://docs.aws.amazon.com/AmazonS3/latest/API/API_control_VpcConfiguration.html).
         case vpcconfiguration(AccessAnalyzerClientTypes.VpcConfiguration)
@@ -1808,8 +2020,7 @@ extension AccessAnalyzerClientTypes {
         public init(
             ignorePublicAcls: Swift.Bool? = nil,
             restrictPublicBuckets: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.ignorePublicAcls = ignorePublicAcls
             self.restrictPublicBuckets = restrictPublicBuckets
         }
@@ -1822,7 +2033,7 @@ extension AccessAnalyzerClientTypes {
     public struct S3AccessPointConfiguration: Swift.Sendable {
         /// The access point or multi-region access point policy.
         public var accessPointPolicy: Swift.String?
-        /// The proposed Internet and VpcConfiguration to apply to this Amazon S3 access point. VpcConfiguration does not apply to multi-region access points. If the access preview is for a new resource and neither is specified, the access preview uses Internet for the network origin. If the access preview is for an existing resource and neither is specified, the access preview uses the exiting network origin.
+        /// The proposed Internet and VpcConfiguration to apply to this Amazon S3 access point. VpcConfiguration does not apply to multi-region access points. If the access preview is for a new resource and neither is specified, the access preview uses Internet for the network origin. If the access preview is for an existing resource and neither is specified, the access preview uses the existing network origin.
         public var networkOrigin: AccessAnalyzerClientTypes.NetworkOriginConfiguration?
         /// The proposed S3PublicAccessBlock configuration to apply to this Amazon S3 access point or multi-region access point.
         public var publicAccessBlock: AccessAnalyzerClientTypes.S3PublicAccessBlockConfiguration?
@@ -1831,8 +2042,7 @@ extension AccessAnalyzerClientTypes {
             accessPointPolicy: Swift.String? = nil,
             networkOrigin: AccessAnalyzerClientTypes.NetworkOriginConfiguration? = nil,
             publicAccessBlock: AccessAnalyzerClientTypes.S3PublicAccessBlockConfiguration? = nil
-        )
-        {
+        ) {
             self.accessPointPolicy = accessPointPolicy
             self.networkOrigin = networkOrigin
             self.publicAccessBlock = publicAccessBlock
@@ -1904,8 +2114,7 @@ extension AccessAnalyzerClientTypes {
         public init(
             grantee: AccessAnalyzerClientTypes.AclGrantee? = nil,
             permission: AccessAnalyzerClientTypes.AclPermission? = nil
-        )
-        {
+        ) {
             self.grantee = grantee
             self.permission = permission
         }
@@ -1930,8 +2139,7 @@ extension AccessAnalyzerClientTypes {
             bucketAclGrants: [AccessAnalyzerClientTypes.S3BucketAclGrantConfiguration]? = nil,
             bucketPolicy: Swift.String? = nil,
             bucketPublicAccessBlock: AccessAnalyzerClientTypes.S3PublicAccessBlockConfiguration? = nil
-        )
-        {
+        ) {
             self.accessPoints = accessPoints
             self.bucketAclGrants = bucketAclGrants
             self.bucketPolicy = bucketPolicy
@@ -1942,15 +2150,37 @@ extension AccessAnalyzerClientTypes {
 
 extension AccessAnalyzerClientTypes {
 
-    /// Proposed access control configuration for an Amazon S3 directory bucket. You can propose a configuration for a new Amazon S3 directory bucket or an existing Amazon S3 directory bucket that you own by specifying the Amazon S3 bucket policy. If the configuration is for an existing Amazon S3 directory bucket and you do not specify the Amazon S3 bucket policy, the access preview uses the existing policy attached to the directory bucket. If the access preview is for a new resource and you do not specify the Amazon S3 bucket policy, the access preview assumes an directory bucket without a policy. To propose deletion of an existing bucket policy, you can specify an empty string. For more information about Amazon S3 directory bucket policies, see [Example directory bucket policies for S3 Express One Zone](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-express-security-iam-example-bucket-policies.html).
+    /// Proposed configuration for an access point attached to an Amazon S3 directory bucket. You can propose up to 10 access points per bucket. If the proposed access point configuration is for an existing Amazon S3 directory bucket, the access preview uses the proposed access point configuration in place of the existing access points. To propose an access point without a policy, you can provide an empty string as the access point policy. For more information about access points for Amazon S3 directory buckets, see [Managing access to directory buckets with access points](https://docs.aws.amazon.com/AmazonS3/latest/userguide/access-points-directory-buckets.html) in the Amazon Simple Storage Service User Guide.
+    public struct S3ExpressDirectoryAccessPointConfiguration: Swift.Sendable {
+        /// The proposed access point policy for an Amazon S3 directory bucket access point.
+        public var accessPointPolicy: Swift.String?
+        /// The proposed InternetConfiguration or VpcConfiguration to apply to the Amazon S3 access point. You can make the access point accessible from the internet, or you can specify that all requests made through that access point must originate from a specific virtual private cloud (VPC). You can specify only one type of network configuration. For more information, see [Creating access points](https://docs.aws.amazon.com/AmazonS3/latest/dev/creating-access-points.html).
+        public var networkOrigin: AccessAnalyzerClientTypes.NetworkOriginConfiguration?
+
+        public init(
+            accessPointPolicy: Swift.String? = nil,
+            networkOrigin: AccessAnalyzerClientTypes.NetworkOriginConfiguration? = nil
+        ) {
+            self.accessPointPolicy = accessPointPolicy
+            self.networkOrigin = networkOrigin
+        }
+    }
+}
+
+extension AccessAnalyzerClientTypes {
+
+    /// Proposed access control configuration for an Amazon S3 directory bucket. You can propose a configuration for a new Amazon S3 directory bucket or an existing Amazon S3 directory bucket that you own by specifying the Amazon S3 bucket policy. If the configuration is for an existing Amazon S3 directory bucket and you do not specify the Amazon S3 bucket policy, the access preview uses the existing policy attached to the directory bucket. If the access preview is for a new resource and you do not specify the Amazon S3 bucket policy, the access preview assumes an directory bucket without a policy. To propose deletion of an existing bucket policy, you can specify an empty string. For more information about Amazon S3 directory bucket policies, see [Example bucket policies for directory buckets](https://docs.aws.amazon.com/AmazonS3/latest/userguide/s3-express-security-iam-example-bucket-policies.html) in the Amazon Simple Storage Service User Guide.
     public struct S3ExpressDirectoryBucketConfiguration: Swift.Sendable {
+        /// The proposed access points for the Amazon S3 directory bucket.
+        public var accessPoints: [Swift.String: AccessAnalyzerClientTypes.S3ExpressDirectoryAccessPointConfiguration]?
         /// The proposed bucket policy for the Amazon S3 directory bucket.
         public var bucketPolicy: Swift.String?
 
         public init(
+            accessPoints: [Swift.String: AccessAnalyzerClientTypes.S3ExpressDirectoryAccessPointConfiguration]? = nil,
             bucketPolicy: Swift.String? = nil
-        )
-        {
+        ) {
+            self.accessPoints = accessPoints
             self.bucketPolicy = bucketPolicy
         }
     }
@@ -1968,8 +2198,7 @@ extension AccessAnalyzerClientTypes {
         public init(
             kmsKeyId: Swift.String? = nil,
             secretPolicy: Swift.String? = nil
-        )
-        {
+        ) {
             self.kmsKeyId = kmsKeyId
             self.secretPolicy = secretPolicy
         }
@@ -1985,8 +2214,7 @@ extension AccessAnalyzerClientTypes {
 
         public init(
             topicPolicy: Swift.String? = nil
-        )
-        {
+        ) {
             self.topicPolicy = topicPolicy
         }
     }
@@ -2001,8 +2229,7 @@ extension AccessAnalyzerClientTypes {
 
         public init(
             queuePolicy: Swift.String? = nil
-        )
-        {
+        ) {
             self.queuePolicy = queuePolicy
         }
     }
@@ -2058,8 +2285,7 @@ public struct CreateAccessPreviewInput: Swift.Sendable {
         analyzerArn: Swift.String? = nil,
         clientToken: Swift.String? = nil,
         configurations: [Swift.String: AccessAnalyzerClientTypes.Configuration]? = nil
-    )
-    {
+    ) {
         self.analyzerArn = analyzerArn
         self.clientToken = clientToken
         self.configurations = configurations
@@ -2073,9 +2299,45 @@ public struct CreateAccessPreviewOutput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
+    }
+}
+
+/// Creates a service-linked analyzer.
+public struct CreateServiceLinkedAnalyzerInput: Swift.Sendable {
+    /// Specifies the archive rules to add for the analyzer. Archive rules automatically archive findings that meet the criteria you define for the rule.
+    public var archiveRules: [AccessAnalyzerClientTypes.InlineArchiveRule]?
+    /// A client token.
+    public var clientToken: Swift.String?
+    /// Specifies the configuration of the analyzer. The specified scope of unused access is used for the configuration.
+    public var configuration: AccessAnalyzerClientTypes.AnalyzerConfiguration?
+    /// The type of analyzer to create. Valid values are ACCOUNT_UNUSED_ACCESS and ORGANIZATION_UNUSED_ACCESS.
+    /// This member is required.
+    public var type: AccessAnalyzerClientTypes.ModelType?
+
+    public init(
+        archiveRules: [AccessAnalyzerClientTypes.InlineArchiveRule]? = nil,
+        clientToken: Swift.String? = nil,
+        configuration: AccessAnalyzerClientTypes.AnalyzerConfiguration? = nil,
+        type: AccessAnalyzerClientTypes.ModelType? = nil
+    ) {
+        self.archiveRules = archiveRules
+        self.clientToken = clientToken
+        self.configuration = configuration
+        self.type = type
+    }
+}
+
+/// The response to the request to create a service-linked analyzer.
+public struct CreateServiceLinkedAnalyzerOutput: Swift.Sendable {
+    /// The ARN of the service-linked analyzer that was created by the request. The analyzer name follows the format _AccessAnalyzerFor{ServiceName}-{Id} where Id is a randomly generated identifier.
+    public var arn: Swift.String?
+
+    public init(
+        arn: Swift.String? = nil
+    ) {
+        self.arn = arn
     }
 }
 
@@ -2090,8 +2352,7 @@ public struct GenerateFindingRecommendationInput: Swift.Sendable {
     public init(
         analyzerArn: Swift.String? = nil,
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.analyzerArn = analyzerArn
         self.id = id
     }
@@ -2108,8 +2369,7 @@ public struct GetAccessPreviewInput: Swift.Sendable {
     public init(
         accessPreviewId: Swift.String? = nil,
         analyzerArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.accessPreviewId = accessPreviewId
         self.analyzerArn = analyzerArn
     }
@@ -2186,8 +2446,7 @@ extension AccessAnalyzerClientTypes {
 
         public init(
             code: AccessAnalyzerClientTypes.AccessPreviewStatusReasonCode? = nil
-        )
-        {
+        ) {
             self.code = code
         }
     }
@@ -2228,8 +2487,7 @@ extension AccessAnalyzerClientTypes {
             id: Swift.String? = nil,
             status: AccessAnalyzerClientTypes.AccessPreviewStatus? = nil,
             statusReason: AccessAnalyzerClientTypes.AccessPreviewStatusReason? = nil
-        )
-        {
+        ) {
             self.analyzerArn = analyzerArn
             self.configurations = configurations
             self.createdAt = createdAt
@@ -2247,8 +2505,7 @@ public struct GetAccessPreviewOutput: Swift.Sendable {
 
     public init(
         accessPreview: AccessAnalyzerClientTypes.AccessPreview? = nil
-    )
-    {
+    ) {
         self.accessPreview = accessPreview
     }
 }
@@ -2265,81 +2522,9 @@ public struct GetAnalyzedResourceInput: Swift.Sendable {
     public init(
         analyzerArn: Swift.String? = nil,
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.analyzerArn = analyzerArn
         self.resourceArn = resourceArn
-    }
-}
-
-extension AccessAnalyzerClientTypes {
-
-    public enum ResourceType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case awsDynamodbStream
-        case awsDynamodbTable
-        case awsEc2Snapshot
-        case awsEcrRepository
-        case awsEfsFilesystem
-        case awsIamRole
-        case awsKmsKey
-        case awsLambdaFunction
-        case awsLambdaLayerversion
-        case awsRdsDbclustersnapshot
-        case awsRdsDbsnapshot
-        case awsS3expressDirectorybucket
-        case awsS3Bucket
-        case awsSecretsmanagerSecret
-        case awsSnsTopic
-        case awsSqsQueue
-        case sdkUnknown(Swift.String)
-
-        public static var allCases: [ResourceType] {
-            return [
-                .awsDynamodbStream,
-                .awsDynamodbTable,
-                .awsEc2Snapshot,
-                .awsEcrRepository,
-                .awsEfsFilesystem,
-                .awsIamRole,
-                .awsKmsKey,
-                .awsLambdaFunction,
-                .awsLambdaLayerversion,
-                .awsRdsDbclustersnapshot,
-                .awsRdsDbsnapshot,
-                .awsS3expressDirectorybucket,
-                .awsS3Bucket,
-                .awsSecretsmanagerSecret,
-                .awsSnsTopic,
-                .awsSqsQueue
-            ]
-        }
-
-        public init?(rawValue: Swift.String) {
-            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
-            self = value ?? Self.sdkUnknown(rawValue)
-        }
-
-        public var rawValue: Swift.String {
-            switch self {
-            case .awsDynamodbStream: return "AWS::DynamoDB::Stream"
-            case .awsDynamodbTable: return "AWS::DynamoDB::Table"
-            case .awsEc2Snapshot: return "AWS::EC2::Snapshot"
-            case .awsEcrRepository: return "AWS::ECR::Repository"
-            case .awsEfsFilesystem: return "AWS::EFS::FileSystem"
-            case .awsIamRole: return "AWS::IAM::Role"
-            case .awsKmsKey: return "AWS::KMS::Key"
-            case .awsLambdaFunction: return "AWS::Lambda::Function"
-            case .awsLambdaLayerversion: return "AWS::Lambda::LayerVersion"
-            case .awsRdsDbclustersnapshot: return "AWS::RDS::DBClusterSnapshot"
-            case .awsRdsDbsnapshot: return "AWS::RDS::DBSnapshot"
-            case .awsS3expressDirectorybucket: return "AWS::S3Express::DirectoryBucket"
-            case .awsS3Bucket: return "AWS::S3::Bucket"
-            case .awsSecretsmanagerSecret: return "AWS::SecretsManager::Secret"
-            case .awsSnsTopic: return "AWS::SNS::Topic"
-            case .awsSqsQueue: return "AWS::SQS::Queue"
-            case let .sdkUnknown(s): return s
-            }
-        }
     }
 }
 
@@ -2421,8 +2606,7 @@ extension AccessAnalyzerClientTypes {
             sharedVia: [Swift.String]? = nil,
             status: AccessAnalyzerClientTypes.FindingStatus? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.actions = actions
             self.analyzedAt = analyzedAt
             self.createdAt = createdAt
@@ -2445,8 +2629,7 @@ public struct GetAnalyzedResourceOutput: Swift.Sendable {
 
     public init(
         resource: AccessAnalyzerClientTypes.AnalyzedResource? = nil
-    )
-    {
+    ) {
         self.resource = resource
     }
 }
@@ -2463,10 +2646,44 @@ public struct GetFindingInput: Swift.Sendable {
     public init(
         analyzerArn: Swift.String? = nil,
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.analyzerArn = analyzerArn
         self.id = id
+    }
+}
+
+extension AccessAnalyzerClientTypes {
+
+    public enum ResourceControlPolicyRestriction: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case applicable
+        case applied
+        case failedToEvaluateRcp
+        case notApplicable
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ResourceControlPolicyRestriction] {
+            return [
+                .applicable,
+                .applied,
+                .failedToEvaluateRcp,
+                .notApplicable
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .applicable: return "APPLICABLE"
+            case .applied: return "APPLIED"
+            case .failedToEvaluateRcp: return "FAILED_TO_EVALUATE_RCP"
+            case .notApplicable: return "NOT_APPLICABLE"
+            case let .sdkUnknown(s): return s
+            }
+        }
     }
 }
 
@@ -2482,8 +2699,7 @@ extension AccessAnalyzerClientTypes {
         public init(
             accessPointAccount: Swift.String? = nil,
             accessPointArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.accessPointAccount = accessPointAccount
             self.accessPointArn = accessPointArn
         }
@@ -2538,8 +2754,7 @@ extension AccessAnalyzerClientTypes {
         public init(
             detail: AccessAnalyzerClientTypes.FindingSourceDetail? = nil,
             type: AccessAnalyzerClientTypes.FindingSourceType? = nil
-        )
-        {
+        ) {
             self.detail = detail
             self.type = type
         }
@@ -2572,6 +2787,8 @@ extension AccessAnalyzerClientTypes {
         public var principal: [Swift.String: Swift.String]?
         /// The resource that an external principal has access to.
         public var resource: Swift.String?
+        /// The type of restriction applied to the finding by the resource owner with an Organizations resource control policy (RCP).
+        public var resourceControlPolicyRestriction: AccessAnalyzerClientTypes.ResourceControlPolicyRestriction?
         /// The Amazon Web Services account ID that owns the resource.
         /// This member is required.
         public var resourceOwnerAccount: Swift.String?
@@ -2597,13 +2814,13 @@ extension AccessAnalyzerClientTypes {
             isPublic: Swift.Bool? = nil,
             principal: [Swift.String: Swift.String]? = nil,
             resource: Swift.String? = nil,
+            resourceControlPolicyRestriction: AccessAnalyzerClientTypes.ResourceControlPolicyRestriction? = nil,
             resourceOwnerAccount: Swift.String? = nil,
             resourceType: AccessAnalyzerClientTypes.ResourceType? = nil,
             sources: [AccessAnalyzerClientTypes.FindingSource]? = nil,
             status: AccessAnalyzerClientTypes.FindingStatus? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.action = action
             self.analyzedAt = analyzedAt
             self.condition = condition
@@ -2613,6 +2830,7 @@ extension AccessAnalyzerClientTypes {
             self.isPublic = isPublic
             self.principal = principal
             self.resource = resource
+            self.resourceControlPolicyRestriction = resourceControlPolicyRestriction
             self.resourceOwnerAccount = resourceOwnerAccount
             self.resourceType = resourceType
             self.sources = sources
@@ -2629,8 +2847,7 @@ public struct GetFindingOutput: Swift.Sendable {
 
     public init(
         finding: AccessAnalyzerClientTypes.Finding? = nil
-    )
-    {
+    ) {
         self.finding = finding
     }
 }
@@ -2652,8 +2869,7 @@ public struct GetFindingRecommendationInput: Swift.Sendable {
         id: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.analyzerArn = analyzerArn
         self.id = id
         self.maxResults = maxResults
@@ -2675,8 +2891,7 @@ extension AccessAnalyzerClientTypes {
         public init(
             code: Swift.String? = nil,
             message: Swift.String? = nil
-        )
-        {
+        ) {
             self.code = code
             self.message = message
         }
@@ -2757,8 +2972,7 @@ extension AccessAnalyzerClientTypes {
             policyUpdatedAt: Foundation.Date? = nil,
             recommendedAction: AccessAnalyzerClientTypes.RecommendedRemediationAction? = nil,
             recommendedPolicy: Swift.String? = nil
-        )
-        {
+        ) {
             self.existingPolicyId = existingPolicyId
             self.policyUpdatedAt = policyUpdatedAt
             self.recommendedAction = recommendedAction
@@ -2840,8 +3054,7 @@ public struct GetFindingRecommendationOutput: Swift.Sendable {
         resourceArn: Swift.String? = nil,
         startedAt: Foundation.Date? = nil,
         status: AccessAnalyzerClientTypes.Status? = nil
-    )
-    {
+    ) {
         self.completedAt = completedAt
         self.error = error
         self.nextToken = nextToken
@@ -2850,6 +3063,220 @@ public struct GetFindingRecommendationOutput: Swift.Sendable {
         self.resourceArn = resourceArn
         self.startedAt = startedAt
         self.status = status
+    }
+}
+
+public struct GetFindingsStatisticsInput: Swift.Sendable {
+    /// The [ARN of the analyzer](https://docs.aws.amazon.com/IAM/latest/UserGuide/access-analyzer-getting-started.html#permission-resources) used to generate the statistics.
+    /// This member is required.
+    public var analyzerArn: Swift.String?
+
+    public init(
+        analyzerArn: Swift.String? = nil
+    ) {
+        self.analyzerArn = analyzerArn
+    }
+}
+
+extension AccessAnalyzerClientTypes {
+
+    /// Contains information about the total number of active cross-account and public findings for a resource type of an external access analyzer.
+    public struct ResourceTypeDetails: Swift.Sendable {
+        /// The total number of active cross-account findings for the resource type.
+        public var totalActiveCrossAccount: Swift.Int?
+        /// The total number of active errors for the resource type.
+        public var totalActiveErrors: Swift.Int?
+        /// The total number of active public findings for the resource type.
+        public var totalActivePublic: Swift.Int?
+
+        public init(
+            totalActiveCrossAccount: Swift.Int? = nil,
+            totalActiveErrors: Swift.Int? = nil,
+            totalActivePublic: Swift.Int? = nil
+        ) {
+            self.totalActiveCrossAccount = totalActiveCrossAccount
+            self.totalActiveErrors = totalActiveErrors
+            self.totalActivePublic = totalActivePublic
+        }
+    }
+}
+
+extension AccessAnalyzerClientTypes {
+
+    /// Provides aggregate statistics about the findings for the specified external access analyzer.
+    public struct ExternalAccessFindingsStatistics: Swift.Sendable {
+        /// The total number of active cross-account and public findings for each resource type of the specified external access analyzer.
+        public var resourceTypeStatistics: [Swift.String: AccessAnalyzerClientTypes.ResourceTypeDetails]?
+        /// The number of active findings for the specified external access analyzer.
+        public var totalActiveFindings: Swift.Int?
+        /// The number of archived findings for the specified external access analyzer.
+        public var totalArchivedFindings: Swift.Int?
+        /// The number of resolved findings for the specified external access analyzer.
+        public var totalResolvedFindings: Swift.Int?
+
+        public init(
+            resourceTypeStatistics: [Swift.String: AccessAnalyzerClientTypes.ResourceTypeDetails]? = nil,
+            totalActiveFindings: Swift.Int? = nil,
+            totalArchivedFindings: Swift.Int? = nil,
+            totalResolvedFindings: Swift.Int? = nil
+        ) {
+            self.resourceTypeStatistics = resourceTypeStatistics
+            self.totalActiveFindings = totalActiveFindings
+            self.totalArchivedFindings = totalArchivedFindings
+            self.totalResolvedFindings = totalResolvedFindings
+        }
+    }
+}
+
+extension AccessAnalyzerClientTypes {
+
+    /// Contains information about the total number of active, archived, and resolved findings for a resource type of an internal access analyzer.
+    public struct InternalAccessResourceTypeDetails: Swift.Sendable {
+        /// The total number of active findings for the resource type in the internal access analyzer.
+        public var totalActiveFindings: Swift.Int?
+        /// The total number of archived findings for the resource type in the internal access analyzer.
+        public var totalArchivedFindings: Swift.Int?
+        /// The total number of resolved findings for the resource type in the internal access analyzer.
+        public var totalResolvedFindings: Swift.Int?
+
+        public init(
+            totalActiveFindings: Swift.Int? = nil,
+            totalArchivedFindings: Swift.Int? = nil,
+            totalResolvedFindings: Swift.Int? = nil
+        ) {
+            self.totalActiveFindings = totalActiveFindings
+            self.totalArchivedFindings = totalArchivedFindings
+            self.totalResolvedFindings = totalResolvedFindings
+        }
+    }
+}
+
+extension AccessAnalyzerClientTypes {
+
+    /// Provides aggregate statistics about the findings for the specified internal access analyzer. This includes counts of active, archived, and resolved findings.
+    public struct InternalAccessFindingsStatistics: Swift.Sendable {
+        /// The total number of active findings for each resource type of the specified internal access analyzer.
+        public var resourceTypeStatistics: [Swift.String: AccessAnalyzerClientTypes.InternalAccessResourceTypeDetails]?
+        /// The number of active findings for the specified internal access analyzer.
+        public var totalActiveFindings: Swift.Int?
+        /// The number of archived findings for the specified internal access analyzer.
+        public var totalArchivedFindings: Swift.Int?
+        /// The number of resolved findings for the specified internal access analyzer.
+        public var totalResolvedFindings: Swift.Int?
+
+        public init(
+            resourceTypeStatistics: [Swift.String: AccessAnalyzerClientTypes.InternalAccessResourceTypeDetails]? = nil,
+            totalActiveFindings: Swift.Int? = nil,
+            totalArchivedFindings: Swift.Int? = nil,
+            totalResolvedFindings: Swift.Int? = nil
+        ) {
+            self.resourceTypeStatistics = resourceTypeStatistics
+            self.totalActiveFindings = totalActiveFindings
+            self.totalArchivedFindings = totalArchivedFindings
+            self.totalResolvedFindings = totalResolvedFindings
+        }
+    }
+}
+
+extension AccessAnalyzerClientTypes {
+
+    /// Contains information about the findings for an Amazon Web Services account in an organization unused access analyzer.
+    public struct FindingAggregationAccountDetails: Swift.Sendable {
+        /// The ID of the Amazon Web Services account for which unused access finding details are provided.
+        public var account: Swift.String?
+        /// Provides the number of active findings for each type of unused access for the specified Amazon Web Services account.
+        public var details: [Swift.String: Swift.Int]?
+        /// The number of active unused access findings for the specified Amazon Web Services account.
+        public var numberOfActiveFindings: Swift.Int?
+
+        public init(
+            account: Swift.String? = nil,
+            details: [Swift.String: Swift.Int]? = nil,
+            numberOfActiveFindings: Swift.Int? = nil
+        ) {
+            self.account = account
+            self.details = details
+            self.numberOfActiveFindings = numberOfActiveFindings
+        }
+    }
+}
+
+extension AccessAnalyzerClientTypes {
+
+    /// Contains information about the total number of findings for a type of unused access.
+    public struct UnusedAccessTypeStatistics: Swift.Sendable {
+        /// The total number of findings for the specified unused access type.
+        public var total: Swift.Int?
+        /// The type of unused access.
+        public var unusedAccessType: Swift.String?
+
+        public init(
+            total: Swift.Int? = nil,
+            unusedAccessType: Swift.String? = nil
+        ) {
+            self.total = total
+            self.unusedAccessType = unusedAccessType
+        }
+    }
+}
+
+extension AccessAnalyzerClientTypes {
+
+    /// Provides aggregate statistics about the findings for the specified unused access analyzer.
+    public struct UnusedAccessFindingsStatistics: Swift.Sendable {
+        /// A list of one to ten Amazon Web Services accounts that have the most active findings for the unused access analyzer.
+        public var topAccounts: [AccessAnalyzerClientTypes.FindingAggregationAccountDetails]?
+        /// The total number of active findings for the unused access analyzer.
+        public var totalActiveFindings: Swift.Int?
+        /// The total number of archived findings for the unused access analyzer.
+        public var totalArchivedFindings: Swift.Int?
+        /// The total number of resolved findings for the unused access analyzer.
+        public var totalResolvedFindings: Swift.Int?
+        /// A list of details about the total number of findings for each type of unused access for the analyzer.
+        public var unusedAccessTypeStatistics: [AccessAnalyzerClientTypes.UnusedAccessTypeStatistics]?
+
+        public init(
+            topAccounts: [AccessAnalyzerClientTypes.FindingAggregationAccountDetails]? = nil,
+            totalActiveFindings: Swift.Int? = nil,
+            totalArchivedFindings: Swift.Int? = nil,
+            totalResolvedFindings: Swift.Int? = nil,
+            unusedAccessTypeStatistics: [AccessAnalyzerClientTypes.UnusedAccessTypeStatistics]? = nil
+        ) {
+            self.topAccounts = topAccounts
+            self.totalActiveFindings = totalActiveFindings
+            self.totalArchivedFindings = totalArchivedFindings
+            self.totalResolvedFindings = totalResolvedFindings
+            self.unusedAccessTypeStatistics = unusedAccessTypeStatistics
+        }
+    }
+}
+
+extension AccessAnalyzerClientTypes {
+
+    /// Contains information about the aggregate statistics for an external or unused access analyzer. Only one parameter can be used in a FindingsStatistics object.
+    public enum FindingsStatistics: Swift.Sendable {
+        /// The aggregate statistics for an external access analyzer.
+        case externalaccessfindingsstatistics(AccessAnalyzerClientTypes.ExternalAccessFindingsStatistics)
+        /// The aggregate statistics for an internal access analyzer. This includes information about active, archived, and resolved findings related to internal access within your Amazon Web Services organization or account.
+        case internalaccessfindingsstatistics(AccessAnalyzerClientTypes.InternalAccessFindingsStatistics)
+        /// The aggregate statistics for an unused access analyzer.
+        case unusedaccessfindingsstatistics(AccessAnalyzerClientTypes.UnusedAccessFindingsStatistics)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+public struct GetFindingsStatisticsOutput: Swift.Sendable {
+    /// A group of external access or unused access findings statistics.
+    public var findingsStatistics: [AccessAnalyzerClientTypes.FindingsStatistics]?
+    /// The time at which the retrieval of the findings statistics was last updated. If the findings statistics have not been previously retrieved for the specified analyzer, this field will not be populated.
+    public var lastUpdatedAt: Foundation.Date?
+
+    public init(
+        findingsStatistics: [AccessAnalyzerClientTypes.FindingsStatistics]? = nil,
+        lastUpdatedAt: Foundation.Date? = nil
+    ) {
+        self.findingsStatistics = findingsStatistics
+        self.lastUpdatedAt = lastUpdatedAt
     }
 }
 
@@ -2870,8 +3297,7 @@ public struct GetFindingV2Input: Swift.Sendable {
         id: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.analyzerArn = analyzerArn
         self.id = id
         self.maxResults = maxResults
@@ -2892,6 +3318,16 @@ extension AccessAnalyzerClientTypes {
         public var isPublic: Swift.Bool?
         /// The external principal that has access to a resource within the zone of trust.
         public var principal: [Swift.String: Swift.String]?
+        /// The type of restriction applied to the finding by the resource owner with an Organizations resource control policy (RCP).
+        ///
+        /// * APPLICABLE: There is an RCP present in the organization but IAM Access Analyzer does not include it in the evaluation of effective permissions. For example, if s3:DeleteObject is blocked by the RCP and the restriction is APPLICABLE, then s3:DeleteObject would still be included in the list of actions for the finding.
+        ///
+        /// * FAILED_TO_EVALUATE_RCP: There was an error evaluating the RCP.
+        ///
+        /// * NOT_APPLICABLE: There was no RCP present in the organization, or there was no RCP applicable to the resource. For example, the resource being analyzed is an Amazon RDS snapshot and there is an RCP in the organization, but the RCP only impacts Amazon S3 buckets.
+        ///
+        /// * APPLIED: This restriction is not currently available for external access findings.
+        public var resourceControlPolicyRestriction: AccessAnalyzerClientTypes.ResourceControlPolicyRestriction?
         /// The sources of the external access finding. This indicates how the access that generated the finding is granted. It is populated for Amazon S3 bucket findings.
         public var sources: [AccessAnalyzerClientTypes.FindingSource]?
 
@@ -2900,13 +3336,170 @@ extension AccessAnalyzerClientTypes {
             condition: [Swift.String: Swift.String]? = nil,
             isPublic: Swift.Bool? = nil,
             principal: [Swift.String: Swift.String]? = nil,
+            resourceControlPolicyRestriction: AccessAnalyzerClientTypes.ResourceControlPolicyRestriction? = nil,
             sources: [AccessAnalyzerClientTypes.FindingSource]? = nil
-        )
-        {
+        ) {
             self.action = action
             self.condition = condition
             self.isPublic = isPublic
             self.principal = principal
+            self.resourceControlPolicyRestriction = resourceControlPolicyRestriction
+            self.sources = sources
+        }
+    }
+}
+
+extension AccessAnalyzerClientTypes {
+
+    public enum InternalAccessType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case intraAccount
+        case intraOrg
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [InternalAccessType] {
+            return [
+                .intraAccount,
+                .intraOrg
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .intraAccount: return "INTRA_ACCOUNT"
+            case .intraOrg: return "INTRA_ORG"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension AccessAnalyzerClientTypes {
+
+    public enum PrincipalType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case iamRole
+        case iamUser
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PrincipalType] {
+            return [
+                .iamRole,
+                .iamUser
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .iamRole: return "IAM_ROLE"
+            case .iamUser: return "IAM_USER"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension AccessAnalyzerClientTypes {
+
+    public enum ServiceControlPolicyRestriction: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case applicable
+        case applied
+        case failedToEvaluateScp
+        case notApplicable
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ServiceControlPolicyRestriction] {
+            return [
+                .applicable,
+                .applied,
+                .failedToEvaluateScp,
+                .notApplicable
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .applicable: return "APPLICABLE"
+            case .applied: return "APPLIED"
+            case .failedToEvaluateScp: return "FAILED_TO_EVALUATE_SCP"
+            case .notApplicable: return "NOT_APPLICABLE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension AccessAnalyzerClientTypes {
+
+    /// Contains information about an internal access finding. This includes details about the access that was identified within your Amazon Web Services organization or account.
+    public struct InternalAccessDetails: Swift.Sendable {
+        /// The type of internal access identified in the finding. This indicates how the access is granted within your Amazon Web Services environment.
+        public var accessType: AccessAnalyzerClientTypes.InternalAccessType?
+        /// The action in the analyzed policy statement that has internal access permission to use.
+        public var action: [Swift.String]?
+        /// The condition in the analyzed policy statement that resulted in an internal access finding.
+        public var condition: [Swift.String: Swift.String]?
+        /// The principal that has access to a resource within the internal environment.
+        public var principal: [Swift.String: Swift.String]?
+        /// The Amazon Web Services account ID that owns the principal identified in the internal access finding.
+        public var principalOwnerAccount: Swift.String?
+        /// The type of principal identified in the internal access finding, such as IAM role or IAM user.
+        public var principalType: AccessAnalyzerClientTypes.PrincipalType?
+        /// The type of restriction applied to the finding by the resource owner with an Organizations resource control policy (RCP).
+        ///
+        /// * APPLICABLE: There is an RCP present in the organization but IAM Access Analyzer does not include it in the evaluation of effective permissions. For example, if s3:DeleteObject is blocked by the RCP and the restriction is APPLICABLE, then s3:DeleteObject would still be included in the list of actions for the finding. Only applicable to internal access findings with the account as the zone of trust.
+        ///
+        /// * FAILED_TO_EVALUATE_RCP: There was an error evaluating the RCP.
+        ///
+        /// * NOT_APPLICABLE: There was no RCP present in the organization. For internal access findings with the account as the zone of trust, NOT_APPLICABLE could also indicate that there was no RCP applicable to the resource.
+        ///
+        /// * APPLIED: An RCP is present in the organization and IAM Access Analyzer included it in the evaluation of effective permissions. For example, if s3:DeleteObject is blocked by the RCP and the restriction is APPLIED, then s3:DeleteObject would not be included in the list of actions for the finding. Only applicable to internal access findings with the organization as the zone of trust.
+        public var resourceControlPolicyRestriction: AccessAnalyzerClientTypes.ResourceControlPolicyRestriction?
+        /// The type of restriction applied to the finding by an Organizations service control policy (SCP).
+        ///
+        /// * APPLICABLE: There is an SCP present in the organization but IAM Access Analyzer does not include it in the evaluation of effective permissions. Only applicable to internal access findings with the account as the zone of trust.
+        ///
+        /// * FAILED_TO_EVALUATE_SCP: There was an error evaluating the SCP.
+        ///
+        /// * NOT_APPLICABLE: There was no SCP present in the organization. For internal access findings with the account as the zone of trust, NOT_APPLICABLE could also indicate that there was no SCP applicable to the principal.
+        ///
+        /// * APPLIED: An SCP is present in the organization and IAM Access Analyzer included it in the evaluation of effective permissions. Only applicable to internal access findings with the organization as the zone of trust.
+        public var serviceControlPolicyRestriction: AccessAnalyzerClientTypes.ServiceControlPolicyRestriction?
+        /// The sources of the internal access finding. This indicates how the access that generated the finding is granted within your Amazon Web Services environment.
+        public var sources: [AccessAnalyzerClientTypes.FindingSource]?
+
+        public init(
+            accessType: AccessAnalyzerClientTypes.InternalAccessType? = nil,
+            action: [Swift.String]? = nil,
+            condition: [Swift.String: Swift.String]? = nil,
+            principal: [Swift.String: Swift.String]? = nil,
+            principalOwnerAccount: Swift.String? = nil,
+            principalType: AccessAnalyzerClientTypes.PrincipalType? = nil,
+            resourceControlPolicyRestriction: AccessAnalyzerClientTypes.ResourceControlPolicyRestriction? = nil,
+            serviceControlPolicyRestriction: AccessAnalyzerClientTypes.ServiceControlPolicyRestriction? = nil,
+            sources: [AccessAnalyzerClientTypes.FindingSource]? = nil
+        ) {
+            self.accessType = accessType
+            self.action = action
+            self.condition = condition
+            self.principal = principal
+            self.principalOwnerAccount = principalOwnerAccount
+            self.principalType = principalType
+            self.resourceControlPolicyRestriction = resourceControlPolicyRestriction
+            self.serviceControlPolicyRestriction = serviceControlPolicyRestriction
             self.sources = sources
         }
     }
@@ -2921,8 +3514,7 @@ extension AccessAnalyzerClientTypes {
 
         public init(
             lastAccessed: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.lastAccessed = lastAccessed
         }
     }
@@ -2941,8 +3533,7 @@ extension AccessAnalyzerClientTypes {
         public init(
             accessKeyId: Swift.String? = nil,
             lastAccessed: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.accessKeyId = accessKeyId
             self.lastAccessed = lastAccessed
         }
@@ -2958,8 +3549,7 @@ extension AccessAnalyzerClientTypes {
 
         public init(
             lastAccessed: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.lastAccessed = lastAccessed
         }
     }
@@ -2978,8 +3568,7 @@ extension AccessAnalyzerClientTypes {
         public init(
             action: Swift.String? = nil,
             lastAccessed: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.action = action
             self.lastAccessed = lastAccessed
         }
@@ -3002,8 +3591,7 @@ extension AccessAnalyzerClientTypes {
             actions: [AccessAnalyzerClientTypes.UnusedAction]? = nil,
             lastAccessed: Foundation.Date? = nil,
             serviceNamespace: Swift.String? = nil
-        )
-        {
+        ) {
             self.actions = actions
             self.lastAccessed = lastAccessed
             self.serviceNamespace = serviceNamespace
@@ -3015,6 +3603,8 @@ extension AccessAnalyzerClientTypes {
 
     /// Contains information about an external access or unused access finding. Only one parameter can be used in a FindingDetails object.
     public enum FindingDetails: Swift.Sendable {
+        /// The details for an internal access analyzer finding. This contains information about access patterns identified within your Amazon Web Services organization or account.
+        case internalaccessdetails(AccessAnalyzerClientTypes.InternalAccessDetails)
         /// The details for an external access analyzer finding.
         case externalaccessdetails(AccessAnalyzerClientTypes.ExternalAccessDetails)
         /// The details for an unused access analyzer finding with an unused permission finding type.
@@ -3033,6 +3623,7 @@ extension AccessAnalyzerClientTypes {
 
     public enum FindingType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case externalAccess
+        case internalAccess
         case unusedIamRole
         case unusedIamUserAccessKey
         case unusedIamUserPassword
@@ -3042,6 +3633,7 @@ extension AccessAnalyzerClientTypes {
         public static var allCases: [FindingType] {
             return [
                 .externalAccess,
+                .internalAccess,
                 .unusedIamRole,
                 .unusedIamUserAccessKey,
                 .unusedIamUserPassword,
@@ -3057,6 +3649,7 @@ extension AccessAnalyzerClientTypes {
         public var rawValue: Swift.String {
             switch self {
             case .externalAccess: return "ExternalAccess"
+            case .internalAccess: return "InternalAccess"
             case .unusedIamRole: return "UnusedIAMRole"
             case .unusedIamUserAccessKey: return "UnusedIAMUserAccessKey"
             case .unusedIamUserPassword: return "UnusedIAMUserPassword"
@@ -3079,7 +3672,7 @@ public struct GetFindingV2Output: Swift.Sendable {
     /// A localized message that explains the finding and provides guidance on how to address it.
     /// This member is required.
     public var findingDetails: [AccessAnalyzerClientTypes.FindingDetails]?
-    /// The type of the finding. For external access analyzers, the type is ExternalAccess. For unused access analyzers, the type can be UnusedIAMRole, UnusedIAMUserAccessKey, UnusedIAMUserPassword, or UnusedPermission.
+    /// The type of the finding. For external access analyzers, the type is ExternalAccess. For unused access analyzers, the type can be UnusedIAMRole, UnusedIAMUserAccessKey, UnusedIAMUserPassword, or UnusedPermission. For internal access analyzers, the type is InternalAccess.
     public var findingType: AccessAnalyzerClientTypes.FindingType?
     /// The ID of the finding to retrieve.
     /// This member is required.
@@ -3114,8 +3707,7 @@ public struct GetFindingV2Output: Swift.Sendable {
         resourceType: AccessAnalyzerClientTypes.ResourceType? = nil,
         status: AccessAnalyzerClientTypes.FindingStatus? = nil,
         updatedAt: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.analyzedAt = analyzedAt
         self.createdAt = createdAt
         self.error = error
@@ -3144,8 +3736,7 @@ public struct GetGeneratedPolicyInput: Swift.Sendable {
         includeResourcePlaceholders: Swift.Bool? = nil,
         includeServiceLevelTemplate: Swift.Bool? = nil,
         jobId: Swift.String? = nil
-    )
-    {
+    ) {
         self.includeResourcePlaceholders = includeResourcePlaceholders
         self.includeServiceLevelTemplate = includeServiceLevelTemplate
         self.jobId = jobId
@@ -3162,8 +3753,7 @@ extension AccessAnalyzerClientTypes {
 
         public init(
             policy: Swift.String? = nil
-        )
-        {
+        ) {
             self.policy = policy
         }
     }
@@ -3185,8 +3775,7 @@ extension AccessAnalyzerClientTypes {
             allRegions: Swift.Bool? = nil,
             cloudTrailArn: Swift.String? = nil,
             regions: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.allRegions = allRegions
             self.cloudTrailArn = cloudTrailArn
             self.regions = regions
@@ -3212,8 +3801,7 @@ extension AccessAnalyzerClientTypes {
             endTime: Foundation.Date? = nil,
             startTime: Foundation.Date? = nil,
             trailProperties: [AccessAnalyzerClientTypes.TrailProperties]? = nil
-        )
-        {
+        ) {
             self.endTime = endTime
             self.startTime = startTime
             self.trailProperties = trailProperties
@@ -3237,8 +3825,7 @@ extension AccessAnalyzerClientTypes {
             cloudTrailProperties: AccessAnalyzerClientTypes.CloudTrailProperties? = nil,
             isComplete: Swift.Bool? = nil,
             principalArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.cloudTrailProperties = cloudTrailProperties
             self.isComplete = isComplete
             self.principalArn = principalArn
@@ -3259,8 +3846,7 @@ extension AccessAnalyzerClientTypes {
         public init(
             generatedPolicies: [AccessAnalyzerClientTypes.GeneratedPolicy]? = nil,
             properties: AccessAnalyzerClientTypes.GeneratedPolicyProperties? = nil
-        )
-        {
+        ) {
             self.generatedPolicies = generatedPolicies
             self.properties = properties
         }
@@ -3316,8 +3902,7 @@ extension AccessAnalyzerClientTypes {
         public init(
             code: AccessAnalyzerClientTypes.JobErrorCode? = nil,
             message: Swift.String? = nil
-        )
-        {
+        ) {
             self.code = code
             self.message = message
         }
@@ -3383,8 +3968,7 @@ extension AccessAnalyzerClientTypes {
             jobId: Swift.String? = nil,
             startedOn: Foundation.Date? = nil,
             status: AccessAnalyzerClientTypes.JobStatus? = nil
-        )
-        {
+        ) {
             self.completedOn = completedOn
             self.jobError = jobError
             self.jobId = jobId
@@ -3405,8 +3989,7 @@ public struct GetGeneratedPolicyOutput: Swift.Sendable {
     public init(
         generatedPolicyResult: AccessAnalyzerClientTypes.GeneratedPolicyResult? = nil,
         jobDetails: AccessAnalyzerClientTypes.JobDetails? = nil
-    )
-    {
+    ) {
         self.generatedPolicyResult = generatedPolicyResult
         self.jobDetails = jobDetails
     }
@@ -3432,8 +4015,7 @@ public struct ListAccessPreviewFindingsInput: Swift.Sendable {
         filter: [Swift.String: AccessAnalyzerClientTypes.Criterion]? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.accessPreviewId = accessPreviewId
         self.analyzerArn = analyzerArn
         self.filter = filter
@@ -3512,6 +4094,8 @@ extension AccessAnalyzerClientTypes {
         public var principal: [Swift.String: Swift.String]?
         /// The resource that an external principal has access to. This is the resource associated with the access preview.
         public var resource: Swift.String?
+        /// The type of restriction applied to the finding by the resource owner with an Organizations resource control policy (RCP).
+        public var resourceControlPolicyRestriction: AccessAnalyzerClientTypes.ResourceControlPolicyRestriction?
         /// The Amazon Web Services account ID that owns the resource. For most Amazon Web Services resources, the owning account is the account in which the resource was created.
         /// This member is required.
         public var resourceOwnerAccount: Swift.String?
@@ -3536,12 +4120,12 @@ extension AccessAnalyzerClientTypes {
             isPublic: Swift.Bool? = nil,
             principal: [Swift.String: Swift.String]? = nil,
             resource: Swift.String? = nil,
+            resourceControlPolicyRestriction: AccessAnalyzerClientTypes.ResourceControlPolicyRestriction? = nil,
             resourceOwnerAccount: Swift.String? = nil,
             resourceType: AccessAnalyzerClientTypes.ResourceType? = nil,
             sources: [AccessAnalyzerClientTypes.FindingSource]? = nil,
             status: AccessAnalyzerClientTypes.FindingStatus? = nil
-        )
-        {
+        ) {
             self.action = action
             self.changeType = changeType
             self.condition = condition
@@ -3553,6 +4137,7 @@ extension AccessAnalyzerClientTypes {
             self.isPublic = isPublic
             self.principal = principal
             self.resource = resource
+            self.resourceControlPolicyRestriction = resourceControlPolicyRestriction
             self.resourceOwnerAccount = resourceOwnerAccount
             self.resourceType = resourceType
             self.sources = sources
@@ -3571,8 +4156,7 @@ public struct ListAccessPreviewFindingsOutput: Swift.Sendable {
     public init(
         findings: [AccessAnalyzerClientTypes.AccessPreviewFinding]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.findings = findings
         self.nextToken = nextToken
     }
@@ -3591,8 +4175,7 @@ public struct ListAccessPreviewsInput: Swift.Sendable {
         analyzerArn: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.analyzerArn = analyzerArn
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -3630,8 +4213,7 @@ extension AccessAnalyzerClientTypes {
             id: Swift.String? = nil,
             status: AccessAnalyzerClientTypes.AccessPreviewStatus? = nil,
             statusReason: AccessAnalyzerClientTypes.AccessPreviewStatusReason? = nil
-        )
-        {
+        ) {
             self.analyzerArn = analyzerArn
             self.createdAt = createdAt
             self.id = id
@@ -3651,8 +4233,7 @@ public struct ListAccessPreviewsOutput: Swift.Sendable {
     public init(
         accessPreviews: [AccessAnalyzerClientTypes.AccessPreviewSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.accessPreviews = accessPreviews
         self.nextToken = nextToken
     }
@@ -3675,8 +4256,7 @@ public struct ListAnalyzedResourcesInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         resourceType: AccessAnalyzerClientTypes.ResourceType? = nil
-    )
-    {
+    ) {
         self.analyzerArn = analyzerArn
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -3702,8 +4282,7 @@ extension AccessAnalyzerClientTypes {
             resourceArn: Swift.String? = nil,
             resourceOwnerAccount: Swift.String? = nil,
             resourceType: AccessAnalyzerClientTypes.ResourceType? = nil
-        )
-        {
+        ) {
             self.resourceArn = resourceArn
             self.resourceOwnerAccount = resourceOwnerAccount
             self.resourceType = resourceType
@@ -3722,8 +4301,7 @@ public struct ListAnalyzedResourcesOutput: Swift.Sendable {
     public init(
         analyzedResources: [AccessAnalyzerClientTypes.AnalyzedResourceSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.analyzedResources = analyzedResources
         self.nextToken = nextToken
     }
@@ -3770,8 +4348,7 @@ extension AccessAnalyzerClientTypes {
         public init(
             attributeName: Swift.String? = nil,
             orderBy: AccessAnalyzerClientTypes.OrderBy? = nil
-        )
-        {
+        ) {
             self.attributeName = attributeName
             self.orderBy = orderBy
         }
@@ -3798,8 +4375,7 @@ public struct ListFindingsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         sort: AccessAnalyzerClientTypes.SortCriteria? = nil
-    )
-    {
+    ) {
         self.analyzerArn = analyzerArn
         self.filter = filter
         self.maxResults = maxResults
@@ -3834,6 +4410,8 @@ extension AccessAnalyzerClientTypes {
         public var principal: [Swift.String: Swift.String]?
         /// The resource that the external principal has access to.
         public var resource: Swift.String?
+        /// The type of restriction applied to the finding by the resource owner with an Organizations resource control policy (RCP).
+        public var resourceControlPolicyRestriction: AccessAnalyzerClientTypes.ResourceControlPolicyRestriction?
         /// The Amazon Web Services account ID that owns the resource.
         /// This member is required.
         public var resourceOwnerAccount: Swift.String?
@@ -3859,13 +4437,13 @@ extension AccessAnalyzerClientTypes {
             isPublic: Swift.Bool? = nil,
             principal: [Swift.String: Swift.String]? = nil,
             resource: Swift.String? = nil,
+            resourceControlPolicyRestriction: AccessAnalyzerClientTypes.ResourceControlPolicyRestriction? = nil,
             resourceOwnerAccount: Swift.String? = nil,
             resourceType: AccessAnalyzerClientTypes.ResourceType? = nil,
             sources: [AccessAnalyzerClientTypes.FindingSource]? = nil,
             status: AccessAnalyzerClientTypes.FindingStatus? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.action = action
             self.analyzedAt = analyzedAt
             self.condition = condition
@@ -3875,6 +4453,7 @@ extension AccessAnalyzerClientTypes {
             self.isPublic = isPublic
             self.principal = principal
             self.resource = resource
+            self.resourceControlPolicyRestriction = resourceControlPolicyRestriction
             self.resourceOwnerAccount = resourceOwnerAccount
             self.resourceType = resourceType
             self.sources = sources
@@ -3895,8 +4474,7 @@ public struct ListFindingsOutput: Swift.Sendable {
     public init(
         findings: [AccessAnalyzerClientTypes.FindingSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.findings = findings
         self.nextToken = nextToken
     }
@@ -3921,8 +4499,7 @@ public struct ListFindingsV2Input: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         sort: AccessAnalyzerClientTypes.SortCriteria? = nil
-    )
-    {
+    ) {
         self.analyzerArn = analyzerArn
         self.filter = filter
         self.maxResults = maxResults
@@ -3943,7 +4520,7 @@ extension AccessAnalyzerClientTypes {
         public var createdAt: Foundation.Date?
         /// The error that resulted in an Error finding.
         public var error: Swift.String?
-        /// The type of the external access or unused access finding.
+        /// The type of the access finding. For external access analyzers, the type is ExternalAccess. For unused access analyzers, the type can be UnusedIAMRole, UnusedIAMUserAccessKey, UnusedIAMUserPassword, or UnusedPermission. For internal access analyzers, the type is InternalAccess.
         public var findingType: AccessAnalyzerClientTypes.FindingType?
         /// The ID of the finding.
         /// This member is required.
@@ -3974,8 +4551,7 @@ extension AccessAnalyzerClientTypes {
             resourceType: AccessAnalyzerClientTypes.ResourceType? = nil,
             status: AccessAnalyzerClientTypes.FindingStatus? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.analyzedAt = analyzedAt
             self.createdAt = createdAt
             self.error = error
@@ -4000,8 +4576,7 @@ public struct ListFindingsV2Output: Swift.Sendable {
     public init(
         findings: [AccessAnalyzerClientTypes.FindingSummaryV2]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.findings = findings
         self.nextToken = nextToken
     }
@@ -4019,8 +4594,7 @@ public struct ListPolicyGenerationsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         principalArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.principalArn = principalArn
@@ -4052,8 +4626,7 @@ extension AccessAnalyzerClientTypes {
             principalArn: Swift.String? = nil,
             startedOn: Foundation.Date? = nil,
             status: AccessAnalyzerClientTypes.JobStatus? = nil
-        )
-        {
+        ) {
             self.completedOn = completedOn
             self.jobId = jobId
             self.principalArn = principalArn
@@ -4073,8 +4646,7 @@ public struct ListPolicyGenerationsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         policyGenerations: [AccessAnalyzerClientTypes.PolicyGeneration]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.policyGenerations = policyGenerations
     }
@@ -4088,8 +4660,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -4101,8 +4672,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -4123,8 +4693,7 @@ extension AccessAnalyzerClientTypes {
             allRegions: Swift.Bool? = nil,
             cloudTrailArn: Swift.String? = nil,
             regions: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.allRegions = allRegions
             self.cloudTrailArn = cloudTrailArn
             self.regions = regions
@@ -4153,8 +4722,7 @@ extension AccessAnalyzerClientTypes {
             endTime: Foundation.Date? = nil,
             startTime: Foundation.Date? = nil,
             trails: [AccessAnalyzerClientTypes.Trail]? = nil
-        )
-        {
+        ) {
             self.accessRole = accessRole
             self.endTime = endTime
             self.startTime = startTime
@@ -4173,8 +4741,7 @@ extension AccessAnalyzerClientTypes {
 
         public init(
             principalArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.principalArn = principalArn
         }
     }
@@ -4193,8 +4760,7 @@ public struct StartPolicyGenerationInput: Swift.Sendable {
         clientToken: Swift.String? = nil,
         cloudTrailDetails: AccessAnalyzerClientTypes.CloudTrailDetails? = nil,
         policyGenerationDetails: AccessAnalyzerClientTypes.PolicyGenerationDetails? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.cloudTrailDetails = cloudTrailDetails
         self.policyGenerationDetails = policyGenerationDetails
@@ -4208,8 +4774,7 @@ public struct StartPolicyGenerationOutput: Swift.Sendable {
 
     public init(
         jobId: Swift.String? = nil
-    )
-    {
+    ) {
         self.jobId = jobId
     }
 }
@@ -4229,8 +4794,7 @@ public struct StartResourceScanInput: Swift.Sendable {
         analyzerArn: Swift.String? = nil,
         resourceArn: Swift.String? = nil,
         resourceOwnerAccount: Swift.String? = nil
-    )
-    {
+    ) {
         self.analyzerArn = analyzerArn
         self.resourceArn = resourceArn
         self.resourceOwnerAccount = resourceOwnerAccount
@@ -4249,8 +4813,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -4274,8 +4837,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -4337,8 +4899,7 @@ public struct UpdateFindingsInput: Swift.Sendable {
         ids: [Swift.String]? = nil,
         resourceArn: Swift.String? = nil,
         status: AccessAnalyzerClientTypes.FindingStatusUpdate? = nil
-    )
-    {
+    ) {
         self.analyzerArn = analyzerArn
         self.clientToken = clientToken
         self.ids = ids
@@ -4404,6 +4965,7 @@ extension AccessAnalyzerClientTypes {
 
     public enum PolicyType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case identityPolicy
+        case resourceControlPolicy
         case resourcePolicy
         case serviceControlPolicy
         case sdkUnknown(Swift.String)
@@ -4411,6 +4973,7 @@ extension AccessAnalyzerClientTypes {
         public static var allCases: [PolicyType] {
             return [
                 .identityPolicy,
+                .resourceControlPolicy,
                 .resourcePolicy,
                 .serviceControlPolicy
             ]
@@ -4424,6 +4987,7 @@ extension AccessAnalyzerClientTypes {
         public var rawValue: Swift.String {
             switch self {
             case .identityPolicy: return "IDENTITY_POLICY"
+            case .resourceControlPolicy: return "RESOURCE_CONTROL_POLICY"
             case .resourcePolicy: return "RESOURCE_POLICY"
             case .serviceControlPolicy: return "SERVICE_CONTROL_POLICY"
             case let .sdkUnknown(s): return s
@@ -4496,8 +5060,7 @@ public struct ValidatePolicyInput: Swift.Sendable {
         policyDocument: Swift.String? = nil,
         policyType: AccessAnalyzerClientTypes.PolicyType? = nil,
         validatePolicyResourceType: AccessAnalyzerClientTypes.ValidatePolicyResourceType? = nil
-    )
-    {
+    ) {
         self.locale = locale
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -4556,8 +5119,7 @@ extension AccessAnalyzerClientTypes {
         public init(
             length: Swift.Int? = nil,
             start: Swift.Int? = nil
-        )
-        {
+        ) {
             self.length = length
             self.start = start
         }
@@ -4598,8 +5160,7 @@ extension AccessAnalyzerClientTypes {
             column: Swift.Int? = nil,
             line: Swift.Int? = nil,
             offset: Swift.Int? = nil
-        )
-        {
+        ) {
             self.column = column
             self.line = line
             self.offset = offset
@@ -4621,8 +5182,7 @@ extension AccessAnalyzerClientTypes {
         public init(
             end: AccessAnalyzerClientTypes.Position? = nil,
             start: AccessAnalyzerClientTypes.Position? = nil
-        )
-        {
+        ) {
             self.end = end
             self.start = start
         }
@@ -4643,8 +5203,7 @@ extension AccessAnalyzerClientTypes {
         public init(
             path: [AccessAnalyzerClientTypes.PathElement]? = nil,
             span: AccessAnalyzerClientTypes.Span? = nil
-        )
-        {
+        ) {
             self.path = path
             self.span = span
         }
@@ -4677,8 +5236,7 @@ extension AccessAnalyzerClientTypes {
             issueCode: Swift.String? = nil,
             learnMoreLink: Swift.String? = nil,
             locations: [AccessAnalyzerClientTypes.Location]? = nil
-        )
-        {
+        ) {
             self.findingDetails = findingDetails
             self.findingType = findingType
             self.issueCode = issueCode
@@ -4698,8 +5256,7 @@ public struct ValidatePolicyOutput: Swift.Sendable {
     public init(
         findings: [AccessAnalyzerClientTypes.ValidatePolicyFinding]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.findings = findings
         self.nextToken = nextToken
     }
@@ -4767,6 +5324,13 @@ extension CreateArchiveRuleInput {
     }
 }
 
+extension CreateServiceLinkedAnalyzerInput {
+
+    static func urlPathProvider(_ value: CreateServiceLinkedAnalyzerInput) -> Swift.String? {
+        return "/service-linked-analyzer"
+    }
+}
+
 extension DeleteAnalyzerInput {
 
     static func urlPathProvider(_ value: DeleteAnalyzerInput) -> Swift.String? {
@@ -4805,6 +5369,28 @@ extension DeleteArchiveRuleInput {
 extension DeleteArchiveRuleInput {
 
     static func queryItemProvider(_ value: DeleteArchiveRuleInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let clientToken = value.clientToken {
+            let clientTokenQueryItem = Smithy.URIQueryItem(name: "clientToken".urlPercentEncoding(), value: Swift.String(clientToken).urlPercentEncoding())
+            items.append(clientTokenQueryItem)
+        }
+        return items
+    }
+}
+
+extension DeleteServiceLinkedAnalyzerInput {
+
+    static func urlPathProvider(_ value: DeleteServiceLinkedAnalyzerInput) -> Swift.String? {
+        guard let analyzerName = value.analyzerName else {
+            return nil
+        }
+        return "/service-linked-analyzer/\(analyzerName.urlPercentEncoding())"
+    }
+}
+
+extension DeleteServiceLinkedAnalyzerInput {
+
+    static func queryItemProvider(_ value: DeleteServiceLinkedAnalyzerInput) throws -> [Smithy.URIQueryItem] {
         var items = [Smithy.URIQueryItem]()
         if let clientToken = value.clientToken {
             let clientTokenQueryItem = Smithy.URIQueryItem(name: "clientToken".urlPercentEncoding(), value: Swift.String(clientToken).urlPercentEncoding())
@@ -4965,6 +5551,13 @@ extension GetFindingRecommendationInput {
         let analyzerArnQueryItem = Smithy.URIQueryItem(name: "analyzerArn".urlPercentEncoding(), value: Swift.String(analyzerArn).urlPercentEncoding())
         items.append(analyzerArnQueryItem)
         return items
+    }
+}
+
+extension GetFindingsStatisticsInput {
+
+    static func urlPathProvider(_ value: GetFindingsStatisticsInput) -> Swift.String? {
+        return "/analyzer/findings/statistics"
     }
 }
 
@@ -5226,6 +5819,16 @@ extension UntagResourceInput {
     }
 }
 
+extension UpdateAnalyzerInput {
+
+    static func urlPathProvider(_ value: UpdateAnalyzerInput) -> Swift.String? {
+        guard let analyzerName = value.analyzerName else {
+            return nil
+        }
+        return "/analyzer/\(analyzerName.urlPercentEncoding())"
+    }
+}
+
 extension UpdateArchiveRuleInput {
 
     static func urlPathProvider(_ value: UpdateArchiveRuleInput) -> Swift.String? {
@@ -5341,6 +5944,25 @@ extension CreateArchiveRuleInput {
     }
 }
 
+extension CreateServiceLinkedAnalyzerInput {
+
+    static func write(value: CreateServiceLinkedAnalyzerInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["archiveRules"].writeList(value.archiveRules, memberWritingClosure: AccessAnalyzerClientTypes.InlineArchiveRule.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["clientToken"].write(value.clientToken)
+        try writer["configuration"].write(value.configuration, with: AccessAnalyzerClientTypes.AnalyzerConfiguration.write(value:to:))
+        try writer["type"].write(value.type)
+    }
+}
+
+extension GetFindingsStatisticsInput {
+
+    static func write(value: GetFindingsStatisticsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["analyzerArn"].write(value.analyzerArn)
+    }
+}
+
 extension ListAccessPreviewFindingsInput {
 
     static func write(value: ListAccessPreviewFindingsInput?, to writer: SmithyJSON.Writer) throws {
@@ -5412,6 +6034,14 @@ extension TagResourceInput {
     static func write(value: TagResourceInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension UpdateAnalyzerInput {
+
+    static func write(value: UpdateAnalyzerInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["configuration"].write(value.configuration, with: AccessAnalyzerClientTypes.AnalyzerConfiguration.write(value:to:))
     }
 }
 
@@ -5534,6 +6164,18 @@ extension CreateArchiveRuleOutput {
     }
 }
 
+extension CreateServiceLinkedAnalyzerOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateServiceLinkedAnalyzerOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateServiceLinkedAnalyzerOutput()
+        value.arn = try reader["arn"].readIfPresent()
+        return value
+    }
+}
+
 extension DeleteAnalyzerOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteAnalyzerOutput {
@@ -5545,6 +6187,13 @@ extension DeleteArchiveRuleOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteArchiveRuleOutput {
         return DeleteArchiveRuleOutput()
+    }
+}
+
+extension DeleteServiceLinkedAnalyzerOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteServiceLinkedAnalyzerOutput {
+        return DeleteServiceLinkedAnalyzerOutput()
     }
 }
 
@@ -5630,6 +6279,19 @@ extension GetFindingRecommendationOutput {
         value.resourceArn = try reader["resourceArn"].readIfPresent() ?? ""
         value.startedAt = try reader["startedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension GetFindingsStatisticsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetFindingsStatisticsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetFindingsStatisticsOutput()
+        value.findingsStatistics = try reader["findingsStatistics"].readListIfPresent(memberReadingClosure: AccessAnalyzerClientTypes.FindingsStatistics.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.lastUpdatedAt = try reader["lastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         return value
     }
 }
@@ -5819,6 +6481,18 @@ extension UntagResourceOutput {
     }
 }
 
+extension UpdateAnalyzerOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateAnalyzerOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UpdateAnalyzerOutput()
+        value.configuration = try reader["configuration"].readIfPresent(with: AccessAnalyzerClientTypes.AnalyzerConfiguration.read(from:))
+        return value
+    }
+}
+
 extension UpdateArchiveRuleOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateArchiveRuleOutput {
@@ -5851,7 +6525,7 @@ enum ApplyArchiveRuleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5869,7 +6543,7 @@ enum CancelPolicyGenerationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5886,7 +6560,7 @@ enum CheckAccessNotGrantedOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5905,7 +6579,7 @@ enum CheckNoNewAccessOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5924,7 +6598,7 @@ enum CheckNoPublicAccessOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5943,7 +6617,7 @@ enum CreateAccessPreviewOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5963,7 +6637,7 @@ enum CreateAnalyzerOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5982,7 +6656,7 @@ enum CreateArchiveRuleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5997,12 +6671,31 @@ enum CreateArchiveRuleOutputError {
     }
 }
 
+enum CreateServiceLinkedAnalyzerOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum DeleteAnalyzerOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6020,10 +6713,29 @@ enum DeleteArchiveRuleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteServiceLinkedAnalyzerOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
@@ -6038,7 +6750,7 @@ enum GenerateFindingRecommendationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6055,7 +6767,7 @@ enum GetAccessPreviewOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6073,7 +6785,7 @@ enum GetAnalyzedResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6091,7 +6803,7 @@ enum GetAnalyzerOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6109,7 +6821,7 @@ enum GetArchiveRuleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6127,7 +6839,7 @@ enum GetFindingOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6145,7 +6857,25 @@ enum GetFindingRecommendationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetFindingsStatisticsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6163,7 +6893,7 @@ enum GetFindingV2OutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6181,7 +6911,7 @@ enum GetGeneratedPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6198,7 +6928,7 @@ enum ListAccessPreviewFindingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6217,7 +6947,7 @@ enum ListAccessPreviewsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6235,7 +6965,7 @@ enum ListAnalyzedResourcesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6253,7 +6983,7 @@ enum ListAnalyzersOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6270,7 +7000,7 @@ enum ListArchiveRulesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6287,7 +7017,7 @@ enum ListFindingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6305,7 +7035,7 @@ enum ListFindingsV2OutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6323,7 +7053,7 @@ enum ListPolicyGenerationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6340,7 +7070,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6358,7 +7088,7 @@ enum StartPolicyGenerationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6377,7 +7107,7 @@ enum StartResourceScanOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6395,7 +7125,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6413,10 +7143,29 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum UpdateAnalyzerOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
@@ -6431,7 +7180,7 @@ enum UpdateArchiveRuleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6449,7 +7198,7 @@ enum UpdateFindingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6467,7 +7216,7 @@ enum ValidatePolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -6481,7 +7230,7 @@ enum ValidatePolicyOutputError {
 
 extension AccessDeniedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
         let reader = baseError.errorBodyReader
         var value = AccessDeniedException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -6492,56 +7241,9 @@ extension AccessDeniedException {
     }
 }
 
-extension ValidationException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
-        let reader = baseError.errorBodyReader
-        var value = ValidationException()
-        value.properties.fieldList = try reader["fieldList"].readListIfPresent(memberReadingClosure: AccessAnalyzerClientTypes.ValidationExceptionField.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.properties.reason = try reader["reason"].readIfPresent() ?? .sdkUnknown("")
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ResourceNotFoundException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
-        let reader = baseError.errorBodyReader
-        var value = ResourceNotFoundException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.properties.resourceId = try reader["resourceId"].readIfPresent() ?? ""
-        value.properties.resourceType = try reader["resourceType"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ThrottlingException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
-        let reader = baseError.errorBodyReader
-        let httpResponse = baseError.httpResponse
-        var value = ThrottlingException()
-        if let retryAfterSecondsHeaderValue = httpResponse.headers.value(for: "Retry-After") {
-            value.properties.retryAfterSeconds = Swift.Int(retryAfterSecondsHeaderValue) ?? 0
-        }
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension InternalServerException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
         let reader = baseError.errorBodyReader
         let httpResponse = baseError.httpResponse
         var value = InternalServerException()
@@ -6556,9 +7258,56 @@ extension InternalServerException {
     }
 }
 
+extension ResourceNotFoundException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+        let reader = baseError.errorBodyReader
+        var value = ResourceNotFoundException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.properties.resourceId = try reader["resourceId"].readIfPresent() ?? ""
+        value.properties.resourceType = try reader["resourceType"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ThrottlingException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
+        let reader = baseError.errorBodyReader
+        let httpResponse = baseError.httpResponse
+        var value = ThrottlingException()
+        if let retryAfterSecondsHeaderValue = httpResponse.headers.value(for: "Retry-After") {
+            value.properties.retryAfterSeconds = Swift.Int(retryAfterSecondsHeaderValue) ?? 0
+        }
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ValidationException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
+        let reader = baseError.errorBodyReader
+        var value = ValidationException()
+        value.properties.fieldList = try reader["fieldList"].readListIfPresent(memberReadingClosure: AccessAnalyzerClientTypes.ValidationExceptionField.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.properties.reason = try reader["reason"].readIfPresent() ?? .sdkUnknown("")
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension InvalidParameterException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidParameterException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidParameterException {
         let reader = baseError.errorBodyReader
         var value = InvalidParameterException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -6571,7 +7320,7 @@ extension InvalidParameterException {
 
 extension UnprocessableEntityException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> UnprocessableEntityException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> UnprocessableEntityException {
         let reader = baseError.errorBodyReader
         var value = UnprocessableEntityException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -6582,24 +7331,9 @@ extension UnprocessableEntityException {
     }
 }
 
-extension ServiceQuotaExceededException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
-        let reader = baseError.errorBodyReader
-        var value = ServiceQuotaExceededException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.properties.resourceId = try reader["resourceId"].readIfPresent() ?? ""
-        value.properties.resourceType = try reader["resourceType"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension ConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
         let reader = baseError.errorBodyReader
         var value = ConflictException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -6612,15 +7346,27 @@ extension ConflictException {
     }
 }
 
-extension AccessAnalyzerClientTypes.ReasonSummary {
+extension ServiceQuotaExceededException {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.ReasonSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AccessAnalyzerClientTypes.ReasonSummary()
-        value.description = try reader["description"].readIfPresent()
-        value.statementIndex = try reader["statementIndex"].readIfPresent()
-        value.statementId = try reader["statementId"].readIfPresent()
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
+        let reader = baseError.errorBodyReader
+        var value = ServiceQuotaExceededException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.properties.resourceId = try reader["resourceId"].readIfPresent() ?? ""
+        value.properties.resourceType = try reader["resourceType"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
         return value
+    }
+}
+
+extension AccessAnalyzerClientTypes.Access {
+
+    static func write(value: AccessAnalyzerClientTypes.Access?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["actions"].writeList(value.actions, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["resources"].writeList(value.resources, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
 
@@ -6639,12 +7385,227 @@ extension AccessAnalyzerClientTypes.AccessPreview {
     }
 }
 
+extension AccessAnalyzerClientTypes.AccessPreviewFinding {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.AccessPreviewFinding {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AccessAnalyzerClientTypes.AccessPreviewFinding()
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.existingFindingId = try reader["existingFindingId"].readIfPresent()
+        value.existingFindingStatus = try reader["existingFindingStatus"].readIfPresent()
+        value.principal = try reader["principal"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.action = try reader["action"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.condition = try reader["condition"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.resource = try reader["resource"].readIfPresent()
+        value.isPublic = try reader["isPublic"].readIfPresent()
+        value.resourceType = try reader["resourceType"].readIfPresent() ?? .sdkUnknown("")
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.changeType = try reader["changeType"].readIfPresent() ?? .sdkUnknown("")
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.resourceOwnerAccount = try reader["resourceOwnerAccount"].readIfPresent() ?? ""
+        value.error = try reader["error"].readIfPresent()
+        value.sources = try reader["sources"].readListIfPresent(memberReadingClosure: AccessAnalyzerClientTypes.FindingSource.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.resourceControlPolicyRestriction = try reader["resourceControlPolicyRestriction"].readIfPresent()
+        return value
+    }
+}
+
 extension AccessAnalyzerClientTypes.AccessPreviewStatusReason {
 
     static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.AccessPreviewStatusReason {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         var value = AccessAnalyzerClientTypes.AccessPreviewStatusReason()
         value.code = try reader["code"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension AccessAnalyzerClientTypes.AccessPreviewSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.AccessPreviewSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AccessAnalyzerClientTypes.AccessPreviewSummary()
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.analyzerArn = try reader["analyzerArn"].readIfPresent() ?? ""
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.statusReason = try reader["statusReason"].readIfPresent(with: AccessAnalyzerClientTypes.AccessPreviewStatusReason.read(from:))
+        return value
+    }
+}
+
+extension AccessAnalyzerClientTypes.AclGrantee {
+
+    static func write(value: AccessAnalyzerClientTypes.AclGrantee?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .id(id):
+                try writer["id"].write(id)
+            case let .uri(uri):
+                try writer["uri"].write(uri)
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.AclGrantee {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "id":
+                return .id(try reader["id"].read())
+            case "uri":
+                return .uri(try reader["uri"].read())
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension AccessAnalyzerClientTypes.AnalysisRule {
+
+    static func write(value: AccessAnalyzerClientTypes.AnalysisRule?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["exclusions"].writeList(value.exclusions, memberWritingClosure: AccessAnalyzerClientTypes.AnalysisRuleCriteria.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.AnalysisRule {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AccessAnalyzerClientTypes.AnalysisRule()
+        value.exclusions = try reader["exclusions"].readListIfPresent(memberReadingClosure: AccessAnalyzerClientTypes.AnalysisRuleCriteria.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension AccessAnalyzerClientTypes.AnalysisRuleCriteria {
+
+    static func write(value: AccessAnalyzerClientTypes.AnalysisRuleCriteria?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["accountIds"].writeList(value.accountIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["resourceTags"].writeList(value.resourceTags, memberWritingClosure: SmithyReadWrite.mapWritingClosure(valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.AnalysisRuleCriteria {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AccessAnalyzerClientTypes.AnalysisRuleCriteria()
+        value.accountIds = try reader["accountIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.resourceTags = try reader["resourceTags"].readListIfPresent(memberReadingClosure: SmithyReadWrite.mapReadingClosure(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension AccessAnalyzerClientTypes.AnalyzedResource {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.AnalyzedResource {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AccessAnalyzerClientTypes.AnalyzedResource()
+        value.resourceArn = try reader["resourceArn"].readIfPresent() ?? ""
+        value.resourceType = try reader["resourceType"].readIfPresent() ?? .sdkUnknown("")
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.analyzedAt = try reader["analyzedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.isPublic = try reader["isPublic"].readIfPresent() ?? false
+        value.actions = try reader["actions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.sharedVia = try reader["sharedVia"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.status = try reader["status"].readIfPresent()
+        value.resourceOwnerAccount = try reader["resourceOwnerAccount"].readIfPresent() ?? ""
+        value.error = try reader["error"].readIfPresent()
+        return value
+    }
+}
+
+extension AccessAnalyzerClientTypes.AnalyzedResourceSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.AnalyzedResourceSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AccessAnalyzerClientTypes.AnalyzedResourceSummary()
+        value.resourceArn = try reader["resourceArn"].readIfPresent() ?? ""
+        value.resourceOwnerAccount = try reader["resourceOwnerAccount"].readIfPresent() ?? ""
+        value.resourceType = try reader["resourceType"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension AccessAnalyzerClientTypes.AnalyzerConfiguration {
+
+    static func write(value: AccessAnalyzerClientTypes.AnalyzerConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .internalaccess(internalaccess):
+                try writer["internalAccess"].write(internalaccess, with: AccessAnalyzerClientTypes.InternalAccessConfiguration.write(value:to:))
+            case let .unusedaccess(unusedaccess):
+                try writer["unusedAccess"].write(unusedaccess, with: AccessAnalyzerClientTypes.UnusedAccessConfiguration.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.AnalyzerConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "unusedAccess":
+                return .unusedaccess(try reader["unusedAccess"].read(with: AccessAnalyzerClientTypes.UnusedAccessConfiguration.read(from:)))
+            case "internalAccess":
+                return .internalaccess(try reader["internalAccess"].read(with: AccessAnalyzerClientTypes.InternalAccessConfiguration.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension AccessAnalyzerClientTypes.AnalyzerSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.AnalyzerSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AccessAnalyzerClientTypes.AnalyzerSummary()
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.lastResourceAnalyzed = try reader["lastResourceAnalyzed"].readIfPresent()
+        value.lastResourceAnalyzedAt = try reader["lastResourceAnalyzedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.statusReason = try reader["statusReason"].readIfPresent(with: AccessAnalyzerClientTypes.StatusReason.read(from:))
+        value.configuration = try reader["configuration"].readIfPresent(with: AccessAnalyzerClientTypes.AnalyzerConfiguration.read(from:))
+        value.managedBy = try reader["managedBy"].readIfPresent()
+        return value
+    }
+}
+
+extension AccessAnalyzerClientTypes.ArchiveRuleSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.ArchiveRuleSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AccessAnalyzerClientTypes.ArchiveRuleSummary()
+        value.ruleName = try reader["ruleName"].readIfPresent() ?? ""
+        value.filter = try reader["filter"].readMapIfPresent(valueReadingClosure: AccessAnalyzerClientTypes.Criterion.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        return value
+    }
+}
+
+extension AccessAnalyzerClientTypes.CloudTrailDetails {
+
+    static func write(value: AccessAnalyzerClientTypes.CloudTrailDetails?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["accessRole"].write(value.accessRole)
+        try writer["endTime"].writeTimestamp(value.endTime, format: SmithyTimestamps.TimestampFormat.dateTime)
+        try writer["startTime"].writeTimestamp(value.startTime, format: SmithyTimestamps.TimestampFormat.dateTime)
+        try writer["trails"].writeList(value.trails, memberWritingClosure: AccessAnalyzerClientTypes.Trail.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension AccessAnalyzerClientTypes.CloudTrailProperties {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.CloudTrailProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AccessAnalyzerClientTypes.CloudTrailProperties()
+        value.trailProperties = try reader["trailProperties"].readListIfPresent(memberReadingClosure: AccessAnalyzerClientTypes.TrailProperties.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.endTime = try reader["endTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         return value
     }
 }
@@ -6725,17 +7686,23 @@ extension AccessAnalyzerClientTypes.Configuration {
     }
 }
 
-extension AccessAnalyzerClientTypes.DynamodbTableConfiguration {
+extension AccessAnalyzerClientTypes.Criterion {
 
-    static func write(value: AccessAnalyzerClientTypes.DynamodbTableConfiguration?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: AccessAnalyzerClientTypes.Criterion?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["tablePolicy"].write(value.tablePolicy)
+        try writer["contains"].writeList(value.contains, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["eq"].writeList(value.eq, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["exists"].write(value.exists)
+        try writer["neq"].writeList(value.neq, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.DynamodbTableConfiguration {
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.Criterion {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AccessAnalyzerClientTypes.DynamodbTableConfiguration()
-        value.tablePolicy = try reader["tablePolicy"].readIfPresent()
+        var value = AccessAnalyzerClientTypes.Criterion()
+        value.eq = try reader["eq"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.neq = try reader["neq"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.contains = try reader["contains"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.exists = try reader["exists"].readIfPresent()
         return value
     }
 }
@@ -6755,116 +7722,387 @@ extension AccessAnalyzerClientTypes.DynamodbStreamConfiguration {
     }
 }
 
-extension AccessAnalyzerClientTypes.S3ExpressDirectoryBucketConfiguration {
+extension AccessAnalyzerClientTypes.DynamodbTableConfiguration {
 
-    static func write(value: AccessAnalyzerClientTypes.S3ExpressDirectoryBucketConfiguration?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: AccessAnalyzerClientTypes.DynamodbTableConfiguration?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["bucketPolicy"].write(value.bucketPolicy)
+        try writer["tablePolicy"].write(value.tablePolicy)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.S3ExpressDirectoryBucketConfiguration {
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.DynamodbTableConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AccessAnalyzerClientTypes.S3ExpressDirectoryBucketConfiguration()
-        value.bucketPolicy = try reader["bucketPolicy"].readIfPresent()
+        var value = AccessAnalyzerClientTypes.DynamodbTableConfiguration()
+        value.tablePolicy = try reader["tablePolicy"].readIfPresent()
         return value
     }
 }
 
-extension AccessAnalyzerClientTypes.SqsQueueConfiguration {
+extension AccessAnalyzerClientTypes.EbsSnapshotConfiguration {
 
-    static func write(value: AccessAnalyzerClientTypes.SqsQueueConfiguration?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: AccessAnalyzerClientTypes.EbsSnapshotConfiguration?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["queuePolicy"].write(value.queuePolicy)
+        try writer["groups"].writeList(value.groups, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["kmsKeyId"].write(value.kmsKeyId)
+        try writer["userIds"].writeList(value.userIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.SqsQueueConfiguration {
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.EbsSnapshotConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AccessAnalyzerClientTypes.SqsQueueConfiguration()
-        value.queuePolicy = try reader["queuePolicy"].readIfPresent()
+        var value = AccessAnalyzerClientTypes.EbsSnapshotConfiguration()
+        value.userIds = try reader["userIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.groups = try reader["groups"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.kmsKeyId = try reader["kmsKeyId"].readIfPresent()
         return value
     }
 }
 
-extension AccessAnalyzerClientTypes.SnsTopicConfiguration {
+extension AccessAnalyzerClientTypes.EcrRepositoryConfiguration {
 
-    static func write(value: AccessAnalyzerClientTypes.SnsTopicConfiguration?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: AccessAnalyzerClientTypes.EcrRepositoryConfiguration?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["topicPolicy"].write(value.topicPolicy)
+        try writer["repositoryPolicy"].write(value.repositoryPolicy)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.SnsTopicConfiguration {
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.EcrRepositoryConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AccessAnalyzerClientTypes.SnsTopicConfiguration()
-        value.topicPolicy = try reader["topicPolicy"].readIfPresent()
+        var value = AccessAnalyzerClientTypes.EcrRepositoryConfiguration()
+        value.repositoryPolicy = try reader["repositoryPolicy"].readIfPresent()
         return value
     }
 }
 
-extension AccessAnalyzerClientTypes.S3BucketConfiguration {
+extension AccessAnalyzerClientTypes.EfsFileSystemConfiguration {
 
-    static func write(value: AccessAnalyzerClientTypes.S3BucketConfiguration?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: AccessAnalyzerClientTypes.EfsFileSystemConfiguration?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["accessPoints"].writeMap(value.accessPoints, valueWritingClosure: AccessAnalyzerClientTypes.S3AccessPointConfiguration.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["bucketAclGrants"].writeList(value.bucketAclGrants, memberWritingClosure: AccessAnalyzerClientTypes.S3BucketAclGrantConfiguration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["bucketPolicy"].write(value.bucketPolicy)
-        try writer["bucketPublicAccessBlock"].write(value.bucketPublicAccessBlock, with: AccessAnalyzerClientTypes.S3PublicAccessBlockConfiguration.write(value:to:))
+        try writer["fileSystemPolicy"].write(value.fileSystemPolicy)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.S3BucketConfiguration {
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.EfsFileSystemConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AccessAnalyzerClientTypes.S3BucketConfiguration()
-        value.bucketPolicy = try reader["bucketPolicy"].readIfPresent()
-        value.bucketAclGrants = try reader["bucketAclGrants"].readListIfPresent(memberReadingClosure: AccessAnalyzerClientTypes.S3BucketAclGrantConfiguration.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.bucketPublicAccessBlock = try reader["bucketPublicAccessBlock"].readIfPresent(with: AccessAnalyzerClientTypes.S3PublicAccessBlockConfiguration.read(from:))
-        value.accessPoints = try reader["accessPoints"].readMapIfPresent(valueReadingClosure: AccessAnalyzerClientTypes.S3AccessPointConfiguration.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        var value = AccessAnalyzerClientTypes.EfsFileSystemConfiguration()
+        value.fileSystemPolicy = try reader["fileSystemPolicy"].readIfPresent()
         return value
     }
 }
 
-extension AccessAnalyzerClientTypes.S3AccessPointConfiguration {
+extension AccessAnalyzerClientTypes.ExternalAccessDetails {
 
-    static func write(value: AccessAnalyzerClientTypes.S3AccessPointConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["accessPointPolicy"].write(value.accessPointPolicy)
-        try writer["networkOrigin"].write(value.networkOrigin, with: AccessAnalyzerClientTypes.NetworkOriginConfiguration.write(value:to:))
-        try writer["publicAccessBlock"].write(value.publicAccessBlock, with: AccessAnalyzerClientTypes.S3PublicAccessBlockConfiguration.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.S3AccessPointConfiguration {
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.ExternalAccessDetails {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AccessAnalyzerClientTypes.S3AccessPointConfiguration()
-        value.accessPointPolicy = try reader["accessPointPolicy"].readIfPresent()
-        value.publicAccessBlock = try reader["publicAccessBlock"].readIfPresent(with: AccessAnalyzerClientTypes.S3PublicAccessBlockConfiguration.read(from:))
-        value.networkOrigin = try reader["networkOrigin"].readIfPresent(with: AccessAnalyzerClientTypes.NetworkOriginConfiguration.read(from:))
+        var value = AccessAnalyzerClientTypes.ExternalAccessDetails()
+        value.action = try reader["action"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.condition = try reader["condition"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
+        value.isPublic = try reader["isPublic"].readIfPresent()
+        value.principal = try reader["principal"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.sources = try reader["sources"].readListIfPresent(memberReadingClosure: AccessAnalyzerClientTypes.FindingSource.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.resourceControlPolicyRestriction = try reader["resourceControlPolicyRestriction"].readIfPresent()
         return value
     }
 }
 
-extension AccessAnalyzerClientTypes.NetworkOriginConfiguration {
+extension AccessAnalyzerClientTypes.ExternalAccessFindingsStatistics {
 
-    static func write(value: AccessAnalyzerClientTypes.NetworkOriginConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        switch value {
-            case let .internetconfiguration(internetconfiguration):
-                try writer["internetConfiguration"].write(internetconfiguration, with: AccessAnalyzerClientTypes.InternetConfiguration.write(value:to:))
-            case let .vpcconfiguration(vpcconfiguration):
-                try writer["vpcConfiguration"].write(vpcconfiguration, with: AccessAnalyzerClientTypes.VpcConfiguration.write(value:to:))
-            case let .sdkUnknown(sdkUnknown):
-                try writer["sdkUnknown"].write(sdkUnknown)
-        }
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.ExternalAccessFindingsStatistics {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AccessAnalyzerClientTypes.ExternalAccessFindingsStatistics()
+        value.resourceTypeStatistics = try reader["resourceTypeStatistics"].readMapIfPresent(valueReadingClosure: AccessAnalyzerClientTypes.ResourceTypeDetails.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.totalActiveFindings = try reader["totalActiveFindings"].readIfPresent()
+        value.totalArchivedFindings = try reader["totalArchivedFindings"].readIfPresent()
+        value.totalResolvedFindings = try reader["totalResolvedFindings"].readIfPresent()
+        return value
     }
+}
 
-    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.NetworkOriginConfiguration {
+extension AccessAnalyzerClientTypes.Finding {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.Finding {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AccessAnalyzerClientTypes.Finding()
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.principal = try reader["principal"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.action = try reader["action"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.resource = try reader["resource"].readIfPresent()
+        value.isPublic = try reader["isPublic"].readIfPresent()
+        value.resourceType = try reader["resourceType"].readIfPresent() ?? .sdkUnknown("")
+        value.condition = try reader["condition"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.analyzedAt = try reader["analyzedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.resourceOwnerAccount = try reader["resourceOwnerAccount"].readIfPresent() ?? ""
+        value.error = try reader["error"].readIfPresent()
+        value.sources = try reader["sources"].readListIfPresent(memberReadingClosure: AccessAnalyzerClientTypes.FindingSource.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.resourceControlPolicyRestriction = try reader["resourceControlPolicyRestriction"].readIfPresent()
+        return value
+    }
+}
+
+extension AccessAnalyzerClientTypes.FindingAggregationAccountDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.FindingAggregationAccountDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AccessAnalyzerClientTypes.FindingAggregationAccountDetails()
+        value.account = try reader["account"].readIfPresent()
+        value.numberOfActiveFindings = try reader["numberOfActiveFindings"].readIfPresent()
+        value.details = try reader["details"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readInt(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension AccessAnalyzerClientTypes.FindingDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.FindingDetails {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
         switch name {
-            case "vpcConfiguration":
-                return .vpcconfiguration(try reader["vpcConfiguration"].read(with: AccessAnalyzerClientTypes.VpcConfiguration.read(from:)))
-            case "internetConfiguration":
-                return .internetconfiguration(try reader["internetConfiguration"].read(with: AccessAnalyzerClientTypes.InternetConfiguration.read(from:)))
+            case "internalAccessDetails":
+                return .internalaccessdetails(try reader["internalAccessDetails"].read(with: AccessAnalyzerClientTypes.InternalAccessDetails.read(from:)))
+            case "externalAccessDetails":
+                return .externalaccessdetails(try reader["externalAccessDetails"].read(with: AccessAnalyzerClientTypes.ExternalAccessDetails.read(from:)))
+            case "unusedPermissionDetails":
+                return .unusedpermissiondetails(try reader["unusedPermissionDetails"].read(with: AccessAnalyzerClientTypes.UnusedPermissionDetails.read(from:)))
+            case "unusedIamUserAccessKeyDetails":
+                return .unusediamuseraccesskeydetails(try reader["unusedIamUserAccessKeyDetails"].read(with: AccessAnalyzerClientTypes.UnusedIamUserAccessKeyDetails.read(from:)))
+            case "unusedIamRoleDetails":
+                return .unusediamroledetails(try reader["unusedIamRoleDetails"].read(with: AccessAnalyzerClientTypes.UnusedIamRoleDetails.read(from:)))
+            case "unusedIamUserPasswordDetails":
+                return .unusediamuserpassworddetails(try reader["unusedIamUserPasswordDetails"].read(with: AccessAnalyzerClientTypes.UnusedIamUserPasswordDetails.read(from:)))
             default:
                 return .sdkUnknown(name ?? "")
         }
+    }
+}
+
+extension AccessAnalyzerClientTypes.FindingSource {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.FindingSource {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AccessAnalyzerClientTypes.FindingSource()
+        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
+        value.detail = try reader["detail"].readIfPresent(with: AccessAnalyzerClientTypes.FindingSourceDetail.read(from:))
+        return value
+    }
+}
+
+extension AccessAnalyzerClientTypes.FindingSourceDetail {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.FindingSourceDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AccessAnalyzerClientTypes.FindingSourceDetail()
+        value.accessPointArn = try reader["accessPointArn"].readIfPresent()
+        value.accessPointAccount = try reader["accessPointAccount"].readIfPresent()
+        return value
+    }
+}
+
+extension AccessAnalyzerClientTypes.FindingsStatistics {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.FindingsStatistics {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "externalAccessFindingsStatistics":
+                return .externalaccessfindingsstatistics(try reader["externalAccessFindingsStatistics"].read(with: AccessAnalyzerClientTypes.ExternalAccessFindingsStatistics.read(from:)))
+            case "internalAccessFindingsStatistics":
+                return .internalaccessfindingsstatistics(try reader["internalAccessFindingsStatistics"].read(with: AccessAnalyzerClientTypes.InternalAccessFindingsStatistics.read(from:)))
+            case "unusedAccessFindingsStatistics":
+                return .unusedaccessfindingsstatistics(try reader["unusedAccessFindingsStatistics"].read(with: AccessAnalyzerClientTypes.UnusedAccessFindingsStatistics.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension AccessAnalyzerClientTypes.FindingSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.FindingSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AccessAnalyzerClientTypes.FindingSummary()
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.principal = try reader["principal"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.action = try reader["action"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.resource = try reader["resource"].readIfPresent()
+        value.isPublic = try reader["isPublic"].readIfPresent()
+        value.resourceType = try reader["resourceType"].readIfPresent() ?? .sdkUnknown("")
+        value.condition = try reader["condition"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.analyzedAt = try reader["analyzedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.resourceOwnerAccount = try reader["resourceOwnerAccount"].readIfPresent() ?? ""
+        value.error = try reader["error"].readIfPresent()
+        value.sources = try reader["sources"].readListIfPresent(memberReadingClosure: AccessAnalyzerClientTypes.FindingSource.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.resourceControlPolicyRestriction = try reader["resourceControlPolicyRestriction"].readIfPresent()
+        return value
+    }
+}
+
+extension AccessAnalyzerClientTypes.FindingSummaryV2 {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.FindingSummaryV2 {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AccessAnalyzerClientTypes.FindingSummaryV2()
+        value.analyzedAt = try reader["analyzedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.error = try reader["error"].readIfPresent()
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.resource = try reader["resource"].readIfPresent()
+        value.resourceType = try reader["resourceType"].readIfPresent() ?? .sdkUnknown("")
+        value.resourceOwnerAccount = try reader["resourceOwnerAccount"].readIfPresent() ?? ""
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.findingType = try reader["findingType"].readIfPresent()
+        return value
+    }
+}
+
+extension AccessAnalyzerClientTypes.GeneratedPolicy {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.GeneratedPolicy {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AccessAnalyzerClientTypes.GeneratedPolicy()
+        value.policy = try reader["policy"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension AccessAnalyzerClientTypes.GeneratedPolicyProperties {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.GeneratedPolicyProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AccessAnalyzerClientTypes.GeneratedPolicyProperties()
+        value.isComplete = try reader["isComplete"].readIfPresent()
+        value.principalArn = try reader["principalArn"].readIfPresent() ?? ""
+        value.cloudTrailProperties = try reader["cloudTrailProperties"].readIfPresent(with: AccessAnalyzerClientTypes.CloudTrailProperties.read(from:))
+        return value
+    }
+}
+
+extension AccessAnalyzerClientTypes.GeneratedPolicyResult {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.GeneratedPolicyResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AccessAnalyzerClientTypes.GeneratedPolicyResult()
+        value.properties = try reader["properties"].readIfPresent(with: AccessAnalyzerClientTypes.GeneratedPolicyProperties.read(from:))
+        value.generatedPolicies = try reader["generatedPolicies"].readListIfPresent(memberReadingClosure: AccessAnalyzerClientTypes.GeneratedPolicy.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension AccessAnalyzerClientTypes.IamRoleConfiguration {
+
+    static func write(value: AccessAnalyzerClientTypes.IamRoleConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["trustPolicy"].write(value.trustPolicy)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.IamRoleConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AccessAnalyzerClientTypes.IamRoleConfiguration()
+        value.trustPolicy = try reader["trustPolicy"].readIfPresent()
+        return value
+    }
+}
+
+extension AccessAnalyzerClientTypes.InlineArchiveRule {
+
+    static func write(value: AccessAnalyzerClientTypes.InlineArchiveRule?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["filter"].writeMap(value.filter, valueWritingClosure: AccessAnalyzerClientTypes.Criterion.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["ruleName"].write(value.ruleName)
+    }
+}
+
+extension AccessAnalyzerClientTypes.InternalAccessAnalysisRule {
+
+    static func write(value: AccessAnalyzerClientTypes.InternalAccessAnalysisRule?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["inclusions"].writeList(value.inclusions, memberWritingClosure: AccessAnalyzerClientTypes.InternalAccessAnalysisRuleCriteria.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.InternalAccessAnalysisRule {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AccessAnalyzerClientTypes.InternalAccessAnalysisRule()
+        value.inclusions = try reader["inclusions"].readListIfPresent(memberReadingClosure: AccessAnalyzerClientTypes.InternalAccessAnalysisRuleCriteria.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension AccessAnalyzerClientTypes.InternalAccessAnalysisRuleCriteria {
+
+    static func write(value: AccessAnalyzerClientTypes.InternalAccessAnalysisRuleCriteria?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["accountIds"].writeList(value.accountIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["resourceArns"].writeList(value.resourceArns, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["resourceTypes"].writeList(value.resourceTypes, memberWritingClosure: SmithyReadWrite.WritingClosureBox<AccessAnalyzerClientTypes.ResourceType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.InternalAccessAnalysisRuleCriteria {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AccessAnalyzerClientTypes.InternalAccessAnalysisRuleCriteria()
+        value.accountIds = try reader["accountIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.resourceTypes = try reader["resourceTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<AccessAnalyzerClientTypes.ResourceType>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.resourceArns = try reader["resourceArns"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension AccessAnalyzerClientTypes.InternalAccessConfiguration {
+
+    static func write(value: AccessAnalyzerClientTypes.InternalAccessConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["analysisRule"].write(value.analysisRule, with: AccessAnalyzerClientTypes.InternalAccessAnalysisRule.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.InternalAccessConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AccessAnalyzerClientTypes.InternalAccessConfiguration()
+        value.analysisRule = try reader["analysisRule"].readIfPresent(with: AccessAnalyzerClientTypes.InternalAccessAnalysisRule.read(from:))
+        return value
+    }
+}
+
+extension AccessAnalyzerClientTypes.InternalAccessDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.InternalAccessDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AccessAnalyzerClientTypes.InternalAccessDetails()
+        value.action = try reader["action"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.condition = try reader["condition"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.principal = try reader["principal"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.principalOwnerAccount = try reader["principalOwnerAccount"].readIfPresent()
+        value.accessType = try reader["accessType"].readIfPresent()
+        value.principalType = try reader["principalType"].readIfPresent()
+        value.sources = try reader["sources"].readListIfPresent(memberReadingClosure: AccessAnalyzerClientTypes.FindingSource.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.resourceControlPolicyRestriction = try reader["resourceControlPolicyRestriction"].readIfPresent()
+        value.serviceControlPolicyRestriction = try reader["serviceControlPolicyRestriction"].readIfPresent()
+        return value
+    }
+}
+
+extension AccessAnalyzerClientTypes.InternalAccessFindingsStatistics {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.InternalAccessFindingsStatistics {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AccessAnalyzerClientTypes.InternalAccessFindingsStatistics()
+        value.resourceTypeStatistics = try reader["resourceTypeStatistics"].readMapIfPresent(valueReadingClosure: AccessAnalyzerClientTypes.InternalAccessResourceTypeDetails.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.totalActiveFindings = try reader["totalActiveFindings"].readIfPresent()
+        value.totalArchivedFindings = try reader["totalArchivedFindings"].readIfPresent()
+        value.totalResolvedFindings = try reader["totalResolvedFindings"].readIfPresent()
+        return value
+    }
+}
+
+extension AccessAnalyzerClientTypes.InternalAccessResourceTypeDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.InternalAccessResourceTypeDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AccessAnalyzerClientTypes.InternalAccessResourceTypeDetails()
+        value.totalActiveFindings = try reader["totalActiveFindings"].readIfPresent()
+        value.totalResolvedFindings = try reader["totalResolvedFindings"].readIfPresent()
+        value.totalArchivedFindings = try reader["totalArchivedFindings"].readIfPresent()
+        return value
     }
 }
 
@@ -6881,195 +8119,27 @@ extension AccessAnalyzerClientTypes.InternetConfiguration {
     }
 }
 
-extension AccessAnalyzerClientTypes.VpcConfiguration {
+extension AccessAnalyzerClientTypes.JobDetails {
 
-    static func write(value: AccessAnalyzerClientTypes.VpcConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["vpcId"].write(value.vpcId)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.VpcConfiguration {
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.JobDetails {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AccessAnalyzerClientTypes.VpcConfiguration()
-        value.vpcId = try reader["vpcId"].readIfPresent() ?? ""
+        var value = AccessAnalyzerClientTypes.JobDetails()
+        value.jobId = try reader["jobId"].readIfPresent() ?? ""
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.startedOn = try reader["startedOn"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.completedOn = try reader["completedOn"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.jobError = try reader["jobError"].readIfPresent(with: AccessAnalyzerClientTypes.JobError.read(from:))
         return value
     }
 }
 
-extension AccessAnalyzerClientTypes.S3PublicAccessBlockConfiguration {
+extension AccessAnalyzerClientTypes.JobError {
 
-    static func write(value: AccessAnalyzerClientTypes.S3PublicAccessBlockConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ignorePublicAcls"].write(value.ignorePublicAcls)
-        try writer["restrictPublicBuckets"].write(value.restrictPublicBuckets)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.S3PublicAccessBlockConfiguration {
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.JobError {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AccessAnalyzerClientTypes.S3PublicAccessBlockConfiguration()
-        value.ignorePublicAcls = try reader["ignorePublicAcls"].readIfPresent() ?? false
-        value.restrictPublicBuckets = try reader["restrictPublicBuckets"].readIfPresent() ?? false
-        return value
-    }
-}
-
-extension AccessAnalyzerClientTypes.S3BucketAclGrantConfiguration {
-
-    static func write(value: AccessAnalyzerClientTypes.S3BucketAclGrantConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["grantee"].write(value.grantee, with: AccessAnalyzerClientTypes.AclGrantee.write(value:to:))
-        try writer["permission"].write(value.permission)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.S3BucketAclGrantConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AccessAnalyzerClientTypes.S3BucketAclGrantConfiguration()
-        value.permission = try reader["permission"].readIfPresent() ?? .sdkUnknown("")
-        value.grantee = try reader["grantee"].readIfPresent(with: AccessAnalyzerClientTypes.AclGrantee.read(from:))
-        return value
-    }
-}
-
-extension AccessAnalyzerClientTypes.AclGrantee {
-
-    static func write(value: AccessAnalyzerClientTypes.AclGrantee?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        switch value {
-            case let .id(id):
-                try writer["id"].write(id)
-            case let .uri(uri):
-                try writer["uri"].write(uri)
-            case let .sdkUnknown(sdkUnknown):
-                try writer["sdkUnknown"].write(sdkUnknown)
-        }
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.AclGrantee {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
-        switch name {
-            case "id":
-                return .id(try reader["id"].read())
-            case "uri":
-                return .uri(try reader["uri"].read())
-            default:
-                return .sdkUnknown(name ?? "")
-        }
-    }
-}
-
-extension AccessAnalyzerClientTypes.SecretsManagerSecretConfiguration {
-
-    static func write(value: AccessAnalyzerClientTypes.SecretsManagerSecretConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["kmsKeyId"].write(value.kmsKeyId)
-        try writer["secretPolicy"].write(value.secretPolicy)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.SecretsManagerSecretConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AccessAnalyzerClientTypes.SecretsManagerSecretConfiguration()
-        value.kmsKeyId = try reader["kmsKeyId"].readIfPresent()
-        value.secretPolicy = try reader["secretPolicy"].readIfPresent()
-        return value
-    }
-}
-
-extension AccessAnalyzerClientTypes.RdsDbSnapshotConfiguration {
-
-    static func write(value: AccessAnalyzerClientTypes.RdsDbSnapshotConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["attributes"].writeMap(value.attributes, valueWritingClosure: AccessAnalyzerClientTypes.RdsDbSnapshotAttributeValue.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["kmsKeyId"].write(value.kmsKeyId)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.RdsDbSnapshotConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AccessAnalyzerClientTypes.RdsDbSnapshotConfiguration()
-        value.attributes = try reader["attributes"].readMapIfPresent(valueReadingClosure: AccessAnalyzerClientTypes.RdsDbSnapshotAttributeValue.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.kmsKeyId = try reader["kmsKeyId"].readIfPresent()
-        return value
-    }
-}
-
-extension AccessAnalyzerClientTypes.RdsDbSnapshotAttributeValue {
-
-    static func write(value: AccessAnalyzerClientTypes.RdsDbSnapshotAttributeValue?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        switch value {
-            case let .accountids(accountids):
-                try writer["accountIds"].writeList(accountids, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-            case let .sdkUnknown(sdkUnknown):
-                try writer["sdkUnknown"].write(sdkUnknown)
-        }
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.RdsDbSnapshotAttributeValue {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
-        switch name {
-            case "accountIds":
-                return .accountids(try reader["accountIds"].readList(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false))
-            default:
-                return .sdkUnknown(name ?? "")
-        }
-    }
-}
-
-extension AccessAnalyzerClientTypes.RdsDbClusterSnapshotConfiguration {
-
-    static func write(value: AccessAnalyzerClientTypes.RdsDbClusterSnapshotConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["attributes"].writeMap(value.attributes, valueWritingClosure: AccessAnalyzerClientTypes.RdsDbClusterSnapshotAttributeValue.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["kmsKeyId"].write(value.kmsKeyId)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.RdsDbClusterSnapshotConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AccessAnalyzerClientTypes.RdsDbClusterSnapshotConfiguration()
-        value.attributes = try reader["attributes"].readMapIfPresent(valueReadingClosure: AccessAnalyzerClientTypes.RdsDbClusterSnapshotAttributeValue.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.kmsKeyId = try reader["kmsKeyId"].readIfPresent()
-        return value
-    }
-}
-
-extension AccessAnalyzerClientTypes.RdsDbClusterSnapshotAttributeValue {
-
-    static func write(value: AccessAnalyzerClientTypes.RdsDbClusterSnapshotAttributeValue?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        switch value {
-            case let .accountids(accountids):
-                try writer["accountIds"].writeList(accountids, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-            case let .sdkUnknown(sdkUnknown):
-                try writer["sdkUnknown"].write(sdkUnknown)
-        }
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.RdsDbClusterSnapshotAttributeValue {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
-        switch name {
-            case "accountIds":
-                return .accountids(try reader["accountIds"].readList(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false))
-            default:
-                return .sdkUnknown(name ?? "")
-        }
-    }
-}
-
-extension AccessAnalyzerClientTypes.KmsKeyConfiguration {
-
-    static func write(value: AccessAnalyzerClientTypes.KmsKeyConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["grants"].writeList(value.grants, memberWritingClosure: AccessAnalyzerClientTypes.KmsGrantConfiguration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["keyPolicies"].writeMap(value.keyPolicies, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.KmsKeyConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AccessAnalyzerClientTypes.KmsKeyConfiguration()
-        value.keyPolicies = try reader["keyPolicies"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.grants = try reader["grants"].readListIfPresent(memberReadingClosure: AccessAnalyzerClientTypes.KmsGrantConfiguration.read(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = AccessAnalyzerClientTypes.JobError()
+        value.code = try reader["code"].readIfPresent() ?? .sdkUnknown("")
+        value.message = try reader["message"].readIfPresent() ?? ""
         return value
     }
 }
@@ -7114,233 +8184,206 @@ extension AccessAnalyzerClientTypes.KmsGrantConstraints {
     }
 }
 
-extension AccessAnalyzerClientTypes.EfsFileSystemConfiguration {
+extension AccessAnalyzerClientTypes.KmsKeyConfiguration {
 
-    static func write(value: AccessAnalyzerClientTypes.EfsFileSystemConfiguration?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: AccessAnalyzerClientTypes.KmsKeyConfiguration?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["fileSystemPolicy"].write(value.fileSystemPolicy)
+        try writer["grants"].writeList(value.grants, memberWritingClosure: AccessAnalyzerClientTypes.KmsGrantConfiguration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["keyPolicies"].writeMap(value.keyPolicies, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.EfsFileSystemConfiguration {
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.KmsKeyConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AccessAnalyzerClientTypes.EfsFileSystemConfiguration()
-        value.fileSystemPolicy = try reader["fileSystemPolicy"].readIfPresent()
+        var value = AccessAnalyzerClientTypes.KmsKeyConfiguration()
+        value.keyPolicies = try reader["keyPolicies"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.grants = try reader["grants"].readListIfPresent(memberReadingClosure: AccessAnalyzerClientTypes.KmsGrantConfiguration.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
 
-extension AccessAnalyzerClientTypes.IamRoleConfiguration {
+extension AccessAnalyzerClientTypes.Location {
 
-    static func write(value: AccessAnalyzerClientTypes.IamRoleConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["trustPolicy"].write(value.trustPolicy)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.IamRoleConfiguration {
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.Location {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AccessAnalyzerClientTypes.IamRoleConfiguration()
-        value.trustPolicy = try reader["trustPolicy"].readIfPresent()
+        var value = AccessAnalyzerClientTypes.Location()
+        value.path = try reader["path"].readListIfPresent(memberReadingClosure: AccessAnalyzerClientTypes.PathElement.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.span = try reader["span"].readIfPresent(with: AccessAnalyzerClientTypes.Span.read(from:))
         return value
     }
 }
 
-extension AccessAnalyzerClientTypes.EcrRepositoryConfiguration {
+extension AccessAnalyzerClientTypes.NetworkOriginConfiguration {
 
-    static func write(value: AccessAnalyzerClientTypes.EcrRepositoryConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["repositoryPolicy"].write(value.repositoryPolicy)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.EcrRepositoryConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AccessAnalyzerClientTypes.EcrRepositoryConfiguration()
-        value.repositoryPolicy = try reader["repositoryPolicy"].readIfPresent()
-        return value
-    }
-}
-
-extension AccessAnalyzerClientTypes.EbsSnapshotConfiguration {
-
-    static func write(value: AccessAnalyzerClientTypes.EbsSnapshotConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["groups"].writeList(value.groups, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["kmsKeyId"].write(value.kmsKeyId)
-        try writer["userIds"].writeList(value.userIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.EbsSnapshotConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AccessAnalyzerClientTypes.EbsSnapshotConfiguration()
-        value.userIds = try reader["userIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.groups = try reader["groups"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.kmsKeyId = try reader["kmsKeyId"].readIfPresent()
-        return value
-    }
-}
-
-extension AccessAnalyzerClientTypes.AnalyzedResource {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.AnalyzedResource {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AccessAnalyzerClientTypes.AnalyzedResource()
-        value.resourceArn = try reader["resourceArn"].readIfPresent() ?? ""
-        value.resourceType = try reader["resourceType"].readIfPresent() ?? .sdkUnknown("")
-        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.analyzedAt = try reader["analyzedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.isPublic = try reader["isPublic"].readIfPresent() ?? false
-        value.actions = try reader["actions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.sharedVia = try reader["sharedVia"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.status = try reader["status"].readIfPresent()
-        value.resourceOwnerAccount = try reader["resourceOwnerAccount"].readIfPresent() ?? ""
-        value.error = try reader["error"].readIfPresent()
-        return value
-    }
-}
-
-extension AccessAnalyzerClientTypes.AnalyzerSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.AnalyzerSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AccessAnalyzerClientTypes.AnalyzerSummary()
-        value.arn = try reader["arn"].readIfPresent() ?? ""
-        value.name = try reader["name"].readIfPresent() ?? ""
-        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
-        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.lastResourceAnalyzed = try reader["lastResourceAnalyzed"].readIfPresent()
-        value.lastResourceAnalyzedAt = try reader["lastResourceAnalyzedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
-        value.statusReason = try reader["statusReason"].readIfPresent(with: AccessAnalyzerClientTypes.StatusReason.read(from:))
-        value.configuration = try reader["configuration"].readIfPresent(with: AccessAnalyzerClientTypes.AnalyzerConfiguration.read(from:))
-        return value
-    }
-}
-
-extension AccessAnalyzerClientTypes.AnalyzerConfiguration {
-
-    static func write(value: AccessAnalyzerClientTypes.AnalyzerConfiguration?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: AccessAnalyzerClientTypes.NetworkOriginConfiguration?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         switch value {
-            case let .unusedaccess(unusedaccess):
-                try writer["unusedAccess"].write(unusedaccess, with: AccessAnalyzerClientTypes.UnusedAccessConfiguration.write(value:to:))
+            case let .internetconfiguration(internetconfiguration):
+                try writer["internetConfiguration"].write(internetconfiguration, with: AccessAnalyzerClientTypes.InternetConfiguration.write(value:to:))
+            case let .vpcconfiguration(vpcconfiguration):
+                try writer["vpcConfiguration"].write(vpcconfiguration, with: AccessAnalyzerClientTypes.VpcConfiguration.write(value:to:))
             case let .sdkUnknown(sdkUnknown):
                 try writer["sdkUnknown"].write(sdkUnknown)
         }
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.AnalyzerConfiguration {
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.NetworkOriginConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
         switch name {
-            case "unusedAccess":
-                return .unusedaccess(try reader["unusedAccess"].read(with: AccessAnalyzerClientTypes.UnusedAccessConfiguration.read(from:)))
+            case "vpcConfiguration":
+                return .vpcconfiguration(try reader["vpcConfiguration"].read(with: AccessAnalyzerClientTypes.VpcConfiguration.read(from:)))
+            case "internetConfiguration":
+                return .internetconfiguration(try reader["internetConfiguration"].read(with: AccessAnalyzerClientTypes.InternetConfiguration.read(from:)))
             default:
                 return .sdkUnknown(name ?? "")
         }
     }
 }
 
-extension AccessAnalyzerClientTypes.UnusedAccessConfiguration {
+extension AccessAnalyzerClientTypes.PathElement {
 
-    static func write(value: AccessAnalyzerClientTypes.UnusedAccessConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["unusedAccessAge"].write(value.unusedAccessAge)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.UnusedAccessConfiguration {
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.PathElement {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AccessAnalyzerClientTypes.UnusedAccessConfiguration()
-        value.unusedAccessAge = try reader["unusedAccessAge"].readIfPresent()
-        return value
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "index":
+                return .index(try reader["index"].read())
+            case "key":
+                return .key(try reader["key"].read())
+            case "substring":
+                return .substring(try reader["substring"].read(with: AccessAnalyzerClientTypes.Substring.read(from:)))
+            case "value":
+                return .value(try reader["value"].read())
+            default:
+                return .sdkUnknown(name ?? "")
+        }
     }
 }
 
-extension AccessAnalyzerClientTypes.StatusReason {
+extension AccessAnalyzerClientTypes.PolicyGeneration {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.StatusReason {
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.PolicyGeneration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AccessAnalyzerClientTypes.StatusReason()
-        value.code = try reader["code"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension AccessAnalyzerClientTypes.ArchiveRuleSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.ArchiveRuleSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AccessAnalyzerClientTypes.ArchiveRuleSummary()
-        value.ruleName = try reader["ruleName"].readIfPresent() ?? ""
-        value.filter = try reader["filter"].readMapIfPresent(valueReadingClosure: AccessAnalyzerClientTypes.Criterion.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
-        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        return value
-    }
-}
-
-extension AccessAnalyzerClientTypes.Criterion {
-
-    static func write(value: AccessAnalyzerClientTypes.Criterion?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["contains"].writeList(value.contains, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["eq"].writeList(value.eq, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["exists"].write(value.exists)
-        try writer["neq"].writeList(value.neq, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.Criterion {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AccessAnalyzerClientTypes.Criterion()
-        value.eq = try reader["eq"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.neq = try reader["neq"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.contains = try reader["contains"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.exists = try reader["exists"].readIfPresent()
-        return value
-    }
-}
-
-extension AccessAnalyzerClientTypes.Finding {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.Finding {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AccessAnalyzerClientTypes.Finding()
-        value.id = try reader["id"].readIfPresent() ?? ""
-        value.principal = try reader["principal"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.action = try reader["action"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.resource = try reader["resource"].readIfPresent()
-        value.isPublic = try reader["isPublic"].readIfPresent()
-        value.resourceType = try reader["resourceType"].readIfPresent() ?? .sdkUnknown("")
-        value.condition = try reader["condition"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
-        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.analyzedAt = try reader["analyzedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        var value = AccessAnalyzerClientTypes.PolicyGeneration()
+        value.jobId = try reader["jobId"].readIfPresent() ?? ""
+        value.principalArn = try reader["principalArn"].readIfPresent() ?? ""
         value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
-        value.resourceOwnerAccount = try reader["resourceOwnerAccount"].readIfPresent() ?? ""
-        value.error = try reader["error"].readIfPresent()
-        value.sources = try reader["sources"].readListIfPresent(memberReadingClosure: AccessAnalyzerClientTypes.FindingSource.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.startedOn = try reader["startedOn"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.completedOn = try reader["completedOn"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         return value
     }
 }
 
-extension AccessAnalyzerClientTypes.FindingSource {
+extension AccessAnalyzerClientTypes.PolicyGenerationDetails {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.FindingSource {
+    static func write(value: AccessAnalyzerClientTypes.PolicyGenerationDetails?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["principalArn"].write(value.principalArn)
+    }
+}
+
+extension AccessAnalyzerClientTypes.Position {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.Position {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AccessAnalyzerClientTypes.FindingSource()
-        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
-        value.detail = try reader["detail"].readIfPresent(with: AccessAnalyzerClientTypes.FindingSourceDetail.read(from:))
+        var value = AccessAnalyzerClientTypes.Position()
+        value.line = try reader["line"].readIfPresent() ?? 0
+        value.column = try reader["column"].readIfPresent() ?? 0
+        value.offset = try reader["offset"].readIfPresent() ?? 0
         return value
     }
 }
 
-extension AccessAnalyzerClientTypes.FindingSourceDetail {
+extension AccessAnalyzerClientTypes.RdsDbClusterSnapshotAttributeValue {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.FindingSourceDetail {
+    static func write(value: AccessAnalyzerClientTypes.RdsDbClusterSnapshotAttributeValue?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .accountids(accountids):
+                try writer["accountIds"].writeList(accountids, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.RdsDbClusterSnapshotAttributeValue {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AccessAnalyzerClientTypes.FindingSourceDetail()
-        value.accessPointArn = try reader["accessPointArn"].readIfPresent()
-        value.accessPointAccount = try reader["accessPointAccount"].readIfPresent()
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "accountIds":
+                return .accountids(try reader["accountIds"].readList(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension AccessAnalyzerClientTypes.RdsDbClusterSnapshotConfiguration {
+
+    static func write(value: AccessAnalyzerClientTypes.RdsDbClusterSnapshotConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["attributes"].writeMap(value.attributes, valueWritingClosure: AccessAnalyzerClientTypes.RdsDbClusterSnapshotAttributeValue.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["kmsKeyId"].write(value.kmsKeyId)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.RdsDbClusterSnapshotConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AccessAnalyzerClientTypes.RdsDbClusterSnapshotConfiguration()
+        value.attributes = try reader["attributes"].readMapIfPresent(valueReadingClosure: AccessAnalyzerClientTypes.RdsDbClusterSnapshotAttributeValue.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.kmsKeyId = try reader["kmsKeyId"].readIfPresent()
+        return value
+    }
+}
+
+extension AccessAnalyzerClientTypes.RdsDbSnapshotAttributeValue {
+
+    static func write(value: AccessAnalyzerClientTypes.RdsDbSnapshotAttributeValue?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .accountids(accountids):
+                try writer["accountIds"].writeList(accountids, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.RdsDbSnapshotAttributeValue {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "accountIds":
+                return .accountids(try reader["accountIds"].readList(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension AccessAnalyzerClientTypes.RdsDbSnapshotConfiguration {
+
+    static func write(value: AccessAnalyzerClientTypes.RdsDbSnapshotConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["attributes"].writeMap(value.attributes, valueWritingClosure: AccessAnalyzerClientTypes.RdsDbSnapshotAttributeValue.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["kmsKeyId"].write(value.kmsKeyId)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.RdsDbSnapshotConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AccessAnalyzerClientTypes.RdsDbSnapshotConfiguration()
+        value.attributes = try reader["attributes"].readMapIfPresent(valueReadingClosure: AccessAnalyzerClientTypes.RdsDbSnapshotAttributeValue.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.kmsKeyId = try reader["kmsKeyId"].readIfPresent()
+        return value
+    }
+}
+
+extension AccessAnalyzerClientTypes.ReasonSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.ReasonSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AccessAnalyzerClientTypes.ReasonSummary()
+        value.description = try reader["description"].readIfPresent()
+        value.statementIndex = try reader["statementIndex"].readIfPresent()
+        value.statementId = try reader["statementId"].readIfPresent()
         return value
     }
 }
@@ -7370,46 +8413,284 @@ extension AccessAnalyzerClientTypes.RecommendedStep {
     }
 }
 
-extension AccessAnalyzerClientTypes.UnusedPermissionsRecommendedStep {
+extension AccessAnalyzerClientTypes.ResourceTypeDetails {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.UnusedPermissionsRecommendedStep {
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.ResourceTypeDetails {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AccessAnalyzerClientTypes.UnusedPermissionsRecommendedStep()
-        value.policyUpdatedAt = try reader["policyUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.recommendedAction = try reader["recommendedAction"].readIfPresent() ?? .sdkUnknown("")
-        value.recommendedPolicy = try reader["recommendedPolicy"].readIfPresent()
-        value.existingPolicyId = try reader["existingPolicyId"].readIfPresent()
+        var value = AccessAnalyzerClientTypes.ResourceTypeDetails()
+        value.totalActivePublic = try reader["totalActivePublic"].readIfPresent()
+        value.totalActiveCrossAccount = try reader["totalActiveCrossAccount"].readIfPresent()
+        value.totalActiveErrors = try reader["totalActiveErrors"].readIfPresent()
         return value
     }
 }
 
-extension AccessAnalyzerClientTypes.FindingDetails {
+extension AccessAnalyzerClientTypes.S3AccessPointConfiguration {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.FindingDetails {
+    static func write(value: AccessAnalyzerClientTypes.S3AccessPointConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["accessPointPolicy"].write(value.accessPointPolicy)
+        try writer["networkOrigin"].write(value.networkOrigin, with: AccessAnalyzerClientTypes.NetworkOriginConfiguration.write(value:to:))
+        try writer["publicAccessBlock"].write(value.publicAccessBlock, with: AccessAnalyzerClientTypes.S3PublicAccessBlockConfiguration.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.S3AccessPointConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
-        switch name {
-            case "externalAccessDetails":
-                return .externalaccessdetails(try reader["externalAccessDetails"].read(with: AccessAnalyzerClientTypes.ExternalAccessDetails.read(from:)))
-            case "unusedPermissionDetails":
-                return .unusedpermissiondetails(try reader["unusedPermissionDetails"].read(with: AccessAnalyzerClientTypes.UnusedPermissionDetails.read(from:)))
-            case "unusedIamUserAccessKeyDetails":
-                return .unusediamuseraccesskeydetails(try reader["unusedIamUserAccessKeyDetails"].read(with: AccessAnalyzerClientTypes.UnusedIamUserAccessKeyDetails.read(from:)))
-            case "unusedIamRoleDetails":
-                return .unusediamroledetails(try reader["unusedIamRoleDetails"].read(with: AccessAnalyzerClientTypes.UnusedIamRoleDetails.read(from:)))
-            case "unusedIamUserPasswordDetails":
-                return .unusediamuserpassworddetails(try reader["unusedIamUserPasswordDetails"].read(with: AccessAnalyzerClientTypes.UnusedIamUserPasswordDetails.read(from:)))
-            default:
-                return .sdkUnknown(name ?? "")
-        }
+        var value = AccessAnalyzerClientTypes.S3AccessPointConfiguration()
+        value.accessPointPolicy = try reader["accessPointPolicy"].readIfPresent()
+        value.publicAccessBlock = try reader["publicAccessBlock"].readIfPresent(with: AccessAnalyzerClientTypes.S3PublicAccessBlockConfiguration.read(from:))
+        value.networkOrigin = try reader["networkOrigin"].readIfPresent(with: AccessAnalyzerClientTypes.NetworkOriginConfiguration.read(from:))
+        return value
     }
 }
 
-extension AccessAnalyzerClientTypes.UnusedIamUserPasswordDetails {
+extension AccessAnalyzerClientTypes.S3BucketAclGrantConfiguration {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.UnusedIamUserPasswordDetails {
+    static func write(value: AccessAnalyzerClientTypes.S3BucketAclGrantConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["grantee"].write(value.grantee, with: AccessAnalyzerClientTypes.AclGrantee.write(value:to:))
+        try writer["permission"].write(value.permission)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.S3BucketAclGrantConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AccessAnalyzerClientTypes.UnusedIamUserPasswordDetails()
+        var value = AccessAnalyzerClientTypes.S3BucketAclGrantConfiguration()
+        value.permission = try reader["permission"].readIfPresent() ?? .sdkUnknown("")
+        value.grantee = try reader["grantee"].readIfPresent(with: AccessAnalyzerClientTypes.AclGrantee.read(from:))
+        return value
+    }
+}
+
+extension AccessAnalyzerClientTypes.S3BucketConfiguration {
+
+    static func write(value: AccessAnalyzerClientTypes.S3BucketConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["accessPoints"].writeMap(value.accessPoints, valueWritingClosure: AccessAnalyzerClientTypes.S3AccessPointConfiguration.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["bucketAclGrants"].writeList(value.bucketAclGrants, memberWritingClosure: AccessAnalyzerClientTypes.S3BucketAclGrantConfiguration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["bucketPolicy"].write(value.bucketPolicy)
+        try writer["bucketPublicAccessBlock"].write(value.bucketPublicAccessBlock, with: AccessAnalyzerClientTypes.S3PublicAccessBlockConfiguration.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.S3BucketConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AccessAnalyzerClientTypes.S3BucketConfiguration()
+        value.bucketPolicy = try reader["bucketPolicy"].readIfPresent()
+        value.bucketAclGrants = try reader["bucketAclGrants"].readListIfPresent(memberReadingClosure: AccessAnalyzerClientTypes.S3BucketAclGrantConfiguration.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.bucketPublicAccessBlock = try reader["bucketPublicAccessBlock"].readIfPresent(with: AccessAnalyzerClientTypes.S3PublicAccessBlockConfiguration.read(from:))
+        value.accessPoints = try reader["accessPoints"].readMapIfPresent(valueReadingClosure: AccessAnalyzerClientTypes.S3AccessPointConfiguration.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension AccessAnalyzerClientTypes.S3ExpressDirectoryAccessPointConfiguration {
+
+    static func write(value: AccessAnalyzerClientTypes.S3ExpressDirectoryAccessPointConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["accessPointPolicy"].write(value.accessPointPolicy)
+        try writer["networkOrigin"].write(value.networkOrigin, with: AccessAnalyzerClientTypes.NetworkOriginConfiguration.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.S3ExpressDirectoryAccessPointConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AccessAnalyzerClientTypes.S3ExpressDirectoryAccessPointConfiguration()
+        value.accessPointPolicy = try reader["accessPointPolicy"].readIfPresent()
+        value.networkOrigin = try reader["networkOrigin"].readIfPresent(with: AccessAnalyzerClientTypes.NetworkOriginConfiguration.read(from:))
+        return value
+    }
+}
+
+extension AccessAnalyzerClientTypes.S3ExpressDirectoryBucketConfiguration {
+
+    static func write(value: AccessAnalyzerClientTypes.S3ExpressDirectoryBucketConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["accessPoints"].writeMap(value.accessPoints, valueWritingClosure: AccessAnalyzerClientTypes.S3ExpressDirectoryAccessPointConfiguration.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["bucketPolicy"].write(value.bucketPolicy)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.S3ExpressDirectoryBucketConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AccessAnalyzerClientTypes.S3ExpressDirectoryBucketConfiguration()
+        value.bucketPolicy = try reader["bucketPolicy"].readIfPresent()
+        value.accessPoints = try reader["accessPoints"].readMapIfPresent(valueReadingClosure: AccessAnalyzerClientTypes.S3ExpressDirectoryAccessPointConfiguration.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension AccessAnalyzerClientTypes.S3PublicAccessBlockConfiguration {
+
+    static func write(value: AccessAnalyzerClientTypes.S3PublicAccessBlockConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ignorePublicAcls"].write(value.ignorePublicAcls)
+        try writer["restrictPublicBuckets"].write(value.restrictPublicBuckets)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.S3PublicAccessBlockConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AccessAnalyzerClientTypes.S3PublicAccessBlockConfiguration()
+        value.ignorePublicAcls = try reader["ignorePublicAcls"].readIfPresent() ?? false
+        value.restrictPublicBuckets = try reader["restrictPublicBuckets"].readIfPresent() ?? false
+        return value
+    }
+}
+
+extension AccessAnalyzerClientTypes.SecretsManagerSecretConfiguration {
+
+    static func write(value: AccessAnalyzerClientTypes.SecretsManagerSecretConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["kmsKeyId"].write(value.kmsKeyId)
+        try writer["secretPolicy"].write(value.secretPolicy)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.SecretsManagerSecretConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AccessAnalyzerClientTypes.SecretsManagerSecretConfiguration()
+        value.kmsKeyId = try reader["kmsKeyId"].readIfPresent()
+        value.secretPolicy = try reader["secretPolicy"].readIfPresent()
+        return value
+    }
+}
+
+extension AccessAnalyzerClientTypes.SnsTopicConfiguration {
+
+    static func write(value: AccessAnalyzerClientTypes.SnsTopicConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["topicPolicy"].write(value.topicPolicy)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.SnsTopicConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AccessAnalyzerClientTypes.SnsTopicConfiguration()
+        value.topicPolicy = try reader["topicPolicy"].readIfPresent()
+        return value
+    }
+}
+
+extension AccessAnalyzerClientTypes.SortCriteria {
+
+    static func write(value: AccessAnalyzerClientTypes.SortCriteria?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["attributeName"].write(value.attributeName)
+        try writer["orderBy"].write(value.orderBy)
+    }
+}
+
+extension AccessAnalyzerClientTypes.Span {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.Span {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AccessAnalyzerClientTypes.Span()
+        value.start = try reader["start"].readIfPresent(with: AccessAnalyzerClientTypes.Position.read(from:))
+        value.end = try reader["end"].readIfPresent(with: AccessAnalyzerClientTypes.Position.read(from:))
+        return value
+    }
+}
+
+extension AccessAnalyzerClientTypes.SqsQueueConfiguration {
+
+    static func write(value: AccessAnalyzerClientTypes.SqsQueueConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["queuePolicy"].write(value.queuePolicy)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.SqsQueueConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AccessAnalyzerClientTypes.SqsQueueConfiguration()
+        value.queuePolicy = try reader["queuePolicy"].readIfPresent()
+        return value
+    }
+}
+
+extension AccessAnalyzerClientTypes.StatusReason {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.StatusReason {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AccessAnalyzerClientTypes.StatusReason()
+        value.code = try reader["code"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension AccessAnalyzerClientTypes.Substring {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.Substring {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AccessAnalyzerClientTypes.Substring()
+        value.start = try reader["start"].readIfPresent() ?? 0
+        value.length = try reader["length"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension AccessAnalyzerClientTypes.Trail {
+
+    static func write(value: AccessAnalyzerClientTypes.Trail?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["allRegions"].write(value.allRegions)
+        try writer["cloudTrailArn"].write(value.cloudTrailArn)
+        try writer["regions"].writeList(value.regions, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension AccessAnalyzerClientTypes.TrailProperties {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.TrailProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AccessAnalyzerClientTypes.TrailProperties()
+        value.cloudTrailArn = try reader["cloudTrailArn"].readIfPresent() ?? ""
+        value.regions = try reader["regions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.allRegions = try reader["allRegions"].readIfPresent()
+        return value
+    }
+}
+
+extension AccessAnalyzerClientTypes.UnusedAccessConfiguration {
+
+    static func write(value: AccessAnalyzerClientTypes.UnusedAccessConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["analysisRule"].write(value.analysisRule, with: AccessAnalyzerClientTypes.AnalysisRule.write(value:to:))
+        try writer["unusedAccessAge"].write(value.unusedAccessAge)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.UnusedAccessConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AccessAnalyzerClientTypes.UnusedAccessConfiguration()
+        value.unusedAccessAge = try reader["unusedAccessAge"].readIfPresent()
+        value.analysisRule = try reader["analysisRule"].readIfPresent(with: AccessAnalyzerClientTypes.AnalysisRule.read(from:))
+        return value
+    }
+}
+
+extension AccessAnalyzerClientTypes.UnusedAccessFindingsStatistics {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.UnusedAccessFindingsStatistics {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AccessAnalyzerClientTypes.UnusedAccessFindingsStatistics()
+        value.unusedAccessTypeStatistics = try reader["unusedAccessTypeStatistics"].readListIfPresent(memberReadingClosure: AccessAnalyzerClientTypes.UnusedAccessTypeStatistics.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.topAccounts = try reader["topAccounts"].readListIfPresent(memberReadingClosure: AccessAnalyzerClientTypes.FindingAggregationAccountDetails.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.totalActiveFindings = try reader["totalActiveFindings"].readIfPresent()
+        value.totalArchivedFindings = try reader["totalArchivedFindings"].readIfPresent()
+        value.totalResolvedFindings = try reader["totalResolvedFindings"].readIfPresent()
+        return value
+    }
+}
+
+extension AccessAnalyzerClientTypes.UnusedAccessTypeStatistics {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.UnusedAccessTypeStatistics {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AccessAnalyzerClientTypes.UnusedAccessTypeStatistics()
+        value.unusedAccessType = try reader["unusedAccessType"].readIfPresent()
+        value.total = try reader["total"].readIfPresent()
+        return value
+    }
+}
+
+extension AccessAnalyzerClientTypes.UnusedAction {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.UnusedAction {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AccessAnalyzerClientTypes.UnusedAction()
+        value.action = try reader["action"].readIfPresent() ?? ""
         value.lastAccessed = try reader["lastAccessed"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         return value
     }
@@ -7436,6 +8717,16 @@ extension AccessAnalyzerClientTypes.UnusedIamUserAccessKeyDetails {
     }
 }
 
+extension AccessAnalyzerClientTypes.UnusedIamUserPasswordDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.UnusedIamUserPasswordDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AccessAnalyzerClientTypes.UnusedIamUserPasswordDetails()
+        value.lastAccessed = try reader["lastAccessed"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
+    }
+}
+
 extension AccessAnalyzerClientTypes.UnusedPermissionDetails {
 
     static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.UnusedPermissionDetails {
@@ -7448,215 +8739,15 @@ extension AccessAnalyzerClientTypes.UnusedPermissionDetails {
     }
 }
 
-extension AccessAnalyzerClientTypes.UnusedAction {
+extension AccessAnalyzerClientTypes.UnusedPermissionsRecommendedStep {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.UnusedAction {
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.UnusedPermissionsRecommendedStep {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AccessAnalyzerClientTypes.UnusedAction()
-        value.action = try reader["action"].readIfPresent() ?? ""
-        value.lastAccessed = try reader["lastAccessed"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        return value
-    }
-}
-
-extension AccessAnalyzerClientTypes.ExternalAccessDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.ExternalAccessDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AccessAnalyzerClientTypes.ExternalAccessDetails()
-        value.action = try reader["action"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.condition = try reader["condition"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
-        value.isPublic = try reader["isPublic"].readIfPresent()
-        value.principal = try reader["principal"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.sources = try reader["sources"].readListIfPresent(memberReadingClosure: AccessAnalyzerClientTypes.FindingSource.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension AccessAnalyzerClientTypes.JobDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.JobDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AccessAnalyzerClientTypes.JobDetails()
-        value.jobId = try reader["jobId"].readIfPresent() ?? ""
-        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
-        value.startedOn = try reader["startedOn"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.completedOn = try reader["completedOn"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.jobError = try reader["jobError"].readIfPresent(with: AccessAnalyzerClientTypes.JobError.read(from:))
-        return value
-    }
-}
-
-extension AccessAnalyzerClientTypes.JobError {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.JobError {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AccessAnalyzerClientTypes.JobError()
-        value.code = try reader["code"].readIfPresent() ?? .sdkUnknown("")
-        value.message = try reader["message"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension AccessAnalyzerClientTypes.GeneratedPolicyResult {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.GeneratedPolicyResult {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AccessAnalyzerClientTypes.GeneratedPolicyResult()
-        value.properties = try reader["properties"].readIfPresent(with: AccessAnalyzerClientTypes.GeneratedPolicyProperties.read(from:))
-        value.generatedPolicies = try reader["generatedPolicies"].readListIfPresent(memberReadingClosure: AccessAnalyzerClientTypes.GeneratedPolicy.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension AccessAnalyzerClientTypes.GeneratedPolicy {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.GeneratedPolicy {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AccessAnalyzerClientTypes.GeneratedPolicy()
-        value.policy = try reader["policy"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension AccessAnalyzerClientTypes.GeneratedPolicyProperties {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.GeneratedPolicyProperties {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AccessAnalyzerClientTypes.GeneratedPolicyProperties()
-        value.isComplete = try reader["isComplete"].readIfPresent()
-        value.principalArn = try reader["principalArn"].readIfPresent() ?? ""
-        value.cloudTrailProperties = try reader["cloudTrailProperties"].readIfPresent(with: AccessAnalyzerClientTypes.CloudTrailProperties.read(from:))
-        return value
-    }
-}
-
-extension AccessAnalyzerClientTypes.CloudTrailProperties {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.CloudTrailProperties {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AccessAnalyzerClientTypes.CloudTrailProperties()
-        value.trailProperties = try reader["trailProperties"].readListIfPresent(memberReadingClosure: AccessAnalyzerClientTypes.TrailProperties.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.endTime = try reader["endTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        return value
-    }
-}
-
-extension AccessAnalyzerClientTypes.TrailProperties {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.TrailProperties {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AccessAnalyzerClientTypes.TrailProperties()
-        value.cloudTrailArn = try reader["cloudTrailArn"].readIfPresent() ?? ""
-        value.regions = try reader["regions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.allRegions = try reader["allRegions"].readIfPresent()
-        return value
-    }
-}
-
-extension AccessAnalyzerClientTypes.AccessPreviewFinding {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.AccessPreviewFinding {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AccessAnalyzerClientTypes.AccessPreviewFinding()
-        value.id = try reader["id"].readIfPresent() ?? ""
-        value.existingFindingId = try reader["existingFindingId"].readIfPresent()
-        value.existingFindingStatus = try reader["existingFindingStatus"].readIfPresent()
-        value.principal = try reader["principal"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.action = try reader["action"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.condition = try reader["condition"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.resource = try reader["resource"].readIfPresent()
-        value.isPublic = try reader["isPublic"].readIfPresent()
-        value.resourceType = try reader["resourceType"].readIfPresent() ?? .sdkUnknown("")
-        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.changeType = try reader["changeType"].readIfPresent() ?? .sdkUnknown("")
-        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
-        value.resourceOwnerAccount = try reader["resourceOwnerAccount"].readIfPresent() ?? ""
-        value.error = try reader["error"].readIfPresent()
-        value.sources = try reader["sources"].readListIfPresent(memberReadingClosure: AccessAnalyzerClientTypes.FindingSource.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension AccessAnalyzerClientTypes.AccessPreviewSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.AccessPreviewSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AccessAnalyzerClientTypes.AccessPreviewSummary()
-        value.id = try reader["id"].readIfPresent() ?? ""
-        value.analyzerArn = try reader["analyzerArn"].readIfPresent() ?? ""
-        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
-        value.statusReason = try reader["statusReason"].readIfPresent(with: AccessAnalyzerClientTypes.AccessPreviewStatusReason.read(from:))
-        return value
-    }
-}
-
-extension AccessAnalyzerClientTypes.AnalyzedResourceSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.AnalyzedResourceSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AccessAnalyzerClientTypes.AnalyzedResourceSummary()
-        value.resourceArn = try reader["resourceArn"].readIfPresent() ?? ""
-        value.resourceOwnerAccount = try reader["resourceOwnerAccount"].readIfPresent() ?? ""
-        value.resourceType = try reader["resourceType"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension AccessAnalyzerClientTypes.FindingSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.FindingSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AccessAnalyzerClientTypes.FindingSummary()
-        value.id = try reader["id"].readIfPresent() ?? ""
-        value.principal = try reader["principal"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.action = try reader["action"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.resource = try reader["resource"].readIfPresent()
-        value.isPublic = try reader["isPublic"].readIfPresent()
-        value.resourceType = try reader["resourceType"].readIfPresent() ?? .sdkUnknown("")
-        value.condition = try reader["condition"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
-        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.analyzedAt = try reader["analyzedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
-        value.resourceOwnerAccount = try reader["resourceOwnerAccount"].readIfPresent() ?? ""
-        value.error = try reader["error"].readIfPresent()
-        value.sources = try reader["sources"].readListIfPresent(memberReadingClosure: AccessAnalyzerClientTypes.FindingSource.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension AccessAnalyzerClientTypes.FindingSummaryV2 {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.FindingSummaryV2 {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AccessAnalyzerClientTypes.FindingSummaryV2()
-        value.analyzedAt = try reader["analyzedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.error = try reader["error"].readIfPresent()
-        value.id = try reader["id"].readIfPresent() ?? ""
-        value.resource = try reader["resource"].readIfPresent()
-        value.resourceType = try reader["resourceType"].readIfPresent() ?? .sdkUnknown("")
-        value.resourceOwnerAccount = try reader["resourceOwnerAccount"].readIfPresent() ?? ""
-        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
-        value.updatedAt = try reader["updatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.findingType = try reader["findingType"].readIfPresent()
-        return value
-    }
-}
-
-extension AccessAnalyzerClientTypes.PolicyGeneration {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.PolicyGeneration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AccessAnalyzerClientTypes.PolicyGeneration()
-        value.jobId = try reader["jobId"].readIfPresent() ?? ""
-        value.principalArn = try reader["principalArn"].readIfPresent() ?? ""
-        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
-        value.startedOn = try reader["startedOn"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.completedOn = try reader["completedOn"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        var value = AccessAnalyzerClientTypes.UnusedPermissionsRecommendedStep()
+        value.policyUpdatedAt = try reader["policyUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.recommendedAction = try reader["recommendedAction"].readIfPresent() ?? .sdkUnknown("")
+        value.recommendedPolicy = try reader["recommendedPolicy"].readIfPresent()
+        value.existingPolicyId = try reader["existingPolicyId"].readIfPresent()
         return value
     }
 }
@@ -7675,71 +8766,6 @@ extension AccessAnalyzerClientTypes.ValidatePolicyFinding {
     }
 }
 
-extension AccessAnalyzerClientTypes.Location {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.Location {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AccessAnalyzerClientTypes.Location()
-        value.path = try reader["path"].readListIfPresent(memberReadingClosure: AccessAnalyzerClientTypes.PathElement.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.span = try reader["span"].readIfPresent(with: AccessAnalyzerClientTypes.Span.read(from:))
-        return value
-    }
-}
-
-extension AccessAnalyzerClientTypes.Span {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.Span {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AccessAnalyzerClientTypes.Span()
-        value.start = try reader["start"].readIfPresent(with: AccessAnalyzerClientTypes.Position.read(from:))
-        value.end = try reader["end"].readIfPresent(with: AccessAnalyzerClientTypes.Position.read(from:))
-        return value
-    }
-}
-
-extension AccessAnalyzerClientTypes.Position {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.Position {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AccessAnalyzerClientTypes.Position()
-        value.line = try reader["line"].readIfPresent() ?? 0
-        value.column = try reader["column"].readIfPresent() ?? 0
-        value.offset = try reader["offset"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension AccessAnalyzerClientTypes.PathElement {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.PathElement {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
-        switch name {
-            case "index":
-                return .index(try reader["index"].read())
-            case "key":
-                return .key(try reader["key"].read())
-            case "substring":
-                return .substring(try reader["substring"].read(with: AccessAnalyzerClientTypes.Substring.read(from:)))
-            case "value":
-                return .value(try reader["value"].read())
-            default:
-                return .sdkUnknown(name ?? "")
-        }
-    }
-}
-
-extension AccessAnalyzerClientTypes.Substring {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.Substring {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AccessAnalyzerClientTypes.Substring()
-        value.start = try reader["start"].readIfPresent() ?? 0
-        value.length = try reader["length"].readIfPresent() ?? 0
-        return value
-    }
-}
-
 extension AccessAnalyzerClientTypes.ValidationExceptionField {
 
     static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.ValidationExceptionField {
@@ -7751,59 +8777,18 @@ extension AccessAnalyzerClientTypes.ValidationExceptionField {
     }
 }
 
-extension AccessAnalyzerClientTypes.Access {
+extension AccessAnalyzerClientTypes.VpcConfiguration {
 
-    static func write(value: AccessAnalyzerClientTypes.Access?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: AccessAnalyzerClientTypes.VpcConfiguration?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["actions"].writeList(value.actions, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["resources"].writeList(value.resources, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["vpcId"].write(value.vpcId)
     }
-}
 
-extension AccessAnalyzerClientTypes.InlineArchiveRule {
-
-    static func write(value: AccessAnalyzerClientTypes.InlineArchiveRule?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["filter"].writeMap(value.filter, valueWritingClosure: AccessAnalyzerClientTypes.Criterion.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["ruleName"].write(value.ruleName)
-    }
-}
-
-extension AccessAnalyzerClientTypes.SortCriteria {
-
-    static func write(value: AccessAnalyzerClientTypes.SortCriteria?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["attributeName"].write(value.attributeName)
-        try writer["orderBy"].write(value.orderBy)
-    }
-}
-
-extension AccessAnalyzerClientTypes.PolicyGenerationDetails {
-
-    static func write(value: AccessAnalyzerClientTypes.PolicyGenerationDetails?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["principalArn"].write(value.principalArn)
-    }
-}
-
-extension AccessAnalyzerClientTypes.CloudTrailDetails {
-
-    static func write(value: AccessAnalyzerClientTypes.CloudTrailDetails?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["accessRole"].write(value.accessRole)
-        try writer["endTime"].writeTimestamp(value.endTime, format: SmithyTimestamps.TimestampFormat.dateTime)
-        try writer["startTime"].writeTimestamp(value.startTime, format: SmithyTimestamps.TimestampFormat.dateTime)
-        try writer["trails"].writeList(value.trails, memberWritingClosure: AccessAnalyzerClientTypes.Trail.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension AccessAnalyzerClientTypes.Trail {
-
-    static func write(value: AccessAnalyzerClientTypes.Trail?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["allRegions"].write(value.allRegions)
-        try writer["cloudTrailArn"].write(value.cloudTrailArn)
-        try writer["regions"].writeList(value.regions, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessAnalyzerClientTypes.VpcConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AccessAnalyzerClientTypes.VpcConfiguration()
+        value.vpcId = try reader["vpcId"].readIfPresent() ?? ""
+        return value
     }
 }
 

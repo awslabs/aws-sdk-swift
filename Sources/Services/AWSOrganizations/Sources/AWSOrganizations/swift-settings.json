@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.organizations#AWSOrganizationsV20161128",
+    "modelPath": "codegen/sdk-codegen/aws-models/organizations.json"
+}

@@ -9,7 +9,7 @@
 
 @_spi(SmithyReadWrite) import ClientRuntime
 import Foundation
-import class SmithyEventStreams.DefaultMessageDecoder
+@_spi(SmithyEventStreams) import class SmithyEventStreams.DefaultMessageDecoder
 import class SmithyHTTPAPI.HTTPResponse
 @_spi(SmithyReadWrite) import class SmithyJSON.Reader
 @_spi(SmithyReadWrite) import class SmithyJSON.Writer
@@ -26,19 +26,21 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.Document
 import struct Smithy.URIQueryItem
-import struct SmithyEventStreams.DefaultMessageDecoderStream
+@_spi(SmithyEventStreams) import struct SmithyEventStreams.DefaultMessageDecoderStream
 import struct SmithyEventStreamsAPI.Message
+import struct SmithyHTTPAPI.Header
+import struct SmithyHTTPAPI.Headers
 @_spi(SmithyTimestamps) import struct SmithyTimestamps.TimestampFormatter
 import typealias SmithyEventStreamsAPI.UnmarshalClosure
 
 /// The request is denied because of missing access permissions. Check your permissions and retry your request.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -47,15 +49,52 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    public enum CustomControlMethod: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case returnControl
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [CustomControlMethod] {
+            return [
+                .returnControl
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .returnControl: return "RETURN_CONTROL"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains details about the Lambda function containing the business logic that is carried out upon invoking the action or the custom control method for handling the information elicited from the user.
+    public enum ActionGroupExecutor: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the Lambda function containing the business logic that is carried out upon invoking the action.
+        case lambda(Swift.String)
+        /// To return the action group invocation results directly in the InvokeInlineAgent response, specify RETURN_CONTROL.
+        case customcontrol(BedrockAgentRuntimeClientTypes.CustomControlMethod)
+        case sdkUnknown(Swift.String)
     }
 }
 
@@ -103,8 +142,7 @@ extension BedrockAgentRuntimeClientTypes {
             name: Swift.String? = nil,
             type: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.name = name
             self.type = type
             self.value = value
@@ -121,8 +159,7 @@ extension BedrockAgentRuntimeClientTypes {
 
         public init(
             content: [Swift.String: [BedrockAgentRuntimeClientTypes.Parameter]]? = nil
-        )
-        {
+        ) {
             self.content = content
         }
     }
@@ -130,7 +167,7 @@ extension BedrockAgentRuntimeClientTypes {
 
 extension BedrockAgentRuntimeClientTypes {
 
-    /// Contains information about the action group being invoked. For more information about the possible structures, see the InvocationInput tab in [OrchestrationTrace](https://docs.aws.amazon.com/bedrock/latest/userguide/trace-orchestration.html) in the Amazon Bedrock User Guide.
+    /// Contains information about the action group being invoked. For more information about the possible structures, see the InvocationInput tab in [OrchestrationTrace](https://docs.aws.amazon.com/bedrock/latest/userguide/trace-orchestration.html) in the [Amazon Bedrock User Guide](https://docs.aws.amazon.com/bedrock/latest/userguide/what-is-service.html).
     public struct ActionGroupInvocationInput: Swift.Sendable {
         /// The name of the action group.
         public var actionGroupName: Swift.String?
@@ -158,8 +195,7 @@ extension BedrockAgentRuntimeClientTypes {
             parameters: [BedrockAgentRuntimeClientTypes.Parameter]? = nil,
             requestBody: BedrockAgentRuntimeClientTypes.RequestBody? = nil,
             verb: Swift.String? = nil
-        )
-        {
+        ) {
             self.actionGroupName = actionGroupName
             self.apiPath = apiPath
             self.executionType = executionType
@@ -179,15 +215,84 @@ extension BedrockAgentRuntimeClientTypes.ActionGroupInvocationInput: Swift.Custo
 
 extension BedrockAgentRuntimeClientTypes {
 
+    /// Contains information of the usage of the foundation model.
+    public struct Usage: Swift.Sendable {
+        /// Contains information about the input tokens from the foundation model usage.
+        public var inputTokens: Swift.Int?
+        /// Contains information about the output tokens from the foundation model usage.
+        public var outputTokens: Swift.Int?
+
+        public init(
+            inputTokens: Swift.Int? = nil,
+            outputTokens: Swift.Int? = nil
+        ) {
+            self.inputTokens = inputTokens
+            self.outputTokens = outputTokens
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.Usage: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Provides information about the execution process for different types of invocations, such as model invocation, knowledge base invocation, agent collaborator invocation, guardrail invocation, and code interpreter Invocation.
+    public struct Metadata: Swift.Sendable {
+        /// A unique identifier associated with the downstream invocation. This ID can be used for tracing, debugging, and identifying specific invocations in customer logs or systems.
+        public var clientRequestId: Swift.String?
+        /// In the final response, endTime is the end time of the agent invocation operation.
+        public var endTime: Foundation.Date?
+        /// The total time it took for the agent to complete execution. This field is only set for the final response.
+        public var operationTotalTimeMs: Swift.Int?
+        /// In the final response, startTime is the start time of the agent invocation operation.
+        public var startTime: Foundation.Date?
+        /// The total execution time for the specific invocation being processed (model, knowledge base, guardrail, agent collaborator, or code interpreter). It represents how long the individual invocation took.
+        public var totalTimeMs: Swift.Int?
+        /// Specific to model invocation and contains details about the usage of a foundation model.
+        public var usage: BedrockAgentRuntimeClientTypes.Usage?
+
+        public init(
+            clientRequestId: Swift.String? = nil,
+            endTime: Foundation.Date? = nil,
+            operationTotalTimeMs: Swift.Int? = nil,
+            startTime: Foundation.Date? = nil,
+            totalTimeMs: Swift.Int? = nil,
+            usage: BedrockAgentRuntimeClientTypes.Usage? = nil
+        ) {
+            self.clientRequestId = clientRequestId
+            self.endTime = endTime
+            self.operationTotalTimeMs = operationTotalTimeMs
+            self.startTime = startTime
+            self.totalTimeMs = totalTimeMs
+            self.usage = usage
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.Metadata: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
     /// Contains the JSON-formatted string returned by the API invoked by the action group.
     public struct ActionGroupInvocationOutput: Swift.Sendable {
+        /// Contains information about the action group output.
+        public var metadata: BedrockAgentRuntimeClientTypes.Metadata?
         /// The JSON-formatted string returned by the API invoked by the action group.
         public var text: Swift.String?
 
         public init(
+            metadata: BedrockAgentRuntimeClientTypes.Metadata? = nil,
             text: Swift.String? = nil
-        )
-        {
+        ) {
+            self.metadata = metadata
             self.text = text
         }
     }
@@ -195,7 +300,45 @@ extension BedrockAgentRuntimeClientTypes {
 
 extension BedrockAgentRuntimeClientTypes.ActionGroupInvocationOutput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "ActionGroupInvocationOutput(text: \"CONTENT_REDACTED\")"}
+        "ActionGroupInvocationOutput(metadata: \"CONTENT_REDACTED\", text: \"CONTENT_REDACTED\")"}
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    public enum ActionGroupSignature: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case amazonCodeinterpreter
+        case amazonUserinput
+        case anthropicBash
+        case anthropicComputer
+        case anthropicTexteditor
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ActionGroupSignature] {
+            return [
+                .amazonCodeinterpreter,
+                .amazonUserinput,
+                .anthropicBash,
+                .anthropicComputer,
+                .anthropicTexteditor
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .amazonCodeinterpreter: return "AMAZON.CodeInterpreter"
+            case .amazonUserinput: return "AMAZON.UserInput"
+            case .anthropicBash: return "ANTHROPIC.Bash"
+            case .anthropicComputer: return "ANTHROPIC.Computer"
+            case .anthropicTexteditor: return "ANTHROPIC.TextEditor"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
 }
 
 extension BedrockAgentRuntimeClientTypes {
@@ -230,284 +373,54 @@ extension BedrockAgentRuntimeClientTypes {
     }
 }
 
-/// There was an issue with a dependency due to a server issue. Retry your request.
-public struct BadGatewayException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
-
-    public struct Properties {
-        public internal(set) var message: Swift.String? = nil
-        /// The name of the dependency that caused the issue, such as Amazon Bedrock, Lambda, or STS.
-        public internal(set) var resourceName: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "BadGatewayException" }
-    public static var fault: ClientRuntime.ErrorFault { .server }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
-
-    public init(
-        message: Swift.String? = nil,
-        resourceName: Swift.String? = nil
-    )
-    {
-        self.properties.message = message
-        self.properties.resourceName = resourceName
-    }
-}
-
-/// There was a conflict performing an operation. Resolve the conflict and retry your request.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
-
-    public struct Properties {
-        public internal(set) var message: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "ConflictException" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
-
-    public init(
-        message: Swift.String? = nil
-    )
-    {
-        self.properties.message = message
-    }
-}
-
-/// There was an issue with a dependency. Check the resource configurations and retry the request.
-public struct DependencyFailedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
-
-    public struct Properties {
-        public internal(set) var message: Swift.String? = nil
-        /// The name of the dependency that caused the issue, such as Amazon Bedrock, Lambda, or STS.
-        public internal(set) var resourceName: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "DependencyFailedException" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
-
-    public init(
-        message: Swift.String? = nil,
-        resourceName: Swift.String? = nil
-    )
-    {
-        self.properties.message = message
-        self.properties.resourceName = resourceName
-    }
-}
-
-/// An internal server error occurred. Retry your request.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
-
-    public struct Properties {
-        public internal(set) var message: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "InternalServerException" }
-    public static var fault: ClientRuntime.ErrorFault { .server }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
-
-    public init(
-        message: Swift.String? = nil
-    )
-    {
-        self.properties.message = message
-    }
-}
-
-/// The specified resource Amazon Resource Name (ARN) was not found. Check the Amazon Resource Name (ARN) and try your request again.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
-
-    public struct Properties {
-        public internal(set) var message: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "ResourceNotFoundException" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
-
-    public init(
-        message: Swift.String? = nil
-    )
-    {
-        self.properties.message = message
-    }
-}
-
-/// The number of requests exceeds the service quota. Resubmit your request later.
-public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
-
-    public struct Properties {
-        public internal(set) var message: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "ServiceQuotaExceededException" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
-
-    public init(
-        message: Swift.String? = nil
-    )
-    {
-        self.properties.message = message
-    }
-}
-
-/// The number of requests exceeds the limit. Resubmit your request later.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
-
-    public struct Properties {
-        public internal(set) var message: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "ThrottlingException" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
-
-    public init(
-        message: Swift.String? = nil
-    )
-    {
-        self.properties.message = message
-    }
-}
-
-/// Input validation failed. Check your request parameters and retry the request.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
-
-    public struct Properties {
-        public internal(set) var message: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "ValidationException" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
-
-    public init(
-        message: Swift.String? = nil
-    )
-    {
-        self.properties.message = message
-    }
-}
-
 extension BedrockAgentRuntimeClientTypes {
 
-    /// Contains information about an input into the flow.
-    public enum FlowInputContent: Swift.Sendable {
-        /// The input to send to the prompt flow input node.
-        case document(Smithy.Document)
-        case sdkUnknown(Swift.String)
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes {
-
-    /// Contains information about an input into the prompt flow and where to send it.
-    public struct FlowInput: Swift.Sendable {
-        /// Contains information about an input into the prompt flow.
-        /// This member is required.
-        public var content: BedrockAgentRuntimeClientTypes.FlowInputContent?
-        /// The name of the flow input node that begins the prompt flow.
-        /// This member is required.
-        public var nodeName: Swift.String?
-        /// The name of the output from the flow input node that begins the prompt flow.
-        /// This member is required.
-        public var nodeOutputName: Swift.String?
+    /// The identifier information for an Amazon S3 bucket.
+    public struct S3Identifier: Swift.Sendable {
+        /// The name of the S3 bucket.
+        public var s3BucketName: Swift.String?
+        /// The S3 object key for the S3 resource.
+        public var s3ObjectKey: Swift.String?
 
         public init(
-            content: BedrockAgentRuntimeClientTypes.FlowInputContent? = nil,
-            nodeName: Swift.String? = nil,
-            nodeOutputName: Swift.String? = nil
-        )
-        {
-            self.content = content
-            self.nodeName = nodeName
-            self.nodeOutputName = nodeOutputName
+            s3BucketName: Swift.String? = nil,
+            s3ObjectKey: Swift.String? = nil
+        ) {
+            self.s3BucketName = s3BucketName
+            self.s3ObjectKey = s3ObjectKey
         }
     }
 }
 
-extension BedrockAgentRuntimeClientTypes.FlowInput: Swift.CustomDebugStringConvertible {
-    public var debugDescription: Swift.String {
-        "FlowInput(nodeName: \(Swift.String(describing: nodeName)), nodeOutputName: \(Swift.String(describing: nodeOutputName)), content: \"CONTENT_REDACTED\")"}
-}
+extension BedrockAgentRuntimeClientTypes {
 
-public struct InvokeFlowInput: Swift.Sendable {
-    /// Specifies whether to return the trace for the flow or not. Traces track inputs and outputs for nodes in the flow. For more information, see [Track each step in your prompt flow by viewing its trace in Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/flows-trace.html).
-    public var enableTrace: Swift.Bool?
-    /// The unique identifier of the flow alias.
-    /// This member is required.
-    public var flowAliasIdentifier: Swift.String?
-    /// The unique identifier of the flow.
-    /// This member is required.
-    public var flowIdentifier: Swift.String?
-    /// A list of objects, each containing information about an input into the flow.
-    /// This member is required.
-    public var inputs: [BedrockAgentRuntimeClientTypes.FlowInput]?
-
-    public init(
-        enableTrace: Swift.Bool? = nil,
-        flowAliasIdentifier: Swift.String? = nil,
-        flowIdentifier: Swift.String? = nil,
-        inputs: [BedrockAgentRuntimeClientTypes.FlowInput]? = nil
-    )
-    {
-        self.enableTrace = enableTrace
-        self.flowAliasIdentifier = flowAliasIdentifier
-        self.flowIdentifier = flowIdentifier
-        self.inputs = inputs
+    /// Contains details about the OpenAPI schema for the action group. For more information, see [Action group OpenAPI schemas](https://docs.aws.amazon.com/bedrock/latest/userguide/agents-api-schema.html). You can either include the schema directly in the payload field or you can upload it to an S3 bucket and specify the S3 bucket location in the s3 field.
+    public enum APISchema: Swift.Sendable {
+        /// Contains details about the S3 object containing the OpenAPI schema for the action group.
+        case s3(BedrockAgentRuntimeClientTypes.S3Identifier)
+        /// The JSON or YAML-formatted payload defining the OpenAPI schema for the action group.
+        case payload(Swift.String)
+        case sdkUnknown(Swift.String)
     }
 }
 
 extension BedrockAgentRuntimeClientTypes {
 
-    public enum FlowCompletionReason: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case success
+    public enum ParameterType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case array
+        case boolean
+        case integer
+        case number
+        case string
         case sdkUnknown(Swift.String)
 
-        public static var allCases: [FlowCompletionReason] {
+        public static var allCases: [ParameterType] {
             return [
-                .success
+                .array,
+                .boolean,
+                .integer,
+                .number,
+                .string
             ]
         }
 
@@ -518,7 +431,11 @@ extension BedrockAgentRuntimeClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
-            case .success: return "SUCCESS"
+            case .array: return "array"
+            case .boolean: return "boolean"
+            case .integer: return "integer"
+            case .number: return "number"
+            case .string: return "string"
             case let .sdkUnknown(s): return s
             }
         }
@@ -527,58 +444,39 @@ extension BedrockAgentRuntimeClientTypes {
 
 extension BedrockAgentRuntimeClientTypes {
 
-    /// Contains information about why a flow completed.
-    public struct FlowCompletionEvent: Swift.Sendable {
-        /// The reason that the flow completed.
+    /// Contains details about a parameter in a function for an action group.
+    public struct ParameterDetail: Swift.Sendable {
+        /// A description of the parameter. Helps the foundation model determine how to elicit the parameters from the user.
+        public var description: Swift.String?
+        /// Whether the parameter is required for the agent to complete the function for action group invocation.
+        public var `required`: Swift.Bool?
+        /// The data type of the parameter.
         /// This member is required.
-        public var completionReason: BedrockAgentRuntimeClientTypes.FlowCompletionReason?
+        public var type: BedrockAgentRuntimeClientTypes.ParameterType?
 
         public init(
-            completionReason: BedrockAgentRuntimeClientTypes.FlowCompletionReason? = nil
-        )
-        {
-            self.completionReason = completionReason
+            description: Swift.String? = nil,
+            `required`: Swift.Bool? = nil,
+            type: BedrockAgentRuntimeClientTypes.ParameterType? = nil
+        ) {
+            self.description = description
+            self.`required` = `required`
+            self.type = type
         }
     }
 }
 
-extension BedrockAgentRuntimeClientTypes.FlowCompletionEvent: Swift.CustomDebugStringConvertible {
-    public var debugDescription: Swift.String {
-        "CONTENT_REDACTED"
-    }
-}
-
 extension BedrockAgentRuntimeClientTypes {
 
-    /// Contains information about the content in an output from prompt flow invocation.
-    public enum FlowOutputContent: Swift.Sendable {
-        /// The content in the output.
-        case document(Smithy.Document)
-        case sdkUnknown(Swift.String)
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes {
-
-    public enum NodeType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case conditionNode
-        case flowInputNode
-        case flowOutputNode
-        case knowledgeBaseNode
-        case lambdaFunctionNode
-        case lexNode
-        case promptNode
+    public enum RequireConfirmation: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case enabled
         case sdkUnknown(Swift.String)
 
-        public static var allCases: [NodeType] {
+        public static var allCases: [RequireConfirmation] {
             return [
-                .conditionNode,
-                .flowInputNode,
-                .flowOutputNode,
-                .knowledgeBaseNode,
-                .lambdaFunctionNode,
-                .lexNode,
-                .promptNode
+                .disabled,
+                .enabled
             ]
         }
 
@@ -589,13 +487,8 @@ extension BedrockAgentRuntimeClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
-            case .conditionNode: return "ConditionNode"
-            case .flowInputNode: return "FlowInputNode"
-            case .flowOutputNode: return "FlowOutputNode"
-            case .knowledgeBaseNode: return "KnowledgeBaseNode"
-            case .lambdaFunctionNode: return "LambdaFunctionNode"
-            case .lexNode: return "LexNode"
-            case .promptNode: return "PromptNode"
+            case .disabled: return "DISABLED"
+            case .enabled: return "ENABLED"
             case let .sdkUnknown(s): return s
             }
         }
@@ -604,487 +497,117 @@ extension BedrockAgentRuntimeClientTypes {
 
 extension BedrockAgentRuntimeClientTypes {
 
-    /// Contains information about an output from prompt flow invoction.
-    public struct FlowOutputEvent: Swift.Sendable {
-        /// The content in the output.
-        /// This member is required.
-        public var content: BedrockAgentRuntimeClientTypes.FlowOutputContent?
-        /// The name of the flow output node that the output is from.
-        /// This member is required.
-        public var nodeName: Swift.String?
-        /// The type of the node that the output is from.
-        /// This member is required.
-        public var nodeType: BedrockAgentRuntimeClientTypes.NodeType?
-
-        public init(
-            content: BedrockAgentRuntimeClientTypes.FlowOutputContent? = nil,
-            nodeName: Swift.String? = nil,
-            nodeType: BedrockAgentRuntimeClientTypes.NodeType? = nil
-        )
-        {
-            self.content = content
-            self.nodeName = nodeName
-            self.nodeType = nodeType
-        }
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.FlowOutputEvent: Swift.CustomDebugStringConvertible {
-    public var debugDescription: Swift.String {
-        "CONTENT_REDACTED"
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes {
-
-    /// Contains information about a condition that was satisfied. For more information, see [Track each step in your prompt flow by viewing its trace in Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/flows-trace.html).
-    public struct FlowTraceCondition: Swift.Sendable {
-        /// The name of the condition.
-        /// This member is required.
-        public var conditionName: Swift.String?
-
-        public init(
-            conditionName: Swift.String? = nil
-        )
-        {
-            self.conditionName = conditionName
-        }
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.FlowTraceCondition: Swift.CustomDebugStringConvertible {
-    public var debugDescription: Swift.String {
-        "CONTENT_REDACTED"
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes {
-
-    /// Contains information about an output from a condition node. For more information, see [Track each step in your prompt flow by viewing its trace in Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/flows-trace.html).
-    public struct FlowTraceConditionNodeResultEvent: Swift.Sendable {
-        /// The name of the condition node.
-        /// This member is required.
-        public var nodeName: Swift.String?
-        /// An array of objects containing information about the conditions that were satisfied.
-        /// This member is required.
-        public var satisfiedConditions: [BedrockAgentRuntimeClientTypes.FlowTraceCondition]?
-        /// The date and time that the trace was returned.
-        /// This member is required.
-        public var timestamp: Foundation.Date?
-
-        public init(
-            nodeName: Swift.String? = nil,
-            satisfiedConditions: [BedrockAgentRuntimeClientTypes.FlowTraceCondition]? = nil,
-            timestamp: Foundation.Date? = nil
-        )
-        {
-            self.nodeName = nodeName
-            self.satisfiedConditions = satisfiedConditions
-            self.timestamp = timestamp
-        }
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.FlowTraceConditionNodeResultEvent: Swift.CustomDebugStringConvertible {
-    public var debugDescription: Swift.String {
-        "CONTENT_REDACTED"
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes {
-
-    /// Contains the content of the node input. For more information, see [Track each step in your prompt flow by viewing its trace in Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/flows-trace.html).
-    public enum FlowTraceNodeInputContent: Swift.Sendable {
-        /// The content of the node input.
-        case document(Smithy.Document)
-        case sdkUnknown(Swift.String)
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes {
-
-    /// Contains information about a field in the input into a node. For more information, see [Track each step in your prompt flow by viewing its trace in Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/flows-trace.html).
-    public struct FlowTraceNodeInputField: Swift.Sendable {
-        /// The content of the node input.
-        /// This member is required.
-        public var content: BedrockAgentRuntimeClientTypes.FlowTraceNodeInputContent?
-        /// The name of the node input.
-        /// This member is required.
-        public var nodeInputName: Swift.String?
-
-        public init(
-            content: BedrockAgentRuntimeClientTypes.FlowTraceNodeInputContent? = nil,
-            nodeInputName: Swift.String? = nil
-        )
-        {
-            self.content = content
-            self.nodeInputName = nodeInputName
-        }
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.FlowTraceNodeInputField: Swift.CustomDebugStringConvertible {
-    public var debugDescription: Swift.String {
-        "CONTENT_REDACTED"
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes {
-
-    /// Contains information about the input into a node. For more information, see [Track each step in your prompt flow by viewing its trace in Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/flows-trace.html).
-    public struct FlowTraceNodeInputEvent: Swift.Sendable {
-        /// An array of objects containing information about each field in the input.
-        /// This member is required.
-        public var fields: [BedrockAgentRuntimeClientTypes.FlowTraceNodeInputField]?
-        /// The name of the node that received the input.
-        /// This member is required.
-        public var nodeName: Swift.String?
-        /// The date and time that the trace was returned.
-        /// This member is required.
-        public var timestamp: Foundation.Date?
-
-        public init(
-            fields: [BedrockAgentRuntimeClientTypes.FlowTraceNodeInputField]? = nil,
-            nodeName: Swift.String? = nil,
-            timestamp: Foundation.Date? = nil
-        )
-        {
-            self.fields = fields
-            self.nodeName = nodeName
-            self.timestamp = timestamp
-        }
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.FlowTraceNodeInputEvent: Swift.CustomDebugStringConvertible {
-    public var debugDescription: Swift.String {
-        "CONTENT_REDACTED"
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes {
-
-    /// Contains the content of the node output. For more information, see [Track each step in your prompt flow by viewing its trace in Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/flows-trace.html).
-    public enum FlowTraceNodeOutputContent: Swift.Sendable {
-        /// The content of the node output.
-        case document(Smithy.Document)
-        case sdkUnknown(Swift.String)
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes {
-
-    /// Contains information about a field in the output from a node. For more information, see [Track each step in your prompt flow by viewing its trace in Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/flows-trace.html).
-    public struct FlowTraceNodeOutputField: Swift.Sendable {
-        /// The content of the node output.
-        /// This member is required.
-        public var content: BedrockAgentRuntimeClientTypes.FlowTraceNodeOutputContent?
-        /// The name of the node output.
-        /// This member is required.
-        public var nodeOutputName: Swift.String?
-
-        public init(
-            content: BedrockAgentRuntimeClientTypes.FlowTraceNodeOutputContent? = nil,
-            nodeOutputName: Swift.String? = nil
-        )
-        {
-            self.content = content
-            self.nodeOutputName = nodeOutputName
-        }
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.FlowTraceNodeOutputField: Swift.CustomDebugStringConvertible {
-    public var debugDescription: Swift.String {
-        "CONTENT_REDACTED"
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes {
-
-    /// Contains information about the output from a node. For more information, see [Track each step in your prompt flow by viewing its trace in Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/flows-trace.html).
-    public struct FlowTraceNodeOutputEvent: Swift.Sendable {
-        /// An array of objects containing information about each field in the output.
-        /// This member is required.
-        public var fields: [BedrockAgentRuntimeClientTypes.FlowTraceNodeOutputField]?
-        /// The name of the node that yielded the output.
-        /// This member is required.
-        public var nodeName: Swift.String?
-        /// The date and time that the trace was returned.
-        /// This member is required.
-        public var timestamp: Foundation.Date?
-
-        public init(
-            fields: [BedrockAgentRuntimeClientTypes.FlowTraceNodeOutputField]? = nil,
-            nodeName: Swift.String? = nil,
-            timestamp: Foundation.Date? = nil
-        )
-        {
-            self.fields = fields
-            self.nodeName = nodeName
-            self.timestamp = timestamp
-        }
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.FlowTraceNodeOutputEvent: Swift.CustomDebugStringConvertible {
-    public var debugDescription: Swift.String {
-        "CONTENT_REDACTED"
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes {
-
-    /// Contains information about an input or output for a node in the flow. For more information, see [Track each step in your prompt flow by viewing its trace in Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/flows-trace.html).
-    public enum FlowTrace: Swift.Sendable {
-        /// Contains information about the input into a node.
-        case nodeinputtrace(BedrockAgentRuntimeClientTypes.FlowTraceNodeInputEvent)
-        /// Contains information about the output from a node.
-        case nodeoutputtrace(BedrockAgentRuntimeClientTypes.FlowTraceNodeOutputEvent)
-        /// Contains information about an output from a condition node.
-        case conditionnoderesulttrace(BedrockAgentRuntimeClientTypes.FlowTraceConditionNodeResultEvent)
-        case sdkUnknown(Swift.String)
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes {
-
-    /// Contains information about a trace, which tracks an input or output for a node in the flow. For more information, see [Track each step in your prompt flow by viewing its trace in Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/flows-trace.html).
-    public struct FlowTraceEvent: Swift.Sendable {
-        /// The trace object containing information about an input or output for a node in the flow.
-        /// This member is required.
-        public var trace: BedrockAgentRuntimeClientTypes.FlowTrace?
-
-        public init(
-            trace: BedrockAgentRuntimeClientTypes.FlowTrace? = nil
-        )
-        {
-            self.trace = trace
-        }
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.FlowTraceEvent: Swift.CustomDebugStringConvertible {
-    public var debugDescription: Swift.String {
-        "FlowTraceEvent(trace: \"CONTENT_REDACTED\")"}
-}
-
-extension BedrockAgentRuntimeClientTypes {
-
-    /// The output of the flow.
-    public enum FlowResponseStream: Swift.Sendable {
-        /// Contains information about an output from flow invocation.
-        case flowoutputevent(BedrockAgentRuntimeClientTypes.FlowOutputEvent)
-        /// Contains information about why the flow completed.
-        case flowcompletionevent(BedrockAgentRuntimeClientTypes.FlowCompletionEvent)
-        /// Contains information about a trace, which tracks an input or output for a node in the flow.
-        case flowtraceevent(BedrockAgentRuntimeClientTypes.FlowTraceEvent)
-        case sdkUnknown(Swift.String)
-    }
-}
-
-public struct InvokeFlowOutput: Swift.Sendable {
-    /// The output of the flow, returned as a stream. If there's an error, the error is returned.
-    /// This member is required.
-    public var responseStream: AsyncThrowingStream<BedrockAgentRuntimeClientTypes.FlowResponseStream, Swift.Error>?
-
-    public init(
-        responseStream: AsyncThrowingStream<BedrockAgentRuntimeClientTypes.FlowResponseStream, Swift.Error>? = nil
-    )
-    {
-        self.responseStream = responseStream
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes {
-
-    /// The property contains the file to chat with, along with its attributes.
-    public struct ByteContentFile: Swift.Sendable {
-        /// The raw bytes of the file to attach. The maximum size of all files that is attached is 10MB. You can attach a maximum of 5 files.
-        /// This member is required.
-        public var data: Foundation.Data?
-        /// The MIME type of data contained in the file used for chat.
-        /// This member is required.
-        public var mediaType: Swift.String?
-
-        public init(
-            data: Foundation.Data? = nil,
-            mediaType: Swift.String? = nil
-        )
-        {
-            self.data = data
-            self.mediaType = mediaType
-        }
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.ByteContentFile: Swift.CustomDebugStringConvertible {
-    public var debugDescription: Swift.String {
-        "ByteContentFile(mediaType: \(Swift.String(describing: mediaType)), data: \"CONTENT_REDACTED\")"}
-}
-
-extension BedrockAgentRuntimeClientTypes {
-
-    /// Contains details of the s3 object where the source file is located.
-    public struct S3ObjectFile: Swift.Sendable {
-        /// The uri of the s3 object.
-        /// This member is required.
-        public var uri: Swift.String?
-
-        public init(
-            uri: Swift.String? = nil
-        )
-        {
-            self.uri = uri
-        }
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes {
-
-    public enum FileSourceType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case byteContent
-        case s3
-        case sdkUnknown(Swift.String)
-
-        public static var allCases: [FileSourceType] {
-            return [
-                .byteContent,
-                .s3
-            ]
-        }
-
-        public init?(rawValue: Swift.String) {
-            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
-            self = value ?? Self.sdkUnknown(rawValue)
-        }
-
-        public var rawValue: Swift.String {
-            switch self {
-            case .byteContent: return "BYTE_CONTENT"
-            case .s3: return "S3"
-            case let .sdkUnknown(s): return s
-            }
-        }
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes {
-
-    /// The source file of the content contained in the wrapper object.
-    public struct FileSource: Swift.Sendable {
-        /// The data and the text of the attached files.
-        public var byteContent: BedrockAgentRuntimeClientTypes.ByteContentFile?
-        /// The s3 location of the files to attach.
-        public var s3Location: BedrockAgentRuntimeClientTypes.S3ObjectFile?
-        /// The source type of the files to attach.
-        /// This member is required.
-        public var sourceType: BedrockAgentRuntimeClientTypes.FileSourceType?
-
-        public init(
-            byteContent: BedrockAgentRuntimeClientTypes.ByteContentFile? = nil,
-            s3Location: BedrockAgentRuntimeClientTypes.S3ObjectFile? = nil,
-            sourceType: BedrockAgentRuntimeClientTypes.FileSourceType? = nil
-        )
-        {
-            self.byteContent = byteContent
-            self.s3Location = s3Location
-            self.sourceType = sourceType
-        }
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes {
-
-    public enum FileUseCase: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case chat
-        case codeInterpreter
-        case sdkUnknown(Swift.String)
-
-        public static var allCases: [FileUseCase] {
-            return [
-                .chat,
-                .codeInterpreter
-            ]
-        }
-
-        public init?(rawValue: Swift.String) {
-            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
-            self = value ?? Self.sdkUnknown(rawValue)
-        }
-
-        public var rawValue: Swift.String {
-            switch self {
-            case .chat: return "CHAT"
-            case .codeInterpreter: return "CODE_INTERPRETER"
-            case let .sdkUnknown(s): return s
-            }
-        }
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes {
-
-    /// Contains details of the source files.
-    public struct InputFile: Swift.Sendable {
-        /// The name of the source file.
+    /// Defines parameters that the agent needs to invoke from the user to complete the function. Corresponds to an action in an action group.
+    public struct FunctionDefinition: Swift.Sendable {
+        /// A description of the function and its purpose.
+        public var description: Swift.String?
+        /// A name for the function.
         /// This member is required.
         public var name: Swift.String?
-        /// Specifies where the files are located.
-        /// This member is required.
-        public var source: BedrockAgentRuntimeClientTypes.FileSource?
-        /// Specifies how the source files will be used by the code interpreter.
-        /// This member is required.
-        public var useCase: BedrockAgentRuntimeClientTypes.FileUseCase?
+        /// The parameters that the agent elicits from the user to fulfill the function.
+        public var parameters: [Swift.String: BedrockAgentRuntimeClientTypes.ParameterDetail]?
+        /// Contains information if user confirmation is required to invoke the function.
+        public var requireConfirmation: BedrockAgentRuntimeClientTypes.RequireConfirmation?
 
         public init(
+            description: Swift.String? = nil,
             name: Swift.String? = nil,
-            source: BedrockAgentRuntimeClientTypes.FileSource? = nil,
-            useCase: BedrockAgentRuntimeClientTypes.FileUseCase? = nil
-        )
-        {
+            parameters: [Swift.String: BedrockAgentRuntimeClientTypes.ParameterDetail]? = nil,
+            requireConfirmation: BedrockAgentRuntimeClientTypes.RequireConfirmation? = nil
+        ) {
+            self.description = description
             self.name = name
-            self.source = source
-            self.useCase = useCase
+            self.parameters = parameters
+            self.requireConfirmation = requireConfirmation
         }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FunctionDefinition: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "FunctionDefinition(description: \(Swift.String(describing: description)), parameters: \(Swift.String(describing: parameters)), requireConfirmation: \(Swift.String(describing: requireConfirmation)), name: \"CONTENT_REDACTED\")"}
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains details about the function schema for the action group or the JSON or YAML-formatted payload defining the schema.
+    public enum FunctionSchema: Swift.Sendable {
+        /// A list of functions that each define an action in the action group.
+        case functions([BedrockAgentRuntimeClientTypes.FunctionDefinition])
+        case sdkUnknown(Swift.String)
     }
 }
 
 extension BedrockAgentRuntimeClientTypes {
 
-    /// Specifies the name that the metadata attribute must match and the value to which to compare the value of the metadata attribute. For more information, see [Query configurations](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-test-config.html). This data type is used in the following API operations:
-    ///
-    /// * [RetrieveAndGenerate request](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_RetrieveAndGenerate.html#API_agent-runtime_RetrieveAndGenerate_RequestSyntax)
-    public struct FilterAttribute: Swift.Sendable {
-        /// The name that the metadata attribute must match.
+    /// Contains details of the inline agent's action group.
+    public struct AgentActionGroup: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the Lambda function containing the business logic that is carried out upon invoking the action or the custom control method for handling the information elicited from the user.
+        public var actionGroupExecutor: BedrockAgentRuntimeClientTypes.ActionGroupExecutor?
+        /// The name of the action group.
         /// This member is required.
-        public var key: Swift.String?
-        /// The value to whcih to compare the value of the metadata attribute.
-        /// This member is required.
-        public var value: Smithy.Document?
+        public var actionGroupName: Swift.String?
+        /// Contains either details about the S3 object containing the OpenAPI schema for the action group or the JSON or YAML-formatted payload defining the schema. For more information, see [Action group OpenAPI schemas](https://docs.aws.amazon.com/bedrock/latest/userguide/agents-api-schema.html).
+        public var apiSchema: BedrockAgentRuntimeClientTypes.APISchema?
+        /// A description of the action group.
+        public var description: Swift.String?
+        /// Contains details about the function schema for the action group or the JSON or YAML-formatted payload defining the schema.
+        public var functionSchema: BedrockAgentRuntimeClientTypes.FunctionSchema?
+        /// Specify a built-in or computer use action for this action group. If you specify a value, you must leave the description, apiSchema, and actionGroupExecutor fields empty for this action group.
+        ///
+        /// * To allow your agent to request the user for additional information when trying to complete a task, set this field to AMAZON.UserInput.
+        ///
+        /// * To allow your agent to generate, run, and troubleshoot code when trying to complete a task, set this field to AMAZON.CodeInterpreter.
+        ///
+        /// * To allow your agent to use an Anthropic computer use tool, specify one of the following values. Computer use is a new Anthropic Claude model capability (in beta) available with Anthropic Claude 3.7 Sonnet and Claude 3.5 Sonnet v2 only. When operating computer use functionality, we recommend taking additional security precautions, such as executing computer actions in virtual environments with restricted data access and limited internet connectivity. For more information, see [Configure an Amazon Bedrock Agent to complete tasks with computer use tools](https://docs.aws.amazon.com/bedrock/latest/userguide/agent-computer-use.html).
+        ///
+        /// * ANTHROPIC.Computer - Gives the agent permission to use the mouse and keyboard and take screenshots.
+        ///
+        /// * ANTHROPIC.TextEditor - Gives the agent permission to view, create and edit files.
+        ///
+        /// * ANTHROPIC.Bash - Gives the agent permission to run commands in a bash shell.
+        public var parentActionGroupSignature: BedrockAgentRuntimeClientTypes.ActionGroupSignature?
+        /// The configuration settings for a computer use action. Computer use is a new Anthropic Claude model capability (in beta) available with Claude 3.7 Sonnet and Claude 3.5 Sonnet v2 only. For more information, see [Configure an Amazon Bedrock Agent to complete tasks with computer use tools](https://docs.aws.amazon.com/bedrock/latest/userguide/agent-computer-use.html).
+        public var parentActionGroupSignatureParams: [Swift.String: Swift.String]?
 
         public init(
-            key: Swift.String? = nil,
-            value: Smithy.Document? = nil
-        )
-        {
-            self.key = key
-            self.value = value
+            actionGroupExecutor: BedrockAgentRuntimeClientTypes.ActionGroupExecutor? = nil,
+            actionGroupName: Swift.String? = nil,
+            apiSchema: BedrockAgentRuntimeClientTypes.APISchema? = nil,
+            description: Swift.String? = nil,
+            functionSchema: BedrockAgentRuntimeClientTypes.FunctionSchema? = nil,
+            parentActionGroupSignature: BedrockAgentRuntimeClientTypes.ActionGroupSignature? = nil,
+            parentActionGroupSignatureParams: [Swift.String: Swift.String]? = nil
+        ) {
+            self.actionGroupExecutor = actionGroupExecutor
+            self.actionGroupName = actionGroupName
+            self.apiSchema = apiSchema
+            self.description = description
+            self.functionSchema = functionSchema
+            self.parentActionGroupSignature = parentActionGroupSignature
+            self.parentActionGroupSignatureParams = parentActionGroupSignatureParams
         }
     }
 }
 
+extension BedrockAgentRuntimeClientTypes.AgentActionGroup: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "AgentActionGroup(actionGroupExecutor: \(Swift.String(describing: actionGroupExecutor)), apiSchema: \(Swift.String(describing: apiSchema)), functionSchema: \(Swift.String(describing: functionSchema)), parentActionGroupSignature: \(Swift.String(describing: parentActionGroupSignature)), parentActionGroupSignatureParams: \(Swift.String(describing: parentActionGroupSignatureParams)), actionGroupName: \"CONTENT_REDACTED\", description: \"CONTENT_REDACTED\")"}
+}
+
 extension BedrockAgentRuntimeClientTypes {
 
-    public enum SearchType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case hybrid
-        case semantic
+    public enum AgentCollaboration: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case supervisor
+        case supervisorRouter
         case sdkUnknown(Swift.String)
 
-        public static var allCases: [SearchType] {
+        public static var allCases: [AgentCollaboration] {
             return [
-                .hybrid,
-                .semantic
+                .disabled,
+                .supervisor,
+                .supervisorRouter
             ]
         }
 
@@ -1095,8 +618,9 @@ extension BedrockAgentRuntimeClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
-            case .hybrid: return "HYBRID"
-            case .semantic: return "SEMANTIC"
+            case .disabled: return "DISABLED"
+            case .supervisor: return "SUPERVISOR"
+            case .supervisorRouter: return "SUPERVISOR_ROUTER"
             case let .sdkUnknown(s): return s
             }
         }
@@ -1134,18 +658,87 @@ extension BedrockAgentRuntimeClientTypes {
 
 extension BedrockAgentRuntimeClientTypes {
 
+    public enum ImageInputFormat: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case gif
+        case jpeg
+        case png
+        case webp
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ImageInputFormat] {
+            return [
+                .gif,
+                .jpeg,
+                .png,
+                .webp
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .gif: return "gif"
+            case .jpeg: return "jpeg"
+            case .png: return "png"
+            case .webp: return "webp"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Details about the source of an input image in the result from a function in the action group invocation.
+    public enum ImageInputSource: Swift.Sendable {
+        /// The raw image bytes for the image. If you use an Amazon Web Services SDK, you don't need to encode the image bytes in base64.
+        case bytes(Foundation.Data)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Details about an image in the result from a function in the action group invocation. You can specify images only when the function is a computer use action. For more information, see [Configure an Amazon Bedrock Agent to complete tasks with computer use tools](https://docs.aws.amazon.com/bedrock/latest/userguide/agent-computer-use.html).
+    public struct ImageInput: Swift.Sendable {
+        /// The type of image in the result.
+        /// This member is required.
+        public var format: BedrockAgentRuntimeClientTypes.ImageInputFormat?
+        /// The source of the image in the result.
+        /// This member is required.
+        public var source: BedrockAgentRuntimeClientTypes.ImageInputSource?
+
+        public init(
+            format: BedrockAgentRuntimeClientTypes.ImageInputFormat? = nil,
+            source: BedrockAgentRuntimeClientTypes.ImageInputSource? = nil
+        ) {
+            self.format = format
+            self.source = source
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
     /// Contains the body of the API response. This data type is used in the following API operations:
     ///
     /// * In the returnControlInvocationResults field of the [InvokeAgent request](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_InvokeAgent.html#API_agent-runtime_InvokeAgent_RequestSyntax)
     public struct ContentBody: Swift.Sendable {
         /// The body of the API response.
         public var body: Swift.String?
+        /// Lists details, including format and source, for the image in the response from the function call. You can specify only one image and the function in the returnControlInvocationResults must be a computer use action. For more information, see [Configure an Amazon Bedrock Agent to complete tasks with computer use tools](https://docs.aws.amazon.com/bedrock/latest/userguide/agent-computer-use.html).
+        public var images: [BedrockAgentRuntimeClientTypes.ImageInput]?
 
         public init(
-            body: Swift.String? = nil
-        )
-        {
+            body: Swift.String? = nil,
+            images: [BedrockAgentRuntimeClientTypes.ImageInput]? = nil
+        ) {
             self.body = body
+            self.images = images
         }
     }
 }
@@ -1188,6 +781,8 @@ extension BedrockAgentRuntimeClientTypes {
         /// The action group that the API operation belongs to.
         /// This member is required.
         public var actionGroup: Swift.String?
+        /// The agent's ID.
+        public var agentId: Swift.String?
         /// The path to the API operation.
         public var apiPath: Swift.String?
         /// Controls the API operations or functions to invoke based on the user confirmation.
@@ -1203,15 +798,16 @@ extension BedrockAgentRuntimeClientTypes {
 
         public init(
             actionGroup: Swift.String? = nil,
+            agentId: Swift.String? = nil,
             apiPath: Swift.String? = nil,
             confirmationState: BedrockAgentRuntimeClientTypes.ConfirmationState? = nil,
             httpMethod: Swift.String? = nil,
             httpStatusCode: Swift.Int? = nil,
             responseBody: [Swift.String: BedrockAgentRuntimeClientTypes.ContentBody]? = nil,
             responseState: BedrockAgentRuntimeClientTypes.ResponseState? = nil
-        )
-        {
+        ) {
             self.actionGroup = actionGroup
+            self.agentId = agentId
             self.apiPath = apiPath
             self.confirmationState = confirmationState
             self.httpMethod = httpMethod
@@ -1224,7 +820,7 @@ extension BedrockAgentRuntimeClientTypes {
 
 extension BedrockAgentRuntimeClientTypes.ApiResult: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "ApiResult(actionGroup: \(Swift.String(describing: actionGroup)), confirmationState: \(Swift.String(describing: confirmationState)), httpMethod: \(Swift.String(describing: httpMethod)), httpStatusCode: \(Swift.String(describing: httpStatusCode)), responseBody: \(Swift.String(describing: responseBody)), responseState: \(Swift.String(describing: responseState)), apiPath: \"CONTENT_REDACTED\")"}
+        "ApiResult(actionGroup: \(Swift.String(describing: actionGroup)), agentId: \(Swift.String(describing: agentId)), confirmationState: \(Swift.String(describing: confirmationState)), httpMethod: \(Swift.String(describing: httpMethod)), httpStatusCode: \(Swift.String(describing: httpStatusCode)), responseBody: \(Swift.String(describing: responseBody)), responseState: \(Swift.String(describing: responseState)), apiPath: \"CONTENT_REDACTED\")"}
 }
 
 extension BedrockAgentRuntimeClientTypes {
@@ -1236,24 +832,27 @@ extension BedrockAgentRuntimeClientTypes {
         /// The action group that the function belongs to.
         /// This member is required.
         public var actionGroup: Swift.String?
+        /// The agent's ID.
+        public var agentId: Swift.String?
         /// Contains the user confirmation information about the function that was called.
         public var confirmationState: BedrockAgentRuntimeClientTypes.ConfirmationState?
         /// The name of the function that was called.
         public var function: Swift.String?
-        /// The response from the function call using the parameters. The key of the object is the content type (currently, only TEXT is supported). The response may be returned directly or from the Lambda function.
+        /// The response from the function call using the parameters. The response might be returned directly or from the Lambda function. Specify TEXT or IMAGES. The key of the object is the content type. You can only specify one type. If you specify IMAGES, you can specify only one image. You can specify images only when the function in the returnControlInvocationResults is a computer use action. For more information, see [Configure an Amazon Bedrock Agent to complete tasks with computer use tools](https://docs.aws.amazon.com/bedrock/latest/userguide/agent-computer-use.html).
         public var responseBody: [Swift.String: BedrockAgentRuntimeClientTypes.ContentBody]?
         /// Controls the final response state returned to end user when API/Function execution failed. When this state is FAILURE, the request would fail with dependency failure exception. When this state is REPROMPT, the API/function response will be sent to model for re-prompt
         public var responseState: BedrockAgentRuntimeClientTypes.ResponseState?
 
         public init(
             actionGroup: Swift.String? = nil,
+            agentId: Swift.String? = nil,
             confirmationState: BedrockAgentRuntimeClientTypes.ConfirmationState? = nil,
             function: Swift.String? = nil,
             responseBody: [Swift.String: BedrockAgentRuntimeClientTypes.ContentBody]? = nil,
             responseState: BedrockAgentRuntimeClientTypes.ResponseState? = nil
-        )
-        {
+        ) {
             self.actionGroup = actionGroup
+            self.agentId = agentId
             self.confirmationState = confirmationState
             self.function = function
             self.responseBody = responseBody
@@ -1278,199 +877,34 @@ extension BedrockAgentRuntimeClientTypes {
 
 extension BedrockAgentRuntimeClientTypes {
 
-    /// Contains information about where the text with a citation begins and ends in the generated output. This data type is used in the following API operations:
-    ///
-    /// * [RetrieveAndGenerate response](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_RetrieveAndGenerate.html#API_agent-runtime_RetrieveAndGenerate_ResponseSyntax) – in the span field
-    ///
-    /// * [InvokeAgent response](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_InvokeAgent.html#API_agent-runtime_InvokeAgent_ResponseSyntax) – in the span field
-    public struct Span: Swift.Sendable {
-        /// Where the text with a citation ends in the generated output.
-        public var end: Swift.Int?
-        /// Where the text with a citation starts in the generated output.
-        public var start: Swift.Int?
+    /// An action invocation result.
+    public struct ReturnControlResults: Swift.Sendable {
+        /// The action's invocation ID.
+        public var invocationId: Swift.String?
+        /// The action invocation result.
+        public var returnControlInvocationResults: [BedrockAgentRuntimeClientTypes.InvocationResultMember]?
 
         public init(
-            end: Swift.Int? = nil,
-            start: Swift.Int? = nil
-        )
-        {
-            self.end = end
-            self.start = start
+            invocationId: Swift.String? = nil,
+            returnControlInvocationResults: [BedrockAgentRuntimeClientTypes.InvocationResultMember]? = nil
+        ) {
+            self.invocationId = invocationId
+            self.returnControlInvocationResults = returnControlInvocationResults
         }
     }
 }
 
 extension BedrockAgentRuntimeClientTypes {
 
-    /// Contains the part of the generated text that contains a citation, alongside where it begins and ends. This data type is used in the following API operations:
-    ///
-    /// * [RetrieveAndGenerate response](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_RetrieveAndGenerate.html#API_agent-runtime_RetrieveAndGenerate_ResponseSyntax) – in the textResponsePart field
-    ///
-    /// * [InvokeAgent response](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_InvokeAgent.html#API_agent-runtime_InvokeAgent_ResponseSyntax) – in the textResponsePart field
-    public struct TextResponsePart: Swift.Sendable {
-        /// Contains information about where the text with a citation begins and ends in the generated output.
-        public var span: BedrockAgentRuntimeClientTypes.Span?
-        /// The part of the generated text that contains a citation.
-        public var text: Swift.String?
-
-        public init(
-            span: BedrockAgentRuntimeClientTypes.Span? = nil,
-            text: Swift.String? = nil
-        )
-        {
-            self.span = span
-            self.text = text
-        }
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.TextResponsePart: Swift.CustomDebugStringConvertible {
-    public var debugDescription: Swift.String {
-        "CONTENT_REDACTED"
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes {
-
-    /// Contains metadata about a part of the generated response that is accompanied by a citation. This data type is used in the following API operations:
-    ///
-    /// * [InvokeAgent response](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_InvokeAgent.html#API_agent-runtime_InvokeAgent_ResponseSyntax) – in the generatedResponsePart field
-    ///
-    /// * [RetrieveAndGenerate response](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_RetrieveAndGenerate.html#API_agent-runtime_RetrieveAndGenerate_ResponseSyntax) – in the generatedResponsePart field
-    public struct GeneratedResponsePart: Swift.Sendable {
-        /// Contains metadata about a textual part of the generated response that is accompanied by a citation.
-        public var textResponsePart: BedrockAgentRuntimeClientTypes.TextResponsePart?
-
-        public init(
-            textResponsePart: BedrockAgentRuntimeClientTypes.TextResponsePart? = nil
-        )
-        {
-            self.textResponsePart = textResponsePart
-        }
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.GeneratedResponsePart: Swift.CustomDebugStringConvertible {
-    public var debugDescription: Swift.String {
-        "GeneratedResponsePart(textResponsePart: \"CONTENT_REDACTED\")"}
-}
-
-extension BedrockAgentRuntimeClientTypes {
-
-    /// Contains the cited text from the data source. This data type is used in the following API operations:
-    ///
-    /// * [Retrieve response](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_Retrieve.html#API_agent-runtime_Retrieve_ResponseSyntax) – in the content field
-    ///
-    /// * [RetrieveAndGenerate response](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_RetrieveAndGenerate.html#API_agent-runtime_RetrieveAndGenerate_ResponseSyntax) – in the content field
-    ///
-    /// * [InvokeAgent response](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_InvokeAgent.html#API_agent-runtime_InvokeAgent_ResponseSyntax) – in the content field
-    public struct RetrievalResultContent: Swift.Sendable {
-        /// The cited text from the data source.
-        /// This member is required.
-        public var text: Swift.String?
-
-        public init(
-            text: Swift.String? = nil
-        )
-        {
-            self.text = text
-        }
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.RetrievalResultContent: Swift.CustomDebugStringConvertible {
-    public var debugDescription: Swift.String {
-        "CONTENT_REDACTED"
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes {
-
-    /// The Confluence data source location.
-    public struct RetrievalResultConfluenceLocation: Swift.Sendable {
-        /// The Confluence host URL for the data source location.
-        public var url: Swift.String?
-
-        public init(
-            url: Swift.String? = nil
-        )
-        {
-            self.url = url
-        }
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes {
-
-    /// The S3 data source location. This data type is used in the following API operations:
-    ///
-    /// * [Retrieve response](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_Retrieve.html#API_agent-runtime_Retrieve_ResponseSyntax) – in the s3Location field
-    ///
-    /// * [RetrieveAndGenerate response](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_RetrieveAndGenerate.html#API_agent-runtime_RetrieveAndGenerate_ResponseSyntax) – in the s3Location field
-    ///
-    /// * [InvokeAgent response](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_InvokeAgent.html#API_agent-runtime_InvokeAgent_ResponseSyntax) – in the s3Location field
-    public struct RetrievalResultS3Location: Swift.Sendable {
-        /// The S3 URI for the data source location.
-        public var uri: Swift.String?
-
-        public init(
-            uri: Swift.String? = nil
-        )
-        {
-            self.uri = uri
-        }
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes {
-
-    /// The Salesforce data source location.
-    public struct RetrievalResultSalesforceLocation: Swift.Sendable {
-        /// The Salesforce host URL for the data source location.
-        public var url: Swift.String?
-
-        public init(
-            url: Swift.String? = nil
-        )
-        {
-            self.url = url
-        }
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes {
-
-    /// The SharePoint data source location.
-    public struct RetrievalResultSharePointLocation: Swift.Sendable {
-        /// The SharePoint site URL for the data source location.
-        public var url: Swift.String?
-
-        public init(
-            url: Swift.String? = nil
-        )
-        {
-            self.url = url
-        }
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes {
-
-    public enum RetrievalResultLocationType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case confluence
-        case s3
-        case salesforce
-        case sharepoint
-        case web
+    public enum PayloadType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case returnControl
+        case text
         case sdkUnknown(Swift.String)
 
-        public static var allCases: [RetrievalResultLocationType] {
+        public static var allCases: [PayloadType] {
             return [
-                .confluence,
-                .s3,
-                .salesforce,
-                .sharepoint,
-                .web
+                .returnControl,
+                .text
             ]
         }
 
@@ -1481,11 +915,8 @@ extension BedrockAgentRuntimeClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
-            case .confluence: return "CONFLUENCE"
-            case .s3: return "S3"
-            case .salesforce: return "SALESFORCE"
-            case .sharepoint: return "SHAREPOINT"
-            case .web: return "WEB"
+            case .returnControl: return "RETURN_CONTROL"
+            case .text: return "TEXT"
             case let .sdkUnknown(s): return s
             }
         }
@@ -1494,217 +925,53 @@ extension BedrockAgentRuntimeClientTypes {
 
 extension BedrockAgentRuntimeClientTypes {
 
-    /// The web URL/URLs data source location.
-    public struct RetrievalResultWebLocation: Swift.Sendable {
-        /// The web URL/URLs for the data source location.
-        public var url: Swift.String?
+    /// Input for an agent collaborator. The input can be text or an action invocation result.
+    public struct AgentCollaboratorInputPayload: Swift.Sendable {
+        /// An action invocation result.
+        public var returnControlResults: BedrockAgentRuntimeClientTypes.ReturnControlResults?
+        /// Input text.
+        public var text: Swift.String?
+        /// The input type.
+        public var type: BedrockAgentRuntimeClientTypes.PayloadType?
 
         public init(
-            url: Swift.String? = nil
-        )
-        {
-            self.url = url
-        }
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes {
-
-    /// Contains information about the data source location. This data type is used in the following API operations:
-    ///
-    /// * [Retrieve response](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_Retrieve.html#API_agent-runtime_Retrieve_ResponseSyntax) – in the location field
-    ///
-    /// * [RetrieveAndGenerate response](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_RetrieveAndGenerate.html#API_agent-runtime_RetrieveAndGenerate_ResponseSyntax) – in the location field
-    ///
-    /// * [InvokeAgent response](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_InvokeAgent.html#API_agent-runtime_InvokeAgent_ResponseSyntax) – in the locatino field
-    public struct RetrievalResultLocation: Swift.Sendable {
-        /// The Confluence data source location.
-        public var confluenceLocation: BedrockAgentRuntimeClientTypes.RetrievalResultConfluenceLocation?
-        /// The S3 data source location.
-        public var s3Location: BedrockAgentRuntimeClientTypes.RetrievalResultS3Location?
-        /// The Salesforce data source location.
-        public var salesforceLocation: BedrockAgentRuntimeClientTypes.RetrievalResultSalesforceLocation?
-        /// The SharePoint data source location.
-        public var sharePointLocation: BedrockAgentRuntimeClientTypes.RetrievalResultSharePointLocation?
-        /// The type of data source location.
-        /// This member is required.
-        public var type: BedrockAgentRuntimeClientTypes.RetrievalResultLocationType?
-        /// The web URL/URLs data source location.
-        public var webLocation: BedrockAgentRuntimeClientTypes.RetrievalResultWebLocation?
-
-        public init(
-            confluenceLocation: BedrockAgentRuntimeClientTypes.RetrievalResultConfluenceLocation? = nil,
-            s3Location: BedrockAgentRuntimeClientTypes.RetrievalResultS3Location? = nil,
-            salesforceLocation: BedrockAgentRuntimeClientTypes.RetrievalResultSalesforceLocation? = nil,
-            sharePointLocation: BedrockAgentRuntimeClientTypes.RetrievalResultSharePointLocation? = nil,
-            type: BedrockAgentRuntimeClientTypes.RetrievalResultLocationType? = nil,
-            webLocation: BedrockAgentRuntimeClientTypes.RetrievalResultWebLocation? = nil
-        )
-        {
-            self.confluenceLocation = confluenceLocation
-            self.s3Location = s3Location
-            self.salesforceLocation = salesforceLocation
-            self.sharePointLocation = sharePointLocation
-            self.type = type
-            self.webLocation = webLocation
-        }
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.RetrievalResultLocation: Swift.CustomDebugStringConvertible {
-    public var debugDescription: Swift.String {
-        "CONTENT_REDACTED"
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes {
-
-    /// Contains metadata about a source cited for the generated response. This data type is used in the following API operations:
-    ///
-    /// * [RetrieveAndGenerate response](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_RetrieveAndGenerate.html#API_agent-runtime_RetrieveAndGenerate_ResponseSyntax) – in the retrievedReferences field
-    ///
-    /// * [InvokeAgent response](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_InvokeAgent.html#API_agent-runtime_InvokeAgent_ResponseSyntax) – in the retrievedReferences field
-    public struct RetrievedReference: Swift.Sendable {
-        /// Contains the cited text from the data source.
-        public var content: BedrockAgentRuntimeClientTypes.RetrievalResultContent?
-        /// Contains information about the location of the data source.
-        public var location: BedrockAgentRuntimeClientTypes.RetrievalResultLocation?
-        /// Contains metadata attributes and their values for the file in the data source. For more information, see [Metadata and filtering](https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-ds.html#kb-ds-metadata).
-        public var metadata: [Swift.String: Smithy.Document]?
-
-        public init(
-            content: BedrockAgentRuntimeClientTypes.RetrievalResultContent? = nil,
-            location: BedrockAgentRuntimeClientTypes.RetrievalResultLocation? = nil,
-            metadata: [Swift.String: Smithy.Document]? = nil
-        )
-        {
-            self.content = content
-            self.location = location
-            self.metadata = metadata
-        }
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.RetrievedReference: Swift.CustomDebugStringConvertible {
-    public var debugDescription: Swift.String {
-        "RetrievedReference(content: \"CONTENT_REDACTED\", location: \"CONTENT_REDACTED\", metadata: \"CONTENT_REDACTED\")"}
-}
-
-extension BedrockAgentRuntimeClientTypes {
-
-    /// An object containing a segment of the generated response that is based on a source in the knowledge base, alongside information about the source. This data type is used in the following API operations:
-    ///
-    /// * [InvokeAgent response](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_InvokeAgent.html#API_agent-runtime_InvokeAgent_ResponseSyntax) – in the citations field
-    ///
-    /// * [RetrieveAndGenerate response](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_RetrieveAndGenerate.html#API_agent-runtime_RetrieveAndGenerate_ResponseSyntax) – in the citations field
-    public struct Citation: Swift.Sendable {
-        /// Contains the generated response and metadata
-        public var generatedResponsePart: BedrockAgentRuntimeClientTypes.GeneratedResponsePart?
-        /// Contains metadata about the sources cited for the generated response.
-        public var retrievedReferences: [BedrockAgentRuntimeClientTypes.RetrievedReference]?
-
-        public init(
-            generatedResponsePart: BedrockAgentRuntimeClientTypes.GeneratedResponsePart? = nil,
-            retrievedReferences: [BedrockAgentRuntimeClientTypes.RetrievedReference]? = nil
-        )
-        {
-            self.generatedResponsePart = generatedResponsePart
-            self.retrievedReferences = retrievedReferences
-        }
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes {
-
-    /// Contains citations for a part of an agent response.
-    public struct Attribution: Swift.Sendable {
-        /// A list of citations and related information for a part of an agent response.
-        public var citations: [BedrockAgentRuntimeClientTypes.Citation]?
-
-        public init(
-            citations: [BedrockAgentRuntimeClientTypes.Citation]? = nil
-        )
-        {
-            self.citations = citations
-        }
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes {
-
-    /// Contains a part of an agent response and citations for it.
-    public struct PayloadPart: Swift.Sendable {
-        /// Contains citations for a part of an agent response.
-        public var attribution: BedrockAgentRuntimeClientTypes.Attribution?
-        /// A part of the agent response in bytes.
-        public var bytes: Foundation.Data?
-
-        public init(
-            attribution: BedrockAgentRuntimeClientTypes.Attribution? = nil,
-            bytes: Foundation.Data? = nil
-        )
-        {
-            self.attribution = attribution
-            self.bytes = bytes
-        }
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.PayloadPart: Swift.CustomDebugStringConvertible {
-    public var debugDescription: Swift.String {
-        "CONTENT_REDACTED"
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes {
-
-    /// Contains details of the response from code interpreter.
-    public struct OutputFile: Swift.Sendable {
-        /// The byte count of files that contains response from code interpreter.
-        public var bytes: Foundation.Data?
-        /// The name of the file containing response from code interpreter.
-        public var name: Swift.String?
-        /// The type of file that contains response from the code interpreter.
-        public var type: Swift.String?
-
-        public init(
-            bytes: Foundation.Data? = nil,
-            name: Swift.String? = nil,
-            type: Swift.String? = nil
-        )
-        {
-            self.bytes = bytes
-            self.name = name
+            returnControlResults: BedrockAgentRuntimeClientTypes.ReturnControlResults? = nil,
+            text: Swift.String? = nil,
+            type: BedrockAgentRuntimeClientTypes.PayloadType? = nil
+        ) {
+            self.returnControlResults = returnControlResults
+            self.text = text
             self.type = type
         }
     }
 }
 
-extension BedrockAgentRuntimeClientTypes.OutputFile: Swift.CustomDebugStringConvertible {
+extension BedrockAgentRuntimeClientTypes.AgentCollaboratorInputPayload: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "CONTENT_REDACTED"
-    }
+        "AgentCollaboratorInputPayload(returnControlResults: \(Swift.String(describing: returnControlResults)), type: \(Swift.String(describing: type)), text: \"CONTENT_REDACTED\")"}
 }
 
 extension BedrockAgentRuntimeClientTypes {
 
-    /// Contains intermediate response for code interpreter if any files have been generated.
-    public struct FilePart: Swift.Sendable {
-        /// Files containing intermediate response for the user.
-        public var files: [BedrockAgentRuntimeClientTypes.OutputFile]?
+    /// An agent collaborator invocation input.
+    public struct AgentCollaboratorInvocationInput: Swift.Sendable {
+        /// The collaborator's alias ARN.
+        public var agentCollaboratorAliasArn: Swift.String?
+        /// The collaborator's name.
+        public var agentCollaboratorName: Swift.String?
+        /// Text or action invocation result input for the collaborator.
+        public var input: BedrockAgentRuntimeClientTypes.AgentCollaboratorInputPayload?
 
         public init(
-            files: [BedrockAgentRuntimeClientTypes.OutputFile]? = nil
-        )
-        {
-            self.files = files
+            agentCollaboratorAliasArn: Swift.String? = nil,
+            agentCollaboratorName: Swift.String? = nil,
+            input: BedrockAgentRuntimeClientTypes.AgentCollaboratorInputPayload? = nil
+        ) {
+            self.agentCollaboratorAliasArn = agentCollaboratorAliasArn
+            self.agentCollaboratorName = agentCollaboratorName
+            self.input = input
         }
     }
-}
-
-extension BedrockAgentRuntimeClientTypes.FilePart: Swift.CustomDebugStringConvertible {
-    public var debugDescription: Swift.String {
-        "FilePart(files: \"CONTENT_REDACTED\")"}
 }
 
 extension BedrockAgentRuntimeClientTypes {
@@ -1724,8 +991,7 @@ extension BedrockAgentRuntimeClientTypes {
             name: Swift.String? = nil,
             type: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.name = name
             self.type = type
             self.value = value
@@ -1742,8 +1008,7 @@ extension BedrockAgentRuntimeClientTypes {
 
         public init(
             properties: [BedrockAgentRuntimeClientTypes.Parameter]? = nil
-        )
-        {
+        ) {
             self.properties = properties
         }
     }
@@ -1760,8 +1025,7 @@ extension BedrockAgentRuntimeClientTypes {
 
         public init(
             content: [Swift.String: BedrockAgentRuntimeClientTypes.PropertyParameters]? = nil
-        )
-        {
+        ) {
             self.content = content
         }
     }
@@ -1778,8 +1042,12 @@ extension BedrockAgentRuntimeClientTypes {
         public var actionGroup: Swift.String?
         /// Contains information about the API operation to invoke.
         public var actionInvocationType: BedrockAgentRuntimeClientTypes.ActionInvocationType?
+        /// The agent's ID.
+        public var agentId: Swift.String?
         /// The path to the API operation.
         public var apiPath: Swift.String?
+        /// The agent collaborator's name.
+        public var collaboratorName: Swift.String?
         /// The HTTP method of the API operation.
         public var httpMethod: Swift.String?
         /// The parameters to provide for the API request, as the agent elicited from the user.
@@ -1790,15 +1058,18 @@ extension BedrockAgentRuntimeClientTypes {
         public init(
             actionGroup: Swift.String? = nil,
             actionInvocationType: BedrockAgentRuntimeClientTypes.ActionInvocationType? = nil,
+            agentId: Swift.String? = nil,
             apiPath: Swift.String? = nil,
+            collaboratorName: Swift.String? = nil,
             httpMethod: Swift.String? = nil,
             parameters: [BedrockAgentRuntimeClientTypes.ApiParameter]? = nil,
             requestBody: BedrockAgentRuntimeClientTypes.ApiRequestBody? = nil
-        )
-        {
+        ) {
             self.actionGroup = actionGroup
             self.actionInvocationType = actionInvocationType
+            self.agentId = agentId
             self.apiPath = apiPath
+            self.collaboratorName = collaboratorName
             self.httpMethod = httpMethod
             self.parameters = parameters
             self.requestBody = requestBody
@@ -1808,7 +1079,7 @@ extension BedrockAgentRuntimeClientTypes {
 
 extension BedrockAgentRuntimeClientTypes.ApiInvocationInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "ApiInvocationInput(actionGroup: \(Swift.String(describing: actionGroup)), actionInvocationType: \(Swift.String(describing: actionInvocationType)), httpMethod: \(Swift.String(describing: httpMethod)), parameters: \(Swift.String(describing: parameters)), requestBody: \(Swift.String(describing: requestBody)), apiPath: \"CONTENT_REDACTED\")"}
+        "ApiInvocationInput(actionGroup: \(Swift.String(describing: actionGroup)), actionInvocationType: \(Swift.String(describing: actionInvocationType)), agentId: \(Swift.String(describing: agentId)), httpMethod: \(Swift.String(describing: httpMethod)), parameters: \(Swift.String(describing: parameters)), requestBody: \(Swift.String(describing: requestBody)), apiPath: \"CONTENT_REDACTED\", collaboratorName: \"CONTENT_REDACTED\")"}
 }
 
 extension BedrockAgentRuntimeClientTypes {
@@ -1828,8 +1099,7 @@ extension BedrockAgentRuntimeClientTypes {
             name: Swift.String? = nil,
             type: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.name = name
             self.type = type
             self.value = value
@@ -1848,6 +1118,10 @@ extension BedrockAgentRuntimeClientTypes {
         public var actionGroup: Swift.String?
         /// Contains information about the function to invoke,
         public var actionInvocationType: BedrockAgentRuntimeClientTypes.ActionInvocationType?
+        /// The agent's ID.
+        public var agentId: Swift.String?
+        /// The collaborator's name.
+        public var collaboratorName: Swift.String?
         /// The name of the function.
         public var function: Swift.String?
         /// A list of parameters of the function.
@@ -1856,16 +1130,24 @@ extension BedrockAgentRuntimeClientTypes {
         public init(
             actionGroup: Swift.String? = nil,
             actionInvocationType: BedrockAgentRuntimeClientTypes.ActionInvocationType? = nil,
+            agentId: Swift.String? = nil,
+            collaboratorName: Swift.String? = nil,
             function: Swift.String? = nil,
             parameters: [BedrockAgentRuntimeClientTypes.FunctionParameter]? = nil
-        )
-        {
+        ) {
             self.actionGroup = actionGroup
             self.actionInvocationType = actionInvocationType
+            self.agentId = agentId
+            self.collaboratorName = collaboratorName
             self.function = function
             self.parameters = parameters
         }
     }
+}
+
+extension BedrockAgentRuntimeClientTypes.FunctionInvocationInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "FunctionInvocationInput(actionGroup: \(Swift.String(describing: actionGroup)), actionInvocationType: \(Swift.String(describing: actionInvocationType)), agentId: \(Swift.String(describing: agentId)), function: \(Swift.String(describing: function)), parameters: \(Swift.String(describing: parameters)), collaboratorName: \"CONTENT_REDACTED\")"}
 }
 
 extension BedrockAgentRuntimeClientTypes {
@@ -1896,8 +1178,7 @@ extension BedrockAgentRuntimeClientTypes {
         public init(
             invocationId: Swift.String? = nil,
             invocationInputs: [BedrockAgentRuntimeClientTypes.InvocationInputMember]? = nil
-        )
-        {
+        ) {
             self.invocationId = invocationId
             self.invocationInputs = invocationInputs
         }
@@ -1912,27 +1193,618 @@ extension BedrockAgentRuntimeClientTypes.ReturnControlPayload: Swift.CustomDebug
 
 extension BedrockAgentRuntimeClientTypes {
 
-    /// Contains information about the failure of the interaction.
-    public struct FailureTrace: Swift.Sendable {
-        /// The reason the interaction failed.
-        public var failureReason: Swift.String?
-        /// The unique identifier of the trace.
-        public var traceId: Swift.String?
+    /// Output from an agent collaborator. The output can be text or an action invocation result.
+    public struct AgentCollaboratorOutputPayload: Swift.Sendable {
+        /// An action invocation result.
+        public var returnControlPayload: BedrockAgentRuntimeClientTypes.ReturnControlPayload?
+        /// Text output.
+        public var text: Swift.String?
+        /// The type of output.
+        public var type: BedrockAgentRuntimeClientTypes.PayloadType?
 
         public init(
-            failureReason: Swift.String? = nil,
-            traceId: Swift.String? = nil
-        )
-        {
-            self.failureReason = failureReason
-            self.traceId = traceId
+            returnControlPayload: BedrockAgentRuntimeClientTypes.ReturnControlPayload? = nil,
+            text: Swift.String? = nil,
+            type: BedrockAgentRuntimeClientTypes.PayloadType? = nil
+        ) {
+            self.returnControlPayload = returnControlPayload
+            self.text = text
+            self.type = type
         }
     }
 }
 
-extension BedrockAgentRuntimeClientTypes.FailureTrace: Swift.CustomDebugStringConvertible {
+extension BedrockAgentRuntimeClientTypes.AgentCollaboratorOutputPayload: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "AgentCollaboratorOutputPayload(type: \(Swift.String(describing: type)), returnControlPayload: \"CONTENT_REDACTED\", text: \"CONTENT_REDACTED\")"}
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Output from an agent collaborator.
+    public struct AgentCollaboratorInvocationOutput: Swift.Sendable {
+        /// The output's agent collaborator alias ARN.
+        public var agentCollaboratorAliasArn: Swift.String?
+        /// The output's agent collaborator name.
+        public var agentCollaboratorName: Swift.String?
+        /// Contains information about the output from the agent collaborator.
+        public var metadata: BedrockAgentRuntimeClientTypes.Metadata?
+        /// The output's output.
+        public var output: BedrockAgentRuntimeClientTypes.AgentCollaboratorOutputPayload?
+
+        public init(
+            agentCollaboratorAliasArn: Swift.String? = nil,
+            agentCollaboratorName: Swift.String? = nil,
+            metadata: BedrockAgentRuntimeClientTypes.Metadata? = nil,
+            output: BedrockAgentRuntimeClientTypes.AgentCollaboratorOutputPayload? = nil
+        ) {
+            self.agentCollaboratorAliasArn = agentCollaboratorAliasArn
+            self.agentCollaboratorName = agentCollaboratorName
+            self.metadata = metadata
+            self.output = output
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.AgentCollaboratorInvocationOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "AgentCollaboratorInvocationOutput(agentCollaboratorAliasArn: \(Swift.String(describing: agentCollaboratorAliasArn)), agentCollaboratorName: \(Swift.String(describing: agentCollaboratorName)), output: \(Swift.String(describing: output)), metadata: \"CONTENT_REDACTED\")"}
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// A source retriever that produced retrieval results.
+    public struct AgenticRetrieveSourceRetriever: Swift.Sendable {
+        /// The unique identifier of the source retriever.
+        /// This member is required.
+        public var identifier: Swift.String?
+
+        public init(
+            identifier: Swift.String? = nil
+        ) {
+            self.identifier = identifier
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Details of a full document expansion action.
+    public struct AgenticRetrieveFullDocExpansionDetails: Swift.Sendable {
+        /// The identifier of the document to expand.
+        public var documentId: Swift.String?
+        /// The source retriever associated with the document.
+        public var sourceRetriever: BedrockAgentRuntimeClientTypes.AgenticRetrieveSourceRetriever?
+
+        public init(
+            documentId: Swift.String? = nil,
+            sourceRetriever: BedrockAgentRuntimeClientTypes.AgenticRetrieveSourceRetriever? = nil
+        ) {
+            self.documentId = documentId
+            self.sourceRetriever = sourceRetriever
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// The content of an agentic retrieval message.
+    public struct AgenticRetrieveMessageContent: Swift.Sendable {
+        /// The text content of the message.
+        public var text: Swift.String?
+
+        public init(
+            text: Swift.String? = nil
+        ) {
+            self.text = text
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.AgenticRetrieveMessageContent: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
         "CONTENT_REDACTED"
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// A long-term memory retrieval that the agent chose to perform. The record reports the query and the namespace. The corresponding Retrieval step reports the results.
+    public struct AgenticRetrieveMemoryRetrieveDetails: Swift.Sendable {
+        /// The query that the agent composed.
+        /// This member is required.
+        public var inputQuery: BedrockAgentRuntimeClientTypes.AgenticRetrieveMessageContent?
+        /// The identifier of the AgentCore Memory resource retrieved from.
+        /// This member is required.
+        public var memoryId: Swift.String?
+        /// The namespace prefix retrieved from, as supplied in the request. This field is present when the request specified namespace.
+        public var namespace: Swift.String?
+        /// The parent namespace retrieved from hierarchically, as supplied in the request. This field is present when the request specified namespacePath.
+        public var namespacePath: Swift.String?
+        /// The extraction strategy that restricted retrieval, if the request specified one.
+        public var strategyId: Swift.String?
+
+        public init(
+            inputQuery: BedrockAgentRuntimeClientTypes.AgenticRetrieveMessageContent? = nil,
+            memoryId: Swift.String? = nil,
+            namespace: Swift.String? = nil,
+            namespacePath: Swift.String? = nil,
+            strategyId: Swift.String? = nil
+        ) {
+            self.inputQuery = inputQuery
+            self.memoryId = memoryId
+            self.namespace = namespace
+            self.namespacePath = namespacePath
+            self.strategyId = strategyId
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.AgenticRetrieveMemoryRetrieveDetails: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "AgenticRetrieveMemoryRetrieveDetails(memoryId: \(Swift.String(describing: memoryId)), namespace: \(Swift.String(describing: namespace)), namespacePath: \(Swift.String(describing: namespacePath)), strategyId: \(Swift.String(describing: strategyId)), inputQuery: \"CONTENT_REDACTED\")"}
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Details of a retrieve action including the query and target retrievers.
+    public struct AgenticRetrieveActionDetails: Swift.Sendable {
+        /// The input query used for retrieval.
+        /// This member is required.
+        public var inputQuery: BedrockAgentRuntimeClientTypes.AgenticRetrieveMessageContent?
+        /// The list of source retrievers targeted by this action.
+        /// This member is required.
+        public var sourceRetrievers: [BedrockAgentRuntimeClientTypes.AgenticRetrieveSourceRetriever]?
+
+        public init(
+            inputQuery: BedrockAgentRuntimeClientTypes.AgenticRetrieveMessageContent? = nil,
+            sourceRetrievers: [BedrockAgentRuntimeClientTypes.AgenticRetrieveSourceRetriever]? = nil
+        ) {
+            self.inputQuery = inputQuery
+            self.sourceRetrievers = sourceRetrievers
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.AgenticRetrieveActionDetails: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "AgenticRetrieveActionDetails(sourceRetrievers: \(Swift.String(describing: sourceRetrievers)), inputQuery: \"CONTENT_REDACTED\")"}
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// An action taken during agentic retrieval.
+    public struct AgenticRetrieveAction: Swift.Sendable {
+        /// Details of a full document expansion action.
+        public var fullDocumentExpansion: BedrockAgentRuntimeClientTypes.AgenticRetrieveFullDocExpansionDetails?
+        /// The details of a long-term memory retrieval that the agent chose to perform.
+        public var memoryRetrieve: BedrockAgentRuntimeClientTypes.AgenticRetrieveMemoryRetrieveDetails?
+        /// Details of the retrieve action.
+        public var retrieve: BedrockAgentRuntimeClientTypes.AgenticRetrieveActionDetails?
+
+        public init(
+            fullDocumentExpansion: BedrockAgentRuntimeClientTypes.AgenticRetrieveFullDocExpansionDetails? = nil,
+            memoryRetrieve: BedrockAgentRuntimeClientTypes.AgenticRetrieveMemoryRetrieveDetails? = nil,
+            retrieve: BedrockAgentRuntimeClientTypes.AgenticRetrieveActionDetails? = nil
+        ) {
+            self.fullDocumentExpansion = fullDocumentExpansion
+            self.memoryRetrieve = memoryRetrieve
+            self.retrieve = retrieve
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// The retrieval instruction, identified by its ID and version, that was applied to the request.
+    public struct AgenticRetrieveAppliedInstruction: Swift.Sendable {
+        /// The identifier of the retrieval instruction applied.
+        /// This member is required.
+        public var id: Swift.String?
+        /// The version that was applied: a version number, or DRAFT. The service reports this version whenever it reports appliedInstruction, including DRAFT when the request did not specify a version.
+        public var version: Swift.String?
+
+        public init(
+            id: Swift.String? = nil,
+            version: Swift.String? = nil
+        ) {
+            self.id = id
+            self.version = version
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Configuration for a Bedrock guardrail applied during agentic retrieval.
+    public struct AgenticRetrieveBedrockGuardrailConfiguration: Swift.Sendable {
+        /// The unique identifier of the guardrail.
+        /// This member is required.
+        public var guardrailId: Swift.String?
+        /// The version of the guardrail to use.
+        /// This member is required.
+        public var guardrailVersion: Swift.String?
+
+        public init(
+            guardrailId: Swift.String? = nil,
+            guardrailVersion: Swift.String? = nil
+        ) {
+            self.guardrailId = guardrailId
+            self.guardrailVersion = guardrailVersion
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Model configuration for a Bedrock reranking model.
+    public struct AgenticRetrieveBedrockRerankingModelConfiguration: Swift.Sendable {
+        /// The ARN of the Bedrock reranking model.
+        /// This member is required.
+        public var modelArn: Swift.String?
+
+        public init(
+            modelArn: Swift.String? = nil
+        ) {
+            self.modelArn = modelArn
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Configuration for a Bedrock reranking model.
+    public struct AgenticRetrieveBedrockRerankingConfiguration: Swift.Sendable {
+        /// The model configuration containing the model ARN.
+        /// This member is required.
+        public var modelConfiguration: BedrockAgentRuntimeClientTypes.AgenticRetrieveBedrockRerankingModelConfiguration?
+
+        public init(
+            modelConfiguration: BedrockAgentRuntimeClientTypes.AgenticRetrieveBedrockRerankingModelConfiguration? = nil
+        ) {
+            self.modelConfiguration = modelConfiguration
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// A reference to a specific result item.
+    public struct AgenticRetrieveCitationReference: Swift.Sendable {
+        /// Index into the results array on the same event.
+        /// This member is required.
+        public var resultIndex: Swift.Int?
+
+        public init(
+            resultIndex: Swift.Int? = nil
+        ) {
+            self.resultIndex = resultIndex
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// A citation mapping a span of the generated answer to supporting results.
+    public struct AgenticRetrieveCitation: Swift.Sendable {
+        /// Character offset end (exclusive) in the answer text.
+        /// This member is required.
+        public var endIndex: Swift.Int?
+        /// References to results that support this span.
+        /// This member is required.
+        public var references: [BedrockAgentRuntimeClientTypes.AgenticRetrieveCitationReference]?
+        /// Character offset start in the answer text.
+        /// This member is required.
+        public var startIndex: Swift.Int?
+
+        public init(
+            endIndex: Swift.Int? = nil,
+            references: [BedrockAgentRuntimeClientTypes.AgenticRetrieveCitationReference]? = nil,
+            startIndex: Swift.Int? = nil
+        ) {
+            self.endIndex = endIndex
+            self.references = references
+            self.startIndex = startIndex
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Model configuration for a Bedrock foundation model.
+    public struct BedrockFoundationModelModelConfiguration: Swift.Sendable {
+        /// The ARN of the Bedrock foundation model.
+        /// This member is required.
+        public var modelArn: Swift.String?
+
+        public init(
+            modelArn: Swift.String? = nil
+        ) {
+            self.modelArn = modelArn
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Configuration for a Bedrock foundation model.
+    public struct BedrockFoundationModelConfiguration: Swift.Sendable {
+        /// The model configuration containing the model ARN.
+        /// This member is required.
+        public var modelConfiguration: BedrockAgentRuntimeClientTypes.BedrockFoundationModelModelConfiguration?
+
+        public init(
+            modelConfiguration: BedrockAgentRuntimeClientTypes.BedrockFoundationModelModelConfiguration? = nil
+        ) {
+            self.modelConfiguration = modelConfiguration
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Model configuration for a Mantle foundation model.
+    public struct MantleFoundationModelModelConfiguration: Swift.Sendable {
+        /// The ARN of the Mantle foundation model.
+        /// This member is required.
+        public var modelArn: Swift.String?
+        /// The Amazon Bedrock project ID used for billing and usage attribution. If you don't specify a value, the service uses the default project.
+        public var projectId: Swift.String?
+
+        public init(
+            modelArn: Swift.String? = nil,
+            projectId: Swift.String? = nil
+        ) {
+            self.modelArn = modelArn
+            self.projectId = projectId
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Configuration for a Mantle foundation model.
+    public struct MantleFoundationModelConfiguration: Swift.Sendable {
+        /// The model configuration containing the model ARN and project ID.
+        /// This member is required.
+        public var modelConfiguration: BedrockAgentRuntimeClientTypes.MantleFoundationModelModelConfiguration?
+
+        public init(
+            modelConfiguration: BedrockAgentRuntimeClientTypes.MantleFoundationModelModelConfiguration? = nil
+        ) {
+            self.modelConfiguration = modelConfiguration
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// The type of foundation model configuration.
+    public enum FoundationModelConfigurationType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case bedrockFoundationModel
+        case mantleFoundationModel
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [FoundationModelConfigurationType] {
+            return [
+                .bedrockFoundationModel,
+                .mantleFoundationModel
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .bedrockFoundationModel: return "BEDROCK_FOUNDATION_MODEL"
+            case .mantleFoundationModel: return "MANTLE_FOUNDATION_MODEL"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Configuration for the foundation model.
+    public struct FoundationModelConfiguration: Swift.Sendable {
+        /// The Bedrock foundation model configuration.
+        public var bedrockFoundationModelConfiguration: BedrockAgentRuntimeClientTypes.BedrockFoundationModelConfiguration?
+        /// The Mantle foundation model configuration.
+        public var mantleFoundationModelConfiguration: BedrockAgentRuntimeClientTypes.MantleFoundationModelConfiguration?
+        /// The type of foundation model configuration.
+        /// This member is required.
+        public var type: BedrockAgentRuntimeClientTypes.FoundationModelConfigurationType?
+
+        public init(
+            bedrockFoundationModelConfiguration: BedrockAgentRuntimeClientTypes.BedrockFoundationModelConfiguration? = nil,
+            mantleFoundationModelConfiguration: BedrockAgentRuntimeClientTypes.MantleFoundationModelConfiguration? = nil,
+            type: BedrockAgentRuntimeClientTypes.FoundationModelConfigurationType? = nil
+        ) {
+            self.bedrockFoundationModelConfiguration = bedrockFoundationModelConfiguration
+            self.mantleFoundationModelConfiguration = mantleFoundationModelConfiguration
+            self.type = type
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// The type of foundation model.
+    public enum FoundationModelType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case custom
+        case managed
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [FoundationModelType] {
+            return [
+                .custom,
+                .managed
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .custom: return "CUSTOM"
+            case .managed: return "MANAGED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// The type of reranking configuration.
+    public enum AgenticRetrieveRerankingConfigurationType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case bedrockRerankingModel
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AgenticRetrieveRerankingConfigurationType] {
+            return [
+                .bedrockRerankingModel
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .bedrockRerankingModel: return "BEDROCK_RERANKING_MODEL"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Configuration for the reranking model.
+    public struct AgenticRetrieveRerankingConfiguration: Swift.Sendable {
+        /// The Bedrock reranking model configuration.
+        public var bedrockRerankingConfiguration: BedrockAgentRuntimeClientTypes.AgenticRetrieveBedrockRerankingConfiguration?
+        /// The type of reranking configuration.
+        /// This member is required.
+        public var type: BedrockAgentRuntimeClientTypes.AgenticRetrieveRerankingConfigurationType?
+
+        public init(
+            bedrockRerankingConfiguration: BedrockAgentRuntimeClientTypes.AgenticRetrieveBedrockRerankingConfiguration? = nil,
+            type: BedrockAgentRuntimeClientTypes.AgenticRetrieveRerankingConfigurationType? = nil
+        ) {
+            self.bedrockRerankingConfiguration = bedrockRerankingConfiguration
+            self.type = type
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// The type of reranking model.
+    public enum AgenticRetrieveRerankingModelType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case custom
+        case managed
+        case `none`
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AgenticRetrieveRerankingModelType] {
+            return [
+                .custom,
+                .managed,
+                .none
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .custom: return "CUSTOM"
+            case .managed: return "MANAGED"
+            case .none: return "NONE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Configuration settings for the agentic retrieval operation.
+    public struct AgenticRetrieveConfiguration: Swift.Sendable {
+        /// The foundation model configuration. Required when foundationModelType is CUSTOM.
+        public var foundationModelConfiguration: BedrockAgentRuntimeClientTypes.FoundationModelConfiguration?
+        /// The type of foundation model to use. CUSTOM uses a specified model, MANAGED uses the service default.
+        public var foundationModelType: BedrockAgentRuntimeClientTypes.FoundationModelType?
+        /// The maximum number of agent iterations for retrieval.
+        public var maxAgentIteration: Swift.Int?
+        /// The reranking model configuration. Required when rerankingModelType is CUSTOM.
+        public var rerankingConfiguration: BedrockAgentRuntimeClientTypes.AgenticRetrieveRerankingConfiguration?
+        /// The type of reranking model to use. CUSTOM uses a specified model, MANAGED uses the service default. If not specified, defaults to MANAGED for managed embedding knowledge bases and NONE for custom embedding knowledge bases.
+        public var rerankingModelType: BedrockAgentRuntimeClientTypes.AgenticRetrieveRerankingModelType?
+
+        public init(
+            foundationModelConfiguration: BedrockAgentRuntimeClientTypes.FoundationModelConfiguration? = nil,
+            foundationModelType: BedrockAgentRuntimeClientTypes.FoundationModelType? = .managed,
+            maxAgentIteration: Swift.Int? = 5,
+            rerankingConfiguration: BedrockAgentRuntimeClientTypes.AgenticRetrieveRerankingConfiguration? = nil,
+            rerankingModelType: BedrockAgentRuntimeClientTypes.AgenticRetrieveRerankingModelType? = nil
+        ) {
+            self.foundationModelConfiguration = foundationModelConfiguration
+            self.foundationModelType = foundationModelType
+            self.maxAgentIteration = maxAgentIteration
+            self.rerankingConfiguration = rerankingConfiguration
+            self.rerankingModelType = rerankingModelType
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// A failure that occurred during agentic retrieval.
+    public struct AgenticRetrieveFailure: Swift.Sendable {
+        /// A message describing the failure.
+        /// This member is required.
+        public var message: Swift.String?
+
+        public init(
+            message: Swift.String? = nil
+        ) {
+            self.message = message
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// The generated response synthesized from retrieved results.
+    public struct AgenticRetrieveGeneratedResponse: Swift.Sendable {
+        /// The generated answer text.
+        /// This member is required.
+        public var answer: Swift.String?
+        /// Citations mapping spans of the answer to supporting results.
+        public var citations: [BedrockAgentRuntimeClientTypes.AgenticRetrieveCitation]?
+
+        public init(
+            answer: Swift.String? = nil,
+            citations: [BedrockAgentRuntimeClientTypes.AgenticRetrieveCitation]? = nil
+        ) {
+            self.answer = answer
+            self.citations = citations
+        }
     }
 }
 
@@ -1962,6 +1834,1067 @@ extension BedrockAgentRuntimeClientTypes {
             case let .sdkUnknown(s): return s
             }
         }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// A warning generated by a guardrail during agentic retrieval.
+    public struct AgenticRetrieveGuardrailWarning: Swift.Sendable {
+        /// The action taken by the guardrail.
+        /// This member is required.
+        public var action: BedrockAgentRuntimeClientTypes.GuardrailAction?
+        /// The unique identifier of the guardrail.
+        /// This member is required.
+        public var id: Swift.String?
+        /// A message describing the guardrail evaluation result.
+        public var message: Swift.String?
+        /// The version of the guardrail.
+        /// This member is required.
+        public var version: Swift.String?
+
+        public init(
+            action: BedrockAgentRuntimeClientTypes.GuardrailAction? = nil,
+            id: Swift.String? = nil,
+            message: Swift.String? = nil,
+            version: Swift.String? = nil
+        ) {
+            self.action = action
+            self.id = id
+            self.message = message
+            self.version = version
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// The retrieval instruction, identified by its ID and optional version, to apply to this request.
+    public struct AgenticRetrieveInstructionConfiguration: Swift.Sendable {
+        /// The identifier of the retrieval instruction. The instruction must exist in the caller's account and its status must be ACTIVE.
+        /// This member is required.
+        public var retrievalInstructionId: Swift.String?
+        /// The version of the retrieval instruction to apply: a version number, or DRAFT for the instruction's current reviewed content. When omitted, DRAFT is used. This default is permanent.
+        public var version: Swift.String?
+
+        public init(
+            retrievalInstructionId: Swift.String? = nil,
+            version: Swift.String? = nil
+        ) {
+            self.retrievalInstructionId = retrievalInstructionId
+            self.version = version
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Specifies whether the agent-generated answer is written back to a short-term memory session.
+    public enum AgenticRetrieveMemoryPersistenceMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Specifies that the question and the agent-generated answer are persisted to the session. This is the default when persistenceMode is omitted.
+        case `default`
+        /// Specifies that the session is left unchanged.
+        case `none`
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AgenticRetrieveMemoryPersistenceMode] {
+            return [
+                .default,
+                .none
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .default: return "DEFAULT"
+            case .none: return "NONE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// The left operand of a metadata filter expression. Set exactly one member.
+    public enum AgenticRetrieveMemoryMetadataFilterLeft: Swift.Sendable {
+        /// The metadata key to filter on.
+        case metadatakey(Swift.String)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Specifies the relationship that a metadata key and value must have for a memory record to match a filter expression.
+    public enum AgenticRetrieveMemoryMetadataFilterOperator: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// The AFTER operator matches memory records whose timestamp metadata value falls after the supplied value.
+        case after
+        /// The BEFORE operator matches memory records whose timestamp metadata value falls before the supplied value.
+        case before
+        /// The CONTAINS operator matches memory records whose metadata value contains the supplied value.
+        case contains
+        /// The EQUALS_TO operator matches memory records whose metadata value equals the supplied value.
+        case equalsTo
+        /// The EXISTS operator matches memory records that carry the metadata key, whatever its value. This operator takes no right operand.
+        case exists
+        /// The GREATER_THAN operator matches memory records whose numeric metadata value is greater than the supplied value.
+        case greaterThan
+        /// The GREATER_THAN_OR_EQUALS operator matches memory records whose numeric metadata value is greater than or equal to the supplied value.
+        case greaterThanOrEquals
+        /// The LESS_THAN operator matches memory records whose numeric metadata value is less than the supplied value.
+        case lessThan
+        /// The LESS_THAN_OR_EQUALS operator matches memory records whose numeric metadata value is less than or equal to the supplied value.
+        case lessThanOrEquals
+        /// The NOT_EXISTS operator matches memory records that do not carry the metadata key. This operator takes no right operand.
+        case notExists
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AgenticRetrieveMemoryMetadataFilterOperator] {
+            return [
+                .after,
+                .before,
+                .contains,
+                .equalsTo,
+                .exists,
+                .greaterThan,
+                .greaterThanOrEquals,
+                .lessThan,
+                .lessThanOrEquals,
+                .notExists
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .after: return "AFTER"
+            case .before: return "BEFORE"
+            case .contains: return "CONTAINS"
+            case .equalsTo: return "EQUALS_TO"
+            case .exists: return "EXISTS"
+            case .greaterThan: return "GREATER_THAN"
+            case .greaterThanOrEquals: return "GREATER_THAN_OR_EQUALS"
+            case .lessThan: return "LESS_THAN"
+            case .lessThanOrEquals: return "LESS_THAN_OR_EQUALS"
+            case .notExists: return "NOT_EXISTS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// A metadata value that a filter expression compares against. Set exactly one member.
+    public enum AgenticRetrieveMemoryMetadataValue: Swift.Sendable {
+        /// A string value.
+        case stringvalue(Swift.String)
+        /// A numeric value.
+        case numbervalue(Swift.Double)
+        /// A list of string values.
+        case stringlistvalue([Swift.String])
+        /// A timestamp value in ISO 8601 UTC format.
+        case datetimevalue(Foundation.Date)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// The right operand of a metadata filter expression. Set exactly one member.
+    public enum AgenticRetrieveMemoryMetadataFilterRight: Swift.Sendable {
+        /// The value to compare the metadata key against.
+        case metadatavalue(BedrockAgentRuntimeClientTypes.AgenticRetrieveMemoryMetadataValue)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// A metadata filter expression, in the form accepted by the AgentCore Memory RetrieveMemoryRecords operation. The expression has a left operand that names the metadata key, an operator, and a right operand. For the EXISTS and NOT_EXISTS operators, omit the right operand.
+    public struct AgenticRetrieveMemoryMetadataFilter: Swift.Sendable {
+        /// The metadata key that the expression evaluates.
+        /// This member is required.
+        public var `left`: BedrockAgentRuntimeClientTypes.AgenticRetrieveMemoryMetadataFilterLeft?
+        /// The relationship that the metadata key and value must have for a memory record to match.
+        /// This member is required.
+        public var `operator`: BedrockAgentRuntimeClientTypes.AgenticRetrieveMemoryMetadataFilterOperator?
+        /// The value that the expression compares the metadata key against. Supply this value for every operator except EXISTS and NOT_EXISTS.
+        public var `right`: BedrockAgentRuntimeClientTypes.AgenticRetrieveMemoryMetadataFilterRight?
+
+        public init(
+            `left`: BedrockAgentRuntimeClientTypes.AgenticRetrieveMemoryMetadataFilterLeft? = nil,
+            `operator`: BedrockAgentRuntimeClientTypes.AgenticRetrieveMemoryMetadataFilterOperator? = nil,
+            `right`: BedrockAgentRuntimeClientTypes.AgenticRetrieveMemoryMetadataFilterRight? = nil
+        ) {
+            self.`left` = `left`
+            self.`operator` = `operator`
+            self.`right` = `right`
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// The long-term memory namespace that the agent might retrieve memory records from, and the filters applied to that retrieval. You must specify either namespace or namespacePath.
+    public struct AgenticRetrieveMemoryRetrievalConfig: Swift.Sendable {
+        /// The metadata filter expressions that restrict retrieval to matching memory records. You can specify a maximum of 5 expressions.
+        public var metadataFilters: [BedrockAgentRuntimeClientTypes.AgenticRetrieveMemoryMetadataFilter]?
+        /// The namespace prefix to filter memory records by. The agent retrieves memory records in namespaces that start with the provided prefix. You must specify either namespace or namespacePath.
+        public var namespace: Swift.String?
+        /// The parent namespace to use for hierarchical retrievals. The agent retrieves all memory records whose namespace falls under the same parent hierarchy. You must specify either namespace or namespacePath.
+        public var namespacePath: Swift.String?
+        /// The extraction strategy ID that restricts retrieval to memory records produced by a single strategy. Omit this parameter to retrieve records from every strategy on the memory resource.
+        public var strategyId: Swift.String?
+
+        public init(
+            metadataFilters: [BedrockAgentRuntimeClientTypes.AgenticRetrieveMemoryMetadataFilter]? = nil,
+            namespace: Swift.String? = nil,
+            namespacePath: Swift.String? = nil,
+            strategyId: Swift.String? = nil
+        ) {
+            self.metadataFilters = metadataFilters
+            self.namespace = namespace
+            self.namespacePath = namespacePath
+            self.strategyId = strategyId
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// The short-term memory session that this retrieval reads from and writes to.
+    public struct AgenticRetrieveMemorySessionBinding: Swift.Sendable {
+        /// The identifier of the end user or agent that the session belongs to. This identifier scopes session history so that one actor's history is never returned for another. You are responsible for sending the correct actor value.
+        /// This member is required.
+        public var actorId: Swift.String?
+        /// The identifier of the session to restore and continue. You are responsible for sending the correct session value.
+        /// This member is required.
+        public var sessionId: Swift.String?
+
+        public init(
+            actorId: Swift.String? = nil,
+            sessionId: Swift.String? = nil
+        ) {
+            self.actorId = actorId
+            self.sessionId = sessionId
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Specifies an AgentCore Memory resource and how this retrieval uses it. Set sessionBinding to restore and continue a session. Set retrievalConfigs to let the agent retrieve from long-term memory. You must specify at least one of the two.
+    public struct AgenticRetrieveMemoryConfiguration: Swift.Sendable {
+        /// The identifier of the AgentCore Memory resource to use. The resource must exist in your account and be in the ACTIVE state.
+        /// This member is required.
+        public var memoryId: Swift.String?
+        /// Specifies whether the agent-generated answer is written back to the given short-term memory session, and applies only when sessionBinding is set. Valid values:
+        ///
+        /// * DEFAULT (default) – Specifies that the question and the agent-generated answer are persisted to the session as a single event. This value requires generateResponse to be true.
+        ///
+        /// * NONE – Specifies that the session is left unchanged.
+        public var persistenceMode: BedrockAgentRuntimeClientTypes.AgenticRetrieveMemoryPersistenceMode?
+        /// Specifies the long-term memory configuration the agent can retrieve from. The agent decides whether to retrieve and composes its own query. This field currently accepts at most one entry.
+        public var retrievalConfigs: [BedrockAgentRuntimeClientTypes.AgenticRetrieveMemoryRetrievalConfig]?
+        /// The short-term memory session whose history is restored for this retrieval. To persist the agent-generated answer to the session, omit persistenceMode or set it to DEFAULT. To leave the session unchanged, set persistenceMode to NONE. Supply session history through the existing messages parameter or through short-term memory, but not both.
+        public var sessionBinding: BedrockAgentRuntimeClientTypes.AgenticRetrieveMemorySessionBinding?
+
+        public init(
+            memoryId: Swift.String? = nil,
+            persistenceMode: BedrockAgentRuntimeClientTypes.AgenticRetrieveMemoryPersistenceMode? = nil,
+            retrievalConfigs: [BedrockAgentRuntimeClientTypes.AgenticRetrieveMemoryRetrievalConfig]? = nil,
+            sessionBinding: BedrockAgentRuntimeClientTypes.AgenticRetrieveMemorySessionBinding? = nil
+        ) {
+            self.memoryId = memoryId
+            self.persistenceMode = persistenceMode
+            self.retrievalConfigs = retrievalConfigs
+            self.sessionBinding = sessionBinding
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    public enum ConversationRole: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case assistant
+        case user
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ConversationRole] {
+            return [
+                .assistant,
+                .user
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .assistant: return "assistant"
+            case .user: return "user"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// A message in the agentic retrieval conversation.
+    public struct AgenticRetrieveMessage: Swift.Sendable {
+        /// The content of the message.
+        /// This member is required.
+        public var content: BedrockAgentRuntimeClientTypes.AgenticRetrieveMessageContent?
+        /// The role of the message sender (e.g., user or assistant).
+        /// This member is required.
+        public var role: BedrockAgentRuntimeClientTypes.ConversationRole?
+
+        public init(
+            content: BedrockAgentRuntimeClientTypes.AgenticRetrieveMessageContent? = nil,
+            role: BedrockAgentRuntimeClientTypes.ConversationRole? = nil
+        ) {
+            self.content = content
+            self.role = role
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.AgenticRetrieveMessage: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "AgenticRetrieveMessage(role: \(Swift.String(describing: role)), content: \"CONTENT_REDACTED\")"}
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Policy configuration for agentic retrieval.
+    public struct AgenticRetrievePolicyConfiguration: Swift.Sendable {
+        /// Configuration for Bedrock guardrails to apply during retrieval.
+        public var bedrockGuardrailConfiguration: BedrockAgentRuntimeClientTypes.AgenticRetrieveBedrockGuardrailConfiguration?
+
+        public init(
+            bedrockGuardrailConfiguration: BedrockAgentRuntimeClientTypes.AgenticRetrieveBedrockGuardrailConfiguration? = nil
+        ) {
+            self.bedrockGuardrailConfiguration = bedrockGuardrailConfiguration
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Specifies the name that the metadata attribute must match and the value to which to compare the value of the metadata attribute. For more information, see [Query configurations](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-test-config.html). This data type is used in the following API operations:
+    ///
+    /// * [RetrieveAndGenerate request](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_RetrieveAndGenerate.html#API_agent-runtime_RetrieveAndGenerate_RequestSyntax)
+    public struct FilterAttribute: Swift.Sendable {
+        /// The name that the metadata attribute must match.
+        /// This member is required.
+        public var key: Swift.String?
+        /// The value to which to compare the value of the metadata attribute.
+        /// This member is required.
+        public var value: Smithy.Document?
+
+        public init(
+            key: Swift.String? = nil,
+            value: Smithy.Document? = nil
+        ) {
+            self.key = key
+            self.value = value
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// A chunk of the generated answer text.
+    public struct AgenticRetrieveResponseEvent: Swift.Sendable {
+        /// The generated text chunk.
+        /// This member is required.
+        public var text: Swift.String?
+
+        public init(
+            text: Swift.String? = nil
+        ) {
+            self.text = text
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// The content retrieved from a knowledge source.
+    public struct RetrievalContent: Swift.Sendable {
+        /// The binary content of the retrieved item.
+        public var byteContent: Foundation.Data?
+        /// The MIME type of the retrieved content.
+        /// This member is required.
+        public var mimeType: Swift.String?
+        /// The text content of the retrieved item.
+        public var text: Swift.String?
+
+        public init(
+            byteContent: Foundation.Data? = nil,
+            mimeType: Swift.String? = nil,
+            text: Swift.String? = nil
+        ) {
+            self.byteContent = byteContent
+            self.mimeType = mimeType
+            self.text = text
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// A single item from the agentic retrieval results.
+    public struct AgenticRetrieveResultItem: Swift.Sendable {
+        /// The retrieved content.
+        /// This member is required.
+        public var content: BedrockAgentRuntimeClientTypes.RetrievalContent?
+        /// Metadata associated with the retrieved item.
+        public var metadata: [Swift.String: Smithy.Document]?
+        /// The source retriever that produced this result.
+        /// This member is required.
+        public var sourceRetriever: BedrockAgentRuntimeClientTypes.AgenticRetrieveSourceRetriever?
+
+        public init(
+            content: BedrockAgentRuntimeClientTypes.RetrievalContent? = nil,
+            metadata: [Swift.String: Smithy.Document]? = nil,
+            sourceRetriever: BedrockAgentRuntimeClientTypes.AgenticRetrieveSourceRetriever? = nil
+        ) {
+            self.content = content
+            self.metadata = metadata
+            self.sourceRetriever = sourceRetriever
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// An event containing agentic retrieval results.
+    public struct AgenticRetrieveResultEvent: Swift.Sendable {
+        /// The generated response. Present only when generateResponse is true.
+        public var generatedResponse: BedrockAgentRuntimeClientTypes.AgenticRetrieveGeneratedResponse?
+        /// Opaque continuation token for paginated results.
+        public var nextToken: Swift.String?
+        /// The list of retrieved result items.
+        /// This member is required.
+        public var results: [BedrockAgentRuntimeClientTypes.AgenticRetrieveResultItem]?
+
+        public init(
+            generatedResponse: BedrockAgentRuntimeClientTypes.AgenticRetrieveGeneratedResponse? = nil,
+            nextToken: Swift.String? = nil,
+            results: [BedrockAgentRuntimeClientTypes.AgenticRetrieveResultItem]? = nil
+        ) {
+            self.generatedResponse = generatedResponse
+            self.nextToken = nextToken
+            self.results = results
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// The type of retrieval source.
+    public enum AgenticRetrieveType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// An AgentCore Memory resource. Long-term memory retrievals report under the Retrieval step with this source type.
+        case bedrockAgentCoreMemory
+        /// A Bedrock knowledge base retrieval source.
+        case bedrockKnowledgeBase
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AgenticRetrieveType] {
+            return [
+                .bedrockAgentCoreMemory,
+                .bedrockKnowledgeBase
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .bedrockAgentCoreMemory: return "BedrockAgentCoreMemory"
+            case .bedrockKnowledgeBase: return "BedrockKnowledgeBase"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Metadata about a retrieval source.
+    public struct AgenticRetrieveSourceMetadata: Swift.Sendable {
+        /// The identifier of the retrieval source.
+        public var identifier: Swift.String?
+        /// The type of retrieval source.
+        public var retrievalType: BedrockAgentRuntimeClientTypes.AgenticRetrieveType?
+
+        public init(
+            identifier: Swift.String? = nil,
+            retrievalType: BedrockAgentRuntimeClientTypes.AgenticRetrieveType? = nil
+        ) {
+            self.identifier = identifier
+            self.retrievalType = retrievalType
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// The status of an agentic retrieval step.
+    public enum AgenticRetrieveStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// The step failed.
+        case failed
+        /// The step is currently in progress.
+        case inProgress
+        /// The step completed successfully.
+        case succeeded
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AgenticRetrieveStatus] {
+            return [
+                .failed,
+                .inProgress,
+                .succeeded
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .failed: return "FAILED"
+            case .inProgress: return "IN_PROGRESS"
+            case .succeeded: return "SUCCEEDED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// The step in the agentic retrieval process.
+    public enum AgenticRetrieveStep: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// The full document expansion phase.
+        case fullDocumentExpansion
+        /// The planning phase of retrieval.
+        case planning
+        /// The retrieval phase where data is fetched.
+        case retrieval
+        /// The phase that restores prior session history from AgentCore Memory short-term memory, before the agent begins work.
+        case sessionHistoryLoad
+        /// A speculative retrieval phase for optimization.
+        case speculativeRetrieval
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AgenticRetrieveStep] {
+            return [
+                .fullDocumentExpansion,
+                .planning,
+                .retrieval,
+                .sessionHistoryLoad,
+                .speculativeRetrieval
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .fullDocumentExpansion: return "FullDocumentExpansion"
+            case .planning: return "Planning"
+            case .retrieval: return "Retrieval"
+            case .sessionHistoryLoad: return "SessionHistoryLoad"
+            case .speculativeRetrieval: return "SpeculativeRetrieval"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+/// There was an issue with a dependency due to a server issue. Retry your request.
+public struct BadGatewayException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+        /// The name of the dependency that caused the issue, such as Amazon Bedrock, Lambda, or STS.
+        public internal(set) var resourceName: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "BadGatewayException" }
+    public static var fault: ClientRuntime.ErrorFault { .server }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil,
+        resourceName: Swift.String? = nil
+    ) {
+        self.properties.message = message
+        self.properties.resourceName = resourceName
+    }
+}
+
+/// There was a conflict performing an operation. Resolve the conflict and retry your request.
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ConflictException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// There was an issue with a dependency. Check the resource configurations and retry the request.
+public struct DependencyFailedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+        /// The name of the dependency that caused the issue, such as Amazon Bedrock, Lambda, or STS.
+        public internal(set) var resourceName: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "DependencyFailedException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil,
+        resourceName: Swift.String? = nil
+    ) {
+        self.properties.message = message
+        self.properties.resourceName = resourceName
+    }
+}
+
+/// An internal server error occurred. Retry your request.
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+        /// The reason for the exception. If the reason is BEDROCK_MODEL_INVOCATION_SERVICE_UNAVAILABLE, the model invocation service is unavailable. Retry your request.
+        public internal(set) var reason: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "InternalServerException" }
+    public static var fault: ClientRuntime.ErrorFault { .server }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil,
+        reason: Swift.String? = nil
+    ) {
+        self.properties.message = message
+        self.properties.reason = reason
+    }
+}
+
+/// The specified resource Amazon Resource Name (ARN) was not found. Check the Amazon Resource Name (ARN) and try your request again.
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ResourceNotFoundException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// The number of requests exceeds the service quota. Resubmit your request later.
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ServiceQuotaExceededException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// The number of requests exceeds the limit. Resubmit your request later.
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ThrottlingException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// Input validation failed. Check your request parameters and retry the request.
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ValidationException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains information about the user making the request. Use this to pass user identity information for access control filtering, so that retrieval results only include documents the user is authorized to access.
+    public struct UserContext: Swift.Sendable {
+        /// The identifier of the user making the retrieval request.
+        /// This member is required.
+        public var userId: Swift.String?
+
+        public init(
+            userId: Swift.String? = nil
+        ) {
+            self.userId = userId
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.UserContext: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// A result item from an agentic retrieval trace.
+    public struct AgenticRetrieveTraceResultItem: Swift.Sendable {
+        /// The retrieved content.
+        public var content: BedrockAgentRuntimeClientTypes.RetrievalContent?
+        /// Metadata associated with the retrieved item.
+        public var metadata: [Swift.String: Smithy.Document]?
+        /// The source retriever that produced this result.
+        public var sourceRetriever: BedrockAgentRuntimeClientTypes.AgenticRetrieveSourceRetriever?
+
+        public init(
+            content: BedrockAgentRuntimeClientTypes.RetrievalContent? = nil,
+            metadata: [Swift.String: Smithy.Document]? = nil,
+            sourceRetriever: BedrockAgentRuntimeClientTypes.AgenticRetrieveSourceRetriever? = nil
+        ) {
+            self.content = content
+            self.metadata = metadata
+            self.sourceRetriever = sourceRetriever
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// A general warning message from agentic retrieval.
+    public struct AgenticRetrieveWarningMessage: Swift.Sendable {
+        /// The warning message text.
+        /// This member is required.
+        public var message: Swift.String?
+
+        public init(
+            message: Swift.String? = nil
+        ) {
+            self.message = message
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// A warning generated during agentic retrieval.
+    public enum AgenticRetrieveWarning: Swift.Sendable {
+        /// A general warning message.
+        case message(BedrockAgentRuntimeClientTypes.AgenticRetrieveWarningMessage)
+        /// A warning from a guardrail evaluation.
+        case guardrail(BedrockAgentRuntimeClientTypes.AgenticRetrieveGuardrailWarning)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Attributes describing the details of an agentic retrieval trace event.
+    public struct AgenticRetrieveTraceEventAttributes: Swift.Sendable {
+        /// The list of actions taken during this step.
+        public var actions: [BedrockAgentRuntimeClientTypes.AgenticRetrieveAction]?
+        /// The agent reports the retrieval instruction applied to this request on the first planning step.
+        public var appliedInstruction: BedrockAgentRuntimeClientTypes.AgenticRetrieveAppliedInstruction?
+        /// Failures that occurred during this step.
+        public var failures: [BedrockAgentRuntimeClientTypes.AgenticRetrieveFailure]?
+        /// A human-readable message describing the trace event.
+        /// This member is required.
+        public var message: Swift.String?
+        /// Metadata about the retrieval sources used.
+        public var retrievalMetadata: [BedrockAgentRuntimeClientTypes.AgenticRetrieveSourceMetadata]?
+        /// The retrieval results from this step.
+        public var retrievalResponse: [BedrockAgentRuntimeClientTypes.AgenticRetrieveTraceResultItem]?
+        /// The status of the current step.
+        /// This member is required.
+        public var status: BedrockAgentRuntimeClientTypes.AgenticRetrieveStatus?
+        /// The current step in the retrieval process.
+        /// This member is required.
+        public var step: BedrockAgentRuntimeClientTypes.AgenticRetrieveStep?
+        /// Warnings generated during this step.
+        public var warnings: [BedrockAgentRuntimeClientTypes.AgenticRetrieveWarning]?
+
+        public init(
+            actions: [BedrockAgentRuntimeClientTypes.AgenticRetrieveAction]? = nil,
+            appliedInstruction: BedrockAgentRuntimeClientTypes.AgenticRetrieveAppliedInstruction? = nil,
+            failures: [BedrockAgentRuntimeClientTypes.AgenticRetrieveFailure]? = nil,
+            message: Swift.String? = nil,
+            retrievalMetadata: [BedrockAgentRuntimeClientTypes.AgenticRetrieveSourceMetadata]? = nil,
+            retrievalResponse: [BedrockAgentRuntimeClientTypes.AgenticRetrieveTraceResultItem]? = nil,
+            status: BedrockAgentRuntimeClientTypes.AgenticRetrieveStatus? = nil,
+            step: BedrockAgentRuntimeClientTypes.AgenticRetrieveStep? = nil,
+            warnings: [BedrockAgentRuntimeClientTypes.AgenticRetrieveWarning]? = nil
+        ) {
+            self.actions = actions
+            self.appliedInstruction = appliedInstruction
+            self.failures = failures
+            self.message = message
+            self.retrievalMetadata = retrievalMetadata
+            self.retrievalResponse = retrievalResponse
+            self.status = status
+            self.step = step
+            self.warnings = warnings
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// A trace event providing visibility into the agentic retrieval process.
+    public struct AgenticRetrieveTraceEvent: Swift.Sendable {
+        /// The attributes describing the trace event details.
+        /// This member is required.
+        public var attributes: BedrockAgentRuntimeClientTypes.AgenticRetrieveTraceEventAttributes?
+        /// The unique identifier of the trace event.
+        /// This member is required.
+        public var id: Swift.String?
+        /// The timestamp when the trace event occurred.
+        /// This member is required.
+        public var timestamp: Swift.Int?
+
+        public init(
+            attributes: BedrockAgentRuntimeClientTypes.AgenticRetrieveTraceEventAttributes? = nil,
+            id: Swift.String? = nil,
+            timestamp: Swift.Int? = nil
+        ) {
+            self.attributes = attributes
+            self.id = id
+            self.timestamp = timestamp
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// The streaming output for agentic retrieval, containing results, traces, and errors.
+    public enum AgenticRetrieveStreamResponseOutput: Swift.Sendable {
+        /// A retrieval result event containing the retrieved items.
+        case result(BedrockAgentRuntimeClientTypes.AgenticRetrieveResultEvent)
+        /// A trace event providing visibility into the retrieval process.
+        case traceevent(BedrockAgentRuntimeClientTypes.AgenticRetrieveTraceEvent)
+        /// A chunk of the generated answer. Emitted only when generateResponse is true.
+        case responseevent(BedrockAgentRuntimeClientTypes.AgenticRetrieveResponseEvent)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+/// Response structure for the agentic retrieve stream operation.
+public struct AgenticRetrieveStreamOutput: Swift.Sendable {
+    /// The output stream containing retrieval results and trace events.
+    /// This member is required.
+    public var stream: AsyncThrowingStream<BedrockAgentRuntimeClientTypes.AgenticRetrieveStreamResponseOutput, Swift.Error>?
+
+    public init(
+        stream: AsyncThrowingStream<BedrockAgentRuntimeClientTypes.AgenticRetrieveStreamResponseOutput, Swift.Error>? = nil
+    ) {
+        self.stream = stream
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Details about a caller.
+    public enum Caller: Swift.Sendable {
+        /// The caller's agent alias ARN.
+        case agentaliasarn(Swift.String)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// The event in the custom orchestration sequence. Events are the responses which the custom orchestration Lambda function sends as response to the agent.
+    public struct CustomOrchestrationTraceEvent: Swift.Sendable {
+        /// The text that prompted the event at this step.
+        public var text: Swift.String?
+
+        public init(
+            text: Swift.String? = nil
+        ) {
+            self.text = text
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.CustomOrchestrationTraceEvent: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// The trace behavior for the custom orchestration.
+    public struct CustomOrchestrationTrace: Swift.Sendable {
+        /// The event details used with the custom orchestration.
+        public var event: BedrockAgentRuntimeClientTypes.CustomOrchestrationTraceEvent?
+        /// The unique identifier of the trace.
+        public var traceId: Swift.String?
+
+        public init(
+            event: BedrockAgentRuntimeClientTypes.CustomOrchestrationTraceEvent? = nil,
+            traceId: Swift.String? = nil
+        ) {
+            self.event = event
+            self.traceId = traceId
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.CustomOrchestrationTrace: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains information about the failure of the interaction.
+    public struct FailureTrace: Swift.Sendable {
+        /// The failure code for the trace.
+        public var failureCode: Swift.Int?
+        /// The reason the interaction failed.
+        public var failureReason: Swift.String?
+        /// Information about the failure that occurred.
+        public var metadata: BedrockAgentRuntimeClientTypes.Metadata?
+        /// The unique identifier of the trace.
+        public var traceId: Swift.String?
+
+        public init(
+            failureCode: Swift.Int? = nil,
+            failureReason: Swift.String? = nil,
+            metadata: BedrockAgentRuntimeClientTypes.Metadata? = nil,
+            traceId: Swift.String? = nil
+        ) {
+            self.failureCode = failureCode
+            self.failureReason = failureReason
+            self.metadata = metadata
+            self.traceId = traceId
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FailureTrace: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
     }
 }
 
@@ -2082,8 +3015,7 @@ extension BedrockAgentRuntimeClientTypes {
             action: BedrockAgentRuntimeClientTypes.GuardrailContentPolicyAction? = nil,
             confidence: BedrockAgentRuntimeClientTypes.GuardrailContentFilterConfidence? = nil,
             type: BedrockAgentRuntimeClientTypes.GuardrailContentFilterType? = nil
-        )
-        {
+        ) {
             self.action = action
             self.confidence = confidence
             self.type = type
@@ -2106,8 +3038,7 @@ extension BedrockAgentRuntimeClientTypes {
 
         public init(
             filters: [BedrockAgentRuntimeClientTypes.GuardrailContentFilter]? = nil
-        )
-        {
+        ) {
             self.filters = filters
         }
     }
@@ -2279,8 +3210,7 @@ extension BedrockAgentRuntimeClientTypes {
             action: BedrockAgentRuntimeClientTypes.GuardrailSensitiveInformationPolicyAction? = nil,
             match: Swift.String? = nil,
             type: BedrockAgentRuntimeClientTypes.GuardrailPiiEntityType? = nil
-        )
-        {
+        ) {
             self.action = action
             self.match = match
             self.type = type
@@ -2312,8 +3242,7 @@ extension BedrockAgentRuntimeClientTypes {
             match: Swift.String? = nil,
             name: Swift.String? = nil,
             regex: Swift.String? = nil
-        )
-        {
+        ) {
             self.action = action
             self.match = match
             self.name = name
@@ -2340,8 +3269,7 @@ extension BedrockAgentRuntimeClientTypes {
         public init(
             piiEntities: [BedrockAgentRuntimeClientTypes.GuardrailPiiEntityFilter]? = nil,
             regexes: [BedrockAgentRuntimeClientTypes.GuardrailRegexFilter]? = nil
-        )
-        {
+        ) {
             self.piiEntities = piiEntities
             self.regexes = regexes
         }
@@ -2421,8 +3349,7 @@ extension BedrockAgentRuntimeClientTypes {
             action: BedrockAgentRuntimeClientTypes.GuardrailTopicPolicyAction? = nil,
             name: Swift.String? = nil,
             type: BedrockAgentRuntimeClientTypes.GuardrailTopicType? = nil
-        )
-        {
+        ) {
             self.action = action
             self.name = name
             self.type = type
@@ -2445,8 +3372,7 @@ extension BedrockAgentRuntimeClientTypes {
 
         public init(
             topics: [BedrockAgentRuntimeClientTypes.GuardrailTopic]? = nil
-        )
-        {
+        ) {
             self.topics = topics
         }
     }
@@ -2496,8 +3422,7 @@ extension BedrockAgentRuntimeClientTypes {
         public init(
             action: BedrockAgentRuntimeClientTypes.GuardrailWordPolicyAction? = nil,
             match: Swift.String? = nil
-        )
-        {
+        ) {
             self.action = action
             self.match = match
         }
@@ -2551,8 +3476,7 @@ extension BedrockAgentRuntimeClientTypes {
             action: BedrockAgentRuntimeClientTypes.GuardrailWordPolicyAction? = nil,
             match: Swift.String? = nil,
             type: BedrockAgentRuntimeClientTypes.GuardrailManagedWordType? = nil
-        )
-        {
+        ) {
             self.action = action
             self.match = match
             self.type = type
@@ -2578,8 +3502,7 @@ extension BedrockAgentRuntimeClientTypes {
         public init(
             customWords: [BedrockAgentRuntimeClientTypes.GuardrailCustomWord]? = nil,
             managedWordLists: [BedrockAgentRuntimeClientTypes.GuardrailManagedWord]? = nil
-        )
-        {
+        ) {
             self.customWords = customWords
             self.managedWordLists = managedWordLists
         }
@@ -2610,8 +3533,7 @@ extension BedrockAgentRuntimeClientTypes {
             sensitiveInformationPolicy: BedrockAgentRuntimeClientTypes.GuardrailSensitiveInformationPolicyAssessment? = nil,
             topicPolicy: BedrockAgentRuntimeClientTypes.GuardrailTopicPolicyAssessment? = nil,
             wordPolicy: BedrockAgentRuntimeClientTypes.GuardrailWordPolicyAssessment? = nil
-        )
-        {
+        ) {
             self.contentPolicy = contentPolicy
             self.sensitiveInformationPolicy = sensitiveInformationPolicy
             self.topicPolicy = topicPolicy
@@ -2634,6 +3556,8 @@ extension BedrockAgentRuntimeClientTypes {
         public var action: BedrockAgentRuntimeClientTypes.GuardrailAction?
         /// The details of the input assessments used in the Guardrail Trace.
         public var inputAssessments: [BedrockAgentRuntimeClientTypes.GuardrailAssessment]?
+        /// Contains information about the Guardrail output.
+        public var metadata: BedrockAgentRuntimeClientTypes.Metadata?
         /// The details of the output assessments used in the Guardrail Trace.
         public var outputAssessments: [BedrockAgentRuntimeClientTypes.GuardrailAssessment]?
         /// The details of the trace Id used in the Guardrail Trace.
@@ -2642,12 +3566,13 @@ extension BedrockAgentRuntimeClientTypes {
         public init(
             action: BedrockAgentRuntimeClientTypes.GuardrailAction? = nil,
             inputAssessments: [BedrockAgentRuntimeClientTypes.GuardrailAssessment]? = nil,
+            metadata: BedrockAgentRuntimeClientTypes.Metadata? = nil,
             outputAssessments: [BedrockAgentRuntimeClientTypes.GuardrailAssessment]? = nil,
             traceId: Swift.String? = nil
-        )
-        {
+        ) {
             self.action = action
             self.inputAssessments = inputAssessments
+            self.metadata = metadata
             self.outputAssessments = outputAssessments
             self.traceId = traceId
         }
@@ -2672,8 +3597,7 @@ extension BedrockAgentRuntimeClientTypes {
         public init(
             code: Swift.String? = nil,
             files: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.code = code
             self.files = files
         }
@@ -2685,6 +3609,7 @@ extension BedrockAgentRuntimeClientTypes {
     public enum InvocationType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case actionGroup
         case actionGroupCodeInterpreter
+        case agentCollaborator
         case finish
         case knowledgeBase
         case sdkUnknown(Swift.String)
@@ -2693,6 +3618,7 @@ extension BedrockAgentRuntimeClientTypes {
             return [
                 .actionGroup,
                 .actionGroupCodeInterpreter,
+                .agentCollaborator,
                 .finish,
                 .knowledgeBase
             ]
@@ -2707,6 +3633,7 @@ extension BedrockAgentRuntimeClientTypes {
             switch self {
             case .actionGroup: return "ACTION_GROUP"
             case .actionGroupCodeInterpreter: return "ACTION_GROUP_CODE_INTERPRETER"
+            case .agentCollaborator: return "AGENT_COLLABORATOR"
             case .finish: return "FINISH"
             case .knowledgeBase: return "KNOWLEDGE_BASE"
             case let .sdkUnknown(s): return s
@@ -2727,8 +3654,7 @@ extension BedrockAgentRuntimeClientTypes {
         public init(
             knowledgeBaseId: Swift.String? = nil,
             text: Swift.String? = nil
-        )
-        {
+        ) {
             self.knowledgeBaseId = knowledgeBaseId
             self.text = text
         }
@@ -2746,6 +3672,8 @@ extension BedrockAgentRuntimeClientTypes {
     public struct InvocationInput: Swift.Sendable {
         /// Contains information about the action group to be invoked.
         public var actionGroupInvocationInput: BedrockAgentRuntimeClientTypes.ActionGroupInvocationInput?
+        /// The collaborator's invocation input.
+        public var agentCollaboratorInvocationInput: BedrockAgentRuntimeClientTypes.AgentCollaboratorInvocationInput?
         /// Contains information about the code interpreter to be invoked.
         public var codeInterpreterInvocationInput: BedrockAgentRuntimeClientTypes.CodeInterpreterInvocationInput?
         /// Specifies whether the agent is invoking an action group or a knowledge base.
@@ -2757,13 +3685,14 @@ extension BedrockAgentRuntimeClientTypes {
 
         public init(
             actionGroupInvocationInput: BedrockAgentRuntimeClientTypes.ActionGroupInvocationInput? = nil,
+            agentCollaboratorInvocationInput: BedrockAgentRuntimeClientTypes.AgentCollaboratorInvocationInput? = nil,
             codeInterpreterInvocationInput: BedrockAgentRuntimeClientTypes.CodeInterpreterInvocationInput? = nil,
             invocationType: BedrockAgentRuntimeClientTypes.InvocationType? = nil,
             knowledgeBaseLookupInput: BedrockAgentRuntimeClientTypes.KnowledgeBaseLookupInput? = nil,
             traceId: Swift.String? = nil
-        )
-        {
+        ) {
             self.actionGroupInvocationInput = actionGroupInvocationInput
+            self.agentCollaboratorInvocationInput = agentCollaboratorInvocationInput
             self.codeInterpreterInvocationInput = codeInterpreterInvocationInput
             self.invocationType = invocationType
             self.knowledgeBaseLookupInput = knowledgeBaseLookupInput
@@ -2799,8 +3728,7 @@ extension BedrockAgentRuntimeClientTypes {
             temperature: Swift.Float? = nil,
             topk: Swift.Int? = nil,
             topp: Swift.Float? = nil
-        )
-        {
+        ) {
             self.maximumLength = maximumLength
             self.stopSequences = stopSequences
             self.temperature = temperature
@@ -2846,6 +3774,7 @@ extension BedrockAgentRuntimeClientTypes {
         case orchestration
         case postProcessing
         case preProcessing
+        case routingClassifier
         case sdkUnknown(Swift.String)
 
         public static var allCases: [PromptType] {
@@ -2853,7 +3782,8 @@ extension BedrockAgentRuntimeClientTypes {
                 .knowledgeBaseResponseGeneration,
                 .orchestration,
                 .postProcessing,
-                .preProcessing
+                .preProcessing,
+                .routingClassifier
             ]
         }
 
@@ -2868,6 +3798,7 @@ extension BedrockAgentRuntimeClientTypes {
             case .orchestration: return "ORCHESTRATION"
             case .postProcessing: return "POST_PROCESSING"
             case .preProcessing: return "PRE_PROCESSING"
+            case .routingClassifier: return "ROUTING_CLASSIFIER"
             case let .sdkUnknown(s): return s
             }
         }
@@ -2884,6 +3815,8 @@ extension BedrockAgentRuntimeClientTypes {
     ///
     /// * The inferenceConfiguration, parserMode, and overrideLambda values are set in the [PromptOverrideConfiguration](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent_PromptOverrideConfiguration.html) object that was set when the agent was created or updated.
     public struct ModelInvocationInput: Swift.Sendable {
+        /// The identifier of a foundation model.
+        public var foundationModel: Swift.String?
         /// Specifications about the inference parameters that were provided alongside the prompt. These are specified in the [PromptOverrideConfiguration](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent_PromptOverrideConfiguration.html) object that was set when the agent was created or updated. For more information, see [Inference parameters for foundation models](https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters.html).
         public var inferenceConfiguration: BedrockAgentRuntimeClientTypes.InferenceConfiguration?
         /// The ARN of the Lambda function to use when parsing the raw foundation model output in parts of the agent sequence.
@@ -2900,6 +3833,7 @@ extension BedrockAgentRuntimeClientTypes {
         public var type: BedrockAgentRuntimeClientTypes.PromptType?
 
         public init(
+            foundationModel: Swift.String? = nil,
             inferenceConfiguration: BedrockAgentRuntimeClientTypes.InferenceConfiguration? = nil,
             overrideLambda: Swift.String? = nil,
             parserMode: BedrockAgentRuntimeClientTypes.CreationMode? = nil,
@@ -2907,8 +3841,8 @@ extension BedrockAgentRuntimeClientTypes {
             text: Swift.String? = nil,
             traceId: Swift.String? = nil,
             type: BedrockAgentRuntimeClientTypes.PromptType? = nil
-        )
-        {
+        ) {
+            self.foundationModel = foundationModel
             self.inferenceConfiguration = inferenceConfiguration
             self.overrideLambda = overrideLambda
             self.parserMode = parserMode
@@ -2928,54 +3862,6 @@ extension BedrockAgentRuntimeClientTypes.ModelInvocationInput: Swift.CustomDebug
 
 extension BedrockAgentRuntimeClientTypes {
 
-    /// Contains information of the usage of the foundation model.
-    public struct Usage: Swift.Sendable {
-        /// Contains information about the input tokens from the foundation model usage.
-        public var inputTokens: Swift.Int?
-        /// Contains information about the output tokens from the foundation model usage.
-        public var outputTokens: Swift.Int?
-
-        public init(
-            inputTokens: Swift.Int? = nil,
-            outputTokens: Swift.Int? = nil
-        )
-        {
-            self.inputTokens = inputTokens
-            self.outputTokens = outputTokens
-        }
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.Usage: Swift.CustomDebugStringConvertible {
-    public var debugDescription: Swift.String {
-        "CONTENT_REDACTED"
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes {
-
-    /// Provides details of the foundation model.
-    public struct Metadata: Swift.Sendable {
-        /// Contains details of the foundation model usage.
-        public var usage: BedrockAgentRuntimeClientTypes.Usage?
-
-        public init(
-            usage: BedrockAgentRuntimeClientTypes.Usage? = nil
-        )
-        {
-            self.usage = usage
-        }
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.Metadata: Swift.CustomDebugStringConvertible {
-    public var debugDescription: Swift.String {
-        "CONTENT_REDACTED"
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes {
-
     /// Contains the raw output from the foundation model.
     public struct RawResponse: Swift.Sendable {
         /// The foundation model's raw output content.
@@ -2983,8 +3869,7 @@ extension BedrockAgentRuntimeClientTypes {
 
         public init(
             content: Swift.String? = nil
-        )
-        {
+        ) {
             self.content = content
         }
     }
@@ -2998,23 +3883,64 @@ extension BedrockAgentRuntimeClientTypes.RawResponse: Swift.CustomDebugStringCon
 
 extension BedrockAgentRuntimeClientTypes {
 
+    /// Contains information about the reasoning that the model used to return the content in the content block.
+    public struct ReasoningTextBlock: Swift.Sendable {
+        /// A hash of all the messages in the conversation to ensure that the content in the reasoning text block isn't tampered with. You must submit the signature in subsequent Converse requests, in addition to the previous messages. If the previous messages are tampered with, the response throws an error.
+        public var signature: Swift.String?
+        /// Text describing the reasoning that the model used to return the content in the content block.
+        /// This member is required.
+        public var text: Swift.String?
+
+        public init(
+            signature: Swift.String? = nil,
+            text: Swift.String? = nil
+        ) {
+            self.signature = signature
+            self.text = text
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.ReasoningTextBlock: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains content regarding the reasoning that the foundation model made with respect to the content in the content block. Reasoning refers to a Chain of Thought (CoT) that the model generates to enhance the accuracy of its final response.
+    public enum ReasoningContentBlock: Swift.Sendable {
+        /// Contains information about the reasoning that the model used to return the content in the content block.
+        case reasoningtext(BedrockAgentRuntimeClientTypes.ReasoningTextBlock)
+        /// The content in the reasoning that was encrypted by the model provider for trust and safety reasons.
+        case redactedcontent(Foundation.Data)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
     /// The foundation model output from the orchestration step.
     public struct OrchestrationModelInvocationOutput: Swift.Sendable {
         /// Contains information about the foundation model output from the orchestration step.
         public var metadata: BedrockAgentRuntimeClientTypes.Metadata?
         /// Contains details of the raw response from the foundation model output.
         public var rawResponse: BedrockAgentRuntimeClientTypes.RawResponse?
+        /// Contains content about the reasoning that the model made during the orchestration step.
+        public var reasoningContent: BedrockAgentRuntimeClientTypes.ReasoningContentBlock?
         /// The unique identifier of the trace.
         public var traceId: Swift.String?
 
         public init(
             metadata: BedrockAgentRuntimeClientTypes.Metadata? = nil,
             rawResponse: BedrockAgentRuntimeClientTypes.RawResponse? = nil,
+            reasoningContent: BedrockAgentRuntimeClientTypes.ReasoningContentBlock? = nil,
             traceId: Swift.String? = nil
-        )
-        {
+        ) {
             self.metadata = metadata
             self.rawResponse = rawResponse
+            self.reasoningContent = reasoningContent
             self.traceId = traceId
         }
     }
@@ -3038,33 +3964,44 @@ extension BedrockAgentRuntimeClientTypes {
         public var executionTimeout: Swift.Bool?
         /// Contains output files, if generated by code execution.
         public var files: [Swift.String]?
+        /// Contains information about the output from the code interpreter.
+        public var metadata: BedrockAgentRuntimeClientTypes.Metadata?
 
         public init(
             executionError: Swift.String? = nil,
             executionOutput: Swift.String? = nil,
             executionTimeout: Swift.Bool? = nil,
-            files: [Swift.String]? = nil
-        )
-        {
+            files: [Swift.String]? = nil,
+            metadata: BedrockAgentRuntimeClientTypes.Metadata? = nil
+        ) {
             self.executionError = executionError
             self.executionOutput = executionOutput
             self.executionTimeout = executionTimeout
             self.files = files
+            self.metadata = metadata
         }
     }
+}
+
+extension BedrockAgentRuntimeClientTypes.CodeInterpreterInvocationOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CodeInterpreterInvocationOutput(executionError: \(Swift.String(describing: executionError)), executionOutput: \(Swift.String(describing: executionOutput)), executionTimeout: \(Swift.String(describing: executionTimeout)), files: \(Swift.String(describing: files)), metadata: \"CONTENT_REDACTED\")"}
 }
 
 extension BedrockAgentRuntimeClientTypes {
 
     /// Contains details about the response to the user.
     public struct FinalResponse: Swift.Sendable {
+        /// Contains information about the invoke agent operation.
+        public var metadata: BedrockAgentRuntimeClientTypes.Metadata?
         /// The text in the response to the user.
         public var text: Swift.String?
 
         public init(
+            metadata: BedrockAgentRuntimeClientTypes.Metadata? = nil,
             text: Swift.String? = nil
-        )
-        {
+        ) {
+            self.metadata = metadata
             self.text = text
         }
     }
@@ -3072,23 +4009,539 @@ extension BedrockAgentRuntimeClientTypes {
 
 extension BedrockAgentRuntimeClientTypes.FinalResponse: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "FinalResponse(text: \"CONTENT_REDACTED\")"}
+        "FinalResponse(metadata: \"CONTENT_REDACTED\", text: \"CONTENT_REDACTED\")"}
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains information about an audio segment retrieved from a knowledge base, including its location and transcription. This data type is used in the following API operations:
+    ///
+    /// * [Retrieve response](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_Retrieve.html#API_agent-runtime_Retrieve_ResponseSyntax) – in the audio field
+    public struct AudioSegment: Swift.Sendable {
+        /// The S3 URI where this specific audio segment is stored in the multimodal storage destination.
+        /// This member is required.
+        public var s3Uri: Swift.String?
+        /// The text transcription of the audio segment content.
+        public var transcription: Swift.String?
+
+        public init(
+            s3Uri: Swift.String? = nil,
+            transcription: Swift.String? = nil
+        ) {
+            self.s3Uri = s3Uri
+            self.transcription = transcription
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    public enum RetrievalResultContentColumnType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case blob
+        case boolean
+        case double
+        case long
+        case null
+        case string
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RetrievalResultContentColumnType] {
+            return [
+                .blob,
+                .boolean,
+                .double,
+                .long,
+                .null,
+                .string
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .blob: return "BLOB"
+            case .boolean: return "BOOLEAN"
+            case .double: return "DOUBLE"
+            case .long: return "LONG"
+            case .null: return "NULL"
+            case .string: return "STRING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains information about a column with a cell to return in retrieval.
+    public struct RetrievalResultContentColumn: Swift.Sendable {
+        /// The name of the column.
+        public var columnName: Swift.String?
+        /// The value in the column.
+        public var columnValue: Swift.String?
+        /// The data type of the value.
+        public var type: BedrockAgentRuntimeClientTypes.RetrievalResultContentColumnType?
+
+        public init(
+            columnName: Swift.String? = nil,
+            columnValue: Swift.String? = nil,
+            type: BedrockAgentRuntimeClientTypes.RetrievalResultContentColumnType? = nil
+        ) {
+            self.columnName = columnName
+            self.columnValue = columnValue
+            self.type = type
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.RetrievalResultContentColumn: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    public enum RetrievalResultContentType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case audio
+        case image
+        case row
+        case text
+        case video
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RetrievalResultContentType] {
+            return [
+                .audio,
+                .image,
+                .row,
+                .text,
+                .video
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .audio: return "AUDIO"
+            case .image: return "IMAGE"
+            case .row: return "ROW"
+            case .text: return "TEXT"
+            case .video: return "VIDEO"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains information about a video segment retrieved from a knowledge base, including its location and summary. This data type is used in the following API operations:
+    ///
+    /// * [Retrieve response](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_Retrieve.html#API_agent-runtime_Retrieve_ResponseSyntax) – in the video field
+    public struct VideoSegment: Swift.Sendable {
+        /// The S3 URI where this specific video segment is stored in the multimodal storage destination.
+        /// This member is required.
+        public var s3Uri: Swift.String?
+        /// A text summary describing the content of the video segment.
+        public var summary: Swift.String?
+
+        public init(
+            s3Uri: Swift.String? = nil,
+            summary: Swift.String? = nil
+        ) {
+            self.s3Uri = s3Uri
+            self.summary = summary
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains information about a chunk of text from a data source in the knowledge base. If the result is from a structured data source, the cell in the database and the type of the value is also identified. This data type is used in the following API operations:
+    ///
+    /// * [Retrieve response](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_Retrieve.html#API_agent-runtime_Retrieve_ResponseSyntax) – in the content field
+    ///
+    /// * [RetrieveAndGenerate response](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_RetrieveAndGenerate.html#API_agent-runtime_RetrieveAndGenerate_ResponseSyntax) – in the content field
+    ///
+    /// * [InvokeAgent response](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_InvokeAgent.html#API_agent-runtime_InvokeAgent_ResponseSyntax) – in the content field
+    public struct RetrievalResultContent: Swift.Sendable {
+        /// Audio segment information when the retrieval result contains audio content.
+        public var audio: BedrockAgentRuntimeClientTypes.AudioSegment?
+        /// A data URI with base64-encoded content from the data source. The URI is in the following format: returned in the following format: data:image/jpeg;base64,${base64-encoded string}.
+        public var byteContent: Swift.String?
+        /// Specifies information about the rows with the cells to return in retrieval.
+        public var row: [BedrockAgentRuntimeClientTypes.RetrievalResultContentColumn]?
+        /// The cited text from the data source.
+        public var text: Swift.String?
+        /// The type of content in the retrieval result.
+        public var type: BedrockAgentRuntimeClientTypes.RetrievalResultContentType?
+        /// Video segment information when the retrieval result contains video content.
+        public var video: BedrockAgentRuntimeClientTypes.VideoSegment?
+
+        public init(
+            audio: BedrockAgentRuntimeClientTypes.AudioSegment? = nil,
+            byteContent: Swift.String? = nil,
+            row: [BedrockAgentRuntimeClientTypes.RetrievalResultContentColumn]? = nil,
+            text: Swift.String? = "",
+            type: BedrockAgentRuntimeClientTypes.RetrievalResultContentType? = nil,
+            video: BedrockAgentRuntimeClientTypes.VideoSegment? = nil
+        ) {
+            self.audio = audio
+            self.byteContent = byteContent
+            self.row = row
+            self.text = text
+            self.type = type
+            self.video = video
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.RetrievalResultContent: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// The Confluence data source location.
+    public struct RetrievalResultConfluenceLocation: Swift.Sendable {
+        /// The Confluence host URL for the data source location.
+        public var url: Swift.String?
+
+        public init(
+            url: Swift.String? = nil
+        ) {
+            self.url = url
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains information about the location of a document in a custom data source.
+    public struct RetrievalResultCustomDocumentLocation: Swift.Sendable {
+        /// The ID of the document.
+        public var id: Swift.String?
+
+        public init(
+            id: Swift.String? = nil
+        ) {
+            self.id = id
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// The Google Drive location of a retrieval result.
+    public struct RetrievalResultGoogleDriveLocation: Swift.Sendable {
+        /// The Google Drive URL for the data source location.
+        public var url: Swift.String?
+
+        public init(
+            url: Swift.String? = nil
+        ) {
+            self.url = url
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// The location of a result in Amazon Kendra.
+    public struct RetrievalResultKendraDocumentLocation: Swift.Sendable {
+        /// The document's uri.
+        public var uri: Swift.String?
+
+        public init(
+            uri: Swift.String? = nil
+        ) {
+            self.uri = uri
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// The Microsoft OneDrive location of a retrieval result.
+    public struct RetrievalResultOneDriveLocation: Swift.Sendable {
+        /// The OneDrive URL for the data source location.
+        public var url: Swift.String?
+
+        public init(
+            url: Swift.String? = nil
+        ) {
+            self.url = url
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// The S3 data source location. This data type is used in the following API operations:
+    ///
+    /// * [Retrieve response](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_Retrieve.html#API_agent-runtime_Retrieve_ResponseSyntax) – in the s3Location field
+    ///
+    /// * [RetrieveAndGenerate response](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_RetrieveAndGenerate.html#API_agent-runtime_RetrieveAndGenerate_ResponseSyntax) – in the s3Location field
+    ///
+    /// * [InvokeAgent response](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_InvokeAgent.html#API_agent-runtime_InvokeAgent_ResponseSyntax) – in the s3Location field
+    public struct RetrievalResultS3Location: Swift.Sendable {
+        /// The S3 URI for the data source location.
+        public var uri: Swift.String?
+
+        public init(
+            uri: Swift.String? = nil
+        ) {
+            self.uri = uri
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// The Salesforce data source location.
+    public struct RetrievalResultSalesforceLocation: Swift.Sendable {
+        /// The Salesforce host URL for the data source location.
+        public var url: Swift.String?
+
+        public init(
+            url: Swift.String? = nil
+        ) {
+            self.url = url
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// The SharePoint data source location.
+    public struct RetrievalResultSharePointLocation: Swift.Sendable {
+        /// The SharePoint site URL for the data source location.
+        public var url: Swift.String?
+
+        public init(
+            url: Swift.String? = nil
+        ) {
+            self.url = url
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains information about the SQL query used to retrieve the result.
+    public struct RetrievalResultSqlLocation: Swift.Sendable {
+        /// The SQL query used to retrieve the result.
+        public var query: Swift.String?
+
+        public init(
+            query: Swift.String? = nil
+        ) {
+            self.query = query
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    public enum RetrievalResultLocationType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case confluence
+        case custom
+        case googledrive
+        case kendra
+        case onedrive
+        case s3
+        case salesforce
+        case sharepoint
+        case sql
+        case web
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RetrievalResultLocationType] {
+            return [
+                .confluence,
+                .custom,
+                .googledrive,
+                .kendra,
+                .onedrive,
+                .s3,
+                .salesforce,
+                .sharepoint,
+                .sql,
+                .web
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .confluence: return "CONFLUENCE"
+            case .custom: return "CUSTOM"
+            case .googledrive: return "GOOGLEDRIVE"
+            case .kendra: return "KENDRA"
+            case .onedrive: return "ONEDRIVE"
+            case .s3: return "S3"
+            case .salesforce: return "SALESFORCE"
+            case .sharepoint: return "SHAREPOINT"
+            case .sql: return "SQL"
+            case .web: return "WEB"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// The web URL/URLs data source location.
+    public struct RetrievalResultWebLocation: Swift.Sendable {
+        /// The web URL/URLs for the data source location.
+        public var url: Swift.String?
+
+        public init(
+            url: Swift.String? = nil
+        ) {
+            self.url = url
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains information about the data source location. This data type is used in the following API operations:
+    ///
+    /// * [Retrieve response](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_Retrieve.html#API_agent-runtime_Retrieve_ResponseSyntax) – in the location field
+    ///
+    /// * [RetrieveAndGenerate response](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_RetrieveAndGenerate.html#API_agent-runtime_RetrieveAndGenerate_ResponseSyntax) – in the location field
+    ///
+    /// * [InvokeAgent response](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_InvokeAgent.html#API_agent-runtime_InvokeAgent_ResponseSyntax) – in the location field
+    public struct RetrievalResultLocation: Swift.Sendable {
+        /// The Confluence data source location.
+        public var confluenceLocation: BedrockAgentRuntimeClientTypes.RetrievalResultConfluenceLocation?
+        /// Specifies the location of a document in a custom data source.
+        public var customDocumentLocation: BedrockAgentRuntimeClientTypes.RetrievalResultCustomDocumentLocation?
+        /// The Google Drive data source location.
+        public var googleDriveLocation: BedrockAgentRuntimeClientTypes.RetrievalResultGoogleDriveLocation?
+        /// The location of a document in Amazon Kendra.
+        public var kendraDocumentLocation: BedrockAgentRuntimeClientTypes.RetrievalResultKendraDocumentLocation?
+        /// The Microsoft OneDrive data source location.
+        public var oneDriveLocation: BedrockAgentRuntimeClientTypes.RetrievalResultOneDriveLocation?
+        /// The S3 data source location.
+        public var s3Location: BedrockAgentRuntimeClientTypes.RetrievalResultS3Location?
+        /// The Salesforce data source location.
+        public var salesforceLocation: BedrockAgentRuntimeClientTypes.RetrievalResultSalesforceLocation?
+        /// The SharePoint data source location.
+        public var sharePointLocation: BedrockAgentRuntimeClientTypes.RetrievalResultSharePointLocation?
+        /// Specifies information about the SQL query used to retrieve the result.
+        public var sqlLocation: BedrockAgentRuntimeClientTypes.RetrievalResultSqlLocation?
+        /// The type of data source location.
+        /// This member is required.
+        public var type: BedrockAgentRuntimeClientTypes.RetrievalResultLocationType?
+        /// The web URL/URLs data source location.
+        public var webLocation: BedrockAgentRuntimeClientTypes.RetrievalResultWebLocation?
+
+        public init(
+            confluenceLocation: BedrockAgentRuntimeClientTypes.RetrievalResultConfluenceLocation? = nil,
+            customDocumentLocation: BedrockAgentRuntimeClientTypes.RetrievalResultCustomDocumentLocation? = nil,
+            googleDriveLocation: BedrockAgentRuntimeClientTypes.RetrievalResultGoogleDriveLocation? = nil,
+            kendraDocumentLocation: BedrockAgentRuntimeClientTypes.RetrievalResultKendraDocumentLocation? = nil,
+            oneDriveLocation: BedrockAgentRuntimeClientTypes.RetrievalResultOneDriveLocation? = nil,
+            s3Location: BedrockAgentRuntimeClientTypes.RetrievalResultS3Location? = nil,
+            salesforceLocation: BedrockAgentRuntimeClientTypes.RetrievalResultSalesforceLocation? = nil,
+            sharePointLocation: BedrockAgentRuntimeClientTypes.RetrievalResultSharePointLocation? = nil,
+            sqlLocation: BedrockAgentRuntimeClientTypes.RetrievalResultSqlLocation? = nil,
+            type: BedrockAgentRuntimeClientTypes.RetrievalResultLocationType? = nil,
+            webLocation: BedrockAgentRuntimeClientTypes.RetrievalResultWebLocation? = nil
+        ) {
+            self.confluenceLocation = confluenceLocation
+            self.customDocumentLocation = customDocumentLocation
+            self.googleDriveLocation = googleDriveLocation
+            self.kendraDocumentLocation = kendraDocumentLocation
+            self.oneDriveLocation = oneDriveLocation
+            self.s3Location = s3Location
+            self.salesforceLocation = salesforceLocation
+            self.sharePointLocation = sharePointLocation
+            self.sqlLocation = sqlLocation
+            self.type = type
+            self.webLocation = webLocation
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.RetrievalResultLocation: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains metadata about a source cited for the generated response. This data type is used in the following API operations:
+    ///
+    /// * [RetrieveAndGenerate response](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_RetrieveAndGenerate.html#API_agent-runtime_RetrieveAndGenerate_ResponseSyntax) – in the retrievedReferences field
+    ///
+    /// * [InvokeAgent response](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_InvokeAgent.html#API_agent-runtime_InvokeAgent_ResponseSyntax) – in the retrievedReferences field
+    public struct RetrievedReference: Swift.Sendable {
+        /// Contains the cited text from the data source.
+        public var content: BedrockAgentRuntimeClientTypes.RetrievalResultContent?
+        /// Contains information about the location of the data source.
+        public var location: BedrockAgentRuntimeClientTypes.RetrievalResultLocation?
+        /// Contains metadata attributes and their values for the file in the data source. For more information, see [Metadata and filtering](https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-ds.html#kb-ds-metadata).
+        public var metadata: [Swift.String: Smithy.Document]?
+
+        public init(
+            content: BedrockAgentRuntimeClientTypes.RetrievalResultContent? = nil,
+            location: BedrockAgentRuntimeClientTypes.RetrievalResultLocation? = nil,
+            metadata: [Swift.String: Smithy.Document]? = nil
+        ) {
+            self.content = content
+            self.location = location
+            self.metadata = metadata
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.RetrievedReference: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RetrievedReference(content: \"CONTENT_REDACTED\", location: \"CONTENT_REDACTED\", metadata: \"CONTENT_REDACTED\")"}
 }
 
 extension BedrockAgentRuntimeClientTypes {
 
     /// Contains details about the results from looking up the knowledge base.
     public struct KnowledgeBaseLookupOutput: Swift.Sendable {
+        /// Contains information about the knowledge base output.
+        public var metadata: BedrockAgentRuntimeClientTypes.Metadata?
         /// Contains metadata about the sources cited for the generated response.
         public var retrievedReferences: [BedrockAgentRuntimeClientTypes.RetrievedReference]?
 
         public init(
+            metadata: BedrockAgentRuntimeClientTypes.Metadata? = nil,
             retrievedReferences: [BedrockAgentRuntimeClientTypes.RetrievedReference]? = nil
-        )
-        {
+        ) {
+            self.metadata = metadata
             self.retrievedReferences = retrievedReferences
         }
     }
+}
+
+extension BedrockAgentRuntimeClientTypes.KnowledgeBaseLookupOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "KnowledgeBaseLookupOutput(retrievedReferences: \(Swift.String(describing: retrievedReferences)), metadata: \"CONTENT_REDACTED\")"}
 }
 
 extension BedrockAgentRuntimeClientTypes {
@@ -3135,8 +4588,7 @@ extension BedrockAgentRuntimeClientTypes {
         public init(
             source: BedrockAgentRuntimeClientTypes.Source? = nil,
             text: Swift.String? = nil
-        )
-        {
+        ) {
             self.source = source
             self.text = text
         }
@@ -3153,6 +4605,7 @@ extension BedrockAgentRuntimeClientTypes {
 
     public enum ModelType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case actionGroup
+        case agentCollaborator
         case askUser
         case finish
         case knowledgeBase
@@ -3162,6 +4615,7 @@ extension BedrockAgentRuntimeClientTypes {
         public static var allCases: [ModelType] {
             return [
                 .actionGroup,
+                .agentCollaborator,
                 .askUser,
                 .finish,
                 .knowledgeBase,
@@ -3177,6 +4631,7 @@ extension BedrockAgentRuntimeClientTypes {
         public var rawValue: Swift.String {
             switch self {
             case .actionGroup: return "ACTION_GROUP"
+            case .agentCollaborator: return "AGENT_COLLABORATOR"
             case .askUser: return "ASK_USER"
             case .finish: return "FINISH"
             case .knowledgeBase: return "KNOWLEDGE_BASE"
@@ -3193,6 +4648,8 @@ extension BedrockAgentRuntimeClientTypes {
     public struct Observation: Swift.Sendable {
         /// Contains the JSON-formatted string returned by the API invoked by the action group.
         public var actionGroupInvocationOutput: BedrockAgentRuntimeClientTypes.ActionGroupInvocationOutput?
+        /// A collaborator's invocation output.
+        public var agentCollaboratorInvocationOutput: BedrockAgentRuntimeClientTypes.AgentCollaboratorInvocationOutput?
         /// Contains the JSON-formatted string returned by the API invoked by the code interpreter.
         public var codeInterpreterInvocationOutput: BedrockAgentRuntimeClientTypes.CodeInterpreterInvocationOutput?
         /// Contains details about the response to the user.
@@ -3218,15 +4675,16 @@ extension BedrockAgentRuntimeClientTypes {
 
         public init(
             actionGroupInvocationOutput: BedrockAgentRuntimeClientTypes.ActionGroupInvocationOutput? = nil,
+            agentCollaboratorInvocationOutput: BedrockAgentRuntimeClientTypes.AgentCollaboratorInvocationOutput? = nil,
             codeInterpreterInvocationOutput: BedrockAgentRuntimeClientTypes.CodeInterpreterInvocationOutput? = nil,
             finalResponse: BedrockAgentRuntimeClientTypes.FinalResponse? = nil,
             knowledgeBaseLookupOutput: BedrockAgentRuntimeClientTypes.KnowledgeBaseLookupOutput? = nil,
             repromptResponse: BedrockAgentRuntimeClientTypes.RepromptResponse? = nil,
             traceId: Swift.String? = nil,
             type: BedrockAgentRuntimeClientTypes.ModelType? = nil
-        )
-        {
+        ) {
             self.actionGroupInvocationOutput = actionGroupInvocationOutput
+            self.agentCollaboratorInvocationOutput = agentCollaboratorInvocationOutput
             self.codeInterpreterInvocationOutput = codeInterpreterInvocationOutput
             self.finalResponse = finalResponse
             self.knowledgeBaseLookupOutput = knowledgeBaseLookupOutput
@@ -3255,8 +4713,7 @@ extension BedrockAgentRuntimeClientTypes {
         public init(
             text: Swift.String? = nil,
             traceId: Swift.String? = nil
-        )
-        {
+        ) {
             self.text = text
             self.traceId = traceId
         }
@@ -3302,8 +4759,7 @@ extension BedrockAgentRuntimeClientTypes {
 
         public init(
             text: Swift.String? = nil
-        )
-        {
+        ) {
             self.text = text
         }
     }
@@ -3325,6 +4781,8 @@ extension BedrockAgentRuntimeClientTypes {
         public var parsedResponse: BedrockAgentRuntimeClientTypes.PostProcessingParsedResponse?
         /// Details of the raw response from the foundation model output.
         public var rawResponse: BedrockAgentRuntimeClientTypes.RawResponse?
+        /// Contains content about the reasoning that the model made during the post-processing step.
+        public var reasoningContent: BedrockAgentRuntimeClientTypes.ReasoningContentBlock?
         /// The unique identifier of the trace.
         public var traceId: Swift.String?
 
@@ -3332,12 +4790,13 @@ extension BedrockAgentRuntimeClientTypes {
             metadata: BedrockAgentRuntimeClientTypes.Metadata? = nil,
             parsedResponse: BedrockAgentRuntimeClientTypes.PostProcessingParsedResponse? = nil,
             rawResponse: BedrockAgentRuntimeClientTypes.RawResponse? = nil,
+            reasoningContent: BedrockAgentRuntimeClientTypes.ReasoningContentBlock? = nil,
             traceId: Swift.String? = nil
-        )
-        {
+        ) {
             self.metadata = metadata
             self.parsedResponse = parsedResponse
             self.rawResponse = rawResponse
+            self.reasoningContent = reasoningContent
             self.traceId = traceId
         }
     }
@@ -3379,8 +4838,7 @@ extension BedrockAgentRuntimeClientTypes {
         public init(
             isValid: Swift.Bool? = nil,
             rationale: Swift.String? = nil
-        )
-        {
+        ) {
             self.isValid = isValid
             self.rationale = rationale
         }
@@ -3403,6 +4861,8 @@ extension BedrockAgentRuntimeClientTypes {
         public var parsedResponse: BedrockAgentRuntimeClientTypes.PreProcessingParsedResponse?
         /// Details of the raw response from the foundation model output.
         public var rawResponse: BedrockAgentRuntimeClientTypes.RawResponse?
+        /// Contains content about the reasoning that the model made during the pre-processing step.
+        public var reasoningContent: BedrockAgentRuntimeClientTypes.ReasoningContentBlock?
         /// The unique identifier of the trace.
         public var traceId: Swift.String?
 
@@ -3410,12 +4870,13 @@ extension BedrockAgentRuntimeClientTypes {
             metadata: BedrockAgentRuntimeClientTypes.Metadata? = nil,
             parsedResponse: BedrockAgentRuntimeClientTypes.PreProcessingParsedResponse? = nil,
             rawResponse: BedrockAgentRuntimeClientTypes.RawResponse? = nil,
+            reasoningContent: BedrockAgentRuntimeClientTypes.ReasoningContentBlock? = nil,
             traceId: Swift.String? = nil
-        )
-        {
+        ) {
             self.metadata = metadata
             self.parsedResponse = parsedResponse
             self.rawResponse = rawResponse
+            self.reasoningContent = reasoningContent
             self.traceId = traceId
         }
     }
@@ -3447,6 +4908,51 @@ extension BedrockAgentRuntimeClientTypes {
 
 extension BedrockAgentRuntimeClientTypes {
 
+    /// Invocation output from a routing classifier model.
+    public struct RoutingClassifierModelInvocationOutput: Swift.Sendable {
+        /// The invocation's metadata.
+        public var metadata: BedrockAgentRuntimeClientTypes.Metadata?
+        /// The invocation's raw response.
+        public var rawResponse: BedrockAgentRuntimeClientTypes.RawResponse?
+        /// The invocation's trace ID.
+        public var traceId: Swift.String?
+
+        public init(
+            metadata: BedrockAgentRuntimeClientTypes.Metadata? = nil,
+            rawResponse: BedrockAgentRuntimeClientTypes.RawResponse? = nil,
+            traceId: Swift.String? = nil
+        ) {
+            self.metadata = metadata
+            self.rawResponse = rawResponse
+            self.traceId = traceId
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.RoutingClassifierModelInvocationOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// A trace for a routing classifier.
+    public enum RoutingClassifierTrace: Swift.Sendable {
+        /// The classifier's invocation input.
+        case invocationinput(BedrockAgentRuntimeClientTypes.InvocationInput)
+        /// The classifier's observation.
+        case observation(BedrockAgentRuntimeClientTypes.Observation)
+        /// The classifier's model invocation input.
+        case modelinvocationinput(BedrockAgentRuntimeClientTypes.ModelInvocationInput)
+        /// The classifier's model invocation output.
+        case modelinvocationoutput(BedrockAgentRuntimeClientTypes.RoutingClassifierModelInvocationOutput)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
     /// Contains one part of the agent's reasoning process and results from calling API actions and querying knowledge bases. You can use the trace to understand how the agent arrived at the response it provided the customer. For more information, see [Trace enablement](https://docs.aws.amazon.com/bedrock/latest/userguide/agents-test.html#trace-enablement).
     public enum Trace: Swift.Sendable {
         /// The trace details for a trace defined in the Guardrail filter.
@@ -3457,8 +4963,12 @@ extension BedrockAgentRuntimeClientTypes {
         case orchestrationtrace(BedrockAgentRuntimeClientTypes.OrchestrationTrace)
         /// Details about the post-processing step, in which the agent shapes the response..
         case postprocessingtrace(BedrockAgentRuntimeClientTypes.PostProcessingTrace)
+        /// A routing classifier's trace.
+        case routingclassifiertrace(BedrockAgentRuntimeClientTypes.RoutingClassifierTrace)
         /// Contains information about the failure of the interaction.
         case failuretrace(BedrockAgentRuntimeClientTypes.FailureTrace)
+        /// Details about the custom orchestration step in which the agent determines the order in which actions are executed.
+        case customorchestrationtrace(BedrockAgentRuntimeClientTypes.CustomOrchestrationTrace)
         case sdkUnknown(Swift.String)
     }
 }
@@ -3473,6 +4983,12 @@ extension BedrockAgentRuntimeClientTypes {
         public var agentId: Swift.String?
         /// The version of the agent.
         public var agentVersion: Swift.String?
+        /// The part's caller chain.
+        public var callerChain: [BedrockAgentRuntimeClientTypes.Caller]?
+        /// The part's collaborator name.
+        public var collaboratorName: Swift.String?
+        /// The time of the trace.
+        public var eventTime: Foundation.Date?
         /// The unique identifier of the session with the agent.
         public var sessionId: Swift.String?
         /// Contains one part of the agent's reasoning process and results from calling API actions and querying knowledge bases. You can use the trace to understand how the agent arrived at the response it provided the customer. For more information, see [Trace enablement](https://docs.aws.amazon.com/bedrock/latest/userguide/agents-test.html#trace-enablement).
@@ -3482,13 +4998,18 @@ extension BedrockAgentRuntimeClientTypes {
             agentAliasId: Swift.String? = nil,
             agentId: Swift.String? = nil,
             agentVersion: Swift.String? = nil,
+            callerChain: [BedrockAgentRuntimeClientTypes.Caller]? = nil,
+            collaboratorName: Swift.String? = nil,
+            eventTime: Foundation.Date? = nil,
             sessionId: Swift.String? = nil,
             trace: BedrockAgentRuntimeClientTypes.Trace? = nil
-        )
-        {
+        ) {
             self.agentAliasId = agentAliasId
             self.agentId = agentId
             self.agentVersion = agentVersion
+            self.callerChain = callerChain
+            self.collaboratorName = collaboratorName
+            self.eventTime = eventTime
             self.sessionId = sessionId
             self.trace = trace
         }
@@ -3499,6 +5020,3486 @@ extension BedrockAgentRuntimeClientTypes.TracePart: Swift.CustomDebugStringConve
     public var debugDescription: Swift.String {
         "CONTENT_REDACTED"
     }
+}
+
+public struct CheckIngestedDocumentAclInput: Swift.Sendable {
+    /// The unique identifier of the data source that contains the document.
+    /// This member is required.
+    public var dataSourceId: Swift.String?
+    /// The unique identifier of the document to check access for.
+    /// This member is required.
+    public var documentId: Swift.String?
+    /// The unique identifier of the knowledge base that contains the document.
+    /// This member is required.
+    public var knowledgeBaseId: Swift.String?
+    /// The context object containing identity information for access control filtering, including user ID and optional group memberships used to evaluate the document access control list (ACL).
+    /// This member is required.
+    public var userContext: BedrockAgentRuntimeClientTypes.UserContext?
+
+    public init(
+        dataSourceId: Swift.String? = nil,
+        documentId: Swift.String? = nil,
+        knowledgeBaseId: Swift.String? = nil,
+        userContext: BedrockAgentRuntimeClientTypes.UserContext? = nil
+    ) {
+        self.dataSourceId = dataSourceId
+        self.documentId = documentId
+        self.knowledgeBaseId = knowledgeBaseId
+        self.userContext = userContext
+    }
+}
+
+extension CheckIngestedDocumentAclInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CheckIngestedDocumentAclInput(dataSourceId: \(Swift.String(describing: dataSourceId)), documentId: \(Swift.String(describing: documentId)), knowledgeBaseId: \(Swift.String(describing: knowledgeBaseId)), userContext: \"CONTENT_REDACTED\")"}
+}
+
+public struct CheckIngestedDocumentAclOutput: Swift.Sendable {
+    /// Specifies whether the user has access to the document based on the ingested access control list (ACL). Returns true if the user is allowed access, and false otherwise.
+    /// This member is required.
+    public var hasAccess: Swift.Bool?
+
+    public init(
+        hasAccess: Swift.Bool? = nil
+    ) {
+        self.hasAccess = hasAccess
+    }
+}
+
+public struct GetExecutionFlowSnapshotInput: Swift.Sendable {
+    /// The unique identifier of the flow execution.
+    /// This member is required.
+    public var executionIdentifier: Swift.String?
+    /// The unique identifier of the flow alias used for the flow execution.
+    /// This member is required.
+    public var flowAliasIdentifier: Swift.String?
+    /// The unique identifier of the flow.
+    /// This member is required.
+    public var flowIdentifier: Swift.String?
+
+    public init(
+        executionIdentifier: Swift.String? = nil,
+        flowAliasIdentifier: Swift.String? = nil,
+        flowIdentifier: Swift.String? = nil
+    ) {
+        self.executionIdentifier = executionIdentifier
+        self.flowAliasIdentifier = flowAliasIdentifier
+        self.flowIdentifier = flowIdentifier
+    }
+}
+
+public struct GetExecutionFlowSnapshotOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the customer managed KMS key that's used to encrypt the flow snapshot.
+    public var customerEncryptionKeyArn: Swift.String?
+    /// The flow definition used for the flow execution, including the nodes, connections, and configuration at the time when the execution started. The definition returns as a string that follows the structure of a [FlowDefinition](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent_FlowDefinition.html) object.
+    /// This member is required.
+    public var definition: Swift.String?
+    /// The Amazon Resource Name (ARN) of the IAM service role that's used by the flow execution.
+    /// This member is required.
+    public var executionRoleArn: Swift.String?
+    /// The unique identifier of the flow alias used for the flow execution.
+    /// This member is required.
+    public var flowAliasIdentifier: Swift.String?
+    /// The unique identifier of the flow.
+    /// This member is required.
+    public var flowIdentifier: Swift.String?
+    /// The version of the flow used for the flow execution.
+    /// This member is required.
+    public var flowVersion: Swift.String?
+
+    public init(
+        customerEncryptionKeyArn: Swift.String? = nil,
+        definition: Swift.String? = nil,
+        executionRoleArn: Swift.String? = nil,
+        flowAliasIdentifier: Swift.String? = nil,
+        flowIdentifier: Swift.String? = nil,
+        flowVersion: Swift.String? = nil
+    ) {
+        self.customerEncryptionKeyArn = customerEncryptionKeyArn
+        self.definition = definition
+        self.executionRoleArn = executionRoleArn
+        self.flowAliasIdentifier = flowAliasIdentifier
+        self.flowIdentifier = flowIdentifier
+        self.flowVersion = flowVersion
+    }
+}
+
+public struct GetFlowExecutionInput: Swift.Sendable {
+    /// The unique identifier of the flow execution to retrieve.
+    /// This member is required.
+    public var executionIdentifier: Swift.String?
+    /// The unique identifier of the flow alias used for the execution.
+    /// This member is required.
+    public var flowAliasIdentifier: Swift.String?
+    /// The unique identifier of the flow.
+    /// This member is required.
+    public var flowIdentifier: Swift.String?
+
+    public init(
+        executionIdentifier: Swift.String? = nil,
+        flowAliasIdentifier: Swift.String? = nil,
+        flowIdentifier: Swift.String? = nil
+    ) {
+        self.executionIdentifier = executionIdentifier
+        self.flowAliasIdentifier = flowAliasIdentifier
+        self.flowIdentifier = flowIdentifier
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    public enum FlowExecutionErrorType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case timedOut
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [FlowExecutionErrorType] {
+            return [
+                .timedOut
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .timedOut: return "ExecutionTimedOut"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains information about an error that occurred during an flow execution. Flow executions is in preview release for Amazon Bedrock and is subject to change.
+    public struct FlowExecutionError: Swift.Sendable {
+        /// The error code for the type of error that occurred.
+        public var error: BedrockAgentRuntimeClientTypes.FlowExecutionErrorType?
+        /// A descriptive message that provides details about the error.
+        public var message: Swift.String?
+        /// The name of the node in the flow where the error occurred (if applicable).
+        public var nodeName: Swift.String?
+
+        public init(
+            error: BedrockAgentRuntimeClientTypes.FlowExecutionErrorType? = nil,
+            message: Swift.String? = nil,
+            nodeName: Swift.String? = nil
+        ) {
+            self.error = error
+            self.message = message
+            self.nodeName = nodeName
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    public enum FlowExecutionStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case aborted
+        case failed
+        case running
+        case succeeded
+        case timedOut
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [FlowExecutionStatus] {
+            return [
+                .aborted,
+                .failed,
+                .running,
+                .succeeded,
+                .timedOut
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .aborted: return "Aborted"
+            case .failed: return "Failed"
+            case .running: return "Running"
+            case .succeeded: return "Succeeded"
+            case .timedOut: return "TimedOut"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct GetFlowExecutionOutput: Swift.Sendable {
+    /// The timestamp when the flow execution ended. This field is only populated when the execution has completed, failed, timed out, or been aborted.
+    public var endedAt: Foundation.Date?
+    /// A list of errors that occurred during the flow execution. Each error includes an error code, message, and the node where the error occurred, if applicable.
+    public var errors: [BedrockAgentRuntimeClientTypes.FlowExecutionError]?
+    /// The Amazon Resource Name (ARN) that uniquely identifies the flow execution.
+    /// This member is required.
+    public var executionArn: Swift.String?
+    /// The unique identifier of the flow alias used for the execution.
+    /// This member is required.
+    public var flowAliasIdentifier: Swift.String?
+    /// The unique identifier of the flow.
+    /// This member is required.
+    public var flowIdentifier: Swift.String?
+    /// The version of the flow used for the execution.
+    /// This member is required.
+    public var flowVersion: Swift.String?
+    /// The timestamp when the flow execution started.
+    /// This member is required.
+    public var startedAt: Foundation.Date?
+    /// The current status of the flow execution. Flow executions time out after 24 hours.
+    /// This member is required.
+    public var status: BedrockAgentRuntimeClientTypes.FlowExecutionStatus?
+
+    public init(
+        endedAt: Foundation.Date? = nil,
+        errors: [BedrockAgentRuntimeClientTypes.FlowExecutionError]? = nil,
+        executionArn: Swift.String? = nil,
+        flowAliasIdentifier: Swift.String? = nil,
+        flowIdentifier: Swift.String? = nil,
+        flowVersion: Swift.String? = nil,
+        startedAt: Foundation.Date? = nil,
+        status: BedrockAgentRuntimeClientTypes.FlowExecutionStatus? = nil
+    ) {
+        self.endedAt = endedAt
+        self.errors = errors
+        self.executionArn = executionArn
+        self.flowAliasIdentifier = flowAliasIdentifier
+        self.flowIdentifier = flowIdentifier
+        self.flowVersion = flowVersion
+        self.startedAt = startedAt
+        self.status = status
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    public enum FlowExecutionEventType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case flow
+        case node
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [FlowExecutionEventType] {
+            return [
+                .flow,
+                .node
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .flow: return "Flow"
+            case .node: return "Node"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct ListFlowExecutionEventsInput: Swift.Sendable {
+    /// The type of events to retrieve. Specify Node for node-level events or Flow for flow-level events.
+    /// This member is required.
+    public var eventType: BedrockAgentRuntimeClientTypes.FlowExecutionEventType?
+    /// The unique identifier of the flow execution.
+    /// This member is required.
+    public var executionIdentifier: Swift.String?
+    /// The unique identifier of the flow alias used for the execution.
+    /// This member is required.
+    public var flowAliasIdentifier: Swift.String?
+    /// The unique identifier of the flow.
+    /// This member is required.
+    public var flowIdentifier: Swift.String?
+    /// The maximum number of events to return in a single response. If more events exist than the specified maxResults value, a token is included in the response so that the remaining results can be retrieved.
+    public var maxResults: Swift.Int?
+    /// A token to retrieve the next set of results. This value is returned in the response if more results are available.
+    public var nextToken: Swift.String?
+
+    public init(
+        eventType: BedrockAgentRuntimeClientTypes.FlowExecutionEventType? = nil,
+        executionIdentifier: Swift.String? = nil,
+        flowAliasIdentifier: Swift.String? = nil,
+        flowIdentifier: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.eventType = eventType
+        self.executionIdentifier = executionIdentifier
+        self.flowAliasIdentifier = flowAliasIdentifier
+        self.flowIdentifier = flowIdentifier
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Represents a condition that was satisfied during a condition node evaluation in a flow execution. Flow executions is in preview release for Amazon Bedrock and is subject to change.
+    public struct SatisfiedCondition: Swift.Sendable {
+        /// The name of the condition that was satisfied.
+        /// This member is required.
+        public var conditionName: Swift.String?
+
+        public init(
+            conditionName: Swift.String? = nil
+        ) {
+            self.conditionName = conditionName
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.SatisfiedCondition: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains information about a condition evaluation result during a flow execution. This event is generated when a condition node in the flow evaluates its conditions. Flow executions is in preview release for Amazon Bedrock and is subject to change.
+    public struct ConditionResultEvent: Swift.Sendable {
+        /// The name of the condition node that evaluated the conditions.
+        /// This member is required.
+        public var nodeName: Swift.String?
+        /// A list of conditions that were satisfied during the evaluation.
+        /// This member is required.
+        public var satisfiedConditions: [BedrockAgentRuntimeClientTypes.SatisfiedCondition]?
+        /// The timestamp when the condition evaluation occurred.
+        /// This member is required.
+        public var timestamp: Foundation.Date?
+
+        public init(
+            nodeName: Swift.String? = nil,
+            satisfiedConditions: [BedrockAgentRuntimeClientTypes.SatisfiedCondition]? = nil,
+            timestamp: Foundation.Date? = nil
+        ) {
+            self.nodeName = nodeName
+            self.satisfiedConditions = satisfiedConditions
+            self.timestamp = timestamp
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.ConditionResultEvent: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    public enum FlowErrorCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case internalServer
+        case nodeExecutionFailed
+        case validation
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [FlowErrorCode] {
+            return [
+                .internalServer,
+                .nodeExecutionFailed,
+                .validation
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .internalServer: return "INTERNAL_SERVER"
+            case .nodeExecutionFailed: return "NODE_EXECUTION_FAILED"
+            case .validation: return "VALIDATION"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains information about a failure that occurred at the flow level during a flow execution. Flow executions is in preview release for Amazon Bedrock and is subject to change.
+    public struct FlowFailureEvent: Swift.Sendable {
+        /// The error code that identifies the type of failure that occurred.
+        /// This member is required.
+        public var errorCode: BedrockAgentRuntimeClientTypes.FlowErrorCode?
+        /// A descriptive message that provides details about the failure.
+        /// This member is required.
+        public var errorMessage: Swift.String?
+        /// The timestamp when the failure occurred.
+        /// This member is required.
+        public var timestamp: Foundation.Date?
+
+        public init(
+            errorCode: BedrockAgentRuntimeClientTypes.FlowErrorCode? = nil,
+            errorMessage: Swift.String? = nil,
+            timestamp: Foundation.Date? = nil
+        ) {
+            self.errorCode = errorCode
+            self.errorMessage = errorMessage
+            self.timestamp = timestamp
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FlowFailureEvent: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains the content of an flow execution input or output field. Flow executions is in preview release for Amazon Bedrock and is subject to change.
+    public enum FlowExecutionContent: Swift.Sendable {
+        /// The document content of the field, which can contain text or structured data.
+        case document(Smithy.Document)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Represents an input field provided to a flow during a flow execution. Flow executions is in preview release for Amazon Bedrock and is subject to change.
+    public struct FlowInputField: Swift.Sendable {
+        /// The content of the input field, which can contain text or structured data.
+        /// This member is required.
+        public var content: BedrockAgentRuntimeClientTypes.FlowExecutionContent?
+        /// The name of the input field as defined in the flow's input schema.
+        /// This member is required.
+        public var name: Swift.String?
+
+        public init(
+            content: BedrockAgentRuntimeClientTypes.FlowExecutionContent? = nil,
+            name: Swift.String? = nil
+        ) {
+            self.content = content
+            self.name = name
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FlowInputField: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains information about the inputs provided to the flow at the start of a flow execution. Flow executions is in preview release for Amazon Bedrock and is subject to change.
+    public struct FlowExecutionInputEvent: Swift.Sendable {
+        /// A list of input fields provided to the flow.
+        /// This member is required.
+        public var fields: [BedrockAgentRuntimeClientTypes.FlowInputField]?
+        /// The name of the node that receives the inputs.
+        /// This member is required.
+        public var nodeName: Swift.String?
+        /// The timestamp when the inputs are provided.
+        /// This member is required.
+        public var timestamp: Foundation.Date?
+
+        public init(
+            fields: [BedrockAgentRuntimeClientTypes.FlowInputField]? = nil,
+            nodeName: Swift.String? = nil,
+            timestamp: Foundation.Date? = nil
+        ) {
+            self.fields = fields
+            self.nodeName = nodeName
+            self.timestamp = timestamp
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FlowExecutionInputEvent: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Represents an output field produced by a flow during a flow execution. Flow executions is in preview release for Amazon Bedrock and is subject to change.
+    public struct FlowOutputField: Swift.Sendable {
+        /// The content of the output field, which can contain text or structured data.
+        /// This member is required.
+        public var content: BedrockAgentRuntimeClientTypes.FlowExecutionContent?
+        /// The name of the output field as defined in the flow's output schema.
+        /// This member is required.
+        public var name: Swift.String?
+
+        public init(
+            content: BedrockAgentRuntimeClientTypes.FlowExecutionContent? = nil,
+            name: Swift.String? = nil
+        ) {
+            self.content = content
+            self.name = name
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FlowOutputField: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains information about the outputs produced by the flow during a flow execution. Flow executions is in preview release for Amazon Bedrock and is subject to change.
+    public struct FlowExecutionOutputEvent: Swift.Sendable {
+        /// A list of output fields produced by the flow.
+        /// This member is required.
+        public var fields: [BedrockAgentRuntimeClientTypes.FlowOutputField]?
+        /// The name of the node that produces the outputs.
+        /// This member is required.
+        public var nodeName: Swift.String?
+        /// The timestamp when the outputs are produced.
+        /// This member is required.
+        public var timestamp: Foundation.Date?
+
+        public init(
+            fields: [BedrockAgentRuntimeClientTypes.FlowOutputField]? = nil,
+            nodeName: Swift.String? = nil,
+            timestamp: Foundation.Date? = nil
+        ) {
+            self.fields = fields
+            self.nodeName = nodeName
+            self.timestamp = timestamp
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FlowExecutionOutputEvent: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains information about an action (operation) called by a node during execution.
+    public struct NodeActionEvent: Swift.Sendable {
+        /// The name of the node that called the operation.
+        /// This member is required.
+        public var nodeName: Swift.String?
+        /// The name of the operation that the node called.
+        /// This member is required.
+        public var operationName: Swift.String?
+        /// The request payload sent to the downstream service.
+        public var operationRequest: Smithy.Document?
+        /// The response payload received from the downstream service.
+        public var operationResponse: Smithy.Document?
+        /// The ID of the request that the node made to the operation.
+        /// This member is required.
+        public var requestId: Swift.String?
+        /// The name of the service that the node called.
+        /// This member is required.
+        public var serviceName: Swift.String?
+        /// The date and time that the operation was called.
+        /// This member is required.
+        public var timestamp: Foundation.Date?
+
+        public init(
+            nodeName: Swift.String? = nil,
+            operationName: Swift.String? = nil,
+            operationRequest: Smithy.Document? = nil,
+            operationResponse: Smithy.Document? = nil,
+            requestId: Swift.String? = nil,
+            serviceName: Swift.String? = nil,
+            timestamp: Foundation.Date? = nil
+        ) {
+            self.nodeName = nodeName
+            self.operationName = operationName
+            self.operationRequest = operationRequest
+            self.operationResponse = operationResponse
+            self.requestId = requestId
+            self.serviceName = serviceName
+            self.timestamp = timestamp
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.NodeActionEvent: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains trace elements for node execution tracking.
+    public enum NodeTraceElements: Swift.Sendable {
+        /// Agent trace information for the node execution.
+        case agenttraces([BedrockAgentRuntimeClientTypes.TracePart])
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains information about an internal trace of a specific node during execution.
+    public struct NodeDependencyEvent: Swift.Sendable {
+        /// The name of the node that generated the dependency trace.
+        /// This member is required.
+        public var nodeName: Swift.String?
+        /// The date and time that the dependency trace was generated.
+        /// This member is required.
+        public var timestamp: Foundation.Date?
+        /// The trace elements containing detailed information about the node execution.
+        /// This member is required.
+        public var traceElements: BedrockAgentRuntimeClientTypes.NodeTraceElements?
+
+        public init(
+            nodeName: Swift.String? = nil,
+            timestamp: Foundation.Date? = nil,
+            traceElements: BedrockAgentRuntimeClientTypes.NodeTraceElements? = nil
+        ) {
+            self.nodeName = nodeName
+            self.timestamp = timestamp
+            self.traceElements = traceElements
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.NodeDependencyEvent: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    public enum NodeErrorCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case badGateway
+        case dependencyFailed
+        case internalServer
+        case validation
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [NodeErrorCode] {
+            return [
+                .badGateway,
+                .dependencyFailed,
+                .internalServer,
+                .validation
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .badGateway: return "BAD_GATEWAY"
+            case .dependencyFailed: return "DEPENDENCY_FAILED"
+            case .internalServer: return "INTERNAL_SERVER"
+            case .validation: return "VALIDATION"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains information about a failure that occurred at a specific node during a flow execution. Flow executions is in preview release for Amazon Bedrock and is subject to change.
+    public struct NodeFailureEvent: Swift.Sendable {
+        /// The error code that identifies the type of failure that occurred at the node.
+        /// This member is required.
+        public var errorCode: BedrockAgentRuntimeClientTypes.NodeErrorCode?
+        /// A descriptive message that provides details about the node failure.
+        /// This member is required.
+        public var errorMessage: Swift.String?
+        /// The name of the node where the failure occurred.
+        /// This member is required.
+        public var nodeName: Swift.String?
+        /// The timestamp when the node failure occurred.
+        /// This member is required.
+        public var timestamp: Foundation.Date?
+
+        public init(
+            errorCode: BedrockAgentRuntimeClientTypes.NodeErrorCode? = nil,
+            errorMessage: Swift.String? = nil,
+            nodeName: Swift.String? = nil,
+            timestamp: Foundation.Date? = nil
+        ) {
+            self.errorCode = errorCode
+            self.errorMessage = errorMessage
+            self.nodeName = nodeName
+            self.timestamp = timestamp
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.NodeFailureEvent: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    public enum FlowNodeInputCategory: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case exitLoop
+        case loopCondition
+        case returnValueToLoopStart
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [FlowNodeInputCategory] {
+            return [
+                .exitLoop,
+                .loopCondition,
+                .returnValueToLoopStart
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .exitLoop: return "ExitLoop"
+            case .loopCondition: return "LoopCondition"
+            case .returnValueToLoopStart: return "ReturnValueToLoopStart"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains the content of a flow node's input or output field for a flow execution. Flow executions is in preview release for Amazon Bedrock and is subject to change.
+    public enum NodeExecutionContent: Swift.Sendable {
+        /// The document content of the field, which can contain text or structured data.
+        case document(Smithy.Document)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    public enum FlowControlNodeType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case iterator
+        case loop
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [FlowControlNodeType] {
+            return [
+                .iterator,
+                .loop
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .iterator: return "Iterator"
+            case .loop: return "Loop"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Represents an item in the execution chain for node input tracking.
+    public struct NodeInputExecutionChainItem: Swift.Sendable {
+        /// The index position of this item in the execution chain.
+        public var index: Swift.Int?
+        /// The name of the node in the execution chain.
+        /// This member is required.
+        public var nodeName: Swift.String?
+        /// The type of execution chain item. Supported values are Iterator and Loop.
+        /// This member is required.
+        public var type: BedrockAgentRuntimeClientTypes.FlowControlNodeType?
+
+        public init(
+            index: Swift.Int? = nil,
+            nodeName: Swift.String? = nil,
+            type: BedrockAgentRuntimeClientTypes.FlowControlNodeType? = nil
+        ) {
+            self.index = index
+            self.nodeName = nodeName
+            self.type = type
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Represents the source of input data for a node field.
+    public struct NodeInputSource: Swift.Sendable {
+        /// The expression used to extract data from the source.
+        /// This member is required.
+        public var expression: Swift.String?
+        /// The name of the source node that provides the input data.
+        /// This member is required.
+        public var nodeName: Swift.String?
+        /// The name of the output field from the source node.
+        /// This member is required.
+        public var outputFieldName: Swift.String?
+
+        public init(
+            expression: Swift.String? = nil,
+            nodeName: Swift.String? = nil,
+            outputFieldName: Swift.String? = nil
+        ) {
+            self.expression = expression
+            self.nodeName = nodeName
+            self.outputFieldName = outputFieldName
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.NodeInputSource: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "NodeInputSource(nodeName: \(Swift.String(describing: nodeName)), outputFieldName: \(Swift.String(describing: outputFieldName)), expression: \"CONTENT_REDACTED\")"}
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    public enum FlowNodeIODataType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case array
+        case boolean
+        case number
+        case object
+        case string
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [FlowNodeIODataType] {
+            return [
+                .array,
+                .boolean,
+                .number,
+                .object,
+                .string
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .array: return "Array"
+            case .boolean: return "Boolean"
+            case .number: return "Number"
+            case .object: return "Object"
+            case .string: return "String"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Represents an input field provided to a node during a flow execution.
+    public struct NodeInputField: Swift.Sendable {
+        /// The category of the input field.
+        public var category: BedrockAgentRuntimeClientTypes.FlowNodeInputCategory?
+        /// The content of the input field, which can contain text or structured data.
+        /// This member is required.
+        public var content: BedrockAgentRuntimeClientTypes.NodeExecutionContent?
+        /// The execution path through nested nodes like iterators and loops.
+        public var executionChain: [BedrockAgentRuntimeClientTypes.NodeInputExecutionChainItem]?
+        /// The name of the input field as defined in the node's input schema.
+        /// This member is required.
+        public var name: Swift.String?
+        /// The source node that provides input data to this field.
+        public var source: BedrockAgentRuntimeClientTypes.NodeInputSource?
+        /// The data type of the input field for compatibility validation.
+        public var type: BedrockAgentRuntimeClientTypes.FlowNodeIODataType?
+
+        public init(
+            category: BedrockAgentRuntimeClientTypes.FlowNodeInputCategory? = nil,
+            content: BedrockAgentRuntimeClientTypes.NodeExecutionContent? = nil,
+            executionChain: [BedrockAgentRuntimeClientTypes.NodeInputExecutionChainItem]? = nil,
+            name: Swift.String? = nil,
+            source: BedrockAgentRuntimeClientTypes.NodeInputSource? = nil,
+            type: BedrockAgentRuntimeClientTypes.FlowNodeIODataType? = nil
+        ) {
+            self.category = category
+            self.content = content
+            self.executionChain = executionChain
+            self.name = name
+            self.source = source
+            self.type = type
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.NodeInputField: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains information about the inputs provided to a specific node during a flow execution. Flow executions is in preview release for Amazon Bedrock and is subject to change.
+    public struct NodeInputEvent: Swift.Sendable {
+        /// A list of input fields provided to the node.
+        /// This member is required.
+        public var fields: [BedrockAgentRuntimeClientTypes.NodeInputField]?
+        /// The name of the node that received the inputs.
+        /// This member is required.
+        public var nodeName: Swift.String?
+        /// The timestamp when the inputs were provided to the node.
+        /// This member is required.
+        public var timestamp: Foundation.Date?
+
+        public init(
+            fields: [BedrockAgentRuntimeClientTypes.NodeInputField]? = nil,
+            nodeName: Swift.String? = nil,
+            timestamp: Foundation.Date? = nil
+        ) {
+            self.fields = fields
+            self.nodeName = nodeName
+            self.timestamp = timestamp
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.NodeInputEvent: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Represents the next node that receives output data.
+    public struct NodeOutputNext: Swift.Sendable {
+        /// The name of the input field in the next node that receives the data.
+        /// This member is required.
+        public var inputFieldName: Swift.String?
+        /// The name of the next node that receives the output data.
+        /// This member is required.
+        public var nodeName: Swift.String?
+
+        public init(
+            inputFieldName: Swift.String? = nil,
+            nodeName: Swift.String? = nil
+        ) {
+            self.inputFieldName = inputFieldName
+            self.nodeName = nodeName
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.NodeOutputNext: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Represents an output field produced by a node during a flow execution. Flow executions is in preview release for Amazon Bedrock and is subject to change.
+    public struct NodeOutputField: Swift.Sendable {
+        /// The content of the output field, which can contain text or structured data.
+        /// This member is required.
+        public var content: BedrockAgentRuntimeClientTypes.NodeExecutionContent?
+        /// The name of the output field as defined in the node's output schema.
+        /// This member is required.
+        public var name: Swift.String?
+        /// The next node that receives output data from this field.
+        public var next: [BedrockAgentRuntimeClientTypes.NodeOutputNext]?
+        /// The data type of the output field for compatibility validation.
+        public var type: BedrockAgentRuntimeClientTypes.FlowNodeIODataType?
+
+        public init(
+            content: BedrockAgentRuntimeClientTypes.NodeExecutionContent? = nil,
+            name: Swift.String? = nil,
+            next: [BedrockAgentRuntimeClientTypes.NodeOutputNext]? = nil,
+            type: BedrockAgentRuntimeClientTypes.FlowNodeIODataType? = nil
+        ) {
+            self.content = content
+            self.name = name
+            self.next = next
+            self.type = type
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.NodeOutputField: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains information about the outputs produced by a specific node during a flow execution. Flow executions is in preview release for Amazon Bedrock and is subject to change.
+    public struct NodeOutputEvent: Swift.Sendable {
+        /// A list of output fields produced by the node.
+        /// This member is required.
+        public var fields: [BedrockAgentRuntimeClientTypes.NodeOutputField]?
+        /// The name of the node that produced the outputs.
+        /// This member is required.
+        public var nodeName: Swift.String?
+        /// The timestamp when the outputs were produced by the node.
+        /// This member is required.
+        public var timestamp: Foundation.Date?
+
+        public init(
+            fields: [BedrockAgentRuntimeClientTypes.NodeOutputField]? = nil,
+            nodeName: Swift.String? = nil,
+            timestamp: Foundation.Date? = nil
+        ) {
+            self.fields = fields
+            self.nodeName = nodeName
+            self.timestamp = timestamp
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.NodeOutputEvent: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Represents an event that occurred during an flow execution. This is a union type that can contain one of several event types, such as node input and output events; flow input and output events; condition node result events, or failure events. Flow executions is in preview release for Amazon Bedrock and is subject to change.
+    public enum FlowExecutionEvent: Swift.Sendable {
+        /// Contains information about the inputs provided to the flow at the start of execution.
+        case flowinputevent(BedrockAgentRuntimeClientTypes.FlowExecutionInputEvent)
+        /// Contains information about the outputs produced by the flow at the end of execution.
+        case flowoutputevent(BedrockAgentRuntimeClientTypes.FlowExecutionOutputEvent)
+        /// Contains information about the inputs provided to a specific node during execution.
+        case nodeinputevent(BedrockAgentRuntimeClientTypes.NodeInputEvent)
+        /// Contains information about the outputs produced by a specific node during execution.
+        case nodeoutputevent(BedrockAgentRuntimeClientTypes.NodeOutputEvent)
+        /// Contains information about a condition evaluation result during the flow execution. This event is generated when a condition node in the flow evaluates its conditions.
+        case conditionresultevent(BedrockAgentRuntimeClientTypes.ConditionResultEvent)
+        /// Contains information about a failure that occurred at a specific node during execution.
+        case nodefailureevent(BedrockAgentRuntimeClientTypes.NodeFailureEvent)
+        /// Contains information about a failure that occurred at the flow level during execution.
+        case flowfailureevent(BedrockAgentRuntimeClientTypes.FlowFailureEvent)
+        /// Contains information about an action (operation) called by a node during execution.
+        case nodeactionevent(BedrockAgentRuntimeClientTypes.NodeActionEvent)
+        /// Contains information about an internal trace of a specific node during execution.
+        case nodedependencyevent(BedrockAgentRuntimeClientTypes.NodeDependencyEvent)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+public struct ListFlowExecutionEventsOutput: Swift.Sendable {
+    /// A list of events that occurred during the flow execution. Events can include node inputs and outputs, flow inputs and outputs, condition results, and failure events.
+    /// This member is required.
+    public var flowExecutionEvents: [BedrockAgentRuntimeClientTypes.FlowExecutionEvent]?
+    /// A token to retrieve the next set of results. This value is returned if more results are available.
+    public var nextToken: Swift.String?
+
+    public init(
+        flowExecutionEvents: [BedrockAgentRuntimeClientTypes.FlowExecutionEvent]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.flowExecutionEvents = flowExecutionEvents
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListFlowExecutionsInput: Swift.Sendable {
+    /// The unique identifier of the flow alias to list executions for.
+    public var flowAliasIdentifier: Swift.String?
+    /// The unique identifier of the flow to list executions for.
+    /// This member is required.
+    public var flowIdentifier: Swift.String?
+    /// The maximum number of flow executions to return in a single response. If more executions exist than the specified maxResults value, a token is included in the response so that the remaining results can be retrieved.
+    public var maxResults: Swift.Int?
+    /// A token to retrieve the next set of results. This value is returned in the response if more results are available.
+    public var nextToken: Swift.String?
+
+    public init(
+        flowAliasIdentifier: Swift.String? = nil,
+        flowIdentifier: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.flowAliasIdentifier = flowAliasIdentifier
+        self.flowIdentifier = flowIdentifier
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains summary information about a flow execution, including its status, timestamps, and identifiers. Flow executions is in preview release for Amazon Bedrock and is subject to change.
+    public struct FlowExecutionSummary: Swift.Sendable {
+        /// The timestamp when the flow execution was created.
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// The timestamp when the flow execution ended. This field is only populated when the execution has completed, failed, timed out, or been aborted.
+        public var endedAt: Foundation.Date?
+        /// The Amazon Resource Name (ARN) that uniquely identifies the flow execution.
+        /// This member is required.
+        public var executionArn: Swift.String?
+        /// The unique identifier of the flow alias used for the execution.
+        /// This member is required.
+        public var flowAliasIdentifier: Swift.String?
+        /// The unique identifier of the flow.
+        /// This member is required.
+        public var flowIdentifier: Swift.String?
+        /// The version of the flow used for the execution.
+        /// This member is required.
+        public var flowVersion: Swift.String?
+        /// The current status of the flow execution. Flow executions time out after 24 hours.
+        /// This member is required.
+        public var status: BedrockAgentRuntimeClientTypes.FlowExecutionStatus?
+
+        public init(
+            createdAt: Foundation.Date? = nil,
+            endedAt: Foundation.Date? = nil,
+            executionArn: Swift.String? = nil,
+            flowAliasIdentifier: Swift.String? = nil,
+            flowIdentifier: Swift.String? = nil,
+            flowVersion: Swift.String? = nil,
+            status: BedrockAgentRuntimeClientTypes.FlowExecutionStatus? = nil
+        ) {
+            self.createdAt = createdAt
+            self.endedAt = endedAt
+            self.executionArn = executionArn
+            self.flowAliasIdentifier = flowAliasIdentifier
+            self.flowIdentifier = flowIdentifier
+            self.flowVersion = flowVersion
+            self.status = status
+        }
+    }
+}
+
+public struct ListFlowExecutionsOutput: Swift.Sendable {
+    /// A list of flow execution summaries. Each summary includes the execution ARN, flow identifier, flow alias identifier, flow version, status, and timestamps.
+    /// This member is required.
+    public var flowExecutionSummaries: [BedrockAgentRuntimeClientTypes.FlowExecutionSummary]?
+    /// A token to retrieve the next set of results. This value is returned if more results are available.
+    public var nextToken: Swift.String?
+
+    public init(
+        flowExecutionSummaries: [BedrockAgentRuntimeClientTypes.FlowExecutionSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.flowExecutionSummaries = flowExecutionSummaries
+        self.nextToken = nextToken
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains information about an input into the flow.
+    public enum FlowInputContent: Swift.Sendable {
+        /// The input to send to the prompt flow input node.
+        case document(Smithy.Document)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains information about an input into the prompt flow and where to send it.
+    public struct FlowInput: Swift.Sendable {
+        /// Contains information about an input into the prompt flow.
+        /// This member is required.
+        public var content: BedrockAgentRuntimeClientTypes.FlowInputContent?
+        /// The name of the input from the flow input node.
+        public var nodeInputName: Swift.String?
+        /// The name of the flow input node that begins the prompt flow.
+        /// This member is required.
+        public var nodeName: Swift.String?
+        /// The name of the output from the flow input node that begins the prompt flow.
+        public var nodeOutputName: Swift.String?
+
+        public init(
+            content: BedrockAgentRuntimeClientTypes.FlowInputContent? = nil,
+            nodeInputName: Swift.String? = nil,
+            nodeName: Swift.String? = nil,
+            nodeOutputName: Swift.String? = nil
+        ) {
+            self.content = content
+            self.nodeInputName = nodeInputName
+            self.nodeName = nodeName
+            self.nodeOutputName = nodeOutputName
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FlowInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "FlowInput(nodeInputName: \(Swift.String(describing: nodeInputName)), nodeName: \(Swift.String(describing: nodeName)), nodeOutputName: \(Swift.String(describing: nodeOutputName)), content: \"CONTENT_REDACTED\")"}
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    public enum PerformanceConfigLatency: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case optimized
+        case standard
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PerformanceConfigLatency] {
+            return [
+                .optimized,
+                .standard
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .optimized: return "optimized"
+            case .standard: return "standard"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Performance settings for a model.
+    public struct PerformanceConfiguration: Swift.Sendable {
+        /// To use a latency-optimized version of the model, set to optimized.
+        public var latency: BedrockAgentRuntimeClientTypes.PerformanceConfigLatency?
+
+        public init(
+            latency: BedrockAgentRuntimeClientTypes.PerformanceConfigLatency? = .standard
+        ) {
+            self.latency = latency
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// The performance configuration for a model called with [InvokeFlow].
+    public struct ModelPerformanceConfiguration: Swift.Sendable {
+        /// The latency configuration for the model.
+        public var performanceConfig: BedrockAgentRuntimeClientTypes.PerformanceConfiguration?
+
+        public init(
+            performanceConfig: BedrockAgentRuntimeClientTypes.PerformanceConfiguration? = nil
+        ) {
+            self.performanceConfig = performanceConfig
+        }
+    }
+}
+
+public struct StartFlowExecutionInput: Swift.Sendable {
+    /// The unique identifier of the flow alias to use for the flow execution.
+    /// This member is required.
+    public var flowAliasIdentifier: Swift.String?
+    /// The unique name for the flow execution. If you don't provide one, a system-generated name is used.
+    public var flowExecutionName: Swift.String?
+    /// The unique identifier of the flow to execute.
+    /// This member is required.
+    public var flowIdentifier: Swift.String?
+    /// The input data required for the flow execution. This must match the input schema defined in the flow.
+    /// This member is required.
+    public var inputs: [BedrockAgentRuntimeClientTypes.FlowInput]?
+    /// The performance settings for the foundation model used in the flow execution.
+    public var modelPerformanceConfiguration: BedrockAgentRuntimeClientTypes.ModelPerformanceConfiguration?
+
+    public init(
+        flowAliasIdentifier: Swift.String? = nil,
+        flowExecutionName: Swift.String? = nil,
+        flowIdentifier: Swift.String? = nil,
+        inputs: [BedrockAgentRuntimeClientTypes.FlowInput]? = nil,
+        modelPerformanceConfiguration: BedrockAgentRuntimeClientTypes.ModelPerformanceConfiguration? = nil
+    ) {
+        self.flowAliasIdentifier = flowAliasIdentifier
+        self.flowExecutionName = flowExecutionName
+        self.flowIdentifier = flowIdentifier
+        self.inputs = inputs
+        self.modelPerformanceConfiguration = modelPerformanceConfiguration
+    }
+}
+
+public struct StartFlowExecutionOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) that uniquely identifies the flow execution.
+    public var executionArn: Swift.String?
+
+    public init(
+        executionArn: Swift.String? = nil
+    ) {
+        self.executionArn = executionArn
+    }
+}
+
+public struct StopFlowExecutionInput: Swift.Sendable {
+    /// The unique identifier of the flow execution to stop.
+    /// This member is required.
+    public var executionIdentifier: Swift.String?
+    /// The unique identifier of the flow alias used for the execution.
+    /// This member is required.
+    public var flowAliasIdentifier: Swift.String?
+    /// The unique identifier of the flow.
+    /// This member is required.
+    public var flowIdentifier: Swift.String?
+
+    public init(
+        executionIdentifier: Swift.String? = nil,
+        flowAliasIdentifier: Swift.String? = nil,
+        flowIdentifier: Swift.String? = nil
+    ) {
+        self.executionIdentifier = executionIdentifier
+        self.flowAliasIdentifier = flowAliasIdentifier
+        self.flowIdentifier = flowIdentifier
+    }
+}
+
+public struct StopFlowExecutionOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) that uniquely identifies the flow execution that was stopped.
+    public var executionArn: Swift.String?
+    /// The updated status of the flow execution after the stop request. This will typically be ABORTED if the execution was successfully stopped.
+    /// This member is required.
+    public var status: BedrockAgentRuntimeClientTypes.FlowExecutionStatus?
+
+    public init(
+        executionArn: Swift.String? = nil,
+        status: BedrockAgentRuntimeClientTypes.FlowExecutionStatus? = nil
+    ) {
+        self.executionArn = executionArn
+        self.status = status
+    }
+}
+
+public struct InvokeFlowInput: Swift.Sendable {
+    /// Specifies whether to return the trace for the flow or not. Traces track inputs and outputs for nodes in the flow. For more information, see [Track each step in your prompt flow by viewing its trace in Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/flows-trace.html).
+    public var enableTrace: Swift.Bool?
+    /// The unique identifier for the current flow execution. If you don't provide a value, Amazon Bedrock creates the identifier for you.
+    public var executionId: Swift.String?
+    /// The unique identifier of the flow alias.
+    /// This member is required.
+    public var flowAliasIdentifier: Swift.String?
+    /// The unique identifier of the flow.
+    /// This member is required.
+    public var flowIdentifier: Swift.String?
+    /// A list of objects, each containing information about an input into the flow.
+    /// This member is required.
+    public var inputs: [BedrockAgentRuntimeClientTypes.FlowInput]?
+    /// Model performance settings for the request.
+    public var modelPerformanceConfiguration: BedrockAgentRuntimeClientTypes.ModelPerformanceConfiguration?
+
+    public init(
+        enableTrace: Swift.Bool? = nil,
+        executionId: Swift.String? = nil,
+        flowAliasIdentifier: Swift.String? = nil,
+        flowIdentifier: Swift.String? = nil,
+        inputs: [BedrockAgentRuntimeClientTypes.FlowInput]? = nil,
+        modelPerformanceConfiguration: BedrockAgentRuntimeClientTypes.ModelPerformanceConfiguration? = nil
+    ) {
+        self.enableTrace = enableTrace
+        self.executionId = executionId
+        self.flowAliasIdentifier = flowAliasIdentifier
+        self.flowIdentifier = flowIdentifier
+        self.inputs = inputs
+        self.modelPerformanceConfiguration = modelPerformanceConfiguration
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    public enum FlowCompletionReason: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case inputRequired
+        case success
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [FlowCompletionReason] {
+            return [
+                .inputRequired,
+                .success
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .inputRequired: return "INPUT_REQUIRED"
+            case .success: return "SUCCESS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains information about why a flow completed.
+    public struct FlowCompletionEvent: Swift.Sendable {
+        /// The reason that the flow completed.
+        /// This member is required.
+        public var completionReason: BedrockAgentRuntimeClientTypes.FlowCompletionReason?
+
+        public init(
+            completionReason: BedrockAgentRuntimeClientTypes.FlowCompletionReason? = nil
+        ) {
+            self.completionReason = completionReason
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FlowCompletionEvent: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// The content structure containing input information for multi-turn flow interactions.
+    public enum FlowMultiTurnInputContent: Swift.Sendable {
+        /// The requested additional input to send back to the multi-turn flow node.
+        case document(Smithy.Document)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    public enum NodeType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case conditionNode
+        case flowInputNode
+        case flowOutputNode
+        case knowledgeBaseNode
+        case lambdaFunctionNode
+        case lexNode
+        case promptNode
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [NodeType] {
+            return [
+                .conditionNode,
+                .flowInputNode,
+                .flowOutputNode,
+                .knowledgeBaseNode,
+                .lambdaFunctionNode,
+                .lexNode,
+                .promptNode
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .conditionNode: return "ConditionNode"
+            case .flowInputNode: return "FlowInputNode"
+            case .flowOutputNode: return "FlowOutputNode"
+            case .knowledgeBaseNode: return "KnowledgeBaseNode"
+            case .lambdaFunctionNode: return "LambdaFunctionNode"
+            case .lexNode: return "LexNode"
+            case .promptNode: return "PromptNode"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Response object from the flow multi-turn node requesting additional information.
+    public struct FlowMultiTurnInputRequestEvent: Swift.Sendable {
+        /// The content payload containing the input request details for the multi-turn interaction.
+        /// This member is required.
+        public var content: BedrockAgentRuntimeClientTypes.FlowMultiTurnInputContent?
+        /// The name of the node in the flow that is requesting the input.
+        /// This member is required.
+        public var nodeName: Swift.String?
+        /// The type of the node in the flow that is requesting the input.
+        /// This member is required.
+        public var nodeType: BedrockAgentRuntimeClientTypes.NodeType?
+
+        public init(
+            content: BedrockAgentRuntimeClientTypes.FlowMultiTurnInputContent? = nil,
+            nodeName: Swift.String? = nil,
+            nodeType: BedrockAgentRuntimeClientTypes.NodeType? = nil
+        ) {
+            self.content = content
+            self.nodeName = nodeName
+            self.nodeType = nodeType
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FlowMultiTurnInputRequestEvent: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains information about the content in an output from prompt flow invocation.
+    public enum FlowOutputContent: Swift.Sendable {
+        /// The content in the output.
+        case document(Smithy.Document)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains information about an output from prompt flow invoction.
+    public struct FlowOutputEvent: Swift.Sendable {
+        /// The content in the output.
+        /// This member is required.
+        public var content: BedrockAgentRuntimeClientTypes.FlowOutputContent?
+        /// The name of the flow output node that the output is from.
+        /// This member is required.
+        public var nodeName: Swift.String?
+        /// The type of the node that the output is from.
+        /// This member is required.
+        public var nodeType: BedrockAgentRuntimeClientTypes.NodeType?
+
+        public init(
+            content: BedrockAgentRuntimeClientTypes.FlowOutputContent? = nil,
+            nodeName: Swift.String? = nil,
+            nodeType: BedrockAgentRuntimeClientTypes.NodeType? = nil
+        ) {
+            self.content = content
+            self.nodeName = nodeName
+            self.nodeType = nodeType
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FlowOutputEvent: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains information about a condition that was satisfied. For more information, see [Track each step in your prompt flow by viewing its trace in Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/flows-trace.html).
+    public struct FlowTraceCondition: Swift.Sendable {
+        /// The name of the condition.
+        /// This member is required.
+        public var conditionName: Swift.String?
+
+        public init(
+            conditionName: Swift.String? = nil
+        ) {
+            self.conditionName = conditionName
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FlowTraceCondition: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains information about an output from a condition node. For more information, see [Track each step in your prompt flow by viewing its trace in Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/flows-trace.html).
+    public struct FlowTraceConditionNodeResultEvent: Swift.Sendable {
+        /// The name of the condition node.
+        /// This member is required.
+        public var nodeName: Swift.String?
+        /// An array of objects containing information about the conditions that were satisfied.
+        /// This member is required.
+        public var satisfiedConditions: [BedrockAgentRuntimeClientTypes.FlowTraceCondition]?
+        /// The date and time that the trace was returned.
+        /// This member is required.
+        public var timestamp: Foundation.Date?
+
+        public init(
+            nodeName: Swift.String? = nil,
+            satisfiedConditions: [BedrockAgentRuntimeClientTypes.FlowTraceCondition]? = nil,
+            timestamp: Foundation.Date? = nil
+        ) {
+            self.nodeName = nodeName
+            self.satisfiedConditions = satisfiedConditions
+            self.timestamp = timestamp
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FlowTraceConditionNodeResultEvent: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains information about an action (operation) called by a node in an Amazon Bedrock flow. The service generates action events for calls made by prompt nodes, agent nodes, and Amazon Web Services Lambda nodes.
+    public struct FlowTraceNodeActionEvent: Swift.Sendable {
+        /// The name of the node that called the operation.
+        /// This member is required.
+        public var nodeName: Swift.String?
+        /// The name of the operation that the node called.
+        /// This member is required.
+        public var operationName: Swift.String?
+        /// The request payload sent to the downstream service.
+        public var operationRequest: Smithy.Document?
+        /// The response payload received from the downstream service.
+        public var operationResponse: Smithy.Document?
+        /// The ID of the request that the node made to the operation.
+        /// This member is required.
+        public var requestId: Swift.String?
+        /// The name of the service that the node called.
+        /// This member is required.
+        public var serviceName: Swift.String?
+        /// The date and time that the operation was called.
+        /// This member is required.
+        public var timestamp: Foundation.Date?
+
+        public init(
+            nodeName: Swift.String? = nil,
+            operationName: Swift.String? = nil,
+            operationRequest: Smithy.Document? = nil,
+            operationResponse: Smithy.Document? = nil,
+            requestId: Swift.String? = nil,
+            serviceName: Swift.String? = nil,
+            timestamp: Foundation.Date? = nil
+        ) {
+            self.nodeName = nodeName
+            self.operationName = operationName
+            self.operationRequest = operationRequest
+            self.operationResponse = operationResponse
+            self.requestId = requestId
+            self.serviceName = serviceName
+            self.timestamp = timestamp
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FlowTraceNodeActionEvent: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains trace elements for flow execution tracking.
+    public enum TraceElements: Swift.Sendable {
+        /// Agent trace information for the flow execution.
+        case agenttraces([BedrockAgentRuntimeClientTypes.TracePart])
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains information about a dependency trace event in the flow.
+    public struct FlowTraceDependencyEvent: Swift.Sendable {
+        /// The name of the node that generated the dependency trace.
+        /// This member is required.
+        public var nodeName: Swift.String?
+        /// The date and time that the dependency trace was generated.
+        /// This member is required.
+        public var timestamp: Foundation.Date?
+        /// The trace elements containing detailed information about the dependency.
+        /// This member is required.
+        public var traceElements: BedrockAgentRuntimeClientTypes.TraceElements?
+
+        public init(
+            nodeName: Swift.String? = nil,
+            timestamp: Foundation.Date? = nil,
+            traceElements: BedrockAgentRuntimeClientTypes.TraceElements? = nil
+        ) {
+            self.nodeName = nodeName
+            self.timestamp = timestamp
+            self.traceElements = traceElements
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FlowTraceDependencyEvent: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains the content of the node input. For more information, see [Track each step in your prompt flow by viewing its trace in Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/flows-trace.html).
+    public enum FlowTraceNodeInputContent: Swift.Sendable {
+        /// The content of the node input.
+        case document(Smithy.Document)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Represents an item in the execution chain for flow trace node input tracking.
+    public struct FlowTraceNodeInputExecutionChainItem: Swift.Sendable {
+        /// The index position of this item in the execution chain.
+        public var index: Swift.Int?
+        /// The name of the node in the execution chain.
+        /// This member is required.
+        public var nodeName: Swift.String?
+        /// The type of execution chain item. Supported values are Iterator and Loop.
+        /// This member is required.
+        public var type: BedrockAgentRuntimeClientTypes.FlowControlNodeType?
+
+        public init(
+            index: Swift.Int? = nil,
+            nodeName: Swift.String? = nil,
+            type: BedrockAgentRuntimeClientTypes.FlowControlNodeType? = nil
+        ) {
+            self.index = index
+            self.nodeName = nodeName
+            self.type = type
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FlowTraceNodeInputExecutionChainItem: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Represents the source of input data for a flow trace node field.
+    public struct FlowTraceNodeInputSource: Swift.Sendable {
+        /// The expression used to extract data from the source.
+        /// This member is required.
+        public var expression: Swift.String?
+        /// The name of the source node that provides the input data.
+        /// This member is required.
+        public var nodeName: Swift.String?
+        /// The name of the output field from the source node.
+        /// This member is required.
+        public var outputFieldName: Swift.String?
+
+        public init(
+            expression: Swift.String? = nil,
+            nodeName: Swift.String? = nil,
+            outputFieldName: Swift.String? = nil
+        ) {
+            self.expression = expression
+            self.nodeName = nodeName
+            self.outputFieldName = outputFieldName
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FlowTraceNodeInputSource: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains information about a field in the input into a node. For more information, see [Track each step in your prompt flow by viewing its trace in Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/flows-trace.html).
+    public struct FlowTraceNodeInputField: Swift.Sendable {
+        /// The category of the input field.
+        public var category: BedrockAgentRuntimeClientTypes.FlowNodeInputCategory?
+        /// The content of the node input.
+        /// This member is required.
+        public var content: BedrockAgentRuntimeClientTypes.FlowTraceNodeInputContent?
+        /// The execution path through nested nodes like iterators and loops.
+        public var executionChain: [BedrockAgentRuntimeClientTypes.FlowTraceNodeInputExecutionChainItem]?
+        /// The name of the node input.
+        /// This member is required.
+        public var nodeInputName: Swift.String?
+        /// The source node that provides input data to this field.
+        public var source: BedrockAgentRuntimeClientTypes.FlowTraceNodeInputSource?
+        /// The data type of the input field for compatibility validation.
+        public var type: BedrockAgentRuntimeClientTypes.FlowNodeIODataType?
+
+        public init(
+            category: BedrockAgentRuntimeClientTypes.FlowNodeInputCategory? = nil,
+            content: BedrockAgentRuntimeClientTypes.FlowTraceNodeInputContent? = nil,
+            executionChain: [BedrockAgentRuntimeClientTypes.FlowTraceNodeInputExecutionChainItem]? = nil,
+            nodeInputName: Swift.String? = nil,
+            source: BedrockAgentRuntimeClientTypes.FlowTraceNodeInputSource? = nil,
+            type: BedrockAgentRuntimeClientTypes.FlowNodeIODataType? = nil
+        ) {
+            self.category = category
+            self.content = content
+            self.executionChain = executionChain
+            self.nodeInputName = nodeInputName
+            self.source = source
+            self.type = type
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FlowTraceNodeInputField: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains information about the input into a node. For more information, see [Track each step in your prompt flow by viewing its trace in Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/flows-trace.html).
+    public struct FlowTraceNodeInputEvent: Swift.Sendable {
+        /// An array of objects containing information about each field in the input.
+        /// This member is required.
+        public var fields: [BedrockAgentRuntimeClientTypes.FlowTraceNodeInputField]?
+        /// The name of the node that received the input.
+        /// This member is required.
+        public var nodeName: Swift.String?
+        /// The date and time that the trace was returned.
+        /// This member is required.
+        public var timestamp: Foundation.Date?
+
+        public init(
+            fields: [BedrockAgentRuntimeClientTypes.FlowTraceNodeInputField]? = nil,
+            nodeName: Swift.String? = nil,
+            timestamp: Foundation.Date? = nil
+        ) {
+            self.fields = fields
+            self.nodeName = nodeName
+            self.timestamp = timestamp
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FlowTraceNodeInputEvent: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains the content of the node output. For more information, see [Track each step in your prompt flow by viewing its trace in Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/flows-trace.html).
+    public enum FlowTraceNodeOutputContent: Swift.Sendable {
+        /// The content of the node output.
+        case document(Smithy.Document)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Represents the next node that receives output data from a flow trace.
+    public struct FlowTraceNodeOutputNext: Swift.Sendable {
+        /// The name of the input field in the next node that receives the data.
+        /// This member is required.
+        public var inputFieldName: Swift.String?
+        /// The name of the next node that receives the output data.
+        /// This member is required.
+        public var nodeName: Swift.String?
+
+        public init(
+            inputFieldName: Swift.String? = nil,
+            nodeName: Swift.String? = nil
+        ) {
+            self.inputFieldName = inputFieldName
+            self.nodeName = nodeName
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FlowTraceNodeOutputNext: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains information about a field in the output from a node. For more information, see [Track each step in your prompt flow by viewing its trace in Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/flows-trace.html).
+    public struct FlowTraceNodeOutputField: Swift.Sendable {
+        /// The content of the node output.
+        /// This member is required.
+        public var content: BedrockAgentRuntimeClientTypes.FlowTraceNodeOutputContent?
+        /// The next node that receives output data from this field.
+        public var next: [BedrockAgentRuntimeClientTypes.FlowTraceNodeOutputNext]?
+        /// The name of the node output.
+        /// This member is required.
+        public var nodeOutputName: Swift.String?
+        /// The data type of the output field for compatibility validation.
+        public var type: BedrockAgentRuntimeClientTypes.FlowNodeIODataType?
+
+        public init(
+            content: BedrockAgentRuntimeClientTypes.FlowTraceNodeOutputContent? = nil,
+            next: [BedrockAgentRuntimeClientTypes.FlowTraceNodeOutputNext]? = nil,
+            nodeOutputName: Swift.String? = nil,
+            type: BedrockAgentRuntimeClientTypes.FlowNodeIODataType? = nil
+        ) {
+            self.content = content
+            self.next = next
+            self.nodeOutputName = nodeOutputName
+            self.type = type
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FlowTraceNodeOutputField: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains information about the output from a node. For more information, see [Track each step in your prompt flow by viewing its trace in Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/flows-trace.html).
+    public struct FlowTraceNodeOutputEvent: Swift.Sendable {
+        /// An array of objects containing information about each field in the output.
+        /// This member is required.
+        public var fields: [BedrockAgentRuntimeClientTypes.FlowTraceNodeOutputField]?
+        /// The name of the node that yielded the output.
+        /// This member is required.
+        public var nodeName: Swift.String?
+        /// The date and time that the trace was returned.
+        /// This member is required.
+        public var timestamp: Foundation.Date?
+
+        public init(
+            fields: [BedrockAgentRuntimeClientTypes.FlowTraceNodeOutputField]? = nil,
+            nodeName: Swift.String? = nil,
+            timestamp: Foundation.Date? = nil
+        ) {
+            self.fields = fields
+            self.nodeName = nodeName
+            self.timestamp = timestamp
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FlowTraceNodeOutputEvent: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains information about an input or output for a node in the flow. For more information, see [Track each step in your prompt flow by viewing its trace in Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/flows-trace.html).
+    public enum FlowTrace: Swift.Sendable {
+        /// Contains information about the input into a node.
+        case nodeinputtrace(BedrockAgentRuntimeClientTypes.FlowTraceNodeInputEvent)
+        /// Contains information about the output from a node.
+        case nodeoutputtrace(BedrockAgentRuntimeClientTypes.FlowTraceNodeOutputEvent)
+        /// Contains information about an output from a condition node.
+        case conditionnoderesulttrace(BedrockAgentRuntimeClientTypes.FlowTraceConditionNodeResultEvent)
+        /// Contains information about an action (operation) called by a node.
+        case nodeactiontrace(BedrockAgentRuntimeClientTypes.FlowTraceNodeActionEvent)
+        /// Contains information about an internal trace of a node.
+        case nodedependencytrace(BedrockAgentRuntimeClientTypes.FlowTraceDependencyEvent)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains information about a trace, which tracks an input or output for a node in the flow. For more information, see [Track each step in your prompt flow by viewing its trace in Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/flows-trace.html).
+    public struct FlowTraceEvent: Swift.Sendable {
+        /// The trace object containing information about an input or output for a node in the flow.
+        /// This member is required.
+        public var trace: BedrockAgentRuntimeClientTypes.FlowTrace?
+
+        public init(
+            trace: BedrockAgentRuntimeClientTypes.FlowTrace? = nil
+        ) {
+            self.trace = trace
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FlowTraceEvent: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "FlowTraceEvent(trace: \"CONTENT_REDACTED\")"}
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// The output of the flow.
+    public enum FlowResponseStream: Swift.Sendable {
+        /// Contains information about an output from flow invocation.
+        case flowoutputevent(BedrockAgentRuntimeClientTypes.FlowOutputEvent)
+        /// Contains information about why the flow completed.
+        case flowcompletionevent(BedrockAgentRuntimeClientTypes.FlowCompletionEvent)
+        /// Contains information about a trace, which tracks an input or output for a node in the flow.
+        case flowtraceevent(BedrockAgentRuntimeClientTypes.FlowTraceEvent)
+        /// The event stream containing the multi-turn input request information from the flow.
+        case flowmultiturninputrequestevent(BedrockAgentRuntimeClientTypes.FlowMultiTurnInputRequestEvent)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+public struct InvokeFlowOutput: Swift.Sendable {
+    /// The unique identifier for the current flow execution.
+    public var executionId: Swift.String?
+    /// The output of the flow, returned as a stream. If there's an error, the error is returned.
+    /// This member is required.
+    public var responseStream: AsyncThrowingStream<BedrockAgentRuntimeClientTypes.FlowResponseStream, Swift.Error>?
+
+    public init(
+        executionId: Swift.String? = nil,
+        responseStream: AsyncThrowingStream<BedrockAgentRuntimeClientTypes.FlowResponseStream, Swift.Error>? = nil
+    ) {
+        self.executionId = executionId
+        self.responseStream = responseStream
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    public enum InputQueryType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case text
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [InputQueryType] {
+            return [
+                .text
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .text: return "TEXT"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains information about a natural language query to transform into SQL.
+    public struct QueryGenerationInput: Swift.Sendable {
+        /// The text of the query.
+        /// This member is required.
+        public var text: Swift.String?
+        /// The type of the query.
+        /// This member is required.
+        public var type: BedrockAgentRuntimeClientTypes.InputQueryType?
+
+        public init(
+            text: Swift.String? = nil,
+            type: BedrockAgentRuntimeClientTypes.InputQueryType? = nil
+        ) {
+            self.text = text
+            self.type = type
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.QueryGenerationInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    public enum QueryTransformationMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case textToSql
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [QueryTransformationMode] {
+            return [
+                .textToSql
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .textToSql: return "TEXT_TO_SQL"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains configurations for a knowledge base to use in transformation.
+    public struct TextToSqlKnowledgeBaseConfiguration: Swift.Sendable {
+        /// The ARN of the knowledge base
+        /// This member is required.
+        public var knowledgeBaseArn: Swift.String?
+
+        public init(
+            knowledgeBaseArn: Swift.String? = nil
+        ) {
+            self.knowledgeBaseArn = knowledgeBaseArn
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    public enum TextToSqlConfigurationType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case knowledgeBase
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [TextToSqlConfigurationType] {
+            return [
+                .knowledgeBase
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .knowledgeBase: return "KNOWLEDGE_BASE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains configurations for transforming text to SQL.
+    public struct TextToSqlConfiguration: Swift.Sendable {
+        /// Specifies configurations for a knowledge base to use in transformation.
+        public var knowledgeBaseConfiguration: BedrockAgentRuntimeClientTypes.TextToSqlKnowledgeBaseConfiguration?
+        /// The type of resource to use in transformation.
+        /// This member is required.
+        public var type: BedrockAgentRuntimeClientTypes.TextToSqlConfigurationType?
+
+        public init(
+            knowledgeBaseConfiguration: BedrockAgentRuntimeClientTypes.TextToSqlKnowledgeBaseConfiguration? = nil,
+            type: BedrockAgentRuntimeClientTypes.TextToSqlConfigurationType? = nil
+        ) {
+            self.knowledgeBaseConfiguration = knowledgeBaseConfiguration
+            self.type = type
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains configurations for transforming the natural language query into SQL.
+    public struct TransformationConfiguration: Swift.Sendable {
+        /// The mode of the transformation.
+        /// This member is required.
+        public var mode: BedrockAgentRuntimeClientTypes.QueryTransformationMode?
+        /// Specifies configurations for transforming text to SQL.
+        public var textToSqlConfiguration: BedrockAgentRuntimeClientTypes.TextToSqlConfiguration?
+
+        public init(
+            mode: BedrockAgentRuntimeClientTypes.QueryTransformationMode? = nil,
+            textToSqlConfiguration: BedrockAgentRuntimeClientTypes.TextToSqlConfiguration? = nil
+        ) {
+            self.mode = mode
+            self.textToSqlConfiguration = textToSqlConfiguration
+        }
+    }
+}
+
+public struct GenerateQueryInput: Swift.Sendable {
+    /// Specifies information about a natural language query to transform into SQL.
+    /// This member is required.
+    public var queryGenerationInput: BedrockAgentRuntimeClientTypes.QueryGenerationInput?
+    /// Specifies configurations for transforming the natural language query into SQL.
+    /// This member is required.
+    public var transformationConfiguration: BedrockAgentRuntimeClientTypes.TransformationConfiguration?
+
+    public init(
+        queryGenerationInput: BedrockAgentRuntimeClientTypes.QueryGenerationInput? = nil,
+        transformationConfiguration: BedrockAgentRuntimeClientTypes.TransformationConfiguration? = nil
+    ) {
+        self.queryGenerationInput = queryGenerationInput
+        self.transformationConfiguration = transformationConfiguration
+    }
+}
+
+extension GenerateQueryInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "GenerateQueryInput(transformationConfiguration: \(Swift.String(describing: transformationConfiguration)), queryGenerationInput: \"CONTENT_REDACTED\")"}
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    public enum GeneratedQueryType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case redshiftSql
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [GeneratedQueryType] {
+            return [
+                .redshiftSql
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .redshiftSql: return "REDSHIFT_SQL"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains information about a query generated for a natural language query.
+    public struct GeneratedQuery: Swift.Sendable {
+        /// An SQL query that corresponds to the natural language query.
+        public var sql: Swift.String?
+        /// The type of transformed query.
+        public var type: BedrockAgentRuntimeClientTypes.GeneratedQueryType?
+
+        public init(
+            sql: Swift.String? = nil,
+            type: BedrockAgentRuntimeClientTypes.GeneratedQueryType? = nil
+        ) {
+            self.sql = sql
+            self.type = type
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.GeneratedQuery: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+public struct GenerateQueryOutput: Swift.Sendable {
+    /// A list of objects, each of which defines a generated query that can correspond to the natural language queries.
+    public var queries: [BedrockAgentRuntimeClientTypes.GeneratedQuery]?
+
+    public init(
+        queries: [BedrockAgentRuntimeClientTypes.GeneratedQuery]? = nil
+    ) {
+        self.queries = queries
+    }
+}
+
+extension GenerateQueryOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "GenerateQueryOutput(queries: \"CONTENT_REDACTED\")"}
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    public enum DocumentOutputFormat: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case extracted
+        case raw
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DocumentOutputFormat] {
+            return [
+                .extracted,
+                .raw
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .extracted: return "EXTRACTED"
+            case .raw: return "RAW"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct GetDocumentContentInput: Swift.Sendable {
+    /// The unique identifier of the data source that contains the document.
+    /// This member is required.
+    public var dataSourceId: Swift.String?
+    /// The unique identifier of the document to retrieve content for.
+    /// This member is required.
+    public var documentId: Swift.String?
+    /// The unique identifier of the knowledge base that contains the document.
+    /// This member is required.
+    public var knowledgeBaseId: Swift.String?
+    /// The output format for the document content. RAW returns the original file. EXTRACTED returns parsed text as JSON. Defaults to RAW.
+    public var outputFormat: BedrockAgentRuntimeClientTypes.DocumentOutputFormat?
+    /// Contains information about the user making the request. This is used for access control filtering to ensure that results only include documents the user is authorized to access.
+    public var userContext: BedrockAgentRuntimeClientTypes.UserContext?
+
+    public init(
+        dataSourceId: Swift.String? = nil,
+        documentId: Swift.String? = nil,
+        knowledgeBaseId: Swift.String? = nil,
+        outputFormat: BedrockAgentRuntimeClientTypes.DocumentOutputFormat? = nil,
+        userContext: BedrockAgentRuntimeClientTypes.UserContext? = nil
+    ) {
+        self.dataSourceId = dataSourceId
+        self.documentId = documentId
+        self.knowledgeBaseId = knowledgeBaseId
+        self.outputFormat = outputFormat
+        self.userContext = userContext
+    }
+}
+
+extension GetDocumentContentInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "GetDocumentContentInput(dataSourceId: \(Swift.String(describing: dataSourceId)), documentId: \(Swift.String(describing: documentId)), knowledgeBaseId: \(Swift.String(describing: knowledgeBaseId)), outputFormat: \(Swift.String(describing: outputFormat)), userContext: \"CONTENT_REDACTED\")"}
+}
+
+public struct GetDocumentContentOutput: Swift.Sendable {
+    /// The size of the document content in bytes available at the pre-signed URL.
+    public var documentContentLength: Swift.Int?
+    /// The MIME type of the document content. For RAW format, this is the original file type (for example, application/pdf). For EXTRACTED format, this is always application/json.
+    /// This member is required.
+    public var mimeType: Swift.String?
+    /// A pre-signed URL for downloading the document content. The URL expires after 5 minutes.
+    /// This member is required.
+    public var presignedUrl: Swift.String?
+
+    public init(
+        documentContentLength: Swift.Int? = nil,
+        mimeType: Swift.String? = nil,
+        presignedUrl: Swift.String? = nil
+    ) {
+        self.documentContentLength = documentContentLength
+        self.mimeType = mimeType
+        self.presignedUrl = presignedUrl
+    }
+}
+
+extension GetDocumentContentOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "GetDocumentContentOutput(documentContentLength: \(Swift.String(describing: documentContentLength)), mimeType: \(Swift.String(describing: mimeType)), presignedUrl: \"CONTENT_REDACTED\")"}
+}
+
+public struct GetIngestedDocumentAclInput: Swift.Sendable {
+    /// The unique identifier of the data source that contains the document.
+    /// This member is required.
+    public var dataSourceId: Swift.String?
+    /// The unique identifier of the document to retrieve the ingested access control list (ACL) for.
+    /// This member is required.
+    public var documentId: Swift.String?
+    /// The unique identifier of the knowledge base that contains the document.
+    /// This member is required.
+    public var knowledgeBaseId: Swift.String?
+
+    public init(
+        dataSourceId: Swift.String? = nil,
+        documentId: Swift.String? = nil,
+        knowledgeBaseId: Swift.String? = nil
+    ) {
+        self.dataSourceId = dataSourceId
+        self.documentId = documentId
+        self.knowledgeBaseId = knowledgeBaseId
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// The logical relation for combining access control list (ACL) membership conditions.
+    public enum DocumentAclMemberRelation: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case and
+        case or
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DocumentAclMemberRelation] {
+            return [
+                .and,
+                .or
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .and: return "AND"
+            case .or: return "OR"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// The scope type for a document access control list (ACL) membership condition. Valid values: KNOWLEDGE_BASE – The entry applies at the knowledge base level. DATA_SOURCE – The entry applies at the data source level.
+    public enum DocumentAclMembershipType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case dataSource
+        case knowledgeBase
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DocumentAclMembershipType] {
+            return [
+                .dataSource,
+                .knowledgeBase
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .dataSource: return "DATA_SOURCE"
+            case .knowledgeBase: return "KNOWLEDGE_BASE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// A group entry within a document access control list (ACL) condition.
+    public struct DocumentAclGroup: Swift.Sendable {
+        /// The identifier of the group.
+        /// This member is required.
+        public var id: Swift.String?
+        /// The membership type indicating the scope of the group entry.
+        /// This member is required.
+        public var type: BedrockAgentRuntimeClientTypes.DocumentAclMembershipType?
+
+        public init(
+            id: Swift.String? = nil,
+            type: BedrockAgentRuntimeClientTypes.DocumentAclMembershipType? = nil
+        ) {
+            self.id = id
+            self.type = type
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// A user entry within a document access control list (ACL) condition.
+    public struct DocumentAclUser: Swift.Sendable {
+        /// The identifier of the user.
+        /// This member is required.
+        public var id: Swift.String?
+        /// The membership type indicating the scope of the user entry.
+        /// This member is required.
+        public var type: BedrockAgentRuntimeClientTypes.DocumentAclMembershipType?
+
+        public init(
+            id: Swift.String? = nil,
+            type: BedrockAgentRuntimeClientTypes.DocumentAclMembershipType? = nil
+        ) {
+            self.id = id
+            self.type = type
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// A condition within a document access control list (ACL) membership, specifying users and groups that are evaluated together.
+    public struct DocumentAclCondition: Swift.Sendable {
+        /// The logical operator for combining users and groups within this condition. Valid values: AND – Both a user match and a group match are required. OR – Either a user match or a group match is sufficient.
+        public var conditionOperator: BedrockAgentRuntimeClientTypes.DocumentAclMemberRelation?
+        /// The list of group entries in this condition.
+        public var groups: [BedrockAgentRuntimeClientTypes.DocumentAclGroup]?
+        /// The list of user entries in this condition.
+        public var users: [BedrockAgentRuntimeClientTypes.DocumentAclUser]?
+
+        public init(
+            conditionOperator: BedrockAgentRuntimeClientTypes.DocumentAclMemberRelation? = nil,
+            groups: [BedrockAgentRuntimeClientTypes.DocumentAclGroup]? = nil,
+            users: [BedrockAgentRuntimeClientTypes.DocumentAclUser]? = nil
+        ) {
+            self.conditionOperator = conditionOperator
+            self.groups = groups
+            self.users = users
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// The membership entry for a document access control list (ACL), containing conditions and their logical relation.
+    public struct DocumentAclMembership: Swift.Sendable {
+        /// The list of conditions that determine membership.
+        public var conditions: [BedrockAgentRuntimeClientTypes.DocumentAclCondition]?
+        /// The logical relation between conditions. Valid values: AND – All conditions must match. OR – At least one condition must match.
+        public var memberRelation: BedrockAgentRuntimeClientTypes.DocumentAclMemberRelation?
+
+        public init(
+            conditions: [BedrockAgentRuntimeClientTypes.DocumentAclCondition]? = nil,
+            memberRelation: BedrockAgentRuntimeClientTypes.DocumentAclMemberRelation? = nil
+        ) {
+            self.conditions = conditions
+            self.memberRelation = memberRelation
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// The access control list for a document, containing allow and deny membership lists. Each list specifies conditions that determine which users and groups are granted or denied access.
+    public struct DocumentAcl: Swift.Sendable {
+        /// The list of principals allowed access to the document.
+        public var allowList: BedrockAgentRuntimeClientTypes.DocumentAclMembership?
+        /// The list of principals denied access to the document.
+        public var denyList: BedrockAgentRuntimeClientTypes.DocumentAclMembership?
+
+        public init(
+            allowList: BedrockAgentRuntimeClientTypes.DocumentAclMembership? = nil,
+            denyList: BedrockAgentRuntimeClientTypes.DocumentAclMembership? = nil
+        ) {
+            self.allowList = allowList
+            self.denyList = denyList
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.DocumentAcl: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+public struct GetIngestedDocumentAclOutput: Swift.Sendable {
+    /// The ingested document access control list (ACL) containing allow and deny membership information.
+    /// This member is required.
+    public var documentAcl: BedrockAgentRuntimeClientTypes.DocumentAcl?
+
+    public init(
+        documentAcl: BedrockAgentRuntimeClientTypes.DocumentAcl? = nil
+    ) {
+        self.documentAcl = documentAcl
+    }
+}
+
+extension GetIngestedDocumentAclOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "GetIngestedDocumentAclOutput(documentAcl: \"CONTENT_REDACTED\")"}
+}
+
+/// The model specified in the request is not ready to serve inference requests. The AWS SDK will automatically retry the operation up to 5 times. For information about configuring automatic retries, see [Retry behavior](https://docs.aws.amazon.com/sdkref/latest/guide/feature-retry-behavior.html) in the AWS SDKs and Tools reference guide.
+public struct ModelNotReadyException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ModelNotReadyException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Settings for a model called with [InvokeAgent].
+    public struct BedrockModelConfigurations: Swift.Sendable {
+        /// The performance configuration for the model.
+        public var performanceConfig: BedrockAgentRuntimeClientTypes.PerformanceConfiguration?
+
+        public init(
+            performanceConfig: BedrockAgentRuntimeClientTypes.PerformanceConfiguration? = nil
+        ) {
+            self.performanceConfig = performanceConfig
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Specifies parameters that control how the service populates the agent prompt for an InvokeAgent or InvokeInlineAgent request. You can control which aspects of previous invocations in the same agent session the service uses to populate the agent prompt. This gives you more granular control over the contextual history that is used to process the current request.
+    public struct PromptCreationConfigurations: Swift.Sendable {
+        /// If true, the service removes any content between <thinking> tags from previous conversations in an agent session. The service will only remove content from already processed turns. This helps you remove content which might not be useful for current and subsequent invocations. This can reduce the input token count and potentially save costs. The default value is false.
+        public var excludePreviousThinkingSteps: Swift.Bool
+        /// The number of previous conversations from the ongoing agent session to include in the conversation history of the agent prompt, during the current invocation. This gives you more granular control over the context that the model is made aware of, and helps the model remove older context which is no longer useful during the ongoing agent session.
+        public var previousConversationTurnsToInclude: Swift.Int?
+
+        public init(
+            excludePreviousThinkingSteps: Swift.Bool = false,
+            previousConversationTurnsToInclude: Swift.Int? = nil
+        ) {
+            self.excludePreviousThinkingSteps = excludePreviousThinkingSteps
+            self.previousConversationTurnsToInclude = previousConversationTurnsToInclude
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// A content block.
+    public enum ContentBlock: Swift.Sendable {
+        /// The block's text.
+        case text(Swift.String)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Details about a message.
+    public struct Message: Swift.Sendable {
+        /// The message's content.
+        /// This member is required.
+        public var content: [BedrockAgentRuntimeClientTypes.ContentBlock]?
+        /// The message's role.
+        /// This member is required.
+        public var role: BedrockAgentRuntimeClientTypes.ConversationRole?
+
+        public init(
+            content: [BedrockAgentRuntimeClientTypes.ContentBlock]? = nil,
+            role: BedrockAgentRuntimeClientTypes.ConversationRole? = nil
+        ) {
+            self.content = content
+            self.role = role
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.Message: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "Message(role: \(Swift.String(describing: role)), content: \"CONTENT_REDACTED\")"}
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// A conversation history.
+    public struct ConversationHistory: Swift.Sendable {
+        /// The conversation's messages.
+        public var messages: [BedrockAgentRuntimeClientTypes.Message]?
+
+        public init(
+            messages: [BedrockAgentRuntimeClientTypes.Message]? = nil
+        ) {
+            self.messages = messages
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// The property contains the file to chat with, along with its attributes.
+    public struct ByteContentFile: Swift.Sendable {
+        /// The raw bytes of the file to attach. The maximum size of all files that is attached is 10MB. You can attach a maximum of 5 files.
+        /// This member is required.
+        public var data: Foundation.Data?
+        /// The MIME type of data contained in the file used for chat.
+        /// This member is required.
+        public var mediaType: Swift.String?
+
+        public init(
+            data: Foundation.Data? = nil,
+            mediaType: Swift.String? = nil
+        ) {
+            self.data = data
+            self.mediaType = mediaType
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.ByteContentFile: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "ByteContentFile(mediaType: \(Swift.String(describing: mediaType)), data: \"CONTENT_REDACTED\")"}
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains details of the s3 object where the source file is located.
+    public struct S3ObjectFile: Swift.Sendable {
+        /// The uri of the s3 object.
+        /// This member is required.
+        public var uri: Swift.String?
+
+        public init(
+            uri: Swift.String? = nil
+        ) {
+            self.uri = uri
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    public enum FileSourceType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case byteContent
+        case s3
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [FileSourceType] {
+            return [
+                .byteContent,
+                .s3
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .byteContent: return "BYTE_CONTENT"
+            case .s3: return "S3"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// The source file of the content contained in the wrapper object.
+    public struct FileSource: Swift.Sendable {
+        /// The data and the text of the attached files.
+        public var byteContent: BedrockAgentRuntimeClientTypes.ByteContentFile?
+        /// The s3 location of the files to attach.
+        public var s3Location: BedrockAgentRuntimeClientTypes.S3ObjectFile?
+        /// The source type of the files to attach.
+        /// This member is required.
+        public var sourceType: BedrockAgentRuntimeClientTypes.FileSourceType?
+
+        public init(
+            byteContent: BedrockAgentRuntimeClientTypes.ByteContentFile? = nil,
+            s3Location: BedrockAgentRuntimeClientTypes.S3ObjectFile? = nil,
+            sourceType: BedrockAgentRuntimeClientTypes.FileSourceType? = nil
+        ) {
+            self.byteContent = byteContent
+            self.s3Location = s3Location
+            self.sourceType = sourceType
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    public enum FileUseCase: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case chat
+        case codeInterpreter
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [FileUseCase] {
+            return [
+                .chat,
+                .codeInterpreter
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .chat: return "CHAT"
+            case .codeInterpreter: return "CODE_INTERPRETER"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains details of the source files.
+    public struct InputFile: Swift.Sendable {
+        /// The name of the source file.
+        /// This member is required.
+        public var name: Swift.String?
+        /// Specifies where the files are located.
+        /// This member is required.
+        public var source: BedrockAgentRuntimeClientTypes.FileSource?
+        /// Specifies how the source files will be used by the code interpreter.
+        /// This member is required.
+        public var useCase: BedrockAgentRuntimeClientTypes.FileUseCase?
+
+        public init(
+            name: Swift.String? = nil,
+            source: BedrockAgentRuntimeClientTypes.FileSource? = nil,
+            useCase: BedrockAgentRuntimeClientTypes.FileUseCase? = nil
+        ) {
+            self.name = name
+            self.source = source
+            self.useCase = useCase
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    public enum RerankingMetadataSelectionMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case all
+        case selective
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RerankingMetadataSelectionMode] {
+            return [
+                .all,
+                .selective
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .all: return "ALL"
+            case .selective: return "SELECTIVE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains information for a metadata field to include in or exclude from consideration when reranking.
+    public struct FieldForReranking: Swift.Sendable {
+        /// The name of a metadata field to include in or exclude from consideration when reranking.
+        /// This member is required.
+        public var fieldName: Swift.String?
+
+        public init(
+            fieldName: Swift.String? = nil
+        ) {
+            self.fieldName = fieldName
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains configurations for the metadata fields to include or exclude when considering reranking. If you include the fieldsToExclude field, the reranker ignores all the metadata fields that you specify. If you include the fieldsToInclude field, the reranker uses only the metadata fields that you specify and ignores all others. You can include only one of these fields.
+    public enum RerankingMetadataSelectiveModeConfiguration: Swift.Sendable {
+        /// An array of objects, each of which specifies a metadata field to include in consideration when reranking. The remaining metadata fields are ignored.
+        case fieldstoinclude([BedrockAgentRuntimeClientTypes.FieldForReranking])
+        /// An array of objects, each of which specifies a metadata field to exclude from consideration when reranking.
+        case fieldstoexclude([BedrockAgentRuntimeClientTypes.FieldForReranking])
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains configurations for the metadata to use in reranking.
+    public struct MetadataConfigurationForReranking: Swift.Sendable {
+        /// Specifies whether to consider all metadata when reranking, or only the metadata that you select. If you specify SELECTIVE, include the selectiveModeConfiguration field.
+        /// This member is required.
+        public var selectionMode: BedrockAgentRuntimeClientTypes.RerankingMetadataSelectionMode?
+        /// Contains configurations for the metadata fields to include or exclude when considering reranking.
+        public var selectiveModeConfiguration: BedrockAgentRuntimeClientTypes.RerankingMetadataSelectiveModeConfiguration?
+
+        public init(
+            selectionMode: BedrockAgentRuntimeClientTypes.RerankingMetadataSelectionMode? = nil,
+            selectiveModeConfiguration: BedrockAgentRuntimeClientTypes.RerankingMetadataSelectiveModeConfiguration? = nil
+        ) {
+            self.selectionMode = selectionMode
+            self.selectiveModeConfiguration = selectiveModeConfiguration
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Model configuration for a Bedrock reranking model used in managed search.
+    public struct ManagedSearchBedrockRerankingModelConfiguration: Swift.Sendable {
+        /// Additional request fields to pass to the reranking model.
+        public var additionalModelRequestFields: [Swift.String: Smithy.Document]?
+        /// The ARN of the Bedrock reranking model.
+        /// This member is required.
+        public var modelArn: Swift.String?
+
+        public init(
+            additionalModelRequestFields: [Swift.String: Smithy.Document]? = nil,
+            modelArn: Swift.String? = nil
+        ) {
+            self.additionalModelRequestFields = additionalModelRequestFields
+            self.modelArn = modelArn
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Configuration for a Bedrock reranking model used in managed search.
+    public struct ManagedSearchBedrockRerankingConfiguration: Swift.Sendable {
+        /// The metadata configuration for reranking.
+        public var metadataConfiguration: BedrockAgentRuntimeClientTypes.MetadataConfigurationForReranking?
+        /// The model configuration containing the model ARN for reranking.
+        /// This member is required.
+        public var modelConfiguration: BedrockAgentRuntimeClientTypes.ManagedSearchBedrockRerankingModelConfiguration?
+        /// The number of results to return after reranking.
+        public var numberOfRerankedResults: Swift.Int?
+
+        public init(
+            metadataConfiguration: BedrockAgentRuntimeClientTypes.MetadataConfigurationForReranking? = nil,
+            modelConfiguration: BedrockAgentRuntimeClientTypes.ManagedSearchBedrockRerankingModelConfiguration? = nil,
+            numberOfRerankedResults: Swift.Int? = nil
+        ) {
+            self.metadataConfiguration = metadataConfiguration
+            self.modelConfiguration = modelConfiguration
+            self.numberOfRerankedResults = numberOfRerankedResults
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// The type of reranking configuration for managed search.
+    public enum ManagedSearchRerankingConfigurationType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case bedrockRerankingModel
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ManagedSearchRerankingConfigurationType] {
+            return [
+                .bedrockRerankingModel
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .bedrockRerankingModel: return "BEDROCK_RERANKING_MODEL"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Configuration for the reranking model used in managed search.
+    public struct ManagedSearchRerankingConfiguration: Swift.Sendable {
+        /// The Bedrock reranking model configuration for managed search.
+        public var bedrockRerankingConfiguration: BedrockAgentRuntimeClientTypes.ManagedSearchBedrockRerankingConfiguration?
+        /// The type of reranking configuration.
+        /// This member is required.
+        public var type: BedrockAgentRuntimeClientTypes.ManagedSearchRerankingConfigurationType?
+
+        public init(
+            bedrockRerankingConfiguration: BedrockAgentRuntimeClientTypes.ManagedSearchBedrockRerankingConfiguration? = nil,
+            type: BedrockAgentRuntimeClientTypes.ManagedSearchRerankingConfigurationType? = nil
+        ) {
+            self.bedrockRerankingConfiguration = bedrockRerankingConfiguration
+            self.type = type
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    public enum RerankingModelType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case custom
+        case managed
+        case `none`
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RerankingModelType] {
+            return [
+                .custom,
+                .managed,
+                .none
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .custom: return "CUSTOM"
+            case .managed: return "MANAGED"
+            case .none: return "NONE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    public enum AttributeType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case boolean
+        case number
+        case string
+        case stringList
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AttributeType] {
+            return [
+                .boolean,
+                .number,
+                .string,
+                .stringList
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .boolean: return "BOOLEAN"
+            case .number: return "NUMBER"
+            case .string: return "STRING"
+            case .stringList: return "STRING_LIST"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Details about a metadata attribute.
+    public struct MetadataAttributeSchema: Swift.Sendable {
+        /// The attribute's description.
+        /// This member is required.
+        public var description: Swift.String?
+        /// The attribute's key.
+        /// This member is required.
+        public var key: Swift.String?
+        /// The attribute's type.
+        /// This member is required.
+        public var type: BedrockAgentRuntimeClientTypes.AttributeType?
+
+        public init(
+            description: Swift.String? = nil,
+            key: Swift.String? = nil,
+            type: BedrockAgentRuntimeClientTypes.AttributeType? = nil
+        ) {
+            self.description = description
+            self.key = key
+            self.type = type
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.MetadataAttributeSchema: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Settings for implicit filtering, where a model generates a metadata filter based on the prompt.
+    public struct ImplicitFilterConfiguration: Swift.Sendable {
+        /// Metadata that can be used in a filter.
+        /// This member is required.
+        public var metadataAttributes: [BedrockAgentRuntimeClientTypes.MetadataAttributeSchema]?
+        /// The model that generates the filter.
+        /// This member is required.
+        public var modelArn: Swift.String?
+
+        public init(
+            metadataAttributes: [BedrockAgentRuntimeClientTypes.MetadataAttributeSchema]? = nil,
+            modelArn: Swift.String? = nil
+        ) {
+            self.metadataAttributes = metadataAttributes
+            self.modelArn = modelArn
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.ImplicitFilterConfiguration: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "ImplicitFilterConfiguration(modelArn: \(Swift.String(describing: modelArn)), metadataAttributes: \"CONTENT_REDACTED\")"}
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    public enum SearchType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case hybrid
+        case semantic
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SearchType] {
+            return [
+                .hybrid,
+                .semantic
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .hybrid: return "HYBRID"
+            case .semantic: return "SEMANTIC"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains configurations for an Amazon Bedrock reranker model.
+    public struct VectorSearchBedrockRerankingModelConfiguration: Swift.Sendable {
+        /// A JSON object whose keys are request fields for the model and whose values are values for those fields.
+        public var additionalModelRequestFields: [Swift.String: Smithy.Document]?
+        /// The ARN of the reranker model to use.
+        /// This member is required.
+        public var modelArn: Swift.String?
+
+        public init(
+            additionalModelRequestFields: [Swift.String: Smithy.Document]? = nil,
+            modelArn: Swift.String? = nil
+        ) {
+            self.additionalModelRequestFields = additionalModelRequestFields
+            self.modelArn = modelArn
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains configurations for reranking with an Amazon Bedrock reranker model.
+    public struct VectorSearchBedrockRerankingConfiguration: Swift.Sendable {
+        /// Contains configurations for the metadata to use in reranking.
+        public var metadataConfiguration: BedrockAgentRuntimeClientTypes.MetadataConfigurationForReranking?
+        /// Contains configurations for the reranker model.
+        /// This member is required.
+        public var modelConfiguration: BedrockAgentRuntimeClientTypes.VectorSearchBedrockRerankingModelConfiguration?
+        /// The number of results to return after reranking.
+        public var numberOfRerankedResults: Swift.Int?
+
+        public init(
+            metadataConfiguration: BedrockAgentRuntimeClientTypes.MetadataConfigurationForReranking? = nil,
+            modelConfiguration: BedrockAgentRuntimeClientTypes.VectorSearchBedrockRerankingModelConfiguration? = nil,
+            numberOfRerankedResults: Swift.Int? = nil
+        ) {
+            self.metadataConfiguration = metadataConfiguration
+            self.modelConfiguration = modelConfiguration
+            self.numberOfRerankedResults = numberOfRerankedResults
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    public enum VectorSearchRerankingConfigurationType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case bedrockRerankingModel
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [VectorSearchRerankingConfigurationType] {
+            return [
+                .bedrockRerankingModel
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .bedrockRerankingModel: return "BEDROCK_RERANKING_MODEL"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains configurations for reranking the retrieved results.
+    public struct VectorSearchRerankingConfiguration: Swift.Sendable {
+        /// Contains configurations for an Amazon Bedrock reranker model.
+        public var bedrockRerankingConfiguration: BedrockAgentRuntimeClientTypes.VectorSearchBedrockRerankingConfiguration?
+        /// The type of reranker model.
+        /// This member is required.
+        public var type: BedrockAgentRuntimeClientTypes.VectorSearchRerankingConfigurationType?
+
+        public init(
+            bedrockRerankingConfiguration: BedrockAgentRuntimeClientTypes.VectorSearchBedrockRerankingConfiguration? = nil,
+            type: BedrockAgentRuntimeClientTypes.VectorSearchRerankingConfigurationType? = nil
+        ) {
+            self.bedrockRerankingConfiguration = bedrockRerankingConfiguration
+            self.type = type
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Configurations for streaming.
+    public struct StreamingConfigurations: Swift.Sendable {
+        /// The guardrail interval to apply as response is generated. By default, the guardrail interval is set to 50 characters. If a larger interval is specified, the response will be generated in larger chunks with fewer ApplyGuardrail calls. The following examples show the response generated for Hello, I am an agent input string. Example response in chunks: Interval set to 3 characters 'Hel', 'lo, ','I am', ' an', ' Age', 'nt' Each chunk has at least 3 characters except for the last chunk Example response in chunks: Interval set to 20 or more characters Hello, I am an Agent
+        public var applyGuardrailInterval: Swift.Int?
+        /// Specifies whether to enable streaming for the final response. This is set to false by default.
+        public var streamFinalResponse: Swift.Bool
+
+        public init(
+            applyGuardrailInterval: Swift.Int? = nil,
+            streamFinalResponse: Swift.Bool = false
+        ) {
+            self.applyGuardrailInterval = applyGuardrailInterval
+            self.streamFinalResponse = streamFinalResponse
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains information about where the text with a citation begins and ends in the generated output. This data type is used in the following API operations:
+    ///
+    /// * [RetrieveAndGenerate response](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_RetrieveAndGenerate.html#API_agent-runtime_RetrieveAndGenerate_ResponseSyntax) – in the span field
+    ///
+    /// * [InvokeAgent response](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_InvokeAgent.html#API_agent-runtime_InvokeAgent_ResponseSyntax) – in the span field
+    public struct Span: Swift.Sendable {
+        /// Where the text with a citation ends in the generated output.
+        public var end: Swift.Int?
+        /// Where the text with a citation starts in the generated output.
+        public var start: Swift.Int?
+
+        public init(
+            end: Swift.Int? = nil,
+            start: Swift.Int? = nil
+        ) {
+            self.end = end
+            self.start = start
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains the part of the generated text that contains a citation, alongside where it begins and ends. This data type is used in the following API operations:
+    ///
+    /// * [RetrieveAndGenerate response](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_RetrieveAndGenerate.html#API_agent-runtime_RetrieveAndGenerate_ResponseSyntax) – in the textResponsePart field
+    ///
+    /// * [InvokeAgent response](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_InvokeAgent.html#API_agent-runtime_InvokeAgent_ResponseSyntax) – in the textResponsePart field
+    public struct TextResponsePart: Swift.Sendable {
+        /// Contains information about where the text with a citation begins and ends in the generated output.
+        public var span: BedrockAgentRuntimeClientTypes.Span?
+        /// The part of the generated text that contains a citation.
+        public var text: Swift.String?
+
+        public init(
+            span: BedrockAgentRuntimeClientTypes.Span? = nil,
+            text: Swift.String? = nil
+        ) {
+            self.span = span
+            self.text = text
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.TextResponsePart: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains metadata about a part of the generated response that is accompanied by a citation. This data type is used in the following API operations:
+    ///
+    /// * [InvokeAgent response](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_InvokeAgent.html#API_agent-runtime_InvokeAgent_ResponseSyntax) – in the generatedResponsePart field
+    ///
+    /// * [RetrieveAndGenerate response](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_RetrieveAndGenerate.html#API_agent-runtime_RetrieveAndGenerate_ResponseSyntax) – in the generatedResponsePart field
+    public struct GeneratedResponsePart: Swift.Sendable {
+        /// Contains metadata about a textual part of the generated response that is accompanied by a citation.
+        public var textResponsePart: BedrockAgentRuntimeClientTypes.TextResponsePart?
+
+        public init(
+            textResponsePart: BedrockAgentRuntimeClientTypes.TextResponsePart? = nil
+        ) {
+            self.textResponsePart = textResponsePart
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.GeneratedResponsePart: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "GeneratedResponsePart(textResponsePart: \"CONTENT_REDACTED\")"}
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// An object containing a segment of the generated response that is based on a source in the knowledge base, alongside information about the source. This data type is used in the following API operations:
+    ///
+    /// * [InvokeAgent response](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_InvokeAgent.html#API_agent-runtime_InvokeAgent_ResponseSyntax) – in the citations field
+    ///
+    /// * [RetrieveAndGenerate response](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_RetrieveAndGenerate.html#API_agent-runtime_RetrieveAndGenerate_ResponseSyntax) – in the citations field
+    public struct Citation: Swift.Sendable {
+        /// Contains the generated response and metadata
+        public var generatedResponsePart: BedrockAgentRuntimeClientTypes.GeneratedResponsePart?
+        /// Contains metadata about the sources cited for the generated response.
+        public var retrievedReferences: [BedrockAgentRuntimeClientTypes.RetrievedReference]?
+
+        public init(
+            generatedResponsePart: BedrockAgentRuntimeClientTypes.GeneratedResponsePart? = nil,
+            retrievedReferences: [BedrockAgentRuntimeClientTypes.RetrievedReference]? = nil
+        ) {
+            self.generatedResponsePart = generatedResponsePart
+            self.retrievedReferences = retrievedReferences
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains citations for a part of an agent response.
+    public struct Attribution: Swift.Sendable {
+        /// A list of citations and related information for a part of an agent response.
+        public var citations: [BedrockAgentRuntimeClientTypes.Citation]?
+
+        public init(
+            citations: [BedrockAgentRuntimeClientTypes.Citation]? = nil
+        ) {
+            self.citations = citations
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains a part of an agent response and citations for it.
+    public struct PayloadPart: Swift.Sendable {
+        /// Contains citations for a part of an agent response.
+        public var attribution: BedrockAgentRuntimeClientTypes.Attribution?
+        /// A part of the agent response in bytes.
+        public var bytes: Foundation.Data?
+
+        public init(
+            attribution: BedrockAgentRuntimeClientTypes.Attribution? = nil,
+            bytes: Foundation.Data? = nil
+        ) {
+            self.attribution = attribution
+            self.bytes = bytes
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.PayloadPart: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains details of the response from code interpreter.
+    public struct OutputFile: Swift.Sendable {
+        /// The byte count of files that contains response from code interpreter.
+        public var bytes: Foundation.Data?
+        /// The name of the file containing response from code interpreter.
+        public var name: Swift.String?
+        /// The type of file that contains response from the code interpreter.
+        public var type: Swift.String?
+
+        public init(
+            bytes: Foundation.Data? = nil,
+            name: Swift.String? = nil,
+            type: Swift.String? = nil
+        ) {
+            self.bytes = bytes
+            self.name = name
+            self.type = type
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.OutputFile: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains intermediate response for code interpreter if any files have been generated.
+    public struct FilePart: Swift.Sendable {
+        /// Files containing intermediate response for the user.
+        public var files: [BedrockAgentRuntimeClientTypes.OutputFile]?
+
+        public init(
+            files: [BedrockAgentRuntimeClientTypes.OutputFile]? = nil
+        ) {
+            self.files = files
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FilePart: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "FilePart(files: \"CONTENT_REDACTED\")"}
 }
 
 extension BedrockAgentRuntimeClientTypes {
@@ -3535,11 +8536,454 @@ public struct InvokeAgentOutput: Swift.Sendable {
         contentType: Swift.String? = nil,
         memoryId: Swift.String? = nil,
         sessionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.completion = completion
         self.contentType = contentType
         self.memoryId = memoryId
+        self.sessionId = sessionId
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Settings for a model called with [InvokeInlineAgent].
+    public struct InlineBedrockModelConfigurations: Swift.Sendable {
+        /// The latency configuration for the model.
+        public var performanceConfig: BedrockAgentRuntimeClientTypes.PerformanceConfiguration?
+
+        public init(
+            performanceConfig: BedrockAgentRuntimeClientTypes.PerformanceConfiguration? = nil
+        ) {
+            self.performanceConfig = performanceConfig
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    public enum RelayConversationHistory: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case toCollaborator
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RelayConversationHistory] {
+            return [
+                .disabled,
+                .toCollaborator
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "DISABLED"
+            case .toCollaborator: return "TO_COLLABORATOR"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Settings of an inline collaborator agent.
+    public struct CollaboratorConfiguration: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the inline collaborator agent.
+        public var agentAliasArn: Swift.String?
+        /// Instructions that tell the inline collaborator agent what it should do and how it should interact with users.
+        /// This member is required.
+        public var collaboratorInstruction: Swift.String?
+        /// Name of the inline collaborator agent which must be the same name as specified for agentName.
+        /// This member is required.
+        public var collaboratorName: Swift.String?
+        /// A relay conversation history for the inline collaborator agent.
+        public var relayConversationHistory: BedrockAgentRuntimeClientTypes.RelayConversationHistory?
+
+        public init(
+            agentAliasArn: Swift.String? = nil,
+            collaboratorInstruction: Swift.String? = nil,
+            collaboratorName: Swift.String? = nil,
+            relayConversationHistory: BedrockAgentRuntimeClientTypes.RelayConversationHistory? = nil
+        ) {
+            self.agentAliasArn = agentAliasArn
+            self.collaboratorInstruction = collaboratorInstruction
+            self.collaboratorName = collaboratorName
+            self.relayConversationHistory = relayConversationHistory
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.CollaboratorConfiguration: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CollaboratorConfiguration(agentAliasArn: \(Swift.String(describing: agentAliasArn)), relayConversationHistory: \(Swift.String(describing: relayConversationHistory)), collaboratorInstruction: \"CONTENT_REDACTED\", collaboratorName: \"CONTENT_REDACTED\")"}
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// The configuration details for the guardrail.
+    public struct GuardrailConfigurationWithArn: Swift.Sendable {
+        /// The unique identifier for the guardrail.
+        /// This member is required.
+        public var guardrailIdentifier: Swift.String?
+        /// The version of the guardrail.
+        /// This member is required.
+        public var guardrailVersion: Swift.String?
+
+        public init(
+            guardrailIdentifier: Swift.String? = nil,
+            guardrailVersion: Swift.String? = nil
+        ) {
+            self.guardrailIdentifier = guardrailIdentifier
+            self.guardrailVersion = guardrailVersion
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    public enum PromptState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case disabled
+        case enabled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PromptState] {
+            return [
+                .disabled,
+                .enabled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .disabled: return "DISABLED"
+            case .enabled: return "ENABLED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains configurations to override a prompt template in one part of an agent sequence. For more information, see [Advanced prompts](https://docs.aws.amazon.com/bedrock/latest/userguide/advanced-prompts.html).
+    public struct PromptConfiguration: Swift.Sendable {
+        /// If the Converse or ConverseStream operations support the model, additionalModelRequestFields contains additional inference parameters, beyond the base set of inference parameters in the inferenceConfiguration field. For more information, see Inference request parameters and response fields for foundation models in the Amazon Bedrock user guide.
+        public var additionalModelRequestFields: Smithy.Document?
+        /// Defines the prompt template with which to replace the default prompt template. You can use placeholder variables in the base prompt template to customize the prompt. For more information, see [Prompt template placeholder variables](https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-placeholders.html). For more information, see [Configure the prompt templates](https://docs.aws.amazon.com/bedrock/latest/userguide/advanced-prompts-configure.html).
+        public var basePromptTemplate: Swift.String?
+        /// The foundation model to use.
+        public var foundationModel: Swift.String?
+        /// Contains inference parameters to use when the agent invokes a foundation model in the part of the agent sequence defined by the promptType. For more information, see [Inference parameters for foundation models](https://docs.aws.amazon.com/bedrock/latest/userguide/model-parameters.html).
+        public var inferenceConfiguration: BedrockAgentRuntimeClientTypes.InferenceConfiguration?
+        /// Specifies whether to override the default parser Lambda function when parsing the raw foundation model output in the part of the agent sequence defined by the promptType. If you set the field as OVERRIDDEN, the overrideLambda field in the [PromptOverrideConfiguration](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent_PromptOverrideConfiguration.html) must be specified with the ARN of a Lambda function.
+        public var parserMode: BedrockAgentRuntimeClientTypes.CreationMode?
+        /// Specifies whether to override the default prompt template for this promptType. Set this value to OVERRIDDEN to use the prompt that you provide in the basePromptTemplate. If you leave it as DEFAULT, the agent uses a default prompt template.
+        public var promptCreationMode: BedrockAgentRuntimeClientTypes.CreationMode?
+        /// Specifies whether to allow the inline agent to carry out the step specified in the promptType. If you set this value to DISABLED, the agent skips that step. The default state for each promptType is as follows.
+        ///
+        /// * PRE_PROCESSING – ENABLED
+        ///
+        /// * ORCHESTRATION – ENABLED
+        ///
+        /// * KNOWLEDGE_BASE_RESPONSE_GENERATION – ENABLED
+        ///
+        /// * POST_PROCESSING – DISABLED
+        public var promptState: BedrockAgentRuntimeClientTypes.PromptState?
+        /// The step in the agent sequence that this prompt configuration applies to.
+        public var promptType: BedrockAgentRuntimeClientTypes.PromptType?
+
+        public init(
+            additionalModelRequestFields: Smithy.Document? = nil,
+            basePromptTemplate: Swift.String? = nil,
+            foundationModel: Swift.String? = nil,
+            inferenceConfiguration: BedrockAgentRuntimeClientTypes.InferenceConfiguration? = nil,
+            parserMode: BedrockAgentRuntimeClientTypes.CreationMode? = nil,
+            promptCreationMode: BedrockAgentRuntimeClientTypes.CreationMode? = nil,
+            promptState: BedrockAgentRuntimeClientTypes.PromptState? = nil,
+            promptType: BedrockAgentRuntimeClientTypes.PromptType? = nil
+        ) {
+            self.additionalModelRequestFields = additionalModelRequestFields
+            self.basePromptTemplate = basePromptTemplate
+            self.foundationModel = foundationModel
+            self.inferenceConfiguration = inferenceConfiguration
+            self.parserMode = parserMode
+            self.promptCreationMode = promptCreationMode
+            self.promptState = promptState
+            self.promptType = promptType
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.PromptConfiguration: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "PromptConfiguration(additionalModelRequestFields: \(Swift.String(describing: additionalModelRequestFields)), foundationModel: \(Swift.String(describing: foundationModel)), inferenceConfiguration: \(Swift.String(describing: inferenceConfiguration)), parserMode: \(Swift.String(describing: parserMode)), promptCreationMode: \(Swift.String(describing: promptCreationMode)), promptState: \(Swift.String(describing: promptState)), promptType: \(Swift.String(describing: promptType)), basePromptTemplate: \"CONTENT_REDACTED\")"}
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains configurations to override prompts in different parts of an agent sequence. For more information, see [Advanced prompts](https://docs.aws.amazon.com/bedrock/latest/userguide/advanced-prompts.html).
+    public struct PromptOverrideConfiguration: Swift.Sendable {
+        /// The ARN of the Lambda function to use when parsing the raw foundation model output in parts of the agent sequence. If you specify this field, at least one of the promptConfigurations must contain a parserMode value that is set to OVERRIDDEN. For more information, see [Parser Lambda function in Amazon Bedrock Agents](https://docs.aws.amazon.com/bedrock/latest/userguide/lambda-parser.html).
+        public var overrideLambda: Swift.String?
+        /// Contains configurations to override a prompt template in one part of an agent sequence. For more information, see [Advanced prompts](https://docs.aws.amazon.com/bedrock/latest/userguide/advanced-prompts.html).
+        /// This member is required.
+        public var promptConfigurations: [BedrockAgentRuntimeClientTypes.PromptConfiguration]?
+
+        public init(
+            overrideLambda: Swift.String? = nil,
+            promptConfigurations: [BedrockAgentRuntimeClientTypes.PromptConfiguration]? = nil
+        ) {
+            self.overrideLambda = overrideLambda
+            self.promptConfigurations = promptConfigurations
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.PromptOverrideConfiguration: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// The structure of the executor invoking the actions in custom orchestration.
+    public enum OrchestrationExecutor: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the Lambda function containing the business logic that is carried out upon invoking the action.
+        case lambda(Swift.String)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains details of the custom orchestration configured for the agent.
+    public struct CustomOrchestration: Swift.Sendable {
+        /// The structure of the executor invoking the actions in custom orchestration.
+        public var executor: BedrockAgentRuntimeClientTypes.OrchestrationExecutor?
+
+        public init(
+            executor: BedrockAgentRuntimeClientTypes.OrchestrationExecutor? = nil
+        ) {
+            self.executor = executor
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains parameters that specify various attributes that persist across a session or prompt. You can define session state attributes as key-value pairs when writing a [Lambda function](https://docs.aws.amazon.com/bedrock/latest/userguide/agents-lambda.html) for an action group or pass them when making an InvokeInlineAgent request. Use session state attributes to control and provide conversational context for your inline agent and to help customize your agent's behavior. For more information, see [Control session context](https://docs.aws.amazon.com/bedrock/latest/userguide/agents-session-state.html)
+    public struct InlineSessionState: Swift.Sendable {
+        /// Contains the conversation history that persist across sessions.
+        public var conversationHistory: BedrockAgentRuntimeClientTypes.ConversationHistory?
+        /// Contains information about the files used by code interpreter.
+        public var files: [BedrockAgentRuntimeClientTypes.InputFile]?
+        /// The identifier of the invocation of an action. This value must match the invocationId returned in the InvokeInlineAgent response for the action whose results are provided in the returnControlInvocationResults field. For more information, see [Return control to the agent developer](https://docs.aws.amazon.com/bedrock/latest/userguide/agents-returncontrol.html).
+        public var invocationId: Swift.String?
+        /// Contains attributes that persist across a session and the values of those attributes.
+        public var promptSessionAttributes: [Swift.String: Swift.String]?
+        /// Contains information about the results from the action group invocation. For more information, see [Return control to the agent developer](https://docs.aws.amazon.com/bedrock/latest/userguide/agents-returncontrol.html). If you include this field in the sessionState field, the inputText field will be ignored.
+        public var returnControlInvocationResults: [BedrockAgentRuntimeClientTypes.InvocationResultMember]?
+        /// Contains attributes that persist across a session and the values of those attributes.
+        public var sessionAttributes: [Swift.String: Swift.String]?
+
+        public init(
+            conversationHistory: BedrockAgentRuntimeClientTypes.ConversationHistory? = nil,
+            files: [BedrockAgentRuntimeClientTypes.InputFile]? = nil,
+            invocationId: Swift.String? = nil,
+            promptSessionAttributes: [Swift.String: Swift.String]? = nil,
+            returnControlInvocationResults: [BedrockAgentRuntimeClientTypes.InvocationResultMember]? = nil,
+            sessionAttributes: [Swift.String: Swift.String]? = nil
+        ) {
+            self.conversationHistory = conversationHistory
+            self.files = files
+            self.invocationId = invocationId
+            self.promptSessionAttributes = promptSessionAttributes
+            self.returnControlInvocationResults = returnControlInvocationResults
+            self.sessionAttributes = sessionAttributes
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    public enum OrchestrationType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case customOrchestration
+        case `default`
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [OrchestrationType] {
+            return [
+                .customOrchestration,
+                .default
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .customOrchestration: return "CUSTOM_ORCHESTRATION"
+            case .default: return "DEFAULT"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains a part of an agent response and citations for it.
+    public struct InlineAgentPayloadPart: Swift.Sendable {
+        /// Contains citations for a part of an agent response.
+        public var attribution: BedrockAgentRuntimeClientTypes.Attribution?
+        /// A part of the agent response in bytes.
+        public var bytes: Foundation.Data?
+
+        public init(
+            attribution: BedrockAgentRuntimeClientTypes.Attribution? = nil,
+            bytes: Foundation.Data? = nil
+        ) {
+            self.attribution = attribution
+            self.bytes = bytes
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.InlineAgentPayloadPart: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains intermediate response for code interpreter if any files have been generated.
+    public struct InlineAgentFilePart: Swift.Sendable {
+        /// Files containing intermediate response for the user.
+        public var files: [BedrockAgentRuntimeClientTypes.OutputFile]?
+
+        public init(
+            files: [BedrockAgentRuntimeClientTypes.OutputFile]? = nil
+        ) {
+            self.files = files
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.InlineAgentFilePart: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "InlineAgentFilePart(files: \"CONTENT_REDACTED\")"}
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains information to return from the action group that the agent has predicted to invoke. This data type is used in the [InvokeAgent response](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_InvokeAgent.html#API_agent-runtime_InvokeAgent_ResponseSyntax) API operation.
+    public struct InlineAgentReturnControlPayload: Swift.Sendable {
+        /// The identifier of the action group invocation.
+        public var invocationId: Swift.String?
+        /// A list of objects that contain information about the parameters and inputs that need to be sent into the API operation or function, based on what the agent determines from its session with the user.
+        public var invocationInputs: [BedrockAgentRuntimeClientTypes.InvocationInputMember]?
+
+        public init(
+            invocationId: Swift.String? = nil,
+            invocationInputs: [BedrockAgentRuntimeClientTypes.InvocationInputMember]? = nil
+        ) {
+            self.invocationId = invocationId
+            self.invocationInputs = invocationInputs
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.InlineAgentReturnControlPayload: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains information about the agent and session, alongside the agent's reasoning process and results from calling API actions and querying knowledge bases and metadata about the trace. You can use the trace to understand how the agent arrived at the response it provided the customer. For more information, see [Trace enablement](https://docs.aws.amazon.com/bedrock/latest/userguide/agents-test.html#trace-enablement).
+    public struct InlineAgentTracePart: Swift.Sendable {
+        /// The caller chain for the trace part.
+        public var callerChain: [BedrockAgentRuntimeClientTypes.Caller]?
+        /// The collaborator name for the trace part.
+        public var collaboratorName: Swift.String?
+        /// The time that trace occurred.
+        public var eventTime: Foundation.Date?
+        /// The unique identifier of the session with the agent.
+        public var sessionId: Swift.String?
+        /// Contains one part of the agent's reasoning process and results from calling API actions and querying knowledge bases. You can use the trace to understand how the agent arrived at the response it provided the customer. For more information, see [Trace enablement](https://docs.aws.amazon.com/bedrock/latest/userguide/agents-test.html#trace-enablement).
+        public var trace: BedrockAgentRuntimeClientTypes.Trace?
+
+        public init(
+            callerChain: [BedrockAgentRuntimeClientTypes.Caller]? = nil,
+            collaboratorName: Swift.String? = nil,
+            eventTime: Foundation.Date? = nil,
+            sessionId: Swift.String? = nil,
+            trace: BedrockAgentRuntimeClientTypes.Trace? = nil
+        ) {
+            self.callerChain = callerChain
+            self.collaboratorName = collaboratorName
+            self.eventTime = eventTime
+            self.sessionId = sessionId
+            self.trace = trace
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.InlineAgentTracePart: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// The response from invoking the agent and associated citations and trace information.
+    public enum InlineAgentResponseStream: Swift.Sendable {
+        /// Contains a part of an agent response and citations for it.
+        case chunk(BedrockAgentRuntimeClientTypes.InlineAgentPayloadPart)
+        /// Contains information about the agent and session, alongside the agent's reasoning process and results from calling actions and querying knowledge bases and metadata about the trace. You can use the trace to understand how the agent arrived at the response it provided the customer. For more information, see [Trace events](https://docs.aws.amazon.com/bedrock/latest/userguide/trace-events.html).
+        case trace(BedrockAgentRuntimeClientTypes.InlineAgentTracePart)
+        /// Contains the parameters and information that the agent elicited from the customer to carry out an action. This information is returned to the system and can be used in your own setup for fulfilling the action.
+        case returncontrol(BedrockAgentRuntimeClientTypes.InlineAgentReturnControlPayload)
+        /// Contains intermediate response for code interpreter if any files have been generated.
+        case files(BedrockAgentRuntimeClientTypes.InlineAgentFilePart)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+public struct InvokeInlineAgentOutput: Swift.Sendable {
+    /// The inline agent's response to the user prompt.
+    /// This member is required.
+    public var completion: AsyncThrowingStream<BedrockAgentRuntimeClientTypes.InlineAgentResponseStream, Swift.Error>?
+    /// The MIME type of the input data in the request. The default value is application/json.
+    /// This member is required.
+    public var contentType: Swift.String?
+    /// The unique identifier of the session with the agent.
+    /// This member is required.
+    public var sessionId: Swift.String?
+
+    public init(
+        completion: AsyncThrowingStream<BedrockAgentRuntimeClientTypes.InlineAgentResponseStream, Swift.Error>? = nil,
+        contentType: Swift.String? = nil,
+        sessionId: Swift.String? = nil
+    ) {
+        self.completion = completion
+        self.contentType = contentType
         self.sessionId = sessionId
     }
 }
@@ -3553,16 +8997,19 @@ public struct DeleteAgentMemoryInput: Swift.Sendable {
     public var agentId: Swift.String?
     /// The unique identifier of the memory.
     public var memoryId: Swift.String?
+    /// The unique session identifier of the memory.
+    public var sessionId: Swift.String?
 
     public init(
         agentAliasId: Swift.String? = nil,
         agentId: Swift.String? = nil,
-        memoryId: Swift.String? = nil
-    )
-    {
+        memoryId: Swift.String? = nil,
+        sessionId: Swift.String? = nil
+    ) {
         self.agentAliasId = agentAliasId
         self.agentId = agentId
         self.memoryId = memoryId
+        self.sessionId = sessionId
     }
 }
 
@@ -3622,8 +9069,7 @@ public struct GetAgentMemoryInput: Swift.Sendable {
         memoryId: Swift.String? = nil,
         memoryType: BedrockAgentRuntimeClientTypes.MemoryType? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.agentAliasId = agentAliasId
         self.agentId = agentId
         self.maxItems = maxItems
@@ -3654,8 +9100,7 @@ extension BedrockAgentRuntimeClientTypes {
             sessionId: Swift.String? = nil,
             sessionStartTime: Foundation.Date? = nil,
             summaryText: Swift.String? = nil
-        )
-        {
+        ) {
             self.memoryId = memoryId
             self.sessionExpiryTime = sessionExpiryTime
             self.sessionId = sessionId
@@ -3684,10 +9129,484 @@ public struct GetAgentMemoryOutput: Swift.Sendable {
     public init(
         memoryContents: [BedrockAgentRuntimeClientTypes.Memory]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.memoryContents = memoryContents
         self.nextToken = nextToken
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains information about the text prompt to optimize.
+    public struct TextPrompt: Swift.Sendable {
+        /// The text in the text prompt to optimize.
+        /// This member is required.
+        public var text: Swift.String?
+
+        public init(
+            text: Swift.String? = nil
+        ) {
+            self.text = text
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.TextPrompt: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains information about the prompt to optimize.
+    public enum InputPrompt: Swift.Sendable {
+        /// Contains information about the text prompt to optimize.
+        case textprompt(BedrockAgentRuntimeClientTypes.TextPrompt)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+public struct OptimizePromptInput: Swift.Sendable {
+    /// Contains the prompt to optimize.
+    /// This member is required.
+    public var input: BedrockAgentRuntimeClientTypes.InputPrompt?
+    /// The unique identifier of the model that you want to optimize the prompt for.
+    /// This member is required.
+    public var targetModelId: Swift.String?
+
+    public init(
+        input: BedrockAgentRuntimeClientTypes.InputPrompt? = nil,
+        targetModelId: Swift.String? = nil
+    ) {
+        self.input = input
+        self.targetModelId = targetModelId
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// An event in which the prompt was analyzed in preparation for optimization.
+    public struct AnalyzePromptEvent: Swift.Sendable {
+        /// A message describing the analysis of the prompt.
+        public var message: Swift.String?
+
+        public init(
+            message: Swift.String? = nil
+        ) {
+            self.message = message
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.AnalyzePromptEvent: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains information about the optimized prompt.
+    public enum OptimizedPrompt: Swift.Sendable {
+        /// Contains information about the text in the prompt that was optimized.
+        case textprompt(BedrockAgentRuntimeClientTypes.TextPrompt)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// An event in which the prompt was optimized.
+    public struct OptimizedPromptEvent: Swift.Sendable {
+        /// Contains information about the optimized prompt.
+        public var optimizedPrompt: BedrockAgentRuntimeClientTypes.OptimizedPrompt?
+
+        public init(
+            optimizedPrompt: BedrockAgentRuntimeClientTypes.OptimizedPrompt? = nil
+        ) {
+            self.optimizedPrompt = optimizedPrompt
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.OptimizedPromptEvent: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// The stream containing events in the prompt optimization process.
+    public enum OptimizedPromptStream: Swift.Sendable {
+        /// An event in which the prompt was optimized.
+        case optimizedpromptevent(BedrockAgentRuntimeClientTypes.OptimizedPromptEvent)
+        /// An event in which the prompt was analyzed in preparation for optimization.
+        case analyzepromptevent(BedrockAgentRuntimeClientTypes.AnalyzePromptEvent)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+public struct OptimizePromptOutput: Swift.Sendable {
+    /// The prompt after being optimized for the task.
+    /// This member is required.
+    public var optimizedPrompt: AsyncThrowingStream<BedrockAgentRuntimeClientTypes.OptimizedPromptStream, Swift.Error>?
+
+    public init(
+        optimizedPrompt: AsyncThrowingStream<BedrockAgentRuntimeClientTypes.OptimizedPromptStream, Swift.Error>? = nil
+    ) {
+        self.optimizedPrompt = optimizedPrompt
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains information about a text document to rerank.
+    public struct RerankTextDocument: Swift.Sendable {
+        /// The text of the document.
+        public var text: Swift.String?
+
+        public init(
+            text: Swift.String? = nil
+        ) {
+            self.text = text
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.RerankTextDocument: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    public enum RerankQueryContentType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case text
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RerankQueryContentType] {
+            return [
+                .text
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .text: return "TEXT"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains information about a query to submit to the reranker model.
+    public struct RerankQuery: Swift.Sendable {
+        /// Contains information about a text query.
+        /// This member is required.
+        public var textQuery: BedrockAgentRuntimeClientTypes.RerankTextDocument?
+        /// The type of the query.
+        /// This member is required.
+        public var type: BedrockAgentRuntimeClientTypes.RerankQueryContentType?
+
+        public init(
+            textQuery: BedrockAgentRuntimeClientTypes.RerankTextDocument? = nil,
+            type: BedrockAgentRuntimeClientTypes.RerankQueryContentType? = nil
+        ) {
+            self.textQuery = textQuery
+            self.type = type
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.RerankQuery: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains configurations for a reranker model.
+    public struct BedrockRerankingModelConfiguration: Swift.Sendable {
+        /// A JSON object whose keys are request fields for the model and whose values are values for those fields.
+        public var additionalModelRequestFields: [Swift.String: Smithy.Document]?
+        /// The ARN of the reranker model.
+        /// This member is required.
+        public var modelArn: Swift.String?
+
+        public init(
+            additionalModelRequestFields: [Swift.String: Smithy.Document]? = nil,
+            modelArn: Swift.String? = nil
+        ) {
+            self.additionalModelRequestFields = additionalModelRequestFields
+            self.modelArn = modelArn
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains configurations for an Amazon Bedrock reranker model.
+    public struct BedrockRerankingConfiguration: Swift.Sendable {
+        /// Contains configurations for a reranker model.
+        /// This member is required.
+        public var modelConfiguration: BedrockAgentRuntimeClientTypes.BedrockRerankingModelConfiguration?
+        /// The number of results to return after reranking.
+        public var numberOfResults: Swift.Int?
+
+        public init(
+            modelConfiguration: BedrockAgentRuntimeClientTypes.BedrockRerankingModelConfiguration? = nil,
+            numberOfResults: Swift.Int? = nil
+        ) {
+            self.modelConfiguration = modelConfiguration
+            self.numberOfResults = numberOfResults
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    public enum RerankingConfigurationType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case bedrockRerankingModel
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RerankingConfigurationType] {
+            return [
+                .bedrockRerankingModel
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .bedrockRerankingModel: return "BEDROCK_RERANKING_MODEL"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains configurations for reranking.
+    public struct RerankingConfiguration: Swift.Sendable {
+        /// Contains configurations for an Amazon Bedrock reranker.
+        /// This member is required.
+        public var bedrockRerankingConfiguration: BedrockAgentRuntimeClientTypes.BedrockRerankingConfiguration?
+        /// The type of reranker that the configurations apply to.
+        /// This member is required.
+        public var type: BedrockAgentRuntimeClientTypes.RerankingConfigurationType?
+
+        public init(
+            bedrockRerankingConfiguration: BedrockAgentRuntimeClientTypes.BedrockRerankingConfiguration? = nil,
+            type: BedrockAgentRuntimeClientTypes.RerankingConfigurationType? = nil
+        ) {
+            self.bedrockRerankingConfiguration = bedrockRerankingConfiguration
+            self.type = type
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    public enum RerankDocumentType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case json
+        case text
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RerankDocumentType] {
+            return [
+                .json,
+                .text
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .json: return "JSON"
+            case .text: return "TEXT"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains information about a document to rerank. Choose the type to define and include the field that corresponds to the type.
+    public struct RerankDocument: Swift.Sendable {
+        /// Contains a JSON document to rerank.
+        public var jsonDocument: Smithy.Document?
+        /// Contains information about a text document to rerank.
+        public var textDocument: BedrockAgentRuntimeClientTypes.RerankTextDocument?
+        /// The type of document to rerank.
+        /// This member is required.
+        public var type: BedrockAgentRuntimeClientTypes.RerankDocumentType?
+
+        public init(
+            jsonDocument: Smithy.Document? = nil,
+            textDocument: BedrockAgentRuntimeClientTypes.RerankTextDocument? = nil,
+            type: BedrockAgentRuntimeClientTypes.RerankDocumentType? = nil
+        ) {
+            self.jsonDocument = jsonDocument
+            self.textDocument = textDocument
+            self.type = type
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.RerankDocument: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    public enum RerankSourceType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case inline
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [RerankSourceType] {
+            return [
+                .inline
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .inline: return "INLINE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains information about a source for reranking.
+    public struct RerankSource: Swift.Sendable {
+        /// Contains an inline definition of a source for reranking.
+        /// This member is required.
+        public var inlineDocumentSource: BedrockAgentRuntimeClientTypes.RerankDocument?
+        /// The type of the source.
+        /// This member is required.
+        public var type: BedrockAgentRuntimeClientTypes.RerankSourceType?
+
+        public init(
+            inlineDocumentSource: BedrockAgentRuntimeClientTypes.RerankDocument? = nil,
+            type: BedrockAgentRuntimeClientTypes.RerankSourceType? = nil
+        ) {
+            self.inlineDocumentSource = inlineDocumentSource
+            self.type = type
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.RerankSource: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+public struct RerankInput: Swift.Sendable {
+    /// If the total number of results was greater than could fit in a response, a token is returned in the nextToken field. You can enter that token in this field to return the next batch of results.
+    public var nextToken: Swift.String?
+    /// An array of objects, each of which contains information about a query to submit to the reranker model.
+    /// This member is required.
+    public var queries: [BedrockAgentRuntimeClientTypes.RerankQuery]?
+    /// Contains configurations for reranking.
+    /// This member is required.
+    public var rerankingConfiguration: BedrockAgentRuntimeClientTypes.RerankingConfiguration?
+    /// An array of objects, each of which contains information about the sources to rerank.
+    /// This member is required.
+    public var sources: [BedrockAgentRuntimeClientTypes.RerankSource]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        queries: [BedrockAgentRuntimeClientTypes.RerankQuery]? = nil,
+        rerankingConfiguration: BedrockAgentRuntimeClientTypes.RerankingConfiguration? = nil,
+        sources: [BedrockAgentRuntimeClientTypes.RerankSource]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.queries = queries
+        self.rerankingConfiguration = rerankingConfiguration
+        self.sources = sources
+    }
+}
+
+extension RerankInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RerankInput(nextToken: \(Swift.String(describing: nextToken)), rerankingConfiguration: \(Swift.String(describing: rerankingConfiguration)), queries: \"CONTENT_REDACTED\", sources: \"CONTENT_REDACTED\")"}
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains information about a document that was reranked.
+    public struct RerankResult: Swift.Sendable {
+        /// Contains information about the document.
+        public var document: BedrockAgentRuntimeClientTypes.RerankDocument?
+        /// The original index of the document from the input sources array.
+        /// This member is required.
+        public var index: Swift.Int?
+        /// The relevance score of the document.
+        /// This member is required.
+        public var relevanceScore: Swift.Float?
+
+        public init(
+            document: BedrockAgentRuntimeClientTypes.RerankDocument? = nil,
+            index: Swift.Int? = nil,
+            relevanceScore: Swift.Float? = nil
+        ) {
+            self.document = document
+            self.index = index
+            self.relevanceScore = relevanceScore
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.RerankResult: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RerankResult(index: \(Swift.String(describing: index)), relevanceScore: \(Swift.String(describing: relevanceScore)), document: \"CONTENT_REDACTED\")"}
+}
+
+public struct RerankOutput: Swift.Sendable {
+    /// If the total number of results is greater than can fit in the response, use this token in the nextToken field when making another request to return the next batch of results.
+    public var nextToken: Swift.String?
+    /// An array of objects, each of which contains information about the results of reranking.
+    /// This member is required.
+    public var results: [BedrockAgentRuntimeClientTypes.RerankResult]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        results: [BedrockAgentRuntimeClientTypes.RerankResult]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.results = results
     }
 }
 
@@ -3697,14 +9616,13 @@ extension BedrockAgentRuntimeClientTypes {
     ///
     /// * [RetrieveAndGenerate request](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_RetrieveAndGenerate.html#API_agent-runtime_RetrieveAndGenerate_RequestSyntax) – in the input field
     public struct RetrieveAndGenerateInput: Swift.Sendable {
-        /// The query made to the knowledge base.
+        /// The query made to the knowledge base, in characters.
         /// This member is required.
         public var text: Swift.String?
 
         public init(
             text: Swift.String? = nil
-        )
-        {
+        ) {
             self.text = text
         }
     }
@@ -3730,8 +9648,7 @@ extension BedrockAgentRuntimeClientTypes {
         public init(
             guardrailId: Swift.String? = nil,
             guardrailVersion: Swift.String? = nil
-        )
-        {
+        ) {
             self.guardrailId = guardrailId
             self.guardrailVersion = guardrailVersion
         }
@@ -3756,8 +9673,7 @@ extension BedrockAgentRuntimeClientTypes {
             stopSequences: [Swift.String]? = nil,
             temperature: Swift.Float? = nil,
             topp: Swift.Float? = nil
-        )
-        {
+        ) {
             self.maxTokens = maxTokens
             self.stopSequences = stopSequences
             self.temperature = temperature
@@ -3775,8 +9691,7 @@ extension BedrockAgentRuntimeClientTypes {
 
         public init(
             textInferenceConfig: BedrockAgentRuntimeClientTypes.TextInferenceConfig? = nil
-        )
-        {
+        ) {
             self.textInferenceConfig = textInferenceConfig
         }
     }
@@ -3792,13 +9707,12 @@ extension BedrockAgentRuntimeClientTypes {
         ///
         /// * [Knowledge base prompt templates](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-test-config.html#kb-test-config-sysprompt)
         ///
-        /// * [Use XML tags with Anthropic Claude models](https://docs.anthropic.com/claude/docs/use-xml-tags)
+        /// * [Use XML tags with Anthropic Claude models](https://docs.claude.com/en/docs/build-with-claude/prompt-engineering/use-xml-tags)
         public var textPromptTemplate: Swift.String?
 
         public init(
             textPromptTemplate: Swift.String? = nil
-        )
-        {
+        ) {
             self.textPromptTemplate = textPromptTemplate
         }
     }
@@ -3819,6 +9733,8 @@ extension BedrockAgentRuntimeClientTypes {
         public var guardrailConfiguration: BedrockAgentRuntimeClientTypes.GuardrailConfiguration?
         /// Configuration settings for inference when using RetrieveAndGenerate to generate responses while using an external source.
         public var inferenceConfig: BedrockAgentRuntimeClientTypes.InferenceConfig?
+        /// The latency configuration for the model.
+        public var performanceConfig: BedrockAgentRuntimeClientTypes.PerformanceConfiguration?
         /// Contain the textPromptTemplate string for the external source wrapper object.
         public var promptTemplate: BedrockAgentRuntimeClientTypes.PromptTemplate?
 
@@ -3826,12 +9742,13 @@ extension BedrockAgentRuntimeClientTypes {
             additionalModelRequestFields: [Swift.String: Smithy.Document]? = nil,
             guardrailConfiguration: BedrockAgentRuntimeClientTypes.GuardrailConfiguration? = nil,
             inferenceConfig: BedrockAgentRuntimeClientTypes.InferenceConfig? = nil,
+            performanceConfig: BedrockAgentRuntimeClientTypes.PerformanceConfiguration? = nil,
             promptTemplate: BedrockAgentRuntimeClientTypes.PromptTemplate? = nil
-        )
-        {
+        ) {
             self.additionalModelRequestFields = additionalModelRequestFields
             self.guardrailConfiguration = guardrailConfiguration
             self.inferenceConfig = inferenceConfig
+            self.performanceConfig = performanceConfig
             self.promptTemplate = promptTemplate
         }
     }
@@ -3855,8 +9772,7 @@ extension BedrockAgentRuntimeClientTypes {
             contentType: Swift.String? = nil,
             data: Foundation.Data? = nil,
             identifier: Swift.String? = nil
-        )
-        {
+        ) {
             self.contentType = contentType
             self.data = data
             self.identifier = identifier
@@ -3879,8 +9795,7 @@ extension BedrockAgentRuntimeClientTypes {
 
         public init(
             uri: Swift.String? = nil
-        )
-        {
+        ) {
             self.uri = uri
         }
     }
@@ -3931,8 +9846,7 @@ extension BedrockAgentRuntimeClientTypes {
             byteContent: BedrockAgentRuntimeClientTypes.ByteContentDoc? = nil,
             s3Location: BedrockAgentRuntimeClientTypes.S3ObjectDoc? = nil,
             sourceType: BedrockAgentRuntimeClientTypes.ExternalSourceType? = nil
-        )
-        {
+        ) {
             self.byteContent = byteContent
             self.s3Location = s3Location
             self.sourceType = sourceType
@@ -3957,8 +9871,7 @@ extension BedrockAgentRuntimeClientTypes {
             generationConfiguration: BedrockAgentRuntimeClientTypes.ExternalSourcesGenerationConfiguration? = nil,
             modelArn: Swift.String? = nil,
             sources: [BedrockAgentRuntimeClientTypes.ExternalSource]? = nil
-        )
-        {
+        ) {
             self.generationConfiguration = generationConfiguration
             self.modelArn = modelArn
             self.sources = sources
@@ -3978,6 +9891,8 @@ extension BedrockAgentRuntimeClientTypes {
         public var guardrailConfiguration: BedrockAgentRuntimeClientTypes.GuardrailConfiguration?
         /// Configuration settings for inference when using RetrieveAndGenerate to generate responses while using a knowledge base as a source.
         public var inferenceConfig: BedrockAgentRuntimeClientTypes.InferenceConfig?
+        /// The latency configuration for the model.
+        public var performanceConfig: BedrockAgentRuntimeClientTypes.PerformanceConfiguration?
         /// Contains the template for the prompt that's sent to the model for response generation. Generation prompts must include the $search_results$ variable. For more information, see [Use placeholder variables](https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-placeholders.html) in the user guide.
         public var promptTemplate: BedrockAgentRuntimeClientTypes.PromptTemplate?
 
@@ -3985,12 +9900,13 @@ extension BedrockAgentRuntimeClientTypes {
             additionalModelRequestFields: [Swift.String: Smithy.Document]? = nil,
             guardrailConfiguration: BedrockAgentRuntimeClientTypes.GuardrailConfiguration? = nil,
             inferenceConfig: BedrockAgentRuntimeClientTypes.InferenceConfig? = nil,
+            performanceConfig: BedrockAgentRuntimeClientTypes.PerformanceConfiguration? = nil,
             promptTemplate: BedrockAgentRuntimeClientTypes.PromptTemplate? = nil
-        )
-        {
+        ) {
             self.additionalModelRequestFields = additionalModelRequestFields
             self.guardrailConfiguration = guardrailConfiguration
             self.inferenceConfig = inferenceConfig
+            self.performanceConfig = performanceConfig
             self.promptTemplate = promptTemplate
         }
     }
@@ -4032,8 +9948,7 @@ extension BedrockAgentRuntimeClientTypes {
 
         public init(
             type: BedrockAgentRuntimeClientTypes.QueryTransformationType? = nil
-        )
-        {
+        ) {
             self.type = type
         }
     }
@@ -4047,6 +9962,8 @@ extension BedrockAgentRuntimeClientTypes {
         public var additionalModelRequestFields: [Swift.String: Smithy.Document]?
         /// Configuration settings for inference when using RetrieveAndGenerate to generate responses while using a knowledge base as a source.
         public var inferenceConfig: BedrockAgentRuntimeClientTypes.InferenceConfig?
+        /// The latency configuration for the model.
+        public var performanceConfig: BedrockAgentRuntimeClientTypes.PerformanceConfiguration?
         /// Contains the template for the prompt that's sent to the model. Orchestration prompts must include the $conversation_history$ and $output_format_instructions$ variables. For more information, see [Use placeholder variables](https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-placeholders.html) in the user guide.
         public var promptTemplate: BedrockAgentRuntimeClientTypes.PromptTemplate?
         /// To split up the prompt and retrieve multiple sources, set the transformation type to QUERY_DECOMPOSITION.
@@ -4055,12 +9972,13 @@ extension BedrockAgentRuntimeClientTypes {
         public init(
             additionalModelRequestFields: [Swift.String: Smithy.Document]? = nil,
             inferenceConfig: BedrockAgentRuntimeClientTypes.InferenceConfig? = nil,
+            performanceConfig: BedrockAgentRuntimeClientTypes.PerformanceConfiguration? = nil,
             promptTemplate: BedrockAgentRuntimeClientTypes.PromptTemplate? = nil,
             queryTransformationConfiguration: BedrockAgentRuntimeClientTypes.QueryTransformationConfiguration? = nil
-        )
-        {
+        ) {
             self.additionalModelRequestFields = additionalModelRequestFields
             self.inferenceConfig = inferenceConfig
+            self.performanceConfig = performanceConfig
             self.promptTemplate = promptTemplate
             self.queryTransformationConfiguration = queryTransformationConfiguration
         }
@@ -4108,8 +10026,7 @@ extension BedrockAgentRuntimeClientTypes {
 
         public init(
             kmsKeyArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.kmsKeyArn = kmsKeyArn
         }
     }
@@ -4156,8 +10073,7 @@ extension BedrockAgentRuntimeClientTypes {
 
         public init(
             text: Swift.String? = nil
-        )
-        {
+        ) {
             self.text = text
         }
     }
@@ -4186,8 +10102,7 @@ public struct RetrieveAndGenerateOutput: Swift.Sendable {
         guardrailAction: BedrockAgentRuntimeClientTypes.GuadrailAction? = nil,
         output: BedrockAgentRuntimeClientTypes.RetrieveAndGenerateOutput? = nil,
         sessionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.citations = citations
         self.guardrailAction = guardrailAction
         self.output = output
@@ -4202,19 +10117,209 @@ extension RetrieveAndGenerateOutput: Swift.CustomDebugStringConvertible {
 
 extension BedrockAgentRuntimeClientTypes {
 
-    /// Contains the query made to the knowledge base. This data type is used in the following API operations:
-    ///
-    /// * [Retrieve request](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_Retrieve.html#API_agent-runtime_Retrieve_RequestSyntax) – in the retrievalQuery field
-    public struct KnowledgeBaseQuery: Swift.Sendable {
-        /// The text of the query made to the knowledge base.
+    /// A citation event.
+    public struct CitationEvent: Swift.Sendable {
+        /// The citation.
+        @available(*, deprecated, message: "Citation is deprecated. Please use GeneratedResponsePart and RetrievedReferences for citation event. API deprecated since 2024-12-17")
+        public var citation: BedrockAgentRuntimeClientTypes.Citation?
+        /// The generated response to the citation event.
+        public var generatedResponsePart: BedrockAgentRuntimeClientTypes.GeneratedResponsePart?
+        /// The retrieved references of the citation event.
+        public var retrievedReferences: [BedrockAgentRuntimeClientTypes.RetrievedReference]?
+
+        public init(
+            citation: BedrockAgentRuntimeClientTypes.Citation? = nil,
+            generatedResponsePart: BedrockAgentRuntimeClientTypes.GeneratedResponsePart? = nil,
+            retrievedReferences: [BedrockAgentRuntimeClientTypes.RetrievedReference]? = nil
+        ) {
+            self.citation = citation
+            self.generatedResponsePart = generatedResponsePart
+            self.retrievedReferences = retrievedReferences
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// A guardrail event.
+    public struct GuardrailEvent: Swift.Sendable {
+        /// The guardrail action.
+        public var action: BedrockAgentRuntimeClientTypes.GuadrailAction?
+
+        public init(
+            action: BedrockAgentRuntimeClientTypes.GuadrailAction? = nil
+        ) {
+            self.action = action
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// A retrieve and generate output event.
+    public struct RetrieveAndGenerateOutputEvent: Swift.Sendable {
+        /// A text response.
         /// This member is required.
         public var text: Swift.String?
 
         public init(
             text: Swift.String? = nil
-        )
-        {
+        ) {
             self.text = text
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.RetrieveAndGenerateOutputEvent: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// A retrieve and generate stream response output.
+    public enum RetrieveAndGenerateStreamResponseOutput: Swift.Sendable {
+        /// An output event.
+        case output(BedrockAgentRuntimeClientTypes.RetrieveAndGenerateOutputEvent)
+        /// A citation event.
+        case citation(BedrockAgentRuntimeClientTypes.CitationEvent)
+        /// A guardrail event.
+        case guardrail(BedrockAgentRuntimeClientTypes.GuardrailEvent)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+public struct RetrieveAndGenerateStreamOutput: Swift.Sendable {
+    /// The session ID.
+    /// This member is required.
+    public var sessionId: Swift.String?
+    /// A stream of events from the model.
+    /// This member is required.
+    public var stream: AsyncThrowingStream<BedrockAgentRuntimeClientTypes.RetrieveAndGenerateStreamResponseOutput, Swift.Error>?
+
+    public init(
+        sessionId: Swift.String? = nil,
+        stream: AsyncThrowingStream<BedrockAgentRuntimeClientTypes.RetrieveAndGenerateStreamResponseOutput, Swift.Error>? = nil
+    ) {
+        self.sessionId = sessionId
+        self.stream = stream
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    public enum InputImageFormat: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case gif
+        case jpeg
+        case png
+        case webp
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [InputImageFormat] {
+            return [
+                .gif,
+                .jpeg,
+                .png,
+                .webp
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .gif: return "gif"
+            case .jpeg: return "jpeg"
+            case .png: return "png"
+            case .webp: return "webp"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains the image data for multimodal knowledge base queries, including format and content. This data type is used in the following API operations:
+    ///
+    /// * [Retrieve request](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_Retrieve.html#API_agent-runtime_Retrieve_RequestSyntax) – in the image field
+    public struct InputImage: Swift.Sendable {
+        /// The format of the input image. Supported formats include png, gif, jpeg, and webp.
+        /// This member is required.
+        public var format: BedrockAgentRuntimeClientTypes.InputImageFormat?
+        /// The base64-encoded image data for inline image content. Maximum size is 5MB.
+        /// This member is required.
+        public var inlineContent: Foundation.Data?
+
+        public init(
+            format: BedrockAgentRuntimeClientTypes.InputImageFormat? = nil,
+            inlineContent: Foundation.Data? = nil
+        ) {
+            self.format = format
+            self.inlineContent = inlineContent
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.InputImage: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "InputImage(format: \(Swift.String(describing: format)), inlineContent: \"CONTENT_REDACTED\")"}
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    public enum KnowledgeBaseQueryType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case image
+        case text
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [KnowledgeBaseQueryType] {
+            return [
+                .image,
+                .text
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .image: return "IMAGE"
+            case .text: return "TEXT"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains the query made to the knowledge base. This data type is used in the following API operations:
+    ///
+    /// * [Retrieve request](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_Retrieve.html#API_agent-runtime_Retrieve_RequestSyntax) – in the retrievalQuery field
+    public struct KnowledgeBaseQuery: Swift.Sendable {
+        /// An image to include in the knowledge base query for multimodal retrieval.
+        public var image: BedrockAgentRuntimeClientTypes.InputImage?
+        /// The text of the query made to the knowledge base.
+        public var text: Swift.String?
+        /// The type of query being performed.
+        public var type: BedrockAgentRuntimeClientTypes.KnowledgeBaseQueryType?
+
+        public init(
+            image: BedrockAgentRuntimeClientTypes.InputImage? = nil,
+            text: Swift.String? = "",
+            type: BedrockAgentRuntimeClientTypes.KnowledgeBaseQueryType? = .text
+        ) {
+            self.image = image
+            self.text = text
+            self.type = type
         }
     }
 }
@@ -4231,9 +10336,11 @@ extension BedrockAgentRuntimeClientTypes {
     ///
     /// * [Retrieve response](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_Retrieve.html#API_agent-runtime_Retrieve_ResponseSyntax) – in the retrievalResults field
     public struct KnowledgeBaseRetrievalResult: Swift.Sendable {
-        /// Contains a chunk of text from a data source in the knowledge base.
+        /// Contains information about the content of the chunk.
         /// This member is required.
         public var content: BedrockAgentRuntimeClientTypes.RetrievalResultContent?
+        /// The unique identifier of the document. Use with GetDocumentContent to retrieve the full document.
+        public var documentId: Swift.String?
         /// Contains information about the location of the data source.
         public var location: BedrockAgentRuntimeClientTypes.RetrievalResultLocation?
         /// Contains metadata attributes and their values for the file in the data source. For more information, see [Metadata and filtering](https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-ds.html#kb-ds-metadata).
@@ -4243,12 +10350,13 @@ extension BedrockAgentRuntimeClientTypes {
 
         public init(
             content: BedrockAgentRuntimeClientTypes.RetrievalResultContent? = nil,
+            documentId: Swift.String? = nil,
             location: BedrockAgentRuntimeClientTypes.RetrievalResultLocation? = nil,
             metadata: [Swift.String: Smithy.Document]? = nil,
             score: Swift.Double? = nil
-        )
-        {
+        ) {
             self.content = content
+            self.documentId = documentId
             self.location = location
             self.metadata = metadata
             self.score = score
@@ -4258,10 +10366,12 @@ extension BedrockAgentRuntimeClientTypes {
 
 extension BedrockAgentRuntimeClientTypes.KnowledgeBaseRetrievalResult: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "KnowledgeBaseRetrievalResult(score: \(Swift.String(describing: score)), content: \"CONTENT_REDACTED\", location: \"CONTENT_REDACTED\", metadata: \"CONTENT_REDACTED\")"}
+        "KnowledgeBaseRetrievalResult(documentId: \(Swift.String(describing: documentId)), score: \(Swift.String(describing: score)), content: \"CONTENT_REDACTED\", location: \"CONTENT_REDACTED\", metadata: \"CONTENT_REDACTED\")"}
 }
 
 public struct RetrieveOutput: Swift.Sendable {
+    /// Specifies if there is a guardrail intervention in the response.
+    public var guardrailAction: BedrockAgentRuntimeClientTypes.GuadrailAction?
     /// If there are more results than can fit in the response, the response returns a nextToken. Use this token in the nextToken field of another request to retrieve the next batch of results.
     public var nextToken: Swift.String?
     /// A list of results from querying the knowledge base.
@@ -4269,10 +10379,11 @@ public struct RetrieveOutput: Swift.Sendable {
     public var retrievalResults: [BedrockAgentRuntimeClientTypes.KnowledgeBaseRetrievalResult]?
 
     public init(
+        guardrailAction: BedrockAgentRuntimeClientTypes.GuadrailAction? = nil,
         nextToken: Swift.String? = nil,
         retrievalResults: [BedrockAgentRuntimeClientTypes.KnowledgeBaseRetrievalResult]? = nil
-    )
-    {
+    ) {
+        self.guardrailAction = guardrailAction
         self.nextToken = nextToken
         self.retrievalResults = retrievalResults
     }
@@ -4280,7 +10391,764 @@ public struct RetrieveOutput: Swift.Sendable {
 
 extension RetrieveOutput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "RetrieveOutput(nextToken: \(Swift.String(describing: nextToken)), retrievalResults: \"CONTENT_REDACTED\")"}
+        "RetrieveOutput(guardrailAction: \(Swift.String(describing: guardrailAction)), nextToken: \(Swift.String(describing: nextToken)), retrievalResults: \"CONTENT_REDACTED\")"}
+}
+
+public struct CreateSessionInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the KMS key to use to encrypt the session data. The user or role creating the session must have permission to use the key. For more information, see [Amazon Bedrock session encryption](https://docs.aws.amazon.com/bedrock/latest/userguide/session-encryption.html).
+    public var encryptionKeyArn: Swift.String?
+    /// A map of key-value pairs containing attributes to be persisted across the session. For example, the user's ID, their language preference, and the type of device they are using.
+    public var sessionMetadata: [Swift.String: Swift.String]?
+    /// Specify the key-value pairs for the tags that you want to attach to the session.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        encryptionKeyArn: Swift.String? = nil,
+        sessionMetadata: [Swift.String: Swift.String]? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.encryptionKeyArn = encryptionKeyArn
+        self.sessionMetadata = sessionMetadata
+        self.tags = tags
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    public enum SessionStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case active
+        case ended
+        case expired
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SessionStatus] {
+            return [
+                .active,
+                .ended,
+                .expired
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "ACTIVE"
+            case .ended: return "ENDED"
+            case .expired: return "EXPIRED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct CreateSessionOutput: Swift.Sendable {
+    /// The timestamp for when the session was created.
+    /// This member is required.
+    public var createdAt: Foundation.Date?
+    /// The Amazon Resource Name (ARN) of the created session.
+    /// This member is required.
+    public var sessionArn: Swift.String?
+    /// The unique identifier for the session.
+    /// This member is required.
+    public var sessionId: Swift.String?
+    /// The current status of the session.
+    /// This member is required.
+    public var sessionStatus: BedrockAgentRuntimeClientTypes.SessionStatus?
+
+    public init(
+        createdAt: Foundation.Date? = nil,
+        sessionArn: Swift.String? = nil,
+        sessionId: Swift.String? = nil,
+        sessionStatus: BedrockAgentRuntimeClientTypes.SessionStatus? = nil
+    ) {
+        self.createdAt = createdAt
+        self.sessionArn = sessionArn
+        self.sessionId = sessionId
+        self.sessionStatus = sessionStatus
+    }
+}
+
+public struct DeleteSessionInput: Swift.Sendable {
+    /// The unique identifier for the session to be deleted. You can specify either the session's sessionId or its Amazon Resource Name (ARN).
+    /// This member is required.
+    public var sessionIdentifier: Swift.String?
+
+    public init(
+        sessionIdentifier: Swift.String? = nil
+    ) {
+        self.sessionIdentifier = sessionIdentifier
+    }
+}
+
+public struct DeleteSessionOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct EndSessionInput: Swift.Sendable {
+    /// The unique identifier for the session to end. You can specify either the session's sessionId or its Amazon Resource Name (ARN).
+    /// This member is required.
+    public var sessionIdentifier: Swift.String?
+
+    public init(
+        sessionIdentifier: Swift.String? = nil
+    ) {
+        self.sessionIdentifier = sessionIdentifier
+    }
+}
+
+public struct EndSessionOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the session you ended.
+    /// This member is required.
+    public var sessionArn: Swift.String?
+    /// The unique identifier of the session you ended.
+    /// This member is required.
+    public var sessionId: Swift.String?
+    /// The current status of the session you ended.
+    /// This member is required.
+    public var sessionStatus: BedrockAgentRuntimeClientTypes.SessionStatus?
+
+    public init(
+        sessionArn: Swift.String? = nil,
+        sessionId: Swift.String? = nil,
+        sessionStatus: BedrockAgentRuntimeClientTypes.SessionStatus? = nil
+    ) {
+        self.sessionArn = sessionArn
+        self.sessionId = sessionId
+        self.sessionStatus = sessionStatus
+    }
+}
+
+public struct GetSessionInput: Swift.Sendable {
+    /// A unique identifier for the session to retrieve. You can specify either the session's sessionId or its Amazon Resource Name (ARN).
+    /// This member is required.
+    public var sessionIdentifier: Swift.String?
+
+    public init(
+        sessionIdentifier: Swift.String? = nil
+    ) {
+        self.sessionIdentifier = sessionIdentifier
+    }
+}
+
+public struct GetSessionOutput: Swift.Sendable {
+    /// The timestamp for when the session was created.
+    /// This member is required.
+    public var createdAt: Foundation.Date?
+    /// The Amazon Resource Name (ARN) of the Key Management Service key used to encrypt the session data. For more information, see [Amazon Bedrock session encryption](https://docs.aws.amazon.com/bedrock/latest/userguide/session-encryption.html).
+    public var encryptionKeyArn: Swift.String?
+    /// The timestamp for when the session was last modified.
+    /// This member is required.
+    public var lastUpdatedAt: Foundation.Date?
+    /// The Amazon Resource Name (ARN) of the session.
+    /// This member is required.
+    public var sessionArn: Swift.String?
+    /// The unique identifier for the session in UUID format.
+    /// This member is required.
+    public var sessionId: Swift.String?
+    /// A map of key-value pairs containing attributes persisted across the session.
+    public var sessionMetadata: [Swift.String: Swift.String]?
+    /// The current status of the session.
+    /// This member is required.
+    public var sessionStatus: BedrockAgentRuntimeClientTypes.SessionStatus?
+
+    public init(
+        createdAt: Foundation.Date? = nil,
+        encryptionKeyArn: Swift.String? = nil,
+        lastUpdatedAt: Foundation.Date? = nil,
+        sessionArn: Swift.String? = nil,
+        sessionId: Swift.String? = nil,
+        sessionMetadata: [Swift.String: Swift.String]? = nil,
+        sessionStatus: BedrockAgentRuntimeClientTypes.SessionStatus? = nil
+    ) {
+        self.createdAt = createdAt
+        self.encryptionKeyArn = encryptionKeyArn
+        self.lastUpdatedAt = lastUpdatedAt
+        self.sessionArn = sessionArn
+        self.sessionId = sessionId
+        self.sessionMetadata = sessionMetadata
+        self.sessionStatus = sessionStatus
+    }
+}
+
+public struct CreateInvocationInput: Swift.Sendable {
+    /// A description for the interactions in the invocation. For example, "User asking about weather in Seattle".
+    public var description: Swift.String?
+    /// A unique identifier for the invocation in UUID format.
+    public var invocationId: Swift.String?
+    /// The unique identifier for the associated session for the invocation. You can specify either the session's sessionId or its Amazon Resource Name (ARN).
+    /// This member is required.
+    public var sessionIdentifier: Swift.String?
+
+    public init(
+        description: Swift.String? = nil,
+        invocationId: Swift.String? = nil,
+        sessionIdentifier: Swift.String? = nil
+    ) {
+        self.description = description
+        self.invocationId = invocationId
+        self.sessionIdentifier = sessionIdentifier
+    }
+}
+
+public struct CreateInvocationOutput: Swift.Sendable {
+    /// The timestamp for when the invocation was created.
+    /// This member is required.
+    public var createdAt: Foundation.Date?
+    /// The unique identifier for the invocation.
+    /// This member is required.
+    public var invocationId: Swift.String?
+    /// The unique identifier for the session associated with the invocation.
+    /// This member is required.
+    public var sessionId: Swift.String?
+
+    public init(
+        createdAt: Foundation.Date? = nil,
+        invocationId: Swift.String? = nil,
+        sessionId: Swift.String? = nil
+    ) {
+        self.createdAt = createdAt
+        self.invocationId = invocationId
+        self.sessionId = sessionId
+    }
+}
+
+public struct ListInvocationsInput: Swift.Sendable {
+    /// The maximum number of results to return in the response. If the total number of results is greater than this value, use the token returned in the response in the nextToken field when making another request to return the next batch of results.
+    public var maxResults: Swift.Int?
+    /// If the total number of results is greater than the maxResults value provided in the request, enter the token returned in the nextToken field in the response in this field to return the next batch of results.
+    public var nextToken: Swift.String?
+    /// The unique identifier for the session to list invocations for. You can specify either the session's sessionId or its Amazon Resource Name (ARN).
+    /// This member is required.
+    public var sessionIdentifier: Swift.String?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        sessionIdentifier: Swift.String? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.sessionIdentifier = sessionIdentifier
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains details about an invocation in a session. For more information about sessions, see [Store and retrieve conversation history and context with Amazon Bedrock sessions](https://docs.aws.amazon.com/bedrock/latest/userguide/sessions.html).
+    public struct InvocationSummary: Swift.Sendable {
+        /// The timestamp for when the invocation was created.
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// A unique identifier for the invocation in UUID format.
+        /// This member is required.
+        public var invocationId: Swift.String?
+        /// The unique identifier for the session associated with the invocation.
+        /// This member is required.
+        public var sessionId: Swift.String?
+
+        public init(
+            createdAt: Foundation.Date? = nil,
+            invocationId: Swift.String? = nil,
+            sessionId: Swift.String? = nil
+        ) {
+            self.createdAt = createdAt
+            self.invocationId = invocationId
+            self.sessionId = sessionId
+        }
+    }
+}
+
+public struct ListInvocationsOutput: Swift.Sendable {
+    /// A list of invocation summaries associated with the session.
+    /// This member is required.
+    public var invocationSummaries: [BedrockAgentRuntimeClientTypes.InvocationSummary]?
+    /// If the total number of results is greater than the maxResults value provided in the request, use this token when making another request in the nextToken field to return the next batch of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        invocationSummaries: [BedrockAgentRuntimeClientTypes.InvocationSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.invocationSummaries = invocationSummaries
+        self.nextToken = nextToken
+    }
+}
+
+public struct GetInvocationStepInput: Swift.Sendable {
+    /// The unique identifier for the invocation in UUID format.
+    /// This member is required.
+    public var invocationIdentifier: Swift.String?
+    /// The unique identifier (in UUID format) for the specific invocation step to retrieve.
+    /// This member is required.
+    public var invocationStepId: Swift.String?
+    /// The unique identifier for the invocation step's associated session. You can specify either the session's sessionId or its Amazon Resource Name (ARN).
+    /// This member is required.
+    public var sessionIdentifier: Swift.String?
+
+    public init(
+        invocationIdentifier: Swift.String? = nil,
+        invocationStepId: Swift.String? = nil,
+        sessionIdentifier: Swift.String? = nil
+    ) {
+        self.invocationIdentifier = invocationIdentifier
+        self.invocationStepId = invocationStepId
+        self.sessionIdentifier = sessionIdentifier
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    public enum ImageFormat: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case gif
+        case jpeg
+        case png
+        case webp
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ImageFormat] {
+            return [
+                .gif,
+                .jpeg,
+                .png,
+                .webp
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .gif: return "gif"
+            case .jpeg: return "jpeg"
+            case .png: return "png"
+            case .webp: return "webp"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Information about the Amazon S3 bucket where the image is stored.
+    public struct S3Location: Swift.Sendable {
+        /// The path to the Amazon S3 bucket where the image is stored.
+        /// This member is required.
+        public var uri: Swift.String?
+
+        public init(
+            uri: Swift.String? = nil
+        ) {
+            self.uri = uri
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// The source for an image.
+    public enum ImageSource: Swift.Sendable {
+        /// The raw image bytes for the image. If you use an Amazon Web Services SDK, you don't need to encode the image bytes in base64.
+        case bytes(Foundation.Data)
+        /// The path to the Amazon S3 bucket where the image is stored.
+        case s3location(BedrockAgentRuntimeClientTypes.S3Location)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Image content for an invocation step.
+    public struct ImageBlock: Swift.Sendable {
+        /// The format of the image.
+        /// This member is required.
+        public var format: BedrockAgentRuntimeClientTypes.ImageFormat?
+        /// The source for the image.
+        /// This member is required.
+        public var source: BedrockAgentRuntimeClientTypes.ImageSource?
+
+        public init(
+            format: BedrockAgentRuntimeClientTypes.ImageFormat? = nil,
+            source: BedrockAgentRuntimeClientTypes.ImageSource? = nil
+        ) {
+            self.format = format
+            self.source = source
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// A block of content that you pass to, or receive from, a Amazon Bedrock session in an invocation step. You pass the content to a session in the payLoad of the [PutInvocationStep](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_PutInvocationStep.html) API operation. You retrieve the content with the [GetInvocationStep](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_GetInvocationStep.html) API operation. For more information about sessions, see [Store and retrieve conversation history and context with Amazon Bedrock sessions](https://docs.aws.amazon.com/bedrock/latest/userguide/sessions.html).
+    public enum BedrockSessionContentBlock: Swift.Sendable {
+        /// The text in the invocation step.
+        case text(Swift.String)
+        /// The image in the invocation step.
+        case image(BedrockAgentRuntimeClientTypes.ImageBlock)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Payload content, such as text and images, for the invocation step.
+    public enum InvocationStepPayload: Swift.Sendable {
+        /// The content for the invocation step.
+        case contentblocks([BedrockAgentRuntimeClientTypes.BedrockSessionContentBlock])
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Stores fine-grained state checkpoints, including text and images, for each interaction in an invocation in a session. For more information about sessions, see [Store and retrieve conversation history and context with Amazon Bedrock sessions](https://docs.aws.amazon.com/bedrock/latest/userguide/sessions.html).
+    public struct InvocationStep: Swift.Sendable {
+        /// The unique identifier (in UUID format) for the invocation that includes the invocation step.
+        /// This member is required.
+        public var invocationId: Swift.String?
+        /// The unique identifier (in UUID format) for the invocation step.
+        /// This member is required.
+        public var invocationStepId: Swift.String?
+        /// The timestamp for when the invocation step was created.
+        /// This member is required.
+        public var invocationStepTime: Foundation.Date?
+        /// Payload content, such as text and images, for the invocation step.
+        /// This member is required.
+        public var payload: BedrockAgentRuntimeClientTypes.InvocationStepPayload?
+        /// The unique identifier of the session containing the invocation step.
+        /// This member is required.
+        public var sessionId: Swift.String?
+
+        public init(
+            invocationId: Swift.String? = nil,
+            invocationStepId: Swift.String? = nil,
+            invocationStepTime: Foundation.Date? = nil,
+            payload: BedrockAgentRuntimeClientTypes.InvocationStepPayload? = nil,
+            sessionId: Swift.String? = nil
+        ) {
+            self.invocationId = invocationId
+            self.invocationStepId = invocationStepId
+            self.invocationStepTime = invocationStepTime
+            self.payload = payload
+            self.sessionId = sessionId
+        }
+    }
+}
+
+public struct GetInvocationStepOutput: Swift.Sendable {
+    /// The complete details of the requested invocation step.
+    /// This member is required.
+    public var invocationStep: BedrockAgentRuntimeClientTypes.InvocationStep?
+
+    public init(
+        invocationStep: BedrockAgentRuntimeClientTypes.InvocationStep? = nil
+    ) {
+        self.invocationStep = invocationStep
+    }
+}
+
+public struct ListInvocationStepsInput: Swift.Sendable {
+    /// The unique identifier (in UUID format) for the invocation to list invocation steps for.
+    public var invocationIdentifier: Swift.String?
+    /// The maximum number of results to return in the response. If the total number of results is greater than this value, use the token returned in the response in the nextToken field when making another request to return the next batch of results.
+    public var maxResults: Swift.Int?
+    /// If the total number of results is greater than the maxResults value provided in the request, enter the token returned in the nextToken field in the response in this field to return the next batch of results.
+    public var nextToken: Swift.String?
+    /// The unique identifier for the session associated with the invocation steps. You can specify either the session's sessionId or its Amazon Resource Name (ARN).
+    /// This member is required.
+    public var sessionIdentifier: Swift.String?
+
+    public init(
+        invocationIdentifier: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        sessionIdentifier: Swift.String? = nil
+    ) {
+        self.invocationIdentifier = invocationIdentifier
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.sessionIdentifier = sessionIdentifier
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains details about an invocation step within an invocation in a session. For more information about sessions, see [Store and retrieve conversation history and context with Amazon Bedrock sessions](https://docs.aws.amazon.com/bedrock/latest/userguide/sessions.html).
+    public struct InvocationStepSummary: Swift.Sendable {
+        /// A unique identifier for the invocation in UUID format.
+        /// This member is required.
+        public var invocationId: Swift.String?
+        /// The unique identifier (in UUID format) for the invocation step.
+        /// This member is required.
+        public var invocationStepId: Swift.String?
+        /// The timestamp for when the invocation step was created.
+        /// This member is required.
+        public var invocationStepTime: Foundation.Date?
+        /// The unique identifier for the session associated with the invocation step.
+        /// This member is required.
+        public var sessionId: Swift.String?
+
+        public init(
+            invocationId: Swift.String? = nil,
+            invocationStepId: Swift.String? = nil,
+            invocationStepTime: Foundation.Date? = nil,
+            sessionId: Swift.String? = nil
+        ) {
+            self.invocationId = invocationId
+            self.invocationStepId = invocationStepId
+            self.invocationStepTime = invocationStepTime
+            self.sessionId = sessionId
+        }
+    }
+}
+
+public struct ListInvocationStepsOutput: Swift.Sendable {
+    /// A list of summaries for each invocation step associated with a session and if you specified it, an invocation within the session.
+    /// This member is required.
+    public var invocationStepSummaries: [BedrockAgentRuntimeClientTypes.InvocationStepSummary]?
+    /// If the total number of results is greater than the maxResults value provided in the request, use this token when making another request in the nextToken field to return the next batch of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        invocationStepSummaries: [BedrockAgentRuntimeClientTypes.InvocationStepSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.invocationStepSummaries = invocationStepSummaries
+        self.nextToken = nextToken
+    }
+}
+
+public struct PutInvocationStepInput: Swift.Sendable {
+    /// The unique identifier (in UUID format) of the invocation to add the invocation step to.
+    /// This member is required.
+    public var invocationIdentifier: Swift.String?
+    /// The unique identifier of the invocation step in UUID format.
+    public var invocationStepId: Swift.String?
+    /// The timestamp for when the invocation step occurred.
+    /// This member is required.
+    public var invocationStepTime: Foundation.Date?
+    /// The payload for the invocation step, including text and images for the interaction.
+    /// This member is required.
+    public var payload: BedrockAgentRuntimeClientTypes.InvocationStepPayload?
+    /// The unique identifier for the session to add the invocation step to. You can specify either the session's sessionId or its Amazon Resource Name (ARN).
+    /// This member is required.
+    public var sessionIdentifier: Swift.String?
+
+    public init(
+        invocationIdentifier: Swift.String? = nil,
+        invocationStepId: Swift.String? = nil,
+        invocationStepTime: Foundation.Date? = nil,
+        payload: BedrockAgentRuntimeClientTypes.InvocationStepPayload? = nil,
+        sessionIdentifier: Swift.String? = nil
+    ) {
+        self.invocationIdentifier = invocationIdentifier
+        self.invocationStepId = invocationStepId
+        self.invocationStepTime = invocationStepTime
+        self.payload = payload
+        self.sessionIdentifier = sessionIdentifier
+    }
+}
+
+public struct PutInvocationStepOutput: Swift.Sendable {
+    /// The unique identifier of the invocation step in UUID format.
+    /// This member is required.
+    public var invocationStepId: Swift.String?
+
+    public init(
+        invocationStepId: Swift.String? = nil
+    ) {
+        self.invocationStepId = invocationStepId
+    }
+}
+
+public struct ListSessionsInput: Swift.Sendable {
+    /// The maximum number of results to return in the response. If the total number of results is greater than this value, use the token returned in the response in the nextToken field when making another request to return the next batch of results.
+    public var maxResults: Swift.Int?
+    /// If the total number of results is greater than the maxResults value provided in the request, enter the token returned in the nextToken field in the response in this field to return the next batch of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Contains details about a session. For more information about sessions, see [Store and retrieve conversation history and context with Amazon Bedrock sessions](https://docs.aws.amazon.com/bedrock/latest/userguide/sessions.html).
+    public struct SessionSummary: Swift.Sendable {
+        /// The timestamp for when the session was created.
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// The timestamp for when the session was last modified.
+        /// This member is required.
+        public var lastUpdatedAt: Foundation.Date?
+        /// The Amazon Resource Name (ARN) of the session.
+        /// This member is required.
+        public var sessionArn: Swift.String?
+        /// The unique identifier for the session.
+        /// This member is required.
+        public var sessionId: Swift.String?
+        /// The current status of the session.
+        /// This member is required.
+        public var sessionStatus: BedrockAgentRuntimeClientTypes.SessionStatus?
+
+        public init(
+            createdAt: Foundation.Date? = nil,
+            lastUpdatedAt: Foundation.Date? = nil,
+            sessionArn: Swift.String? = nil,
+            sessionId: Swift.String? = nil,
+            sessionStatus: BedrockAgentRuntimeClientTypes.SessionStatus? = nil
+        ) {
+            self.createdAt = createdAt
+            self.lastUpdatedAt = lastUpdatedAt
+            self.sessionArn = sessionArn
+            self.sessionId = sessionId
+            self.sessionStatus = sessionStatus
+        }
+    }
+}
+
+public struct ListSessionsOutput: Swift.Sendable {
+    /// If the total number of results is greater than the maxResults value provided in the request, use this token when making another request in the nextToken field to return the next batch of results.
+    public var nextToken: Swift.String?
+    /// A list of summaries for each session in your Amazon Web Services account.
+    /// This member is required.
+    public var sessionSummaries: [BedrockAgentRuntimeClientTypes.SessionSummary]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        sessionSummaries: [BedrockAgentRuntimeClientTypes.SessionSummary]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.sessionSummaries = sessionSummaries
+    }
+}
+
+public struct UpdateSessionInput: Swift.Sendable {
+    /// The unique identifier of the session to modify. You can specify either the session's sessionId or its Amazon Resource Name (ARN).
+    /// This member is required.
+    public var sessionIdentifier: Swift.String?
+    /// A map of key-value pairs containing attributes to be persisted across the session. For example the user's ID, their language preference, and the type of device they are using.
+    public var sessionMetadata: [Swift.String: Swift.String]?
+
+    public init(
+        sessionIdentifier: Swift.String? = nil,
+        sessionMetadata: [Swift.String: Swift.String]? = nil
+    ) {
+        self.sessionIdentifier = sessionIdentifier
+        self.sessionMetadata = sessionMetadata
+    }
+}
+
+public struct UpdateSessionOutput: Swift.Sendable {
+    /// The timestamp for when the session was created.
+    /// This member is required.
+    public var createdAt: Foundation.Date?
+    /// The timestamp for when the session was last modified.
+    /// This member is required.
+    public var lastUpdatedAt: Foundation.Date?
+    /// The Amazon Resource Name (ARN) of the session that was updated.
+    /// This member is required.
+    public var sessionArn: Swift.String?
+    /// The unique identifier of the session you updated.
+    /// This member is required.
+    public var sessionId: Swift.String?
+    /// The status of the session you updated.
+    /// This member is required.
+    public var sessionStatus: BedrockAgentRuntimeClientTypes.SessionStatus?
+
+    public init(
+        createdAt: Foundation.Date? = nil,
+        lastUpdatedAt: Foundation.Date? = nil,
+        sessionArn: Swift.String? = nil,
+        sessionId: Swift.String? = nil,
+        sessionStatus: BedrockAgentRuntimeClientTypes.SessionStatus? = nil
+    ) {
+        self.createdAt = createdAt
+        self.lastUpdatedAt = lastUpdatedAt
+        self.sessionArn = sessionArn
+        self.sessionId = sessionId
+        self.sessionStatus = sessionStatus
+    }
+}
+
+public struct ListTagsForResourceInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the resource for which to list tags.
+    /// This member is required.
+    public var resourceArn: Swift.String?
+
+    public init(
+        resourceArn: Swift.String? = nil
+    ) {
+        self.resourceArn = resourceArn
+    }
+}
+
+public struct ListTagsForResourceOutput: Swift.Sendable {
+    /// The key-value pairs for the tags associated with the resource.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.tags = tags
+    }
+}
+
+public struct TagResourceInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the resource to tag.
+    /// This member is required.
+    public var resourceArn: Swift.String?
+    /// An object containing key-value pairs that define the tags to attach to the resource.
+    /// This member is required.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        resourceArn: Swift.String? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.resourceArn = resourceArn
+        self.tags = tags
+    }
+}
+
+public struct TagResourceOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct UntagResourceInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the resource from which to remove tags.
+    /// This member is required.
+    public var resourceArn: Swift.String?
+    /// A list of keys of the tags to remove from the resource.
+    /// This member is required.
+    public var tagKeys: [Swift.String]?
+
+    public init(
+        resourceArn: Swift.String? = nil,
+        tagKeys: [Swift.String]? = nil
+    ) {
+        self.resourceArn = resourceArn
+        self.tagKeys = tagKeys
+    }
+}
+
+public struct UntagResourceOutput: Swift.Sendable {
+
+    public init() { }
 }
 
 extension BedrockAgentRuntimeClientTypes {
@@ -4293,7 +11161,14 @@ extension BedrockAgentRuntimeClientTypes {
     public indirect enum RetrievalFilter: Swift.Sendable {
         /// Knowledge base data sources are returned if they contain a metadata attribute whose name matches the key and whose value matches the value in this object. The following example would return data sources with an animal attribute whose value is cat: "equals": { "key": "animal", "value": "cat" }
         case equals(BedrockAgentRuntimeClientTypes.FilterAttribute)
-        /// Knowledge base data sources that contain a metadata attribute whose name matches the key and whose value doesn't match the value in this object are returned. The following example would return data sources that don't contain an animal attribute whose value is cat. "notEquals": { "key": "animal", "value": "cat" }
+        /// Knowledge base data sources are returned when:
+        ///
+        /// * It contains a metadata attribute whose name matches the key and whose value doesn't match the value in this object.
+        ///
+        /// * The key is not present in the document.
+        ///
+        ///
+        /// The following example would return data sources that don't contain an animal attribute whose value is cat. "notEquals": { "key": "animal", "value": "cat" }
         case notequals(BedrockAgentRuntimeClientTypes.FilterAttribute)
         /// Knowledge base data sources are returned if they contain a metadata attribute whose name matches the key and whose value is greater than the value in this object. The following example would return data sources with an year attribute whose value is greater than 1989: "greaterThan": { "key": "year", "value": 1989 }
         case greaterthan(BedrockAgentRuntimeClientTypes.FilterAttribute)
@@ -4335,27 +11210,140 @@ extension BedrockAgentRuntimeClientTypes {
     public struct KnowledgeBaseVectorSearchConfiguration: Swift.Sendable {
         /// Specifies the filters to use on the metadata in the knowledge base data sources before returning results. For more information, see [Query configurations](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-test-config.html).
         public var filter: BedrockAgentRuntimeClientTypes.RetrievalFilter?
+        /// Settings for implicit filtering.
+        public var implicitFilterConfiguration: BedrockAgentRuntimeClientTypes.ImplicitFilterConfiguration?
         /// The number of source chunks to retrieve.
         public var numberOfResults: Swift.Int?
         /// By default, Amazon Bedrock decides a search strategy for you. If you're using an Amazon OpenSearch Serverless vector store that contains a filterable text field, you can specify whether to query the knowledge base with a HYBRID search using both vector embeddings and raw text, or SEMANTIC search using only vector embeddings. For other vector store configurations, only SEMANTIC search is available. For more information, see [Test a knowledge base](https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-test.html).
         public var overrideSearchType: BedrockAgentRuntimeClientTypes.SearchType?
+        /// Contains configurations for reranking the retrieved results. For more information, see [Improve the relevance of query responses with a reranker model](https://docs.aws.amazon.com/bedrock/latest/userguide/rerank.html).
+        public var rerankingConfiguration: BedrockAgentRuntimeClientTypes.VectorSearchRerankingConfiguration?
 
         public init(
             filter: BedrockAgentRuntimeClientTypes.RetrievalFilter? = nil,
+            implicitFilterConfiguration: BedrockAgentRuntimeClientTypes.ImplicitFilterConfiguration? = nil,
             numberOfResults: Swift.Int? = 5,
-            overrideSearchType: BedrockAgentRuntimeClientTypes.SearchType? = nil
-        )
-        {
+            overrideSearchType: BedrockAgentRuntimeClientTypes.SearchType? = nil,
+            rerankingConfiguration: BedrockAgentRuntimeClientTypes.VectorSearchRerankingConfiguration? = nil
+        ) {
             self.filter = filter
+            self.implicitFilterConfiguration = implicitFilterConfiguration
             self.numberOfResults = numberOfResults
             self.overrideSearchType = overrideSearchType
+            self.rerankingConfiguration = rerankingConfiguration
         }
     }
 }
 
 extension BedrockAgentRuntimeClientTypes.KnowledgeBaseVectorSearchConfiguration: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "KnowledgeBaseVectorSearchConfiguration(numberOfResults: \(Swift.String(describing: numberOfResults)), overrideSearchType: \(Swift.String(describing: overrideSearchType)), filter: \"CONTENT_REDACTED\")"}
+        "KnowledgeBaseVectorSearchConfiguration(implicitFilterConfiguration: \(Swift.String(describing: implicitFilterConfiguration)), numberOfResults: \(Swift.String(describing: numberOfResults)), overrideSearchType: \(Swift.String(describing: overrideSearchType)), rerankingConfiguration: \(Swift.String(describing: rerankingConfiguration)), filter: \"CONTENT_REDACTED\")"}
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Configuration for managed search in a knowledge base. Managed search automatically determines the best search strategy based on your data store configuration.
+    public struct ManagedSearchConfiguration: Swift.Sendable {
+        /// Filters the metadata of the retrieved results so that Amazon Bedrock returns only results that match the filter.
+        public var filter: BedrockAgentRuntimeClientTypes.RetrievalFilter?
+        /// The number of results to retrieve.
+        public var numberOfResults: Swift.Int?
+        /// Contains configurations for reranking the results retrieved from the managed search.
+        public var rerankingConfiguration: BedrockAgentRuntimeClientTypes.ManagedSearchRerankingConfiguration?
+        /// The type of reranking model to use when reranking results retrieved from the managed search. Use CUSTOM to specify a model, MANAGED to use the service default, or NONE to disable reranking.
+        public var rerankingModelType: BedrockAgentRuntimeClientTypes.RerankingModelType?
+
+        public init(
+            filter: BedrockAgentRuntimeClientTypes.RetrievalFilter? = nil,
+            numberOfResults: Swift.Int? = nil,
+            rerankingConfiguration: BedrockAgentRuntimeClientTypes.ManagedSearchRerankingConfiguration? = nil,
+            rerankingModelType: BedrockAgentRuntimeClientTypes.RerankingModelType? = nil
+        ) {
+            self.filter = filter
+            self.numberOfResults = numberOfResults
+            self.rerankingConfiguration = rerankingConfiguration
+            self.rerankingModelType = rerankingModelType
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.ManagedSearchConfiguration: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "ManagedSearchConfiguration(numberOfResults: \(Swift.String(describing: numberOfResults)), rerankingConfiguration: \(Swift.String(describing: rerankingConfiguration)), rerankingModelType: \(Swift.String(describing: rerankingModelType)), filter: \"CONTENT_REDACTED\")"}
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Overrides for retrieval behavior.
+    public struct RetrievalOverrides: Swift.Sendable {
+        /// A filter to apply to the retrieval results.
+        public var filter: BedrockAgentRuntimeClientTypes.RetrievalFilter?
+        /// The maximum number of results to return.
+        public var maxNumberOfResults: Swift.Int?
+
+        public init(
+            filter: BedrockAgentRuntimeClientTypes.RetrievalFilter? = nil,
+            maxNumberOfResults: Swift.Int? = nil
+        ) {
+            self.filter = filter
+            self.maxNumberOfResults = maxNumberOfResults
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.RetrievalOverrides: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RetrievalOverrides(maxNumberOfResults: \(Swift.String(describing: maxNumberOfResults)), filter: \"CONTENT_REDACTED\")"}
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Configuration for retrieving from a Bedrock knowledge base.
+    public struct KnowledgeBaseRetrieverConfiguration: Swift.Sendable {
+        /// The unique identifier of the knowledge base.
+        /// This member is required.
+        public var knowledgeBaseId: Swift.String?
+        /// Overrides for retrieval behavior such as filters and result limits.
+        public var retrievalOverrides: BedrockAgentRuntimeClientTypes.RetrievalOverrides?
+
+        public init(
+            knowledgeBaseId: Swift.String? = nil,
+            retrievalOverrides: BedrockAgentRuntimeClientTypes.RetrievalOverrides? = nil
+        ) {
+            self.knowledgeBaseId = knowledgeBaseId
+            self.retrievalOverrides = retrievalOverrides
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Configuration for a retriever, specified as a union of retriever types.
+    public indirect enum RetrieverConfiguration: Swift.Sendable {
+        /// Configuration for a knowledge base retriever.
+        case knowledgebase(BedrockAgentRuntimeClientTypes.KnowledgeBaseRetrieverConfiguration)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// A retriever used in agentic retrieval.
+    public struct AgenticRetriever: Swift.Sendable {
+        /// The configuration for this retriever.
+        /// This member is required.
+        public var configuration: BedrockAgentRuntimeClientTypes.RetrieverConfiguration?
+        /// A description of the retriever's purpose.
+        public var description: Swift.String?
+
+        public init(
+            configuration: BedrockAgentRuntimeClientTypes.RetrieverConfiguration? = nil,
+            description: Swift.String? = nil
+        ) {
+            self.configuration = configuration
+            self.description = description
+        }
+    }
 }
 
 extension BedrockAgentRuntimeClientTypes {
@@ -4366,17 +11354,101 @@ extension BedrockAgentRuntimeClientTypes {
     ///
     /// * [RetrieveAndGenerate request](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_RetrieveAndGenerate.html#API_agent-runtime_RetrieveAndGenerate_RequestSyntax) – in the retrievalConfiguration field
     public struct KnowledgeBaseRetrievalConfiguration: Swift.Sendable {
+        /// Contains configurations for managed search. For more information, see [Query configurations](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-test-config.html).
+        public var managedSearchConfiguration: BedrockAgentRuntimeClientTypes.ManagedSearchConfiguration?
         /// Contains details about how the results from the vector search should be returned. For more information, see [Query configurations](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-test-config.html).
-        /// This member is required.
         public var vectorSearchConfiguration: BedrockAgentRuntimeClientTypes.KnowledgeBaseVectorSearchConfiguration?
 
         public init(
+            managedSearchConfiguration: BedrockAgentRuntimeClientTypes.ManagedSearchConfiguration? = nil,
             vectorSearchConfiguration: BedrockAgentRuntimeClientTypes.KnowledgeBaseVectorSearchConfiguration? = nil
-        )
-        {
+        ) {
+            self.managedSearchConfiguration = managedSearchConfiguration
             self.vectorSearchConfiguration = vectorSearchConfiguration
         }
     }
+}
+
+/// Request structure for the agentic retrieve stream operation.
+public struct AgenticRetrieveStreamInput: Swift.Sendable {
+    /// Configuration settings for the agentic retrieval operation.
+    /// This member is required.
+    public var agenticRetrieveConfiguration: BedrockAgentRuntimeClientTypes.AgenticRetrieveConfiguration?
+    /// Whether to generate a response based on the retrieved results.
+    public var generateResponse: Swift.Bool?
+    /// The configuration for using an Amazon Bedrock AgentCore Memory resource with this retrieval.
+    public var memoryConfiguration: BedrockAgentRuntimeClientTypes.AgenticRetrieveMemoryConfiguration?
+    /// The list of messages for the agentic retrieval conversation.
+    /// This member is required.
+    public var messages: [BedrockAgentRuntimeClientTypes.AgenticRetrieveMessage]?
+    /// Opaque continuation token for paginated results.
+    public var nextToken: Swift.String?
+    /// Policy configuration for guardrails and content filtering.
+    public var policyConfiguration: BedrockAgentRuntimeClientTypes.AgenticRetrievePolicyConfiguration?
+    /// A retrieval instruction to apply to this request.
+    public var retrievalInstructionConfiguration: BedrockAgentRuntimeClientTypes.AgenticRetrieveInstructionConfiguration?
+    /// The list of retrievers to use for agentic retrieval.
+    /// This member is required.
+    public var retrievers: [BedrockAgentRuntimeClientTypes.AgenticRetriever]?
+    /// Contains information about the user making the request. This is used for access control filtering to ensure that retrieval results only include documents the user is authorized to access.
+    public var userContext: BedrockAgentRuntimeClientTypes.UserContext?
+
+    public init(
+        agenticRetrieveConfiguration: BedrockAgentRuntimeClientTypes.AgenticRetrieveConfiguration? = nil,
+        generateResponse: Swift.Bool? = nil,
+        memoryConfiguration: BedrockAgentRuntimeClientTypes.AgenticRetrieveMemoryConfiguration? = nil,
+        messages: [BedrockAgentRuntimeClientTypes.AgenticRetrieveMessage]? = nil,
+        nextToken: Swift.String? = nil,
+        policyConfiguration: BedrockAgentRuntimeClientTypes.AgenticRetrievePolicyConfiguration? = nil,
+        retrievalInstructionConfiguration: BedrockAgentRuntimeClientTypes.AgenticRetrieveInstructionConfiguration? = nil,
+        retrievers: [BedrockAgentRuntimeClientTypes.AgenticRetriever]? = nil,
+        userContext: BedrockAgentRuntimeClientTypes.UserContext? = nil
+    ) {
+        self.agenticRetrieveConfiguration = agenticRetrieveConfiguration
+        self.generateResponse = generateResponse
+        self.memoryConfiguration = memoryConfiguration
+        self.messages = messages
+        self.nextToken = nextToken
+        self.policyConfiguration = policyConfiguration
+        self.retrievalInstructionConfiguration = retrievalInstructionConfiguration
+        self.retrievers = retrievers
+        self.userContext = userContext
+    }
+}
+
+extension AgenticRetrieveStreamInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "AgenticRetrieveStreamInput(agenticRetrieveConfiguration: \(Swift.String(describing: agenticRetrieveConfiguration)), generateResponse: \(Swift.String(describing: generateResponse)), memoryConfiguration: \(Swift.String(describing: memoryConfiguration)), messages: \(Swift.String(describing: messages)), nextToken: \(Swift.String(describing: nextToken)), policyConfiguration: \(Swift.String(describing: policyConfiguration)), retrievalInstructionConfiguration: \(Swift.String(describing: retrievalInstructionConfiguration)), retrievers: \(Swift.String(describing: retrievers)), userContext: \"CONTENT_REDACTED\")"}
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
+    /// Details of the knowledge base associated withe inline agent.
+    public struct KnowledgeBase: Swift.Sendable {
+        /// The description of the knowledge base associated with the inline agent.
+        /// This member is required.
+        public var description: Swift.String?
+        /// The unique identifier for a knowledge base associated with the inline agent.
+        /// This member is required.
+        public var knowledgeBaseId: Swift.String?
+        /// The configurations to apply to the knowledge base during query. For more information, see [Query configurations](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-test-config.html).
+        public var retrievalConfiguration: BedrockAgentRuntimeClientTypes.KnowledgeBaseRetrievalConfiguration?
+
+        public init(
+            description: Swift.String? = nil,
+            knowledgeBaseId: Swift.String? = nil,
+            retrievalConfiguration: BedrockAgentRuntimeClientTypes.KnowledgeBaseRetrievalConfiguration? = nil
+        ) {
+            self.description = description
+            self.knowledgeBaseId = knowledgeBaseId
+            self.retrievalConfiguration = retrievalConfiguration
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.KnowledgeBase: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "KnowledgeBase(knowledgeBaseId: \(Swift.String(describing: knowledgeBaseId)), retrievalConfiguration: \(Swift.String(describing: retrievalConfiguration)), description: \"CONTENT_REDACTED\")"}
 }
 
 extension BedrockAgentRuntimeClientTypes {
@@ -4393,8 +11465,7 @@ extension BedrockAgentRuntimeClientTypes {
         public init(
             knowledgeBaseId: Swift.String? = nil,
             retrievalConfiguration: BedrockAgentRuntimeClientTypes.KnowledgeBaseRetrievalConfiguration? = nil
-        )
-        {
+        ) {
             self.knowledgeBaseId = knowledgeBaseId
             self.retrievalConfiguration = retrievalConfiguration
         }
@@ -4428,8 +11499,7 @@ extension BedrockAgentRuntimeClientTypes {
             modelArn: Swift.String? = nil,
             orchestrationConfiguration: BedrockAgentRuntimeClientTypes.OrchestrationConfiguration? = nil,
             retrievalConfiguration: BedrockAgentRuntimeClientTypes.KnowledgeBaseRetrievalConfiguration? = nil
-        )
-        {
+        ) {
             self.generationConfiguration = generationConfiguration
             self.knowledgeBaseId = knowledgeBaseId
             self.modelArn = modelArn
@@ -4440,6 +11510,8 @@ extension BedrockAgentRuntimeClientTypes {
 }
 
 public struct RetrieveInput: Swift.Sendable {
+    /// Guardrail settings.
+    public var guardrailConfiguration: BedrockAgentRuntimeClientTypes.GuardrailConfiguration?
     /// The unique identifier of the knowledge base to query.
     /// This member is required.
     public var knowledgeBaseId: Swift.String?
@@ -4450,24 +11522,29 @@ public struct RetrieveInput: Swift.Sendable {
     /// Contains the query to send the knowledge base.
     /// This member is required.
     public var retrievalQuery: BedrockAgentRuntimeClientTypes.KnowledgeBaseQuery?
+    /// Contains information about the user making the request. This is used for access control filtering to ensure that retrieval results only include documents the user is authorized to access.
+    public var userContext: BedrockAgentRuntimeClientTypes.UserContext?
 
     public init(
+        guardrailConfiguration: BedrockAgentRuntimeClientTypes.GuardrailConfiguration? = nil,
         knowledgeBaseId: Swift.String? = nil,
         nextToken: Swift.String? = nil,
         retrievalConfiguration: BedrockAgentRuntimeClientTypes.KnowledgeBaseRetrievalConfiguration? = nil,
-        retrievalQuery: BedrockAgentRuntimeClientTypes.KnowledgeBaseQuery? = nil
-    )
-    {
+        retrievalQuery: BedrockAgentRuntimeClientTypes.KnowledgeBaseQuery? = nil,
+        userContext: BedrockAgentRuntimeClientTypes.UserContext? = nil
+    ) {
+        self.guardrailConfiguration = guardrailConfiguration
         self.knowledgeBaseId = knowledgeBaseId
         self.nextToken = nextToken
         self.retrievalConfiguration = retrievalConfiguration
         self.retrievalQuery = retrievalQuery
+        self.userContext = userContext
     }
 }
 
 extension RetrieveInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "RetrieveInput(knowledgeBaseId: \(Swift.String(describing: knowledgeBaseId)), nextToken: \(Swift.String(describing: nextToken)), retrievalConfiguration: \(Swift.String(describing: retrievalConfiguration)), retrievalQuery: \"CONTENT_REDACTED\")"}
+        "RetrieveInput(guardrailConfiguration: \(Swift.String(describing: guardrailConfiguration)), knowledgeBaseId: \(Swift.String(describing: knowledgeBaseId)), nextToken: \(Swift.String(describing: nextToken)), retrievalConfiguration: \(Swift.String(describing: retrievalConfiguration)), retrievalQuery: \"CONTENT_REDACTED\", userContext: \"CONTENT_REDACTED\")"}
 }
 
 extension BedrockAgentRuntimeClientTypes {
@@ -4480,7 +11557,7 @@ extension BedrockAgentRuntimeClientTypes {
         public var externalSourcesConfiguration: BedrockAgentRuntimeClientTypes.ExternalSourcesRetrieveAndGenerateConfiguration?
         /// Contains details about the knowledge base for retrieving information and generating responses.
         public var knowledgeBaseConfiguration: BedrockAgentRuntimeClientTypes.KnowledgeBaseRetrieveAndGenerateConfiguration?
-        /// The type of resource that contains your data for retrieving information and generating responses. If you choose ot use EXTERNAL_SOURCES, then currently only Claude 3 Sonnet models for knowledge bases are supported.
+        /// The type of resource that contains your data for retrieving information and generating responses. If you choose to use EXTERNAL_SOURCES, then currently only Anthropic Claude 3 Sonnet models for knowledge bases are supported.
         /// This member is required.
         public var type: BedrockAgentRuntimeClientTypes.RetrieveAndGenerateType?
 
@@ -4488,8 +11565,7 @@ extension BedrockAgentRuntimeClientTypes {
             externalSourcesConfiguration: BedrockAgentRuntimeClientTypes.ExternalSourcesRetrieveAndGenerateConfiguration? = nil,
             knowledgeBaseConfiguration: BedrockAgentRuntimeClientTypes.KnowledgeBaseRetrieveAndGenerateConfiguration? = nil,
             type: BedrockAgentRuntimeClientTypes.RetrieveAndGenerateType? = nil
-        )
-        {
+        ) {
             self.externalSourcesConfiguration = externalSourcesConfiguration
             self.knowledgeBaseConfiguration = knowledgeBaseConfiguration
             self.type = type
@@ -4499,30 +11575,99 @@ extension BedrockAgentRuntimeClientTypes {
 
 extension BedrockAgentRuntimeClientTypes {
 
+    /// List of inline collaborators.
+    public struct Collaborator: Swift.Sendable {
+        /// List of action groups with each action group defining tasks the inline collaborator agent needs to carry out.
+        public var actionGroups: [BedrockAgentRuntimeClientTypes.AgentActionGroup]?
+        /// Defines how the inline supervisor agent handles information across multiple collaborator agents to coordinate a final response.
+        public var agentCollaboration: BedrockAgentRuntimeClientTypes.AgentCollaboration?
+        /// Name of the inline collaborator agent which must be the same name as specified for collaboratorName.
+        public var agentName: Swift.String?
+        /// Settings of the collaborator agent.
+        public var collaboratorConfigurations: [BedrockAgentRuntimeClientTypes.CollaboratorConfiguration]?
+        /// The Amazon Resource Name (ARN) of the AWS KMS key that encrypts the inline collaborator.
+        public var customerEncryptionKeyArn: Swift.String?
+        /// The foundation model used by the inline collaborator agent.
+        /// This member is required.
+        public var foundationModel: Swift.String?
+        /// Details of the guardwrail associated with the inline collaborator.
+        public var guardrailConfiguration: BedrockAgentRuntimeClientTypes.GuardrailConfigurationWithArn?
+        /// The number of seconds for which the Amazon Bedrock keeps information about the user's conversation with the inline collaborator agent. A user interaction remains active for the amount of time specified. If no conversation occurs during this time, the session expires and Amazon Bedrock deletes any data provided before the timeout.
+        public var idleSessionTTLInSeconds: Swift.Int?
+        /// Instruction that tell the inline collaborator agent what it should do and how it should interact with users.
+        /// This member is required.
+        public var instruction: Swift.String?
+        /// Knowledge base associated with the inline collaborator agent.
+        public var knowledgeBases: [BedrockAgentRuntimeClientTypes.KnowledgeBase]?
+        /// Contains configurations to override prompt templates in different parts of an inline collaborator sequence. For more information, see [Advanced prompts](https://docs.aws.amazon.com/bedrock/latest/userguide/advanced-prompts.html).
+        public var promptOverrideConfiguration: BedrockAgentRuntimeClientTypes.PromptOverrideConfiguration?
+
+        public init(
+            actionGroups: [BedrockAgentRuntimeClientTypes.AgentActionGroup]? = nil,
+            agentCollaboration: BedrockAgentRuntimeClientTypes.AgentCollaboration? = nil,
+            agentName: Swift.String? = nil,
+            collaboratorConfigurations: [BedrockAgentRuntimeClientTypes.CollaboratorConfiguration]? = nil,
+            customerEncryptionKeyArn: Swift.String? = nil,
+            foundationModel: Swift.String? = nil,
+            guardrailConfiguration: BedrockAgentRuntimeClientTypes.GuardrailConfigurationWithArn? = nil,
+            idleSessionTTLInSeconds: Swift.Int? = nil,
+            instruction: Swift.String? = nil,
+            knowledgeBases: [BedrockAgentRuntimeClientTypes.KnowledgeBase]? = nil,
+            promptOverrideConfiguration: BedrockAgentRuntimeClientTypes.PromptOverrideConfiguration? = nil
+        ) {
+            self.actionGroups = actionGroups
+            self.agentCollaboration = agentCollaboration
+            self.agentName = agentName
+            self.collaboratorConfigurations = collaboratorConfigurations
+            self.customerEncryptionKeyArn = customerEncryptionKeyArn
+            self.foundationModel = foundationModel
+            self.guardrailConfiguration = guardrailConfiguration
+            self.idleSessionTTLInSeconds = idleSessionTTLInSeconds
+            self.instruction = instruction
+            self.knowledgeBases = knowledgeBases
+            self.promptOverrideConfiguration = promptOverrideConfiguration
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.Collaborator: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "Collaborator(actionGroups: \(Swift.String(describing: actionGroups)), agentCollaboration: \(Swift.String(describing: agentCollaboration)), collaboratorConfigurations: \(Swift.String(describing: collaboratorConfigurations)), customerEncryptionKeyArn: \(Swift.String(describing: customerEncryptionKeyArn)), foundationModel: \(Swift.String(describing: foundationModel)), guardrailConfiguration: \(Swift.String(describing: guardrailConfiguration)), idleSessionTTLInSeconds: \(Swift.String(describing: idleSessionTTLInSeconds)), knowledgeBases: \(Swift.String(describing: knowledgeBases)), agentName: \"CONTENT_REDACTED\", instruction: \"CONTENT_REDACTED\", promptOverrideConfiguration: \"CONTENT_REDACTED\")"}
+}
+
+extension BedrockAgentRuntimeClientTypes {
+
     /// Contains parameters that specify various attributes that persist across a session or prompt. You can define session state attributes as key-value pairs when writing a [Lambda function](https://docs.aws.amazon.com/bedrock/latest/userguide/agents-lambda.html) for an action group or pass them when making an [InvokeAgent](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_InvokeAgent.html) request. Use session state attributes to control and provide conversational context for your agent and to help customize your agent's behavior. For more information, see [Control session context](https://docs.aws.amazon.com/bedrock/latest/userguide/agents-session-state.html).
     public struct SessionState: Swift.Sendable {
+        /// The state's conversation history.
+        public var conversationHistory: BedrockAgentRuntimeClientTypes.ConversationHistory?
         /// Contains information about the files used by code interpreter.
         public var files: [BedrockAgentRuntimeClientTypes.InputFile]?
         /// The identifier of the invocation of an action. This value must match the invocationId returned in the InvokeAgent response for the action whose results are provided in the returnControlInvocationResults field. For more information, see [Return control to the agent developer](https://docs.aws.amazon.com/bedrock/latest/userguide/agents-returncontrol.html) and [Control session context](https://docs.aws.amazon.com/bedrock/latest/userguide/agents-session-state.html).
         public var invocationId: Swift.String?
         /// An array of configurations, each of which applies to a knowledge base attached to the agent.
         public var knowledgeBaseConfigurations: [BedrockAgentRuntimeClientTypes.KnowledgeBaseConfiguration]?
-        /// Contains attributes that persist across a prompt and the values of those attributes. These attributes replace the $prompt_session_attributes$ placeholder variable in the orchestration prompt template. For more information, see [Prompt template placeholder variables](https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-placeholders.html).
+        /// Contains attributes that persist across a prompt and the values of those attributes.
+        ///
+        /// * In orchestration prompt template, these attributes replace the $prompt_session_attributes$ placeholder variable. For more information, see [Prompt template placeholder variables](https://docs.aws.amazon.com/bedrock/latest/userguide/prompt-placeholders.html).
+        ///
+        /// * In [multi-agent collaboration](https://docs.aws.amazon.com/bedrock/latest/userguide/agents-multi-agent-collaboration.html), the promptSessionAttributes will only be used by supervisor agent when $prompt_session_attributes$ is present in prompt template.
         public var promptSessionAttributes: [Swift.String: Swift.String]?
         /// Contains information about the results from the action group invocation. For more information, see [Return control to the agent developer](https://docs.aws.amazon.com/bedrock/latest/userguide/agents-returncontrol.html) and [Control session context](https://docs.aws.amazon.com/bedrock/latest/userguide/agents-session-state.html). If you include this field, the inputText field will be ignored.
         public var returnControlInvocationResults: [BedrockAgentRuntimeClientTypes.InvocationResultMember]?
-        /// Contains attributes that persist across a session and the values of those attributes.
+        /// Contains attributes that persist across a session and the values of those attributes. If sessionAttributes are passed to a supervisor agent in [multi-agent collaboration](https://docs.aws.amazon.com/bedrock/latest/userguide/agents-multi-agent-collaboration.html), it will be forwarded to all agent collaborators.
         public var sessionAttributes: [Swift.String: Swift.String]?
 
         public init(
+            conversationHistory: BedrockAgentRuntimeClientTypes.ConversationHistory? = nil,
             files: [BedrockAgentRuntimeClientTypes.InputFile]? = nil,
             invocationId: Swift.String? = nil,
             knowledgeBaseConfigurations: [BedrockAgentRuntimeClientTypes.KnowledgeBaseConfiguration]? = nil,
             promptSessionAttributes: [Swift.String: Swift.String]? = nil,
             returnControlInvocationResults: [BedrockAgentRuntimeClientTypes.InvocationResultMember]? = nil,
             sessionAttributes: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
+            self.conversationHistory = conversationHistory
             self.files = files
             self.invocationId = invocationId
             self.knowledgeBaseConfigurations = knowledgeBaseConfigurations
@@ -4543,24 +11688,60 @@ public struct RetrieveAndGenerateInput: Swift.Sendable {
     public var sessionConfiguration: BedrockAgentRuntimeClientTypes.RetrieveAndGenerateSessionConfiguration?
     /// The unique identifier of the session. When you first make a RetrieveAndGenerate request, Amazon Bedrock automatically generates this value. You must reuse this value for all subsequent requests in the same conversational session. This value allows Amazon Bedrock to maintain context and knowledge from previous interactions. You can't explicitly set the sessionId yourself.
     public var sessionId: Swift.String?
+    /// Contains information about the user making the request. This is used for access control filtering to ensure that retrieval results only include documents the user is authorized to access.
+    public var userContext: BedrockAgentRuntimeClientTypes.UserContext?
 
     public init(
         input: BedrockAgentRuntimeClientTypes.RetrieveAndGenerateInput? = nil,
         retrieveAndGenerateConfiguration: BedrockAgentRuntimeClientTypes.RetrieveAndGenerateConfiguration? = nil,
         sessionConfiguration: BedrockAgentRuntimeClientTypes.RetrieveAndGenerateSessionConfiguration? = nil,
-        sessionId: Swift.String? = nil
-    )
-    {
+        sessionId: Swift.String? = nil,
+        userContext: BedrockAgentRuntimeClientTypes.UserContext? = nil
+    ) {
         self.input = input
         self.retrieveAndGenerateConfiguration = retrieveAndGenerateConfiguration
         self.sessionConfiguration = sessionConfiguration
         self.sessionId = sessionId
+        self.userContext = userContext
     }
 }
 
 extension RetrieveAndGenerateInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "RetrieveAndGenerateInput(retrieveAndGenerateConfiguration: \(Swift.String(describing: retrieveAndGenerateConfiguration)), sessionConfiguration: \(Swift.String(describing: sessionConfiguration)), sessionId: \(Swift.String(describing: sessionId)), input: \"CONTENT_REDACTED\")"}
+        "RetrieveAndGenerateInput(retrieveAndGenerateConfiguration: \(Swift.String(describing: retrieveAndGenerateConfiguration)), sessionConfiguration: \(Swift.String(describing: sessionConfiguration)), sessionId: \(Swift.String(describing: sessionId)), input: \"CONTENT_REDACTED\", userContext: \"CONTENT_REDACTED\")"}
+}
+
+public struct RetrieveAndGenerateStreamInput: Swift.Sendable {
+    /// Contains the query to be made to the knowledge base.
+    /// This member is required.
+    public var input: BedrockAgentRuntimeClientTypes.RetrieveAndGenerateInput?
+    /// Contains configurations for the knowledge base query and retrieval process. For more information, see [Query configurations](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-test-config.html).
+    public var retrieveAndGenerateConfiguration: BedrockAgentRuntimeClientTypes.RetrieveAndGenerateConfiguration?
+    /// Contains details about the session with the knowledge base.
+    public var sessionConfiguration: BedrockAgentRuntimeClientTypes.RetrieveAndGenerateSessionConfiguration?
+    /// The unique identifier of the session. When you first make a RetrieveAndGenerate request, Amazon Bedrock automatically generates this value. You must reuse this value for all subsequent requests in the same conversational session. This value allows Amazon Bedrock to maintain context and knowledge from previous interactions. You can't explicitly set the sessionId yourself.
+    public var sessionId: Swift.String?
+    /// Contains information about the user making the request. This is used for access control filtering to ensure that retrieval results only include documents the user is authorized to access.
+    public var userContext: BedrockAgentRuntimeClientTypes.UserContext?
+
+    public init(
+        input: BedrockAgentRuntimeClientTypes.RetrieveAndGenerateInput? = nil,
+        retrieveAndGenerateConfiguration: BedrockAgentRuntimeClientTypes.RetrieveAndGenerateConfiguration? = nil,
+        sessionConfiguration: BedrockAgentRuntimeClientTypes.RetrieveAndGenerateSessionConfiguration? = nil,
+        sessionId: Swift.String? = nil,
+        userContext: BedrockAgentRuntimeClientTypes.UserContext? = nil
+    ) {
+        self.input = input
+        self.retrieveAndGenerateConfiguration = retrieveAndGenerateConfiguration
+        self.sessionConfiguration = sessionConfiguration
+        self.sessionId = sessionId
+        self.userContext = userContext
+    }
+}
+
+extension RetrieveAndGenerateStreamInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RetrieveAndGenerateStreamInput(retrieveAndGenerateConfiguration: \(Swift.String(describing: retrieveAndGenerateConfiguration)), sessionConfiguration: \(Swift.String(describing: sessionConfiguration)), sessionId: \(Swift.String(describing: sessionId)), input: \"CONTENT_REDACTED\", userContext: \"CONTENT_REDACTED\")"}
 }
 
 public struct InvokeAgentInput: Swift.Sendable {
@@ -4570,6 +11751,8 @@ public struct InvokeAgentInput: Swift.Sendable {
     /// The unique identifier of the agent to use.
     /// This member is required.
     public var agentId: Swift.String?
+    /// Model performance settings for the request.
+    public var bedrockModelConfigurations: BedrockAgentRuntimeClientTypes.BedrockModelConfigurations?
     /// Specifies whether to turn on the trace or not to track the agent's reasoning process. For more information, see [Trace enablement](https://docs.aws.amazon.com/bedrock/latest/userguide/agents-test.html#trace-events).
     public var enableTrace: Swift.Bool?
     /// Specifies whether to end the session with the agent or not.
@@ -4578,37 +11761,190 @@ public struct InvokeAgentInput: Swift.Sendable {
     public var inputText: Swift.String?
     /// The unique identifier of the agent memory.
     public var memoryId: Swift.String?
+    /// Specifies parameters that control how the service populates the agent prompt for an InvokeAgent request. You can control which aspects of previous invocations in the same agent session the service uses to populate the agent prompt. This gives you more granular control over the contextual history that is used to process the current request.
+    public var promptCreationConfigurations: BedrockAgentRuntimeClientTypes.PromptCreationConfigurations?
     /// The unique identifier of the session. Use the same value across requests to continue the same conversation.
     /// This member is required.
     public var sessionId: Swift.String?
     /// Contains parameters that specify various attributes of the session. For more information, see [Control session context](https://docs.aws.amazon.com/bedrock/latest/userguide/agents-session-state.html). If you include returnControlInvocationResults in the sessionState field, the inputText field will be ignored.
     public var sessionState: BedrockAgentRuntimeClientTypes.SessionState?
+    /// The ARN of the resource making the request.
+    public var sourceArn: Swift.String?
+    /// Specifies the configurations for streaming. To use agent streaming, you need permissions to perform the bedrock:InvokeModelWithResponseStream action.
+    public var streamingConfigurations: BedrockAgentRuntimeClientTypes.StreamingConfigurations?
 
     public init(
         agentAliasId: Swift.String? = nil,
         agentId: Swift.String? = nil,
+        bedrockModelConfigurations: BedrockAgentRuntimeClientTypes.BedrockModelConfigurations? = nil,
         enableTrace: Swift.Bool? = nil,
         endSession: Swift.Bool? = nil,
         inputText: Swift.String? = nil,
         memoryId: Swift.String? = nil,
+        promptCreationConfigurations: BedrockAgentRuntimeClientTypes.PromptCreationConfigurations? = nil,
         sessionId: Swift.String? = nil,
-        sessionState: BedrockAgentRuntimeClientTypes.SessionState? = nil
-    )
-    {
+        sessionState: BedrockAgentRuntimeClientTypes.SessionState? = nil,
+        sourceArn: Swift.String? = nil,
+        streamingConfigurations: BedrockAgentRuntimeClientTypes.StreamingConfigurations? = nil
+    ) {
         self.agentAliasId = agentAliasId
         self.agentId = agentId
+        self.bedrockModelConfigurations = bedrockModelConfigurations
         self.enableTrace = enableTrace
         self.endSession = endSession
         self.inputText = inputText
         self.memoryId = memoryId
+        self.promptCreationConfigurations = promptCreationConfigurations
         self.sessionId = sessionId
         self.sessionState = sessionState
+        self.sourceArn = sourceArn
+        self.streamingConfigurations = streamingConfigurations
     }
 }
 
 extension InvokeAgentInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "InvokeAgentInput(agentAliasId: \(Swift.String(describing: agentAliasId)), agentId: \(Swift.String(describing: agentId)), enableTrace: \(Swift.String(describing: enableTrace)), endSession: \(Swift.String(describing: endSession)), memoryId: \(Swift.String(describing: memoryId)), sessionId: \(Swift.String(describing: sessionId)), sessionState: \(Swift.String(describing: sessionState)), inputText: \"CONTENT_REDACTED\")"}
+        "InvokeAgentInput(agentAliasId: \(Swift.String(describing: agentAliasId)), agentId: \(Swift.String(describing: agentId)), bedrockModelConfigurations: \(Swift.String(describing: bedrockModelConfigurations)), enableTrace: \(Swift.String(describing: enableTrace)), endSession: \(Swift.String(describing: endSession)), memoryId: \(Swift.String(describing: memoryId)), promptCreationConfigurations: \(Swift.String(describing: promptCreationConfigurations)), sessionId: \(Swift.String(describing: sessionId)), sessionState: \(Swift.String(describing: sessionState)), sourceArn: \(Swift.String(describing: sourceArn)), streamingConfigurations: \(Swift.String(describing: streamingConfigurations)), inputText: \"CONTENT_REDACTED\")"}
+}
+
+public struct InvokeInlineAgentInput: Swift.Sendable {
+    /// A list of action groups with each action group defining the action the inline agent needs to carry out.
+    public var actionGroups: [BedrockAgentRuntimeClientTypes.AgentActionGroup]?
+    /// Defines how the inline collaborator agent handles information across multiple collaborator agents to coordinate a final response. The inline collaborator agent can also be the supervisor.
+    public var agentCollaboration: BedrockAgentRuntimeClientTypes.AgentCollaboration?
+    /// The name for the agent.
+    public var agentName: Swift.String?
+    /// Model settings for the request.
+    public var bedrockModelConfigurations: BedrockAgentRuntimeClientTypes.InlineBedrockModelConfigurations?
+    /// Settings for an inline agent collaborator called with [InvokeInlineAgent](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent-runtime_InvokeInlineAgent.html).
+    public var collaboratorConfigurations: [BedrockAgentRuntimeClientTypes.CollaboratorConfiguration]?
+    /// List of collaborator inline agents.
+    public var collaborators: [BedrockAgentRuntimeClientTypes.Collaborator]?
+    /// Contains details of the custom orchestration configured for the agent.
+    public var customOrchestration: BedrockAgentRuntimeClientTypes.CustomOrchestration?
+    /// The Amazon Resource Name (ARN) of the Amazon Web Services KMS key to use to encrypt your inline agent.
+    public var customerEncryptionKeyArn: Swift.String?
+    /// Specifies whether to turn on the trace or not to track the agent's reasoning process. For more information, see [Using trace](https://docs.aws.amazon.com/bedrock/latest/userguide/trace-events.html).
+    public var enableTrace: Swift.Bool?
+    /// Specifies whether to end the session with the inline agent or not.
+    public var endSession: Swift.Bool?
+    /// The [model identifier (ID)](https://docs.aws.amazon.com/bedrock/latest/userguide/model-ids.html#model-ids-arns) of the model to use for orchestration by the inline agent. For example, meta.llama3-1-70b-instruct-v1:0.
+    /// This member is required.
+    public var foundationModel: Swift.String?
+    /// The [guardrails](https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails.html) to assign to the inline agent.
+    public var guardrailConfiguration: BedrockAgentRuntimeClientTypes.GuardrailConfigurationWithArn?
+    /// The number of seconds for which the inline agent should maintain session information. After this time expires, the subsequent InvokeInlineAgent request begins a new session. A user interaction remains active for the amount of time specified. If no conversation occurs during this time, the session expires and the data provided before the timeout is deleted.
+    public var idleSessionTTLInSeconds: Swift.Int?
+    /// Parameters that specify the various attributes of a sessions. You can include attributes for the session or prompt or, if you configured an action group to return control, results from invocation of the action group. For more information, see [Control session context](https://docs.aws.amazon.com/bedrock/latest/userguide/agents-session-state.html). If you include returnControlInvocationResults in the sessionState field, the inputText field will be ignored.
+    public var inlineSessionState: BedrockAgentRuntimeClientTypes.InlineSessionState?
+    /// The prompt text to send to the agent. If you include returnControlInvocationResults in the sessionState field, the inputText field will be ignored.
+    public var inputText: Swift.String?
+    /// The instructions that tell the inline agent what it should do and how it should interact with users.
+    /// This member is required.
+    public var instruction: Swift.String?
+    /// Contains information of the knowledge bases to associate with.
+    public var knowledgeBases: [BedrockAgentRuntimeClientTypes.KnowledgeBase]?
+    /// Specifies the type of orchestration strategy for the agent. This is set to DEFAULT orchestration type, by default.
+    public var orchestrationType: BedrockAgentRuntimeClientTypes.OrchestrationType?
+    /// Specifies parameters that control how the service populates the agent prompt for an InvokeInlineAgent request. You can control which aspects of previous invocations in the same agent session the service uses to populate the agent prompt. This gives you more granular control over the contextual history that is used to process the current request.
+    public var promptCreationConfigurations: BedrockAgentRuntimeClientTypes.PromptCreationConfigurations?
+    /// Configurations for advanced prompts used to override the default prompts to enhance the accuracy of the inline agent.
+    public var promptOverrideConfiguration: BedrockAgentRuntimeClientTypes.PromptOverrideConfiguration?
+    /// The unique identifier of the session. Use the same value across requests to continue the same conversation.
+    /// This member is required.
+    public var sessionId: Swift.String?
+    /// Specifies the configurations for streaming. To use agent streaming, you need permissions to perform the bedrock:InvokeModelWithResponseStream action.
+    public var streamingConfigurations: BedrockAgentRuntimeClientTypes.StreamingConfigurations?
+
+    public init(
+        actionGroups: [BedrockAgentRuntimeClientTypes.AgentActionGroup]? = nil,
+        agentCollaboration: BedrockAgentRuntimeClientTypes.AgentCollaboration? = nil,
+        agentName: Swift.String? = nil,
+        bedrockModelConfigurations: BedrockAgentRuntimeClientTypes.InlineBedrockModelConfigurations? = nil,
+        collaboratorConfigurations: [BedrockAgentRuntimeClientTypes.CollaboratorConfiguration]? = nil,
+        collaborators: [BedrockAgentRuntimeClientTypes.Collaborator]? = nil,
+        customOrchestration: BedrockAgentRuntimeClientTypes.CustomOrchestration? = nil,
+        customerEncryptionKeyArn: Swift.String? = nil,
+        enableTrace: Swift.Bool? = nil,
+        endSession: Swift.Bool? = nil,
+        foundationModel: Swift.String? = nil,
+        guardrailConfiguration: BedrockAgentRuntimeClientTypes.GuardrailConfigurationWithArn? = nil,
+        idleSessionTTLInSeconds: Swift.Int? = nil,
+        inlineSessionState: BedrockAgentRuntimeClientTypes.InlineSessionState? = nil,
+        inputText: Swift.String? = nil,
+        instruction: Swift.String? = nil,
+        knowledgeBases: [BedrockAgentRuntimeClientTypes.KnowledgeBase]? = nil,
+        orchestrationType: BedrockAgentRuntimeClientTypes.OrchestrationType? = nil,
+        promptCreationConfigurations: BedrockAgentRuntimeClientTypes.PromptCreationConfigurations? = nil,
+        promptOverrideConfiguration: BedrockAgentRuntimeClientTypes.PromptOverrideConfiguration? = nil,
+        sessionId: Swift.String? = nil,
+        streamingConfigurations: BedrockAgentRuntimeClientTypes.StreamingConfigurations? = nil
+    ) {
+        self.actionGroups = actionGroups
+        self.agentCollaboration = agentCollaboration
+        self.agentName = agentName
+        self.bedrockModelConfigurations = bedrockModelConfigurations
+        self.collaboratorConfigurations = collaboratorConfigurations
+        self.collaborators = collaborators
+        self.customOrchestration = customOrchestration
+        self.customerEncryptionKeyArn = customerEncryptionKeyArn
+        self.enableTrace = enableTrace
+        self.endSession = endSession
+        self.foundationModel = foundationModel
+        self.guardrailConfiguration = guardrailConfiguration
+        self.idleSessionTTLInSeconds = idleSessionTTLInSeconds
+        self.inlineSessionState = inlineSessionState
+        self.inputText = inputText
+        self.instruction = instruction
+        self.knowledgeBases = knowledgeBases
+        self.orchestrationType = orchestrationType
+        self.promptCreationConfigurations = promptCreationConfigurations
+        self.promptOverrideConfiguration = promptOverrideConfiguration
+        self.sessionId = sessionId
+        self.streamingConfigurations = streamingConfigurations
+    }
+}
+
+extension InvokeInlineAgentInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "InvokeInlineAgentInput(actionGroups: \(Swift.String(describing: actionGroups)), agentCollaboration: \(Swift.String(describing: agentCollaboration)), bedrockModelConfigurations: \(Swift.String(describing: bedrockModelConfigurations)), collaboratorConfigurations: \(Swift.String(describing: collaboratorConfigurations)), collaborators: \(Swift.String(describing: collaborators)), customOrchestration: \(Swift.String(describing: customOrchestration)), customerEncryptionKeyArn: \(Swift.String(describing: customerEncryptionKeyArn)), enableTrace: \(Swift.String(describing: enableTrace)), endSession: \(Swift.String(describing: endSession)), foundationModel: \(Swift.String(describing: foundationModel)), guardrailConfiguration: \(Swift.String(describing: guardrailConfiguration)), idleSessionTTLInSeconds: \(Swift.String(describing: idleSessionTTLInSeconds)), inlineSessionState: \(Swift.String(describing: inlineSessionState)), knowledgeBases: \(Swift.String(describing: knowledgeBases)), orchestrationType: \(Swift.String(describing: orchestrationType)), promptCreationConfigurations: \(Swift.String(describing: promptCreationConfigurations)), sessionId: \(Swift.String(describing: sessionId)), streamingConfigurations: \(Swift.String(describing: streamingConfigurations)), agentName: \"CONTENT_REDACTED\", inputText: \"CONTENT_REDACTED\", instruction: \"CONTENT_REDACTED\", promptOverrideConfiguration: \"CONTENT_REDACTED\")"}
+}
+
+extension AgenticRetrieveStreamInput {
+
+    static func urlPathProvider(_ value: AgenticRetrieveStreamInput) -> Swift.String? {
+        return "/agenticRetrieveStream"
+    }
+}
+
+extension CheckIngestedDocumentAclInput {
+
+    static func urlPathProvider(_ value: CheckIngestedDocumentAclInput) -> Swift.String? {
+        guard let knowledgeBaseId = value.knowledgeBaseId else {
+            return nil
+        }
+        guard let dataSourceId = value.dataSourceId else {
+            return nil
+        }
+        return "/knowledgebases/\(knowledgeBaseId.urlPercentEncoding())/datasources/\(dataSourceId.urlPercentEncoding())/check-ingested-document-acl"
+    }
+}
+
+extension CreateInvocationInput {
+
+    static func urlPathProvider(_ value: CreateInvocationInput) -> Swift.String? {
+        guard let sessionIdentifier = value.sessionIdentifier else {
+            return nil
+        }
+        return "/sessions/\(sessionIdentifier.urlPercentEncoding())/invocations"
+    }
+}
+
+extension CreateSessionInput {
+
+    static func urlPathProvider(_ value: CreateSessionInput) -> Swift.String? {
+        return "/sessions"
+    }
 }
 
 extension DeleteAgentMemoryInput {
@@ -4632,7 +11968,38 @@ extension DeleteAgentMemoryInput {
             let memoryIdQueryItem = Smithy.URIQueryItem(name: "memoryId".urlPercentEncoding(), value: Swift.String(memoryId).urlPercentEncoding())
             items.append(memoryIdQueryItem)
         }
+        if let sessionId = value.sessionId {
+            let sessionIdQueryItem = Smithy.URIQueryItem(name: "sessionId".urlPercentEncoding(), value: Swift.String(sessionId).urlPercentEncoding())
+            items.append(sessionIdQueryItem)
+        }
         return items
+    }
+}
+
+extension DeleteSessionInput {
+
+    static func urlPathProvider(_ value: DeleteSessionInput) -> Swift.String? {
+        guard let sessionIdentifier = value.sessionIdentifier else {
+            return nil
+        }
+        return "/sessions/\(sessionIdentifier.urlPercentEncoding())"
+    }
+}
+
+extension EndSessionInput {
+
+    static func urlPathProvider(_ value: EndSessionInput) -> Swift.String? {
+        guard let sessionIdentifier = value.sessionIdentifier else {
+            return nil
+        }
+        return "/sessions/\(sessionIdentifier.urlPercentEncoding())"
+    }
+}
+
+extension GenerateQueryInput {
+
+    static func urlPathProvider(_ value: GenerateQueryInput) -> Swift.String? {
+        return "/generateQuery"
     }
 }
 
@@ -4677,6 +12044,90 @@ extension GetAgentMemoryInput {
     }
 }
 
+extension GetDocumentContentInput {
+
+    static func urlPathProvider(_ value: GetDocumentContentInput) -> Swift.String? {
+        guard let knowledgeBaseId = value.knowledgeBaseId else {
+            return nil
+        }
+        guard let dataSourceId = value.dataSourceId else {
+            return nil
+        }
+        guard let documentId = value.documentId else {
+            return nil
+        }
+        return "/knowledgebases/\(knowledgeBaseId.urlPercentEncoding())/datasources/\(dataSourceId.urlPercentEncoding())/documents/\(documentId.urlPercentEncoding())/content"
+    }
+}
+
+extension GetExecutionFlowSnapshotInput {
+
+    static func urlPathProvider(_ value: GetExecutionFlowSnapshotInput) -> Swift.String? {
+        guard let flowIdentifier = value.flowIdentifier else {
+            return nil
+        }
+        guard let flowAliasIdentifier = value.flowAliasIdentifier else {
+            return nil
+        }
+        guard let executionIdentifier = value.executionIdentifier else {
+            return nil
+        }
+        return "/flows/\(flowIdentifier.urlPercentEncoding())/aliases/\(flowAliasIdentifier.urlPercentEncoding())/executions/\(executionIdentifier.urlPercentEncoding())/flowsnapshot"
+    }
+}
+
+extension GetFlowExecutionInput {
+
+    static func urlPathProvider(_ value: GetFlowExecutionInput) -> Swift.String? {
+        guard let flowIdentifier = value.flowIdentifier else {
+            return nil
+        }
+        guard let flowAliasIdentifier = value.flowAliasIdentifier else {
+            return nil
+        }
+        guard let executionIdentifier = value.executionIdentifier else {
+            return nil
+        }
+        return "/flows/\(flowIdentifier.urlPercentEncoding())/aliases/\(flowAliasIdentifier.urlPercentEncoding())/executions/\(executionIdentifier.urlPercentEncoding())"
+    }
+}
+
+extension GetIngestedDocumentAclInput {
+
+    static func urlPathProvider(_ value: GetIngestedDocumentAclInput) -> Swift.String? {
+        guard let knowledgeBaseId = value.knowledgeBaseId else {
+            return nil
+        }
+        guard let dataSourceId = value.dataSourceId else {
+            return nil
+        }
+        return "/knowledgebases/\(knowledgeBaseId.urlPercentEncoding())/datasources/\(dataSourceId.urlPercentEncoding())/get-ingested-document-acl"
+    }
+}
+
+extension GetInvocationStepInput {
+
+    static func urlPathProvider(_ value: GetInvocationStepInput) -> Swift.String? {
+        guard let sessionIdentifier = value.sessionIdentifier else {
+            return nil
+        }
+        guard let invocationStepId = value.invocationStepId else {
+            return nil
+        }
+        return "/sessions/\(sessionIdentifier.urlPercentEncoding())/invocationSteps/\(invocationStepId.urlPercentEncoding())"
+    }
+}
+
+extension GetSessionInput {
+
+    static func urlPathProvider(_ value: GetSessionInput) -> Swift.String? {
+        guard let sessionIdentifier = value.sessionIdentifier else {
+            return nil
+        }
+        return "/sessions/\(sessionIdentifier.urlPercentEncoding())"
+    }
+}
+
 extension InvokeAgentInput {
 
     static func urlPathProvider(_ value: InvokeAgentInput) -> Swift.String? {
@@ -4693,6 +12144,17 @@ extension InvokeAgentInput {
     }
 }
 
+extension InvokeAgentInput {
+
+    static func headerProvider(_ value: InvokeAgentInput) -> SmithyHTTPAPI.Headers {
+        var items = SmithyHTTPAPI.Headers()
+        if let sourceArn = value.sourceArn {
+            items.add(SmithyHTTPAPI.Header(name: "x-amz-source-arn", value: Swift.String(sourceArn)))
+        }
+        return items
+    }
+}
+
 extension InvokeFlowInput {
 
     static func urlPathProvider(_ value: InvokeFlowInput) -> Swift.String? {
@@ -4703,6 +12165,193 @@ extension InvokeFlowInput {
             return nil
         }
         return "/flows/\(flowIdentifier.urlPercentEncoding())/aliases/\(flowAliasIdentifier.urlPercentEncoding())"
+    }
+}
+
+extension InvokeInlineAgentInput {
+
+    static func urlPathProvider(_ value: InvokeInlineAgentInput) -> Swift.String? {
+        guard let sessionId = value.sessionId else {
+            return nil
+        }
+        return "/agents/\(sessionId.urlPercentEncoding())"
+    }
+}
+
+extension ListFlowExecutionEventsInput {
+
+    static func urlPathProvider(_ value: ListFlowExecutionEventsInput) -> Swift.String? {
+        guard let flowIdentifier = value.flowIdentifier else {
+            return nil
+        }
+        guard let flowAliasIdentifier = value.flowAliasIdentifier else {
+            return nil
+        }
+        guard let executionIdentifier = value.executionIdentifier else {
+            return nil
+        }
+        return "/flows/\(flowIdentifier.urlPercentEncoding())/aliases/\(flowAliasIdentifier.urlPercentEncoding())/executions/\(executionIdentifier.urlPercentEncoding())/events"
+    }
+}
+
+extension ListFlowExecutionEventsInput {
+
+    static func queryItemProvider(_ value: ListFlowExecutionEventsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        guard let eventType = value.eventType else {
+            let message = "Creating a URL Query Item failed. eventType is required and must not be nil."
+            throw Smithy.ClientError.unknownError(message)
+        }
+        let eventTypeQueryItem = Smithy.URIQueryItem(name: "eventType".urlPercentEncoding(), value: Swift.String(eventType.rawValue).urlPercentEncoding())
+        items.append(eventTypeQueryItem)
+        return items
+    }
+}
+
+extension ListFlowExecutionsInput {
+
+    static func urlPathProvider(_ value: ListFlowExecutionsInput) -> Swift.String? {
+        guard let flowIdentifier = value.flowIdentifier else {
+            return nil
+        }
+        return "/flows/\(flowIdentifier.urlPercentEncoding())/executions"
+    }
+}
+
+extension ListFlowExecutionsInput {
+
+    static func queryItemProvider(_ value: ListFlowExecutionsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let flowAliasIdentifier = value.flowAliasIdentifier {
+            let flowAliasIdentifierQueryItem = Smithy.URIQueryItem(name: "flowAliasIdentifier".urlPercentEncoding(), value: Swift.String(flowAliasIdentifier).urlPercentEncoding())
+            items.append(flowAliasIdentifierQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListInvocationsInput {
+
+    static func urlPathProvider(_ value: ListInvocationsInput) -> Swift.String? {
+        guard let sessionIdentifier = value.sessionIdentifier else {
+            return nil
+        }
+        return "/sessions/\(sessionIdentifier.urlPercentEncoding())/invocations"
+    }
+}
+
+extension ListInvocationsInput {
+
+    static func queryItemProvider(_ value: ListInvocationsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListInvocationStepsInput {
+
+    static func urlPathProvider(_ value: ListInvocationStepsInput) -> Swift.String? {
+        guard let sessionIdentifier = value.sessionIdentifier else {
+            return nil
+        }
+        return "/sessions/\(sessionIdentifier.urlPercentEncoding())/invocationSteps"
+    }
+}
+
+extension ListInvocationStepsInput {
+
+    static func queryItemProvider(_ value: ListInvocationStepsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListSessionsInput {
+
+    static func urlPathProvider(_ value: ListSessionsInput) -> Swift.String? {
+        return "/sessions"
+    }
+}
+
+extension ListSessionsInput {
+
+    static func queryItemProvider(_ value: ListSessionsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListTagsForResourceInput {
+
+    static func urlPathProvider(_ value: ListTagsForResourceInput) -> Swift.String? {
+        guard let resourceArn = value.resourceArn else {
+            return nil
+        }
+        return "/tags/\(resourceArn.urlPercentEncoding())"
+    }
+}
+
+extension OptimizePromptInput {
+
+    static func urlPathProvider(_ value: OptimizePromptInput) -> Swift.String? {
+        return "/optimize-prompt"
+    }
+}
+
+extension PutInvocationStepInput {
+
+    static func urlPathProvider(_ value: PutInvocationStepInput) -> Swift.String? {
+        guard let sessionIdentifier = value.sessionIdentifier else {
+            return nil
+        }
+        return "/sessions/\(sessionIdentifier.urlPercentEncoding())/invocationSteps"
+    }
+}
+
+extension RerankInput {
+
+    static func urlPathProvider(_ value: RerankInput) -> Swift.String? {
+        return "/rerank"
     }
 }
 
@@ -4723,15 +12372,178 @@ extension RetrieveAndGenerateInput {
     }
 }
 
+extension RetrieveAndGenerateStreamInput {
+
+    static func urlPathProvider(_ value: RetrieveAndGenerateStreamInput) -> Swift.String? {
+        return "/retrieveAndGenerateStream"
+    }
+}
+
+extension StartFlowExecutionInput {
+
+    static func urlPathProvider(_ value: StartFlowExecutionInput) -> Swift.String? {
+        guard let flowIdentifier = value.flowIdentifier else {
+            return nil
+        }
+        guard let flowAliasIdentifier = value.flowAliasIdentifier else {
+            return nil
+        }
+        return "/flows/\(flowIdentifier.urlPercentEncoding())/aliases/\(flowAliasIdentifier.urlPercentEncoding())/executions"
+    }
+}
+
+extension StopFlowExecutionInput {
+
+    static func urlPathProvider(_ value: StopFlowExecutionInput) -> Swift.String? {
+        guard let flowIdentifier = value.flowIdentifier else {
+            return nil
+        }
+        guard let flowAliasIdentifier = value.flowAliasIdentifier else {
+            return nil
+        }
+        guard let executionIdentifier = value.executionIdentifier else {
+            return nil
+        }
+        return "/flows/\(flowIdentifier.urlPercentEncoding())/aliases/\(flowAliasIdentifier.urlPercentEncoding())/executions/\(executionIdentifier.urlPercentEncoding())/stop"
+    }
+}
+
+extension TagResourceInput {
+
+    static func urlPathProvider(_ value: TagResourceInput) -> Swift.String? {
+        guard let resourceArn = value.resourceArn else {
+            return nil
+        }
+        return "/tags/\(resourceArn.urlPercentEncoding())"
+    }
+}
+
+extension UntagResourceInput {
+
+    static func urlPathProvider(_ value: UntagResourceInput) -> Swift.String? {
+        guard let resourceArn = value.resourceArn else {
+            return nil
+        }
+        return "/tags/\(resourceArn.urlPercentEncoding())"
+    }
+}
+
+extension UntagResourceInput {
+
+    static func queryItemProvider(_ value: UntagResourceInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        guard let tagKeys = value.tagKeys else {
+            let message = "Creating a URL Query Item failed. tagKeys is required and must not be nil."
+            throw Smithy.ClientError.unknownError(message)
+        }
+        tagKeys.forEach { queryItemValue in
+            let queryItem = Smithy.URIQueryItem(name: "tagKeys".urlPercentEncoding(), value: Swift.String(queryItemValue).urlPercentEncoding())
+            items.append(queryItem)
+        }
+        return items
+    }
+}
+
+extension UpdateSessionInput {
+
+    static func urlPathProvider(_ value: UpdateSessionInput) -> Swift.String? {
+        guard let sessionIdentifier = value.sessionIdentifier else {
+            return nil
+        }
+        return "/sessions/\(sessionIdentifier.urlPercentEncoding())"
+    }
+}
+
+extension AgenticRetrieveStreamInput {
+
+    static func write(value: AgenticRetrieveStreamInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["agenticRetrieveConfiguration"].write(value.agenticRetrieveConfiguration, with: BedrockAgentRuntimeClientTypes.AgenticRetrieveConfiguration.write(value:to:))
+        try writer["generateResponse"].write(value.generateResponse)
+        try writer["memoryConfiguration"].write(value.memoryConfiguration, with: BedrockAgentRuntimeClientTypes.AgenticRetrieveMemoryConfiguration.write(value:to:))
+        try writer["messages"].writeList(value.messages, memberWritingClosure: BedrockAgentRuntimeClientTypes.AgenticRetrieveMessage.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["nextToken"].write(value.nextToken)
+        try writer["policyConfiguration"].write(value.policyConfiguration, with: BedrockAgentRuntimeClientTypes.AgenticRetrievePolicyConfiguration.write(value:to:))
+        try writer["retrievalInstructionConfiguration"].write(value.retrievalInstructionConfiguration, with: BedrockAgentRuntimeClientTypes.AgenticRetrieveInstructionConfiguration.write(value:to:))
+        try writer["retrievers"].writeList(value.retrievers, memberWritingClosure: BedrockAgentRuntimeClientTypes.AgenticRetriever.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["userContext"].write(value.userContext, with: BedrockAgentRuntimeClientTypes.UserContext.write(value:to:))
+    }
+}
+
+extension CheckIngestedDocumentAclInput {
+
+    static func write(value: CheckIngestedDocumentAclInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["documentId"].write(value.documentId)
+        try writer["userContext"].write(value.userContext, with: BedrockAgentRuntimeClientTypes.UserContext.write(value:to:))
+    }
+}
+
+extension CreateInvocationInput {
+
+    static func write(value: CreateInvocationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["description"].write(value.description)
+        try writer["invocationId"].write(value.invocationId)
+    }
+}
+
+extension CreateSessionInput {
+
+    static func write(value: CreateSessionInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["encryptionKeyArn"].write(value.encryptionKeyArn)
+        try writer["sessionMetadata"].writeMap(value.sessionMetadata, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension GenerateQueryInput {
+
+    static func write(value: GenerateQueryInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["queryGenerationInput"].write(value.queryGenerationInput, with: BedrockAgentRuntimeClientTypes.QueryGenerationInput.write(value:to:))
+        try writer["transformationConfiguration"].write(value.transformationConfiguration, with: BedrockAgentRuntimeClientTypes.TransformationConfiguration.write(value:to:))
+    }
+}
+
+extension GetDocumentContentInput {
+
+    static func write(value: GetDocumentContentInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["outputFormat"].write(value.outputFormat)
+        try writer["userContext"].write(value.userContext, with: BedrockAgentRuntimeClientTypes.UserContext.write(value:to:))
+    }
+}
+
+extension GetIngestedDocumentAclInput {
+
+    static func write(value: GetIngestedDocumentAclInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["documentId"].write(value.documentId)
+    }
+}
+
+extension GetInvocationStepInput {
+
+    static func write(value: GetInvocationStepInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["invocationIdentifier"].write(value.invocationIdentifier)
+    }
+}
+
 extension InvokeAgentInput {
 
     static func write(value: InvokeAgentInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["bedrockModelConfigurations"].write(value.bedrockModelConfigurations, with: BedrockAgentRuntimeClientTypes.BedrockModelConfigurations.write(value:to:))
         try writer["enableTrace"].write(value.enableTrace)
         try writer["endSession"].write(value.endSession)
         try writer["inputText"].write(value.inputText)
         try writer["memoryId"].write(value.memoryId)
+        try writer["promptCreationConfigurations"].write(value.promptCreationConfigurations, with: BedrockAgentRuntimeClientTypes.PromptCreationConfigurations.write(value:to:))
         try writer["sessionState"].write(value.sessionState, with: BedrockAgentRuntimeClientTypes.SessionState.write(value:to:))
+        try writer["streamingConfigurations"].write(value.streamingConfigurations, with: BedrockAgentRuntimeClientTypes.StreamingConfigurations.write(value:to:))
     }
 }
 
@@ -4740,7 +12552,76 @@ extension InvokeFlowInput {
     static func write(value: InvokeFlowInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["enableTrace"].write(value.enableTrace)
+        try writer["executionId"].write(value.executionId)
         try writer["inputs"].writeList(value.inputs, memberWritingClosure: BedrockAgentRuntimeClientTypes.FlowInput.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["modelPerformanceConfiguration"].write(value.modelPerformanceConfiguration, with: BedrockAgentRuntimeClientTypes.ModelPerformanceConfiguration.write(value:to:))
+    }
+}
+
+extension InvokeInlineAgentInput {
+
+    static func write(value: InvokeInlineAgentInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["actionGroups"].writeList(value.actionGroups, memberWritingClosure: BedrockAgentRuntimeClientTypes.AgentActionGroup.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["agentCollaboration"].write(value.agentCollaboration)
+        try writer["agentName"].write(value.agentName)
+        try writer["bedrockModelConfigurations"].write(value.bedrockModelConfigurations, with: BedrockAgentRuntimeClientTypes.InlineBedrockModelConfigurations.write(value:to:))
+        try writer["collaboratorConfigurations"].writeList(value.collaboratorConfigurations, memberWritingClosure: BedrockAgentRuntimeClientTypes.CollaboratorConfiguration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["collaborators"].writeList(value.collaborators, memberWritingClosure: BedrockAgentRuntimeClientTypes.Collaborator.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["customOrchestration"].write(value.customOrchestration, with: BedrockAgentRuntimeClientTypes.CustomOrchestration.write(value:to:))
+        try writer["customerEncryptionKeyArn"].write(value.customerEncryptionKeyArn)
+        try writer["enableTrace"].write(value.enableTrace)
+        try writer["endSession"].write(value.endSession)
+        try writer["foundationModel"].write(value.foundationModel)
+        try writer["guardrailConfiguration"].write(value.guardrailConfiguration, with: BedrockAgentRuntimeClientTypes.GuardrailConfigurationWithArn.write(value:to:))
+        try writer["idleSessionTTLInSeconds"].write(value.idleSessionTTLInSeconds)
+        try writer["inlineSessionState"].write(value.inlineSessionState, with: BedrockAgentRuntimeClientTypes.InlineSessionState.write(value:to:))
+        try writer["inputText"].write(value.inputText)
+        try writer["instruction"].write(value.instruction)
+        try writer["knowledgeBases"].writeList(value.knowledgeBases, memberWritingClosure: BedrockAgentRuntimeClientTypes.KnowledgeBase.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["orchestrationType"].write(value.orchestrationType)
+        try writer["promptCreationConfigurations"].write(value.promptCreationConfigurations, with: BedrockAgentRuntimeClientTypes.PromptCreationConfigurations.write(value:to:))
+        try writer["promptOverrideConfiguration"].write(value.promptOverrideConfiguration, with: BedrockAgentRuntimeClientTypes.PromptOverrideConfiguration.write(value:to:))
+        try writer["streamingConfigurations"].write(value.streamingConfigurations, with: BedrockAgentRuntimeClientTypes.StreamingConfigurations.write(value:to:))
+    }
+}
+
+extension ListInvocationStepsInput {
+
+    static func write(value: ListInvocationStepsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["invocationIdentifier"].write(value.invocationIdentifier)
+    }
+}
+
+extension OptimizePromptInput {
+
+    static func write(value: OptimizePromptInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["input"].write(value.input, with: BedrockAgentRuntimeClientTypes.InputPrompt.write(value:to:))
+        try writer["targetModelId"].write(value.targetModelId)
+    }
+}
+
+extension PutInvocationStepInput {
+
+    static func write(value: PutInvocationStepInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["invocationIdentifier"].write(value.invocationIdentifier)
+        try writer["invocationStepId"].write(value.invocationStepId)
+        try writer["invocationStepTime"].writeTimestamp(value.invocationStepTime, format: SmithyTimestamps.TimestampFormat.dateTime)
+        try writer["payload"].write(value.payload, with: BedrockAgentRuntimeClientTypes.InvocationStepPayload.write(value:to:))
+    }
+}
+
+extension RerankInput {
+
+    static func write(value: RerankInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["nextToken"].write(value.nextToken)
+        try writer["queries"].writeList(value.queries, memberWritingClosure: BedrockAgentRuntimeClientTypes.RerankQuery.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["rerankingConfiguration"].write(value.rerankingConfiguration, with: BedrockAgentRuntimeClientTypes.RerankingConfiguration.write(value:to:))
+        try writer["sources"].writeList(value.sources, memberWritingClosure: BedrockAgentRuntimeClientTypes.RerankSource.write(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
 
@@ -4748,9 +12629,11 @@ extension RetrieveInput {
 
     static func write(value: RetrieveInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["guardrailConfiguration"].write(value.guardrailConfiguration, with: BedrockAgentRuntimeClientTypes.GuardrailConfiguration.write(value:to:))
         try writer["nextToken"].write(value.nextToken)
         try writer["retrievalConfiguration"].write(value.retrievalConfiguration, with: BedrockAgentRuntimeClientTypes.KnowledgeBaseRetrievalConfiguration.write(value:to:))
         try writer["retrievalQuery"].write(value.retrievalQuery, with: BedrockAgentRuntimeClientTypes.KnowledgeBaseQuery.write(value:to:))
+        try writer["userContext"].write(value.userContext, with: BedrockAgentRuntimeClientTypes.UserContext.write(value:to:))
     }
 }
 
@@ -4762,6 +12645,99 @@ extension RetrieveAndGenerateInput {
         try writer["retrieveAndGenerateConfiguration"].write(value.retrieveAndGenerateConfiguration, with: BedrockAgentRuntimeClientTypes.RetrieveAndGenerateConfiguration.write(value:to:))
         try writer["sessionConfiguration"].write(value.sessionConfiguration, with: BedrockAgentRuntimeClientTypes.RetrieveAndGenerateSessionConfiguration.write(value:to:))
         try writer["sessionId"].write(value.sessionId)
+        try writer["userContext"].write(value.userContext, with: BedrockAgentRuntimeClientTypes.UserContext.write(value:to:))
+    }
+}
+
+extension RetrieveAndGenerateStreamInput {
+
+    static func write(value: RetrieveAndGenerateStreamInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["input"].write(value.input, with: BedrockAgentRuntimeClientTypes.RetrieveAndGenerateInput.write(value:to:))
+        try writer["retrieveAndGenerateConfiguration"].write(value.retrieveAndGenerateConfiguration, with: BedrockAgentRuntimeClientTypes.RetrieveAndGenerateConfiguration.write(value:to:))
+        try writer["sessionConfiguration"].write(value.sessionConfiguration, with: BedrockAgentRuntimeClientTypes.RetrieveAndGenerateSessionConfiguration.write(value:to:))
+        try writer["sessionId"].write(value.sessionId)
+        try writer["userContext"].write(value.userContext, with: BedrockAgentRuntimeClientTypes.UserContext.write(value:to:))
+    }
+}
+
+extension StartFlowExecutionInput {
+
+    static func write(value: StartFlowExecutionInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["flowExecutionName"].write(value.flowExecutionName)
+        try writer["inputs"].writeList(value.inputs, memberWritingClosure: BedrockAgentRuntimeClientTypes.FlowInput.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["modelPerformanceConfiguration"].write(value.modelPerformanceConfiguration, with: BedrockAgentRuntimeClientTypes.ModelPerformanceConfiguration.write(value:to:))
+    }
+}
+
+extension TagResourceInput {
+
+    static func write(value: TagResourceInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension UpdateSessionInput {
+
+    static func write(value: UpdateSessionInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["sessionMetadata"].writeMap(value.sessionMetadata, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension AgenticRetrieveStreamOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> AgenticRetrieveStreamOutput {
+        var value = AgenticRetrieveStreamOutput()
+        if case .stream(let stream) = httpResponse.body {
+            let messageDecoder = SmithyEventStreams.DefaultMessageDecoder()
+            let decoderStream = SmithyEventStreams.DefaultMessageDecoderStream(stream: stream, messageDecoder: messageDecoder, unmarshalClosure: BedrockAgentRuntimeClientTypes.AgenticRetrieveStreamResponseOutput.unmarshal)
+            value.stream = decoderStream.toAsyncStream()
+        }
+        return value
+    }
+}
+
+extension CheckIngestedDocumentAclOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CheckIngestedDocumentAclOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CheckIngestedDocumentAclOutput()
+        value.hasAccess = try reader["hasAccess"].readIfPresent() ?? false
+        return value
+    }
+}
+
+extension CreateInvocationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateInvocationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateInvocationOutput()
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.invocationId = try reader["invocationId"].readIfPresent() ?? ""
+        value.sessionId = try reader["sessionId"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension CreateSessionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateSessionOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateSessionOutput()
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.sessionArn = try reader["sessionArn"].readIfPresent() ?? ""
+        value.sessionId = try reader["sessionId"].readIfPresent() ?? ""
+        value.sessionStatus = try reader["sessionStatus"].readIfPresent() ?? .sdkUnknown("")
+        return value
     }
 }
 
@@ -4769,6 +12745,39 @@ extension DeleteAgentMemoryOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteAgentMemoryOutput {
         return DeleteAgentMemoryOutput()
+    }
+}
+
+extension DeleteSessionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteSessionOutput {
+        return DeleteSessionOutput()
+    }
+}
+
+extension EndSessionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> EndSessionOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = EndSessionOutput()
+        value.sessionArn = try reader["sessionArn"].readIfPresent() ?? ""
+        value.sessionId = try reader["sessionId"].readIfPresent() ?? ""
+        value.sessionStatus = try reader["sessionStatus"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension GenerateQueryOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GenerateQueryOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GenerateQueryOutput()
+        value.queries = try reader["queries"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.GeneratedQuery.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
     }
 }
 
@@ -4781,6 +12790,98 @@ extension GetAgentMemoryOutput {
         var value = GetAgentMemoryOutput()
         value.memoryContents = try reader["memoryContents"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.Memory.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.nextToken = try reader["nextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension GetDocumentContentOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetDocumentContentOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetDocumentContentOutput()
+        value.documentContentLength = try reader["documentContentLength"].readIfPresent()
+        value.mimeType = try reader["mimeType"].readIfPresent() ?? ""
+        value.presignedUrl = try reader["presignedUrl"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension GetExecutionFlowSnapshotOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetExecutionFlowSnapshotOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetExecutionFlowSnapshotOutput()
+        value.customerEncryptionKeyArn = try reader["customerEncryptionKeyArn"].readIfPresent()
+        value.definition = try reader["definition"].readIfPresent() ?? ""
+        value.executionRoleArn = try reader["executionRoleArn"].readIfPresent() ?? ""
+        value.flowAliasIdentifier = try reader["flowAliasIdentifier"].readIfPresent() ?? ""
+        value.flowIdentifier = try reader["flowIdentifier"].readIfPresent() ?? ""
+        value.flowVersion = try reader["flowVersion"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension GetFlowExecutionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetFlowExecutionOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetFlowExecutionOutput()
+        value.endedAt = try reader["endedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.errors = try reader["errors"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.FlowExecutionError.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.executionArn = try reader["executionArn"].readIfPresent() ?? ""
+        value.flowAliasIdentifier = try reader["flowAliasIdentifier"].readIfPresent() ?? ""
+        value.flowIdentifier = try reader["flowIdentifier"].readIfPresent() ?? ""
+        value.flowVersion = try reader["flowVersion"].readIfPresent() ?? ""
+        value.startedAt = try reader["startedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension GetIngestedDocumentAclOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetIngestedDocumentAclOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetIngestedDocumentAclOutput()
+        value.documentAcl = try reader["documentAcl"].readIfPresent(with: BedrockAgentRuntimeClientTypes.DocumentAcl.read(from:))
+        return value
+    }
+}
+
+extension GetInvocationStepOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetInvocationStepOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetInvocationStepOutput()
+        value.invocationStep = try reader["invocationStep"].readIfPresent(with: BedrockAgentRuntimeClientTypes.InvocationStep.read(from:))
+        return value
+    }
+}
+
+extension GetSessionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetSessionOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetSessionOutput()
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.encryptionKeyArn = try reader["encryptionKeyArn"].readIfPresent()
+        value.lastUpdatedAt = try reader["lastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.sessionArn = try reader["sessionArn"].readIfPresent() ?? ""
+        value.sessionId = try reader["sessionId"].readIfPresent() ?? ""
+        value.sessionMetadata = try reader["sessionMetadata"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.sessionStatus = try reader["sessionStatus"].readIfPresent() ?? .sdkUnknown("")
         return value
     }
 }
@@ -4811,11 +12912,148 @@ extension InvokeFlowOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> InvokeFlowOutput {
         var value = InvokeFlowOutput()
+        if let executionIdHeaderValue = httpResponse.headers.value(for: "x-amz-bedrock-flow-execution-id") {
+            value.executionId = executionIdHeaderValue
+        }
         if case .stream(let stream) = httpResponse.body {
             let messageDecoder = SmithyEventStreams.DefaultMessageDecoder()
             let decoderStream = SmithyEventStreams.DefaultMessageDecoderStream(stream: stream, messageDecoder: messageDecoder, unmarshalClosure: BedrockAgentRuntimeClientTypes.FlowResponseStream.unmarshal)
             value.responseStream = decoderStream.toAsyncStream()
         }
+        return value
+    }
+}
+
+extension InvokeInlineAgentOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> InvokeInlineAgentOutput {
+        var value = InvokeInlineAgentOutput()
+        if let contentTypeHeaderValue = httpResponse.headers.value(for: "x-amzn-bedrock-agent-content-type") {
+            value.contentType = contentTypeHeaderValue
+        }
+        if let sessionIdHeaderValue = httpResponse.headers.value(for: "x-amz-bedrock-agent-session-id") {
+            value.sessionId = sessionIdHeaderValue
+        }
+        if case .stream(let stream) = httpResponse.body {
+            let messageDecoder = SmithyEventStreams.DefaultMessageDecoder()
+            let decoderStream = SmithyEventStreams.DefaultMessageDecoderStream(stream: stream, messageDecoder: messageDecoder, unmarshalClosure: BedrockAgentRuntimeClientTypes.InlineAgentResponseStream.unmarshal)
+            value.completion = decoderStream.toAsyncStream()
+        }
+        return value
+    }
+}
+
+extension ListFlowExecutionEventsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListFlowExecutionEventsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListFlowExecutionEventsOutput()
+        value.flowExecutionEvents = try reader["flowExecutionEvents"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.FlowExecutionEvent.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ListFlowExecutionsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListFlowExecutionsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListFlowExecutionsOutput()
+        value.flowExecutionSummaries = try reader["flowExecutionSummaries"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.FlowExecutionSummary.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ListInvocationsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListInvocationsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListInvocationsOutput()
+        value.invocationSummaries = try reader["invocationSummaries"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.InvocationSummary.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ListInvocationStepsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListInvocationStepsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListInvocationStepsOutput()
+        value.invocationStepSummaries = try reader["invocationStepSummaries"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.InvocationStepSummary.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ListSessionsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListSessionsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListSessionsOutput()
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        value.sessionSummaries = try reader["sessionSummaries"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.SessionSummary.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension ListTagsForResourceOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListTagsForResourceOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListTagsForResourceOutput()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension OptimizePromptOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> OptimizePromptOutput {
+        var value = OptimizePromptOutput()
+        if case .stream(let stream) = httpResponse.body {
+            let messageDecoder = SmithyEventStreams.DefaultMessageDecoder()
+            let decoderStream = SmithyEventStreams.DefaultMessageDecoderStream(stream: stream, messageDecoder: messageDecoder, unmarshalClosure: BedrockAgentRuntimeClientTypes.OptimizedPromptStream.unmarshal)
+            value.optimizedPrompt = decoderStream.toAsyncStream()
+        }
+        return value
+    }
+}
+
+extension PutInvocationStepOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> PutInvocationStepOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = PutInvocationStepOutput()
+        value.invocationStepId = try reader["invocationStepId"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension RerankOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> RerankOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = RerankOutput()
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        value.results = try reader["results"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.RerankResult.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         return value
     }
 }
@@ -4827,6 +13065,7 @@ extension RetrieveOutput {
         let responseReader = try SmithyJSON.Reader.from(data: data)
         let reader = responseReader
         var value = RetrieveOutput()
+        value.guardrailAction = try reader["guardrailAction"].readIfPresent()
         value.nextToken = try reader["nextToken"].readIfPresent()
         value.retrievalResults = try reader["retrievalResults"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.KnowledgeBaseRetrievalResult.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         return value
@@ -4848,12 +13087,222 @@ extension RetrieveAndGenerateOutput {
     }
 }
 
+extension RetrieveAndGenerateStreamOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> RetrieveAndGenerateStreamOutput {
+        var value = RetrieveAndGenerateStreamOutput()
+        if let sessionIdHeaderValue = httpResponse.headers.value(for: "x-amzn-bedrock-knowledge-base-session-id") {
+            value.sessionId = sessionIdHeaderValue
+        }
+        if case .stream(let stream) = httpResponse.body {
+            let messageDecoder = SmithyEventStreams.DefaultMessageDecoder()
+            let decoderStream = SmithyEventStreams.DefaultMessageDecoderStream(stream: stream, messageDecoder: messageDecoder, unmarshalClosure: BedrockAgentRuntimeClientTypes.RetrieveAndGenerateStreamResponseOutput.unmarshal)
+            value.stream = decoderStream.toAsyncStream()
+        }
+        return value
+    }
+}
+
+extension StartFlowExecutionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> StartFlowExecutionOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = StartFlowExecutionOutput()
+        value.executionArn = try reader["executionArn"].readIfPresent()
+        return value
+    }
+}
+
+extension StopFlowExecutionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> StopFlowExecutionOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = StopFlowExecutionOutput()
+        value.executionArn = try reader["executionArn"].readIfPresent()
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension TagResourceOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> TagResourceOutput {
+        return TagResourceOutput()
+    }
+}
+
+extension UntagResourceOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UntagResourceOutput {
+        return UntagResourceOutput()
+    }
+}
+
+extension UpdateSessionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateSessionOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UpdateSessionOutput()
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.lastUpdatedAt = try reader["lastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.sessionArn = try reader["sessionArn"].readIfPresent() ?? ""
+        value.sessionId = try reader["sessionId"].readIfPresent() ?? ""
+        value.sessionStatus = try reader["sessionStatus"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+enum AgenticRetrieveStreamOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadGatewayException": return try BadGatewayException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "DependencyFailedException": return try DependencyFailedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CheckIngestedDocumentAclOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateInvocationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateSessionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum DeleteAgentMemoryOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadGatewayException": return try BadGatewayException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "DependencyFailedException": return try DependencyFailedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteSessionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum EndSessionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GenerateQueryOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4875,7 +13324,7 @@ enum GetAgentMemoryOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4892,12 +13341,120 @@ enum GetAgentMemoryOutputError {
     }
 }
 
+enum GetDocumentContentOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetExecutionFlowSnapshotOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetFlowExecutionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetIngestedDocumentAclOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetInvocationStepOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetSessionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum InvokeAgentOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4905,6 +13462,7 @@ enum InvokeAgentOutputError {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "DependencyFailedException": return try DependencyFailedException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ModelNotReadyException": return try ModelNotReadyException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
@@ -4919,7 +13477,197 @@ enum InvokeFlowOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadGatewayException": return try BadGatewayException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "DependencyFailedException": return try DependencyFailedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum InvokeInlineAgentOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadGatewayException": return try BadGatewayException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "DependencyFailedException": return try DependencyFailedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListFlowExecutionEventsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListFlowExecutionsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListInvocationsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListInvocationStepsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListSessionsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListTagsForResourceOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum OptimizePromptOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadGatewayException": return try BadGatewayException.makeError(baseError: baseError)
+            case "DependencyFailedException": return try DependencyFailedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum PutInvocationStepOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum RerankOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4941,7 +13689,7 @@ enum RetrieveOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4963,7 +13711,7 @@ enum RetrieveAndGenerateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4980,9 +13728,130 @@ enum RetrieveAndGenerateOutputError {
     }
 }
 
+enum RetrieveAndGenerateStreamOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadGatewayException": return try BadGatewayException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "DependencyFailedException": return try DependencyFailedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum StartFlowExecutionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadGatewayException": return try BadGatewayException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "DependencyFailedException": return try DependencyFailedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum StopFlowExecutionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "BadGatewayException": return try BadGatewayException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "DependencyFailedException": return try DependencyFailedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum TagResourceOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum UntagResourceOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum UpdateSessionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 extension AccessDeniedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
         let reader = baseError.errorBodyReader
         var value = AccessDeniedException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -4993,75 +13862,9 @@ extension AccessDeniedException {
     }
 }
 
-extension DependencyFailedException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> DependencyFailedException {
-        let reader = baseError.errorBodyReader
-        var value = DependencyFailedException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.properties.resourceName = try reader["resourceName"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ValidationException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
-        let reader = baseError.errorBodyReader
-        var value = ValidationException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension InternalServerException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
-        let reader = baseError.errorBodyReader
-        var value = InternalServerException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ResourceNotFoundException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
-        let reader = baseError.errorBodyReader
-        var value = ResourceNotFoundException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ThrottlingException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
-        let reader = baseError.errorBodyReader
-        var value = ThrottlingException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension BadGatewayException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> BadGatewayException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> BadGatewayException {
         let reader = baseError.errorBodyReader
         var value = BadGatewayException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -5075,7 +13878,7 @@ extension BadGatewayException {
 
 extension ConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
         let reader = baseError.errorBodyReader
         var value = ConflictException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -5086,9 +13889,50 @@ extension ConflictException {
     }
 }
 
+extension DependencyFailedException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> DependencyFailedException {
+        let reader = baseError.errorBodyReader
+        var value = DependencyFailedException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.properties.resourceName = try reader["resourceName"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension InternalServerException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
+        let reader = baseError.errorBodyReader
+        var value = InternalServerException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.properties.reason = try reader["reason"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ResourceNotFoundException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+        let reader = baseError.errorBodyReader
+        var value = ResourceNotFoundException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ServiceQuotaExceededException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
         let reader = baseError.errorBodyReader
         var value = ServiceQuotaExceededException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -5096,6 +13940,110 @@ extension ServiceQuotaExceededException {
         value.requestID = baseError.requestID
         value.message = baseError.message
         return value
+    }
+}
+
+extension ThrottlingException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
+        let reader = baseError.errorBodyReader
+        var value = ThrottlingException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ValidationException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
+        let reader = baseError.errorBodyReader
+        var value = ValidationException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ModelNotReadyException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ModelNotReadyException {
+        let reader = baseError.errorBodyReader
+        var value = ModelNotReadyException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.AgenticRetrieveStreamResponseOutput {
+    static var unmarshal: SmithyEventStreamsAPI.UnmarshalClosure<BedrockAgentRuntimeClientTypes.AgenticRetrieveStreamResponseOutput> {
+        { message in
+            switch try message.type() {
+            case .event(let params):
+                switch params.eventType {
+                case "result":
+                    let value = try SmithyJSON.Reader.readFrom(message.payload, with: BedrockAgentRuntimeClientTypes.AgenticRetrieveResultEvent.read(from:))
+                    return .result(value)
+                case "traceEvent":
+                    let value = try SmithyJSON.Reader.readFrom(message.payload, with: BedrockAgentRuntimeClientTypes.AgenticRetrieveTraceEvent.read(from:))
+                    return .traceevent(value)
+                case "responseEvent":
+                    let value = try SmithyJSON.Reader.readFrom(message.payload, with: BedrockAgentRuntimeClientTypes.AgenticRetrieveResponseEvent.read(from:))
+                    return .responseevent(value)
+                default:
+                    return .sdkUnknown("error processing event stream, unrecognized event: \(params.eventType)")
+                }
+            case .exception(let params):
+                let makeError: (SmithyEventStreamsAPI.Message, SmithyEventStreamsAPI.MessageType.ExceptionParams) throws -> Swift.Error = { message, params in
+                    switch params.exceptionType {
+                    case "internalServerException":
+                        let value = try SmithyJSON.Reader.readFrom(message.payload, with: InternalServerException.read(from:))
+                        return value
+                    case "validationException":
+                        let value = try SmithyJSON.Reader.readFrom(message.payload, with: ValidationException.read(from:))
+                        return value
+                    case "resourceNotFoundException":
+                        let value = try SmithyJSON.Reader.readFrom(message.payload, with: ResourceNotFoundException.read(from:))
+                        return value
+                    case "serviceQuotaExceededException":
+                        let value = try SmithyJSON.Reader.readFrom(message.payload, with: ServiceQuotaExceededException.read(from:))
+                        return value
+                    case "throttlingException":
+                        let value = try SmithyJSON.Reader.readFrom(message.payload, with: ThrottlingException.read(from:))
+                        return value
+                    case "accessDeniedException":
+                        let value = try SmithyJSON.Reader.readFrom(message.payload, with: AccessDeniedException.read(from:))
+                        return value
+                    case "conflictException":
+                        let value = try SmithyJSON.Reader.readFrom(message.payload, with: ConflictException.read(from:))
+                        return value
+                    case "dependencyFailedException":
+                        let value = try SmithyJSON.Reader.readFrom(message.payload, with: DependencyFailedException.read(from:))
+                        return value
+                    case "badGatewayException":
+                        let value = try SmithyJSON.Reader.readFrom(message.payload, with: BadGatewayException.read(from:))
+                        return value
+                    default:
+                        let httpResponse = SmithyHTTPAPI.HTTPResponse(body: .data(message.payload), statusCode: .ok)
+                        return AWSClientRuntime.UnknownAWSHTTPServiceError(httpResponse: httpResponse, message: "error processing event stream, unrecognized ':exceptionType': \(params.exceptionType); contentType: \(params.contentType ?? "nil")", requestID: nil, typeName: nil)
+                    }
+                }
+                let error = try makeError(message, params)
+                throw error
+            case .error(let params):
+                let httpResponse = SmithyHTTPAPI.HTTPResponse(body: .data(message.payload), statusCode: .ok)
+                throw AWSClientRuntime.UnknownAWSHTTPServiceError(httpResponse: httpResponse, message: "error processing event stream, unrecognized ':errorType': \(params.errorCode); message: \(params.message ?? "nil")", requestID: nil, typeName: nil)
+            case .unknown(messageType: let messageType):
+                throw Smithy.ClientError.unknownError("unrecognized event stream message ':message-type': \(messageType)")
+            }
+        }
     }
 }
 
@@ -5150,6 +14098,9 @@ extension BedrockAgentRuntimeClientTypes.ResponseStream {
                     case "badGatewayException":
                         let value = try SmithyJSON.Reader.readFrom(message.payload, with: BadGatewayException.read(from:))
                         return value
+                    case "modelNotReadyException":
+                        let value = try SmithyJSON.Reader.readFrom(message.payload, with: ModelNotReadyException.read(from:))
+                        return value
                     default:
                         let httpResponse = SmithyHTTPAPI.HTTPResponse(body: .data(message.payload), statusCode: .ok)
                         return AWSClientRuntime.UnknownAWSHTTPServiceError(httpResponse: httpResponse, message: "error processing event stream, unrecognized ':exceptionType': \(params.exceptionType); contentType: \(params.contentType ?? "nil")", requestID: nil, typeName: nil)
@@ -5182,6 +14133,9 @@ extension BedrockAgentRuntimeClientTypes.FlowResponseStream {
                 case "flowTraceEvent":
                     let value = try SmithyJSON.Reader.readFrom(message.payload, with: BedrockAgentRuntimeClientTypes.FlowTraceEvent.read(from:))
                     return .flowtraceevent(value)
+                case "flowMultiTurnInputRequestEvent":
+                    let value = try SmithyJSON.Reader.readFrom(message.payload, with: BedrockAgentRuntimeClientTypes.FlowMultiTurnInputRequestEvent.read(from:))
+                    return .flowmultiturninputrequestevent(value)
                 default:
                     return .sdkUnknown("error processing event stream, unrecognized event: \(params.eventType)")
                 }
@@ -5232,6 +14186,2504 @@ extension BedrockAgentRuntimeClientTypes.FlowResponseStream {
     }
 }
 
+extension BedrockAgentRuntimeClientTypes.InlineAgentResponseStream {
+    static var unmarshal: SmithyEventStreamsAPI.UnmarshalClosure<BedrockAgentRuntimeClientTypes.InlineAgentResponseStream> {
+        { message in
+            switch try message.type() {
+            case .event(let params):
+                switch params.eventType {
+                case "chunk":
+                    let value = try SmithyJSON.Reader.readFrom(message.payload, with: BedrockAgentRuntimeClientTypes.InlineAgentPayloadPart.read(from:))
+                    return .chunk(value)
+                case "trace":
+                    let value = try SmithyJSON.Reader.readFrom(message.payload, with: BedrockAgentRuntimeClientTypes.InlineAgentTracePart.read(from:))
+                    return .trace(value)
+                case "returnControl":
+                    let value = try SmithyJSON.Reader.readFrom(message.payload, with: BedrockAgentRuntimeClientTypes.InlineAgentReturnControlPayload.read(from:))
+                    return .returncontrol(value)
+                case "files":
+                    let value = try SmithyJSON.Reader.readFrom(message.payload, with: BedrockAgentRuntimeClientTypes.InlineAgentFilePart.read(from:))
+                    return .files(value)
+                default:
+                    return .sdkUnknown("error processing event stream, unrecognized event: \(params.eventType)")
+                }
+            case .exception(let params):
+                let makeError: (SmithyEventStreamsAPI.Message, SmithyEventStreamsAPI.MessageType.ExceptionParams) throws -> Swift.Error = { message, params in
+                    switch params.exceptionType {
+                    case "internalServerException":
+                        let value = try SmithyJSON.Reader.readFrom(message.payload, with: InternalServerException.read(from:))
+                        return value
+                    case "validationException":
+                        let value = try SmithyJSON.Reader.readFrom(message.payload, with: ValidationException.read(from:))
+                        return value
+                    case "resourceNotFoundException":
+                        let value = try SmithyJSON.Reader.readFrom(message.payload, with: ResourceNotFoundException.read(from:))
+                        return value
+                    case "serviceQuotaExceededException":
+                        let value = try SmithyJSON.Reader.readFrom(message.payload, with: ServiceQuotaExceededException.read(from:))
+                        return value
+                    case "throttlingException":
+                        let value = try SmithyJSON.Reader.readFrom(message.payload, with: ThrottlingException.read(from:))
+                        return value
+                    case "accessDeniedException":
+                        let value = try SmithyJSON.Reader.readFrom(message.payload, with: AccessDeniedException.read(from:))
+                        return value
+                    case "conflictException":
+                        let value = try SmithyJSON.Reader.readFrom(message.payload, with: ConflictException.read(from:))
+                        return value
+                    case "dependencyFailedException":
+                        let value = try SmithyJSON.Reader.readFrom(message.payload, with: DependencyFailedException.read(from:))
+                        return value
+                    case "badGatewayException":
+                        let value = try SmithyJSON.Reader.readFrom(message.payload, with: BadGatewayException.read(from:))
+                        return value
+                    default:
+                        let httpResponse = SmithyHTTPAPI.HTTPResponse(body: .data(message.payload), statusCode: .ok)
+                        return AWSClientRuntime.UnknownAWSHTTPServiceError(httpResponse: httpResponse, message: "error processing event stream, unrecognized ':exceptionType': \(params.exceptionType); contentType: \(params.contentType ?? "nil")", requestID: nil, typeName: nil)
+                    }
+                }
+                let error = try makeError(message, params)
+                throw error
+            case .error(let params):
+                let httpResponse = SmithyHTTPAPI.HTTPResponse(body: .data(message.payload), statusCode: .ok)
+                throw AWSClientRuntime.UnknownAWSHTTPServiceError(httpResponse: httpResponse, message: "error processing event stream, unrecognized ':errorType': \(params.errorCode); message: \(params.message ?? "nil")", requestID: nil, typeName: nil)
+            case .unknown(messageType: let messageType):
+                throw Smithy.ClientError.unknownError("unrecognized event stream message ':message-type': \(messageType)")
+            }
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.OptimizedPromptStream {
+    static var unmarshal: SmithyEventStreamsAPI.UnmarshalClosure<BedrockAgentRuntimeClientTypes.OptimizedPromptStream> {
+        { message in
+            switch try message.type() {
+            case .event(let params):
+                switch params.eventType {
+                case "optimizedPromptEvent":
+                    let value = try SmithyJSON.Reader.readFrom(message.payload, with: BedrockAgentRuntimeClientTypes.OptimizedPromptEvent.read(from:))
+                    return .optimizedpromptevent(value)
+                case "analyzePromptEvent":
+                    let value = try SmithyJSON.Reader.readFrom(message.payload, with: BedrockAgentRuntimeClientTypes.AnalyzePromptEvent.read(from:))
+                    return .analyzepromptevent(value)
+                default:
+                    return .sdkUnknown("error processing event stream, unrecognized event: \(params.eventType)")
+                }
+            case .exception(let params):
+                let makeError: (SmithyEventStreamsAPI.Message, SmithyEventStreamsAPI.MessageType.ExceptionParams) throws -> Swift.Error = { message, params in
+                    switch params.exceptionType {
+                    case "internalServerException":
+                        let value = try SmithyJSON.Reader.readFrom(message.payload, with: InternalServerException.read(from:))
+                        return value
+                    case "throttlingException":
+                        let value = try SmithyJSON.Reader.readFrom(message.payload, with: ThrottlingException.read(from:))
+                        return value
+                    case "validationException":
+                        let value = try SmithyJSON.Reader.readFrom(message.payload, with: ValidationException.read(from:))
+                        return value
+                    case "dependencyFailedException":
+                        let value = try SmithyJSON.Reader.readFrom(message.payload, with: DependencyFailedException.read(from:))
+                        return value
+                    case "accessDeniedException":
+                        let value = try SmithyJSON.Reader.readFrom(message.payload, with: AccessDeniedException.read(from:))
+                        return value
+                    case "badGatewayException":
+                        let value = try SmithyJSON.Reader.readFrom(message.payload, with: BadGatewayException.read(from:))
+                        return value
+                    default:
+                        let httpResponse = SmithyHTTPAPI.HTTPResponse(body: .data(message.payload), statusCode: .ok)
+                        return AWSClientRuntime.UnknownAWSHTTPServiceError(httpResponse: httpResponse, message: "error processing event stream, unrecognized ':exceptionType': \(params.exceptionType); contentType: \(params.contentType ?? "nil")", requestID: nil, typeName: nil)
+                    }
+                }
+                let error = try makeError(message, params)
+                throw error
+            case .error(let params):
+                let httpResponse = SmithyHTTPAPI.HTTPResponse(body: .data(message.payload), statusCode: .ok)
+                throw AWSClientRuntime.UnknownAWSHTTPServiceError(httpResponse: httpResponse, message: "error processing event stream, unrecognized ':errorType': \(params.errorCode); message: \(params.message ?? "nil")", requestID: nil, typeName: nil)
+            case .unknown(messageType: let messageType):
+                throw Smithy.ClientError.unknownError("unrecognized event stream message ':message-type': \(messageType)")
+            }
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.RetrieveAndGenerateStreamResponseOutput {
+    static var unmarshal: SmithyEventStreamsAPI.UnmarshalClosure<BedrockAgentRuntimeClientTypes.RetrieveAndGenerateStreamResponseOutput> {
+        { message in
+            switch try message.type() {
+            case .event(let params):
+                switch params.eventType {
+                case "output":
+                    let value = try SmithyJSON.Reader.readFrom(message.payload, with: BedrockAgentRuntimeClientTypes.RetrieveAndGenerateOutputEvent.read(from:))
+                    return .output(value)
+                case "citation":
+                    let value = try SmithyJSON.Reader.readFrom(message.payload, with: BedrockAgentRuntimeClientTypes.CitationEvent.read(from:))
+                    return .citation(value)
+                case "guardrail":
+                    let value = try SmithyJSON.Reader.readFrom(message.payload, with: BedrockAgentRuntimeClientTypes.GuardrailEvent.read(from:))
+                    return .guardrail(value)
+                default:
+                    return .sdkUnknown("error processing event stream, unrecognized event: \(params.eventType)")
+                }
+            case .exception(let params):
+                let makeError: (SmithyEventStreamsAPI.Message, SmithyEventStreamsAPI.MessageType.ExceptionParams) throws -> Swift.Error = { message, params in
+                    switch params.exceptionType {
+                    case "internalServerException":
+                        let value = try SmithyJSON.Reader.readFrom(message.payload, with: InternalServerException.read(from:))
+                        return value
+                    case "validationException":
+                        let value = try SmithyJSON.Reader.readFrom(message.payload, with: ValidationException.read(from:))
+                        return value
+                    case "resourceNotFoundException":
+                        let value = try SmithyJSON.Reader.readFrom(message.payload, with: ResourceNotFoundException.read(from:))
+                        return value
+                    case "serviceQuotaExceededException":
+                        let value = try SmithyJSON.Reader.readFrom(message.payload, with: ServiceQuotaExceededException.read(from:))
+                        return value
+                    case "throttlingException":
+                        let value = try SmithyJSON.Reader.readFrom(message.payload, with: ThrottlingException.read(from:))
+                        return value
+                    case "accessDeniedException":
+                        let value = try SmithyJSON.Reader.readFrom(message.payload, with: AccessDeniedException.read(from:))
+                        return value
+                    case "conflictException":
+                        let value = try SmithyJSON.Reader.readFrom(message.payload, with: ConflictException.read(from:))
+                        return value
+                    case "dependencyFailedException":
+                        let value = try SmithyJSON.Reader.readFrom(message.payload, with: DependencyFailedException.read(from:))
+                        return value
+                    case "badGatewayException":
+                        let value = try SmithyJSON.Reader.readFrom(message.payload, with: BadGatewayException.read(from:))
+                        return value
+                    default:
+                        let httpResponse = SmithyHTTPAPI.HTTPResponse(body: .data(message.payload), statusCode: .ok)
+                        return AWSClientRuntime.UnknownAWSHTTPServiceError(httpResponse: httpResponse, message: "error processing event stream, unrecognized ':exceptionType': \(params.exceptionType); contentType: \(params.contentType ?? "nil")", requestID: nil, typeName: nil)
+                    }
+                }
+                let error = try makeError(message, params)
+                throw error
+            case .error(let params):
+                let httpResponse = SmithyHTTPAPI.HTTPResponse(body: .data(message.payload), statusCode: .ok)
+                throw AWSClientRuntime.UnknownAWSHTTPServiceError(httpResponse: httpResponse, message: "error processing event stream, unrecognized ':errorType': \(params.errorCode); message: \(params.message ?? "nil")", requestID: nil, typeName: nil)
+            case .unknown(messageType: let messageType):
+                throw Smithy.ClientError.unknownError("unrecognized event stream message ':message-type': \(messageType)")
+            }
+        }
+    }
+}
+
+extension AccessDeniedException {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AccessDeniedException {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AccessDeniedException()
+        value.properties.message = try reader["message"].readIfPresent()
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.ActionGroupExecutor {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.ActionGroupExecutor?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .customcontrol(customcontrol):
+                try writer["customControl"].write(customcontrol)
+            case let .lambda(lambda):
+                try writer["lambda"].write(lambda)
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.ActionGroupInvocationInput {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.ActionGroupInvocationInput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.ActionGroupInvocationInput()
+        value.actionGroupName = try reader["actionGroupName"].readIfPresent()
+        value.verb = try reader["verb"].readIfPresent()
+        value.apiPath = try reader["apiPath"].readIfPresent()
+        value.parameters = try reader["parameters"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.Parameter.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.requestBody = try reader["requestBody"].readIfPresent(with: BedrockAgentRuntimeClientTypes.RequestBody.read(from:))
+        value.function = try reader["function"].readIfPresent()
+        value.executionType = try reader["executionType"].readIfPresent()
+        value.invocationId = try reader["invocationId"].readIfPresent()
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.ActionGroupInvocationOutput {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.ActionGroupInvocationOutput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.ActionGroupInvocationOutput()
+        value.text = try reader["text"].readIfPresent()
+        value.metadata = try reader["metadata"].readIfPresent(with: BedrockAgentRuntimeClientTypes.Metadata.read(from:))
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.AgentActionGroup {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.AgentActionGroup?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["actionGroupExecutor"].write(value.actionGroupExecutor, with: BedrockAgentRuntimeClientTypes.ActionGroupExecutor.write(value:to:))
+        try writer["actionGroupName"].write(value.actionGroupName)
+        try writer["apiSchema"].write(value.apiSchema, with: BedrockAgentRuntimeClientTypes.APISchema.write(value:to:))
+        try writer["description"].write(value.description)
+        try writer["functionSchema"].write(value.functionSchema, with: BedrockAgentRuntimeClientTypes.FunctionSchema.write(value:to:))
+        try writer["parentActionGroupSignature"].write(value.parentActionGroupSignature)
+        try writer["parentActionGroupSignatureParams"].writeMap(value.parentActionGroupSignatureParams, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.AgentCollaboratorInputPayload {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.AgentCollaboratorInputPayload {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.AgentCollaboratorInputPayload()
+        value.type = try reader["type"].readIfPresent()
+        value.text = try reader["text"].readIfPresent()
+        value.returnControlResults = try reader["returnControlResults"].readIfPresent(with: BedrockAgentRuntimeClientTypes.ReturnControlResults.read(from:))
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.AgentCollaboratorInvocationInput {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.AgentCollaboratorInvocationInput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.AgentCollaboratorInvocationInput()
+        value.agentCollaboratorName = try reader["agentCollaboratorName"].readIfPresent()
+        value.agentCollaboratorAliasArn = try reader["agentCollaboratorAliasArn"].readIfPresent()
+        value.input = try reader["input"].readIfPresent(with: BedrockAgentRuntimeClientTypes.AgentCollaboratorInputPayload.read(from:))
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.AgentCollaboratorInvocationOutput {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.AgentCollaboratorInvocationOutput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.AgentCollaboratorInvocationOutput()
+        value.agentCollaboratorName = try reader["agentCollaboratorName"].readIfPresent()
+        value.agentCollaboratorAliasArn = try reader["agentCollaboratorAliasArn"].readIfPresent()
+        value.output = try reader["output"].readIfPresent(with: BedrockAgentRuntimeClientTypes.AgentCollaboratorOutputPayload.read(from:))
+        value.metadata = try reader["metadata"].readIfPresent(with: BedrockAgentRuntimeClientTypes.Metadata.read(from:))
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.AgentCollaboratorOutputPayload {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.AgentCollaboratorOutputPayload {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.AgentCollaboratorOutputPayload()
+        value.type = try reader["type"].readIfPresent()
+        value.text = try reader["text"].readIfPresent()
+        value.returnControlPayload = try reader["returnControlPayload"].readIfPresent(with: BedrockAgentRuntimeClientTypes.ReturnControlPayload.read(from:))
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.AgenticRetrieveAction {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.AgenticRetrieveAction {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.AgenticRetrieveAction()
+        value.retrieve = try reader["retrieve"].readIfPresent(with: BedrockAgentRuntimeClientTypes.AgenticRetrieveActionDetails.read(from:))
+        value.fullDocumentExpansion = try reader["fullDocumentExpansion"].readIfPresent(with: BedrockAgentRuntimeClientTypes.AgenticRetrieveFullDocExpansionDetails.read(from:))
+        value.memoryRetrieve = try reader["memoryRetrieve"].readIfPresent(with: BedrockAgentRuntimeClientTypes.AgenticRetrieveMemoryRetrieveDetails.read(from:))
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.AgenticRetrieveActionDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.AgenticRetrieveActionDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.AgenticRetrieveActionDetails()
+        value.inputQuery = try reader["inputQuery"].readIfPresent(with: BedrockAgentRuntimeClientTypes.AgenticRetrieveMessageContent.read(from:))
+        value.sourceRetrievers = try reader["sourceRetrievers"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.AgenticRetrieveSourceRetriever.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.AgenticRetrieveAppliedInstruction {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.AgenticRetrieveAppliedInstruction {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.AgenticRetrieveAppliedInstruction()
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.version = try reader["version"].readIfPresent()
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.AgenticRetrieveBedrockGuardrailConfiguration {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.AgenticRetrieveBedrockGuardrailConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["guardrailId"].write(value.guardrailId)
+        try writer["guardrailVersion"].write(value.guardrailVersion)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.AgenticRetrieveBedrockRerankingConfiguration {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.AgenticRetrieveBedrockRerankingConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["modelConfiguration"].write(value.modelConfiguration, with: BedrockAgentRuntimeClientTypes.AgenticRetrieveBedrockRerankingModelConfiguration.write(value:to:))
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.AgenticRetrieveBedrockRerankingModelConfiguration {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.AgenticRetrieveBedrockRerankingModelConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["modelArn"].write(value.modelArn)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.AgenticRetrieveCitation {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.AgenticRetrieveCitation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.AgenticRetrieveCitation()
+        value.startIndex = try reader["startIndex"].readIfPresent() ?? 0
+        value.endIndex = try reader["endIndex"].readIfPresent() ?? 0
+        value.references = try reader["references"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.AgenticRetrieveCitationReference.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.AgenticRetrieveCitationReference {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.AgenticRetrieveCitationReference {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.AgenticRetrieveCitationReference()
+        value.resultIndex = try reader["resultIndex"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.AgenticRetrieveConfiguration {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.AgenticRetrieveConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["foundationModelConfiguration"].write(value.foundationModelConfiguration, with: BedrockAgentRuntimeClientTypes.FoundationModelConfiguration.write(value:to:))
+        try writer["foundationModelType"].write(value.foundationModelType)
+        try writer["maxAgentIteration"].write(value.maxAgentIteration)
+        try writer["rerankingConfiguration"].write(value.rerankingConfiguration, with: BedrockAgentRuntimeClientTypes.AgenticRetrieveRerankingConfiguration.write(value:to:))
+        try writer["rerankingModelType"].write(value.rerankingModelType)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.AgenticRetrieveFailure {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.AgenticRetrieveFailure {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.AgenticRetrieveFailure()
+        value.message = try reader["message"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.AgenticRetrieveFullDocExpansionDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.AgenticRetrieveFullDocExpansionDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.AgenticRetrieveFullDocExpansionDetails()
+        value.documentId = try reader["documentId"].readIfPresent()
+        value.sourceRetriever = try reader["sourceRetriever"].readIfPresent(with: BedrockAgentRuntimeClientTypes.AgenticRetrieveSourceRetriever.read(from:))
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.AgenticRetrieveGeneratedResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.AgenticRetrieveGeneratedResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.AgenticRetrieveGeneratedResponse()
+        value.answer = try reader["answer"].readIfPresent() ?? ""
+        value.citations = try reader["citations"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.AgenticRetrieveCitation.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.AgenticRetrieveGuardrailWarning {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.AgenticRetrieveGuardrailWarning {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.AgenticRetrieveGuardrailWarning()
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.version = try reader["version"].readIfPresent() ?? ""
+        value.action = try reader["action"].readIfPresent() ?? .sdkUnknown("")
+        value.message = try reader["message"].readIfPresent()
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.AgenticRetrieveInstructionConfiguration {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.AgenticRetrieveInstructionConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["retrievalInstructionId"].write(value.retrievalInstructionId)
+        try writer["version"].write(value.version)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.AgenticRetrieveMemoryConfiguration {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.AgenticRetrieveMemoryConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["memoryId"].write(value.memoryId)
+        try writer["persistenceMode"].write(value.persistenceMode)
+        try writer["retrievalConfigs"].writeList(value.retrievalConfigs, memberWritingClosure: BedrockAgentRuntimeClientTypes.AgenticRetrieveMemoryRetrievalConfig.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["sessionBinding"].write(value.sessionBinding, with: BedrockAgentRuntimeClientTypes.AgenticRetrieveMemorySessionBinding.write(value:to:))
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.AgenticRetrieveMemoryMetadataFilter {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.AgenticRetrieveMemoryMetadataFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["left"].write(value.`left`, with: BedrockAgentRuntimeClientTypes.AgenticRetrieveMemoryMetadataFilterLeft.write(value:to:))
+        try writer["operator"].write(value.`operator`)
+        try writer["right"].write(value.`right`, with: BedrockAgentRuntimeClientTypes.AgenticRetrieveMemoryMetadataFilterRight.write(value:to:))
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.AgenticRetrieveMemoryMetadataFilterLeft {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.AgenticRetrieveMemoryMetadataFilterLeft?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .metadatakey(metadatakey):
+                try writer["metadataKey"].write(metadatakey)
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.AgenticRetrieveMemoryMetadataFilterRight {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.AgenticRetrieveMemoryMetadataFilterRight?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .metadatavalue(metadatavalue):
+                try writer["metadataValue"].write(metadatavalue, with: BedrockAgentRuntimeClientTypes.AgenticRetrieveMemoryMetadataValue.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.AgenticRetrieveMemoryMetadataValue {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.AgenticRetrieveMemoryMetadataValue?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .datetimevalue(datetimevalue):
+                try writer["dateTimeValue"].writeTimestamp(datetimevalue, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+            case let .numbervalue(numbervalue):
+                try writer["numberValue"].write(numbervalue)
+            case let .stringlistvalue(stringlistvalue):
+                try writer["stringListValue"].writeList(stringlistvalue, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+            case let .stringvalue(stringvalue):
+                try writer["stringValue"].write(stringvalue)
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.AgenticRetrieveMemoryRetrievalConfig {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.AgenticRetrieveMemoryRetrievalConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["metadataFilters"].writeList(value.metadataFilters, memberWritingClosure: BedrockAgentRuntimeClientTypes.AgenticRetrieveMemoryMetadataFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["namespace"].write(value.namespace)
+        try writer["namespacePath"].write(value.namespacePath)
+        try writer["strategyId"].write(value.strategyId)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.AgenticRetrieveMemoryRetrieveDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.AgenticRetrieveMemoryRetrieveDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.AgenticRetrieveMemoryRetrieveDetails()
+        value.inputQuery = try reader["inputQuery"].readIfPresent(with: BedrockAgentRuntimeClientTypes.AgenticRetrieveMessageContent.read(from:))
+        value.memoryId = try reader["memoryId"].readIfPresent() ?? ""
+        value.namespace = try reader["namespace"].readIfPresent()
+        value.namespacePath = try reader["namespacePath"].readIfPresent()
+        value.strategyId = try reader["strategyId"].readIfPresent()
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.AgenticRetrieveMemorySessionBinding {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.AgenticRetrieveMemorySessionBinding?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["actorId"].write(value.actorId)
+        try writer["sessionId"].write(value.sessionId)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.AgenticRetrieveMessage {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.AgenticRetrieveMessage?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["content"].write(value.content, with: BedrockAgentRuntimeClientTypes.AgenticRetrieveMessageContent.write(value:to:))
+        try writer["role"].write(value.role)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.AgenticRetrieveMessageContent {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.AgenticRetrieveMessageContent?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["text"].write(value.text)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.AgenticRetrieveMessageContent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.AgenticRetrieveMessageContent()
+        value.text = try reader["text"].readIfPresent()
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.AgenticRetrievePolicyConfiguration {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.AgenticRetrievePolicyConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["bedrockGuardrailConfiguration"].write(value.bedrockGuardrailConfiguration, with: BedrockAgentRuntimeClientTypes.AgenticRetrieveBedrockGuardrailConfiguration.write(value:to:))
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.AgenticRetriever {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.AgenticRetriever?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["configuration"].write(value.configuration, with: BedrockAgentRuntimeClientTypes.RetrieverConfiguration.write(value:to:))
+        try writer["description"].write(value.description)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.AgenticRetrieveRerankingConfiguration {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.AgenticRetrieveRerankingConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["bedrockRerankingConfiguration"].write(value.bedrockRerankingConfiguration, with: BedrockAgentRuntimeClientTypes.AgenticRetrieveBedrockRerankingConfiguration.write(value:to:))
+        try writer["type"].write(value.type)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.AgenticRetrieveResponseEvent {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.AgenticRetrieveResponseEvent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.AgenticRetrieveResponseEvent()
+        value.text = try reader["text"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.AgenticRetrieveResultEvent {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.AgenticRetrieveResultEvent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.AgenticRetrieveResultEvent()
+        value.results = try reader["results"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.AgenticRetrieveResultItem.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.generatedResponse = try reader["generatedResponse"].readIfPresent(with: BedrockAgentRuntimeClientTypes.AgenticRetrieveGeneratedResponse.read(from:))
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.AgenticRetrieveResultItem {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.AgenticRetrieveResultItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.AgenticRetrieveResultItem()
+        value.content = try reader["content"].readIfPresent(with: BedrockAgentRuntimeClientTypes.RetrievalContent.read(from:))
+        value.metadata = try reader["metadata"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readDocument(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.sourceRetriever = try reader["sourceRetriever"].readIfPresent(with: BedrockAgentRuntimeClientTypes.AgenticRetrieveSourceRetriever.read(from:))
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.AgenticRetrieveSourceMetadata {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.AgenticRetrieveSourceMetadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.AgenticRetrieveSourceMetadata()
+        value.identifier = try reader["identifier"].readIfPresent()
+        value.retrievalType = try reader["retrievalType"].readIfPresent()
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.AgenticRetrieveSourceRetriever {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.AgenticRetrieveSourceRetriever {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.AgenticRetrieveSourceRetriever()
+        value.identifier = try reader["identifier"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.AgenticRetrieveTraceEvent {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.AgenticRetrieveTraceEvent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.AgenticRetrieveTraceEvent()
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.timestamp = try reader["timestamp"].readIfPresent() ?? 0
+        value.attributes = try reader["attributes"].readIfPresent(with: BedrockAgentRuntimeClientTypes.AgenticRetrieveTraceEventAttributes.read(from:))
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.AgenticRetrieveTraceEventAttributes {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.AgenticRetrieveTraceEventAttributes {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.AgenticRetrieveTraceEventAttributes()
+        value.step = try reader["step"].readIfPresent() ?? .sdkUnknown("")
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.message = try reader["message"].readIfPresent() ?? ""
+        value.actions = try reader["actions"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.AgenticRetrieveAction.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.warnings = try reader["warnings"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.AgenticRetrieveWarning.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.failures = try reader["failures"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.AgenticRetrieveFailure.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.retrievalMetadata = try reader["retrievalMetadata"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.AgenticRetrieveSourceMetadata.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.retrievalResponse = try reader["retrievalResponse"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.AgenticRetrieveTraceResultItem.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.appliedInstruction = try reader["appliedInstruction"].readIfPresent(with: BedrockAgentRuntimeClientTypes.AgenticRetrieveAppliedInstruction.read(from:))
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.AgenticRetrieveTraceResultItem {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.AgenticRetrieveTraceResultItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.AgenticRetrieveTraceResultItem()
+        value.content = try reader["content"].readIfPresent(with: BedrockAgentRuntimeClientTypes.RetrievalContent.read(from:))
+        value.metadata = try reader["metadata"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readDocument(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.sourceRetriever = try reader["sourceRetriever"].readIfPresent(with: BedrockAgentRuntimeClientTypes.AgenticRetrieveSourceRetriever.read(from:))
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.AgenticRetrieveWarning {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.AgenticRetrieveWarning {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "message":
+                return .message(try reader["message"].read(with: BedrockAgentRuntimeClientTypes.AgenticRetrieveWarningMessage.read(from:)))
+            case "guardrail":
+                return .guardrail(try reader["guardrail"].read(with: BedrockAgentRuntimeClientTypes.AgenticRetrieveGuardrailWarning.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.AgenticRetrieveWarningMessage {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.AgenticRetrieveWarningMessage {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.AgenticRetrieveWarningMessage()
+        value.message = try reader["message"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.AnalyzePromptEvent {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.AnalyzePromptEvent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.AnalyzePromptEvent()
+        value.message = try reader["message"].readIfPresent()
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.ApiInvocationInput {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.ApiInvocationInput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.ApiInvocationInput()
+        value.actionGroup = try reader["actionGroup"].readIfPresent() ?? ""
+        value.httpMethod = try reader["httpMethod"].readIfPresent()
+        value.apiPath = try reader["apiPath"].readIfPresent()
+        value.parameters = try reader["parameters"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.ApiParameter.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.requestBody = try reader["requestBody"].readIfPresent(with: BedrockAgentRuntimeClientTypes.ApiRequestBody.read(from:))
+        value.actionInvocationType = try reader["actionInvocationType"].readIfPresent()
+        value.agentId = try reader["agentId"].readIfPresent()
+        value.collaboratorName = try reader["collaboratorName"].readIfPresent()
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.ApiParameter {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.ApiParameter {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.ApiParameter()
+        value.name = try reader["name"].readIfPresent()
+        value.type = try reader["type"].readIfPresent()
+        value.value = try reader["value"].readIfPresent()
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.ApiRequestBody {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.ApiRequestBody {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.ApiRequestBody()
+        value.content = try reader["content"].readMapIfPresent(valueReadingClosure: BedrockAgentRuntimeClientTypes.PropertyParameters.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.ApiResult {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.ApiResult?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["actionGroup"].write(value.actionGroup)
+        try writer["agentId"].write(value.agentId)
+        try writer["apiPath"].write(value.apiPath)
+        try writer["confirmationState"].write(value.confirmationState)
+        try writer["httpMethod"].write(value.httpMethod)
+        try writer["httpStatusCode"].write(value.httpStatusCode)
+        try writer["responseBody"].writeMap(value.responseBody, valueWritingClosure: BedrockAgentRuntimeClientTypes.ContentBody.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["responseState"].write(value.responseState)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.ApiResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.ApiResult()
+        value.actionGroup = try reader["actionGroup"].readIfPresent() ?? ""
+        value.httpMethod = try reader["httpMethod"].readIfPresent()
+        value.apiPath = try reader["apiPath"].readIfPresent()
+        value.confirmationState = try reader["confirmationState"].readIfPresent()
+        value.responseState = try reader["responseState"].readIfPresent()
+        value.httpStatusCode = try reader["httpStatusCode"].readIfPresent()
+        value.responseBody = try reader["responseBody"].readMapIfPresent(valueReadingClosure: BedrockAgentRuntimeClientTypes.ContentBody.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.agentId = try reader["agentId"].readIfPresent()
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.APISchema {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.APISchema?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .payload(payload):
+                try writer["payload"].write(payload)
+            case let .s3(s3):
+                try writer["s3"].write(s3, with: BedrockAgentRuntimeClientTypes.S3Identifier.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.Attribution {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.Attribution {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.Attribution()
+        value.citations = try reader["citations"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.Citation.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.AudioSegment {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.AudioSegment {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.AudioSegment()
+        value.s3Uri = try reader["s3Uri"].readIfPresent() ?? ""
+        value.transcription = try reader["transcription"].readIfPresent()
+        return value
+    }
+}
+
+extension BadGatewayException {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BadGatewayException {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BadGatewayException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.properties.resourceName = try reader["resourceName"].readIfPresent()
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.BedrockFoundationModelConfiguration {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.BedrockFoundationModelConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["modelConfiguration"].write(value.modelConfiguration, with: BedrockAgentRuntimeClientTypes.BedrockFoundationModelModelConfiguration.write(value:to:))
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.BedrockFoundationModelModelConfiguration {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.BedrockFoundationModelModelConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["modelArn"].write(value.modelArn)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.BedrockModelConfigurations {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.BedrockModelConfigurations?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["performanceConfig"].write(value.performanceConfig, with: BedrockAgentRuntimeClientTypes.PerformanceConfiguration.write(value:to:))
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.BedrockRerankingConfiguration {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.BedrockRerankingConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["modelConfiguration"].write(value.modelConfiguration, with: BedrockAgentRuntimeClientTypes.BedrockRerankingModelConfiguration.write(value:to:))
+        try writer["numberOfResults"].write(value.numberOfResults)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.BedrockRerankingModelConfiguration {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.BedrockRerankingModelConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["additionalModelRequestFields"].writeMap(value.additionalModelRequestFields, valueWritingClosure: SmithyReadWrite.WritingClosures.writeDocument(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["modelArn"].write(value.modelArn)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.BedrockSessionContentBlock {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.BedrockSessionContentBlock?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .image(image):
+                try writer["image"].write(image, with: BedrockAgentRuntimeClientTypes.ImageBlock.write(value:to:))
+            case let .text(text):
+                try writer["text"].write(text)
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.BedrockSessionContentBlock {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "text":
+                return .text(try reader["text"].read())
+            case "image":
+                return .image(try reader["image"].read(with: BedrockAgentRuntimeClientTypes.ImageBlock.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.ByteContentDoc {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.ByteContentDoc?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["contentType"].write(value.contentType)
+        try writer["data"].write(value.data)
+        try writer["identifier"].write(value.identifier)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.ByteContentFile {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.ByteContentFile?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["data"].write(value.data)
+        try writer["mediaType"].write(value.mediaType)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.Caller {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.Caller {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "agentAliasArn":
+                return .agentaliasarn(try reader["agentAliasArn"].read())
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.Citation {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.Citation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.Citation()
+        value.generatedResponsePart = try reader["generatedResponsePart"].readIfPresent(with: BedrockAgentRuntimeClientTypes.GeneratedResponsePart.read(from:))
+        value.retrievedReferences = try reader["retrievedReferences"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.RetrievedReference.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.CitationEvent {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.CitationEvent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.CitationEvent()
+        value.citation = try reader["citation"].readIfPresent(with: BedrockAgentRuntimeClientTypes.Citation.read(from:))
+        value.generatedResponsePart = try reader["generatedResponsePart"].readIfPresent(with: BedrockAgentRuntimeClientTypes.GeneratedResponsePart.read(from:))
+        value.retrievedReferences = try reader["retrievedReferences"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.RetrievedReference.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.CodeInterpreterInvocationInput {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.CodeInterpreterInvocationInput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.CodeInterpreterInvocationInput()
+        value.code = try reader["code"].readIfPresent()
+        value.files = try reader["files"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.CodeInterpreterInvocationOutput {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.CodeInterpreterInvocationOutput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.CodeInterpreterInvocationOutput()
+        value.executionOutput = try reader["executionOutput"].readIfPresent()
+        value.executionError = try reader["executionError"].readIfPresent()
+        value.files = try reader["files"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.executionTimeout = try reader["executionTimeout"].readIfPresent()
+        value.metadata = try reader["metadata"].readIfPresent(with: BedrockAgentRuntimeClientTypes.Metadata.read(from:))
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.Collaborator {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.Collaborator?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["actionGroups"].writeList(value.actionGroups, memberWritingClosure: BedrockAgentRuntimeClientTypes.AgentActionGroup.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["agentCollaboration"].write(value.agentCollaboration)
+        try writer["agentName"].write(value.agentName)
+        try writer["collaboratorConfigurations"].writeList(value.collaboratorConfigurations, memberWritingClosure: BedrockAgentRuntimeClientTypes.CollaboratorConfiguration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["customerEncryptionKeyArn"].write(value.customerEncryptionKeyArn)
+        try writer["foundationModel"].write(value.foundationModel)
+        try writer["guardrailConfiguration"].write(value.guardrailConfiguration, with: BedrockAgentRuntimeClientTypes.GuardrailConfigurationWithArn.write(value:to:))
+        try writer["idleSessionTTLInSeconds"].write(value.idleSessionTTLInSeconds)
+        try writer["instruction"].write(value.instruction)
+        try writer["knowledgeBases"].writeList(value.knowledgeBases, memberWritingClosure: BedrockAgentRuntimeClientTypes.KnowledgeBase.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["promptOverrideConfiguration"].write(value.promptOverrideConfiguration, with: BedrockAgentRuntimeClientTypes.PromptOverrideConfiguration.write(value:to:))
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.CollaboratorConfiguration {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.CollaboratorConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["agentAliasArn"].write(value.agentAliasArn)
+        try writer["collaboratorInstruction"].write(value.collaboratorInstruction)
+        try writer["collaboratorName"].write(value.collaboratorName)
+        try writer["relayConversationHistory"].write(value.relayConversationHistory)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.ConditionResultEvent {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.ConditionResultEvent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.ConditionResultEvent()
+        value.nodeName = try reader["nodeName"].readIfPresent() ?? ""
+        value.timestamp = try reader["timestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.satisfiedConditions = try reader["satisfiedConditions"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.SatisfiedCondition.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension ConflictException {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConflictException {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ConflictException()
+        value.properties.message = try reader["message"].readIfPresent()
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.ContentBlock {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.ContentBlock?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .text(text):
+                try writer["text"].write(text)
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.ContentBody {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.ContentBody?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["body"].write(value.body)
+        try writer["images"].writeList(value.images, memberWritingClosure: BedrockAgentRuntimeClientTypes.ImageInput.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.ContentBody {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.ContentBody()
+        value.body = try reader["body"].readIfPresent()
+        value.images = try reader["images"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.ImageInput.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.ConversationHistory {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.ConversationHistory?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["messages"].writeList(value.messages, memberWritingClosure: BedrockAgentRuntimeClientTypes.Message.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.CustomOrchestration {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.CustomOrchestration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["executor"].write(value.executor, with: BedrockAgentRuntimeClientTypes.OrchestrationExecutor.write(value:to:))
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.CustomOrchestrationTrace {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.CustomOrchestrationTrace {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.CustomOrchestrationTrace()
+        value.traceId = try reader["traceId"].readIfPresent()
+        value.event = try reader["event"].readIfPresent(with: BedrockAgentRuntimeClientTypes.CustomOrchestrationTraceEvent.read(from:))
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.CustomOrchestrationTraceEvent {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.CustomOrchestrationTraceEvent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.CustomOrchestrationTraceEvent()
+        value.text = try reader["text"].readIfPresent()
+        return value
+    }
+}
+
+extension DependencyFailedException {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> DependencyFailedException {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = DependencyFailedException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.properties.resourceName = try reader["resourceName"].readIfPresent()
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.DocumentAcl {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.DocumentAcl {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.DocumentAcl()
+        value.allowList = try reader["allowList"].readIfPresent(with: BedrockAgentRuntimeClientTypes.DocumentAclMembership.read(from:))
+        value.denyList = try reader["denyList"].readIfPresent(with: BedrockAgentRuntimeClientTypes.DocumentAclMembership.read(from:))
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.DocumentAclCondition {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.DocumentAclCondition {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.DocumentAclCondition()
+        value.conditionOperator = try reader["conditionOperator"].readIfPresent()
+        value.users = try reader["users"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.DocumentAclUser.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.groups = try reader["groups"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.DocumentAclGroup.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.DocumentAclGroup {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.DocumentAclGroup {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.DocumentAclGroup()
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.DocumentAclMembership {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.DocumentAclMembership {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.DocumentAclMembership()
+        value.memberRelation = try reader["memberRelation"].readIfPresent()
+        value.conditions = try reader["conditions"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.DocumentAclCondition.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.DocumentAclUser {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.DocumentAclUser {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.DocumentAclUser()
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.ExternalSource {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.ExternalSource?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["byteContent"].write(value.byteContent, with: BedrockAgentRuntimeClientTypes.ByteContentDoc.write(value:to:))
+        try writer["s3Location"].write(value.s3Location, with: BedrockAgentRuntimeClientTypes.S3ObjectDoc.write(value:to:))
+        try writer["sourceType"].write(value.sourceType)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.ExternalSourcesGenerationConfiguration {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.ExternalSourcesGenerationConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["additionalModelRequestFields"].writeMap(value.additionalModelRequestFields, valueWritingClosure: SmithyReadWrite.WritingClosures.writeDocument(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["guardrailConfiguration"].write(value.guardrailConfiguration, with: BedrockAgentRuntimeClientTypes.GuardrailConfiguration.write(value:to:))
+        try writer["inferenceConfig"].write(value.inferenceConfig, with: BedrockAgentRuntimeClientTypes.InferenceConfig.write(value:to:))
+        try writer["performanceConfig"].write(value.performanceConfig, with: BedrockAgentRuntimeClientTypes.PerformanceConfiguration.write(value:to:))
+        try writer["promptTemplate"].write(value.promptTemplate, with: BedrockAgentRuntimeClientTypes.PromptTemplate.write(value:to:))
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.ExternalSourcesRetrieveAndGenerateConfiguration {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.ExternalSourcesRetrieveAndGenerateConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["generationConfiguration"].write(value.generationConfiguration, with: BedrockAgentRuntimeClientTypes.ExternalSourcesGenerationConfiguration.write(value:to:))
+        try writer["modelArn"].write(value.modelArn)
+        try writer["sources"].writeList(value.sources, memberWritingClosure: BedrockAgentRuntimeClientTypes.ExternalSource.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FailureTrace {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.FailureTrace {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.FailureTrace()
+        value.traceId = try reader["traceId"].readIfPresent()
+        value.failureReason = try reader["failureReason"].readIfPresent()
+        value.failureCode = try reader["failureCode"].readIfPresent()
+        value.metadata = try reader["metadata"].readIfPresent(with: BedrockAgentRuntimeClientTypes.Metadata.read(from:))
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FieldForReranking {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.FieldForReranking?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["fieldName"].write(value.fieldName)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FilePart {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.FilePart {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.FilePart()
+        value.files = try reader["files"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.OutputFile.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FileSource {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.FileSource?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["byteContent"].write(value.byteContent, with: BedrockAgentRuntimeClientTypes.ByteContentFile.write(value:to:))
+        try writer["s3Location"].write(value.s3Location, with: BedrockAgentRuntimeClientTypes.S3ObjectFile.write(value:to:))
+        try writer["sourceType"].write(value.sourceType)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FilterAttribute {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.FilterAttribute?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["key"].write(value.key)
+        try writer["value"].write(value.value)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FinalResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.FinalResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.FinalResponse()
+        value.text = try reader["text"].readIfPresent()
+        value.metadata = try reader["metadata"].readIfPresent(with: BedrockAgentRuntimeClientTypes.Metadata.read(from:))
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FlowCompletionEvent {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.FlowCompletionEvent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.FlowCompletionEvent()
+        value.completionReason = try reader["completionReason"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FlowExecutionContent {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.FlowExecutionContent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "document":
+                return .document(try reader["document"].read())
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FlowExecutionError {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.FlowExecutionError {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.FlowExecutionError()
+        value.nodeName = try reader["nodeName"].readIfPresent()
+        value.error = try reader["error"].readIfPresent()
+        value.message = try reader["message"].readIfPresent()
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FlowExecutionEvent {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.FlowExecutionEvent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "flowInputEvent":
+                return .flowinputevent(try reader["flowInputEvent"].read(with: BedrockAgentRuntimeClientTypes.FlowExecutionInputEvent.read(from:)))
+            case "flowOutputEvent":
+                return .flowoutputevent(try reader["flowOutputEvent"].read(with: BedrockAgentRuntimeClientTypes.FlowExecutionOutputEvent.read(from:)))
+            case "nodeInputEvent":
+                return .nodeinputevent(try reader["nodeInputEvent"].read(with: BedrockAgentRuntimeClientTypes.NodeInputEvent.read(from:)))
+            case "nodeOutputEvent":
+                return .nodeoutputevent(try reader["nodeOutputEvent"].read(with: BedrockAgentRuntimeClientTypes.NodeOutputEvent.read(from:)))
+            case "conditionResultEvent":
+                return .conditionresultevent(try reader["conditionResultEvent"].read(with: BedrockAgentRuntimeClientTypes.ConditionResultEvent.read(from:)))
+            case "nodeFailureEvent":
+                return .nodefailureevent(try reader["nodeFailureEvent"].read(with: BedrockAgentRuntimeClientTypes.NodeFailureEvent.read(from:)))
+            case "flowFailureEvent":
+                return .flowfailureevent(try reader["flowFailureEvent"].read(with: BedrockAgentRuntimeClientTypes.FlowFailureEvent.read(from:)))
+            case "nodeActionEvent":
+                return .nodeactionevent(try reader["nodeActionEvent"].read(with: BedrockAgentRuntimeClientTypes.NodeActionEvent.read(from:)))
+            case "nodeDependencyEvent":
+                return .nodedependencyevent(try reader["nodeDependencyEvent"].read(with: BedrockAgentRuntimeClientTypes.NodeDependencyEvent.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FlowExecutionInputEvent {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.FlowExecutionInputEvent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.FlowExecutionInputEvent()
+        value.nodeName = try reader["nodeName"].readIfPresent() ?? ""
+        value.timestamp = try reader["timestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.fields = try reader["fields"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.FlowInputField.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FlowExecutionOutputEvent {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.FlowExecutionOutputEvent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.FlowExecutionOutputEvent()
+        value.nodeName = try reader["nodeName"].readIfPresent() ?? ""
+        value.timestamp = try reader["timestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.fields = try reader["fields"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.FlowOutputField.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FlowExecutionSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.FlowExecutionSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.FlowExecutionSummary()
+        value.executionArn = try reader["executionArn"].readIfPresent() ?? ""
+        value.flowAliasIdentifier = try reader["flowAliasIdentifier"].readIfPresent() ?? ""
+        value.flowIdentifier = try reader["flowIdentifier"].readIfPresent() ?? ""
+        value.flowVersion = try reader["flowVersion"].readIfPresent() ?? ""
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.endedAt = try reader["endedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FlowFailureEvent {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.FlowFailureEvent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.FlowFailureEvent()
+        value.timestamp = try reader["timestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.errorCode = try reader["errorCode"].readIfPresent() ?? .sdkUnknown("")
+        value.errorMessage = try reader["errorMessage"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FlowInput {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.FlowInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["content"].write(value.content, with: BedrockAgentRuntimeClientTypes.FlowInputContent.write(value:to:))
+        try writer["nodeInputName"].write(value.nodeInputName)
+        try writer["nodeName"].write(value.nodeName)
+        try writer["nodeOutputName"].write(value.nodeOutputName)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FlowInputContent {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.FlowInputContent?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .document(document):
+                try writer["document"].write(document)
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FlowInputField {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.FlowInputField {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.FlowInputField()
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.content = try reader["content"].readIfPresent(with: BedrockAgentRuntimeClientTypes.FlowExecutionContent.read(from:))
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FlowMultiTurnInputContent {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.FlowMultiTurnInputContent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "document":
+                return .document(try reader["document"].read())
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FlowMultiTurnInputRequestEvent {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.FlowMultiTurnInputRequestEvent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.FlowMultiTurnInputRequestEvent()
+        value.nodeName = try reader["nodeName"].readIfPresent() ?? ""
+        value.nodeType = try reader["nodeType"].readIfPresent() ?? .sdkUnknown("")
+        value.content = try reader["content"].readIfPresent(with: BedrockAgentRuntimeClientTypes.FlowMultiTurnInputContent.read(from:))
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FlowOutputContent {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.FlowOutputContent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "document":
+                return .document(try reader["document"].read())
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FlowOutputEvent {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.FlowOutputEvent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.FlowOutputEvent()
+        value.nodeName = try reader["nodeName"].readIfPresent() ?? ""
+        value.nodeType = try reader["nodeType"].readIfPresent() ?? .sdkUnknown("")
+        value.content = try reader["content"].readIfPresent(with: BedrockAgentRuntimeClientTypes.FlowOutputContent.read(from:))
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FlowOutputField {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.FlowOutputField {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.FlowOutputField()
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.content = try reader["content"].readIfPresent(with: BedrockAgentRuntimeClientTypes.FlowExecutionContent.read(from:))
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FlowTrace {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.FlowTrace {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "nodeInputTrace":
+                return .nodeinputtrace(try reader["nodeInputTrace"].read(with: BedrockAgentRuntimeClientTypes.FlowTraceNodeInputEvent.read(from:)))
+            case "nodeOutputTrace":
+                return .nodeoutputtrace(try reader["nodeOutputTrace"].read(with: BedrockAgentRuntimeClientTypes.FlowTraceNodeOutputEvent.read(from:)))
+            case "conditionNodeResultTrace":
+                return .conditionnoderesulttrace(try reader["conditionNodeResultTrace"].read(with: BedrockAgentRuntimeClientTypes.FlowTraceConditionNodeResultEvent.read(from:)))
+            case "nodeActionTrace":
+                return .nodeactiontrace(try reader["nodeActionTrace"].read(with: BedrockAgentRuntimeClientTypes.FlowTraceNodeActionEvent.read(from:)))
+            case "nodeDependencyTrace":
+                return .nodedependencytrace(try reader["nodeDependencyTrace"].read(with: BedrockAgentRuntimeClientTypes.FlowTraceDependencyEvent.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FlowTraceCondition {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.FlowTraceCondition {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.FlowTraceCondition()
+        value.conditionName = try reader["conditionName"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FlowTraceConditionNodeResultEvent {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.FlowTraceConditionNodeResultEvent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.FlowTraceConditionNodeResultEvent()
+        value.nodeName = try reader["nodeName"].readIfPresent() ?? ""
+        value.timestamp = try reader["timestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.satisfiedConditions = try reader["satisfiedConditions"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.FlowTraceCondition.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FlowTraceDependencyEvent {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.FlowTraceDependencyEvent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.FlowTraceDependencyEvent()
+        value.nodeName = try reader["nodeName"].readIfPresent() ?? ""
+        value.timestamp = try reader["timestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.traceElements = try reader["traceElements"].readIfPresent(with: BedrockAgentRuntimeClientTypes.TraceElements.read(from:))
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FlowTraceEvent {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.FlowTraceEvent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.FlowTraceEvent()
+        value.trace = try reader["trace"].readIfPresent(with: BedrockAgentRuntimeClientTypes.FlowTrace.read(from:))
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FlowTraceNodeActionEvent {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.FlowTraceNodeActionEvent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.FlowTraceNodeActionEvent()
+        value.nodeName = try reader["nodeName"].readIfPresent() ?? ""
+        value.timestamp = try reader["timestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.requestId = try reader["requestId"].readIfPresent() ?? ""
+        value.serviceName = try reader["serviceName"].readIfPresent() ?? ""
+        value.operationName = try reader["operationName"].readIfPresent() ?? ""
+        value.operationRequest = try reader["operationRequest"].readIfPresent()
+        value.operationResponse = try reader["operationResponse"].readIfPresent()
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FlowTraceNodeInputContent {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.FlowTraceNodeInputContent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "document":
+                return .document(try reader["document"].read())
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FlowTraceNodeInputEvent {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.FlowTraceNodeInputEvent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.FlowTraceNodeInputEvent()
+        value.nodeName = try reader["nodeName"].readIfPresent() ?? ""
+        value.timestamp = try reader["timestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.fields = try reader["fields"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.FlowTraceNodeInputField.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FlowTraceNodeInputExecutionChainItem {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.FlowTraceNodeInputExecutionChainItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.FlowTraceNodeInputExecutionChainItem()
+        value.nodeName = try reader["nodeName"].readIfPresent() ?? ""
+        value.index = try reader["index"].readIfPresent()
+        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FlowTraceNodeInputField {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.FlowTraceNodeInputField {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.FlowTraceNodeInputField()
+        value.nodeInputName = try reader["nodeInputName"].readIfPresent() ?? ""
+        value.content = try reader["content"].readIfPresent(with: BedrockAgentRuntimeClientTypes.FlowTraceNodeInputContent.read(from:))
+        value.source = try reader["source"].readIfPresent(with: BedrockAgentRuntimeClientTypes.FlowTraceNodeInputSource.read(from:))
+        value.type = try reader["type"].readIfPresent()
+        value.category = try reader["category"].readIfPresent()
+        value.executionChain = try reader["executionChain"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.FlowTraceNodeInputExecutionChainItem.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FlowTraceNodeInputSource {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.FlowTraceNodeInputSource {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.FlowTraceNodeInputSource()
+        value.nodeName = try reader["nodeName"].readIfPresent() ?? ""
+        value.outputFieldName = try reader["outputFieldName"].readIfPresent() ?? ""
+        value.expression = try reader["expression"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FlowTraceNodeOutputContent {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.FlowTraceNodeOutputContent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "document":
+                return .document(try reader["document"].read())
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FlowTraceNodeOutputEvent {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.FlowTraceNodeOutputEvent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.FlowTraceNodeOutputEvent()
+        value.nodeName = try reader["nodeName"].readIfPresent() ?? ""
+        value.timestamp = try reader["timestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.fields = try reader["fields"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.FlowTraceNodeOutputField.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FlowTraceNodeOutputField {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.FlowTraceNodeOutputField {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.FlowTraceNodeOutputField()
+        value.nodeOutputName = try reader["nodeOutputName"].readIfPresent() ?? ""
+        value.content = try reader["content"].readIfPresent(with: BedrockAgentRuntimeClientTypes.FlowTraceNodeOutputContent.read(from:))
+        value.next = try reader["next"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.FlowTraceNodeOutputNext.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.type = try reader["type"].readIfPresent()
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FlowTraceNodeOutputNext {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.FlowTraceNodeOutputNext {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.FlowTraceNodeOutputNext()
+        value.nodeName = try reader["nodeName"].readIfPresent() ?? ""
+        value.inputFieldName = try reader["inputFieldName"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FoundationModelConfiguration {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.FoundationModelConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["bedrockFoundationModelConfiguration"].write(value.bedrockFoundationModelConfiguration, with: BedrockAgentRuntimeClientTypes.BedrockFoundationModelConfiguration.write(value:to:))
+        try writer["mantleFoundationModelConfiguration"].write(value.mantleFoundationModelConfiguration, with: BedrockAgentRuntimeClientTypes.MantleFoundationModelConfiguration.write(value:to:))
+        try writer["type"].write(value.type)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FunctionDefinition {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.FunctionDefinition?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["description"].write(value.description)
+        try writer["name"].write(value.name)
+        try writer["parameters"].writeMap(value.parameters, valueWritingClosure: BedrockAgentRuntimeClientTypes.ParameterDetail.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["requireConfirmation"].write(value.requireConfirmation)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FunctionInvocationInput {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.FunctionInvocationInput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.FunctionInvocationInput()
+        value.actionGroup = try reader["actionGroup"].readIfPresent() ?? ""
+        value.parameters = try reader["parameters"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.FunctionParameter.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.function = try reader["function"].readIfPresent()
+        value.actionInvocationType = try reader["actionInvocationType"].readIfPresent()
+        value.agentId = try reader["agentId"].readIfPresent()
+        value.collaboratorName = try reader["collaboratorName"].readIfPresent()
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FunctionParameter {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.FunctionParameter {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.FunctionParameter()
+        value.name = try reader["name"].readIfPresent()
+        value.type = try reader["type"].readIfPresent()
+        value.value = try reader["value"].readIfPresent()
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FunctionResult {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.FunctionResult?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["actionGroup"].write(value.actionGroup)
+        try writer["agentId"].write(value.agentId)
+        try writer["confirmationState"].write(value.confirmationState)
+        try writer["function"].write(value.function)
+        try writer["responseBody"].writeMap(value.responseBody, valueWritingClosure: BedrockAgentRuntimeClientTypes.ContentBody.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["responseState"].write(value.responseState)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.FunctionResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.FunctionResult()
+        value.actionGroup = try reader["actionGroup"].readIfPresent() ?? ""
+        value.confirmationState = try reader["confirmationState"].readIfPresent()
+        value.function = try reader["function"].readIfPresent()
+        value.responseBody = try reader["responseBody"].readMapIfPresent(valueReadingClosure: BedrockAgentRuntimeClientTypes.ContentBody.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.responseState = try reader["responseState"].readIfPresent()
+        value.agentId = try reader["agentId"].readIfPresent()
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.FunctionSchema {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.FunctionSchema?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .functions(functions):
+                try writer["functions"].writeList(functions, memberWritingClosure: BedrockAgentRuntimeClientTypes.FunctionDefinition.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.GeneratedQuery {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.GeneratedQuery {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.GeneratedQuery()
+        value.type = try reader["type"].readIfPresent()
+        value.sql = try reader["sql"].readIfPresent()
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.GeneratedResponsePart {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.GeneratedResponsePart {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.GeneratedResponsePart()
+        value.textResponsePart = try reader["textResponsePart"].readIfPresent(with: BedrockAgentRuntimeClientTypes.TextResponsePart.read(from:))
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.GenerationConfiguration {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.GenerationConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["additionalModelRequestFields"].writeMap(value.additionalModelRequestFields, valueWritingClosure: SmithyReadWrite.WritingClosures.writeDocument(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["guardrailConfiguration"].write(value.guardrailConfiguration, with: BedrockAgentRuntimeClientTypes.GuardrailConfiguration.write(value:to:))
+        try writer["inferenceConfig"].write(value.inferenceConfig, with: BedrockAgentRuntimeClientTypes.InferenceConfig.write(value:to:))
+        try writer["performanceConfig"].write(value.performanceConfig, with: BedrockAgentRuntimeClientTypes.PerformanceConfiguration.write(value:to:))
+        try writer["promptTemplate"].write(value.promptTemplate, with: BedrockAgentRuntimeClientTypes.PromptTemplate.write(value:to:))
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.GuardrailAssessment {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.GuardrailAssessment {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.GuardrailAssessment()
+        value.topicPolicy = try reader["topicPolicy"].readIfPresent(with: BedrockAgentRuntimeClientTypes.GuardrailTopicPolicyAssessment.read(from:))
+        value.contentPolicy = try reader["contentPolicy"].readIfPresent(with: BedrockAgentRuntimeClientTypes.GuardrailContentPolicyAssessment.read(from:))
+        value.wordPolicy = try reader["wordPolicy"].readIfPresent(with: BedrockAgentRuntimeClientTypes.GuardrailWordPolicyAssessment.read(from:))
+        value.sensitiveInformationPolicy = try reader["sensitiveInformationPolicy"].readIfPresent(with: BedrockAgentRuntimeClientTypes.GuardrailSensitiveInformationPolicyAssessment.read(from:))
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.GuardrailConfiguration {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.GuardrailConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["guardrailId"].write(value.guardrailId)
+        try writer["guardrailVersion"].write(value.guardrailVersion)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.GuardrailConfigurationWithArn {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.GuardrailConfigurationWithArn?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["guardrailIdentifier"].write(value.guardrailIdentifier)
+        try writer["guardrailVersion"].write(value.guardrailVersion)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.GuardrailContentFilter {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.GuardrailContentFilter {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.GuardrailContentFilter()
+        value.type = try reader["type"].readIfPresent()
+        value.confidence = try reader["confidence"].readIfPresent()
+        value.action = try reader["action"].readIfPresent()
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.GuardrailContentPolicyAssessment {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.GuardrailContentPolicyAssessment {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.GuardrailContentPolicyAssessment()
+        value.filters = try reader["filters"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.GuardrailContentFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.GuardrailCustomWord {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.GuardrailCustomWord {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.GuardrailCustomWord()
+        value.match = try reader["match"].readIfPresent()
+        value.action = try reader["action"].readIfPresent()
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.GuardrailEvent {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.GuardrailEvent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.GuardrailEvent()
+        value.action = try reader["action"].readIfPresent()
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.GuardrailManagedWord {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.GuardrailManagedWord {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.GuardrailManagedWord()
+        value.match = try reader["match"].readIfPresent()
+        value.type = try reader["type"].readIfPresent()
+        value.action = try reader["action"].readIfPresent()
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.GuardrailPiiEntityFilter {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.GuardrailPiiEntityFilter {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.GuardrailPiiEntityFilter()
+        value.type = try reader["type"].readIfPresent()
+        value.match = try reader["match"].readIfPresent()
+        value.action = try reader["action"].readIfPresent()
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.GuardrailRegexFilter {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.GuardrailRegexFilter {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.GuardrailRegexFilter()
+        value.name = try reader["name"].readIfPresent()
+        value.regex = try reader["regex"].readIfPresent()
+        value.match = try reader["match"].readIfPresent()
+        value.action = try reader["action"].readIfPresent()
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.GuardrailSensitiveInformationPolicyAssessment {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.GuardrailSensitiveInformationPolicyAssessment {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.GuardrailSensitiveInformationPolicyAssessment()
+        value.piiEntities = try reader["piiEntities"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.GuardrailPiiEntityFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.regexes = try reader["regexes"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.GuardrailRegexFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.GuardrailTopic {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.GuardrailTopic {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.GuardrailTopic()
+        value.name = try reader["name"].readIfPresent()
+        value.type = try reader["type"].readIfPresent()
+        value.action = try reader["action"].readIfPresent()
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.GuardrailTopicPolicyAssessment {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.GuardrailTopicPolicyAssessment {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.GuardrailTopicPolicyAssessment()
+        value.topics = try reader["topics"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.GuardrailTopic.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.GuardrailTrace {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.GuardrailTrace {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.GuardrailTrace()
+        value.action = try reader["action"].readIfPresent()
+        value.traceId = try reader["traceId"].readIfPresent()
+        value.inputAssessments = try reader["inputAssessments"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.GuardrailAssessment.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.outputAssessments = try reader["outputAssessments"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.GuardrailAssessment.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.metadata = try reader["metadata"].readIfPresent(with: BedrockAgentRuntimeClientTypes.Metadata.read(from:))
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.GuardrailWordPolicyAssessment {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.GuardrailWordPolicyAssessment {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.GuardrailWordPolicyAssessment()
+        value.customWords = try reader["customWords"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.GuardrailCustomWord.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.managedWordLists = try reader["managedWordLists"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.GuardrailManagedWord.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.ImageBlock {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.ImageBlock?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["format"].write(value.format)
+        try writer["source"].write(value.source, with: BedrockAgentRuntimeClientTypes.ImageSource.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.ImageBlock {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.ImageBlock()
+        value.format = try reader["format"].readIfPresent() ?? .sdkUnknown("")
+        value.source = try reader["source"].readIfPresent(with: BedrockAgentRuntimeClientTypes.ImageSource.read(from:))
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.ImageInput {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.ImageInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["format"].write(value.format)
+        try writer["source"].write(value.source, with: BedrockAgentRuntimeClientTypes.ImageInputSource.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.ImageInput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.ImageInput()
+        value.format = try reader["format"].readIfPresent() ?? .sdkUnknown("")
+        value.source = try reader["source"].readIfPresent(with: BedrockAgentRuntimeClientTypes.ImageInputSource.read(from:))
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.ImageInputSource {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.ImageInputSource?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .bytes(bytes):
+                try writer["bytes"].write(bytes)
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.ImageInputSource {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "bytes":
+                return .bytes(try reader["bytes"].read())
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.ImageSource {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.ImageSource?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .bytes(bytes):
+                try writer["bytes"].write(bytes)
+            case let .s3location(s3location):
+                try writer["s3Location"].write(s3location, with: BedrockAgentRuntimeClientTypes.S3Location.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.ImageSource {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "bytes":
+                return .bytes(try reader["bytes"].read())
+            case "s3Location":
+                return .s3location(try reader["s3Location"].read(with: BedrockAgentRuntimeClientTypes.S3Location.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.ImplicitFilterConfiguration {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.ImplicitFilterConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["metadataAttributes"].writeList(value.metadataAttributes, memberWritingClosure: BedrockAgentRuntimeClientTypes.MetadataAttributeSchema.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["modelArn"].write(value.modelArn)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.InferenceConfig {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.InferenceConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["textInferenceConfig"].write(value.textInferenceConfig, with: BedrockAgentRuntimeClientTypes.TextInferenceConfig.write(value:to:))
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.InferenceConfiguration {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.InferenceConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["maximumLength"].write(value.maximumLength)
+        try writer["stopSequences"].writeList(value.stopSequences, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["temperature"].write(value.temperature)
+        try writer["topK"].write(value.topk)
+        try writer["topP"].write(value.topp)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.InferenceConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.InferenceConfiguration()
+        value.temperature = try reader["temperature"].readIfPresent()
+        value.topp = try reader["topP"].readIfPresent()
+        value.topk = try reader["topK"].readIfPresent()
+        value.maximumLength = try reader["maximumLength"].readIfPresent()
+        value.stopSequences = try reader["stopSequences"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.InlineAgentFilePart {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.InlineAgentFilePart {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.InlineAgentFilePart()
+        value.files = try reader["files"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.OutputFile.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.InlineAgentPayloadPart {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.InlineAgentPayloadPart {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.InlineAgentPayloadPart()
+        value.bytes = try reader["bytes"].readIfPresent()
+        value.attribution = try reader["attribution"].readIfPresent(with: BedrockAgentRuntimeClientTypes.Attribution.read(from:))
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.InlineAgentReturnControlPayload {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.InlineAgentReturnControlPayload {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.InlineAgentReturnControlPayload()
+        value.invocationInputs = try reader["invocationInputs"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.InvocationInputMember.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.invocationId = try reader["invocationId"].readIfPresent()
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.InlineAgentTracePart {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.InlineAgentTracePart {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.InlineAgentTracePart()
+        value.sessionId = try reader["sessionId"].readIfPresent()
+        value.trace = try reader["trace"].readIfPresent(with: BedrockAgentRuntimeClientTypes.Trace.read(from:))
+        value.callerChain = try reader["callerChain"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.Caller.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.eventTime = try reader["eventTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.collaboratorName = try reader["collaboratorName"].readIfPresent()
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.InlineBedrockModelConfigurations {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.InlineBedrockModelConfigurations?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["performanceConfig"].write(value.performanceConfig, with: BedrockAgentRuntimeClientTypes.PerformanceConfiguration.write(value:to:))
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.InlineSessionState {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.InlineSessionState?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["conversationHistory"].write(value.conversationHistory, with: BedrockAgentRuntimeClientTypes.ConversationHistory.write(value:to:))
+        try writer["files"].writeList(value.files, memberWritingClosure: BedrockAgentRuntimeClientTypes.InputFile.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["invocationId"].write(value.invocationId)
+        try writer["promptSessionAttributes"].writeMap(value.promptSessionAttributes, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["returnControlInvocationResults"].writeList(value.returnControlInvocationResults, memberWritingClosure: BedrockAgentRuntimeClientTypes.InvocationResultMember.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["sessionAttributes"].writeMap(value.sessionAttributes, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.InputFile {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.InputFile?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["name"].write(value.name)
+        try writer["source"].write(value.source, with: BedrockAgentRuntimeClientTypes.FileSource.write(value:to:))
+        try writer["useCase"].write(value.useCase)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.InputImage {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.InputImage?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["format"].write(value.format)
+        try writer["inlineContent"].write(value.inlineContent)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.InputPrompt {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.InputPrompt?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .textprompt(textprompt):
+                try writer["textPrompt"].write(textprompt, with: BedrockAgentRuntimeClientTypes.TextPrompt.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension InternalServerException {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> InternalServerException {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = InternalServerException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.properties.reason = try reader["reason"].readIfPresent()
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.InvocationInput {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.InvocationInput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.InvocationInput()
+        value.traceId = try reader["traceId"].readIfPresent()
+        value.invocationType = try reader["invocationType"].readIfPresent()
+        value.actionGroupInvocationInput = try reader["actionGroupInvocationInput"].readIfPresent(with: BedrockAgentRuntimeClientTypes.ActionGroupInvocationInput.read(from:))
+        value.knowledgeBaseLookupInput = try reader["knowledgeBaseLookupInput"].readIfPresent(with: BedrockAgentRuntimeClientTypes.KnowledgeBaseLookupInput.read(from:))
+        value.codeInterpreterInvocationInput = try reader["codeInterpreterInvocationInput"].readIfPresent(with: BedrockAgentRuntimeClientTypes.CodeInterpreterInvocationInput.read(from:))
+        value.agentCollaboratorInvocationInput = try reader["agentCollaboratorInvocationInput"].readIfPresent(with: BedrockAgentRuntimeClientTypes.AgentCollaboratorInvocationInput.read(from:))
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.InvocationInputMember {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.InvocationInputMember {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "apiInvocationInput":
+                return .apiinvocationinput(try reader["apiInvocationInput"].read(with: BedrockAgentRuntimeClientTypes.ApiInvocationInput.read(from:)))
+            case "functionInvocationInput":
+                return .functioninvocationinput(try reader["functionInvocationInput"].read(with: BedrockAgentRuntimeClientTypes.FunctionInvocationInput.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.InvocationResultMember {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.InvocationResultMember?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .apiresult(apiresult):
+                try writer["apiResult"].write(apiresult, with: BedrockAgentRuntimeClientTypes.ApiResult.write(value:to:))
+            case let .functionresult(functionresult):
+                try writer["functionResult"].write(functionresult, with: BedrockAgentRuntimeClientTypes.FunctionResult.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.InvocationResultMember {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "apiResult":
+                return .apiresult(try reader["apiResult"].read(with: BedrockAgentRuntimeClientTypes.ApiResult.read(from:)))
+            case "functionResult":
+                return .functionresult(try reader["functionResult"].read(with: BedrockAgentRuntimeClientTypes.FunctionResult.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.InvocationStep {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.InvocationStep {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.InvocationStep()
+        value.sessionId = try reader["sessionId"].readIfPresent() ?? ""
+        value.invocationId = try reader["invocationId"].readIfPresent() ?? ""
+        value.invocationStepId = try reader["invocationStepId"].readIfPresent() ?? ""
+        value.invocationStepTime = try reader["invocationStepTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.payload = try reader["payload"].readIfPresent(with: BedrockAgentRuntimeClientTypes.InvocationStepPayload.read(from:))
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.InvocationStepPayload {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.InvocationStepPayload?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .contentblocks(contentblocks):
+                try writer["contentBlocks"].writeList(contentblocks, memberWritingClosure: BedrockAgentRuntimeClientTypes.BedrockSessionContentBlock.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.InvocationStepPayload {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "contentBlocks":
+                return .contentblocks(try reader["contentBlocks"].readList(memberReadingClosure: BedrockAgentRuntimeClientTypes.BedrockSessionContentBlock.read(from:), memberNodeInfo: "member", isFlattened: false))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.InvocationStepSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.InvocationStepSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.InvocationStepSummary()
+        value.sessionId = try reader["sessionId"].readIfPresent() ?? ""
+        value.invocationId = try reader["invocationId"].readIfPresent() ?? ""
+        value.invocationStepId = try reader["invocationStepId"].readIfPresent() ?? ""
+        value.invocationStepTime = try reader["invocationStepTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.InvocationSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.InvocationSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.InvocationSummary()
+        value.sessionId = try reader["sessionId"].readIfPresent() ?? ""
+        value.invocationId = try reader["invocationId"].readIfPresent() ?? ""
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.KnowledgeBase {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.KnowledgeBase?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["description"].write(value.description)
+        try writer["knowledgeBaseId"].write(value.knowledgeBaseId)
+        try writer["retrievalConfiguration"].write(value.retrievalConfiguration, with: BedrockAgentRuntimeClientTypes.KnowledgeBaseRetrievalConfiguration.write(value:to:))
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.KnowledgeBaseConfiguration {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.KnowledgeBaseConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["knowledgeBaseId"].write(value.knowledgeBaseId)
+        try writer["retrievalConfiguration"].write(value.retrievalConfiguration, with: BedrockAgentRuntimeClientTypes.KnowledgeBaseRetrievalConfiguration.write(value:to:))
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.KnowledgeBaseLookupInput {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.KnowledgeBaseLookupInput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.KnowledgeBaseLookupInput()
+        value.text = try reader["text"].readIfPresent()
+        value.knowledgeBaseId = try reader["knowledgeBaseId"].readIfPresent()
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.KnowledgeBaseLookupOutput {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.KnowledgeBaseLookupOutput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.KnowledgeBaseLookupOutput()
+        value.retrievedReferences = try reader["retrievedReferences"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.RetrievedReference.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.metadata = try reader["metadata"].readIfPresent(with: BedrockAgentRuntimeClientTypes.Metadata.read(from:))
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.KnowledgeBaseQuery {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.KnowledgeBaseQuery?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["image"].write(value.image, with: BedrockAgentRuntimeClientTypes.InputImage.write(value:to:))
+        try writer["text"].write(value.text)
+        try writer["type"].write(value.type)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.KnowledgeBaseRetrievalConfiguration {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.KnowledgeBaseRetrievalConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["managedSearchConfiguration"].write(value.managedSearchConfiguration, with: BedrockAgentRuntimeClientTypes.ManagedSearchConfiguration.write(value:to:))
+        try writer["vectorSearchConfiguration"].write(value.vectorSearchConfiguration, with: BedrockAgentRuntimeClientTypes.KnowledgeBaseVectorSearchConfiguration.write(value:to:))
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.KnowledgeBaseRetrievalResult {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.KnowledgeBaseRetrievalResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.KnowledgeBaseRetrievalResult()
+        value.content = try reader["content"].readIfPresent(with: BedrockAgentRuntimeClientTypes.RetrievalResultContent.read(from:))
+        value.location = try reader["location"].readIfPresent(with: BedrockAgentRuntimeClientTypes.RetrievalResultLocation.read(from:))
+        value.score = try reader["score"].readIfPresent()
+        value.metadata = try reader["metadata"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readDocument(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.documentId = try reader["documentId"].readIfPresent()
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.KnowledgeBaseRetrieveAndGenerateConfiguration {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.KnowledgeBaseRetrieveAndGenerateConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["generationConfiguration"].write(value.generationConfiguration, with: BedrockAgentRuntimeClientTypes.GenerationConfiguration.write(value:to:))
+        try writer["knowledgeBaseId"].write(value.knowledgeBaseId)
+        try writer["modelArn"].write(value.modelArn)
+        try writer["orchestrationConfiguration"].write(value.orchestrationConfiguration, with: BedrockAgentRuntimeClientTypes.OrchestrationConfiguration.write(value:to:))
+        try writer["retrievalConfiguration"].write(value.retrievalConfiguration, with: BedrockAgentRuntimeClientTypes.KnowledgeBaseRetrievalConfiguration.write(value:to:))
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.KnowledgeBaseRetrieverConfiguration {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.KnowledgeBaseRetrieverConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["knowledgeBaseId"].write(value.knowledgeBaseId)
+        try writer["retrievalOverrides"].write(value.retrievalOverrides, with: BedrockAgentRuntimeClientTypes.RetrievalOverrides.write(value:to:))
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.KnowledgeBaseVectorSearchConfiguration {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.KnowledgeBaseVectorSearchConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["filter"].write(value.filter, with: BedrockAgentRuntimeClientTypes.RetrievalFilter.write(value:to:))
+        try writer["implicitFilterConfiguration"].write(value.implicitFilterConfiguration, with: BedrockAgentRuntimeClientTypes.ImplicitFilterConfiguration.write(value:to:))
+        try writer["numberOfResults"].write(value.numberOfResults)
+        try writer["overrideSearchType"].write(value.overrideSearchType)
+        try writer["rerankingConfiguration"].write(value.rerankingConfiguration, with: BedrockAgentRuntimeClientTypes.VectorSearchRerankingConfiguration.write(value:to:))
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.ManagedSearchBedrockRerankingConfiguration {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.ManagedSearchBedrockRerankingConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["metadataConfiguration"].write(value.metadataConfiguration, with: BedrockAgentRuntimeClientTypes.MetadataConfigurationForReranking.write(value:to:))
+        try writer["modelConfiguration"].write(value.modelConfiguration, with: BedrockAgentRuntimeClientTypes.ManagedSearchBedrockRerankingModelConfiguration.write(value:to:))
+        try writer["numberOfRerankedResults"].write(value.numberOfRerankedResults)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.ManagedSearchBedrockRerankingModelConfiguration {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.ManagedSearchBedrockRerankingModelConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["additionalModelRequestFields"].writeMap(value.additionalModelRequestFields, valueWritingClosure: SmithyReadWrite.WritingClosures.writeDocument(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["modelArn"].write(value.modelArn)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.ManagedSearchConfiguration {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.ManagedSearchConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["filter"].write(value.filter, with: BedrockAgentRuntimeClientTypes.RetrievalFilter.write(value:to:))
+        try writer["numberOfResults"].write(value.numberOfResults)
+        try writer["rerankingConfiguration"].write(value.rerankingConfiguration, with: BedrockAgentRuntimeClientTypes.ManagedSearchRerankingConfiguration.write(value:to:))
+        try writer["rerankingModelType"].write(value.rerankingModelType)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.ManagedSearchRerankingConfiguration {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.ManagedSearchRerankingConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["bedrockRerankingConfiguration"].write(value.bedrockRerankingConfiguration, with: BedrockAgentRuntimeClientTypes.ManagedSearchBedrockRerankingConfiguration.write(value:to:))
+        try writer["type"].write(value.type)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.MantleFoundationModelConfiguration {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.MantleFoundationModelConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["modelConfiguration"].write(value.modelConfiguration, with: BedrockAgentRuntimeClientTypes.MantleFoundationModelModelConfiguration.write(value:to:))
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.MantleFoundationModelModelConfiguration {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.MantleFoundationModelModelConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["modelArn"].write(value.modelArn)
+        try writer["projectId"].write(value.projectId)
+    }
+}
+
 extension BedrockAgentRuntimeClientTypes.Memory {
 
     static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.Memory {
@@ -5260,304 +16712,12 @@ extension BedrockAgentRuntimeClientTypes.MemorySessionSummary {
     }
 }
 
-extension BedrockAgentRuntimeClientTypes.FilePart {
+extension BedrockAgentRuntimeClientTypes.Message {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.FilePart {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.FilePart()
-        value.files = try reader["files"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.OutputFile.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.OutputFile {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.OutputFile {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.OutputFile()
-        value.name = try reader["name"].readIfPresent()
-        value.type = try reader["type"].readIfPresent()
-        value.bytes = try reader["bytes"].readIfPresent()
-        return value
-    }
-}
-
-extension BadGatewayException {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BadGatewayException {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BadGatewayException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.properties.resourceName = try reader["resourceName"].readIfPresent()
-        return value
-    }
-}
-
-extension DependencyFailedException {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> DependencyFailedException {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = DependencyFailedException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.properties.resourceName = try reader["resourceName"].readIfPresent()
-        return value
-    }
-}
-
-extension ConflictException {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ConflictException {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ConflictException()
-        value.properties.message = try reader["message"].readIfPresent()
-        return value
-    }
-}
-
-extension AccessDeniedException {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AccessDeniedException {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AccessDeniedException()
-        value.properties.message = try reader["message"].readIfPresent()
-        return value
-    }
-}
-
-extension ThrottlingException {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ThrottlingException {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ThrottlingException()
-        value.properties.message = try reader["message"].readIfPresent()
-        return value
-    }
-}
-
-extension ServiceQuotaExceededException {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ServiceQuotaExceededException {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ServiceQuotaExceededException()
-        value.properties.message = try reader["message"].readIfPresent()
-        return value
-    }
-}
-
-extension ResourceNotFoundException {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ResourceNotFoundException {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ResourceNotFoundException()
-        value.properties.message = try reader["message"].readIfPresent()
-        return value
-    }
-}
-
-extension ValidationException {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ValidationException {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ValidationException()
-        value.properties.message = try reader["message"].readIfPresent()
-        return value
-    }
-}
-
-extension InternalServerException {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> InternalServerException {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = InternalServerException()
-        value.properties.message = try reader["message"].readIfPresent()
-        return value
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.ReturnControlPayload {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.ReturnControlPayload {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.ReturnControlPayload()
-        value.invocationInputs = try reader["invocationInputs"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.InvocationInputMember.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.invocationId = try reader["invocationId"].readIfPresent()
-        return value
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.InvocationInputMember {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.InvocationInputMember {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
-        switch name {
-            case "apiInvocationInput":
-                return .apiinvocationinput(try reader["apiInvocationInput"].read(with: BedrockAgentRuntimeClientTypes.ApiInvocationInput.read(from:)))
-            case "functionInvocationInput":
-                return .functioninvocationinput(try reader["functionInvocationInput"].read(with: BedrockAgentRuntimeClientTypes.FunctionInvocationInput.read(from:)))
-            default:
-                return .sdkUnknown(name ?? "")
-        }
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.FunctionInvocationInput {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.FunctionInvocationInput {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.FunctionInvocationInput()
-        value.actionGroup = try reader["actionGroup"].readIfPresent() ?? ""
-        value.parameters = try reader["parameters"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.FunctionParameter.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.function = try reader["function"].readIfPresent()
-        value.actionInvocationType = try reader["actionInvocationType"].readIfPresent()
-        return value
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.FunctionParameter {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.FunctionParameter {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.FunctionParameter()
-        value.name = try reader["name"].readIfPresent()
-        value.type = try reader["type"].readIfPresent()
-        value.value = try reader["value"].readIfPresent()
-        return value
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.ApiInvocationInput {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.ApiInvocationInput {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.ApiInvocationInput()
-        value.actionGroup = try reader["actionGroup"].readIfPresent() ?? ""
-        value.httpMethod = try reader["httpMethod"].readIfPresent()
-        value.apiPath = try reader["apiPath"].readIfPresent()
-        value.parameters = try reader["parameters"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.ApiParameter.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.requestBody = try reader["requestBody"].readIfPresent(with: BedrockAgentRuntimeClientTypes.ApiRequestBody.read(from:))
-        value.actionInvocationType = try reader["actionInvocationType"].readIfPresent()
-        return value
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.ApiRequestBody {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.ApiRequestBody {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.ApiRequestBody()
-        value.content = try reader["content"].readMapIfPresent(valueReadingClosure: BedrockAgentRuntimeClientTypes.PropertyParameters.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.PropertyParameters {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.PropertyParameters {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.PropertyParameters()
-        value.properties = try reader["properties"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.Parameter.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.Parameter {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.Parameter {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.Parameter()
-        value.name = try reader["name"].readIfPresent()
-        value.type = try reader["type"].readIfPresent()
-        value.value = try reader["value"].readIfPresent()
-        return value
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.ApiParameter {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.ApiParameter {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.ApiParameter()
-        value.name = try reader["name"].readIfPresent()
-        value.type = try reader["type"].readIfPresent()
-        value.value = try reader["value"].readIfPresent()
-        return value
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.TracePart {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.TracePart {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.TracePart()
-        value.agentId = try reader["agentId"].readIfPresent()
-        value.agentAliasId = try reader["agentAliasId"].readIfPresent()
-        value.sessionId = try reader["sessionId"].readIfPresent()
-        value.agentVersion = try reader["agentVersion"].readIfPresent()
-        value.trace = try reader["trace"].readIfPresent(with: BedrockAgentRuntimeClientTypes.Trace.read(from:))
-        return value
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.Trace {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.Trace {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
-        switch name {
-            case "guardrailTrace":
-                return .guardrailtrace(try reader["guardrailTrace"].read(with: BedrockAgentRuntimeClientTypes.GuardrailTrace.read(from:)))
-            case "preProcessingTrace":
-                return .preprocessingtrace(try reader["preProcessingTrace"].read(with: BedrockAgentRuntimeClientTypes.PreProcessingTrace.read(from:)))
-            case "orchestrationTrace":
-                return .orchestrationtrace(try reader["orchestrationTrace"].read(with: BedrockAgentRuntimeClientTypes.OrchestrationTrace.read(from:)))
-            case "postProcessingTrace":
-                return .postprocessingtrace(try reader["postProcessingTrace"].read(with: BedrockAgentRuntimeClientTypes.PostProcessingTrace.read(from:)))
-            case "failureTrace":
-                return .failuretrace(try reader["failureTrace"].read(with: BedrockAgentRuntimeClientTypes.FailureTrace.read(from:)))
-            default:
-                return .sdkUnknown(name ?? "")
-        }
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.FailureTrace {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.FailureTrace {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.FailureTrace()
-        value.traceId = try reader["traceId"].readIfPresent()
-        value.failureReason = try reader["failureReason"].readIfPresent()
-        return value
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.PostProcessingTrace {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.PostProcessingTrace {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
-        switch name {
-            case "modelInvocationInput":
-                return .modelinvocationinput(try reader["modelInvocationInput"].read(with: BedrockAgentRuntimeClientTypes.ModelInvocationInput.read(from:)))
-            case "modelInvocationOutput":
-                return .modelinvocationoutput(try reader["modelInvocationOutput"].read(with: BedrockAgentRuntimeClientTypes.PostProcessingModelInvocationOutput.read(from:)))
-            default:
-                return .sdkUnknown(name ?? "")
-        }
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.PostProcessingModelInvocationOutput {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.PostProcessingModelInvocationOutput {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.PostProcessingModelInvocationOutput()
-        value.traceId = try reader["traceId"].readIfPresent()
-        value.parsedResponse = try reader["parsedResponse"].readIfPresent(with: BedrockAgentRuntimeClientTypes.PostProcessingParsedResponse.read(from:))
-        value.rawResponse = try reader["rawResponse"].readIfPresent(with: BedrockAgentRuntimeClientTypes.RawResponse.read(from:))
-        value.metadata = try reader["metadata"].readIfPresent(with: BedrockAgentRuntimeClientTypes.Metadata.read(from:))
-        return value
+    static func write(value: BedrockAgentRuntimeClientTypes.Message?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["content"].writeList(value.content, memberWritingClosure: BedrockAgentRuntimeClientTypes.ContentBlock.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["role"].write(value.role)
     }
 }
 
@@ -5566,39 +16726,32 @@ extension BedrockAgentRuntimeClientTypes.Metadata {
     static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.Metadata {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         var value = BedrockAgentRuntimeClientTypes.Metadata()
+        value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.endTime = try reader["endTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.totalTimeMs = try reader["totalTimeMs"].readIfPresent()
+        value.operationTotalTimeMs = try reader["operationTotalTimeMs"].readIfPresent()
+        value.clientRequestId = try reader["clientRequestId"].readIfPresent()
         value.usage = try reader["usage"].readIfPresent(with: BedrockAgentRuntimeClientTypes.Usage.read(from:))
         return value
     }
 }
 
-extension BedrockAgentRuntimeClientTypes.Usage {
+extension BedrockAgentRuntimeClientTypes.MetadataAttributeSchema {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.Usage {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.Usage()
-        value.inputTokens = try reader["inputTokens"].readIfPresent()
-        value.outputTokens = try reader["outputTokens"].readIfPresent()
-        return value
+    static func write(value: BedrockAgentRuntimeClientTypes.MetadataAttributeSchema?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["description"].write(value.description)
+        try writer["key"].write(value.key)
+        try writer["type"].write(value.type)
     }
 }
 
-extension BedrockAgentRuntimeClientTypes.RawResponse {
+extension BedrockAgentRuntimeClientTypes.MetadataConfigurationForReranking {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.RawResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.RawResponse()
-        value.content = try reader["content"].readIfPresent()
-        return value
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.PostProcessingParsedResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.PostProcessingParsedResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.PostProcessingParsedResponse()
-        value.text = try reader["text"].readIfPresent()
-        return value
+    static func write(value: BedrockAgentRuntimeClientTypes.MetadataConfigurationForReranking?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["selectionMode"].write(value.selectionMode)
+        try writer["selectiveModeConfiguration"].write(value.selectiveModeConfiguration, with: BedrockAgentRuntimeClientTypes.RerankingMetadataSelectiveModeConfiguration.write(value:to:))
     }
 }
 
@@ -5614,20 +16767,260 @@ extension BedrockAgentRuntimeClientTypes.ModelInvocationInput {
         value.promptCreationMode = try reader["promptCreationMode"].readIfPresent()
         value.inferenceConfiguration = try reader["inferenceConfiguration"].readIfPresent(with: BedrockAgentRuntimeClientTypes.InferenceConfiguration.read(from:))
         value.parserMode = try reader["parserMode"].readIfPresent()
+        value.foundationModel = try reader["foundationModel"].readIfPresent()
         return value
     }
 }
 
-extension BedrockAgentRuntimeClientTypes.InferenceConfiguration {
+extension ModelNotReadyException {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.InferenceConfiguration {
+    static func read(from reader: SmithyJSON.Reader) throws -> ModelNotReadyException {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.InferenceConfiguration()
-        value.temperature = try reader["temperature"].readIfPresent()
-        value.topp = try reader["topP"].readIfPresent()
-        value.topk = try reader["topK"].readIfPresent()
-        value.maximumLength = try reader["maximumLength"].readIfPresent()
-        value.stopSequences = try reader["stopSequences"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = ModelNotReadyException()
+        value.properties.message = try reader["message"].readIfPresent()
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.ModelPerformanceConfiguration {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.ModelPerformanceConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["performanceConfig"].write(value.performanceConfig, with: BedrockAgentRuntimeClientTypes.PerformanceConfiguration.write(value:to:))
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.NodeActionEvent {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.NodeActionEvent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.NodeActionEvent()
+        value.nodeName = try reader["nodeName"].readIfPresent() ?? ""
+        value.timestamp = try reader["timestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.requestId = try reader["requestId"].readIfPresent() ?? ""
+        value.serviceName = try reader["serviceName"].readIfPresent() ?? ""
+        value.operationName = try reader["operationName"].readIfPresent() ?? ""
+        value.operationRequest = try reader["operationRequest"].readIfPresent()
+        value.operationResponse = try reader["operationResponse"].readIfPresent()
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.NodeDependencyEvent {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.NodeDependencyEvent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.NodeDependencyEvent()
+        value.nodeName = try reader["nodeName"].readIfPresent() ?? ""
+        value.timestamp = try reader["timestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.traceElements = try reader["traceElements"].readIfPresent(with: BedrockAgentRuntimeClientTypes.NodeTraceElements.read(from:))
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.NodeExecutionContent {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.NodeExecutionContent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "document":
+                return .document(try reader["document"].read())
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.NodeFailureEvent {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.NodeFailureEvent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.NodeFailureEvent()
+        value.nodeName = try reader["nodeName"].readIfPresent() ?? ""
+        value.timestamp = try reader["timestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.errorCode = try reader["errorCode"].readIfPresent() ?? .sdkUnknown("")
+        value.errorMessage = try reader["errorMessage"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.NodeInputEvent {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.NodeInputEvent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.NodeInputEvent()
+        value.nodeName = try reader["nodeName"].readIfPresent() ?? ""
+        value.timestamp = try reader["timestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.fields = try reader["fields"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.NodeInputField.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.NodeInputExecutionChainItem {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.NodeInputExecutionChainItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.NodeInputExecutionChainItem()
+        value.nodeName = try reader["nodeName"].readIfPresent() ?? ""
+        value.index = try reader["index"].readIfPresent()
+        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.NodeInputField {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.NodeInputField {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.NodeInputField()
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.content = try reader["content"].readIfPresent(with: BedrockAgentRuntimeClientTypes.NodeExecutionContent.read(from:))
+        value.source = try reader["source"].readIfPresent(with: BedrockAgentRuntimeClientTypes.NodeInputSource.read(from:))
+        value.type = try reader["type"].readIfPresent()
+        value.category = try reader["category"].readIfPresent()
+        value.executionChain = try reader["executionChain"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.NodeInputExecutionChainItem.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.NodeInputSource {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.NodeInputSource {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.NodeInputSource()
+        value.nodeName = try reader["nodeName"].readIfPresent() ?? ""
+        value.outputFieldName = try reader["outputFieldName"].readIfPresent() ?? ""
+        value.expression = try reader["expression"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.NodeOutputEvent {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.NodeOutputEvent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.NodeOutputEvent()
+        value.nodeName = try reader["nodeName"].readIfPresent() ?? ""
+        value.timestamp = try reader["timestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.fields = try reader["fields"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.NodeOutputField.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.NodeOutputField {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.NodeOutputField {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.NodeOutputField()
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.content = try reader["content"].readIfPresent(with: BedrockAgentRuntimeClientTypes.NodeExecutionContent.read(from:))
+        value.next = try reader["next"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.NodeOutputNext.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.type = try reader["type"].readIfPresent()
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.NodeOutputNext {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.NodeOutputNext {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.NodeOutputNext()
+        value.nodeName = try reader["nodeName"].readIfPresent() ?? ""
+        value.inputFieldName = try reader["inputFieldName"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.NodeTraceElements {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.NodeTraceElements {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "agentTraces":
+                return .agenttraces(try reader["agentTraces"].readList(memberReadingClosure: BedrockAgentRuntimeClientTypes.TracePart.read(from:), memberNodeInfo: "member", isFlattened: false))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.Observation {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.Observation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.Observation()
+        value.traceId = try reader["traceId"].readIfPresent()
+        value.type = try reader["type"].readIfPresent()
+        value.actionGroupInvocationOutput = try reader["actionGroupInvocationOutput"].readIfPresent(with: BedrockAgentRuntimeClientTypes.ActionGroupInvocationOutput.read(from:))
+        value.agentCollaboratorInvocationOutput = try reader["agentCollaboratorInvocationOutput"].readIfPresent(with: BedrockAgentRuntimeClientTypes.AgentCollaboratorInvocationOutput.read(from:))
+        value.knowledgeBaseLookupOutput = try reader["knowledgeBaseLookupOutput"].readIfPresent(with: BedrockAgentRuntimeClientTypes.KnowledgeBaseLookupOutput.read(from:))
+        value.finalResponse = try reader["finalResponse"].readIfPresent(with: BedrockAgentRuntimeClientTypes.FinalResponse.read(from:))
+        value.repromptResponse = try reader["repromptResponse"].readIfPresent(with: BedrockAgentRuntimeClientTypes.RepromptResponse.read(from:))
+        value.codeInterpreterInvocationOutput = try reader["codeInterpreterInvocationOutput"].readIfPresent(with: BedrockAgentRuntimeClientTypes.CodeInterpreterInvocationOutput.read(from:))
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.OptimizedPrompt {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.OptimizedPrompt {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "textPrompt":
+                return .textprompt(try reader["textPrompt"].read(with: BedrockAgentRuntimeClientTypes.TextPrompt.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.OptimizedPromptEvent {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.OptimizedPromptEvent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.OptimizedPromptEvent()
+        value.optimizedPrompt = try reader["optimizedPrompt"].readIfPresent(with: BedrockAgentRuntimeClientTypes.OptimizedPrompt.read(from:))
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.OrchestrationConfiguration {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.OrchestrationConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["additionalModelRequestFields"].writeMap(value.additionalModelRequestFields, valueWritingClosure: SmithyReadWrite.WritingClosures.writeDocument(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["inferenceConfig"].write(value.inferenceConfig, with: BedrockAgentRuntimeClientTypes.InferenceConfig.write(value:to:))
+        try writer["performanceConfig"].write(value.performanceConfig, with: BedrockAgentRuntimeClientTypes.PerformanceConfiguration.write(value:to:))
+        try writer["promptTemplate"].write(value.promptTemplate, with: BedrockAgentRuntimeClientTypes.PromptTemplate.write(value:to:))
+        try writer["queryTransformationConfiguration"].write(value.queryTransformationConfiguration, with: BedrockAgentRuntimeClientTypes.QueryTransformationConfiguration.write(value:to:))
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.OrchestrationExecutor {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.OrchestrationExecutor?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .lambda(lambda):
+                try writer["lambda"].write(lambda)
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.OrchestrationModelInvocationOutput {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.OrchestrationModelInvocationOutput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.OrchestrationModelInvocationOutput()
+        value.traceId = try reader["traceId"].readIfPresent()
+        value.rawResponse = try reader["rawResponse"].readIfPresent(with: BedrockAgentRuntimeClientTypes.RawResponse.read(from:))
+        value.metadata = try reader["metadata"].readIfPresent(with: BedrockAgentRuntimeClientTypes.Metadata.read(from:))
+        value.reasoningContent = try reader["reasoningContent"].readIfPresent(with: BedrockAgentRuntimeClientTypes.ReasoningContentBlock.read(from:))
         return value
     }
 }
@@ -5654,245 +17047,120 @@ extension BedrockAgentRuntimeClientTypes.OrchestrationTrace {
     }
 }
 
-extension BedrockAgentRuntimeClientTypes.OrchestrationModelInvocationOutput {
+extension BedrockAgentRuntimeClientTypes.OutputFile {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.OrchestrationModelInvocationOutput {
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.OutputFile {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.OrchestrationModelInvocationOutput()
+        var value = BedrockAgentRuntimeClientTypes.OutputFile()
+        value.name = try reader["name"].readIfPresent()
+        value.type = try reader["type"].readIfPresent()
+        value.bytes = try reader["bytes"].readIfPresent()
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.Parameter {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.Parameter {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.Parameter()
+        value.name = try reader["name"].readIfPresent()
+        value.type = try reader["type"].readIfPresent()
+        value.value = try reader["value"].readIfPresent()
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.ParameterDetail {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.ParameterDetail?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["description"].write(value.description)
+        try writer["required"].write(value.`required`)
+        try writer["type"].write(value.type)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.PayloadPart {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.PayloadPart {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.PayloadPart()
+        value.bytes = try reader["bytes"].readIfPresent()
+        value.attribution = try reader["attribution"].readIfPresent(with: BedrockAgentRuntimeClientTypes.Attribution.read(from:))
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.PerformanceConfiguration {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.PerformanceConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["latency"].write(value.latency)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.PostProcessingModelInvocationOutput {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.PostProcessingModelInvocationOutput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.PostProcessingModelInvocationOutput()
         value.traceId = try reader["traceId"].readIfPresent()
+        value.parsedResponse = try reader["parsedResponse"].readIfPresent(with: BedrockAgentRuntimeClientTypes.PostProcessingParsedResponse.read(from:))
         value.rawResponse = try reader["rawResponse"].readIfPresent(with: BedrockAgentRuntimeClientTypes.RawResponse.read(from:))
         value.metadata = try reader["metadata"].readIfPresent(with: BedrockAgentRuntimeClientTypes.Metadata.read(from:))
+        value.reasoningContent = try reader["reasoningContent"].readIfPresent(with: BedrockAgentRuntimeClientTypes.ReasoningContentBlock.read(from:))
         return value
     }
 }
 
-extension BedrockAgentRuntimeClientTypes.Observation {
+extension BedrockAgentRuntimeClientTypes.PostProcessingParsedResponse {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.Observation {
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.PostProcessingParsedResponse {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.Observation()
+        var value = BedrockAgentRuntimeClientTypes.PostProcessingParsedResponse()
+        value.text = try reader["text"].readIfPresent()
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.PostProcessingTrace {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.PostProcessingTrace {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "modelInvocationInput":
+                return .modelinvocationinput(try reader["modelInvocationInput"].read(with: BedrockAgentRuntimeClientTypes.ModelInvocationInput.read(from:)))
+            case "modelInvocationOutput":
+                return .modelinvocationoutput(try reader["modelInvocationOutput"].read(with: BedrockAgentRuntimeClientTypes.PostProcessingModelInvocationOutput.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.PreProcessingModelInvocationOutput {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.PreProcessingModelInvocationOutput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.PreProcessingModelInvocationOutput()
         value.traceId = try reader["traceId"].readIfPresent()
-        value.type = try reader["type"].readIfPresent()
-        value.actionGroupInvocationOutput = try reader["actionGroupInvocationOutput"].readIfPresent(with: BedrockAgentRuntimeClientTypes.ActionGroupInvocationOutput.read(from:))
-        value.knowledgeBaseLookupOutput = try reader["knowledgeBaseLookupOutput"].readIfPresent(with: BedrockAgentRuntimeClientTypes.KnowledgeBaseLookupOutput.read(from:))
-        value.finalResponse = try reader["finalResponse"].readIfPresent(with: BedrockAgentRuntimeClientTypes.FinalResponse.read(from:))
-        value.repromptResponse = try reader["repromptResponse"].readIfPresent(with: BedrockAgentRuntimeClientTypes.RepromptResponse.read(from:))
-        value.codeInterpreterInvocationOutput = try reader["codeInterpreterInvocationOutput"].readIfPresent(with: BedrockAgentRuntimeClientTypes.CodeInterpreterInvocationOutput.read(from:))
+        value.parsedResponse = try reader["parsedResponse"].readIfPresent(with: BedrockAgentRuntimeClientTypes.PreProcessingParsedResponse.read(from:))
+        value.rawResponse = try reader["rawResponse"].readIfPresent(with: BedrockAgentRuntimeClientTypes.RawResponse.read(from:))
+        value.metadata = try reader["metadata"].readIfPresent(with: BedrockAgentRuntimeClientTypes.Metadata.read(from:))
+        value.reasoningContent = try reader["reasoningContent"].readIfPresent(with: BedrockAgentRuntimeClientTypes.ReasoningContentBlock.read(from:))
         return value
     }
 }
 
-extension BedrockAgentRuntimeClientTypes.CodeInterpreterInvocationOutput {
+extension BedrockAgentRuntimeClientTypes.PreProcessingParsedResponse {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.CodeInterpreterInvocationOutput {
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.PreProcessingParsedResponse {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.CodeInterpreterInvocationOutput()
-        value.executionOutput = try reader["executionOutput"].readIfPresent()
-        value.executionError = try reader["executionError"].readIfPresent()
-        value.files = try reader["files"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.executionTimeout = try reader["executionTimeout"].readIfPresent()
-        return value
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.RepromptResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.RepromptResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.RepromptResponse()
-        value.text = try reader["text"].readIfPresent()
-        value.source = try reader["source"].readIfPresent()
-        return value
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.FinalResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.FinalResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.FinalResponse()
-        value.text = try reader["text"].readIfPresent()
-        return value
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.KnowledgeBaseLookupOutput {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.KnowledgeBaseLookupOutput {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.KnowledgeBaseLookupOutput()
-        value.retrievedReferences = try reader["retrievedReferences"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.RetrievedReference.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.RetrievedReference {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.RetrievedReference {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.RetrievedReference()
-        value.content = try reader["content"].readIfPresent(with: BedrockAgentRuntimeClientTypes.RetrievalResultContent.read(from:))
-        value.location = try reader["location"].readIfPresent(with: BedrockAgentRuntimeClientTypes.RetrievalResultLocation.read(from:))
-        value.metadata = try reader["metadata"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readDocument(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.RetrievalResultLocation {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.RetrievalResultLocation {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.RetrievalResultLocation()
-        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
-        value.s3Location = try reader["s3Location"].readIfPresent(with: BedrockAgentRuntimeClientTypes.RetrievalResultS3Location.read(from:))
-        value.webLocation = try reader["webLocation"].readIfPresent(with: BedrockAgentRuntimeClientTypes.RetrievalResultWebLocation.read(from:))
-        value.confluenceLocation = try reader["confluenceLocation"].readIfPresent(with: BedrockAgentRuntimeClientTypes.RetrievalResultConfluenceLocation.read(from:))
-        value.salesforceLocation = try reader["salesforceLocation"].readIfPresent(with: BedrockAgentRuntimeClientTypes.RetrievalResultSalesforceLocation.read(from:))
-        value.sharePointLocation = try reader["sharePointLocation"].readIfPresent(with: BedrockAgentRuntimeClientTypes.RetrievalResultSharePointLocation.read(from:))
-        return value
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.RetrievalResultSharePointLocation {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.RetrievalResultSharePointLocation {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.RetrievalResultSharePointLocation()
-        value.url = try reader["url"].readIfPresent()
-        return value
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.RetrievalResultSalesforceLocation {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.RetrievalResultSalesforceLocation {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.RetrievalResultSalesforceLocation()
-        value.url = try reader["url"].readIfPresent()
-        return value
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.RetrievalResultConfluenceLocation {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.RetrievalResultConfluenceLocation {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.RetrievalResultConfluenceLocation()
-        value.url = try reader["url"].readIfPresent()
-        return value
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.RetrievalResultWebLocation {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.RetrievalResultWebLocation {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.RetrievalResultWebLocation()
-        value.url = try reader["url"].readIfPresent()
-        return value
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.RetrievalResultS3Location {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.RetrievalResultS3Location {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.RetrievalResultS3Location()
-        value.uri = try reader["uri"].readIfPresent()
-        return value
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.RetrievalResultContent {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.RetrievalResultContent {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.RetrievalResultContent()
-        value.text = try reader["text"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.ActionGroupInvocationOutput {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.ActionGroupInvocationOutput {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.ActionGroupInvocationOutput()
-        value.text = try reader["text"].readIfPresent()
-        return value
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.InvocationInput {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.InvocationInput {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.InvocationInput()
-        value.traceId = try reader["traceId"].readIfPresent()
-        value.invocationType = try reader["invocationType"].readIfPresent()
-        value.actionGroupInvocationInput = try reader["actionGroupInvocationInput"].readIfPresent(with: BedrockAgentRuntimeClientTypes.ActionGroupInvocationInput.read(from:))
-        value.knowledgeBaseLookupInput = try reader["knowledgeBaseLookupInput"].readIfPresent(with: BedrockAgentRuntimeClientTypes.KnowledgeBaseLookupInput.read(from:))
-        value.codeInterpreterInvocationInput = try reader["codeInterpreterInvocationInput"].readIfPresent(with: BedrockAgentRuntimeClientTypes.CodeInterpreterInvocationInput.read(from:))
-        return value
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.CodeInterpreterInvocationInput {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.CodeInterpreterInvocationInput {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.CodeInterpreterInvocationInput()
-        value.code = try reader["code"].readIfPresent()
-        value.files = try reader["files"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.KnowledgeBaseLookupInput {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.KnowledgeBaseLookupInput {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.KnowledgeBaseLookupInput()
-        value.text = try reader["text"].readIfPresent()
-        value.knowledgeBaseId = try reader["knowledgeBaseId"].readIfPresent()
-        return value
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.ActionGroupInvocationInput {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.ActionGroupInvocationInput {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.ActionGroupInvocationInput()
-        value.actionGroupName = try reader["actionGroupName"].readIfPresent()
-        value.verb = try reader["verb"].readIfPresent()
-        value.apiPath = try reader["apiPath"].readIfPresent()
-        value.parameters = try reader["parameters"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.Parameter.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.requestBody = try reader["requestBody"].readIfPresent(with: BedrockAgentRuntimeClientTypes.RequestBody.read(from:))
-        value.function = try reader["function"].readIfPresent()
-        value.executionType = try reader["executionType"].readIfPresent()
-        value.invocationId = try reader["invocationId"].readIfPresent()
-        return value
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.RequestBody {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.RequestBody {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.RequestBody()
-        value.content = try reader["content"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: BedrockAgentRuntimeClientTypes.Parameter.read(from:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.Rationale {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.Rationale {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.Rationale()
-        value.traceId = try reader["traceId"].readIfPresent()
-        value.text = try reader["text"].readIfPresent()
+        var value = BedrockAgentRuntimeClientTypes.PreProcessingParsedResponse()
+        value.rationale = try reader["rationale"].readIfPresent()
+        value.isValid = try reader["isValid"].readIfPresent()
         return value
     }
 }
@@ -5913,454 +17181,250 @@ extension BedrockAgentRuntimeClientTypes.PreProcessingTrace {
     }
 }
 
-extension BedrockAgentRuntimeClientTypes.PreProcessingModelInvocationOutput {
+extension BedrockAgentRuntimeClientTypes.PromptConfiguration {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.PreProcessingModelInvocationOutput {
+    static func write(value: BedrockAgentRuntimeClientTypes.PromptConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["additionalModelRequestFields"].write(value.additionalModelRequestFields)
+        try writer["basePromptTemplate"].write(value.basePromptTemplate)
+        try writer["foundationModel"].write(value.foundationModel)
+        try writer["inferenceConfiguration"].write(value.inferenceConfiguration, with: BedrockAgentRuntimeClientTypes.InferenceConfiguration.write(value:to:))
+        try writer["parserMode"].write(value.parserMode)
+        try writer["promptCreationMode"].write(value.promptCreationMode)
+        try writer["promptState"].write(value.promptState)
+        try writer["promptType"].write(value.promptType)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.PromptCreationConfigurations {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.PromptCreationConfigurations?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["excludePreviousThinkingSteps"].write(value.excludePreviousThinkingSteps)
+        try writer["previousConversationTurnsToInclude"].write(value.previousConversationTurnsToInclude)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.PromptOverrideConfiguration {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.PromptOverrideConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["overrideLambda"].write(value.overrideLambda)
+        try writer["promptConfigurations"].writeList(value.promptConfigurations, memberWritingClosure: BedrockAgentRuntimeClientTypes.PromptConfiguration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.PromptTemplate {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.PromptTemplate?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["textPromptTemplate"].write(value.textPromptTemplate)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.PropertyParameters {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.PropertyParameters {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.PreProcessingModelInvocationOutput()
+        var value = BedrockAgentRuntimeClientTypes.PropertyParameters()
+        value.properties = try reader["properties"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.Parameter.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.QueryGenerationInput {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.QueryGenerationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["text"].write(value.text)
+        try writer["type"].write(value.type)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.QueryTransformationConfiguration {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.QueryTransformationConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["type"].write(value.type)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.Rationale {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.Rationale {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.Rationale()
         value.traceId = try reader["traceId"].readIfPresent()
-        value.parsedResponse = try reader["parsedResponse"].readIfPresent(with: BedrockAgentRuntimeClientTypes.PreProcessingParsedResponse.read(from:))
-        value.rawResponse = try reader["rawResponse"].readIfPresent(with: BedrockAgentRuntimeClientTypes.RawResponse.read(from:))
-        value.metadata = try reader["metadata"].readIfPresent(with: BedrockAgentRuntimeClientTypes.Metadata.read(from:))
-        return value
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.PreProcessingParsedResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.PreProcessingParsedResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.PreProcessingParsedResponse()
-        value.rationale = try reader["rationale"].readIfPresent()
-        value.isValid = try reader["isValid"].readIfPresent()
-        return value
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.GuardrailTrace {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.GuardrailTrace {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.GuardrailTrace()
-        value.action = try reader["action"].readIfPresent()
-        value.traceId = try reader["traceId"].readIfPresent()
-        value.inputAssessments = try reader["inputAssessments"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.GuardrailAssessment.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.outputAssessments = try reader["outputAssessments"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.GuardrailAssessment.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.GuardrailAssessment {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.GuardrailAssessment {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.GuardrailAssessment()
-        value.topicPolicy = try reader["topicPolicy"].readIfPresent(with: BedrockAgentRuntimeClientTypes.GuardrailTopicPolicyAssessment.read(from:))
-        value.contentPolicy = try reader["contentPolicy"].readIfPresent(with: BedrockAgentRuntimeClientTypes.GuardrailContentPolicyAssessment.read(from:))
-        value.wordPolicy = try reader["wordPolicy"].readIfPresent(with: BedrockAgentRuntimeClientTypes.GuardrailWordPolicyAssessment.read(from:))
-        value.sensitiveInformationPolicy = try reader["sensitiveInformationPolicy"].readIfPresent(with: BedrockAgentRuntimeClientTypes.GuardrailSensitiveInformationPolicyAssessment.read(from:))
-        return value
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.GuardrailSensitiveInformationPolicyAssessment {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.GuardrailSensitiveInformationPolicyAssessment {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.GuardrailSensitiveInformationPolicyAssessment()
-        value.piiEntities = try reader["piiEntities"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.GuardrailPiiEntityFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.regexes = try reader["regexes"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.GuardrailRegexFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.GuardrailRegexFilter {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.GuardrailRegexFilter {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.GuardrailRegexFilter()
-        value.name = try reader["name"].readIfPresent()
-        value.regex = try reader["regex"].readIfPresent()
-        value.match = try reader["match"].readIfPresent()
-        value.action = try reader["action"].readIfPresent()
-        return value
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.GuardrailPiiEntityFilter {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.GuardrailPiiEntityFilter {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.GuardrailPiiEntityFilter()
-        value.type = try reader["type"].readIfPresent()
-        value.match = try reader["match"].readIfPresent()
-        value.action = try reader["action"].readIfPresent()
-        return value
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.GuardrailWordPolicyAssessment {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.GuardrailWordPolicyAssessment {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.GuardrailWordPolicyAssessment()
-        value.customWords = try reader["customWords"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.GuardrailCustomWord.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.managedWordLists = try reader["managedWordLists"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.GuardrailManagedWord.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.GuardrailManagedWord {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.GuardrailManagedWord {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.GuardrailManagedWord()
-        value.match = try reader["match"].readIfPresent()
-        value.type = try reader["type"].readIfPresent()
-        value.action = try reader["action"].readIfPresent()
-        return value
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.GuardrailCustomWord {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.GuardrailCustomWord {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.GuardrailCustomWord()
-        value.match = try reader["match"].readIfPresent()
-        value.action = try reader["action"].readIfPresent()
-        return value
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.GuardrailContentPolicyAssessment {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.GuardrailContentPolicyAssessment {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.GuardrailContentPolicyAssessment()
-        value.filters = try reader["filters"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.GuardrailContentFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.GuardrailContentFilter {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.GuardrailContentFilter {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.GuardrailContentFilter()
-        value.type = try reader["type"].readIfPresent()
-        value.confidence = try reader["confidence"].readIfPresent()
-        value.action = try reader["action"].readIfPresent()
-        return value
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.GuardrailTopicPolicyAssessment {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.GuardrailTopicPolicyAssessment {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.GuardrailTopicPolicyAssessment()
-        value.topics = try reader["topics"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.GuardrailTopic.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.GuardrailTopic {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.GuardrailTopic {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.GuardrailTopic()
-        value.name = try reader["name"].readIfPresent()
-        value.type = try reader["type"].readIfPresent()
-        value.action = try reader["action"].readIfPresent()
-        return value
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.PayloadPart {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.PayloadPart {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.PayloadPart()
-        value.bytes = try reader["bytes"].readIfPresent()
-        value.attribution = try reader["attribution"].readIfPresent(with: BedrockAgentRuntimeClientTypes.Attribution.read(from:))
-        return value
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.Attribution {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.Attribution {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.Attribution()
-        value.citations = try reader["citations"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.Citation.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.Citation {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.Citation {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.Citation()
-        value.generatedResponsePart = try reader["generatedResponsePart"].readIfPresent(with: BedrockAgentRuntimeClientTypes.GeneratedResponsePart.read(from:))
-        value.retrievedReferences = try reader["retrievedReferences"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.RetrievedReference.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.GeneratedResponsePart {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.GeneratedResponsePart {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.GeneratedResponsePart()
-        value.textResponsePart = try reader["textResponsePart"].readIfPresent(with: BedrockAgentRuntimeClientTypes.TextResponsePart.read(from:))
-        return value
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.TextResponsePart {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.TextResponsePart {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.TextResponsePart()
         value.text = try reader["text"].readIfPresent()
-        value.span = try reader["span"].readIfPresent(with: BedrockAgentRuntimeClientTypes.Span.read(from:))
         return value
     }
 }
 
-extension BedrockAgentRuntimeClientTypes.Span {
+extension BedrockAgentRuntimeClientTypes.RawResponse {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.Span {
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.RawResponse {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.Span()
-        value.start = try reader["start"].readIfPresent()
-        value.end = try reader["end"].readIfPresent()
+        var value = BedrockAgentRuntimeClientTypes.RawResponse()
+        value.content = try reader["content"].readIfPresent()
         return value
     }
 }
 
-extension BedrockAgentRuntimeClientTypes.FlowTraceEvent {
+extension BedrockAgentRuntimeClientTypes.ReasoningContentBlock {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.FlowTraceEvent {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.FlowTraceEvent()
-        value.trace = try reader["trace"].readIfPresent(with: BedrockAgentRuntimeClientTypes.FlowTrace.read(from:))
-        return value
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.FlowTrace {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.FlowTrace {
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.ReasoningContentBlock {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
         switch name {
-            case "nodeInputTrace":
-                return .nodeinputtrace(try reader["nodeInputTrace"].read(with: BedrockAgentRuntimeClientTypes.FlowTraceNodeInputEvent.read(from:)))
-            case "nodeOutputTrace":
-                return .nodeoutputtrace(try reader["nodeOutputTrace"].read(with: BedrockAgentRuntimeClientTypes.FlowTraceNodeOutputEvent.read(from:)))
-            case "conditionNodeResultTrace":
-                return .conditionnoderesulttrace(try reader["conditionNodeResultTrace"].read(with: BedrockAgentRuntimeClientTypes.FlowTraceConditionNodeResultEvent.read(from:)))
+            case "reasoningText":
+                return .reasoningtext(try reader["reasoningText"].read(with: BedrockAgentRuntimeClientTypes.ReasoningTextBlock.read(from:)))
+            case "redactedContent":
+                return .redactedcontent(try reader["redactedContent"].read())
             default:
                 return .sdkUnknown(name ?? "")
         }
     }
 }
 
-extension BedrockAgentRuntimeClientTypes.FlowTraceConditionNodeResultEvent {
+extension BedrockAgentRuntimeClientTypes.ReasoningTextBlock {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.FlowTraceConditionNodeResultEvent {
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.ReasoningTextBlock {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.FlowTraceConditionNodeResultEvent()
-        value.nodeName = try reader["nodeName"].readIfPresent() ?? ""
-        value.timestamp = try reader["timestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.satisfiedConditions = try reader["satisfiedConditions"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.FlowTraceCondition.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        return value
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.FlowTraceCondition {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.FlowTraceCondition {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.FlowTraceCondition()
-        value.conditionName = try reader["conditionName"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.FlowTraceNodeOutputEvent {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.FlowTraceNodeOutputEvent {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.FlowTraceNodeOutputEvent()
-        value.nodeName = try reader["nodeName"].readIfPresent() ?? ""
-        value.timestamp = try reader["timestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.fields = try reader["fields"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.FlowTraceNodeOutputField.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        return value
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.FlowTraceNodeOutputField {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.FlowTraceNodeOutputField {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.FlowTraceNodeOutputField()
-        value.nodeOutputName = try reader["nodeOutputName"].readIfPresent() ?? ""
-        value.content = try reader["content"].readIfPresent(with: BedrockAgentRuntimeClientTypes.FlowTraceNodeOutputContent.read(from:))
-        return value
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.FlowTraceNodeOutputContent {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.FlowTraceNodeOutputContent {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
-        switch name {
-            case "document":
-                return .document(try reader["document"].read())
-            default:
-                return .sdkUnknown(name ?? "")
-        }
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.FlowTraceNodeInputEvent {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.FlowTraceNodeInputEvent {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.FlowTraceNodeInputEvent()
-        value.nodeName = try reader["nodeName"].readIfPresent() ?? ""
-        value.timestamp = try reader["timestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.fields = try reader["fields"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.FlowTraceNodeInputField.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        return value
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.FlowTraceNodeInputField {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.FlowTraceNodeInputField {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.FlowTraceNodeInputField()
-        value.nodeInputName = try reader["nodeInputName"].readIfPresent() ?? ""
-        value.content = try reader["content"].readIfPresent(with: BedrockAgentRuntimeClientTypes.FlowTraceNodeInputContent.read(from:))
-        return value
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.FlowTraceNodeInputContent {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.FlowTraceNodeInputContent {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
-        switch name {
-            case "document":
-                return .document(try reader["document"].read())
-            default:
-                return .sdkUnknown(name ?? "")
-        }
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.FlowCompletionEvent {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.FlowCompletionEvent {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.FlowCompletionEvent()
-        value.completionReason = try reader["completionReason"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.FlowOutputEvent {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.FlowOutputEvent {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.FlowOutputEvent()
-        value.nodeName = try reader["nodeName"].readIfPresent() ?? ""
-        value.nodeType = try reader["nodeType"].readIfPresent() ?? .sdkUnknown("")
-        value.content = try reader["content"].readIfPresent(with: BedrockAgentRuntimeClientTypes.FlowOutputContent.read(from:))
-        return value
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.FlowOutputContent {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.FlowOutputContent {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
-        switch name {
-            case "document":
-                return .document(try reader["document"].read())
-            default:
-                return .sdkUnknown(name ?? "")
-        }
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.KnowledgeBaseRetrievalResult {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.KnowledgeBaseRetrievalResult {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.KnowledgeBaseRetrievalResult()
-        value.content = try reader["content"].readIfPresent(with: BedrockAgentRuntimeClientTypes.RetrievalResultContent.read(from:))
-        value.location = try reader["location"].readIfPresent(with: BedrockAgentRuntimeClientTypes.RetrievalResultLocation.read(from:))
-        value.score = try reader["score"].readIfPresent()
-        value.metadata = try reader["metadata"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readDocument(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.RetrieveAndGenerateOutput {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.RetrieveAndGenerateOutput {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BedrockAgentRuntimeClientTypes.RetrieveAndGenerateOutput()
+        var value = BedrockAgentRuntimeClientTypes.ReasoningTextBlock()
         value.text = try reader["text"].readIfPresent() ?? ""
+        value.signature = try reader["signature"].readIfPresent()
         return value
     }
 }
 
-extension BedrockAgentRuntimeClientTypes.SessionState {
+extension BedrockAgentRuntimeClientTypes.RepromptResponse {
 
-    static func write(value: BedrockAgentRuntimeClientTypes.SessionState?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["files"].writeList(value.files, memberWritingClosure: BedrockAgentRuntimeClientTypes.InputFile.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["invocationId"].write(value.invocationId)
-        try writer["knowledgeBaseConfigurations"].writeList(value.knowledgeBaseConfigurations, memberWritingClosure: BedrockAgentRuntimeClientTypes.KnowledgeBaseConfiguration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["promptSessionAttributes"].writeMap(value.promptSessionAttributes, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["returnControlInvocationResults"].writeList(value.returnControlInvocationResults, memberWritingClosure: BedrockAgentRuntimeClientTypes.InvocationResultMember.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["sessionAttributes"].writeMap(value.sessionAttributes, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.RepromptResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.RepromptResponse()
+        value.text = try reader["text"].readIfPresent()
+        value.source = try reader["source"].readIfPresent()
+        return value
     }
 }
 
-extension BedrockAgentRuntimeClientTypes.KnowledgeBaseConfiguration {
+extension BedrockAgentRuntimeClientTypes.RequestBody {
 
-    static func write(value: BedrockAgentRuntimeClientTypes.KnowledgeBaseConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["knowledgeBaseId"].write(value.knowledgeBaseId)
-        try writer["retrievalConfiguration"].write(value.retrievalConfiguration, with: BedrockAgentRuntimeClientTypes.KnowledgeBaseRetrievalConfiguration.write(value:to:))
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.RequestBody {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.RequestBody()
+        value.content = try reader["content"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: BedrockAgentRuntimeClientTypes.Parameter.read(from:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
     }
 }
 
-extension BedrockAgentRuntimeClientTypes.KnowledgeBaseRetrievalConfiguration {
+extension BedrockAgentRuntimeClientTypes.RerankDocument {
 
-    static func write(value: BedrockAgentRuntimeClientTypes.KnowledgeBaseRetrievalConfiguration?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: BedrockAgentRuntimeClientTypes.RerankDocument?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["vectorSearchConfiguration"].write(value.vectorSearchConfiguration, with: BedrockAgentRuntimeClientTypes.KnowledgeBaseVectorSearchConfiguration.write(value:to:))
+        try writer["jsonDocument"].write(value.jsonDocument)
+        try writer["textDocument"].write(value.textDocument, with: BedrockAgentRuntimeClientTypes.RerankTextDocument.write(value:to:))
+        try writer["type"].write(value.type)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.RerankDocument {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.RerankDocument()
+        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
+        value.textDocument = try reader["textDocument"].readIfPresent(with: BedrockAgentRuntimeClientTypes.RerankTextDocument.read(from:))
+        value.jsonDocument = try reader["jsonDocument"].readIfPresent()
+        return value
     }
 }
 
-extension BedrockAgentRuntimeClientTypes.KnowledgeBaseVectorSearchConfiguration {
+extension BedrockAgentRuntimeClientTypes.RerankingConfiguration {
 
-    static func write(value: BedrockAgentRuntimeClientTypes.KnowledgeBaseVectorSearchConfiguration?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: BedrockAgentRuntimeClientTypes.RerankingConfiguration?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["filter"].write(value.filter, with: BedrockAgentRuntimeClientTypes.RetrievalFilter.write(value:to:))
-        try writer["numberOfResults"].write(value.numberOfResults)
-        try writer["overrideSearchType"].write(value.overrideSearchType)
+        try writer["bedrockRerankingConfiguration"].write(value.bedrockRerankingConfiguration, with: BedrockAgentRuntimeClientTypes.BedrockRerankingConfiguration.write(value:to:))
+        try writer["type"].write(value.type)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.RerankingMetadataSelectiveModeConfiguration {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.RerankingMetadataSelectiveModeConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .fieldstoexclude(fieldstoexclude):
+                try writer["fieldsToExclude"].writeList(fieldstoexclude, memberWritingClosure: BedrockAgentRuntimeClientTypes.FieldForReranking.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+            case let .fieldstoinclude(fieldstoinclude):
+                try writer["fieldsToInclude"].writeList(fieldstoinclude, memberWritingClosure: BedrockAgentRuntimeClientTypes.FieldForReranking.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.RerankQuery {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.RerankQuery?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["textQuery"].write(value.textQuery, with: BedrockAgentRuntimeClientTypes.RerankTextDocument.write(value:to:))
+        try writer["type"].write(value.type)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.RerankResult {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.RerankResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.RerankResult()
+        value.index = try reader["index"].readIfPresent() ?? 0
+        value.relevanceScore = try reader["relevanceScore"].readIfPresent() ?? 0.0
+        value.document = try reader["document"].readIfPresent(with: BedrockAgentRuntimeClientTypes.RerankDocument.read(from:))
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.RerankSource {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.RerankSource?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["inlineDocumentSource"].write(value.inlineDocumentSource, with: BedrockAgentRuntimeClientTypes.RerankDocument.write(value:to:))
+        try writer["type"].write(value.type)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.RerankTextDocument {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.RerankTextDocument?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["text"].write(value.text)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.RerankTextDocument {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.RerankTextDocument()
+        value.text = try reader["text"].readIfPresent()
+        return value
+    }
+}
+
+extension ResourceNotFoundException {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ResourceNotFoundException {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ResourceNotFoundException()
+        value.properties.message = try reader["message"].readIfPresent()
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.RetrievalContent {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.RetrievalContent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.RetrievalContent()
+        value.byteContent = try reader["byteContent"].readIfPresent()
+        value.text = try reader["text"].readIfPresent()
+        value.mimeType = try reader["mimeType"].readIfPresent() ?? ""
+        return value
     }
 }
 
@@ -6401,137 +17465,159 @@ extension BedrockAgentRuntimeClientTypes.RetrievalFilter {
     }
 }
 
-extension BedrockAgentRuntimeClientTypes.FilterAttribute {
+extension BedrockAgentRuntimeClientTypes.RetrievalOverrides {
 
-    static func write(value: BedrockAgentRuntimeClientTypes.FilterAttribute?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: BedrockAgentRuntimeClientTypes.RetrievalOverrides?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["key"].write(value.key)
-        try writer["value"].write(value.value)
+        try writer["filter"].write(value.filter, with: BedrockAgentRuntimeClientTypes.RetrievalFilter.write(value:to:))
+        try writer["maxNumberOfResults"].write(value.maxNumberOfResults)
     }
 }
 
-extension BedrockAgentRuntimeClientTypes.InputFile {
+extension BedrockAgentRuntimeClientTypes.RetrievalResultConfluenceLocation {
 
-    static func write(value: BedrockAgentRuntimeClientTypes.InputFile?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["name"].write(value.name)
-        try writer["source"].write(value.source, with: BedrockAgentRuntimeClientTypes.FileSource.write(value:to:))
-        try writer["useCase"].write(value.useCase)
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.RetrievalResultConfluenceLocation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.RetrievalResultConfluenceLocation()
+        value.url = try reader["url"].readIfPresent()
+        return value
     }
 }
 
-extension BedrockAgentRuntimeClientTypes.FileSource {
+extension BedrockAgentRuntimeClientTypes.RetrievalResultContent {
 
-    static func write(value: BedrockAgentRuntimeClientTypes.FileSource?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["byteContent"].write(value.byteContent, with: BedrockAgentRuntimeClientTypes.ByteContentFile.write(value:to:))
-        try writer["s3Location"].write(value.s3Location, with: BedrockAgentRuntimeClientTypes.S3ObjectFile.write(value:to:))
-        try writer["sourceType"].write(value.sourceType)
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.RetrievalResultContent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.RetrievalResultContent()
+        value.type = try reader["type"].readIfPresent()
+        value.text = try reader["text"].readIfPresent() ?? ""
+        value.byteContent = try reader["byteContent"].readIfPresent()
+        value.video = try reader["video"].readIfPresent(with: BedrockAgentRuntimeClientTypes.VideoSegment.read(from:))
+        value.audio = try reader["audio"].readIfPresent(with: BedrockAgentRuntimeClientTypes.AudioSegment.read(from:))
+        value.row = try reader["row"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.RetrievalResultContentColumn.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
     }
 }
 
-extension BedrockAgentRuntimeClientTypes.ByteContentFile {
+extension BedrockAgentRuntimeClientTypes.RetrievalResultContentColumn {
 
-    static func write(value: BedrockAgentRuntimeClientTypes.ByteContentFile?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["data"].write(value.data)
-        try writer["mediaType"].write(value.mediaType)
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.RetrievalResultContentColumn {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.RetrievalResultContentColumn()
+        value.columnName = try reader["columnName"].readIfPresent()
+        value.columnValue = try reader["columnValue"].readIfPresent()
+        value.type = try reader["type"].readIfPresent()
+        return value
     }
 }
 
-extension BedrockAgentRuntimeClientTypes.S3ObjectFile {
+extension BedrockAgentRuntimeClientTypes.RetrievalResultCustomDocumentLocation {
 
-    static func write(value: BedrockAgentRuntimeClientTypes.S3ObjectFile?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["uri"].write(value.uri)
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.RetrievalResultCustomDocumentLocation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.RetrievalResultCustomDocumentLocation()
+        value.id = try reader["id"].readIfPresent()
+        return value
     }
 }
 
-extension BedrockAgentRuntimeClientTypes.InvocationResultMember {
+extension BedrockAgentRuntimeClientTypes.RetrievalResultGoogleDriveLocation {
 
-    static func write(value: BedrockAgentRuntimeClientTypes.InvocationResultMember?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        switch value {
-            case let .apiresult(apiresult):
-                try writer["apiResult"].write(apiresult, with: BedrockAgentRuntimeClientTypes.ApiResult.write(value:to:))
-            case let .functionresult(functionresult):
-                try writer["functionResult"].write(functionresult, with: BedrockAgentRuntimeClientTypes.FunctionResult.write(value:to:))
-            case let .sdkUnknown(sdkUnknown):
-                try writer["sdkUnknown"].write(sdkUnknown)
-        }
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.RetrievalResultGoogleDriveLocation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.RetrievalResultGoogleDriveLocation()
+        value.url = try reader["url"].readIfPresent()
+        return value
     }
 }
 
-extension BedrockAgentRuntimeClientTypes.FunctionResult {
+extension BedrockAgentRuntimeClientTypes.RetrievalResultKendraDocumentLocation {
 
-    static func write(value: BedrockAgentRuntimeClientTypes.FunctionResult?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["actionGroup"].write(value.actionGroup)
-        try writer["confirmationState"].write(value.confirmationState)
-        try writer["function"].write(value.function)
-        try writer["responseBody"].writeMap(value.responseBody, valueWritingClosure: BedrockAgentRuntimeClientTypes.ContentBody.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["responseState"].write(value.responseState)
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.RetrievalResultKendraDocumentLocation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.RetrievalResultKendraDocumentLocation()
+        value.uri = try reader["uri"].readIfPresent()
+        return value
     }
 }
 
-extension BedrockAgentRuntimeClientTypes.ContentBody {
+extension BedrockAgentRuntimeClientTypes.RetrievalResultLocation {
 
-    static func write(value: BedrockAgentRuntimeClientTypes.ContentBody?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["body"].write(value.body)
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.RetrievalResultLocation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.RetrievalResultLocation()
+        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
+        value.s3Location = try reader["s3Location"].readIfPresent(with: BedrockAgentRuntimeClientTypes.RetrievalResultS3Location.read(from:))
+        value.webLocation = try reader["webLocation"].readIfPresent(with: BedrockAgentRuntimeClientTypes.RetrievalResultWebLocation.read(from:))
+        value.confluenceLocation = try reader["confluenceLocation"].readIfPresent(with: BedrockAgentRuntimeClientTypes.RetrievalResultConfluenceLocation.read(from:))
+        value.salesforceLocation = try reader["salesforceLocation"].readIfPresent(with: BedrockAgentRuntimeClientTypes.RetrievalResultSalesforceLocation.read(from:))
+        value.sharePointLocation = try reader["sharePointLocation"].readIfPresent(with: BedrockAgentRuntimeClientTypes.RetrievalResultSharePointLocation.read(from:))
+        value.customDocumentLocation = try reader["customDocumentLocation"].readIfPresent(with: BedrockAgentRuntimeClientTypes.RetrievalResultCustomDocumentLocation.read(from:))
+        value.kendraDocumentLocation = try reader["kendraDocumentLocation"].readIfPresent(with: BedrockAgentRuntimeClientTypes.RetrievalResultKendraDocumentLocation.read(from:))
+        value.sqlLocation = try reader["sqlLocation"].readIfPresent(with: BedrockAgentRuntimeClientTypes.RetrievalResultSqlLocation.read(from:))
+        value.oneDriveLocation = try reader["oneDriveLocation"].readIfPresent(with: BedrockAgentRuntimeClientTypes.RetrievalResultOneDriveLocation.read(from:))
+        value.googleDriveLocation = try reader["googleDriveLocation"].readIfPresent(with: BedrockAgentRuntimeClientTypes.RetrievalResultGoogleDriveLocation.read(from:))
+        return value
     }
 }
 
-extension BedrockAgentRuntimeClientTypes.ApiResult {
+extension BedrockAgentRuntimeClientTypes.RetrievalResultOneDriveLocation {
 
-    static func write(value: BedrockAgentRuntimeClientTypes.ApiResult?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["actionGroup"].write(value.actionGroup)
-        try writer["apiPath"].write(value.apiPath)
-        try writer["confirmationState"].write(value.confirmationState)
-        try writer["httpMethod"].write(value.httpMethod)
-        try writer["httpStatusCode"].write(value.httpStatusCode)
-        try writer["responseBody"].writeMap(value.responseBody, valueWritingClosure: BedrockAgentRuntimeClientTypes.ContentBody.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["responseState"].write(value.responseState)
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.RetrievalResultOneDriveLocation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.RetrievalResultOneDriveLocation()
+        value.url = try reader["url"].readIfPresent()
+        return value
     }
 }
 
-extension BedrockAgentRuntimeClientTypes.FlowInput {
+extension BedrockAgentRuntimeClientTypes.RetrievalResultS3Location {
 
-    static func write(value: BedrockAgentRuntimeClientTypes.FlowInput?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["content"].write(value.content, with: BedrockAgentRuntimeClientTypes.FlowInputContent.write(value:to:))
-        try writer["nodeName"].write(value.nodeName)
-        try writer["nodeOutputName"].write(value.nodeOutputName)
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.RetrievalResultS3Location {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.RetrievalResultS3Location()
+        value.uri = try reader["uri"].readIfPresent()
+        return value
     }
 }
 
-extension BedrockAgentRuntimeClientTypes.FlowInputContent {
+extension BedrockAgentRuntimeClientTypes.RetrievalResultSalesforceLocation {
 
-    static func write(value: BedrockAgentRuntimeClientTypes.FlowInputContent?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        switch value {
-            case let .document(document):
-                try writer["document"].write(document)
-            case let .sdkUnknown(sdkUnknown):
-                try writer["sdkUnknown"].write(sdkUnknown)
-        }
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.RetrievalResultSalesforceLocation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.RetrievalResultSalesforceLocation()
+        value.url = try reader["url"].readIfPresent()
+        return value
     }
 }
 
-extension BedrockAgentRuntimeClientTypes.KnowledgeBaseQuery {
+extension BedrockAgentRuntimeClientTypes.RetrievalResultSharePointLocation {
 
-    static func write(value: BedrockAgentRuntimeClientTypes.KnowledgeBaseQuery?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["text"].write(value.text)
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.RetrievalResultSharePointLocation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.RetrievalResultSharePointLocation()
+        value.url = try reader["url"].readIfPresent()
+        return value
     }
 }
 
-extension BedrockAgentRuntimeClientTypes.RetrieveAndGenerateInput {
+extension BedrockAgentRuntimeClientTypes.RetrievalResultSqlLocation {
 
-    static func write(value: BedrockAgentRuntimeClientTypes.RetrieveAndGenerateInput?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["text"].write(value.text)
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.RetrievalResultSqlLocation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.RetrievalResultSqlLocation()
+        value.query = try reader["query"].readIfPresent()
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.RetrievalResultWebLocation {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.RetrievalResultWebLocation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.RetrievalResultWebLocation()
+        value.url = try reader["url"].readIfPresent()
+        return value
     }
 }
 
@@ -6545,32 +17631,226 @@ extension BedrockAgentRuntimeClientTypes.RetrieveAndGenerateConfiguration {
     }
 }
 
-extension BedrockAgentRuntimeClientTypes.ExternalSourcesRetrieveAndGenerateConfiguration {
+extension BedrockAgentRuntimeClientTypes.RetrieveAndGenerateInput {
 
-    static func write(value: BedrockAgentRuntimeClientTypes.ExternalSourcesRetrieveAndGenerateConfiguration?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: BedrockAgentRuntimeClientTypes.RetrieveAndGenerateInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["generationConfiguration"].write(value.generationConfiguration, with: BedrockAgentRuntimeClientTypes.ExternalSourcesGenerationConfiguration.write(value:to:))
-        try writer["modelArn"].write(value.modelArn)
-        try writer["sources"].writeList(value.sources, memberWritingClosure: BedrockAgentRuntimeClientTypes.ExternalSource.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["text"].write(value.text)
     }
 }
 
-extension BedrockAgentRuntimeClientTypes.ExternalSourcesGenerationConfiguration {
+extension BedrockAgentRuntimeClientTypes.RetrieveAndGenerateOutput {
 
-    static func write(value: BedrockAgentRuntimeClientTypes.ExternalSourcesGenerationConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["additionalModelRequestFields"].writeMap(value.additionalModelRequestFields, valueWritingClosure: SmithyReadWrite.WritingClosures.writeDocument(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["guardrailConfiguration"].write(value.guardrailConfiguration, with: BedrockAgentRuntimeClientTypes.GuardrailConfiguration.write(value:to:))
-        try writer["inferenceConfig"].write(value.inferenceConfig, with: BedrockAgentRuntimeClientTypes.InferenceConfig.write(value:to:))
-        try writer["promptTemplate"].write(value.promptTemplate, with: BedrockAgentRuntimeClientTypes.PromptTemplate.write(value:to:))
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.RetrieveAndGenerateOutput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.RetrieveAndGenerateOutput()
+        value.text = try reader["text"].readIfPresent() ?? ""
+        return value
     }
 }
 
-extension BedrockAgentRuntimeClientTypes.InferenceConfig {
+extension BedrockAgentRuntimeClientTypes.RetrieveAndGenerateOutputEvent {
 
-    static func write(value: BedrockAgentRuntimeClientTypes.InferenceConfig?, to writer: SmithyJSON.Writer) throws {
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.RetrieveAndGenerateOutputEvent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.RetrieveAndGenerateOutputEvent()
+        value.text = try reader["text"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.RetrieveAndGenerateSessionConfiguration {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.RetrieveAndGenerateSessionConfiguration?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["textInferenceConfig"].write(value.textInferenceConfig, with: BedrockAgentRuntimeClientTypes.TextInferenceConfig.write(value:to:))
+        try writer["kmsKeyArn"].write(value.kmsKeyArn)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.RetrievedReference {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.RetrievedReference {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.RetrievedReference()
+        value.content = try reader["content"].readIfPresent(with: BedrockAgentRuntimeClientTypes.RetrievalResultContent.read(from:))
+        value.location = try reader["location"].readIfPresent(with: BedrockAgentRuntimeClientTypes.RetrievalResultLocation.read(from:))
+        value.metadata = try reader["metadata"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readDocument(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.RetrieverConfiguration {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.RetrieverConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .knowledgebase(knowledgebase):
+                try writer["knowledgeBase"].write(knowledgebase, with: BedrockAgentRuntimeClientTypes.KnowledgeBaseRetrieverConfiguration.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.ReturnControlPayload {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.ReturnControlPayload {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.ReturnControlPayload()
+        value.invocationInputs = try reader["invocationInputs"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.InvocationInputMember.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.invocationId = try reader["invocationId"].readIfPresent()
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.ReturnControlResults {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.ReturnControlResults {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.ReturnControlResults()
+        value.invocationId = try reader["invocationId"].readIfPresent()
+        value.returnControlInvocationResults = try reader["returnControlInvocationResults"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.InvocationResultMember.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.RoutingClassifierModelInvocationOutput {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.RoutingClassifierModelInvocationOutput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.RoutingClassifierModelInvocationOutput()
+        value.traceId = try reader["traceId"].readIfPresent()
+        value.rawResponse = try reader["rawResponse"].readIfPresent(with: BedrockAgentRuntimeClientTypes.RawResponse.read(from:))
+        value.metadata = try reader["metadata"].readIfPresent(with: BedrockAgentRuntimeClientTypes.Metadata.read(from:))
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.RoutingClassifierTrace {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.RoutingClassifierTrace {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "invocationInput":
+                return .invocationinput(try reader["invocationInput"].read(with: BedrockAgentRuntimeClientTypes.InvocationInput.read(from:)))
+            case "observation":
+                return .observation(try reader["observation"].read(with: BedrockAgentRuntimeClientTypes.Observation.read(from:)))
+            case "modelInvocationInput":
+                return .modelinvocationinput(try reader["modelInvocationInput"].read(with: BedrockAgentRuntimeClientTypes.ModelInvocationInput.read(from:)))
+            case "modelInvocationOutput":
+                return .modelinvocationoutput(try reader["modelInvocationOutput"].read(with: BedrockAgentRuntimeClientTypes.RoutingClassifierModelInvocationOutput.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.S3Identifier {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.S3Identifier?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["s3BucketName"].write(value.s3BucketName)
+        try writer["s3ObjectKey"].write(value.s3ObjectKey)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.S3Location {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.S3Location?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["uri"].write(value.uri)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.S3Location {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.S3Location()
+        value.uri = try reader["uri"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.S3ObjectDoc {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.S3ObjectDoc?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["uri"].write(value.uri)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.S3ObjectFile {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.S3ObjectFile?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["uri"].write(value.uri)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.SatisfiedCondition {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.SatisfiedCondition {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.SatisfiedCondition()
+        value.conditionName = try reader["conditionName"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension ServiceQuotaExceededException {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ServiceQuotaExceededException {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ServiceQuotaExceededException()
+        value.properties.message = try reader["message"].readIfPresent()
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.SessionState {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.SessionState?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["conversationHistory"].write(value.conversationHistory, with: BedrockAgentRuntimeClientTypes.ConversationHistory.write(value:to:))
+        try writer["files"].writeList(value.files, memberWritingClosure: BedrockAgentRuntimeClientTypes.InputFile.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["invocationId"].write(value.invocationId)
+        try writer["knowledgeBaseConfigurations"].writeList(value.knowledgeBaseConfigurations, memberWritingClosure: BedrockAgentRuntimeClientTypes.KnowledgeBaseConfiguration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["promptSessionAttributes"].writeMap(value.promptSessionAttributes, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["returnControlInvocationResults"].writeList(value.returnControlInvocationResults, memberWritingClosure: BedrockAgentRuntimeClientTypes.InvocationResultMember.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["sessionAttributes"].writeMap(value.sessionAttributes, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.SessionSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.SessionSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.SessionSummary()
+        value.sessionId = try reader["sessionId"].readIfPresent() ?? ""
+        value.sessionArn = try reader["sessionArn"].readIfPresent() ?? ""
+        value.sessionStatus = try reader["sessionStatus"].readIfPresent() ?? .sdkUnknown("")
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.lastUpdatedAt = try reader["lastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.Span {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.Span {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.Span()
+        value.start = try reader["start"].readIfPresent()
+        value.end = try reader["end"].readIfPresent()
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.StreamingConfigurations {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.StreamingConfigurations?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["applyGuardrailInterval"].write(value.applyGuardrailInterval)
+        try writer["streamFinalResponse"].write(value.streamFinalResponse)
     }
 }
 
@@ -6585,98 +17865,190 @@ extension BedrockAgentRuntimeClientTypes.TextInferenceConfig {
     }
 }
 
-extension BedrockAgentRuntimeClientTypes.GuardrailConfiguration {
+extension BedrockAgentRuntimeClientTypes.TextPrompt {
 
-    static func write(value: BedrockAgentRuntimeClientTypes.GuardrailConfiguration?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: BedrockAgentRuntimeClientTypes.TextPrompt?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["guardrailId"].write(value.guardrailId)
-        try writer["guardrailVersion"].write(value.guardrailVersion)
+        try writer["text"].write(value.text)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.TextPrompt {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.TextPrompt()
+        value.text = try reader["text"].readIfPresent() ?? ""
+        return value
     }
 }
 
-extension BedrockAgentRuntimeClientTypes.PromptTemplate {
+extension BedrockAgentRuntimeClientTypes.TextResponsePart {
 
-    static func write(value: BedrockAgentRuntimeClientTypes.PromptTemplate?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["textPromptTemplate"].write(value.textPromptTemplate)
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.TextResponsePart {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.TextResponsePart()
+        value.text = try reader["text"].readIfPresent()
+        value.span = try reader["span"].readIfPresent(with: BedrockAgentRuntimeClientTypes.Span.read(from:))
+        return value
     }
 }
 
-extension BedrockAgentRuntimeClientTypes.ExternalSource {
+extension BedrockAgentRuntimeClientTypes.TextToSqlConfiguration {
 
-    static func write(value: BedrockAgentRuntimeClientTypes.ExternalSource?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: BedrockAgentRuntimeClientTypes.TextToSqlConfiguration?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["byteContent"].write(value.byteContent, with: BedrockAgentRuntimeClientTypes.ByteContentDoc.write(value:to:))
-        try writer["s3Location"].write(value.s3Location, with: BedrockAgentRuntimeClientTypes.S3ObjectDoc.write(value:to:))
-        try writer["sourceType"].write(value.sourceType)
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.ByteContentDoc {
-
-    static func write(value: BedrockAgentRuntimeClientTypes.ByteContentDoc?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["contentType"].write(value.contentType)
-        try writer["data"].write(value.data)
-        try writer["identifier"].write(value.identifier)
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.S3ObjectDoc {
-
-    static func write(value: BedrockAgentRuntimeClientTypes.S3ObjectDoc?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["uri"].write(value.uri)
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.KnowledgeBaseRetrieveAndGenerateConfiguration {
-
-    static func write(value: BedrockAgentRuntimeClientTypes.KnowledgeBaseRetrieveAndGenerateConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["generationConfiguration"].write(value.generationConfiguration, with: BedrockAgentRuntimeClientTypes.GenerationConfiguration.write(value:to:))
-        try writer["knowledgeBaseId"].write(value.knowledgeBaseId)
-        try writer["modelArn"].write(value.modelArn)
-        try writer["orchestrationConfiguration"].write(value.orchestrationConfiguration, with: BedrockAgentRuntimeClientTypes.OrchestrationConfiguration.write(value:to:))
-        try writer["retrievalConfiguration"].write(value.retrievalConfiguration, with: BedrockAgentRuntimeClientTypes.KnowledgeBaseRetrievalConfiguration.write(value:to:))
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.OrchestrationConfiguration {
-
-    static func write(value: BedrockAgentRuntimeClientTypes.OrchestrationConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["additionalModelRequestFields"].writeMap(value.additionalModelRequestFields, valueWritingClosure: SmithyReadWrite.WritingClosures.writeDocument(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["inferenceConfig"].write(value.inferenceConfig, with: BedrockAgentRuntimeClientTypes.InferenceConfig.write(value:to:))
-        try writer["promptTemplate"].write(value.promptTemplate, with: BedrockAgentRuntimeClientTypes.PromptTemplate.write(value:to:))
-        try writer["queryTransformationConfiguration"].write(value.queryTransformationConfiguration, with: BedrockAgentRuntimeClientTypes.QueryTransformationConfiguration.write(value:to:))
-    }
-}
-
-extension BedrockAgentRuntimeClientTypes.QueryTransformationConfiguration {
-
-    static func write(value: BedrockAgentRuntimeClientTypes.QueryTransformationConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
+        try writer["knowledgeBaseConfiguration"].write(value.knowledgeBaseConfiguration, with: BedrockAgentRuntimeClientTypes.TextToSqlKnowledgeBaseConfiguration.write(value:to:))
         try writer["type"].write(value.type)
     }
 }
 
-extension BedrockAgentRuntimeClientTypes.GenerationConfiguration {
+extension BedrockAgentRuntimeClientTypes.TextToSqlKnowledgeBaseConfiguration {
 
-    static func write(value: BedrockAgentRuntimeClientTypes.GenerationConfiguration?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: BedrockAgentRuntimeClientTypes.TextToSqlKnowledgeBaseConfiguration?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["additionalModelRequestFields"].writeMap(value.additionalModelRequestFields, valueWritingClosure: SmithyReadWrite.WritingClosures.writeDocument(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["guardrailConfiguration"].write(value.guardrailConfiguration, with: BedrockAgentRuntimeClientTypes.GuardrailConfiguration.write(value:to:))
-        try writer["inferenceConfig"].write(value.inferenceConfig, with: BedrockAgentRuntimeClientTypes.InferenceConfig.write(value:to:))
-        try writer["promptTemplate"].write(value.promptTemplate, with: BedrockAgentRuntimeClientTypes.PromptTemplate.write(value:to:))
+        try writer["knowledgeBaseArn"].write(value.knowledgeBaseArn)
     }
 }
 
-extension BedrockAgentRuntimeClientTypes.RetrieveAndGenerateSessionConfiguration {
+extension ThrottlingException {
 
-    static func write(value: BedrockAgentRuntimeClientTypes.RetrieveAndGenerateSessionConfiguration?, to writer: SmithyJSON.Writer) throws {
+    static func read(from reader: SmithyJSON.Reader) throws -> ThrottlingException {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ThrottlingException()
+        value.properties.message = try reader["message"].readIfPresent()
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.Trace {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.Trace {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "guardrailTrace":
+                return .guardrailtrace(try reader["guardrailTrace"].read(with: BedrockAgentRuntimeClientTypes.GuardrailTrace.read(from:)))
+            case "preProcessingTrace":
+                return .preprocessingtrace(try reader["preProcessingTrace"].read(with: BedrockAgentRuntimeClientTypes.PreProcessingTrace.read(from:)))
+            case "orchestrationTrace":
+                return .orchestrationtrace(try reader["orchestrationTrace"].read(with: BedrockAgentRuntimeClientTypes.OrchestrationTrace.read(from:)))
+            case "postProcessingTrace":
+                return .postprocessingtrace(try reader["postProcessingTrace"].read(with: BedrockAgentRuntimeClientTypes.PostProcessingTrace.read(from:)))
+            case "routingClassifierTrace":
+                return .routingclassifiertrace(try reader["routingClassifierTrace"].read(with: BedrockAgentRuntimeClientTypes.RoutingClassifierTrace.read(from:)))
+            case "failureTrace":
+                return .failuretrace(try reader["failureTrace"].read(with: BedrockAgentRuntimeClientTypes.FailureTrace.read(from:)))
+            case "customOrchestrationTrace":
+                return .customorchestrationtrace(try reader["customOrchestrationTrace"].read(with: BedrockAgentRuntimeClientTypes.CustomOrchestrationTrace.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.TraceElements {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.TraceElements {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "agentTraces":
+                return .agenttraces(try reader["agentTraces"].readList(memberReadingClosure: BedrockAgentRuntimeClientTypes.TracePart.read(from:), memberNodeInfo: "member", isFlattened: false))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.TracePart {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.TracePart {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.TracePart()
+        value.sessionId = try reader["sessionId"].readIfPresent()
+        value.trace = try reader["trace"].readIfPresent(with: BedrockAgentRuntimeClientTypes.Trace.read(from:))
+        value.callerChain = try reader["callerChain"].readListIfPresent(memberReadingClosure: BedrockAgentRuntimeClientTypes.Caller.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.eventTime = try reader["eventTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.collaboratorName = try reader["collaboratorName"].readIfPresent()
+        value.agentId = try reader["agentId"].readIfPresent()
+        value.agentAliasId = try reader["agentAliasId"].readIfPresent()
+        value.agentVersion = try reader["agentVersion"].readIfPresent()
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.TransformationConfiguration {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.TransformationConfiguration?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["kmsKeyArn"].write(value.kmsKeyArn)
+        try writer["mode"].write(value.mode)
+        try writer["textToSqlConfiguration"].write(value.textToSqlConfiguration, with: BedrockAgentRuntimeClientTypes.TextToSqlConfiguration.write(value:to:))
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.Usage {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.Usage {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.Usage()
+        value.inputTokens = try reader["inputTokens"].readIfPresent()
+        value.outputTokens = try reader["outputTokens"].readIfPresent()
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.UserContext {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.UserContext?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["userId"].write(value.userId)
+    }
+}
+
+extension ValidationException {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ValidationException {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ValidationException()
+        value.properties.message = try reader["message"].readIfPresent()
+        return value
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.VectorSearchBedrockRerankingConfiguration {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.VectorSearchBedrockRerankingConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["metadataConfiguration"].write(value.metadataConfiguration, with: BedrockAgentRuntimeClientTypes.MetadataConfigurationForReranking.write(value:to:))
+        try writer["modelConfiguration"].write(value.modelConfiguration, with: BedrockAgentRuntimeClientTypes.VectorSearchBedrockRerankingModelConfiguration.write(value:to:))
+        try writer["numberOfRerankedResults"].write(value.numberOfRerankedResults)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.VectorSearchBedrockRerankingModelConfiguration {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.VectorSearchBedrockRerankingModelConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["additionalModelRequestFields"].writeMap(value.additionalModelRequestFields, valueWritingClosure: SmithyReadWrite.WritingClosures.writeDocument(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["modelArn"].write(value.modelArn)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.VectorSearchRerankingConfiguration {
+
+    static func write(value: BedrockAgentRuntimeClientTypes.VectorSearchRerankingConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["bedrockRerankingConfiguration"].write(value.bedrockRerankingConfiguration, with: BedrockAgentRuntimeClientTypes.VectorSearchBedrockRerankingConfiguration.write(value:to:))
+        try writer["type"].write(value.type)
+    }
+}
+
+extension BedrockAgentRuntimeClientTypes.VideoSegment {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BedrockAgentRuntimeClientTypes.VideoSegment {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BedrockAgentRuntimeClientTypes.VideoSegment()
+        value.s3Uri = try reader["s3Uri"].readIfPresent() ?? ""
+        value.summary = try reader["summary"].readIfPresent()
+        return value
     }
 }
 

@@ -23,14 +23,14 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 
 /// Your account isn't registered with Audit Manager. Check the delegated administrator setup on the Audit Manager settings page, and try again.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -40,14 +40,13 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -146,8 +145,7 @@ extension AuditManagerClientTypes {
             emailAddress: Swift.String? = nil,
             id: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.emailAddress = emailAddress
             self.id = id
             self.name = name
@@ -175,8 +173,7 @@ extension AuditManagerClientTypes {
             authorName: Swift.String? = nil,
             commentBody: Swift.String? = nil,
             postedDate: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.authorName = authorName
             self.commentBody = commentBody
             self.postedDate = postedDate
@@ -265,6 +262,7 @@ extension AuditManagerClientTypes {
         /// The list of comments that's attached to the control.
         public var comments: [AuditManagerClientTypes.ControlComment]?
         /// The description of the control.
+        @available(*, deprecated, message: "This data type will be deprecated on May 19, 2025. To view the assessment control description, use GetControl. API deprecated since 2025-05-19")
         public var description: Swift.String?
         /// The amount of evidence that's collected for the control.
         public var evidenceCount: Swift.Int
@@ -289,8 +287,7 @@ extension AuditManagerClientTypes {
             name: Swift.String? = nil,
             response: AuditManagerClientTypes.ControlResponse? = nil,
             status: AuditManagerClientTypes.ControlStatus? = nil
-        )
-        {
+        ) {
             self.assessmentReportEvidenceCount = assessmentReportEvidenceCount
             self.comments = comments
             self.description = description
@@ -409,8 +406,7 @@ extension AuditManagerClientTypes {
             roleArn: Swift.String? = nil,
             roleType: AuditManagerClientTypes.RoleType? = nil,
             status: AuditManagerClientTypes.DelegationStatus? = nil
-        )
-        {
+        ) {
             self.assessmentId = assessmentId
             self.assessmentName = assessmentName
             self.comment = comment
@@ -446,8 +442,7 @@ extension AuditManagerClientTypes {
         public init(
             roleArn: Swift.String? = nil,
             roleType: AuditManagerClientTypes.RoleType? = nil
-        )
-        {
+        ) {
             self.roleArn = roleArn
             self.roleType = roleType
         }
@@ -516,8 +511,7 @@ extension AuditManagerClientTypes {
             roles: [AuditManagerClientTypes.Role]? = nil,
             status: AuditManagerClientTypes.ControlSetStatus? = nil,
             systemEvidenceCount: Swift.Int = 0
-        )
-        {
+        ) {
             self.controls = controls
             self.delegations = delegations
             self.description = description
@@ -553,8 +547,7 @@ extension AuditManagerClientTypes {
             description: Swift.String? = nil,
             logo: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.complianceType = complianceType
             self.description = description
             self.logo = logo
@@ -586,8 +579,7 @@ extension AuditManagerClientTypes {
             controlSets: [AuditManagerClientTypes.AssessmentControlSet]? = nil,
             id: Swift.String? = nil,
             metadata: AuditManagerClientTypes.FrameworkMetadata? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.controlSets = controlSets
             self.id = id
@@ -640,8 +632,7 @@ extension AuditManagerClientTypes {
         public init(
             destination: Swift.String? = nil,
             destinationType: AuditManagerClientTypes.AssessmentReportDestinationType? = nil
-        )
-        {
+        ) {
             self.destination = destination
             self.destinationType = destinationType
         }
@@ -656,19 +647,18 @@ extension AuditManagerClientTypes.AssessmentReportsDestination: Swift.CustomDebu
 
 extension AuditManagerClientTypes {
 
-    /// An Amazon Web Service such as Amazon S3 or CloudTrail. For an example of how to find an Amazon Web Service name and how to define it in your assessment scope, see the following:
+    /// An Amazon Web Services service such as Amazon S3 or CloudTrail. For an example of how to find an Amazon Web Services service name and how to define it in your assessment scope, see the following:
     ///
-    /// * [Finding an Amazon Web Service name to use in your assessment scope](https://docs.aws.amazon.com/audit-manager/latest/APIReference/API_GetServicesInScope.html#API_GetServicesInScope_Example_2)
+    /// * [Finding an Amazon Web Services service name to use in your assessment scope](https://docs.aws.amazon.com/audit-manager/latest/APIReference/API_GetServicesInScope.html#API_GetServicesInScope_Example_2)
     ///
-    /// * [Defining an Amazon Web Service name in your assessment scope](https://docs.aws.amazon.com/audit-manager/latest/APIReference/API_GetServicesInScope.html#API_GetServicesInScope_Example_3)
+    /// * [Defining an Amazon Web Services service name in your assessment scope](https://docs.aws.amazon.com/audit-manager/latest/APIReference/API_GetServicesInScope.html#API_GetServicesInScope_Example_3)
     public struct AWSService: Swift.Sendable {
-        /// The name of the Amazon Web Service.
+        /// The name of the Amazon Web Services service.
         public var serviceName: Swift.String?
 
         public init(
             serviceName: Swift.String? = nil
-        )
-        {
+        ) {
             self.serviceName = serviceName
         }
     }
@@ -676,19 +666,18 @@ extension AuditManagerClientTypes {
 
 extension AuditManagerClientTypes {
 
-    /// The wrapper that contains the Amazon Web Services accounts that are in scope for the assessment. You no longer need to specify which Amazon Web Services are in scope when you create or update an assessment. Audit Manager infers the services in scope by examining your assessment controls and their data sources, and then mapping this information to the relevant Amazon Web Services. If an underlying data source changes for your assessment, we automatically update the services scope as needed to reflect the correct Amazon Web Services. This ensures that your assessment collects accurate and comprehensive evidence about all of the relevant services in your AWS environment.
+    /// The wrapper that contains the Amazon Web Services accounts that are in scope for the assessment. You no longer need to specify which Amazon Web Services services are in scope when you create or update an assessment. Audit Manager infers the services in scope by examining your assessment controls and their data sources, and then mapping this information to the relevant Amazon Web Services services. If an underlying data source changes for your assessment, we automatically update the services scope as needed to reflect the correct Amazon Web Services services. This ensures that your assessment collects accurate and comprehensive evidence about all of the relevant services in your AWS environment.
     public struct Scope: Swift.Sendable {
         /// The Amazon Web Services accounts that are included in the scope of the assessment.
         public var awsAccounts: [AuditManagerClientTypes.AWSAccount]?
-        /// The Amazon Web Services services that are included in the scope of the assessment. This API parameter is no longer supported. If you use this parameter to specify one or more Amazon Web Services, Audit Manager ignores this input. Instead, the value for awsServices will show as empty.
+        /// The Amazon Web Services services that are included in the scope of the assessment. This API parameter is no longer supported. If you use this parameter to specify one or more Amazon Web Services services, Audit Manager ignores this input. Instead, the value for awsServices will show as empty.
         @available(*, deprecated, message: "You can't specify services in scope when creating/updating an assessment. If you use the parameter to specify one or more AWS services, Audit Manager ignores the input. Instead the value of the parameter will show as empty indicating that the services are defined and managed by Audit Manager.")
         public var awsServices: [AuditManagerClientTypes.AWSService]?
 
         public init(
             awsAccounts: [AuditManagerClientTypes.AWSAccount]? = nil,
             awsServices: [AuditManagerClientTypes.AWSService]? = nil
-        )
-        {
+        ) {
             self.awsAccounts = awsAccounts
             self.awsServices = awsServices
         }
@@ -769,8 +758,7 @@ extension AuditManagerClientTypes {
             roles: [AuditManagerClientTypes.Role]? = nil,
             scope: AuditManagerClientTypes.Scope? = nil,
             status: AuditManagerClientTypes.AssessmentStatus? = nil
-        )
-        {
+        ) {
             self.assessmentReportsDestination = assessmentReportsDestination
             self.complianceType = complianceType
             self.creationTime = creationTime
@@ -812,8 +800,7 @@ extension AuditManagerClientTypes {
             framework: AuditManagerClientTypes.AssessmentFramework? = nil,
             metadata: AuditManagerClientTypes.AssessmentMetadata? = nil,
             tags: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.awsAccount = awsAccount
             self.framework = framework
@@ -844,17 +831,17 @@ extension AuditManagerClientTypes {
         public var controlName: Swift.String?
         /// The identifier for the control set.
         public var controlSetId: Swift.String?
-        /// The Amazon Web Service that the evidence was collected from.
+        /// The Amazon Web Services service that the evidence was collected from.
         public var dataSource: Swift.String?
         /// The date when the first evidence was added to the evidence folder.
         public var date: Foundation.Date?
         /// The total number of Amazon Web Services resources that were assessed to generate the evidence.
         public var evidenceAwsServiceSourceCount: Swift.Int
-        /// The number of evidence that falls under the compliance check category. This evidence is collected from Config or Security Hub.
+        /// The number of evidence that falls under the compliance check category. This evidence is collected from Config or Security Hub CSPM.
         public var evidenceByTypeComplianceCheckCount: Swift.Int
-        /// The total number of issues that were reported directly from Security Hub, Config, or both.
+        /// The total number of issues that were reported directly from Security Hub CSPM, Config, or both.
         public var evidenceByTypeComplianceCheckIssuesCount: Swift.Int
-        /// The number of evidence that falls under the configuration data category. This evidence is collected from configuration snapshots of other Amazon Web Services such as Amazon EC2, Amazon S3, or IAM.
+        /// The number of evidence that falls under the configuration data category. This evidence is collected from configuration snapshots of other Amazon Web Services services such as Amazon EC2, Amazon S3, or IAM.
         public var evidenceByTypeConfigurationDataCount: Swift.Int
         /// The number of evidence that falls under the manual category. This evidence is imported manually.
         public var evidenceByTypeManualCount: Swift.Int
@@ -888,8 +875,7 @@ extension AuditManagerClientTypes {
             id: Swift.String? = nil,
             name: Swift.String? = nil,
             totalEvidence: Swift.Int = 0
-        )
-        {
+        ) {
             self.assessmentId = assessmentId
             self.assessmentReportSelectionCount = assessmentReportSelectionCount
             self.author = author
@@ -980,8 +966,7 @@ extension AuditManagerClientTypes {
             logo: Swift.String? = nil,
             name: Swift.String? = nil,
             type: AuditManagerClientTypes.FrameworkType? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.complianceType = complianceType
             self.controlSetsCount = controlSetsCount
@@ -1100,8 +1085,7 @@ extension AuditManagerClientTypes {
             sourceAccount: Swift.String? = nil,
             standardControlsCount: Swift.Int? = nil,
             status: AuditManagerClientTypes.ShareRequestStatus? = nil
-        )
-        {
+        ) {
             self.comment = comment
             self.complianceType = complianceType
             self.creationTime = creationTime
@@ -1156,8 +1140,7 @@ extension AuditManagerClientTypes {
             name: Swift.String? = nil,
             roles: [AuditManagerClientTypes.Role]? = nil,
             status: AuditManagerClientTypes.AssessmentStatus? = nil
-        )
-        {
+        ) {
             self.complianceType = complianceType
             self.creationTime = creationTime
             self.delegations = delegations
@@ -1240,8 +1223,7 @@ extension AuditManagerClientTypes {
             id: Swift.String? = nil,
             name: Swift.String? = nil,
             status: AuditManagerClientTypes.AssessmentReportStatus? = nil
-        )
-        {
+        ) {
             self.assessmentId = assessmentId
             self.assessmentName = assessmentName
             self.author = author
@@ -1275,8 +1257,7 @@ extension AuditManagerClientTypes {
             errorCode: Swift.String? = nil,
             errorMessage: Swift.String? = nil,
             evidenceId: Swift.String? = nil
-        )
-        {
+        ) {
             self.errorCode = errorCode
             self.errorMessage = errorMessage
             self.evidenceId = evidenceId
@@ -1314,8 +1295,7 @@ extension AuditManagerClientTypes {
             id: Swift.String? = nil,
             name: Swift.String? = nil,
             status: AuditManagerClientTypes.AssessmentReportStatus? = nil
-        )
-        {
+        ) {
             self.assessmentId = assessmentId
             self.assessmentName = assessmentName
             self.author = author
@@ -1334,9 +1314,9 @@ extension AuditManagerClientTypes.AssessmentReportMetadata: Swift.CustomDebugStr
 }
 
 /// An internal service error occurred during the processing of your request. Try again later.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -1346,22 +1326,21 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The resource that's specified in the request can't be found.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// The unique identifier for the resource.
@@ -1377,16 +1356,15 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         resourceId: Swift.String? = nil,
         resourceType: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.resourceId = resourceId
         self.properties.resourceType = resourceType
@@ -1407,8 +1385,7 @@ extension AuditManagerClientTypes {
         public init(
             message: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.message = message
             self.name = name
         }
@@ -1451,9 +1428,9 @@ extension AuditManagerClientTypes {
 }
 
 /// The request has invalid or missing parameters.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The fields that caused the error, if applicable.
         public internal(set) var fields: [AuditManagerClientTypes.ValidationExceptionField]? = nil
         /// This member is required.
@@ -1467,16 +1444,15 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         fields: [AuditManagerClientTypes.ValidationExceptionField]? = nil,
         message: Swift.String? = nil,
         reason: AuditManagerClientTypes.ValidationExceptionReason? = nil
-    )
-    {
+    ) {
         self.properties.fields = fields
         self.properties.message = message
         self.properties.reason = reason
@@ -1494,8 +1470,7 @@ public struct AssociateAssessmentReportEvidenceFolderInput: Swift.Sendable {
     public init(
         assessmentId: Swift.String? = nil,
         evidenceFolderId: Swift.String? = nil
-    )
-    {
+    ) {
         self.assessmentId = assessmentId
         self.evidenceFolderId = evidenceFolderId
     }
@@ -1521,8 +1496,7 @@ public struct BatchAssociateAssessmentReportEvidenceInput: Swift.Sendable {
         assessmentId: Swift.String? = nil,
         evidenceFolderId: Swift.String? = nil,
         evidenceIds: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.assessmentId = assessmentId
         self.evidenceFolderId = evidenceFolderId
         self.evidenceIds = evidenceIds
@@ -1538,8 +1512,7 @@ public struct BatchAssociateAssessmentReportEvidenceOutput: Swift.Sendable {
     public init(
         errors: [AuditManagerClientTypes.AssessmentReportEvidenceError]? = nil,
         evidenceIds: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.errors = errors
         self.evidenceIds = evidenceIds
     }
@@ -1563,8 +1536,7 @@ extension AuditManagerClientTypes {
             controlSetId: Swift.String? = nil,
             roleArn: Swift.String? = nil,
             roleType: AuditManagerClientTypes.RoleType? = nil
-        )
-        {
+        ) {
             self.comment = comment
             self.controlSetId = controlSetId
             self.roleArn = roleArn
@@ -1589,8 +1561,7 @@ public struct BatchCreateDelegationByAssessmentInput: Swift.Sendable {
     public init(
         assessmentId: Swift.String? = nil,
         createDelegationRequests: [AuditManagerClientTypes.CreateDelegationRequest]? = nil
-    )
-    {
+    ) {
         self.assessmentId = assessmentId
         self.createDelegationRequests = createDelegationRequests
     }
@@ -1616,8 +1587,7 @@ extension AuditManagerClientTypes {
             createDelegationRequest: AuditManagerClientTypes.CreateDelegationRequest? = nil,
             errorCode: Swift.String? = nil,
             errorMessage: Swift.String? = nil
-        )
-        {
+        ) {
             self.createDelegationRequest = createDelegationRequest
             self.errorCode = errorCode
             self.errorMessage = errorMessage
@@ -1634,8 +1604,7 @@ public struct BatchCreateDelegationByAssessmentOutput: Swift.Sendable {
     public init(
         delegations: [AuditManagerClientTypes.Delegation]? = nil,
         errors: [AuditManagerClientTypes.BatchCreateDelegationByAssessmentError]? = nil
-    )
-    {
+    ) {
         self.delegations = delegations
         self.errors = errors
     }
@@ -1657,8 +1626,7 @@ public struct BatchDeleteDelegationByAssessmentInput: Swift.Sendable {
     public init(
         assessmentId: Swift.String? = nil,
         delegationIds: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.assessmentId = assessmentId
         self.delegationIds = delegationIds
     }
@@ -1679,8 +1647,7 @@ extension AuditManagerClientTypes {
             delegationId: Swift.String? = nil,
             errorCode: Swift.String? = nil,
             errorMessage: Swift.String? = nil
-        )
-        {
+        ) {
             self.delegationId = delegationId
             self.errorCode = errorCode
             self.errorMessage = errorMessage
@@ -1694,8 +1661,7 @@ public struct BatchDeleteDelegationByAssessmentOutput: Swift.Sendable {
 
     public init(
         errors: [AuditManagerClientTypes.BatchDeleteDelegationByAssessmentError]? = nil
-    )
-    {
+    ) {
         self.errors = errors
     }
 }
@@ -1720,8 +1686,7 @@ public struct BatchDisassociateAssessmentReportEvidenceInput: Swift.Sendable {
         assessmentId: Swift.String? = nil,
         evidenceFolderId: Swift.String? = nil,
         evidenceIds: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.assessmentId = assessmentId
         self.evidenceFolderId = evidenceFolderId
         self.evidenceIds = evidenceIds
@@ -1737,17 +1702,16 @@ public struct BatchDisassociateAssessmentReportEvidenceOutput: Swift.Sendable {
     public init(
         errors: [AuditManagerClientTypes.AssessmentReportEvidenceError]? = nil,
         evidenceIds: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.errors = errors
         self.evidenceIds = evidenceIds
     }
 }
 
 /// The request was denied due to request throttling.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -1757,14 +1721,13 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -1784,8 +1747,7 @@ extension AuditManagerClientTypes {
             evidenceFileName: Swift.String? = nil,
             s3ResourcePath: Swift.String? = nil,
             textResponse: Swift.String? = nil
-        )
-        {
+        ) {
             self.evidenceFileName = evidenceFileName
             self.s3ResourcePath = s3ResourcePath
             self.textResponse = textResponse
@@ -1817,8 +1779,7 @@ public struct BatchImportEvidenceToAssessmentControlInput: Swift.Sendable {
         controlId: Swift.String? = nil,
         controlSetId: Swift.String? = nil,
         manualEvidence: [AuditManagerClientTypes.ManualEvidence]? = nil
-    )
-    {
+    ) {
         self.assessmentId = assessmentId
         self.controlId = controlId
         self.controlSetId = controlSetId
@@ -1841,8 +1802,7 @@ extension AuditManagerClientTypes {
             errorCode: Swift.String? = nil,
             errorMessage: Swift.String? = nil,
             manualEvidence: AuditManagerClientTypes.ManualEvidence? = nil
-        )
-        {
+        ) {
             self.errorCode = errorCode
             self.errorMessage = errorMessage
             self.manualEvidence = manualEvidence
@@ -1856,16 +1816,15 @@ public struct BatchImportEvidenceToAssessmentControlOutput: Swift.Sendable {
 
     public init(
         errors: [AuditManagerClientTypes.BatchImportEvidenceToAssessmentControlError]? = nil
-    )
-    {
+    ) {
         self.errors = errors
     }
 }
 
 /// You've reached your account quota for this resource type. To perform the requested action, delete some existing resources or [request a quota increase](https://docs.aws.amazon.com/general/latest/gr/aws_service_limits.html) from the Service Quotas console. For a list of Audit Manager service quotas, see [Quotas and restrictions for Audit Manager](https://docs.aws.amazon.com/audit-manager/latest/userguide/service-quotas.html).
-public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -1875,14 +1834,13 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -1902,7 +1860,7 @@ public struct CreateAssessmentInput: Swift.Sendable {
     /// The list of roles for the assessment.
     /// This member is required.
     public var roles: [AuditManagerClientTypes.Role]?
-    /// The wrapper that contains the Amazon Web Services accounts that are in scope for the assessment. You no longer need to specify which Amazon Web Services are in scope when you create or update an assessment. Audit Manager infers the services in scope by examining your assessment controls and their data sources, and then mapping this information to the relevant Amazon Web Services. If an underlying data source changes for your assessment, we automatically update the services scope as needed to reflect the correct Amazon Web Services. This ensures that your assessment collects accurate and comprehensive evidence about all of the relevant services in your AWS environment.
+    /// The wrapper that contains the Amazon Web Services accounts that are in scope for the assessment. You no longer need to specify which Amazon Web Services services are in scope when you create or update an assessment. Audit Manager infers the services in scope by examining your assessment controls and their data sources, and then mapping this information to the relevant Amazon Web Services services. If an underlying data source changes for your assessment, we automatically update the services scope as needed to reflect the correct Amazon Web Services services. This ensures that your assessment collects accurate and comprehensive evidence about all of the relevant services in your AWS environment.
     /// This member is required.
     public var scope: AuditManagerClientTypes.Scope?
     /// The tags that are associated with the assessment.
@@ -1916,8 +1874,7 @@ public struct CreateAssessmentInput: Swift.Sendable {
         roles: [AuditManagerClientTypes.Role]? = nil,
         scope: AuditManagerClientTypes.Scope? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.assessmentReportsDestination = assessmentReportsDestination
         self.description = description
         self.frameworkId = frameworkId
@@ -1939,8 +1896,7 @@ public struct CreateAssessmentOutput: Swift.Sendable {
 
     public init(
         assessment: AuditManagerClientTypes.Assessment? = nil
-    )
-    {
+    ) {
         self.assessment = assessment
     }
 }
@@ -1955,8 +1911,7 @@ extension AuditManagerClientTypes {
 
         public init(
             id: Swift.String? = nil
-        )
-        {
+        ) {
             self.id = id
         }
     }
@@ -1975,8 +1930,7 @@ extension AuditManagerClientTypes {
         public init(
             controls: [AuditManagerClientTypes.CreateAssessmentFrameworkControl]? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.controls = controls
             self.name = name
         }
@@ -1986,7 +1940,7 @@ extension AuditManagerClientTypes {
 public struct CreateAssessmentFrameworkInput: Swift.Sendable {
     /// The compliance type that the new custom framework supports, such as CIS or HIPAA.
     public var complianceType: Swift.String?
-    /// The control sets that are associated with the framework.
+    /// The control sets that are associated with the framework. The Controls object returns a partial response when called through Framework APIs. For a complete Controls object, use GetControl.
     /// This member is required.
     public var controlSets: [AuditManagerClientTypes.CreateAssessmentFrameworkControlSet]?
     /// An optional description for the new custom framework.
@@ -2003,8 +1957,7 @@ public struct CreateAssessmentFrameworkInput: Swift.Sendable {
         description: Swift.String? = nil,
         name: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.complianceType = complianceType
         self.controlSets = controlSets
         self.description = description
@@ -2084,11 +2037,11 @@ extension AuditManagerClientTypes {
 
 extension AuditManagerClientTypes {
 
-    /// A keyword that relates to the control data source. For manual evidence, this keyword indicates if the manual evidence is a file or text. For automated evidence, this keyword identifies a specific CloudTrail event, Config rule, Security Hub control, or Amazon Web Services API name. To learn more about the supported keywords that you can use when mapping a control data source, see the following pages in the Audit Manager User Guide:
+    /// A keyword that relates to the control data source. For manual evidence, this keyword indicates if the manual evidence is a file or text. For automated evidence, this keyword identifies a specific CloudTrail event, Config rule, Security Hub CSPM control, or Amazon Web Services API name. To learn more about the supported keywords that you can use when mapping a control data source, see the following pages in the Audit Manager User Guide:
     ///
     /// * [Config rules supported by Audit Manager](https://docs.aws.amazon.com/audit-manager/latest/userguide/control-data-sources-config.html)
     ///
-    /// * [Security Hub controls supported by Audit Manager](https://docs.aws.amazon.com/audit-manager/latest/userguide/control-data-sources-ash.html)
+    /// * [Security Hub CSPM controls supported by Audit Manager](https://docs.aws.amazon.com/audit-manager/latest/userguide/control-data-sources-ash.html)
     ///
     /// * [API calls supported by Audit Manager](https://docs.aws.amazon.com/audit-manager/latest/userguide/control-data-sources-api.html)
     ///
@@ -2098,7 +2051,7 @@ extension AuditManagerClientTypes {
         ///
         /// * SELECT_FROM_LIST is used when mapping a data source for automated evidence.
         ///
-        /// * When keywordInputType is SELECT_FROM_LIST, a keyword must be selected to collect automated evidence. For example, this keyword can be a CloudTrail event name, a rule name for Config, a Security Hub control, or the name of an Amazon Web Services API call.
+        /// * When keywordInputType is SELECT_FROM_LIST, a keyword must be selected to collect automated evidence. For example, this keyword can be a CloudTrail event name, a rule name for Config, a Security Hub CSPM control, or the name of an Amazon Web Services API call.
         ///
         ///
         ///
@@ -2109,7 +2062,7 @@ extension AuditManagerClientTypes {
         ///
         /// * When keywordInputType is INPUT_TEXT, text must be entered as manual evidence.
         public var keywordInputType: AuditManagerClientTypes.KeywordInputType?
-        /// The value of the keyword that's used when mapping a control data source. For example, this can be a CloudTrail event name, a rule name for Config, a Security Hub control, or the name of an Amazon Web Services API call. If you’re mapping a data source to a rule in Config, the keywordValue that you specify depends on the type of rule:
+        /// The value of the keyword that's used when mapping a control data source. For example, this can be a CloudTrail event name, a rule name for Config, a Security Hub CSPM control, or the name of an Amazon Web Services API call. If you’re mapping a data source to a rule in Config, the keywordValue that you specify depends on the type of rule:
         ///
         /// * For [managed rules](https://docs.aws.amazon.com/config/latest/developerguide/evaluate-config_use-managed-rules.html), you can use the rule identifier as the keywordValue. You can find the rule identifier from the [list of Config managed rules](https://docs.aws.amazon.com/config/latest/developerguide/managed-rules-by-aws-config.html). For some rules, the rule identifier is different from the rule name. For example, the rule name restricted-ssh has the following rule identifier: INCOMING_SSH_DISABLED. Make sure to use the rule identifier, not the rule name. Keyword example for managed rules:
         ///
@@ -2146,18 +2099,17 @@ extension AuditManagerClientTypes {
         ///
         ///
         ///
-        /// * For Security Hub: The format varies for Security Hub control names. For accuracy, we recommend that you reference the list of [supported Security Hub controls](https://docs.aws.amazon.com/audit-manager/latest/userguide/control-data-sources-ash.html).
+        /// * For Security Hub CSPM: The format varies for Security Hub CSPM control names. For accuracy, we recommend that you reference the list of [supported Security Hub CSPM controls](https://docs.aws.amazon.com/audit-manager/latest/userguide/control-data-sources-ash.html).
         ///
         /// * For Amazon Web Services API calls: Make sure that the keywordValue is written as serviceprefix_ActionName. For example, iam_ListGroups. For accuracy, we recommend that you reference the list of [supported API calls](https://docs.aws.amazon.com/audit-manager/latest/userguide/control-data-sources-api.html).
         ///
-        /// * For CloudTrail: Make sure that the keywordValue is written as serviceprefix_ActionName. For example, cloudtrail_StartLogging. For accuracy, we recommend that you review the Amazon Web Service prefix and action names in the [Service Authorization Reference](https://docs.aws.amazon.com/service-authorization/latest/reference/reference_policies_actions-resources-contextkeys.html).
+        /// * For CloudTrail: Make sure that the keywordValue is written as serviceprefix_ActionName. For example, cloudtrail_StartLogging. For accuracy, we recommend that you review the Amazon Web Services service prefix and action names in the [Service Authorization Reference](https://docs.aws.amazon.com/service-authorization/latest/reference/reference_policies_actions-resources-contextkeys.html).
         public var keywordValue: Swift.String?
 
         public init(
             keywordInputType: AuditManagerClientTypes.KeywordInputType? = nil,
             keywordValue: Swift.String? = nil
-        )
-        {
+        ) {
             self.keywordInputType = keywordInputType
             self.keywordValue = keywordValue
         }
@@ -2247,11 +2199,11 @@ extension AuditManagerClientTypes {
         public var sourceFrequency: AuditManagerClientTypes.SourceFrequency?
         /// The unique identifier for the source.
         public var sourceId: Swift.String?
-        /// A keyword that relates to the control data source. For manual evidence, this keyword indicates if the manual evidence is a file or text. For automated evidence, this keyword identifies a specific CloudTrail event, Config rule, Security Hub control, or Amazon Web Services API name. To learn more about the supported keywords that you can use when mapping a control data source, see the following pages in the Audit Manager User Guide:
+        /// A keyword that relates to the control data source. For manual evidence, this keyword indicates if the manual evidence is a file or text. For automated evidence, this keyword identifies a specific CloudTrail event, Config rule, Security Hub CSPM control, or Amazon Web Services API name. To learn more about the supported keywords that you can use when mapping a control data source, see the following pages in the Audit Manager User Guide:
         ///
         /// * [Config rules supported by Audit Manager](https://docs.aws.amazon.com/audit-manager/latest/userguide/control-data-sources-config.html)
         ///
-        /// * [Security Hub controls supported by Audit Manager](https://docs.aws.amazon.com/audit-manager/latest/userguide/control-data-sources-ash.html)
+        /// * [Security Hub CSPM controls supported by Audit Manager](https://docs.aws.amazon.com/audit-manager/latest/userguide/control-data-sources-ash.html)
         ///
         /// * [API calls supported by Audit Manager](https://docs.aws.amazon.com/audit-manager/latest/userguide/control-data-sources-api.html)
         ///
@@ -2279,8 +2231,7 @@ extension AuditManagerClientTypes {
             sourceSetUpOption: AuditManagerClientTypes.SourceSetUpOption? = nil,
             sourceType: AuditManagerClientTypes.SourceType? = nil,
             troubleshootingText: Swift.String? = nil
-        )
-        {
+        ) {
             self.sourceDescription = sourceDescription
             self.sourceFrequency = sourceFrequency
             self.sourceId = sourceId
@@ -2413,8 +2364,7 @@ extension AuditManagerClientTypes {
             tags: [Swift.String: Swift.String]? = nil,
             testingInformation: Swift.String? = nil,
             type: AuditManagerClientTypes.ControlType? = nil
-        )
-        {
+        ) {
             self.actionPlanInstructions = actionPlanInstructions
             self.actionPlanTitle = actionPlanTitle
             self.arn = arn
@@ -2455,8 +2405,7 @@ extension AuditManagerClientTypes {
             controls: [AuditManagerClientTypes.Control]? = nil,
             id: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.controls = controls
             self.id = id
             self.name = name
@@ -2472,9 +2421,10 @@ extension AuditManagerClientTypes {
         public var arn: Swift.String?
         /// The compliance type that the framework supports, such as CIS or HIPAA.
         public var complianceType: Swift.String?
-        /// The control sets that are associated with the framework.
+        /// The control sets that are associated with the framework. The Controls object returns a partial response when called through Framework APIs. For a complete Controls object, use GetControl.
         public var controlSets: [AuditManagerClientTypes.ControlSet]?
-        /// The control data sources where Audit Manager collects evidence from.
+        /// The control data sources where Audit Manager collects evidence from. This API parameter is no longer supported.
+        @available(*, deprecated, message: "Use controlSources from the Control API deprecated since 2025-07-24")
         public var controlSources: Swift.String?
         /// The time when the framework was created.
         public var createdAt: Foundation.Date?
@@ -2512,8 +2462,7 @@ extension AuditManagerClientTypes {
             name: Swift.String? = nil,
             tags: [Swift.String: Swift.String]? = nil,
             type: AuditManagerClientTypes.FrameworkType? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.complianceType = complianceType
             self.controlSets = controlSets
@@ -2538,13 +2487,12 @@ extension AuditManagerClientTypes.Framework: Swift.CustomDebugStringConvertible 
 }
 
 public struct CreateAssessmentFrameworkOutput: Swift.Sendable {
-    /// The name of the new framework that the CreateAssessmentFramework API returned.
+    /// The new framework object that the CreateAssessmentFramework API returned.
     public var framework: AuditManagerClientTypes.Framework?
 
     public init(
         framework: AuditManagerClientTypes.Framework? = nil
-    )
-    {
+    ) {
         self.framework = framework
     }
 }
@@ -2566,8 +2514,7 @@ public struct CreateAssessmentReportInput: Swift.Sendable {
         description: Swift.String? = nil,
         name: Swift.String? = nil,
         queryStatement: Swift.String? = nil
-    )
-    {
+    ) {
         self.assessmentId = assessmentId
         self.description = description
         self.name = name
@@ -2586,8 +2533,7 @@ public struct CreateAssessmentReportOutput: Swift.Sendable {
 
     public init(
         assessmentReport: AuditManagerClientTypes.AssessmentReport? = nil
-    )
-    {
+    ) {
         self.assessmentReport = assessmentReport
     }
 }
@@ -2600,11 +2546,11 @@ extension AuditManagerClientTypes {
         public var sourceDescription: Swift.String?
         /// Specifies how often evidence is collected from the control mapping source.
         public var sourceFrequency: AuditManagerClientTypes.SourceFrequency?
-        /// A keyword that relates to the control data source. For manual evidence, this keyword indicates if the manual evidence is a file or text. For automated evidence, this keyword identifies a specific CloudTrail event, Config rule, Security Hub control, or Amazon Web Services API name. To learn more about the supported keywords that you can use when mapping a control data source, see the following pages in the Audit Manager User Guide:
+        /// A keyword that relates to the control data source. For manual evidence, this keyword indicates if the manual evidence is a file or text. For automated evidence, this keyword identifies a specific CloudTrail event, Config rule, Security Hub CSPM control, or Amazon Web Services API name. To learn more about the supported keywords that you can use when mapping a control data source, see the following pages in the Audit Manager User Guide:
         ///
         /// * [Config rules supported by Audit Manager](https://docs.aws.amazon.com/audit-manager/latest/userguide/control-data-sources-config.html)
         ///
-        /// * [Security Hub controls supported by Audit Manager](https://docs.aws.amazon.com/audit-manager/latest/userguide/control-data-sources-ash.html)
+        /// * [Security Hub CSPM controls supported by Audit Manager](https://docs.aws.amazon.com/audit-manager/latest/userguide/control-data-sources-ash.html)
         ///
         /// * [API calls supported by Audit Manager](https://docs.aws.amazon.com/audit-manager/latest/userguide/control-data-sources-api.html)
         ///
@@ -2631,8 +2577,7 @@ extension AuditManagerClientTypes {
             sourceSetUpOption: AuditManagerClientTypes.SourceSetUpOption? = nil,
             sourceType: AuditManagerClientTypes.SourceType? = nil,
             troubleshootingText: Swift.String? = nil
-        )
-        {
+        ) {
             self.sourceDescription = sourceDescription
             self.sourceFrequency = sourceFrequency
             self.sourceKeyword = sourceKeyword
@@ -2675,8 +2620,7 @@ public struct CreateControlInput: Swift.Sendable {
         name: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         testingInformation: Swift.String? = nil
-    )
-    {
+    ) {
         self.actionPlanInstructions = actionPlanInstructions
         self.actionPlanTitle = actionPlanTitle
         self.controlMappingSources = controlMappingSources
@@ -2698,8 +2642,7 @@ public struct CreateControlOutput: Swift.Sendable {
 
     public init(
         control: AuditManagerClientTypes.Control? = nil
-    )
-    {
+    ) {
         self.control = control
     }
 }
@@ -2711,8 +2654,7 @@ public struct DeleteAssessmentInput: Swift.Sendable {
 
     public init(
         assessmentId: Swift.String? = nil
-    )
-    {
+    ) {
         self.assessmentId = assessmentId
     }
 }
@@ -2729,8 +2671,7 @@ public struct DeleteAssessmentFrameworkInput: Swift.Sendable {
 
     public init(
         frameworkId: Swift.String? = nil
-    )
-    {
+    ) {
         self.frameworkId = frameworkId
     }
 }
@@ -2780,8 +2721,7 @@ public struct DeleteAssessmentFrameworkShareInput: Swift.Sendable {
     public init(
         requestId: Swift.String? = nil,
         requestType: AuditManagerClientTypes.ShareRequestType? = nil
-    )
-    {
+    ) {
         self.requestId = requestId
         self.requestType = requestType
     }
@@ -2803,8 +2743,7 @@ public struct DeleteAssessmentReportInput: Swift.Sendable {
     public init(
         assessmentId: Swift.String? = nil,
         assessmentReportId: Swift.String? = nil
-    )
-    {
+    ) {
         self.assessmentId = assessmentId
         self.assessmentReportId = assessmentReportId
     }
@@ -2822,8 +2761,7 @@ public struct DeleteControlInput: Swift.Sendable {
 
     public init(
         controlId: Swift.String? = nil
-    )
-    {
+    ) {
         self.controlId = controlId
     }
 }
@@ -2844,8 +2782,7 @@ public struct DeregisterAccountOutput: Swift.Sendable {
 
     public init(
         status: AuditManagerClientTypes.AccountStatus? = nil
-    )
-    {
+    ) {
         self.status = status
     }
 }
@@ -2856,8 +2793,7 @@ public struct DeregisterOrganizationAdminAccountInput: Swift.Sendable {
 
     public init(
         adminAccountId: Swift.String? = nil
-    )
-    {
+    ) {
         self.adminAccountId = adminAccountId
     }
 }
@@ -2878,8 +2814,7 @@ public struct DisassociateAssessmentReportEvidenceFolderInput: Swift.Sendable {
     public init(
         assessmentId: Swift.String? = nil,
         evidenceFolderId: Swift.String? = nil
-    )
-    {
+    ) {
         self.assessmentId = assessmentId
         self.evidenceFolderId = evidenceFolderId
     }
@@ -2901,8 +2836,7 @@ public struct GetAccountStatusOutput: Swift.Sendable {
 
     public init(
         status: AuditManagerClientTypes.AccountStatus? = nil
-    )
-    {
+    ) {
         self.status = status
     }
 }
@@ -2914,8 +2848,7 @@ public struct GetAssessmentInput: Swift.Sendable {
 
     public init(
         assessmentId: Swift.String? = nil
-    )
-    {
+    ) {
         self.assessmentId = assessmentId
     }
 }
@@ -2929,8 +2862,7 @@ public struct GetAssessmentOutput: Swift.Sendable {
     public init(
         assessment: AuditManagerClientTypes.Assessment? = nil,
         userRole: AuditManagerClientTypes.Role? = nil
-    )
-    {
+    ) {
         self.assessment = assessment
         self.userRole = userRole
     }
@@ -2943,20 +2875,18 @@ public struct GetAssessmentFrameworkInput: Swift.Sendable {
 
     public init(
         frameworkId: Swift.String? = nil
-    )
-    {
+    ) {
         self.frameworkId = frameworkId
     }
 }
 
 public struct GetAssessmentFrameworkOutput: Swift.Sendable {
-    /// The framework that the GetAssessmentFramework API returned.
+    /// The framework that the GetAssessmentFramework API returned. The Controls object returns a partial response when called through Framework APIs. For a complete Controls object, use GetControl.
     public var framework: AuditManagerClientTypes.Framework?
 
     public init(
         framework: AuditManagerClientTypes.Framework? = nil
-    )
-    {
+    ) {
         self.framework = framework
     }
 }
@@ -2972,8 +2902,7 @@ public struct GetAssessmentReportUrlInput: Swift.Sendable {
     public init(
         assessmentId: Swift.String? = nil,
         assessmentReportId: Swift.String? = nil
-    )
-    {
+    ) {
         self.assessmentId = assessmentId
         self.assessmentReportId = assessmentReportId
     }
@@ -2991,8 +2920,7 @@ extension AuditManagerClientTypes {
         public init(
             hyperlinkName: Swift.String? = nil,
             link: Swift.String? = nil
-        )
-        {
+        ) {
             self.hyperlinkName = hyperlinkName
             self.link = link
         }
@@ -3005,8 +2933,7 @@ public struct GetAssessmentReportUrlOutput: Swift.Sendable {
 
     public init(
         preSignedUrl: AuditManagerClientTypes.URL? = nil
-    )
-    {
+    ) {
         self.preSignedUrl = preSignedUrl
     }
 }
@@ -3030,8 +2957,7 @@ public struct GetChangeLogsInput: Swift.Sendable {
         controlSetId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.assessmentId = assessmentId
         self.controlId = controlId
         self.controlSetId = controlSetId
@@ -3099,8 +3025,7 @@ extension AuditManagerClientTypes {
             createdBy: Swift.String? = nil,
             objectName: Swift.String? = nil,
             objectType: AuditManagerClientTypes.ObjectTypeEnum? = nil
-        )
-        {
+        ) {
             self.action = action
             self.createdAt = createdAt
             self.createdBy = createdBy
@@ -3119,8 +3044,7 @@ public struct GetChangeLogsOutput: Swift.Sendable {
     public init(
         changeLogs: [AuditManagerClientTypes.ChangeLog]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.changeLogs = changeLogs
         self.nextToken = nextToken
     }
@@ -3133,8 +3057,7 @@ public struct GetControlInput: Swift.Sendable {
 
     public init(
         controlId: Swift.String? = nil
-    )
-    {
+    ) {
         self.controlId = controlId
     }
 }
@@ -3145,8 +3068,7 @@ public struct GetControlOutput: Swift.Sendable {
 
     public init(
         control: AuditManagerClientTypes.Control? = nil
-    )
-    {
+    ) {
         self.control = control
     }
 }
@@ -3160,8 +3082,7 @@ public struct GetDelegationsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -3194,8 +3115,7 @@ extension AuditManagerClientTypes {
             id: Swift.String? = nil,
             roleArn: Swift.String? = nil,
             status: AuditManagerClientTypes.DelegationStatus? = nil
-        )
-        {
+        ) {
             self.assessmentId = assessmentId
             self.assessmentName = assessmentName
             self.controlSetName = controlSetName
@@ -3221,8 +3141,7 @@ public struct GetDelegationsOutput: Swift.Sendable {
     public init(
         delegations: [AuditManagerClientTypes.DelegationMetadata]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.delegations = delegations
         self.nextToken = nextToken
     }
@@ -3247,8 +3166,7 @@ public struct GetEvidenceInput: Swift.Sendable {
         controlSetId: Swift.String? = nil,
         evidenceFolderId: Swift.String? = nil,
         evidenceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.assessmentId = assessmentId
         self.controlSetId = controlSetId
         self.evidenceFolderId = evidenceFolderId
@@ -3264,11 +3182,11 @@ extension AuditManagerClientTypes {
         public var arn: Swift.String?
         /// The evaluation status for a resource that was assessed when collecting compliance check evidence.
         ///
-        /// * Audit Manager classes the resource as non-compliant if Security Hub reports a Fail result, or if Config reports a Non-compliant result.
+        /// * Audit Manager classes the resource as non-compliant if Security Hub CSPM reports a Fail result, or if Config reports a Non-compliant result.
         ///
-        /// * Audit Manager classes the resource as compliant if Security Hub reports a Pass result, or if Config reports a Compliant result.
+        /// * Audit Manager classes the resource as compliant if Security Hub CSPM reports a Pass result, or if Config reports a Compliant result.
         ///
-        /// * If a compliance check isn't available or applicable, then no compliance evaluation can be made for that resource. This is the case if a resource assessment uses Config or Security Hub as the underlying data source type, but those services aren't enabled. This is also the case if the resource assessment uses an underlying data source type that doesn't support compliance checks (such as manual evidence, Amazon Web Services API calls, or CloudTrail).
+        /// * If a compliance check isn't available or applicable, then no compliance evaluation can be made for that resource. This is the case if a resource assessment uses Config or Security Hub CSPM as the underlying data source type, but those services aren't enabled. This is also the case if the resource assessment uses an underlying data source type that doesn't support compliance checks (such as manual evidence, Amazon Web Services API calls, or CloudTrail).
         public var complianceCheck: Swift.String?
         /// The value of the resource.
         public var value: Swift.String?
@@ -3277,8 +3195,7 @@ extension AuditManagerClientTypes {
             arn: Swift.String? = nil,
             complianceCheck: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.complianceCheck = complianceCheck
             self.value = value
@@ -3300,17 +3217,17 @@ extension AuditManagerClientTypes {
         public var awsOrganization: Swift.String?
         /// The evaluation status for automated evidence that falls under the compliance check category.
         ///
-        /// * Audit Manager classes evidence as non-compliant if Security Hub reports a Fail result, or if Config reports a Non-compliant result.
+        /// * Audit Manager classes evidence as non-compliant if Security Hub CSPM reports a Fail result, or if Config reports a Non-compliant result.
         ///
-        /// * Audit Manager classes evidence as compliant if Security Hub reports a Pass result, or if Config reports a Compliant result.
+        /// * Audit Manager classes evidence as compliant if Security Hub CSPM reports a Pass result, or if Config reports a Compliant result.
         ///
-        /// * If a compliance check isn't available or applicable, then no compliance evaluation can be made for that evidence. This is the case if the evidence uses Config or Security Hub as the underlying data source type, but those services aren't enabled. This is also the case if the evidence uses an underlying data source type that doesn't support compliance checks (such as manual evidence, Amazon Web Services API calls, or CloudTrail).
+        /// * If a compliance check isn't available or applicable, then no compliance evaluation can be made for that evidence. This is the case if the evidence uses Config or Security Hub CSPM as the underlying data source type, but those services aren't enabled. This is also the case if the evidence uses an underlying data source type that doesn't support compliance checks (such as manual evidence, Amazon Web Services API calls, or CloudTrail).
         public var complianceCheck: Swift.String?
         /// The data source where the evidence was collected from.
         public var dataSource: Swift.String?
         /// The name of the evidence event.
         public var eventName: Swift.String?
-        /// The Amazon Web Service that the evidence is collected from.
+        /// The Amazon Web Services service that the evidence is collected from.
         public var eventSource: Swift.String?
         /// The identifier for the Amazon Web Services account.
         public var evidenceAwsAccountId: Swift.String?
@@ -3343,8 +3260,7 @@ extension AuditManagerClientTypes {
             id: Swift.String? = nil,
             resourcesIncluded: [AuditManagerClientTypes.Resource]? = nil,
             time: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.assessmentReportSelection = assessmentReportSelection
             self.attributes = attributes
             self.awsAccountId = awsAccountId
@@ -3370,8 +3286,7 @@ public struct GetEvidenceOutput: Swift.Sendable {
 
     public init(
         evidence: AuditManagerClientTypes.Evidence? = nil
-    )
-    {
+    ) {
         self.evidence = evidence
     }
 }
@@ -3397,8 +3312,7 @@ public struct GetEvidenceByEvidenceFolderInput: Swift.Sendable {
         evidenceFolderId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.assessmentId = assessmentId
         self.controlSetId = controlSetId
         self.evidenceFolderId = evidenceFolderId
@@ -3416,8 +3330,7 @@ public struct GetEvidenceByEvidenceFolderOutput: Swift.Sendable {
     public init(
         evidence: [AuditManagerClientTypes.Evidence]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.evidence = evidence
         self.nextToken = nextToken
     }
@@ -3430,8 +3343,7 @@ public struct GetEvidenceFileUploadUrlInput: Swift.Sendable {
 
     public init(
         fileName: Swift.String? = nil
-    )
-    {
+    ) {
         self.fileName = fileName
     }
 }
@@ -3450,8 +3362,7 @@ public struct GetEvidenceFileUploadUrlOutput: Swift.Sendable {
     public init(
         evidenceFileName: Swift.String? = nil,
         uploadUrl: Swift.String? = nil
-    )
-    {
+    ) {
         self.evidenceFileName = evidenceFileName
         self.uploadUrl = uploadUrl
     }
@@ -3478,8 +3389,7 @@ public struct GetEvidenceFolderInput: Swift.Sendable {
         assessmentId: Swift.String? = nil,
         controlSetId: Swift.String? = nil,
         evidenceFolderId: Swift.String? = nil
-    )
-    {
+    ) {
         self.assessmentId = assessmentId
         self.controlSetId = controlSetId
         self.evidenceFolderId = evidenceFolderId
@@ -3492,8 +3402,7 @@ public struct GetEvidenceFolderOutput: Swift.Sendable {
 
     public init(
         evidenceFolder: AuditManagerClientTypes.AssessmentEvidenceFolder? = nil
-    )
-    {
+    ) {
         self.evidenceFolder = evidenceFolder
     }
 }
@@ -3511,8 +3420,7 @@ public struct GetEvidenceFoldersByAssessmentInput: Swift.Sendable {
         assessmentId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.assessmentId = assessmentId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -3528,8 +3436,7 @@ public struct GetEvidenceFoldersByAssessmentOutput: Swift.Sendable {
     public init(
         evidenceFolders: [AuditManagerClientTypes.AssessmentEvidenceFolder]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.evidenceFolders = evidenceFolders
         self.nextToken = nextToken
     }
@@ -3556,8 +3463,7 @@ public struct GetEvidenceFoldersByAssessmentControlInput: Swift.Sendable {
         controlSetId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.assessmentId = assessmentId
         self.controlId = controlId
         self.controlSetId = controlSetId
@@ -3575,8 +3481,7 @@ public struct GetEvidenceFoldersByAssessmentControlOutput: Swift.Sendable {
     public init(
         evidenceFolders: [AuditManagerClientTypes.AssessmentEvidenceFolder]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.evidenceFolders = evidenceFolders
         self.nextToken = nextToken
     }
@@ -3599,13 +3504,13 @@ extension AuditManagerClientTypes {
         public var activeAssessmentsCount: Swift.Int?
         /// The number of assessment controls that collected non-compliant evidence on the lastUpdated date.
         public var assessmentControlsCountByNoncompliantEvidence: Swift.Int?
-        /// The number of compliance check evidence that Audit Manager classified as compliant on the lastUpdated date. This includes evidence that was collected from Security Hub with a Pass ruling, or collected from Config with a Compliant ruling.
+        /// The number of compliance check evidence that Audit Manager classified as compliant on the lastUpdated date. This includes evidence that was collected from Security Hub CSPM with a Pass ruling, or collected from Config with a Compliant ruling.
         public var compliantEvidenceCount: Swift.Int?
-        /// The number of evidence without a compliance check ruling. Evidence is inconclusive when the associated control uses Security Hub or Config as a data source but you didn't enable those services. This is also the case when a control uses a data source that doesn’t support compliance checks (for example: manual evidence, API calls, or CloudTrail). If evidence has a compliance check status of not applicable, it's classed as inconclusive in Insights data.
+        /// The number of evidence without a compliance check ruling. Evidence is inconclusive when the associated control uses Security Hub CSPM or Config as a data source but you didn't enable those services. This is also the case when a control uses a data source that doesn’t support compliance checks (for example: manual evidence, API calls, or CloudTrail). If evidence has a compliance check status of not applicable, it's classed as inconclusive in Insights data.
         public var inconclusiveEvidenceCount: Swift.Int?
         /// The time when the cross-assessment insights were last updated.
         public var lastUpdated: Foundation.Date?
-        /// The number of compliance check evidence that Audit Manager classified as non-compliant on the lastUpdated date. This includes evidence that was collected from Security Hub with a Fail ruling, or collected from Config with a Non-compliant ruling.
+        /// The number of compliance check evidence that Audit Manager classified as non-compliant on the lastUpdated date. This includes evidence that was collected from Security Hub CSPM with a Fail ruling, or collected from Config with a Non-compliant ruling.
         public var noncompliantEvidenceCount: Swift.Int?
         /// The total number of controls across all active assessments.
         public var totalAssessmentControlsCount: Swift.Int?
@@ -3618,8 +3523,7 @@ extension AuditManagerClientTypes {
             lastUpdated: Foundation.Date? = nil,
             noncompliantEvidenceCount: Swift.Int? = nil,
             totalAssessmentControlsCount: Swift.Int? = nil
-        )
-        {
+        ) {
             self.activeAssessmentsCount = activeAssessmentsCount
             self.assessmentControlsCountByNoncompliantEvidence = assessmentControlsCountByNoncompliantEvidence
             self.compliantEvidenceCount = compliantEvidenceCount
@@ -3637,8 +3541,7 @@ public struct GetInsightsOutput: Swift.Sendable {
 
     public init(
         insights: AuditManagerClientTypes.Insights? = nil
-    )
-    {
+    ) {
         self.insights = insights
     }
 }
@@ -3650,8 +3553,7 @@ public struct GetInsightsByAssessmentInput: Swift.Sendable {
 
     public init(
         assessmentId: Swift.String? = nil
-    )
-    {
+    ) {
         self.assessmentId = assessmentId
     }
 }
@@ -3666,13 +3568,13 @@ extension AuditManagerClientTypes {
     public struct InsightsByAssessment: Swift.Sendable {
         /// The number of assessment controls that collected non-compliant evidence on the lastUpdated date.
         public var assessmentControlsCountByNoncompliantEvidence: Swift.Int?
-        /// The number of compliance check evidence that Audit Manager classified as compliant. This includes evidence that was collected from Security Hub with a Pass ruling, or collected from Config with a Compliant ruling.
+        /// The number of compliance check evidence that Audit Manager classified as compliant. This includes evidence that was collected from Security Hub CSPM with a Pass ruling, or collected from Config with a Compliant ruling.
         public var compliantEvidenceCount: Swift.Int?
-        /// The amount of evidence without a compliance check ruling. Evidence is inconclusive if the associated control uses Security Hub or Config as a data source and you didn't enable those services. This is also the case if a control uses a data source that doesn’t support compliance checks (for example, manual evidence, API calls, or CloudTrail). If evidence has a compliance check status of not applicable, it's classified as inconclusive in InsightsByAssessment data.
+        /// The amount of evidence without a compliance check ruling. Evidence is inconclusive if the associated control uses Security Hub CSPM or Config as a data source and you didn't enable those services. This is also the case if a control uses a data source that doesn’t support compliance checks (for example, manual evidence, API calls, or CloudTrail). If evidence has a compliance check status of not applicable, it's classified as inconclusive in InsightsByAssessment data.
         public var inconclusiveEvidenceCount: Swift.Int?
         /// The time when the assessment insights were last updated.
         public var lastUpdated: Foundation.Date?
-        /// The number of compliance check evidence that Audit Manager classified as non-compliant. This includes evidence that was collected from Security Hub with a Fail ruling, or collected from Config with a Non-compliant ruling.
+        /// The number of compliance check evidence that Audit Manager classified as non-compliant. This includes evidence that was collected from Security Hub CSPM with a Fail ruling, or collected from Config with a Non-compliant ruling.
         public var noncompliantEvidenceCount: Swift.Int?
         /// The total number of controls in the assessment.
         public var totalAssessmentControlsCount: Swift.Int?
@@ -3684,8 +3586,7 @@ extension AuditManagerClientTypes {
             lastUpdated: Foundation.Date? = nil,
             noncompliantEvidenceCount: Swift.Int? = nil,
             totalAssessmentControlsCount: Swift.Int? = nil
-        )
-        {
+        ) {
             self.assessmentControlsCountByNoncompliantEvidence = assessmentControlsCountByNoncompliantEvidence
             self.compliantEvidenceCount = compliantEvidenceCount
             self.inconclusiveEvidenceCount = inconclusiveEvidenceCount
@@ -3702,8 +3603,7 @@ public struct GetInsightsByAssessmentOutput: Swift.Sendable {
 
     public init(
         insights: AuditManagerClientTypes.InsightsByAssessment? = nil
-    )
-    {
+    ) {
         self.insights = insights
     }
 }
@@ -3722,8 +3622,7 @@ public struct GetOrganizationAdminAccountOutput: Swift.Sendable {
     public init(
         adminAccountId: Swift.String? = nil,
         organizationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.adminAccountId = adminAccountId
         self.organizationId = organizationId
     }
@@ -3736,15 +3635,15 @@ public struct GetServicesInScopeInput: Swift.Sendable {
 
 extension AuditManagerClientTypes {
 
-    /// The metadata that's associated with the Amazon Web Service.
+    /// The metadata that's associated with the Amazon Web Services service.
     public struct ServiceMetadata: Swift.Sendable {
-        /// The category that the Amazon Web Service belongs to, such as compute, storage, or database.
+        /// The category that the Amazon Web Services service belongs to, such as compute, storage, or database.
         public var category: Swift.String?
-        /// The description of the Amazon Web Service.
+        /// The description of the Amazon Web Services service.
         public var description: Swift.String?
-        /// The display name of the Amazon Web Service.
+        /// The display name of the Amazon Web Services service.
         public var displayName: Swift.String?
-        /// The name of the Amazon Web Service.
+        /// The name of the Amazon Web Services service.
         public var name: Swift.String?
 
         public init(
@@ -3752,8 +3651,7 @@ extension AuditManagerClientTypes {
             description: Swift.String? = nil,
             displayName: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.category = category
             self.description = description
             self.displayName = displayName
@@ -3763,13 +3661,12 @@ extension AuditManagerClientTypes {
 }
 
 public struct GetServicesInScopeOutput: Swift.Sendable {
-    /// The metadata that's associated with the Amazon Web Service.
+    /// The metadata that's associated with the Amazon Web Services service.
     public var serviceMetadata: [AuditManagerClientTypes.ServiceMetadata]?
 
     public init(
         serviceMetadata: [AuditManagerClientTypes.ServiceMetadata]? = nil
-    )
-    {
+    ) {
         self.serviceMetadata = serviceMetadata
     }
 }
@@ -3828,8 +3725,7 @@ public struct GetSettingsInput: Swift.Sendable {
 
     public init(
         attribute: AuditManagerClientTypes.SettingAttribute? = nil
-    )
-    {
+    ) {
         self.attribute = attribute
     }
 }
@@ -3872,8 +3768,7 @@ extension AuditManagerClientTypes {
         public init(
             destination: Swift.String? = nil,
             destinationType: AuditManagerClientTypes.ExportDestinationType? = nil
-        )
-        {
+        ) {
             self.destination = destination
             self.destinationType = destinationType
         }
@@ -3922,8 +3817,7 @@ extension AuditManagerClientTypes {
 
         public init(
             deleteResources: AuditManagerClientTypes.DeleteResources? = nil
-        )
-        {
+        ) {
             self.deleteResources = deleteResources
         }
     }
@@ -4028,8 +3922,7 @@ extension AuditManagerClientTypes {
             enablementStatus: AuditManagerClientTypes.EvidenceFinderEnablementStatus? = nil,
             error: Swift.String? = nil,
             eventDataStoreArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.backfillStatus = backfillStatus
             self.enablementStatus = enablementStatus
             self.error = error
@@ -4068,8 +3961,7 @@ extension AuditManagerClientTypes {
             isAwsOrgEnabled: Swift.Bool? = nil,
             kmsKey: Swift.String? = nil,
             snsTopic: Swift.String? = nil
-        )
-        {
+        ) {
             self.defaultAssessmentReportsDestination = defaultAssessmentReportsDestination
             self.defaultExportDestination = defaultExportDestination
             self.defaultProcessOwners = defaultProcessOwners
@@ -4093,8 +3985,7 @@ public struct GetSettingsOutput: Swift.Sendable {
 
     public init(
         settings: AuditManagerClientTypes.Settings? = nil
-    )
-    {
+    ) {
         self.settings = settings
     }
 }
@@ -4116,8 +4007,7 @@ public struct ListAssessmentControlInsightsByControlDomainInput: Swift.Sendable 
         controlDomainId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.assessmentId = assessmentId
         self.controlDomainId = controlDomainId
         self.maxResults = maxResults
@@ -4129,19 +4019,18 @@ extension AuditManagerClientTypes {
 
     /// A breakdown of the latest compliance check status for the evidence in your Audit Manager assessments.
     public struct EvidenceInsights: Swift.Sendable {
-        /// The number of compliance check evidence that Audit Manager classified as compliant. This includes evidence that was collected from Security Hub with a Pass ruling, or collected from Config with a Compliant ruling.
+        /// The number of compliance check evidence that Audit Manager classified as compliant. This includes evidence that was collected from Security Hub CSPM with a Pass ruling, or collected from Config with a Compliant ruling.
         public var compliantEvidenceCount: Swift.Int?
-        /// The number of evidence that a compliance check ruling isn't available for. Evidence is inconclusive when the associated control uses Security Hub or Config as a data source but you didn't enable those services. This is also the case when a control uses a data source that doesn’t support compliance checks (for example, manual evidence, API calls, or CloudTrail). If evidence has a compliance check status of not applicable in the console, it's classified as inconclusive in EvidenceInsights data.
+        /// The number of evidence that a compliance check ruling isn't available for. Evidence is inconclusive when the associated control uses Security Hub CSPM or Config as a data source but you didn't enable those services. This is also the case when a control uses a data source that doesn’t support compliance checks (for example, manual evidence, API calls, or CloudTrail). If evidence has a compliance check status of not applicable in the console, it's classified as inconclusive in EvidenceInsights data.
         public var inconclusiveEvidenceCount: Swift.Int?
-        /// The number of compliance check evidence that Audit Manager classified as non-compliant. This includes evidence that was collected from Security Hub with a Fail ruling, or collected from Config with a Non-compliant ruling.
+        /// The number of compliance check evidence that Audit Manager classified as non-compliant. This includes evidence that was collected from Security Hub CSPM with a Fail ruling, or collected from Config with a Non-compliant ruling.
         public var noncompliantEvidenceCount: Swift.Int?
 
         public init(
             compliantEvidenceCount: Swift.Int? = nil,
             inconclusiveEvidenceCount: Swift.Int? = nil,
             noncompliantEvidenceCount: Swift.Int? = nil
-        )
-        {
+        ) {
             self.compliantEvidenceCount = compliantEvidenceCount
             self.inconclusiveEvidenceCount = inconclusiveEvidenceCount
             self.noncompliantEvidenceCount = noncompliantEvidenceCount
@@ -4170,8 +4059,7 @@ extension AuditManagerClientTypes {
             id: Swift.String? = nil,
             lastUpdated: Foundation.Date? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.controlSetName = controlSetName
             self.evidenceInsights = evidenceInsights
             self.id = id
@@ -4190,8 +4078,7 @@ public struct ListAssessmentControlInsightsByControlDomainOutput: Swift.Sendable
     public init(
         controlInsightsByAssessment: [AuditManagerClientTypes.ControlInsightsMetadataByAssessmentItem]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.controlInsightsByAssessment = controlInsightsByAssessment
         self.nextToken = nextToken
     }
@@ -4210,8 +4097,7 @@ public struct ListAssessmentFrameworksInput: Swift.Sendable {
         frameworkType: AuditManagerClientTypes.FrameworkType? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.frameworkType = frameworkType
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -4227,8 +4113,7 @@ public struct ListAssessmentFrameworksOutput: Swift.Sendable {
     public init(
         frameworkMetadataList: [AuditManagerClientTypes.AssessmentFrameworkMetadata]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.frameworkMetadataList = frameworkMetadataList
         self.nextToken = nextToken
     }
@@ -4247,8 +4132,7 @@ public struct ListAssessmentFrameworkShareRequestsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         requestType: AuditManagerClientTypes.ShareRequestType? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.requestType = requestType
@@ -4264,8 +4148,7 @@ public struct ListAssessmentFrameworkShareRequestsOutput: Swift.Sendable {
     public init(
         assessmentFrameworkShareRequests: [AuditManagerClientTypes.AssessmentFrameworkShareRequest]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.assessmentFrameworkShareRequests = assessmentFrameworkShareRequests
         self.nextToken = nextToken
     }
@@ -4280,8 +4163,7 @@ public struct ListAssessmentReportsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -4296,8 +4178,7 @@ public struct ListAssessmentReportsOutput: Swift.Sendable {
     public init(
         assessmentReports: [AuditManagerClientTypes.AssessmentReportMetadata]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.assessmentReports = assessmentReports
         self.nextToken = nextToken
     }
@@ -4315,8 +4196,7 @@ public struct ListAssessmentsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         status: AuditManagerClientTypes.AssessmentStatus? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.status = status
@@ -4332,8 +4212,7 @@ public struct ListAssessmentsOutput: Swift.Sendable {
     public init(
         assessmentMetadata: [AuditManagerClientTypes.AssessmentMetadataItem]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.assessmentMetadata = assessmentMetadata
         self.nextToken = nextToken
     }
@@ -4348,8 +4227,7 @@ public struct ListControlDomainInsightsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -4379,8 +4257,7 @@ extension AuditManagerClientTypes {
             lastUpdated: Foundation.Date? = nil,
             name: Swift.String? = nil,
             totalControlsCount: Swift.Int? = nil
-        )
-        {
+        ) {
             self.controlsCountByNoncompliantEvidence = controlsCountByNoncompliantEvidence
             self.evidenceInsights = evidenceInsights
             self.id = id
@@ -4400,8 +4277,7 @@ public struct ListControlDomainInsightsOutput: Swift.Sendable {
     public init(
         controlDomainInsights: [AuditManagerClientTypes.ControlDomainInsights]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.controlDomainInsights = controlDomainInsights
         self.nextToken = nextToken
     }
@@ -4420,8 +4296,7 @@ public struct ListControlDomainInsightsByAssessmentInput: Swift.Sendable {
         assessmentId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.assessmentId = assessmentId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -4437,8 +4312,7 @@ public struct ListControlDomainInsightsByAssessmentOutput: Swift.Sendable {
     public init(
         controlDomainInsights: [AuditManagerClientTypes.ControlDomainInsights]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.controlDomainInsights = controlDomainInsights
         self.nextToken = nextToken
     }
@@ -4457,8 +4331,7 @@ public struct ListControlInsightsByControlDomainInput: Swift.Sendable {
         controlDomainId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.controlDomainId = controlDomainId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -4483,8 +4356,7 @@ extension AuditManagerClientTypes {
             id: Swift.String? = nil,
             lastUpdated: Foundation.Date? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.evidenceInsights = evidenceInsights
             self.id = id
             self.lastUpdated = lastUpdated
@@ -4502,8 +4374,7 @@ public struct ListControlInsightsByControlDomainOutput: Swift.Sendable {
     public init(
         controlInsightsMetadata: [AuditManagerClientTypes.ControlInsightsMetadataItem]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.controlInsightsMetadata = controlInsightsMetadata
         self.nextToken = nextToken
     }
@@ -4525,8 +4396,7 @@ public struct ListControlsInput: Swift.Sendable {
         controlType: AuditManagerClientTypes.ControlType? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.controlCatalogId = controlCatalogId
         self.controlType = controlType
         self.maxResults = maxResults
@@ -4558,8 +4428,7 @@ extension AuditManagerClientTypes {
             id: Swift.String? = nil,
             lastUpdatedAt: Foundation.Date? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.controlSources = controlSources
             self.createdAt = createdAt
@@ -4579,8 +4448,7 @@ public struct ListControlsOutput: Swift.Sendable {
     public init(
         controlMetadataList: [AuditManagerClientTypes.ControlMetadata]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.controlMetadataList = controlMetadataList
         self.nextToken = nextToken
     }
@@ -4637,8 +4505,7 @@ public struct ListKeywordsForDataSourceInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         source: AuditManagerClientTypes.DataSourceType? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.source = source
@@ -4654,8 +4521,7 @@ public struct ListKeywordsForDataSourceOutput: Swift.Sendable {
     public init(
         keywords: [Swift.String]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.keywords = keywords
         self.nextToken = nextToken
     }
@@ -4670,8 +4536,7 @@ public struct ListNotificationsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -4707,8 +4572,7 @@ extension AuditManagerClientTypes {
             eventTime: Foundation.Date? = nil,
             id: Swift.String? = nil,
             source: Swift.String? = nil
-        )
-        {
+        ) {
             self.assessmentId = assessmentId
             self.assessmentName = assessmentName
             self.controlSetId = controlSetId
@@ -4735,8 +4599,7 @@ public struct ListNotificationsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         notifications: [AuditManagerClientTypes.Notification]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.notifications = notifications
     }
@@ -4749,8 +4612,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -4761,8 +4623,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -4776,8 +4637,7 @@ public struct RegisterAccountInput: Swift.Sendable {
     public init(
         delegatedAdminAccount: Swift.String? = nil,
         kmsKey: Swift.String? = nil
-    )
-    {
+    ) {
         self.delegatedAdminAccount = delegatedAdminAccount
         self.kmsKey = kmsKey
     }
@@ -4789,8 +4649,7 @@ public struct RegisterAccountOutput: Swift.Sendable {
 
     public init(
         status: AuditManagerClientTypes.AccountStatus? = nil
-    )
-    {
+    ) {
         self.status = status
     }
 }
@@ -4802,8 +4661,7 @@ public struct RegisterOrganizationAdminAccountInput: Swift.Sendable {
 
     public init(
         adminAccountId: Swift.String? = nil
-    )
-    {
+    ) {
         self.adminAccountId = adminAccountId
     }
 }
@@ -4817,8 +4675,7 @@ public struct RegisterOrganizationAdminAccountOutput: Swift.Sendable {
     public init(
         adminAccountId: Swift.String? = nil,
         organizationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.adminAccountId = adminAccountId
         self.organizationId = organizationId
     }
@@ -4842,8 +4699,7 @@ public struct StartAssessmentFrameworkShareInput: Swift.Sendable {
         destinationAccount: Swift.String? = nil,
         destinationRegion: Swift.String? = nil,
         frameworkId: Swift.String? = nil
-    )
-    {
+    ) {
         self.comment = comment
         self.destinationAccount = destinationAccount
         self.destinationRegion = destinationRegion
@@ -4857,8 +4713,7 @@ public struct StartAssessmentFrameworkShareOutput: Swift.Sendable {
 
     public init(
         assessmentFrameworkShareRequest: AuditManagerClientTypes.AssessmentFrameworkShareRequest? = nil
-    )
-    {
+    ) {
         self.assessmentFrameworkShareRequest = assessmentFrameworkShareRequest
     }
 }
@@ -4874,8 +4729,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -4897,8 +4751,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -4932,8 +4785,7 @@ public struct UpdateAssessmentInput: Swift.Sendable {
         assessmentReportsDestination: AuditManagerClientTypes.AssessmentReportsDestination? = nil,
         roles: [AuditManagerClientTypes.Role]? = nil,
         scope: AuditManagerClientTypes.Scope? = nil
-    )
-    {
+    ) {
         self.assessmentDescription = assessmentDescription
         self.assessmentId = assessmentId
         self.assessmentName = assessmentName
@@ -4954,8 +4806,7 @@ public struct UpdateAssessmentOutput: Swift.Sendable {
 
     public init(
         assessment: AuditManagerClientTypes.Assessment? = nil
-    )
-    {
+    ) {
         self.assessment = assessment
     }
 }
@@ -4981,8 +4832,7 @@ public struct UpdateAssessmentControlInput: Swift.Sendable {
         controlId: Swift.String? = nil,
         controlSetId: Swift.String? = nil,
         controlStatus: AuditManagerClientTypes.ControlStatus? = nil
-    )
-    {
+    ) {
         self.assessmentId = assessmentId
         self.commentBody = commentBody
         self.controlId = controlId
@@ -5002,8 +4852,7 @@ public struct UpdateAssessmentControlOutput: Swift.Sendable {
 
     public init(
         control: AuditManagerClientTypes.AssessmentControl? = nil
-    )
-    {
+    ) {
         self.control = control
     }
 }
@@ -5027,8 +4876,7 @@ public struct UpdateAssessmentControlSetStatusInput: Swift.Sendable {
         comment: Swift.String? = nil,
         controlSetId: Swift.String? = nil,
         status: AuditManagerClientTypes.ControlSetStatus? = nil
-    )
-    {
+    ) {
         self.assessmentId = assessmentId
         self.comment = comment
         self.controlSetId = controlSetId
@@ -5047,8 +4895,7 @@ public struct UpdateAssessmentControlSetStatusOutput: Swift.Sendable {
 
     public init(
         controlSet: AuditManagerClientTypes.AssessmentControlSet? = nil
-    )
-    {
+    ) {
         self.controlSet = controlSet
     }
 }
@@ -5070,8 +4917,7 @@ extension AuditManagerClientTypes {
             controls: [AuditManagerClientTypes.CreateAssessmentFrameworkControl]? = nil,
             id: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.controls = controls
             self.id = id
             self.name = name
@@ -5082,7 +4928,7 @@ extension AuditManagerClientTypes {
 public struct UpdateAssessmentFrameworkInput: Swift.Sendable {
     /// The compliance type that the new custom framework supports, such as CIS or HIPAA.
     public var complianceType: Swift.String?
-    /// The control sets that are associated with the framework.
+    /// The control sets that are associated with the framework. The Controls object returns a partial response when called through Framework APIs. For a complete Controls object, use GetControl.
     /// This member is required.
     public var controlSets: [AuditManagerClientTypes.UpdateAssessmentFrameworkControlSet]?
     /// The description of the updated framework.
@@ -5100,8 +4946,7 @@ public struct UpdateAssessmentFrameworkInput: Swift.Sendable {
         description: Swift.String? = nil,
         frameworkId: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.complianceType = complianceType
         self.controlSets = controlSets
         self.description = description
@@ -5116,13 +4961,12 @@ extension UpdateAssessmentFrameworkInput: Swift.CustomDebugStringConvertible {
 }
 
 public struct UpdateAssessmentFrameworkOutput: Swift.Sendable {
-    /// The name of the framework.
+    /// The framework object.
     public var framework: AuditManagerClientTypes.Framework?
 
     public init(
         framework: AuditManagerClientTypes.Framework? = nil
-    )
-    {
+    ) {
         self.framework = framework
     }
 }
@@ -5174,8 +5018,7 @@ public struct UpdateAssessmentFrameworkShareInput: Swift.Sendable {
         action: AuditManagerClientTypes.ShareRequestAction? = nil,
         requestId: Swift.String? = nil,
         requestType: AuditManagerClientTypes.ShareRequestType? = nil
-    )
-    {
+    ) {
         self.action = action
         self.requestId = requestId
         self.requestType = requestType
@@ -5188,8 +5031,7 @@ public struct UpdateAssessmentFrameworkShareOutput: Swift.Sendable {
 
     public init(
         assessmentFrameworkShareRequest: AuditManagerClientTypes.AssessmentFrameworkShareRequest? = nil
-    )
-    {
+    ) {
         self.assessmentFrameworkShareRequest = assessmentFrameworkShareRequest
     }
 }
@@ -5205,8 +5047,7 @@ public struct UpdateAssessmentStatusInput: Swift.Sendable {
     public init(
         assessmentId: Swift.String? = nil,
         status: AuditManagerClientTypes.AssessmentStatus? = nil
-    )
-    {
+    ) {
         self.assessmentId = assessmentId
         self.status = status
     }
@@ -5218,8 +5059,7 @@ public struct UpdateAssessmentStatusOutput: Swift.Sendable {
 
     public init(
         assessment: AuditManagerClientTypes.Assessment? = nil
-    )
-    {
+    ) {
         self.assessment = assessment
     }
 }
@@ -5251,8 +5091,7 @@ public struct UpdateControlInput: Swift.Sendable {
         description: Swift.String? = nil,
         name: Swift.String? = nil,
         testingInformation: Swift.String? = nil
-    )
-    {
+    ) {
         self.actionPlanInstructions = actionPlanInstructions
         self.actionPlanTitle = actionPlanTitle
         self.controlId = controlId
@@ -5274,8 +5113,7 @@ public struct UpdateControlOutput: Swift.Sendable {
 
     public init(
         control: AuditManagerClientTypes.Control? = nil
-    )
-    {
+    ) {
         self.control = control
     }
 }
@@ -5304,8 +5142,7 @@ public struct UpdateSettingsInput: Swift.Sendable {
         evidenceFinderEnabled: Swift.Bool? = nil,
         kmsKey: Swift.String? = nil,
         snsTopic: Swift.String? = nil
-    )
-    {
+    ) {
         self.defaultAssessmentReportsDestination = defaultAssessmentReportsDestination
         self.defaultExportDestination = defaultExportDestination
         self.defaultProcessOwners = defaultProcessOwners
@@ -5327,8 +5164,7 @@ public struct UpdateSettingsOutput: Swift.Sendable {
 
     public init(
         settings: AuditManagerClientTypes.Settings? = nil
-    )
-    {
+    ) {
         self.settings = settings
     }
 }
@@ -5340,8 +5176,7 @@ public struct ValidateAssessmentReportIntegrityInput: Swift.Sendable {
 
     public init(
         s3RelativePath: Swift.String? = nil
-    )
-    {
+    ) {
         self.s3RelativePath = s3RelativePath
     }
 }
@@ -5364,8 +5199,7 @@ public struct ValidateAssessmentReportIntegrityOutput: Swift.Sendable {
         signatureKeyId: Swift.String? = nil,
         signatureValid: Swift.Bool? = nil,
         validationErrors: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.signatureAlgorithm = signatureAlgorithm
         self.signatureDateTime = signatureDateTime
         self.signatureKeyId = signatureKeyId
@@ -7298,7 +7132,7 @@ enum AssociateAssessmentReportEvidenceFolderOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7315,7 +7149,7 @@ enum BatchAssociateAssessmentReportEvidenceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7332,7 +7166,7 @@ enum BatchCreateDelegationByAssessmentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7349,7 +7183,7 @@ enum BatchDeleteDelegationByAssessmentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7366,7 +7200,7 @@ enum BatchDisassociateAssessmentReportEvidenceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7383,7 +7217,7 @@ enum BatchImportEvidenceToAssessmentControlOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7401,7 +7235,7 @@ enum CreateAssessmentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7420,7 +7254,7 @@ enum CreateAssessmentFrameworkOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7438,7 +7272,7 @@ enum CreateAssessmentReportOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7455,7 +7289,7 @@ enum CreateControlOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7473,7 +7307,7 @@ enum DeleteAssessmentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7490,7 +7324,7 @@ enum DeleteAssessmentFrameworkOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7507,7 +7341,7 @@ enum DeleteAssessmentFrameworkShareOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7524,7 +7358,7 @@ enum DeleteAssessmentReportOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7541,7 +7375,7 @@ enum DeleteControlOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7558,7 +7392,7 @@ enum DeregisterAccountOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7575,7 +7409,7 @@ enum DeregisterOrganizationAdminAccountOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7592,7 +7426,7 @@ enum DisassociateAssessmentReportEvidenceFolderOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7609,7 +7443,7 @@ enum GetAccountStatusOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -7623,7 +7457,7 @@ enum GetAssessmentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7640,7 +7474,7 @@ enum GetAssessmentFrameworkOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7657,7 +7491,7 @@ enum GetAssessmentReportUrlOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7674,7 +7508,7 @@ enum GetChangeLogsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7691,7 +7525,7 @@ enum GetControlOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7708,7 +7542,7 @@ enum GetDelegationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7724,7 +7558,7 @@ enum GetEvidenceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7741,7 +7575,7 @@ enum GetEvidenceByEvidenceFolderOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7758,7 +7592,7 @@ enum GetEvidenceFileUploadUrlOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7775,7 +7609,7 @@ enum GetEvidenceFolderOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7792,7 +7626,7 @@ enum GetEvidenceFoldersByAssessmentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7809,7 +7643,7 @@ enum GetEvidenceFoldersByAssessmentControlOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7826,7 +7660,7 @@ enum GetInsightsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7841,7 +7675,7 @@ enum GetInsightsByAssessmentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7858,7 +7692,7 @@ enum GetOrganizationAdminAccountOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7875,7 +7709,7 @@ enum GetServicesInScopeOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7891,7 +7725,7 @@ enum GetSettingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7906,7 +7740,7 @@ enum ListAssessmentControlInsightsByControlDomainOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7923,7 +7757,7 @@ enum ListAssessmentFrameworksOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7939,7 +7773,7 @@ enum ListAssessmentFrameworkShareRequestsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7955,7 +7789,7 @@ enum ListAssessmentReportsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7971,7 +7805,7 @@ enum ListAssessmentsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7987,7 +7821,7 @@ enum ListControlDomainInsightsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8004,7 +7838,7 @@ enum ListControlDomainInsightsByAssessmentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8021,7 +7855,7 @@ enum ListControlInsightsByControlDomainOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8038,7 +7872,7 @@ enum ListControlsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8054,7 +7888,7 @@ enum ListKeywordsForDataSourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8070,7 +7904,7 @@ enum ListNotificationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8086,7 +7920,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -8102,7 +7936,7 @@ enum RegisterAccountOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8120,12 +7954,13 @@ enum RegisterOrganizationAdminAccountOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -8137,7 +7972,7 @@ enum StartAssessmentFrameworkShareOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8154,7 +7989,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -8170,7 +8005,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -8186,12 +8021,13 @@ enum UpdateAssessmentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -8204,7 +8040,7 @@ enum UpdateAssessmentControlOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8221,7 +8057,7 @@ enum UpdateAssessmentControlSetStatusOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8238,12 +8074,13 @@ enum UpdateAssessmentFrameworkOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
             case "ValidationException": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -8255,7 +8092,7 @@ enum UpdateAssessmentFrameworkShareOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8273,7 +8110,7 @@ enum UpdateAssessmentStatusOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8291,7 +8128,7 @@ enum UpdateControlOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8308,7 +8145,7 @@ enum UpdateSettingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8324,7 +8161,7 @@ enum ValidateAssessmentReportIntegrityOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8338,7 +8175,7 @@ enum ValidateAssessmentReportIntegrityOutputError {
 
 extension AccessDeniedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
         let reader = baseError.errorBodyReader
         var value = AccessDeniedException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -8349,9 +8186,22 @@ extension AccessDeniedException {
     }
 }
 
+extension InternalServerException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
+        let reader = baseError.errorBodyReader
+        var value = InternalServerException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
         var value = ResourceNotFoundException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -8364,22 +8214,9 @@ extension ResourceNotFoundException {
     }
 }
 
-extension InternalServerException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
-        let reader = baseError.errorBodyReader
-        var value = InternalServerException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension ValidationException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
         let reader = baseError.errorBodyReader
         var value = ValidationException()
         value.properties.fields = try reader["fields"].readListIfPresent(memberReadingClosure: AuditManagerClientTypes.ValidationExceptionField.read(from:), memberNodeInfo: "member", isFlattened: false)
@@ -8394,7 +8231,7 @@ extension ValidationException {
 
 extension ThrottlingException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
         let reader = baseError.errorBodyReader
         var value = ThrottlingException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -8407,121 +8244,13 @@ extension ThrottlingException {
 
 extension ServiceQuotaExceededException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
         let reader = baseError.errorBodyReader
         var value = ServiceQuotaExceededException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
-        return value
-    }
-}
-
-extension AuditManagerClientTypes.AssessmentReportEvidenceError {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.AssessmentReportEvidenceError {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AuditManagerClientTypes.AssessmentReportEvidenceError()
-        value.evidenceId = try reader["evidenceId"].readIfPresent()
-        value.errorCode = try reader["errorCode"].readIfPresent()
-        value.errorMessage = try reader["errorMessage"].readIfPresent()
-        return value
-    }
-}
-
-extension AuditManagerClientTypes.Delegation {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.Delegation {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AuditManagerClientTypes.Delegation()
-        value.id = try reader["id"].readIfPresent()
-        value.assessmentName = try reader["assessmentName"].readIfPresent()
-        value.assessmentId = try reader["assessmentId"].readIfPresent()
-        value.status = try reader["status"].readIfPresent()
-        value.roleArn = try reader["roleArn"].readIfPresent()
-        value.roleType = try reader["roleType"].readIfPresent()
-        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lastUpdated = try reader["lastUpdated"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.controlSetId = try reader["controlSetId"].readIfPresent()
-        value.comment = try reader["comment"].readIfPresent()
-        value.createdBy = try reader["createdBy"].readIfPresent()
-        return value
-    }
-}
-
-extension AuditManagerClientTypes.BatchCreateDelegationByAssessmentError {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.BatchCreateDelegationByAssessmentError {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AuditManagerClientTypes.BatchCreateDelegationByAssessmentError()
-        value.createDelegationRequest = try reader["createDelegationRequest"].readIfPresent(with: AuditManagerClientTypes.CreateDelegationRequest.read(from:))
-        value.errorCode = try reader["errorCode"].readIfPresent()
-        value.errorMessage = try reader["errorMessage"].readIfPresent()
-        return value
-    }
-}
-
-extension AuditManagerClientTypes.CreateDelegationRequest {
-
-    static func write(value: AuditManagerClientTypes.CreateDelegationRequest?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["comment"].write(value.comment)
-        try writer["controlSetId"].write(value.controlSetId)
-        try writer["roleArn"].write(value.roleArn)
-        try writer["roleType"].write(value.roleType)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.CreateDelegationRequest {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AuditManagerClientTypes.CreateDelegationRequest()
-        value.comment = try reader["comment"].readIfPresent()
-        value.controlSetId = try reader["controlSetId"].readIfPresent()
-        value.roleArn = try reader["roleArn"].readIfPresent()
-        value.roleType = try reader["roleType"].readIfPresent()
-        return value
-    }
-}
-
-extension AuditManagerClientTypes.BatchDeleteDelegationByAssessmentError {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.BatchDeleteDelegationByAssessmentError {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AuditManagerClientTypes.BatchDeleteDelegationByAssessmentError()
-        value.delegationId = try reader["delegationId"].readIfPresent()
-        value.errorCode = try reader["errorCode"].readIfPresent()
-        value.errorMessage = try reader["errorMessage"].readIfPresent()
-        return value
-    }
-}
-
-extension AuditManagerClientTypes.BatchImportEvidenceToAssessmentControlError {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.BatchImportEvidenceToAssessmentControlError {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AuditManagerClientTypes.BatchImportEvidenceToAssessmentControlError()
-        value.manualEvidence = try reader["manualEvidence"].readIfPresent(with: AuditManagerClientTypes.ManualEvidence.read(from:))
-        value.errorCode = try reader["errorCode"].readIfPresent()
-        value.errorMessage = try reader["errorMessage"].readIfPresent()
-        return value
-    }
-}
-
-extension AuditManagerClientTypes.ManualEvidence {
-
-    static func write(value: AuditManagerClientTypes.ManualEvidence?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["evidenceFileName"].write(value.evidenceFileName)
-        try writer["s3ResourcePath"].write(value.s3ResourcePath)
-        try writer["textResponse"].write(value.textResponse)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.ManualEvidence {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AuditManagerClientTypes.ManualEvidence()
-        value.s3ResourcePath = try reader["s3ResourcePath"].readIfPresent()
-        value.textResponse = try reader["textResponse"].readIfPresent()
-        value.evidenceFileName = try reader["evidenceFileName"].readIfPresent()
         return value
     }
 }
@@ -8536,36 +8265,6 @@ extension AuditManagerClientTypes.Assessment {
         value.metadata = try reader["metadata"].readIfPresent(with: AuditManagerClientTypes.AssessmentMetadata.read(from:))
         value.framework = try reader["framework"].readIfPresent(with: AuditManagerClientTypes.AssessmentFramework.read(from:))
         value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension AuditManagerClientTypes.AssessmentFramework {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.AssessmentFramework {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AuditManagerClientTypes.AssessmentFramework()
-        value.id = try reader["id"].readIfPresent()
-        value.arn = try reader["arn"].readIfPresent()
-        value.metadata = try reader["metadata"].readIfPresent(with: AuditManagerClientTypes.FrameworkMetadata.read(from:))
-        value.controlSets = try reader["controlSets"].readListIfPresent(memberReadingClosure: AuditManagerClientTypes.AssessmentControlSet.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension AuditManagerClientTypes.AssessmentControlSet {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.AssessmentControlSet {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AuditManagerClientTypes.AssessmentControlSet()
-        value.id = try reader["id"].readIfPresent()
-        value.description = try reader["description"].readIfPresent()
-        value.status = try reader["status"].readIfPresent()
-        value.roles = try reader["roles"].readListIfPresent(memberReadingClosure: AuditManagerClientTypes.Role.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.controls = try reader["controls"].readListIfPresent(memberReadingClosure: AuditManagerClientTypes.AssessmentControl.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.delegations = try reader["delegations"].readListIfPresent(memberReadingClosure: AuditManagerClientTypes.Delegation.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.systemEvidenceCount = try reader["systemEvidenceCount"].readIfPresent() ?? 0
-        value.manualEvidenceCount = try reader["manualEvidenceCount"].readIfPresent() ?? 0
         return value
     }
 }
@@ -8588,333 +8287,19 @@ extension AuditManagerClientTypes.AssessmentControl {
     }
 }
 
-extension AuditManagerClientTypes.ControlComment {
+extension AuditManagerClientTypes.AssessmentControlSet {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.ControlComment {
+    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.AssessmentControlSet {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AuditManagerClientTypes.ControlComment()
-        value.authorName = try reader["authorName"].readIfPresent()
-        value.commentBody = try reader["commentBody"].readIfPresent()
-        value.postedDate = try reader["postedDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        return value
-    }
-}
-
-extension AuditManagerClientTypes.Role {
-
-    static func write(value: AuditManagerClientTypes.Role?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["roleArn"].write(value.roleArn)
-        try writer["roleType"].write(value.roleType)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.Role {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AuditManagerClientTypes.Role()
-        value.roleType = try reader["roleType"].readIfPresent() ?? .sdkUnknown("")
-        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension AuditManagerClientTypes.FrameworkMetadata {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.FrameworkMetadata {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AuditManagerClientTypes.FrameworkMetadata()
-        value.name = try reader["name"].readIfPresent()
-        value.description = try reader["description"].readIfPresent()
-        value.logo = try reader["logo"].readIfPresent()
-        value.complianceType = try reader["complianceType"].readIfPresent()
-        return value
-    }
-}
-
-extension AuditManagerClientTypes.AssessmentMetadata {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.AssessmentMetadata {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AuditManagerClientTypes.AssessmentMetadata()
-        value.name = try reader["name"].readIfPresent()
+        var value = AuditManagerClientTypes.AssessmentControlSet()
         value.id = try reader["id"].readIfPresent()
         value.description = try reader["description"].readIfPresent()
-        value.complianceType = try reader["complianceType"].readIfPresent()
         value.status = try reader["status"].readIfPresent()
-        value.assessmentReportsDestination = try reader["assessmentReportsDestination"].readIfPresent(with: AuditManagerClientTypes.AssessmentReportsDestination.read(from:))
-        value.scope = try reader["scope"].readIfPresent(with: AuditManagerClientTypes.Scope.read(from:))
         value.roles = try reader["roles"].readListIfPresent(memberReadingClosure: AuditManagerClientTypes.Role.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.controls = try reader["controls"].readListIfPresent(memberReadingClosure: AuditManagerClientTypes.AssessmentControl.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.delegations = try reader["delegations"].readListIfPresent(memberReadingClosure: AuditManagerClientTypes.Delegation.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lastUpdated = try reader["lastUpdated"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        return value
-    }
-}
-
-extension AuditManagerClientTypes.Scope {
-
-    static func write(value: AuditManagerClientTypes.Scope?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["awsAccounts"].writeList(value.awsAccounts, memberWritingClosure: AuditManagerClientTypes.AWSAccount.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["awsServices"].writeList(value.awsServices, memberWritingClosure: AuditManagerClientTypes.AWSService.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.Scope {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AuditManagerClientTypes.Scope()
-        value.awsAccounts = try reader["awsAccounts"].readListIfPresent(memberReadingClosure: AuditManagerClientTypes.AWSAccount.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.awsServices = try reader["awsServices"].readListIfPresent(memberReadingClosure: AuditManagerClientTypes.AWSService.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension AuditManagerClientTypes.AWSService {
-
-    static func write(value: AuditManagerClientTypes.AWSService?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["serviceName"].write(value.serviceName)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.AWSService {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AuditManagerClientTypes.AWSService()
-        value.serviceName = try reader["serviceName"].readIfPresent()
-        return value
-    }
-}
-
-extension AuditManagerClientTypes.AWSAccount {
-
-    static func write(value: AuditManagerClientTypes.AWSAccount?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["emailAddress"].write(value.emailAddress)
-        try writer["id"].write(value.id)
-        try writer["name"].write(value.name)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.AWSAccount {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AuditManagerClientTypes.AWSAccount()
-        value.id = try reader["id"].readIfPresent()
-        value.emailAddress = try reader["emailAddress"].readIfPresent()
-        value.name = try reader["name"].readIfPresent()
-        return value
-    }
-}
-
-extension AuditManagerClientTypes.AssessmentReportsDestination {
-
-    static func write(value: AuditManagerClientTypes.AssessmentReportsDestination?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["destination"].write(value.destination)
-        try writer["destinationType"].write(value.destinationType)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.AssessmentReportsDestination {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AuditManagerClientTypes.AssessmentReportsDestination()
-        value.destinationType = try reader["destinationType"].readIfPresent()
-        value.destination = try reader["destination"].readIfPresent()
-        return value
-    }
-}
-
-extension AuditManagerClientTypes.Framework {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.Framework {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AuditManagerClientTypes.Framework()
-        value.arn = try reader["arn"].readIfPresent()
-        value.id = try reader["id"].readIfPresent()
-        value.name = try reader["name"].readIfPresent()
-        value.type = try reader["type"].readIfPresent()
-        value.complianceType = try reader["complianceType"].readIfPresent()
-        value.description = try reader["description"].readIfPresent()
-        value.logo = try reader["logo"].readIfPresent()
-        value.controlSources = try reader["controlSources"].readIfPresent()
-        value.controlSets = try reader["controlSets"].readListIfPresent(memberReadingClosure: AuditManagerClientTypes.ControlSet.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lastUpdatedAt = try reader["lastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.createdBy = try reader["createdBy"].readIfPresent()
-        value.lastUpdatedBy = try reader["lastUpdatedBy"].readIfPresent()
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension AuditManagerClientTypes.ControlSet {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.ControlSet {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AuditManagerClientTypes.ControlSet()
-        value.id = try reader["id"].readIfPresent()
-        value.name = try reader["name"].readIfPresent()
-        value.controls = try reader["controls"].readListIfPresent(memberReadingClosure: AuditManagerClientTypes.Control.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension AuditManagerClientTypes.Control {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.Control {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AuditManagerClientTypes.Control()
-        value.arn = try reader["arn"].readIfPresent()
-        value.id = try reader["id"].readIfPresent()
-        value.type = try reader["type"].readIfPresent()
-        value.name = try reader["name"].readIfPresent()
-        value.description = try reader["description"].readIfPresent()
-        value.testingInformation = try reader["testingInformation"].readIfPresent()
-        value.actionPlanTitle = try reader["actionPlanTitle"].readIfPresent()
-        value.actionPlanInstructions = try reader["actionPlanInstructions"].readIfPresent()
-        value.controlSources = try reader["controlSources"].readIfPresent()
-        value.controlMappingSources = try reader["controlMappingSources"].readListIfPresent(memberReadingClosure: AuditManagerClientTypes.ControlMappingSource.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lastUpdatedAt = try reader["lastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.createdBy = try reader["createdBy"].readIfPresent()
-        value.lastUpdatedBy = try reader["lastUpdatedBy"].readIfPresent()
-        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.state = try reader["state"].readIfPresent()
-        return value
-    }
-}
-
-extension AuditManagerClientTypes.ControlMappingSource {
-
-    static func write(value: AuditManagerClientTypes.ControlMappingSource?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["sourceDescription"].write(value.sourceDescription)
-        try writer["sourceFrequency"].write(value.sourceFrequency)
-        try writer["sourceId"].write(value.sourceId)
-        try writer["sourceKeyword"].write(value.sourceKeyword, with: AuditManagerClientTypes.SourceKeyword.write(value:to:))
-        try writer["sourceName"].write(value.sourceName)
-        try writer["sourceSetUpOption"].write(value.sourceSetUpOption)
-        try writer["sourceType"].write(value.sourceType)
-        try writer["troubleshootingText"].write(value.troubleshootingText)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.ControlMappingSource {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AuditManagerClientTypes.ControlMappingSource()
-        value.sourceId = try reader["sourceId"].readIfPresent()
-        value.sourceName = try reader["sourceName"].readIfPresent()
-        value.sourceDescription = try reader["sourceDescription"].readIfPresent()
-        value.sourceSetUpOption = try reader["sourceSetUpOption"].readIfPresent()
-        value.sourceType = try reader["sourceType"].readIfPresent()
-        value.sourceKeyword = try reader["sourceKeyword"].readIfPresent(with: AuditManagerClientTypes.SourceKeyword.read(from:))
-        value.sourceFrequency = try reader["sourceFrequency"].readIfPresent()
-        value.troubleshootingText = try reader["troubleshootingText"].readIfPresent()
-        return value
-    }
-}
-
-extension AuditManagerClientTypes.SourceKeyword {
-
-    static func write(value: AuditManagerClientTypes.SourceKeyword?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["keywordInputType"].write(value.keywordInputType)
-        try writer["keywordValue"].write(value.keywordValue)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.SourceKeyword {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AuditManagerClientTypes.SourceKeyword()
-        value.keywordInputType = try reader["keywordInputType"].readIfPresent()
-        value.keywordValue = try reader["keywordValue"].readIfPresent()
-        return value
-    }
-}
-
-extension AuditManagerClientTypes.AssessmentReport {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.AssessmentReport {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AuditManagerClientTypes.AssessmentReport()
-        value.id = try reader["id"].readIfPresent()
-        value.name = try reader["name"].readIfPresent()
-        value.description = try reader["description"].readIfPresent()
-        value.awsAccountId = try reader["awsAccountId"].readIfPresent()
-        value.assessmentId = try reader["assessmentId"].readIfPresent()
-        value.assessmentName = try reader["assessmentName"].readIfPresent()
-        value.author = try reader["author"].readIfPresent()
-        value.status = try reader["status"].readIfPresent()
-        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        return value
-    }
-}
-
-extension AuditManagerClientTypes.URL {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.URL {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AuditManagerClientTypes.URL()
-        value.hyperlinkName = try reader["hyperlinkName"].readIfPresent()
-        value.link = try reader["link"].readIfPresent()
-        return value
-    }
-}
-
-extension AuditManagerClientTypes.ChangeLog {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.ChangeLog {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AuditManagerClientTypes.ChangeLog()
-        value.objectType = try reader["objectType"].readIfPresent()
-        value.objectName = try reader["objectName"].readIfPresent()
-        value.action = try reader["action"].readIfPresent()
-        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.createdBy = try reader["createdBy"].readIfPresent()
-        return value
-    }
-}
-
-extension AuditManagerClientTypes.DelegationMetadata {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.DelegationMetadata {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AuditManagerClientTypes.DelegationMetadata()
-        value.id = try reader["id"].readIfPresent()
-        value.assessmentName = try reader["assessmentName"].readIfPresent()
-        value.assessmentId = try reader["assessmentId"].readIfPresent()
-        value.status = try reader["status"].readIfPresent()
-        value.roleArn = try reader["roleArn"].readIfPresent()
-        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.controlSetName = try reader["controlSetName"].readIfPresent()
-        return value
-    }
-}
-
-extension AuditManagerClientTypes.Evidence {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.Evidence {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AuditManagerClientTypes.Evidence()
-        value.dataSource = try reader["dataSource"].readIfPresent()
-        value.evidenceAwsAccountId = try reader["evidenceAwsAccountId"].readIfPresent()
-        value.time = try reader["time"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.eventSource = try reader["eventSource"].readIfPresent()
-        value.eventName = try reader["eventName"].readIfPresent()
-        value.evidenceByType = try reader["evidenceByType"].readIfPresent()
-        value.resourcesIncluded = try reader["resourcesIncluded"].readListIfPresent(memberReadingClosure: AuditManagerClientTypes.Resource.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.attributes = try reader["attributes"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.iamId = try reader["iamId"].readIfPresent()
-        value.complianceCheck = try reader["complianceCheck"].readIfPresent()
-        value.awsOrganization = try reader["awsOrganization"].readIfPresent()
-        value.awsAccountId = try reader["awsAccountId"].readIfPresent()
-        value.evidenceFolderId = try reader["evidenceFolderId"].readIfPresent()
-        value.id = try reader["id"].readIfPresent()
-        value.assessmentReportSelection = try reader["assessmentReportSelection"].readIfPresent()
-        return value
-    }
-}
-
-extension AuditManagerClientTypes.Resource {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.Resource {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AuditManagerClientTypes.Resource()
-        value.arn = try reader["arn"].readIfPresent()
-        value.value = try reader["value"].readIfPresent()
-        value.complianceCheck = try reader["complianceCheck"].readIfPresent()
+        value.systemEvidenceCount = try reader["systemEvidenceCount"].readIfPresent() ?? 0
+        value.manualEvidenceCount = try reader["manualEvidenceCount"].readIfPresent() ?? 0
         return value
     }
 }
@@ -8946,134 +8331,15 @@ extension AuditManagerClientTypes.AssessmentEvidenceFolder {
     }
 }
 
-extension AuditManagerClientTypes.Insights {
+extension AuditManagerClientTypes.AssessmentFramework {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.Insights {
+    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.AssessmentFramework {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AuditManagerClientTypes.Insights()
-        value.activeAssessmentsCount = try reader["activeAssessmentsCount"].readIfPresent()
-        value.noncompliantEvidenceCount = try reader["noncompliantEvidenceCount"].readIfPresent()
-        value.compliantEvidenceCount = try reader["compliantEvidenceCount"].readIfPresent()
-        value.inconclusiveEvidenceCount = try reader["inconclusiveEvidenceCount"].readIfPresent()
-        value.assessmentControlsCountByNoncompliantEvidence = try reader["assessmentControlsCountByNoncompliantEvidence"].readIfPresent()
-        value.totalAssessmentControlsCount = try reader["totalAssessmentControlsCount"].readIfPresent()
-        value.lastUpdated = try reader["lastUpdated"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        return value
-    }
-}
-
-extension AuditManagerClientTypes.InsightsByAssessment {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.InsightsByAssessment {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AuditManagerClientTypes.InsightsByAssessment()
-        value.noncompliantEvidenceCount = try reader["noncompliantEvidenceCount"].readIfPresent()
-        value.compliantEvidenceCount = try reader["compliantEvidenceCount"].readIfPresent()
-        value.inconclusiveEvidenceCount = try reader["inconclusiveEvidenceCount"].readIfPresent()
-        value.assessmentControlsCountByNoncompliantEvidence = try reader["assessmentControlsCountByNoncompliantEvidence"].readIfPresent()
-        value.totalAssessmentControlsCount = try reader["totalAssessmentControlsCount"].readIfPresent()
-        value.lastUpdated = try reader["lastUpdated"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        return value
-    }
-}
-
-extension AuditManagerClientTypes.ServiceMetadata {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.ServiceMetadata {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AuditManagerClientTypes.ServiceMetadata()
-        value.name = try reader["name"].readIfPresent()
-        value.displayName = try reader["displayName"].readIfPresent()
-        value.description = try reader["description"].readIfPresent()
-        value.category = try reader["category"].readIfPresent()
-        return value
-    }
-}
-
-extension AuditManagerClientTypes.Settings {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.Settings {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AuditManagerClientTypes.Settings()
-        value.isAwsOrgEnabled = try reader["isAwsOrgEnabled"].readIfPresent()
-        value.snsTopic = try reader["snsTopic"].readIfPresent()
-        value.defaultAssessmentReportsDestination = try reader["defaultAssessmentReportsDestination"].readIfPresent(with: AuditManagerClientTypes.AssessmentReportsDestination.read(from:))
-        value.defaultProcessOwners = try reader["defaultProcessOwners"].readListIfPresent(memberReadingClosure: AuditManagerClientTypes.Role.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.kmsKey = try reader["kmsKey"].readIfPresent()
-        value.evidenceFinderEnablement = try reader["evidenceFinderEnablement"].readIfPresent(with: AuditManagerClientTypes.EvidenceFinderEnablement.read(from:))
-        value.deregistrationPolicy = try reader["deregistrationPolicy"].readIfPresent(with: AuditManagerClientTypes.DeregistrationPolicy.read(from:))
-        value.defaultExportDestination = try reader["defaultExportDestination"].readIfPresent(with: AuditManagerClientTypes.DefaultExportDestination.read(from:))
-        return value
-    }
-}
-
-extension AuditManagerClientTypes.DefaultExportDestination {
-
-    static func write(value: AuditManagerClientTypes.DefaultExportDestination?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["destination"].write(value.destination)
-        try writer["destinationType"].write(value.destinationType)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.DefaultExportDestination {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AuditManagerClientTypes.DefaultExportDestination()
-        value.destinationType = try reader["destinationType"].readIfPresent()
-        value.destination = try reader["destination"].readIfPresent()
-        return value
-    }
-}
-
-extension AuditManagerClientTypes.DeregistrationPolicy {
-
-    static func write(value: AuditManagerClientTypes.DeregistrationPolicy?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["deleteResources"].write(value.deleteResources)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.DeregistrationPolicy {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AuditManagerClientTypes.DeregistrationPolicy()
-        value.deleteResources = try reader["deleteResources"].readIfPresent()
-        return value
-    }
-}
-
-extension AuditManagerClientTypes.EvidenceFinderEnablement {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.EvidenceFinderEnablement {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AuditManagerClientTypes.EvidenceFinderEnablement()
-        value.eventDataStoreArn = try reader["eventDataStoreArn"].readIfPresent()
-        value.enablementStatus = try reader["enablementStatus"].readIfPresent()
-        value.backfillStatus = try reader["backfillStatus"].readIfPresent()
-        value.error = try reader["error"].readIfPresent()
-        return value
-    }
-}
-
-extension AuditManagerClientTypes.ControlInsightsMetadataByAssessmentItem {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.ControlInsightsMetadataByAssessmentItem {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AuditManagerClientTypes.ControlInsightsMetadataByAssessmentItem()
-        value.name = try reader["name"].readIfPresent()
+        var value = AuditManagerClientTypes.AssessmentFramework()
         value.id = try reader["id"].readIfPresent()
-        value.evidenceInsights = try reader["evidenceInsights"].readIfPresent(with: AuditManagerClientTypes.EvidenceInsights.read(from:))
-        value.controlSetName = try reader["controlSetName"].readIfPresent()
-        value.lastUpdated = try reader["lastUpdated"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        return value
-    }
-}
-
-extension AuditManagerClientTypes.EvidenceInsights {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.EvidenceInsights {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AuditManagerClientTypes.EvidenceInsights()
-        value.noncompliantEvidenceCount = try reader["noncompliantEvidenceCount"].readIfPresent()
-        value.compliantEvidenceCount = try reader["compliantEvidenceCount"].readIfPresent()
-        value.inconclusiveEvidenceCount = try reader["inconclusiveEvidenceCount"].readIfPresent()
+        value.arn = try reader["arn"].readIfPresent()
+        value.metadata = try reader["metadata"].readIfPresent(with: AuditManagerClientTypes.FrameworkMetadata.read(from:))
+        value.controlSets = try reader["controlSets"].readListIfPresent(memberReadingClosure: AuditManagerClientTypes.AssessmentControlSet.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -9122,19 +8388,22 @@ extension AuditManagerClientTypes.AssessmentFrameworkShareRequest {
     }
 }
 
-extension AuditManagerClientTypes.AssessmentReportMetadata {
+extension AuditManagerClientTypes.AssessmentMetadata {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.AssessmentReportMetadata {
+    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.AssessmentMetadata {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AuditManagerClientTypes.AssessmentReportMetadata()
-        value.id = try reader["id"].readIfPresent()
+        var value = AuditManagerClientTypes.AssessmentMetadata()
         value.name = try reader["name"].readIfPresent()
+        value.id = try reader["id"].readIfPresent()
         value.description = try reader["description"].readIfPresent()
-        value.assessmentId = try reader["assessmentId"].readIfPresent()
-        value.assessmentName = try reader["assessmentName"].readIfPresent()
-        value.author = try reader["author"].readIfPresent()
+        value.complianceType = try reader["complianceType"].readIfPresent()
         value.status = try reader["status"].readIfPresent()
+        value.assessmentReportsDestination = try reader["assessmentReportsDestination"].readIfPresent(with: AuditManagerClientTypes.AssessmentReportsDestination.read(from:))
+        value.scope = try reader["scope"].readIfPresent(with: AuditManagerClientTypes.Scope.read(from:))
+        value.roles = try reader["roles"].readListIfPresent(memberReadingClosure: AuditManagerClientTypes.Role.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.delegations = try reader["delegations"].readListIfPresent(memberReadingClosure: AuditManagerClientTypes.Delegation.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastUpdated = try reader["lastUpdated"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         return value
     }
 }
@@ -9156,6 +8425,191 @@ extension AuditManagerClientTypes.AssessmentMetadataItem {
     }
 }
 
+extension AuditManagerClientTypes.AssessmentReport {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.AssessmentReport {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AuditManagerClientTypes.AssessmentReport()
+        value.id = try reader["id"].readIfPresent()
+        value.name = try reader["name"].readIfPresent()
+        value.description = try reader["description"].readIfPresent()
+        value.awsAccountId = try reader["awsAccountId"].readIfPresent()
+        value.assessmentId = try reader["assessmentId"].readIfPresent()
+        value.assessmentName = try reader["assessmentName"].readIfPresent()
+        value.author = try reader["author"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension AuditManagerClientTypes.AssessmentReportEvidenceError {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.AssessmentReportEvidenceError {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AuditManagerClientTypes.AssessmentReportEvidenceError()
+        value.evidenceId = try reader["evidenceId"].readIfPresent()
+        value.errorCode = try reader["errorCode"].readIfPresent()
+        value.errorMessage = try reader["errorMessage"].readIfPresent()
+        return value
+    }
+}
+
+extension AuditManagerClientTypes.AssessmentReportMetadata {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.AssessmentReportMetadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AuditManagerClientTypes.AssessmentReportMetadata()
+        value.id = try reader["id"].readIfPresent()
+        value.name = try reader["name"].readIfPresent()
+        value.description = try reader["description"].readIfPresent()
+        value.assessmentId = try reader["assessmentId"].readIfPresent()
+        value.assessmentName = try reader["assessmentName"].readIfPresent()
+        value.author = try reader["author"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension AuditManagerClientTypes.AssessmentReportsDestination {
+
+    static func write(value: AuditManagerClientTypes.AssessmentReportsDestination?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["destination"].write(value.destination)
+        try writer["destinationType"].write(value.destinationType)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.AssessmentReportsDestination {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AuditManagerClientTypes.AssessmentReportsDestination()
+        value.destinationType = try reader["destinationType"].readIfPresent()
+        value.destination = try reader["destination"].readIfPresent()
+        return value
+    }
+}
+
+extension AuditManagerClientTypes.AWSAccount {
+
+    static func write(value: AuditManagerClientTypes.AWSAccount?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["emailAddress"].write(value.emailAddress)
+        try writer["id"].write(value.id)
+        try writer["name"].write(value.name)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.AWSAccount {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AuditManagerClientTypes.AWSAccount()
+        value.id = try reader["id"].readIfPresent()
+        value.emailAddress = try reader["emailAddress"].readIfPresent()
+        value.name = try reader["name"].readIfPresent()
+        return value
+    }
+}
+
+extension AuditManagerClientTypes.AWSService {
+
+    static func write(value: AuditManagerClientTypes.AWSService?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["serviceName"].write(value.serviceName)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.AWSService {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AuditManagerClientTypes.AWSService()
+        value.serviceName = try reader["serviceName"].readIfPresent()
+        return value
+    }
+}
+
+extension AuditManagerClientTypes.BatchCreateDelegationByAssessmentError {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.BatchCreateDelegationByAssessmentError {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AuditManagerClientTypes.BatchCreateDelegationByAssessmentError()
+        value.createDelegationRequest = try reader["createDelegationRequest"].readIfPresent(with: AuditManagerClientTypes.CreateDelegationRequest.read(from:))
+        value.errorCode = try reader["errorCode"].readIfPresent()
+        value.errorMessage = try reader["errorMessage"].readIfPresent()
+        return value
+    }
+}
+
+extension AuditManagerClientTypes.BatchDeleteDelegationByAssessmentError {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.BatchDeleteDelegationByAssessmentError {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AuditManagerClientTypes.BatchDeleteDelegationByAssessmentError()
+        value.delegationId = try reader["delegationId"].readIfPresent()
+        value.errorCode = try reader["errorCode"].readIfPresent()
+        value.errorMessage = try reader["errorMessage"].readIfPresent()
+        return value
+    }
+}
+
+extension AuditManagerClientTypes.BatchImportEvidenceToAssessmentControlError {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.BatchImportEvidenceToAssessmentControlError {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AuditManagerClientTypes.BatchImportEvidenceToAssessmentControlError()
+        value.manualEvidence = try reader["manualEvidence"].readIfPresent(with: AuditManagerClientTypes.ManualEvidence.read(from:))
+        value.errorCode = try reader["errorCode"].readIfPresent()
+        value.errorMessage = try reader["errorMessage"].readIfPresent()
+        return value
+    }
+}
+
+extension AuditManagerClientTypes.ChangeLog {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.ChangeLog {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AuditManagerClientTypes.ChangeLog()
+        value.objectType = try reader["objectType"].readIfPresent()
+        value.objectName = try reader["objectName"].readIfPresent()
+        value.action = try reader["action"].readIfPresent()
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.createdBy = try reader["createdBy"].readIfPresent()
+        return value
+    }
+}
+
+extension AuditManagerClientTypes.Control {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.Control {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AuditManagerClientTypes.Control()
+        value.arn = try reader["arn"].readIfPresent()
+        value.id = try reader["id"].readIfPresent()
+        value.type = try reader["type"].readIfPresent()
+        value.name = try reader["name"].readIfPresent()
+        value.description = try reader["description"].readIfPresent()
+        value.testingInformation = try reader["testingInformation"].readIfPresent()
+        value.actionPlanTitle = try reader["actionPlanTitle"].readIfPresent()
+        value.actionPlanInstructions = try reader["actionPlanInstructions"].readIfPresent()
+        value.controlSources = try reader["controlSources"].readIfPresent()
+        value.controlMappingSources = try reader["controlMappingSources"].readListIfPresent(memberReadingClosure: AuditManagerClientTypes.ControlMappingSource.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastUpdatedAt = try reader["lastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.createdBy = try reader["createdBy"].readIfPresent()
+        value.lastUpdatedBy = try reader["lastUpdatedBy"].readIfPresent()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.state = try reader["state"].readIfPresent()
+        return value
+    }
+}
+
+extension AuditManagerClientTypes.ControlComment {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.ControlComment {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AuditManagerClientTypes.ControlComment()
+        value.authorName = try reader["authorName"].readIfPresent()
+        value.commentBody = try reader["commentBody"].readIfPresent()
+        value.postedDate = try reader["postedDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
 extension AuditManagerClientTypes.ControlDomainInsights {
 
     static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.ControlDomainInsights {
@@ -9166,6 +8620,20 @@ extension AuditManagerClientTypes.ControlDomainInsights {
         value.controlsCountByNoncompliantEvidence = try reader["controlsCountByNoncompliantEvidence"].readIfPresent()
         value.totalControlsCount = try reader["totalControlsCount"].readIfPresent()
         value.evidenceInsights = try reader["evidenceInsights"].readIfPresent(with: AuditManagerClientTypes.EvidenceInsights.read(from:))
+        value.lastUpdated = try reader["lastUpdated"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension AuditManagerClientTypes.ControlInsightsMetadataByAssessmentItem {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.ControlInsightsMetadataByAssessmentItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AuditManagerClientTypes.ControlInsightsMetadataByAssessmentItem()
+        value.name = try reader["name"].readIfPresent()
+        value.id = try reader["id"].readIfPresent()
+        value.evidenceInsights = try reader["evidenceInsights"].readIfPresent(with: AuditManagerClientTypes.EvidenceInsights.read(from:))
+        value.controlSetName = try reader["controlSetName"].readIfPresent()
         value.lastUpdated = try reader["lastUpdated"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         return value
     }
@@ -9184,6 +8652,35 @@ extension AuditManagerClientTypes.ControlInsightsMetadataItem {
     }
 }
 
+extension AuditManagerClientTypes.ControlMappingSource {
+
+    static func write(value: AuditManagerClientTypes.ControlMappingSource?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["sourceDescription"].write(value.sourceDescription)
+        try writer["sourceFrequency"].write(value.sourceFrequency)
+        try writer["sourceId"].write(value.sourceId)
+        try writer["sourceKeyword"].write(value.sourceKeyword, with: AuditManagerClientTypes.SourceKeyword.write(value:to:))
+        try writer["sourceName"].write(value.sourceName)
+        try writer["sourceSetUpOption"].write(value.sourceSetUpOption)
+        try writer["sourceType"].write(value.sourceType)
+        try writer["troubleshootingText"].write(value.troubleshootingText)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.ControlMappingSource {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AuditManagerClientTypes.ControlMappingSource()
+        value.sourceId = try reader["sourceId"].readIfPresent()
+        value.sourceName = try reader["sourceName"].readIfPresent()
+        value.sourceDescription = try reader["sourceDescription"].readIfPresent()
+        value.sourceSetUpOption = try reader["sourceSetUpOption"].readIfPresent()
+        value.sourceType = try reader["sourceType"].readIfPresent()
+        value.sourceKeyword = try reader["sourceKeyword"].readIfPresent(with: AuditManagerClientTypes.SourceKeyword.read(from:))
+        value.sourceFrequency = try reader["sourceFrequency"].readIfPresent()
+        value.troubleshootingText = try reader["troubleshootingText"].readIfPresent()
+        return value
+    }
+}
+
 extension AuditManagerClientTypes.ControlMetadata {
 
     static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.ControlMetadata {
@@ -9195,6 +8692,273 @@ extension AuditManagerClientTypes.ControlMetadata {
         value.controlSources = try reader["controlSources"].readIfPresent()
         value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.lastUpdatedAt = try reader["lastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension AuditManagerClientTypes.ControlSet {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.ControlSet {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AuditManagerClientTypes.ControlSet()
+        value.id = try reader["id"].readIfPresent()
+        value.name = try reader["name"].readIfPresent()
+        value.controls = try reader["controls"].readListIfPresent(memberReadingClosure: AuditManagerClientTypes.Control.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension AuditManagerClientTypes.CreateAssessmentFrameworkControl {
+
+    static func write(value: AuditManagerClientTypes.CreateAssessmentFrameworkControl?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["id"].write(value.id)
+    }
+}
+
+extension AuditManagerClientTypes.CreateAssessmentFrameworkControlSet {
+
+    static func write(value: AuditManagerClientTypes.CreateAssessmentFrameworkControlSet?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["controls"].writeList(value.controls, memberWritingClosure: AuditManagerClientTypes.CreateAssessmentFrameworkControl.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["name"].write(value.name)
+    }
+}
+
+extension AuditManagerClientTypes.CreateControlMappingSource {
+
+    static func write(value: AuditManagerClientTypes.CreateControlMappingSource?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["sourceDescription"].write(value.sourceDescription)
+        try writer["sourceFrequency"].write(value.sourceFrequency)
+        try writer["sourceKeyword"].write(value.sourceKeyword, with: AuditManagerClientTypes.SourceKeyword.write(value:to:))
+        try writer["sourceName"].write(value.sourceName)
+        try writer["sourceSetUpOption"].write(value.sourceSetUpOption)
+        try writer["sourceType"].write(value.sourceType)
+        try writer["troubleshootingText"].write(value.troubleshootingText)
+    }
+}
+
+extension AuditManagerClientTypes.CreateDelegationRequest {
+
+    static func write(value: AuditManagerClientTypes.CreateDelegationRequest?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["comment"].write(value.comment)
+        try writer["controlSetId"].write(value.controlSetId)
+        try writer["roleArn"].write(value.roleArn)
+        try writer["roleType"].write(value.roleType)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.CreateDelegationRequest {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AuditManagerClientTypes.CreateDelegationRequest()
+        value.comment = try reader["comment"].readIfPresent()
+        value.controlSetId = try reader["controlSetId"].readIfPresent()
+        value.roleArn = try reader["roleArn"].readIfPresent()
+        value.roleType = try reader["roleType"].readIfPresent()
+        return value
+    }
+}
+
+extension AuditManagerClientTypes.DefaultExportDestination {
+
+    static func write(value: AuditManagerClientTypes.DefaultExportDestination?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["destination"].write(value.destination)
+        try writer["destinationType"].write(value.destinationType)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.DefaultExportDestination {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AuditManagerClientTypes.DefaultExportDestination()
+        value.destinationType = try reader["destinationType"].readIfPresent()
+        value.destination = try reader["destination"].readIfPresent()
+        return value
+    }
+}
+
+extension AuditManagerClientTypes.Delegation {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.Delegation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AuditManagerClientTypes.Delegation()
+        value.id = try reader["id"].readIfPresent()
+        value.assessmentName = try reader["assessmentName"].readIfPresent()
+        value.assessmentId = try reader["assessmentId"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.roleArn = try reader["roleArn"].readIfPresent()
+        value.roleType = try reader["roleType"].readIfPresent()
+        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastUpdated = try reader["lastUpdated"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.controlSetId = try reader["controlSetId"].readIfPresent()
+        value.comment = try reader["comment"].readIfPresent()
+        value.createdBy = try reader["createdBy"].readIfPresent()
+        return value
+    }
+}
+
+extension AuditManagerClientTypes.DelegationMetadata {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.DelegationMetadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AuditManagerClientTypes.DelegationMetadata()
+        value.id = try reader["id"].readIfPresent()
+        value.assessmentName = try reader["assessmentName"].readIfPresent()
+        value.assessmentId = try reader["assessmentId"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.roleArn = try reader["roleArn"].readIfPresent()
+        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.controlSetName = try reader["controlSetName"].readIfPresent()
+        return value
+    }
+}
+
+extension AuditManagerClientTypes.DeregistrationPolicy {
+
+    static func write(value: AuditManagerClientTypes.DeregistrationPolicy?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["deleteResources"].write(value.deleteResources)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.DeregistrationPolicy {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AuditManagerClientTypes.DeregistrationPolicy()
+        value.deleteResources = try reader["deleteResources"].readIfPresent()
+        return value
+    }
+}
+
+extension AuditManagerClientTypes.Evidence {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.Evidence {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AuditManagerClientTypes.Evidence()
+        value.dataSource = try reader["dataSource"].readIfPresent()
+        value.evidenceAwsAccountId = try reader["evidenceAwsAccountId"].readIfPresent()
+        value.time = try reader["time"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.eventSource = try reader["eventSource"].readIfPresent()
+        value.eventName = try reader["eventName"].readIfPresent()
+        value.evidenceByType = try reader["evidenceByType"].readIfPresent()
+        value.resourcesIncluded = try reader["resourcesIncluded"].readListIfPresent(memberReadingClosure: AuditManagerClientTypes.Resource.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.attributes = try reader["attributes"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.iamId = try reader["iamId"].readIfPresent()
+        value.complianceCheck = try reader["complianceCheck"].readIfPresent()
+        value.awsOrganization = try reader["awsOrganization"].readIfPresent()
+        value.awsAccountId = try reader["awsAccountId"].readIfPresent()
+        value.evidenceFolderId = try reader["evidenceFolderId"].readIfPresent()
+        value.id = try reader["id"].readIfPresent()
+        value.assessmentReportSelection = try reader["assessmentReportSelection"].readIfPresent()
+        return value
+    }
+}
+
+extension AuditManagerClientTypes.EvidenceFinderEnablement {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.EvidenceFinderEnablement {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AuditManagerClientTypes.EvidenceFinderEnablement()
+        value.eventDataStoreArn = try reader["eventDataStoreArn"].readIfPresent()
+        value.enablementStatus = try reader["enablementStatus"].readIfPresent()
+        value.backfillStatus = try reader["backfillStatus"].readIfPresent()
+        value.error = try reader["error"].readIfPresent()
+        return value
+    }
+}
+
+extension AuditManagerClientTypes.EvidenceInsights {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.EvidenceInsights {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AuditManagerClientTypes.EvidenceInsights()
+        value.noncompliantEvidenceCount = try reader["noncompliantEvidenceCount"].readIfPresent()
+        value.compliantEvidenceCount = try reader["compliantEvidenceCount"].readIfPresent()
+        value.inconclusiveEvidenceCount = try reader["inconclusiveEvidenceCount"].readIfPresent()
+        return value
+    }
+}
+
+extension AuditManagerClientTypes.Framework {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.Framework {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AuditManagerClientTypes.Framework()
+        value.arn = try reader["arn"].readIfPresent()
+        value.id = try reader["id"].readIfPresent()
+        value.name = try reader["name"].readIfPresent()
+        value.type = try reader["type"].readIfPresent()
+        value.complianceType = try reader["complianceType"].readIfPresent()
+        value.description = try reader["description"].readIfPresent()
+        value.logo = try reader["logo"].readIfPresent()
+        value.controlSources = try reader["controlSources"].readIfPresent()
+        value.controlSets = try reader["controlSets"].readListIfPresent(memberReadingClosure: AuditManagerClientTypes.ControlSet.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastUpdatedAt = try reader["lastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.createdBy = try reader["createdBy"].readIfPresent()
+        value.lastUpdatedBy = try reader["lastUpdatedBy"].readIfPresent()
+        value.tags = try reader["tags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension AuditManagerClientTypes.FrameworkMetadata {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.FrameworkMetadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AuditManagerClientTypes.FrameworkMetadata()
+        value.name = try reader["name"].readIfPresent()
+        value.description = try reader["description"].readIfPresent()
+        value.logo = try reader["logo"].readIfPresent()
+        value.complianceType = try reader["complianceType"].readIfPresent()
+        return value
+    }
+}
+
+extension AuditManagerClientTypes.Insights {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.Insights {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AuditManagerClientTypes.Insights()
+        value.activeAssessmentsCount = try reader["activeAssessmentsCount"].readIfPresent()
+        value.noncompliantEvidenceCount = try reader["noncompliantEvidenceCount"].readIfPresent()
+        value.compliantEvidenceCount = try reader["compliantEvidenceCount"].readIfPresent()
+        value.inconclusiveEvidenceCount = try reader["inconclusiveEvidenceCount"].readIfPresent()
+        value.assessmentControlsCountByNoncompliantEvidence = try reader["assessmentControlsCountByNoncompliantEvidence"].readIfPresent()
+        value.totalAssessmentControlsCount = try reader["totalAssessmentControlsCount"].readIfPresent()
+        value.lastUpdated = try reader["lastUpdated"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension AuditManagerClientTypes.InsightsByAssessment {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.InsightsByAssessment {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AuditManagerClientTypes.InsightsByAssessment()
+        value.noncompliantEvidenceCount = try reader["noncompliantEvidenceCount"].readIfPresent()
+        value.compliantEvidenceCount = try reader["compliantEvidenceCount"].readIfPresent()
+        value.inconclusiveEvidenceCount = try reader["inconclusiveEvidenceCount"].readIfPresent()
+        value.assessmentControlsCountByNoncompliantEvidence = try reader["assessmentControlsCountByNoncompliantEvidence"].readIfPresent()
+        value.totalAssessmentControlsCount = try reader["totalAssessmentControlsCount"].readIfPresent()
+        value.lastUpdated = try reader["lastUpdated"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension AuditManagerClientTypes.ManualEvidence {
+
+    static func write(value: AuditManagerClientTypes.ManualEvidence?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["evidenceFileName"].write(value.evidenceFileName)
+        try writer["s3ResourcePath"].write(value.s3ResourcePath)
+        try writer["textResponse"].write(value.textResponse)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.ManualEvidence {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AuditManagerClientTypes.ManualEvidence()
+        value.s3ResourcePath = try reader["s3ResourcePath"].readIfPresent()
+        value.textResponse = try reader["textResponse"].readIfPresent()
+        value.evidenceFileName = try reader["evidenceFileName"].readIfPresent()
         return value
     }
 }
@@ -9216,45 +8980,96 @@ extension AuditManagerClientTypes.Notification {
     }
 }
 
-extension AuditManagerClientTypes.ValidationExceptionField {
+extension AuditManagerClientTypes.Resource {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.ValidationExceptionField {
+    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.Resource {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AuditManagerClientTypes.ValidationExceptionField()
-        value.name = try reader["name"].readIfPresent() ?? ""
-        value.message = try reader["message"].readIfPresent() ?? ""
+        var value = AuditManagerClientTypes.Resource()
+        value.arn = try reader["arn"].readIfPresent()
+        value.value = try reader["value"].readIfPresent()
+        value.complianceCheck = try reader["complianceCheck"].readIfPresent()
         return value
     }
 }
 
-extension AuditManagerClientTypes.CreateAssessmentFrameworkControlSet {
+extension AuditManagerClientTypes.Role {
 
-    static func write(value: AuditManagerClientTypes.CreateAssessmentFrameworkControlSet?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: AuditManagerClientTypes.Role?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["controls"].writeList(value.controls, memberWritingClosure: AuditManagerClientTypes.CreateAssessmentFrameworkControl.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["name"].write(value.name)
+        try writer["roleArn"].write(value.roleArn)
+        try writer["roleType"].write(value.roleType)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.Role {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AuditManagerClientTypes.Role()
+        value.roleType = try reader["roleType"].readIfPresent() ?? .sdkUnknown("")
+        value.roleArn = try reader["roleArn"].readIfPresent() ?? ""
+        return value
     }
 }
 
-extension AuditManagerClientTypes.CreateAssessmentFrameworkControl {
+extension AuditManagerClientTypes.Scope {
 
-    static func write(value: AuditManagerClientTypes.CreateAssessmentFrameworkControl?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: AuditManagerClientTypes.Scope?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["id"].write(value.id)
+        try writer["awsAccounts"].writeList(value.awsAccounts, memberWritingClosure: AuditManagerClientTypes.AWSAccount.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["awsServices"].writeList(value.awsServices, memberWritingClosure: AuditManagerClientTypes.AWSService.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.Scope {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AuditManagerClientTypes.Scope()
+        value.awsAccounts = try reader["awsAccounts"].readListIfPresent(memberReadingClosure: AuditManagerClientTypes.AWSAccount.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.awsServices = try reader["awsServices"].readListIfPresent(memberReadingClosure: AuditManagerClientTypes.AWSService.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
     }
 }
 
-extension AuditManagerClientTypes.CreateControlMappingSource {
+extension AuditManagerClientTypes.ServiceMetadata {
 
-    static func write(value: AuditManagerClientTypes.CreateControlMappingSource?, to writer: SmithyJSON.Writer) throws {
+    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.ServiceMetadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AuditManagerClientTypes.ServiceMetadata()
+        value.name = try reader["name"].readIfPresent()
+        value.displayName = try reader["displayName"].readIfPresent()
+        value.description = try reader["description"].readIfPresent()
+        value.category = try reader["category"].readIfPresent()
+        return value
+    }
+}
+
+extension AuditManagerClientTypes.Settings {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.Settings {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AuditManagerClientTypes.Settings()
+        value.isAwsOrgEnabled = try reader["isAwsOrgEnabled"].readIfPresent()
+        value.snsTopic = try reader["snsTopic"].readIfPresent()
+        value.defaultAssessmentReportsDestination = try reader["defaultAssessmentReportsDestination"].readIfPresent(with: AuditManagerClientTypes.AssessmentReportsDestination.read(from:))
+        value.defaultProcessOwners = try reader["defaultProcessOwners"].readListIfPresent(memberReadingClosure: AuditManagerClientTypes.Role.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.kmsKey = try reader["kmsKey"].readIfPresent()
+        value.evidenceFinderEnablement = try reader["evidenceFinderEnablement"].readIfPresent(with: AuditManagerClientTypes.EvidenceFinderEnablement.read(from:))
+        value.deregistrationPolicy = try reader["deregistrationPolicy"].readIfPresent(with: AuditManagerClientTypes.DeregistrationPolicy.read(from:))
+        value.defaultExportDestination = try reader["defaultExportDestination"].readIfPresent(with: AuditManagerClientTypes.DefaultExportDestination.read(from:))
+        return value
+    }
+}
+
+extension AuditManagerClientTypes.SourceKeyword {
+
+    static func write(value: AuditManagerClientTypes.SourceKeyword?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["sourceDescription"].write(value.sourceDescription)
-        try writer["sourceFrequency"].write(value.sourceFrequency)
-        try writer["sourceKeyword"].write(value.sourceKeyword, with: AuditManagerClientTypes.SourceKeyword.write(value:to:))
-        try writer["sourceName"].write(value.sourceName)
-        try writer["sourceSetUpOption"].write(value.sourceSetUpOption)
-        try writer["sourceType"].write(value.sourceType)
-        try writer["troubleshootingText"].write(value.troubleshootingText)
+        try writer["keywordInputType"].write(value.keywordInputType)
+        try writer["keywordValue"].write(value.keywordValue)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.SourceKeyword {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AuditManagerClientTypes.SourceKeyword()
+        value.keywordInputType = try reader["keywordInputType"].readIfPresent()
+        value.keywordValue = try reader["keywordValue"].readIfPresent()
+        return value
     }
 }
 
@@ -9265,6 +9080,28 @@ extension AuditManagerClientTypes.UpdateAssessmentFrameworkControlSet {
         try writer["controls"].writeList(value.controls, memberWritingClosure: AuditManagerClientTypes.CreateAssessmentFrameworkControl.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["id"].write(value.id)
         try writer["name"].write(value.name)
+    }
+}
+
+extension AuditManagerClientTypes.URL {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.URL {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AuditManagerClientTypes.URL()
+        value.hyperlinkName = try reader["hyperlinkName"].readIfPresent()
+        value.link = try reader["link"].readIfPresent()
+        return value
+    }
+}
+
+extension AuditManagerClientTypes.ValidationExceptionField {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AuditManagerClientTypes.ValidationExceptionField {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AuditManagerClientTypes.ValidationExceptionField()
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.message = try reader["message"].readIfPresent() ?? ""
+        return value
     }
 }
 

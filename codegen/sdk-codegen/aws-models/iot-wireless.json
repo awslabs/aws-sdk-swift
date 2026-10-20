@@ -135,6 +135,20 @@
                 "smithy.api#default": false
             }
         },
+        "com.amazonaws.iotwireless#AdvancedConfiguration": {
+            "type": "structure",
+            "members": {
+                "WiFiCellular": {
+                    "target": "com.amazonaws.iotwireless#WiFiCellular",
+                    "traits": {
+                        "smithy.api#documentation": "<p>Configuration for WiFi and cellular-based location estimate payloads resolved\n            by HERE's solvers.</p>"
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "<p>Optional configuration for customizing position estimates, including parameters\n            that affect the accuracy and uncertainty of WiFi and cellular-based location\n            estimates.</p>"
+            }
+        },
         "com.amazonaws.iotwireless#AggregationPeriod": {
             "type": "enum",
             "members": {
@@ -328,7 +342,7 @@
                 "ClientRequestToken": {
                     "target": "com.amazonaws.iotwireless#ClientRequestToken",
                     "traits": {
-                        "smithy.api#documentation": "<p>Each resource must have a unique client request token. The client token is used to implement\n            idempotency. It ensures that the request completes no more than one time. If you retry a request\n            with the same token and the same parameters, the request will complete successfully. However, if\n            you try to create a new resource using the same token but different parameters, an HTTP 409\n            conflict occurs. If you omit this value, AWS SDKs will automatically generate a unique client request.\n            For more information about idempotency, see <a href=\"https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-idempotency.html\">Ensuring idempotency in Amazon EC2 API requests</a>.</p>",
+                        "smithy.api#documentation": "<p>Each resource must have a unique client request token. The client token is used to\n            implement idempotency. It ensures that the request completes no more than one time. If\n            you retry a request with the same token and the same parameters, the request will\n            complete successfully. However, if you try to create a new resource using the same token\n            but different parameters, an HTTP 409 conflict occurs. If you omit this value, AWS SDKs\n            will automatically generate a unique client request. For more information about\n            idempotency, see <a href=\"https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-idempotency.html\">Ensuring idempotency in Amazon\n                EC2 API requests</a>.</p>",
                         "smithy.api#idempotencyToken": {}
                     }
                 },
@@ -1231,12 +1245,21 @@
         "com.amazonaws.iotwireless#ClientRequestToken": {
             "type": "string",
             "traits": {
-                "smithy.api#documentation": "<p>Each resource must have a unique client request token. The client token is used to implement\n            idempotency. It ensures that the request completes no more than one time. If you retry a request\n            with the same token and the same parameters, the request will complete successfully. However, if\n            you try to create a new resource using the same token but different parameters, an HTTP 409\n            conflict occurs. If you omit this value, AWS SDKs will automatically generate a unique client request.\n            For more information about idempotency, see <a href=\"https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-idempotency.html\">Ensuring idempotency in Amazon EC2 API requests</a>.</p>",
+                "smithy.api#documentation": "<p>Each resource must have a unique client request token. The client token is used to\n            implement idempotency. It ensures that the request completes no more than one time. If\n            you retry a request with the same token and the same parameters, the request will\n            complete successfully. However, if you try to create a new resource using the same token\n            but different parameters, an HTTP 409 conflict occurs. If you omit this value, AWS SDKs\n            will automatically generate a unique client request. For more information about\n            idempotency, see <a href=\"https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-idempotency.html\">Ensuring idempotency in Amazon\n                EC2 API requests</a>.</p>",
                 "smithy.api#length": {
                     "min": 1,
                     "max": 64
                 },
                 "smithy.api#pattern": "^[a-zA-Z0-9-_]+$"
+            }
+        },
+        "com.amazonaws.iotwireless#ConfidencePercent": {
+            "type": "integer",
+            "traits": {
+                "smithy.api#range": {
+                    "min": 50,
+                    "max": 99
+                }
             }
         },
         "com.amazonaws.iotwireless#ConflictException": {
@@ -1410,7 +1433,7 @@
                 "ClientRequestToken": {
                     "target": "com.amazonaws.iotwireless#ClientRequestToken",
                     "traits": {
-                        "smithy.api#documentation": "<p>Each resource must have a unique client request token. The client token is used to implement\n            idempotency. It ensures that the request completes no more than one time. If you retry a request\n            with the same token and the same parameters, the request will complete successfully. However, if\n            you try to create a new resource using the same token but different parameters, an HTTP 409\n            conflict occurs. If you omit this value, AWS SDKs will automatically generate a unique client request.\n            For more information about idempotency, see <a href=\"https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-idempotency.html\">Ensuring idempotency in Amazon EC2 API requests</a>.</p>",
+                        "smithy.api#documentation": "<p>Each resource must have a unique client request token. The client token is used to\n            implement idempotency. It ensures that the request completes no more than one time. If\n            you retry a request with the same token and the same parameters, the request will\n            complete successfully. However, if you try to create a new resource using the same token\n            but different parameters, an HTTP 409 conflict occurs. If you omit this value, AWS SDKs\n            will automatically generate a unique client request. For more information about\n            idempotency, see <a href=\"https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-idempotency.html\">Ensuring idempotency in Amazon\n                EC2 API requests</a>.</p>",
                         "smithy.api#idempotencyToken": {}
                     }
                 }
@@ -1479,7 +1502,7 @@
                 "Name": {
                     "target": "com.amazonaws.iotwireless#DeviceProfileName",
                     "traits": {
-                        "smithy.api#documentation": "<p>The name of the new resource.</p>"
+                        "smithy.api#documentation": "<p>The name of the new resource.</p>\n         <note>\n            <p>The following special characters aren't accepted: <code>&lt;&gt;^#~$</code>\n            </p>\n         </note>"
                     }
                 },
                 "LoRaWAN": {
@@ -1497,7 +1520,7 @@
                 "ClientRequestToken": {
                     "target": "com.amazonaws.iotwireless#ClientRequestToken",
                     "traits": {
-                        "smithy.api#documentation": "<p>Each resource must have a unique client request token. The client token is used to implement\n            idempotency. It ensures that the request completes no more than one time. If you retry a request\n            with the same token and the same parameters, the request will complete successfully. However, if\n            you try to create a new resource using the same token but different parameters, an HTTP 409\n            conflict occurs. If you omit this value, AWS SDKs will automatically generate a unique client request.\n            For more information about idempotency, see <a href=\"https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-idempotency.html\">Ensuring idempotency in Amazon EC2 API requests</a>.</p>",
+                        "smithy.api#documentation": "<p>Each resource must have a unique client request token. The client token is used to\n            implement idempotency. It ensures that the request completes no more than one time. If\n            you retry a request with the same token and the same parameters, the request will\n            complete successfully. However, if you try to create a new resource using the same token\n            but different parameters, an HTTP 409 conflict occurs. If you omit this value, AWS SDKs\n            will automatically generate a unique client request. For more information about\n            idempotency, see <a href=\"https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-idempotency.html\">Ensuring idempotency in Amazon\n                EC2 API requests</a>.</p>",
                         "smithy.api#idempotencyToken": {}
                     }
                 },
@@ -1610,6 +1633,9 @@
                 },
                 "FragmentIntervalMS": {
                     "target": "com.amazonaws.iotwireless#FragmentIntervalMS"
+                },
+                "Descriptor": {
+                    "target": "com.amazonaws.iotwireless#FileDescriptor"
                 }
             },
             "traits": {
@@ -1682,7 +1708,7 @@
                 "ClientRequestToken": {
                     "target": "com.amazonaws.iotwireless#ClientRequestToken",
                     "traits": {
-                        "smithy.api#documentation": "<p>Each resource must have a unique client request token. The client token is used to implement\n            idempotency. It ensures that the request completes no more than one time. If you retry a request\n            with the same token and the same parameters, the request will complete successfully. However, if\n            you try to create a new resource using the same token but different parameters, an HTTP 409\n            conflict occurs. If you omit this value, AWS SDKs will automatically generate a unique client request.\n            For more information about idempotency, see <a href=\"https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-idempotency.html\">Ensuring idempotency in Amazon EC2 API requests</a>.</p>",
+                        "smithy.api#documentation": "<p>Each resource must have a unique client request token. The client token is used to\n            implement idempotency. It ensures that the request completes no more than one time. If\n            you retry a request with the same token and the same parameters, the request will\n            complete successfully. However, if you try to create a new resource using the same token\n            but different parameters, an HTTP 409 conflict occurs. If you omit this value, AWS SDKs\n            will automatically generate a unique client request. For more information about\n            idempotency, see <a href=\"https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-idempotency.html\">Ensuring idempotency in Amazon\n                EC2 API requests</a>.</p>",
                         "smithy.api#idempotencyToken": {}
                     }
                 },
@@ -1855,7 +1881,7 @@
                 "Name": {
                     "target": "com.amazonaws.iotwireless#ServiceProfileName",
                     "traits": {
-                        "smithy.api#documentation": "<p>The name of the new resource.</p>"
+                        "smithy.api#documentation": "<p>The name of the new resource.</p>\n         <note>\n            <p>The following special characters aren't accepted: <code>&lt;&gt;^#~$</code>\n            </p>\n         </note>"
                     }
                 },
                 "LoRaWAN": {
@@ -1873,7 +1899,7 @@
                 "ClientRequestToken": {
                     "target": "com.amazonaws.iotwireless#ClientRequestToken",
                     "traits": {
-                        "smithy.api#documentation": "<p>Each resource must have a unique client request token. The client token is used to implement\n            idempotency. It ensures that the request completes no more than one time. If you retry a request\n            with the same token and the same parameters, the request will complete successfully. However, if\n            you try to create a new resource using the same token but different parameters, an HTTP 409\n            conflict occurs. If you omit this value, AWS SDKs will automatically generate a unique client request.\n            For more information about idempotency, see <a href=\"https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-idempotency.html\">Ensuring idempotency in Amazon EC2 API requests</a>.</p>",
+                        "smithy.api#documentation": "<p>Each resource must have a unique client request token. The client token is used to\n            implement idempotency. It ensures that the request completes no more than one time. If\n            you retry a request with the same token and the same parameters, the request will\n            complete successfully. However, if you try to create a new resource using the same token\n            but different parameters, an HTTP 409 conflict occurs. If you omit this value, AWS SDKs\n            will automatically generate a unique client request. For more information about\n            idempotency, see <a href=\"https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-idempotency.html\">Ensuring idempotency in Amazon\n                EC2 API requests</a>.</p>",
                         "smithy.api#idempotencyToken": {}
                     }
                 }
@@ -1952,7 +1978,7 @@
                 "Name": {
                     "target": "com.amazonaws.iotwireless#WirelessDeviceName",
                     "traits": {
-                        "smithy.api#documentation": "<p>The name of the new resource.</p>"
+                        "smithy.api#documentation": "<p>The name of the new resource.</p>\n         <note>\n            <p>The following special characters aren't accepted: <code>&lt;&gt;^#~$</code>\n            </p>\n         </note>"
                     }
                 },
                 "Description": {
@@ -1971,7 +1997,7 @@
                 "ClientRequestToken": {
                     "target": "com.amazonaws.iotwireless#ClientRequestToken",
                     "traits": {
-                        "smithy.api#documentation": "<p>Each resource must have a unique client request token. The client token is used to implement\n            idempotency. It ensures that the request completes no more than one time. If you retry a request\n            with the same token and the same parameters, the request will complete successfully. However, if\n            you try to create a new resource using the same token but different parameters, an HTTP 409\n            conflict occurs. If you omit this value, AWS SDKs will automatically generate a unique client request.\n            For more information about idempotency, see <a href=\"https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-idempotency.html\">Ensuring idempotency in Amazon EC2 API requests</a>.</p>",
+                        "smithy.api#documentation": "<p>Each resource must have a unique client request token. The client token is used to\n            implement idempotency. It ensures that the request completes no more than one time. If\n            you retry a request with the same token and the same parameters, the request will\n            complete successfully. However, if you try to create a new resource using the same token\n            but different parameters, an HTTP 409 conflict occurs. If you omit this value, AWS SDKs\n            will automatically generate a unique client request. For more information about\n            idempotency, see <a href=\"https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-idempotency.html\">Ensuring idempotency in Amazon\n                EC2 API requests</a>.</p>",
                         "smithy.api#idempotencyToken": {}
                     }
                 },
@@ -1990,7 +2016,7 @@
                 "Positioning": {
                     "target": "com.amazonaws.iotwireless#PositioningConfigStatus",
                     "traits": {
-                        "smithy.api#documentation": "<p>FPort values for the GNSS, stream, and ClockSync functions of the positioning\n            information.</p>"
+                        "smithy.api#documentation": "<p>The integration status of the Device Location feature for LoRaWAN and Sidewalk devices.</p>"
                     }
                 },
                 "Sidewalk": {
@@ -2050,7 +2076,7 @@
                 }
             ],
             "traits": {
-                "smithy.api#documentation": "<p>Provisions a wireless gateway.</p>\n         <note>\n            <p>When provisioning a wireless gateway, you might run into duplication errors\n            for the following reasons.</p>\n            <ul>\n               <li>\n                  <p>If you specify a <code>GatewayEui</code> value that already exists.</p>\n               </li>\n               <li>\n                  <p>If you used a <code>ClientRequestToken</code> with the same parameters \n                    within the last 10 minutes.</p>\n               </li>\n            </ul>\n            <p>To avoid this error, make sure that you use unique identifiers and parameters\n                for each request within the specified time period.</p>\n         </note>",
+                "smithy.api#documentation": "<p>Provisions a wireless gateway.</p>\n         <note>\n            <p>When provisioning a wireless gateway, you might run into duplication errors for\n                the following reasons.</p>\n            <ul>\n               <li>\n                  <p>If you specify a <code>GatewayEui</code> value that already exists.</p>\n               </li>\n               <li>\n                  <p>If you used a <code>ClientRequestToken</code> with the same parameters\n                        within the last 10 minutes.</p>\n               </li>\n            </ul>\n            <p>To avoid this error, make sure that you use unique identifiers and parameters for\n                each request within the specified time period.</p>\n         </note>",
                 "smithy.api#http": {
                     "method": "POST",
                     "uri": "/wireless-gateways",
@@ -2064,7 +2090,7 @@
                 "Name": {
                     "target": "com.amazonaws.iotwireless#WirelessGatewayName",
                     "traits": {
-                        "smithy.api#documentation": "<p>The name of the new resource.</p>"
+                        "smithy.api#documentation": "<p>The name of the new resource.</p>\n         <note>\n            <p>The following special characters aren't accepted: <code>&lt;&gt;^#~$</code>\n            </p>\n         </note>"
                     }
                 },
                 "Description": {
@@ -2089,7 +2115,7 @@
                 "ClientRequestToken": {
                     "target": "com.amazonaws.iotwireless#ClientRequestToken",
                     "traits": {
-                        "smithy.api#documentation": "<p>Each resource must have a unique client request token. The client token is used to implement\n            idempotency. It ensures that the request completes no more than one time. If you retry a request\n            with the same token and the same parameters, the request will complete successfully. However, if\n            you try to create a new resource using the same token but different parameters, an HTTP 409\n            conflict occurs. If you omit this value, AWS SDKs will automatically generate a unique client request.\n            For more information about idempotency, see <a href=\"https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-idempotency.html\">Ensuring idempotency in Amazon EC2 API requests</a>.</p>",
+                        "smithy.api#documentation": "<p>Each resource must have a unique client request token. The client token is used to\n            implement idempotency. It ensures that the request completes no more than one time. If\n            you retry a request with the same token and the same parameters, the request will\n            complete successfully. However, if you try to create a new resource using the same token\n            but different parameters, an HTTP 409 conflict occurs. If you omit this value, AWS SDKs\n            will automatically generate a unique client request. For more information about\n            idempotency, see <a href=\"https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-idempotency.html\">Ensuring idempotency in Amazon\n                EC2 API requests</a>.</p>",
                         "smithy.api#idempotencyToken": {}
                     }
                 }
@@ -2218,7 +2244,7 @@
                 "ClientRequestToken": {
                     "target": "com.amazonaws.iotwireless#ClientRequestToken",
                     "traits": {
-                        "smithy.api#documentation": "<p>Each resource must have a unique client request token. The client token is used to implement\n            idempotency. It ensures that the request completes no more than one time. If you retry a request\n            with the same token and the same parameters, the request will complete successfully. However, if\n            you try to create a new resource using the same token but different parameters, an HTTP 409\n            conflict occurs. If you omit this value, AWS SDKs will automatically generate a unique client request.\n            For more information about idempotency, see <a href=\"https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-idempotency.html\">Ensuring idempotency in Amazon EC2 API requests</a>.</p>",
+                        "smithy.api#documentation": "<p>Each resource must have a unique client request token. The client token is used to\n            implement idempotency. It ensures that the request completes no more than one time. If\n            you retry a request with the same token and the same parameters, the request will\n            complete successfully. However, if you try to create a new resource using the same token\n            but different parameters, an HTTP 409 conflict occurs. If you omit this value, AWS SDKs\n            will automatically generate a unique client request. For more information about\n            idempotency, see <a href=\"https://docs.aws.amazon.com/ec2/latest/devguide/ec2-api-idempotency.html\">Ensuring idempotency in Amazon\n                EC2 API requests</a>.</p>",
                         "smithy.api#idempotencyToken": {}
                     }
                 },
@@ -2363,6 +2389,20 @@
             "type": "list",
             "member": {
                 "target": "com.amazonaws.iotwireless#DakCertificateMetadata"
+            }
+        },
+        "com.amazonaws.iotwireless#DefaultSessionParametersMulticast": {
+            "type": "structure",
+            "members": {
+                "DlDr": {
+                    "target": "com.amazonaws.iotwireless#DlDr"
+                },
+                "DlFreq": {
+                    "target": "com.amazonaws.iotwireless#DlFreq"
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "<p>The default session parameters for the multicast group.</p>"
             }
         },
         "com.amazonaws.iotwireless#DeleteDestination": {
@@ -2570,7 +2610,7 @@
                 }
             ],
             "traits": {
-                "smithy.api#documentation": "<p>Deletes a multicast group if it is not in use by a fuota task.</p>",
+                "smithy.api#documentation": "<p>Deletes a multicast group if it is not in use by a FUOTA task.</p>",
                 "smithy.api#http": {
                     "method": "DELETE",
                     "uri": "/multicast-groups/{Id}",
@@ -2934,7 +2974,7 @@
                 }
             ],
             "traits": {
-                "smithy.api#documentation": "<p>Deletes a wireless gateway.</p>\n         <note>\n            <p>When deleting a wireless gateway, you might run into duplication errors\n            for the following reasons.</p>\n            <ul>\n               <li>\n                  <p>If you specify a <code>GatewayEui</code> value that already exists.</p>\n               </li>\n               <li>\n                  <p>If you used a <code>ClientRequestToken</code> with the same parameters \n                    within the last 10 minutes.</p>\n               </li>\n            </ul>\n            <p>To avoid this error, make sure that you use unique identifiers and parameters\n                for each request within the specified time period.</p>\n         </note>",
+                "smithy.api#documentation": "<p>Deletes a wireless gateway.</p>\n         <note>\n            <p>When deleting a wireless gateway, you might run into duplication errors for the\n                following reasons.</p>\n            <ul>\n               <li>\n                  <p>If you specify a <code>GatewayEui</code> value that already exists.</p>\n               </li>\n               <li>\n                  <p>If you used a <code>ClientRequestToken</code> with the same parameters\n                        within the last 10 minutes.</p>\n               </li>\n            </ul>\n            <p>To avoid this error, make sure that you use unique identifiers and parameters for\n                each request within the specified time period.</p>\n         </note>",
                 "smithy.api#http": {
                     "method": "DELETE",
                     "uri": "/wireless-gateways/{Id}",
@@ -3552,7 +3592,7 @@
                 }
             ],
             "traits": {
-                "smithy.api#documentation": "<p>Disassociates a multicast group from a fuota task.</p>",
+                "smithy.api#documentation": "<p>Disassociates a multicast group from a FUOTA task.</p>",
                 "smithy.api#http": {
                     "method": "DELETE",
                     "uri": "/fuota-tasks/{Id}/multicast-groups/{MulticastGroupId}",
@@ -4362,6 +4402,17 @@
         "com.amazonaws.iotwireless#FactorySupport": {
             "type": "boolean"
         },
+        "com.amazonaws.iotwireless#FileDescriptor": {
+            "type": "string",
+            "traits": {
+                "smithy.api#documentation": "<p>The descriptor is the metadata about the file that is transferred to the device using\n            FUOTA, such as the software version. It is a binary field encoded in base64.</p>",
+                "smithy.api#length": {
+                    "min": 0,
+                    "max": 332
+                },
+                "smithy.api#pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$"
+            }
+        },
         "com.amazonaws.iotwireless#Fingerprint": {
             "type": "string",
             "traits": {
@@ -4518,6 +4569,49 @@
                 }
             }
         },
+        "com.amazonaws.iotwireless#FuotaTaskEvent": {
+            "type": "enum",
+            "members": {
+                "Fuota": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "Fuota"
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "<p>The event for a log message, if the log message is tied to a FUOTA task.</p>"
+            }
+        },
+        "com.amazonaws.iotwireless#FuotaTaskEventLogOption": {
+            "type": "structure",
+            "members": {
+                "Event": {
+                    "target": "com.amazonaws.iotwireless#FuotaTaskEvent",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "LogLevel": {
+                    "target": "com.amazonaws.iotwireless#LogLevel",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "<p>The log options for a FUOTA task event and can be used to set log levels for a\n            specific FUOTA task event.</p>\n         <p>For a LoRaWAN FUOTA task, the only possible event for a log message is\n                <code>Fuota</code>.</p>"
+            }
+        },
+        "com.amazonaws.iotwireless#FuotaTaskEventLogOptionList": {
+            "type": "list",
+            "member": {
+                "target": "com.amazonaws.iotwireless#FuotaTaskEventLogOption"
+            },
+            "traits": {
+                "smithy.api#documentation": "<p>The list of FUOTA task event log options.</p>"
+            }
+        },
         "com.amazonaws.iotwireless#FuotaTaskId": {
             "type": "string",
             "traits": {
@@ -4535,6 +4629,39 @@
             },
             "traits": {
                 "smithy.api#documentation": "<p>Lists the FUOTA tasks registered to your AWS account.</p>"
+            }
+        },
+        "com.amazonaws.iotwireless#FuotaTaskLogOption": {
+            "type": "structure",
+            "members": {
+                "Type": {
+                    "target": "com.amazonaws.iotwireless#FuotaTaskType",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The FUOTA task type.</p>",
+                        "smithy.api#required": {}
+                    }
+                },
+                "LogLevel": {
+                    "target": "com.amazonaws.iotwireless#LogLevel",
+                    "traits": {
+                        "smithy.api#required": {}
+                    }
+                },
+                "Events": {
+                    "target": "com.amazonaws.iotwireless#FuotaTaskEventLogOptionList"
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "<p>The log options for FUOTA tasks and can be used to set log levels for a specific type\n            of FUOTA task.</p>"
+            }
+        },
+        "com.amazonaws.iotwireless#FuotaTaskLogOptionList": {
+            "type": "list",
+            "member": {
+                "target": "com.amazonaws.iotwireless#FuotaTaskLogOption"
+            },
+            "traits": {
+                "smithy.api#documentation": "<p>The list of FUOTA task log options.</p>"
             }
         },
         "com.amazonaws.iotwireless#FuotaTaskName": {
@@ -4585,6 +4712,20 @@
                 "smithy.api#documentation": "<p>The status of a FUOTA task.</p>"
             }
         },
+        "com.amazonaws.iotwireless#FuotaTaskType": {
+            "type": "enum",
+            "members": {
+                "LoRaWAN": {
+                    "target": "smithy.api#Unit",
+                    "traits": {
+                        "smithy.api#enumValue": "LoRaWAN"
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "<p>The FUOTA task type.</p>"
+            }
+        },
         "com.amazonaws.iotwireless#GPST": {
             "type": "float"
         },
@@ -4620,6 +4761,18 @@
             },
             "traits": {
                 "smithy.api#documentation": "<p>Gateway list item object that specifies the frequency and list of gateways for which\n            the downlink message should be sent.</p>"
+            }
+        },
+        "com.amazonaws.iotwireless#GatewayListMulticast": {
+            "type": "list",
+            "member": {
+                "target": "com.amazonaws.iotwireless#WirelessGatewayId"
+            },
+            "traits": {
+                "smithy.api#length": {
+                    "min": 0,
+                    "max": 20
+                }
             }
         },
         "com.amazonaws.iotwireless#GatewayMaxEirp": {
@@ -4991,6 +5144,9 @@
                 },
                 "FragmentIntervalMS": {
                     "target": "com.amazonaws.iotwireless#FragmentIntervalMS"
+                },
+                "Descriptor": {
+                    "target": "com.amazonaws.iotwireless#FileDescriptor"
                 }
             },
             "traits": {
@@ -5023,7 +5179,7 @@
                 }
             ],
             "traits": {
-                "smithy.api#documentation": "<p>Returns current default log levels or log levels by resource types. Based on resource\n            types, log levels can be for wireless device log options or wireless gateway log\n            options.</p>",
+                "smithy.api#documentation": "<p>Returns current default log levels or log levels by resource types. Based on the\n            resource type, log levels can be returned for wireless device, wireless gateway, or\n            FUOTA task log options.</p>",
                 "smithy.api#http": {
                     "method": "GET",
                     "uri": "/log-levels",
@@ -5049,6 +5205,9 @@
                 },
                 "WirelessDeviceLogOptions": {
                     "target": "com.amazonaws.iotwireless#WirelessDeviceLogOptionList"
+                },
+                "FuotaTaskLogOptions": {
+                    "target": "com.amazonaws.iotwireless#FuotaTaskLogOptionList"
                 }
             },
             "traits": {
@@ -5511,7 +5670,7 @@
                 "smithy.api#deprecated": {
                     "message": "This operation is no longer supported."
                 },
-                "smithy.api#documentation": "<p>Get the position information for a given resource.</p>\n         <important>\n            <p>This action is no longer supported. Calls to retrieve the position information\n                should use the <a href=\"https://docs.aws.amazon.com/iot-wireless/2020-11-22/apireference/API_GetResourcePosition.html\">GetResourcePosition</a> API operation instead.</p>\n         </important>",
+                "smithy.api#documentation": "<p>Get the position information for a given resource.</p>\n         <important>\n            <p>This action is no longer supported. Calls to retrieve the position information\n                should use the <a href=\"https://docs.aws.amazon.com/iot-wireless/latest/apireference/API_GetResourcePosition.html\">GetResourcePosition</a> API operation instead.</p>\n         </important>",
                 "smithy.api#http": {
                     "method": "GET",
                     "uri": "/positions/{ResourceIdentifier}",
@@ -5548,7 +5707,7 @@
                 "smithy.api#deprecated": {
                     "message": "This operation is no longer supported."
                 },
-                "smithy.api#documentation": "<p>Get position configuration for a given resource.</p>\n         <important>\n            <p>This action is no longer supported. Calls to retrieve the position configuration\n                should use the <a href=\"https://docs.aws.amazon.com/iot-wireless/2020-11-22/apireference/API_GetResourcePosition.html\">GetResourcePosition</a> API operation instead.</p>\n         </important>",
+                "smithy.api#documentation": "<p>Get position configuration for a given resource.</p>\n         <important>\n            <p>This action is no longer supported. Calls to retrieve the position configuration\n                should use the <a href=\"https://docs.aws.amazon.com/iot-wireless/latest/apireference/API_GetResourcePosition.html\">GetResourcePosition</a> API operation instead.</p>\n         </important>",
                 "smithy.api#http": {
                     "method": "GET",
                     "uri": "/position-configurations/{ResourceIdentifier}",
@@ -5664,13 +5823,25 @@
                 "Gnss": {
                     "target": "com.amazonaws.iotwireless#Gnss",
                     "traits": {
-                        "smithy.api#documentation": "<p>Retrieves an estimated device position by resolving the global navigation satellite\n            system (GNSS) scan data. The position is resolved using the GNSS solver powered by LoRa\n            Cloud.</p>"
+                        "smithy.api#documentation": "<p>Retrieves an estimated device position by resolving the global navigation satellite\n            system (GNSS) scan data. The position is resolved using the GNSS solver powered by LoRa\n            Cloud. This field is mutually exclusive with the GnssMultiFrame field.</p>"
+                    }
+                },
+                "GnssMultiFrame": {
+                    "target": "com.amazonaws.iotwireless#GnssMultiFrame",
+                    "traits": {
+                        "smithy.api#documentation": "<p>Retrieves an estimated device position by resolving multiple global navigation\n            satellite system (GNSS) scan captures. The position is resolved using the multi-frame\n            GNSS solver powered by LoRa Cloud. This field is mutually exclusive with the Gnss\n            field.</p>"
                     }
                 },
                 "Timestamp": {
                     "target": "com.amazonaws.iotwireless#CreationDate",
                     "traits": {
                         "smithy.api#documentation": "<p>Optional information that specifies the time when the position information will be\n            resolved. It uses the Unix timestamp format. If not specified, the time at which the\n            request was received will be used.</p>"
+                    }
+                },
+                "AdvancedConfiguration": {
+                    "target": "com.amazonaws.iotwireless#AdvancedConfiguration",
+                    "traits": {
+                        "smithy.api#documentation": "<p>Optional configuration for customizing position measurement data.</p>"
                     }
                 }
             },
@@ -5896,7 +6067,7 @@
                 }
             ],
             "traits": {
-                "smithy.api#documentation": "<p>Fetches the log-level override, if any, for a given resource-ID and resource-type. It\n            can be used for a wireless device or a wireless gateway.</p>",
+                "smithy.api#documentation": "<p>Fetches the log-level override, if any, for a given resource ID and resource\n            type..</p>",
                 "smithy.api#http": {
                     "method": "GET",
                     "uri": "/log-levels/{ResourceIdentifier}",
@@ -5917,7 +6088,7 @@
                 "ResourceType": {
                     "target": "com.amazonaws.iotwireless#ResourceType",
                     "traits": {
-                        "smithy.api#documentation": "<p>The type of the resource, which can be <code>WirelessDevice</code> or\n                <code>WirelessGateway</code>.</p>",
+                        "smithy.api#documentation": "<p>The type of resource, which can be <code>WirelessDevice</code>,\n                <code>WirelessGateway</code>, or <code>FuotaTask</code>.</p>",
                         "smithy.api#httpQuery": "resourceType",
                         "smithy.api#required": {}
                     }
@@ -6048,7 +6219,7 @@
                 "ServiceType": {
                     "target": "com.amazonaws.iotwireless#WirelessGatewayServiceType",
                     "traits": {
-                        "smithy.api#documentation": "<p>The service type for which to get endpoint information about. Can be <code>CUPS</code>\n            for the Configuration and Update Server endpoint, or <code>LNS</code> for the LoRaWAN\n            Network Server endpoint or <code>CLAIM</code> for the global endpoint.</p>",
+                        "smithy.api#documentation": "<p>The service type for which to get endpoint information about. Can be <code>CUPS</code>\n            for the Configuration and Update Server endpoint, or <code>LNS</code> for the LoRaWAN\n            Network Server endpoint.</p>",
                         "smithy.api#httpQuery": "serviceType"
                     }
                 }
@@ -6273,6 +6444,12 @@
                         "smithy.api#documentation": "<p>The name of the destination that's assigned to the wireless devices in the import\n            task.</p>"
                     }
                 },
+                "Positioning": {
+                    "target": "com.amazonaws.iotwireless#PositioningConfigStatus",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The integration status of the Device Location feature for LoRaWAN and Sidewalk devices.</p>"
+                    }
+                },
                 "Sidewalk": {
                     "target": "com.amazonaws.iotwireless#SidewalkGetStartImportInfo",
                     "traits": {
@@ -6416,7 +6593,7 @@
                 "Positioning": {
                     "target": "com.amazonaws.iotwireless#PositioningConfigStatus",
                     "traits": {
-                        "smithy.api#documentation": "<p>FPort values for the GNSS, stream, and ClockSync functions of the positioning\n            information.</p>"
+                        "smithy.api#documentation": "<p>The integration status of the Device Location feature for LoRaWAN and Sidewalk devices.</p>"
                     }
                 }
             },
@@ -7061,6 +7238,79 @@
             },
             "traits": {
                 "smithy.api#documentation": "<p>Global navigation satellite system (GNSS) object used for positioning.</p>"
+            }
+        },
+        "com.amazonaws.iotwireless#GnssCapture": {
+            "type": "structure",
+            "members": {
+                "Payload": {
+                    "target": "com.amazonaws.iotwireless#GnssNav",
+                    "traits": {
+                        "smithy.api#documentation": "<p>Payload that contains the GNSS scan result, or NAV message, in hexadecimal\n            notation.</p>",
+                        "smithy.api#required": {}
+                    }
+                },
+                "CaptureTime": {
+                    "target": "com.amazonaws.iotwireless#GPST",
+                    "traits": {
+                        "smithy.api#documentation": "<p>Optional parameter that gives an estimate of the time when the GNSS scan information\n            is taken, in seconds GPS time (GPST). If capture time is not specified, the local server\n            time is used.</p>"
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "<p>A single GNSS scan capture containing the scan payload and optional capture time.</p>"
+            }
+        },
+        "com.amazonaws.iotwireless#GnssCaptures": {
+            "type": "list",
+            "member": {
+                "target": "com.amazonaws.iotwireless#GnssCapture"
+            },
+            "traits": {
+                "smithy.api#length": {
+                    "min": 2,
+                    "max": 32
+                }
+            }
+        },
+        "com.amazonaws.iotwireless#GnssMultiFrame": {
+            "type": "structure",
+            "members": {
+                "Captures": {
+                    "target": "com.amazonaws.iotwireless#GnssCaptures",
+                    "traits": {
+                        "smithy.api#documentation": "<p>List of GNSS scan captures. Each capture contains a payload from a single GNSS scan.\n            The number of captures must be 2, 4, 8, 16, or 32.</p>",
+                        "smithy.api#required": {}
+                    }
+                },
+                "CaptureTimeAccuracy": {
+                    "target": "com.amazonaws.iotwireless#CaptureTimeAccuracy",
+                    "traits": {
+                        "smithy.api#documentation": "<p>Optional value that gives the capture time estimate accuracy, in seconds. If capture\n            time accuracy is not specified, default value of 300 is used.</p>"
+                    }
+                },
+                "AssistPosition": {
+                    "target": "com.amazonaws.iotwireless#AssistPosition",
+                    "traits": {
+                        "smithy.api#documentation": "<p>Optional assistance position information, specified using latitude and longitude\n            values in degrees. The coordinates are inside the WGS84 reference frame.</p>"
+                    }
+                },
+                "AssistAltitude": {
+                    "target": "com.amazonaws.iotwireless#Coordinate",
+                    "traits": {
+                        "smithy.api#documentation": "<p>Optional assistance altitude, which is the altitude of the device at capture time,\n            specified in meters above the WGS84 reference ellipsoid. This parameter is required\n            when Use2DSolver is enabled.</p>"
+                    }
+                },
+                "Use2DSolver": {
+                    "target": "com.amazonaws.iotwireless#Use2DSolver",
+                    "traits": {
+                        "smithy.api#default": false,
+                        "smithy.api#documentation": "<p>Optional parameter that forces 2D solve, which modifies the positioning algorithm to a\n            2D solution problem. When this parameter is specified, the assistance altitude should\n            have an accuracy of at least 10 meters.</p>"
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "<p>Global navigation satellite system (GNSS) multi-frame object used for positioning.\n            Contains multiple GNSS scan captures that are combined by the solver.</p>"
             }
         },
         "com.amazonaws.iotwireless#GnssNav": {
@@ -7786,6 +8036,18 @@
                         "smithy.api#documentation": "<p>The name of the Sidewalk destination that describes the IoT rule to route messages\n            received from devices in an import task that are onboarded to AWS IoT Wireless.</p>"
                     }
                 },
+                "Positioning": {
+                    "target": "com.amazonaws.iotwireless#PositioningConfigStatus",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The integration status of the Device Location feature for Sidewalk devices.</p>"
+                    }
+                },
+                "Sidewalk": {
+                    "target": "com.amazonaws.iotwireless#SidewalkListDevicesForImportInfo",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The Sidewalk object containing Sidewalk-related device information.</p>"
+                    }
+                },
                 "ImportedWirelessDeviceList": {
                     "target": "com.amazonaws.iotwireless#ImportedWirelessDeviceList",
                     "traits": {
@@ -8015,7 +8277,7 @@
                 }
             ],
             "traits": {
-                "smithy.api#documentation": "<p>List all multicast groups associated with a fuota task.</p>",
+                "smithy.api#documentation": "<p>List all multicast groups associated with a FUOTA task.</p>",
                 "smithy.api#http": {
                     "method": "GET",
                     "uri": "/fuota-tasks/{Id}/multicast-groups",
@@ -8291,7 +8553,7 @@
                 "smithy.api#deprecated": {
                     "message": "This operation is no longer supported."
                 },
-                "smithy.api#documentation": "<p>List position configurations for a given resource, such as positioning solvers.</p>\n         <important>\n            <p>This action is no longer supported. Calls to retrieve position information should\n                use the <a href=\"https://docs.aws.amazon.com/iot-wireless/2020-11-22/apireference/API_GetResourcePosition.html\">GetResourcePosition</a> API operation instead.</p>\n         </important>",
+                "smithy.api#documentation": "<p>List position configurations for a given resource, such as positioning solvers.</p>\n         <important>\n            <p>This action is no longer supported. Calls to retrieve position information should\n                use the <a href=\"https://docs.aws.amazon.com/iot-wireless/latest/apireference/API_GetResourcePosition.html\">GetResourcePosition</a> API operation instead.</p>\n         </important>",
                 "smithy.api#http": {
                     "method": "GET",
                     "uri": "/position-configurations",
@@ -8628,7 +8890,7 @@
                 }
             ],
             "traits": {
-                "smithy.api#documentation": "<p>List wireless devices that have been added to an import task.</p>",
+                "smithy.api#documentation": "<p>List of import tasks and summary information of onboarding status of devices in each\n            import task.</p>",
                 "smithy.api#http": {
                     "method": "GET",
                     "uri": "/wireless_device_import_tasks",
@@ -8735,7 +8997,7 @@
                 "DestinationName": {
                     "target": "com.amazonaws.iotwireless#DestinationName",
                     "traits": {
-                        "smithy.api#documentation": "<p>A filter to list only the wireless devices that use this destination.</p>",
+                        "smithy.api#documentation": "<p>A filter to list only the wireless devices that use as uplink destination.</p>",
                         "smithy.api#httpQuery": "destinationName"
                     }
                 },
@@ -9477,6 +9739,30 @@
                     "traits": {
                         "smithy.api#documentation": "<p>The MinGwDiversity value.</p>"
                     }
+                },
+                "TxPowerIndexMin": {
+                    "target": "com.amazonaws.iotwireless#TxPowerIndexMin",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The Transmit Power Index minimum value.</p>\n         <p>Default: <code>0</code>\n         </p>"
+                    }
+                },
+                "TxPowerIndexMax": {
+                    "target": "com.amazonaws.iotwireless#TxPowerIndexMax",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The Transmit Power Index maximum value.</p>\n         <p>Default: <code>15</code>\n         </p>"
+                    }
+                },
+                "NbTransMin": {
+                    "target": "com.amazonaws.iotwireless#NbTransMin",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The minimum number of transmissions.</p>\n         <p>Default: <code>0</code>\n         </p>"
+                    }
+                },
+                "NbTransMax": {
+                    "target": "com.amazonaws.iotwireless#NbTransMax",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The maximum number of transmissions.</p>\n         <p>Default: <code>3</code>\n         </p>"
+                    }
                 }
             },
             "traits": {
@@ -9533,6 +9819,15 @@
                 },
                 "DlClass": {
                     "target": "com.amazonaws.iotwireless#DlClass"
+                },
+                "ParticipatingGateways": {
+                    "target": "com.amazonaws.iotwireless#ParticipatingGatewaysMulticast"
+                },
+                "DefaultSessionParameters": {
+                    "target": "com.amazonaws.iotwireless#DefaultSessionParametersMulticast",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The default session parameters for the multicast group.</p>"
+                    }
                 }
             },
             "traits": {
@@ -9553,6 +9848,15 @@
                 },
                 "NumberOfDevicesInGroup": {
                     "target": "com.amazonaws.iotwireless#NumberOfDevicesInGroup"
+                },
+                "ParticipatingGateways": {
+                    "target": "com.amazonaws.iotwireless#ParticipatingGatewaysMulticast"
+                },
+                "DefaultSessionParameters": {
+                    "target": "com.amazonaws.iotwireless#DefaultSessionParametersMulticast",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The default session parameters for the multicast group.</p>"
+                    }
                 }
             },
             "traits": {
@@ -9694,6 +9998,30 @@
                     "traits": {
                         "smithy.api#default": false,
                         "smithy.api#documentation": "<p>The RAAllowed value that describes whether roaming activation is allowed.</p>"
+                    }
+                },
+                "TxPowerIndexMin": {
+                    "target": "com.amazonaws.iotwireless#TxPowerIndexMin",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The Transmit Power Index minimum.</p>\n         <p>Default: <code>0</code>\n         </p>"
+                    }
+                },
+                "TxPowerIndexMax": {
+                    "target": "com.amazonaws.iotwireless#TxPowerIndexMax",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The Transmit Power Index maximum.</p>\n         <p>Default: <code>15</code>\n         </p>"
+                    }
+                },
+                "NbTransMin": {
+                    "target": "com.amazonaws.iotwireless#NbTransMin",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The minimum number of transmissions.</p>\n         <p>Default: <code>0</code>\n         </p>"
+                    }
+                },
+                "NbTransMax": {
+                    "target": "com.amazonaws.iotwireless#NbTransMax",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The maximum number of transmissions.</p>\n         <p>Default: <code>3</code>\n         </p>"
                     }
                 }
             },
@@ -9894,8 +10222,9 @@
                 "EutranCid": {
                     "target": "com.amazonaws.iotwireless#EutranCid",
                     "traits": {
-                        "smithy.api#documentation": "<p>E-UTRAN (Evolved Universal Terrestrial Radio Access Network) cell global identifier\n            (EUTRANCID).</p>",
-                        "smithy.api#required": {}
+                        "smithy.api#addedDefault": {},
+                        "smithy.api#default": 0,
+                        "smithy.api#documentation": "<p>E-UTRAN (Evolved Universal Terrestrial Radio Access Network) cell global identifier\n            (EUTRANCID).</p>"
                     }
                 },
                 "Rsrp": {
@@ -10625,6 +10954,24 @@
                 "smithy.api#default": false
             }
         },
+        "com.amazonaws.iotwireless#NbTransMax": {
+            "type": "integer",
+            "traits": {
+                "smithy.api#range": {
+                    "min": 0,
+                    "max": 15
+                }
+            }
+        },
+        "com.amazonaws.iotwireless#NbTransMin": {
+            "type": "integer",
+            "traits": {
+                "smithy.api#range": {
+                    "min": 0,
+                    "max": 15
+                }
+            }
+        },
         "com.amazonaws.iotwireless#NetId": {
             "type": "string",
             "traits": {
@@ -10901,6 +11248,26 @@
             },
             "traits": {
                 "smithy.api#documentation": "<p>Specify the list of gateways to which you want to send downlink data traffic when the\n            wireless device is running in class B or class C mode.</p>"
+            }
+        },
+        "com.amazonaws.iotwireless#ParticipatingGatewaysMulticast": {
+            "type": "structure",
+            "members": {
+                "GatewayList": {
+                    "target": "com.amazonaws.iotwireless#GatewayListMulticast",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The list of gateways that you want to use for sending the multicast downlink message.\n            Each downlink message will be sent to all the gateways in the list in the order that you\n            provided. If the gateway list is empty, then AWS IoT Core for LoRaWAN chooses the\n            gateways that were most recently used by the devices to send an uplink message.</p>"
+                    }
+                },
+                "TransmissionInterval": {
+                    "target": "com.amazonaws.iotwireless#TransmissionIntervalMulticast",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The duration of time in milliseconds for which AWS IoT Core for LoRaWAN will wait\n            before transmitting the multicast payload to the next gateway in the list.</p>"
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "<p>Specify the list of gateways to which you want to send the multicast downlink\n            messages. The multicast message will be sent to each gateway in the list, with the\n            transmission interval as the time interval between each message.</p>"
             }
         },
         "com.amazonaws.iotwireless#PartnerAccountArn": {
@@ -11281,7 +11648,7 @@
                 "smithy.api#deprecated": {
                     "message": "This operation is no longer supported."
                 },
-                "smithy.api#documentation": "<p>Put position configuration for a given resource.</p>\n         <important>\n            <p>This action is no longer supported. Calls to update the position configuration\n                should use the <a href=\"https://docs.aws.amazon.com/iot-wireless/2020-11-22/apireference/API_UpdateResourcePosition.html\">UpdateResourcePosition</a> API operation instead.</p>\n         </important>",
+                "smithy.api#documentation": "<p>Put position configuration for a given resource.</p>\n         <important>\n            <p>This action is no longer supported. Calls to update the position configuration\n                should use the <a href=\"https://docs.aws.amazon.com/iot-wireless/latest/apireference/API_UpdateResourcePosition.html\">UpdateResourcePosition</a> API operation instead.</p>\n         </important>",
                 "smithy.api#http": {
                     "method": "PUT",
                     "uri": "/position-configurations/{ResourceIdentifier}",
@@ -11364,7 +11731,7 @@
                 }
             ],
             "traits": {
-                "smithy.api#documentation": "<p>Sets the log-level override for a resource-ID and resource-type. This option can be\n            specified for a wireless gateway or a wireless device. A limit of 200 log level override\n            can be set per account.</p>",
+                "smithy.api#documentation": "<p>Sets the log-level override for a resource ID and resource type. A limit of 200 log\n            level override can be set per account.</p>",
                 "smithy.api#http": {
                     "method": "PUT",
                     "uri": "/log-levels/{ResourceIdentifier}",
@@ -11385,7 +11752,7 @@
                 "ResourceType": {
                     "target": "com.amazonaws.iotwireless#ResourceType",
                     "traits": {
-                        "smithy.api#documentation": "<p>The type of the resource, which can be <code>WirelessDevice</code> or\n                <code>WirelessGateway</code>.</p>",
+                        "smithy.api#documentation": "<p>The type of resource, which can be <code>WirelessDevice</code>,\n                <code>WirelessGateway</code>, or <code>FuotaTask</code>.</p>",
                         "smithy.api#httpQuery": "resourceType",
                         "smithy.api#required": {}
                     }
@@ -11529,7 +11896,7 @@
                 }
             ],
             "traits": {
-                "smithy.api#documentation": "<p>Removes the log-level overrides for all resources; both wireless devices and wireless\n            gateways.</p>",
+                "smithy.api#documentation": "<p>Removes the log-level overrides for all resources; wireless devices, wireless\n            gateways, and FUOTA tasks.</p>",
                 "smithy.api#http": {
                     "method": "DELETE",
                     "uri": "/log-levels",
@@ -11577,7 +11944,7 @@
                 }
             ],
             "traits": {
-                "smithy.api#documentation": "<p>Removes the log-level override, if any, for a specific resource-ID and resource-type.\n            It can be used for a wireless device or a wireless gateway.</p>",
+                "smithy.api#documentation": "<p>Removes the log-level override, if any, for a specific resource ID and resource type.\n            It can be used for a wireless device, a wireless gateway, or a FUOTA task.</p>",
                 "smithy.api#http": {
                     "method": "DELETE",
                     "uri": "/log-levels/{ResourceIdentifier}",
@@ -11598,7 +11965,7 @@
                 "ResourceType": {
                     "target": "com.amazonaws.iotwireless#ResourceType",
                     "traits": {
-                        "smithy.api#documentation": "<p>The type of the resource, which can be <code>WirelessDevice</code> or\n                <code>WirelessGateway</code>.</p>",
+                        "smithy.api#documentation": "<p>The type of resource, which can be <code>WirelessDevice</code>,\n                <code>WirelessGateway</code>, or <code>FuotaTask</code>.</p>",
                         "smithy.api#httpQuery": "resourceType",
                         "smithy.api#required": {}
                     }
@@ -11621,7 +11988,7 @@
         "com.amazonaws.iotwireless#ResourceIdentifier": {
             "type": "string",
             "traits": {
-                "smithy.api#documentation": "<p>The identifier of the resource. For a Wireless Device, it is the wireless device ID.\n            For a wireless gateway, it is the wireless gateway ID.</p>",
+                "smithy.api#documentation": "<p>The unique identifier of the resource, which can be the wireless gateway ID, the\n            wireless device ID, or the FUOTA task ID.</p>",
                 "smithy.api#length": {
                     "min": 0,
                     "max": 256
@@ -12077,7 +12444,7 @@
         "com.amazonaws.iotwireless#SessionTimeout": {
             "type": "integer",
             "traits": {
-                "smithy.api#documentation": "<p>How long before a multicast group session is to timeout.</p>",
+                "smithy.api#documentation": "<p>How long before a multicast group session is to timeout.</p>\n         <note>\n            <p>We recommend that you provide a timeout value that is a power-of-two (such as 64,\n                128, 256). If a non-power-of-two value is provided, it will automatically be rounded\n                up to the next supported power-of-two within the allowed range.</p>\n         </note>",
                 "smithy.api#range": {
                     "min": 60,
                     "max": 172800
@@ -12151,6 +12518,18 @@
                     "traits": {
                         "smithy.api#documentation": "<p>The ID of the Sidewalk device profile.</p>"
                     }
+                },
+                "Positioning": {
+                    "target": "com.amazonaws.iotwireless#SidewalkPositioning",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The Positioning object of the Sidewalk device.</p>"
+                    }
+                },
+                "SidewalkManufacturingSn": {
+                    "target": "com.amazonaws.iotwireless#SidewalkManufacturingSn",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The Sidewalk manufacturing serial number.</p>"
+                    }
                 }
             },
             "traits": {
@@ -12203,6 +12582,12 @@
                     "target": "com.amazonaws.iotwireless#WirelessDeviceSidewalkStatus",
                     "traits": {
                         "smithy.api#documentation": "<p>The Sidewalk device status, such as provisioned or registered.</p>"
+                    }
+                },
+                "Positioning": {
+                    "target": "com.amazonaws.iotwireless#SidewalkPositioning",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The Positioning object of the Sidewalk device.</p>"
                     }
                 }
             },
@@ -12296,6 +12681,12 @@
                     "traits": {
                         "smithy.api#documentation": "<p>The IAM role that allows AWS IoT Wireless to access the CSV file in the S3\n            bucket.</p>"
                     }
+                },
+                "Positioning": {
+                    "target": "com.amazonaws.iotwireless#SidewalkPositioning",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The Positioning object of the Sidewalk device.</p>"
+                    }
                 }
             },
             "traits": {
@@ -12350,10 +12741,30 @@
                     "traits": {
                         "smithy.api#documentation": "<p>The status of the Sidewalk devices, such as provisioned or registered.</p>"
                     }
+                },
+                "Positioning": {
+                    "target": "com.amazonaws.iotwireless#SidewalkPositioning",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The Positioning object of the Sidewalk device.</p>"
+                    }
                 }
             },
             "traits": {
                 "smithy.api#documentation": "<p>Sidewalk object used by list functions.</p>"
+            }
+        },
+        "com.amazonaws.iotwireless#SidewalkListDevicesForImportInfo": {
+            "type": "structure",
+            "members": {
+                "Positioning": {
+                    "target": "com.amazonaws.iotwireless#SidewalkPositioning",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The Positioning object of the Sidewalk device.</p>"
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "<p>The Sidewalk-related object containing positioning information used to configure Sidewalk devices during import.</p>"
             }
         },
         "com.amazonaws.iotwireless#SidewalkManufacturingSn": {
@@ -12363,6 +12774,20 @@
                     "min": 0,
                     "max": 64
                 }
+            }
+        },
+        "com.amazonaws.iotwireless#SidewalkPositioning": {
+            "type": "structure",
+            "members": {
+                "DestinationName": {
+                    "target": "com.amazonaws.iotwireless#DestinationName",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The location destination name of the Sidewalk device.</p>"
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "<p>The Positioning object of the Sidewalk device.</p>"
             }
         },
         "com.amazonaws.iotwireless#SidewalkResourceTypeEventConfiguration": {
@@ -12410,6 +12835,12 @@
                     "traits": {
                         "smithy.api#documentation": "<p>The Sidewalk manufacturing serial number (SMSN) of the device added to the import\n            task.</p>"
                     }
+                },
+                "Positioning": {
+                    "target": "com.amazonaws.iotwireless#SidewalkPositioning",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The Positioning object of the Sidewalk device.</p>"
+                    }
                 }
             },
             "traits": {
@@ -12429,6 +12860,12 @@
                     "target": "com.amazonaws.iotwireless#Role",
                     "traits": {
                         "smithy.api#documentation": "<p>The IAM role that allows AWS IoT Wireless to access the CSV file in the S3\n            bucket.</p>"
+                    }
+                },
+                "Positioning": {
+                    "target": "com.amazonaws.iotwireless#SidewalkPositioning",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The Positioning object of the Sidewalk device.</p>"
                     }
                 }
             },
@@ -12462,6 +12899,20 @@
             },
             "traits": {
                 "smithy.api#documentation": "<p>Sidewalk object information for updating an import task.</p>"
+            }
+        },
+        "com.amazonaws.iotwireless#SidewalkUpdateWirelessDevice": {
+            "type": "structure",
+            "members": {
+                "Positioning": {
+                    "target": "com.amazonaws.iotwireless#SidewalkPositioning",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The Positioning object of the Sidewalk device.</p>"
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "<p>Sidewalk object for updating a wireless device.</p>"
             }
         },
         "com.amazonaws.iotwireless#SigningAlg": {
@@ -12797,6 +13248,12 @@
                 "Tags": {
                     "target": "com.amazonaws.iotwireless#TagList"
                 },
+                "Positioning": {
+                    "target": "com.amazonaws.iotwireless#PositioningConfigStatus",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The integration status of the Device Location feature for Sidewalk devices.</p>"
+                    }
+                },
                 "Sidewalk": {
                     "target": "com.amazonaws.iotwireless#SidewalkSingleStartImportInfo",
                     "traits": {
@@ -12891,6 +13348,12 @@
                 },
                 "Tags": {
                     "target": "com.amazonaws.iotwireless#TagList"
+                },
+                "Positioning": {
+                    "target": "com.amazonaws.iotwireless#PositioningConfigStatus",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The integration status of the Device Location feature for Sidewalk devices.</p>"
+                    }
                 },
                 "Sidewalk": {
                     "target": "com.amazonaws.iotwireless#SidewalkStartImportInfo",
@@ -13678,12 +14141,39 @@
                 }
             }
         },
+        "com.amazonaws.iotwireless#TransmissionIntervalMulticast": {
+            "type": "integer",
+            "traits": {
+                "smithy.api#range": {
+                    "min": 0,
+                    "max": 60000
+                }
+            }
+        },
         "com.amazonaws.iotwireless#TransmitMode": {
             "type": "integer",
             "traits": {
                 "smithy.api#range": {
                     "min": 0,
                     "max": 1
+                }
+            }
+        },
+        "com.amazonaws.iotwireless#TxPowerIndexMax": {
+            "type": "integer",
+            "traits": {
+                "smithy.api#range": {
+                    "min": 0,
+                    "max": 15
+                }
+            }
+        },
+        "com.amazonaws.iotwireless#TxPowerIndexMin": {
+            "type": "integer",
+            "traits": {
+                "smithy.api#range": {
+                    "min": 0,
+                    "max": 15
                 }
             }
         },
@@ -14081,6 +14571,9 @@
                 },
                 "FragmentIntervalMS": {
                     "target": "com.amazonaws.iotwireless#FragmentIntervalMS"
+                },
+                "Descriptor": {
+                    "target": "com.amazonaws.iotwireless#FileDescriptor"
                 }
             },
             "traits": {
@@ -14123,7 +14616,7 @@
                 }
             ],
             "traits": {
-                "smithy.api#documentation": "<p>Set default log level, or log levels by resource types. This can be for wireless\n            device log options or wireless gateways log options and is used to control the log\n            messages that'll be displayed in CloudWatch.</p>",
+                "smithy.api#documentation": "<p>Set default log level, or log levels by resource types. This can be for wireless\n            device, wireless gateway, or FUOTA task log options, and is used to control the log\n            messages that'll be displayed in CloudWatch.</p>",
                 "smithy.api#http": {
                     "method": "POST",
                     "uri": "/log-levels",
@@ -14136,6 +14629,9 @@
             "members": {
                 "DefaultLogLevel": {
                     "target": "com.amazonaws.iotwireless#LogLevel"
+                },
+                "FuotaTaskLogOptions": {
+                    "target": "com.amazonaws.iotwireless#FuotaTaskLogOptionList"
                 },
                 "WirelessDeviceLogOptions": {
                     "target": "com.amazonaws.iotwireless#WirelessDeviceLogOptionList"
@@ -14478,7 +14974,7 @@
                 "smithy.api#deprecated": {
                     "message": "This operation is no longer supported."
                 },
-                "smithy.api#documentation": "<p>Update the position information of a resource.</p>\n         <important>\n            <p>This action is no longer supported. Calls to update the position information\n                should use the <a href=\"https://docs.aws.amazon.com/iot-wireless/2020-11-22/apireference/API_UpdateResourcePosition.html\">UpdateResourcePosition</a> API operation instead.</p>\n         </important>",
+                "smithy.api#documentation": "<p>Update the position information of a resource.</p>\n         <important>\n            <p>This action is no longer supported. Calls to update the position information\n                should use the <a href=\"https://docs.aws.amazon.com/iot-wireless/latest/apireference/API_UpdateResourcePosition.html\">UpdateResourcePosition</a> API operation instead.</p>\n         </important>",
                 "smithy.api#http": {
                     "method": "PATCH",
                     "uri": "/positions/{ResourceIdentifier}",
@@ -14837,7 +15333,7 @@
                 "Name": {
                     "target": "com.amazonaws.iotwireless#WirelessDeviceName",
                     "traits": {
-                        "smithy.api#documentation": "<p>The new name of the resource.</p>"
+                        "smithy.api#documentation": "<p>The new name of the resource.</p>\n         <note>\n            <p>The following special characters aren't accepted: <code>&lt;&gt;^#~$</code>\n            </p>\n         </note>"
                     }
                 },
                 "Description": {
@@ -14855,7 +15351,13 @@
                 "Positioning": {
                     "target": "com.amazonaws.iotwireless#PositioningConfigStatus",
                     "traits": {
-                        "smithy.api#documentation": "<p>FPort values for the GNSS, stream, and ClockSync functions of the positioning\n            information.</p>"
+                        "smithy.api#documentation": "<p>The integration status of the Device Location feature for LoRaWAN and Sidewalk devices.</p>"
+                    }
+                },
+                "Sidewalk": {
+                    "target": "com.amazonaws.iotwireless#SidewalkUpdateWirelessDevice",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The updated sidewalk properties.</p>"
                     }
                 }
             },
@@ -14918,7 +15420,7 @@
                 "Name": {
                     "target": "com.amazonaws.iotwireless#WirelessGatewayName",
                     "traits": {
-                        "smithy.api#documentation": "<p>The new name of the resource.</p>"
+                        "smithy.api#documentation": "<p>The new name of the resource.</p>\n         <note>\n            <p>The following special characters aren't accepted: <code>&lt;&gt;^#~$</code>\n            </p>\n         </note>"
                     }
                 },
                 "Description": {
@@ -15213,6 +15715,21 @@
                 "target": "com.amazonaws.iotwireless#WiFiAccessPoint"
             }
         },
+        "com.amazonaws.iotwireless#WiFiCellular": {
+            "type": "structure",
+            "members": {
+                "ConfidencePercent": {
+                    "target": "com.amazonaws.iotwireless#ConfidencePercent",
+                    "traits": {
+                        "smithy.api#default": 68,
+                        "smithy.api#documentation": "<p>The confidence level for WiFi and cellular position estimates, expressed as a\n            percentage. This value determines the size of the confidence area or uncertainty\n            radius for the estimated position. A higher confidence level produces a larger uncertainty radius, while a lower\n            confidence level produces a smaller, more precise radius.</p>\n         <p>Valid range: 50 to 99 inclusive. If not specified, the default value of 68 is\n            used, which corresponds to approximately one standard deviation of the normal\n            distribution.</p>"
+                    }
+                }
+            },
+            "traits": {
+                "smithy.api#documentation": "<p>Configuration for WiFi and cellular location payloads. Contains the confidence\n            level that determines the size of the uncertainty radius in the position estimate.</p>"
+            }
+        },
         "com.amazonaws.iotwireless#WirelessDeviceArn": {
             "type": "string"
         },
@@ -15361,6 +15878,12 @@
                     "target": "com.amazonaws.iotwireless#DestinationName",
                     "traits": {
                         "smithy.api#documentation": "<p>The name of the Sidewalk destination that that describes the IoT rule to route\n            messages from the device in the import task that will be onboarded to AWS IoT\n            Wireless</p>"
+                    }
+                },
+                "Positioning": {
+                    "target": "com.amazonaws.iotwireless#PositioningConfigStatus",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The integration status of the Device Location feature for Sidewalk devices.</p>"
                     }
                 },
                 "Sidewalk": {
@@ -15567,6 +16090,12 @@
                 },
                 "McGroupId": {
                     "target": "com.amazonaws.iotwireless#McGroupId"
+                },
+                "Positioning": {
+                    "target": "com.amazonaws.iotwireless#PositioningConfigStatus",
+                    "traits": {
+                        "smithy.api#documentation": "<p>The integration status of the Device Location feature for LoRaWAN and Amazon Sidewalk enabled devices.</p>"
+                    }
                 }
             },
             "traits": {
@@ -16262,8 +16791,196 @@
                     "name": "iotwireless"
                 },
                 "aws.protocols#restJson1": {},
-                "smithy.api#documentation": "<p>AWS IoT Wireless provides bi-directional communication between internet-connected\n            wireless devices and the AWS Cloud. To onboard both LoRaWAN and Sidewalk devices to AWS\n            IoT, use the IoT Wireless API. These wireless devices use the Low Power Wide Area\n            Networking (LPWAN) communication protocol to communicate with AWS IoT.</p>\n         <p>Using the API, you can perform create, read, update, and delete operations for your\n            wireless devices, gateways, destinations, and profiles. After onboarding your devices,\n            you can use the API operations to set log levels and monitor your devices with\n            CloudWatch.</p>\n         <p>You can also use the API operations to create multicast groups and schedule a\n            multicast session for sending a downlink message to devices in the group. By using\n            Firmware Updates Over-The-Air (FUOTA) API operations, you can create a FUOTA task and\n            schedule a session to update the firmware of individual devices or an entire group of\n            devices in a multicast group.</p>\n         <p>To connect to the AWS IoT Wireless Service, use the Service endpoints as described in\n                <a href=\"https://docs.aws.amazon.com/general/latest/gr/iot-lorawan.html#iot-wireless_region\">IoT Wireless Service\n                endpoints</a> in the <i>AWS General Reference</i>.</p>",
+                "smithy.api#documentation": "<p>AWS IoT Wireless provides bi-directional communication between internet-connected\n            wireless devices and the AWS Cloud. To onboard both <a href=\"https://docs.aws.amazon.com/iot-wireless/latest/developerguide/iot-lorawan.html\">LoRaWAN</a> and <a href=\"https://docs.aws.amazon.com/iot-wireless/latest/developerguide/iot-sidewalk.html\">Sidewalk</a> devices to AWS IoT, use the IoT Wireless API. These wireless\n            devices use the Low Power Wide Area Networking (LPWAN) communication protocol to\n            communicate with AWS IoT. </p>\n         <p>Using the API, you can perform create, read, update, and delete operations for your\n            wireless devices, gateways, destinations, and profiles. After onboarding your devices,\n            you can use the API operations to set log levels and monitor your devices with\n            CloudWatch.</p>\n         <p>You can also use the API operations to create multicast groups and schedule a\n            multicast session for sending a downlink message to devices in the group. By using\n            Firmware Updates Over-The-Air (FUOTA) API operations, you can create a FUOTA task and\n            schedule a session to update the firmware of individual devices or an entire group of\n            devices in a multicast group.</p>\n         <p>To connect to the AWS IoT Wireless Service, use the Service endpoints as described in\n            <a href=\"https://docs.aws.amazon.com/general/latest/gr/iot-lorawan.html#iot-wireless_region\">IoT\n            Wireless Service endpoints</a>. You can use both IPv4 and IPv6 protocols to connect\n            to the endpoints and send requests to the AWS IoT Wireless service. For more information,\n            see <a href=\"https://docs.aws.amazon.com/iot-wireless/latest/developerguide/wireless-ipv6-access.html\">Using\n\t\t\tIPv6 with AWS IoT Wireless</a>.</p>",
                 "smithy.api#title": "AWS IoT Wireless",
+                "smithy.rules#endpointBdd": {
+                    "version": "1.1",
+                    "parameters": {
+                        "Region": {
+                            "builtIn": "AWS::Region",
+                            "required": false,
+                            "documentation": "The AWS region used to dispatch the request.",
+                            "type": "string"
+                        },
+                        "UseDualStack": {
+                            "builtIn": "AWS::UseDualStack",
+                            "required": true,
+                            "default": false,
+                            "documentation": "When true, use the dual-stack endpoint. If the configured endpoint does not support dual-stack, dispatching the request MAY return an error.",
+                            "type": "boolean"
+                        },
+                        "UseFIPS": {
+                            "builtIn": "AWS::UseFIPS",
+                            "required": true,
+                            "default": false,
+                            "documentation": "When true, send this request to the FIPS-compliant regional endpoint. If the configured endpoint does not have a FIPS compliant endpoint, dispatching the request will return an error.",
+                            "type": "boolean"
+                        },
+                        "Endpoint": {
+                            "builtIn": "SDK::Endpoint",
+                            "required": false,
+                            "documentation": "Override the endpoint used to send this request",
+                            "type": "string"
+                        }
+                    },
+                    "conditions": [
+                        {
+                            "fn": "isSet",
+                            "argv": [
+                                {
+                                    "ref": "Endpoint"
+                                }
+                            ]
+                        },
+                        {
+                            "fn": "isSet",
+                            "argv": [
+                                {
+                                    "ref": "Region"
+                                }
+                            ]
+                        },
+                        {
+                            "fn": "aws.partition",
+                            "argv": [
+                                {
+                                    "ref": "Region"
+                                }
+                            ],
+                            "assign": "PartitionResult"
+                        },
+                        {
+                            "fn": "booleanEquals",
+                            "argv": [
+                                {
+                                    "ref": "UseFIPS"
+                                },
+                                true
+                            ]
+                        },
+                        {
+                            "fn": "booleanEquals",
+                            "argv": [
+                                {
+                                    "ref": "UseDualStack"
+                                },
+                                true
+                            ]
+                        },
+                        {
+                            "fn": "booleanEquals",
+                            "argv": [
+                                {
+                                    "fn": "getAttr",
+                                    "argv": [
+                                        {
+                                            "ref": "PartitionResult"
+                                        },
+                                        "supportsDualStack"
+                                    ]
+                                },
+                                true
+                            ]
+                        },
+                        {
+                            "fn": "booleanEquals",
+                            "argv": [
+                                {
+                                    "fn": "getAttr",
+                                    "argv": [
+                                        {
+                                            "ref": "PartitionResult"
+                                        },
+                                        "supportsFIPS"
+                                    ]
+                                },
+                                true
+                            ]
+                        }
+                    ],
+                    "results": [
+                        {
+                            "conditions": [],
+                            "error": "Invalid Configuration: FIPS and custom endpoint are not supported",
+                            "type": "error"
+                        },
+                        {
+                            "conditions": [],
+                            "error": "Invalid Configuration: Dualstack and custom endpoint are not supported",
+                            "type": "error"
+                        },
+                        {
+                            "conditions": [],
+                            "endpoint": {
+                                "url": {
+                                    "ref": "Endpoint"
+                                },
+                                "properties": {},
+                                "headers": {}
+                            },
+                            "type": "endpoint"
+                        },
+                        {
+                            "conditions": [],
+                            "endpoint": {
+                                "url": "https://api.iotwireless-fips.{Region}.{PartitionResult#dualStackDnsSuffix}",
+                                "properties": {},
+                                "headers": {}
+                            },
+                            "type": "endpoint"
+                        },
+                        {
+                            "conditions": [],
+                            "error": "FIPS and DualStack are enabled, but this partition does not support one or both",
+                            "type": "error"
+                        },
+                        {
+                            "conditions": [],
+                            "endpoint": {
+                                "url": "https://api.iotwireless-fips.{Region}.{PartitionResult#dnsSuffix}",
+                                "properties": {},
+                                "headers": {}
+                            },
+                            "type": "endpoint"
+                        },
+                        {
+                            "conditions": [],
+                            "error": "FIPS is enabled but this partition does not support FIPS",
+                            "type": "error"
+                        },
+                        {
+                            "conditions": [],
+                            "endpoint": {
+                                "url": "https://api.iotwireless.{Region}.{PartitionResult#dualStackDnsSuffix}",
+                                "properties": {},
+                                "headers": {}
+                            },
+                            "type": "endpoint"
+                        },
+                        {
+                            "conditions": [],
+                            "error": "DualStack is enabled but this partition does not support DualStack",
+                            "type": "error"
+                        },
+                        {
+                            "conditions": [],
+                            "endpoint": {
+                                "url": "https://api.iotwireless.{Region}.{PartitionResult#dnsSuffix}",
+                                "properties": {},
+                                "headers": {}
+                            },
+                            "type": "endpoint"
+                        },
+                        {
+                            "conditions": [],
+                            "error": "Invalid Configuration: Missing Region",
+                            "type": "error"
+                        }
+                    ],
+                    "root": 2,
+                    "nodeCount": 13,
+                    "nodes": "/////wAAAAH/////AAAAAAAAAAwAAAADAAAAAQAAAAQF9eELAAAAAgAAAAUF9eELAAAAAwAAAAgAAAAGAAAABAAAAAcF9eEKAAAABQX14QgF9eEJAAAABAAAAAoAAAAJAAAABgX14QYF9eEHAAAABQAAAAsF9eEFAAAABgX14QQF9eEFAAAAAwX14QEAAAANAAAABAX14QIF9eED"
+                },
                 "smithy.rules#endpointRuleSet": {
                     "version": "1.0",
                     "parameters": {
@@ -16271,27 +16988,27 @@
                             "builtIn": "AWS::Region",
                             "required": false,
                             "documentation": "The AWS region used to dispatch the request.",
-                            "type": "String"
+                            "type": "string"
                         },
                         "UseDualStack": {
                             "builtIn": "AWS::UseDualStack",
                             "required": true,
                             "default": false,
                             "documentation": "When true, use the dual-stack endpoint. If the configured endpoint does not support dual-stack, dispatching the request MAY return an error.",
-                            "type": "Boolean"
+                            "type": "boolean"
                         },
                         "UseFIPS": {
                             "builtIn": "AWS::UseFIPS",
                             "required": true,
                             "default": false,
                             "documentation": "When true, send this request to the FIPS-compliant regional endpoint. If the configured endpoint does not have a FIPS compliant endpoint, dispatching the request will return an error.",
-                            "type": "Boolean"
+                            "type": "boolean"
                         },
                         "Endpoint": {
                             "builtIn": "SDK::Endpoint",
                             "required": false,
                             "documentation": "Override the endpoint used to send this request",
-                            "type": "String"
+                            "type": "string"
                         }
                     },
                     "rules": [
@@ -16789,17 +17506,6 @@
                             }
                         },
                         {
-                            "documentation": "For region us-iso-east-1 with FIPS enabled and DualStack enabled",
-                            "expect": {
-                                "error": "FIPS and DualStack are enabled, but this partition does not support one or both"
-                            },
-                            "params": {
-                                "Region": "us-iso-east-1",
-                                "UseFIPS": true,
-                                "UseDualStack": true
-                            }
-                        },
-                        {
                             "documentation": "For region us-iso-east-1 with FIPS enabled and DualStack disabled",
                             "expect": {
                                 "endpoint": {
@@ -16810,17 +17516,6 @@
                                 "Region": "us-iso-east-1",
                                 "UseFIPS": true,
                                 "UseDualStack": false
-                            }
-                        },
-                        {
-                            "documentation": "For region us-iso-east-1 with FIPS disabled and DualStack enabled",
-                            "expect": {
-                                "error": "DualStack is enabled but this partition does not support DualStack"
-                            },
-                            "params": {
-                                "Region": "us-iso-east-1",
-                                "UseFIPS": false,
-                                "UseDualStack": true
                             }
                         },
                         {
@@ -16837,17 +17532,6 @@
                             }
                         },
                         {
-                            "documentation": "For region us-isob-east-1 with FIPS enabled and DualStack enabled",
-                            "expect": {
-                                "error": "FIPS and DualStack are enabled, but this partition does not support one or both"
-                            },
-                            "params": {
-                                "Region": "us-isob-east-1",
-                                "UseFIPS": true,
-                                "UseDualStack": true
-                            }
-                        },
-                        {
                             "documentation": "For region us-isob-east-1 with FIPS enabled and DualStack disabled",
                             "expect": {
                                 "endpoint": {
@@ -16858,17 +17542,6 @@
                                 "Region": "us-isob-east-1",
                                 "UseFIPS": true,
                                 "UseDualStack": false
-                            }
-                        },
-                        {
-                            "documentation": "For region us-isob-east-1 with FIPS disabled and DualStack enabled",
-                            "expect": {
-                                "error": "DualStack is enabled but this partition does not support DualStack"
-                            },
-                            "params": {
-                                "Region": "us-isob-east-1",
-                                "UseFIPS": false,
-                                "UseDualStack": true
                             }
                         },
                         {

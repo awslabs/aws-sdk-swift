@@ -21,15 +21,16 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
+@_spi(SmithyReadWrite) import struct SmithyReadWrite.ReadingClosureBox
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.WritingClosureBox
 
 /// You don't have sufficient access to perform this action.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -39,15 +40,58 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
+    }
+}
+
+extension GeoPlacesClientTypes {
+
+    public enum AccessPointType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case delivery
+        case emergency
+        case entrance
+        case loading
+        case other
+        case parking
+        case taxi
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AccessPointType] {
+            return [
+                .delivery,
+                .emergency,
+                .entrance,
+                .loading,
+                .other,
+                .parking,
+                .taxi
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .delivery: return "Delivery"
+            case .emergency: return "Emergency"
+            case .entrance: return "Entrance"
+            case .loading: return "Loading"
+            case .other: return "Other"
+            case .parking: return "Parking"
+            case .taxi: return "Taxi"
+            case let .sdkUnknown(s): return s
+            }
+        }
     }
 }
 
@@ -55,21 +99,32 @@ extension GeoPlacesClientTypes {
 
     /// Position of the access point represented by longitude and latitude for a vehicle.
     public struct AccessPoint: Swift.Sendable {
-        /// The position, in longitude and latitude.
+        /// A short textual description of the access point, such as "North Entrance".
+        public var label: Swift.String?
+        /// The position in World Geodetic System (WGS 84) format: [longitude, latitude].
         public var position: [Swift.Double]?
+        /// Set to true for the primary access position when the place has more than one access point.
+        public var primary: Swift.Bool?
+        /// The type of access point, indicating its intended use. Only applies to results of type place.
+        public var type: GeoPlacesClientTypes.AccessPointType?
 
         public init(
-            position: [Swift.Double]? = nil
-        )
-        {
+            label: Swift.String? = nil,
+            position: [Swift.Double]? = nil,
+            primary: Swift.Bool? = nil,
+            type: GeoPlacesClientTypes.AccessPointType? = nil
+        ) {
+            self.label = label
             self.position = position
+            self.primary = primary
+            self.type = type
         }
     }
 }
 
 extension GeoPlacesClientTypes.AccessPoint: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "AccessPoint(position: \"CONTENT_REDACTED\")"}
+        "AccessPoint(type: \(Swift.String(describing: type)), label: \"CONTENT_REDACTED\", position: \"CONTENT_REDACTED\", primary: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoPlacesClientTypes {
@@ -92,14 +147,18 @@ extension GeoPlacesClientTypes {
             localizedName: Swift.String? = nil,
             name: Swift.String? = nil,
             primary: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.id = id
             self.localizedName = localizedName
             self.name = name
             self.primary = primary
         }
     }
+}
+
+extension GeoPlacesClientTypes.Category: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "Category(id: \"CONTENT_REDACTED\", localizedName: \"CONTENT_REDACTED\", name: \"CONTENT_REDACTED\", primary: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoPlacesClientTypes {
@@ -114,12 +173,16 @@ extension GeoPlacesClientTypes {
         public init(
             categories: [GeoPlacesClientTypes.Category]? = nil,
             restricted: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.categories = categories
             self.restricted = restricted
         }
     }
+}
+
+extension GeoPlacesClientTypes.AccessRestriction: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "AccessRestriction(categories: \(Swift.String(describing: categories)), restricted: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoPlacesClientTypes {
@@ -137,8 +200,7 @@ extension GeoPlacesClientTypes {
             code2: Swift.String? = nil,
             code3: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.code2 = code2
             self.code3 = code3
             self.name = name
@@ -146,11 +208,16 @@ extension GeoPlacesClientTypes {
     }
 }
 
+extension GeoPlacesClientTypes.Country: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "Country(code2: \"CONTENT_REDACTED\", code3: \"CONTENT_REDACTED\", name: \"CONTENT_REDACTED\")"}
+}
+
 extension GeoPlacesClientTypes {
 
     /// The region or state results should be to be present in. Example: North Rhine-Westphalia.
     public struct Region: Swift.Sendable {
-        /// Abbreviated code for a the state, province or region of the country. Example: BC.
+        /// Abbreviated code for a the state, province or region of the country. Not available in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers. Example: BC.
         public var code: Swift.String?
         /// Name for a the state, province, or region of the country. Example: British Columbia.
         public var name: Swift.String?
@@ -158,12 +225,41 @@ extension GeoPlacesClientTypes {
         public init(
             code: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.code = code
             self.name = name
         }
     }
+}
+
+extension GeoPlacesClientTypes.Region: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "Region(code: \"CONTENT_REDACTED\", name: \"CONTENT_REDACTED\")"}
+}
+
+extension GeoPlacesClientTypes {
+
+    /// Components that correspond to secondary identifiers on an address. The only component type supported currently is Unit.
+    public struct SecondaryAddressComponent: Swift.Sendable {
+        /// The designator of the secondary address component. Example: Apt.
+        public var designator: Swift.String?
+        /// Number that uniquely identifies a secondary address.
+        /// This member is required.
+        public var number: Swift.String?
+
+        public init(
+            designator: Swift.String? = nil,
+            number: Swift.String? = nil
+        ) {
+            self.designator = designator
+            self.number = number
+        }
+    }
+}
+
+extension GeoPlacesClientTypes.SecondaryAddressComponent: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "SecondaryAddressComponent(designator: \"CONTENT_REDACTED\", number: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoPlacesClientTypes {
@@ -199,21 +295,21 @@ extension GeoPlacesClientTypes {
 
     /// Components of a street.
     public struct StreetComponents: Swift.Sendable {
-        /// Base name part of the street name. Example: Younge from the “Younge street".
+        /// Base name part of the street name. Example: Younge from the "Younge street".
         public var baseName: Swift.String?
         /// Indicates the official directional identifiers assigned to highways.
         public var direction: Swift.String?
-        /// A [BCP 47](https://en.wikipedia.org/wiki/IETF_language_tag) compliant language codes for the results to be rendered in. If there is no data for the result in the requested language, data will be returned in the default language for the entry.
+        /// A [BCP 47](https://www.iana.org/assignments/language-subtag-registry/language-subtag-registry) compliant language codes for the results to be rendered in. If there is no data for the result in the requested language, data will be returned in the default language for the entry.
         public var language: Swift.String?
         /// A prefix is a directional identifier that precedes, but is not included in, the base name of a road. Example: E for East.
         public var `prefix`: Swift.String?
         /// A suffix is a directional identifier that follows, but is not included in, the base name of a road. Example W for West.
         public var suffix: Swift.String?
-        /// Street type part of the street name. Example: “avenue".
+        /// Street type part of the street name. Example: "avenue".
         public var type: Swift.String?
         /// Defines if the street type is before or after the base name.
         public var typePlacement: GeoPlacesClientTypes.TypePlacement?
-        /// What character(s) separates the string from its type.
+        /// Defines a separator character such as "" or " " between the base name and type.
         public var typeSeparator: Swift.String?
 
         public init(
@@ -225,8 +321,7 @@ extension GeoPlacesClientTypes {
             type: Swift.String? = nil,
             typePlacement: GeoPlacesClientTypes.TypePlacement? = nil,
             typeSeparator: Swift.String? = nil
-        )
-        {
+        ) {
             self.baseName = baseName
             self.direction = direction
             self.language = language
@@ -239,11 +334,16 @@ extension GeoPlacesClientTypes {
     }
 }
 
+extension GeoPlacesClientTypes.StreetComponents: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "StreetComponents(language: \(Swift.String(describing: language)), typePlacement: \(Swift.String(describing: typePlacement)), typeSeparator: \(Swift.String(describing: typeSeparator)), prefix: \"CONTENT_REDACTED\", baseName: \"CONTENT_REDACTED\", direction: \"CONTENT_REDACTED\", suffix: \"CONTENT_REDACTED\", type: \"CONTENT_REDACTED\")"}
+}
+
 extension GeoPlacesClientTypes {
 
     /// The sub-region.
     public struct SubRegion: Swift.Sendable {
-        /// Abbreviated code for the county or sub-region.
+        /// Abbreviated code for the county or sub-region. Not available in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
         public var code: Swift.String?
         /// Name for the county or sub-region.
         public var name: Swift.String?
@@ -251,12 +351,16 @@ extension GeoPlacesClientTypes {
         public init(
             code: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.code = code
             self.name = name
         }
     }
+}
+
+extension GeoPlacesClientTypes.SubRegion: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "SubRegion(code: \"CONTENT_REDACTED\", name: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoPlacesClientTypes {
@@ -265,29 +369,31 @@ extension GeoPlacesClientTypes {
     public struct Address: Swift.Sendable {
         /// The number that identifies an address within a street.
         public var addressNumber: Swift.String?
-        /// Name of the block. Example: Sunny Mansion 203 block: 2 Chome
+        /// Name of the block. Not available in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers. Example: Sunny Mansion 203 block: 2 Chome
         public var block: Swift.String?
-        /// The name of the building at the address.
+        /// The name of the building at the address. Not available in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
         public var building: Swift.String?
         /// The country component of the address.
         public var country: GeoPlacesClientTypes.Country?
         /// The district or division of a locality associated with this address.
         public var district: Swift.String?
-        /// Name of the streets in the intersection. Example: ["Friedrichstraße","Unter den Linden"]
+        /// Name of the streets in the intersection. Not available in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers. Example: ["Friedrichstraße","Unter den Linden"]
         public var intersection: [Swift.String]?
         /// Assembled address value built out of the address components, according to the regional postal rules. This is the correctly formatted address.
         public var label: Swift.String?
-        /// The locality or city of the address. Example: Vancouver.
+        /// The city or locality of the address. Example: Vancouver.
         public var locality: Swift.String?
-        /// An alphanumeric string included in a postal address to facilitate mail sorting, such as post code, postcode, or ZIP code, for which the result should posses.
+        /// An alphanumeric string included in a postal address to facilitate mail sorting, such as post code, postcode, or ZIP code, for which the result should possess.
         public var postalCode: Swift.String?
         /// The region or state results should be present in. Example: North Rhine-Westphalia.
         public var region: GeoPlacesClientTypes.Region?
+        /// Components that correspond to secondary identifiers on an Address. Secondary address components include information such as Suite or Unit Number, Building, or Floor. Not available in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers. Coverage for Address.SecondaryAddressComponents is available in the following countries: AUS, CAN, NZL, USA, PRI
+        public var secondaryAddressComponents: [GeoPlacesClientTypes.SecondaryAddressComponent]?
         /// The name of the street results should be present in.
         public var street: Swift.String?
-        /// Components of the street. Example: Younge from the "Younge street".
+        /// Components of the street. Not available in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers. Example: Yonge from "Yonge street".
         public var streetComponents: [GeoPlacesClientTypes.StreetComponents]?
-        /// Name of sub-block. Example: Sunny Mansion 203 sub-block: 4
+        /// Name of sub-block. Not available in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers. Example: Sunny Mansion 203 sub-block: 4
         public var subBlock: Swift.String?
         /// A subdivision of a district. Example: Minden-Lübbecke.
         public var subDistrict: Swift.String?
@@ -305,13 +411,13 @@ extension GeoPlacesClientTypes {
             locality: Swift.String? = nil,
             postalCode: Swift.String? = nil,
             region: GeoPlacesClientTypes.Region? = nil,
+            secondaryAddressComponents: [GeoPlacesClientTypes.SecondaryAddressComponent]? = nil,
             street: Swift.String? = nil,
             streetComponents: [GeoPlacesClientTypes.StreetComponents]? = nil,
             subBlock: Swift.String? = nil,
             subDistrict: Swift.String? = nil,
             subRegion: GeoPlacesClientTypes.SubRegion? = nil
-        )
-        {
+        ) {
             self.addressNumber = addressNumber
             self.block = block
             self.building = building
@@ -322,11 +428,32 @@ extension GeoPlacesClientTypes {
             self.locality = locality
             self.postalCode = postalCode
             self.region = region
+            self.secondaryAddressComponents = secondaryAddressComponents
             self.street = street
             self.streetComponents = streetComponents
             self.subBlock = subBlock
             self.subDistrict = subDistrict
             self.subRegion = subRegion
+        }
+    }
+}
+
+extension GeoPlacesClientTypes.Address: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "Address(country: \(Swift.String(describing: country)), intersection: \(Swift.String(describing: intersection)), region: \(Swift.String(describing: region)), secondaryAddressComponents: \(Swift.String(describing: secondaryAddressComponents)), streetComponents: \(Swift.String(describing: streetComponents)), subRegion: \(Swift.String(describing: subRegion)), addressNumber: \"CONTENT_REDACTED\", block: \"CONTENT_REDACTED\", building: \"CONTENT_REDACTED\", district: \"CONTENT_REDACTED\", label: \"CONTENT_REDACTED\", locality: \"CONTENT_REDACTED\", postalCode: \"CONTENT_REDACTED\", street: \"CONTENT_REDACTED\", subBlock: \"CONTENT_REDACTED\", subDistrict: \"CONTENT_REDACTED\")"}
+}
+
+extension GeoPlacesClientTypes {
+
+    /// Match score for a secondary address component in the result.
+    public struct SecondaryAddressComponentMatchScore: Swift.Sendable {
+        /// Match score for the secondary address number.
+        public var number: Swift.Double
+
+        public init(
+            number: Swift.Double = 0.0
+        ) {
+            self.number = number
         }
     }
 }
@@ -349,10 +476,12 @@ extension GeoPlacesClientTypes {
         public var intersection: [Swift.Double]?
         /// The city or locality results should be present in. Example: Vancouver.
         public var locality: Swift.Double
-        /// An alphanumeric string included in a postal address to facilitate mail sorting, such as post code, postcode, or ZIP code, for which the result should posses.
+        /// An alphanumeric string included in a postal address to facilitate mail sorting, such as post code, postcode, or ZIP code, for which the result should possess.
         public var postalCode: Swift.Double
         /// The region or state results should be to be present in. Example: North Rhine-Westphalia.
         public var region: Swift.Double
+        /// Match scores for the secondary address components in the result. Coverage for this functionality is available in the following countries: AUS, AUT, BRA, CAN, ESP, FRA, GBR, IDN, IND, NZL, TUR, TWN, USA.
+        public var secondaryAddressComponents: [GeoPlacesClientTypes.SecondaryAddressComponentMatchScore]?
         /// Name of sub-block. Example: Sunny Mansion 203 sub-block: 4
         public var subBlock: Swift.Double
         /// A subdivision of a district. Example: Minden-Lübbecke
@@ -370,11 +499,11 @@ extension GeoPlacesClientTypes {
             locality: Swift.Double = 0.0,
             postalCode: Swift.Double = 0.0,
             region: Swift.Double = 0.0,
+            secondaryAddressComponents: [GeoPlacesClientTypes.SecondaryAddressComponentMatchScore]? = nil,
             subBlock: Swift.Double = 0.0,
             subDistrict: Swift.Double = 0.0,
             subRegion: Swift.Double = 0.0
-        )
-        {
+        ) {
             self.addressNumber = addressNumber
             self.block = block
             self.building = building
@@ -384,6 +513,7 @@ extension GeoPlacesClientTypes {
             self.locality = locality
             self.postalCode = postalCode
             self.region = region
+            self.secondaryAddressComponents = secondaryAddressComponents
             self.subBlock = subBlock
             self.subDistrict = subDistrict
             self.subRegion = subRegion
@@ -395,7 +525,7 @@ extension GeoPlacesClientTypes {
 
     /// How to pronounce the various components of the address or place.
     public struct PhonemeTranscription: Swift.Sendable {
-        /// A list of [BCP 47](https://en.wikipedia.org/wiki/IETF_language_tag) compliant language codes for the results to be rendered in. If there is no data for the result in the requested language, data will be returned in the default language for the entry.
+        /// A list of [BCP 47](https://www.iana.org/assignments/language-subtag-registry/language-subtag-registry) compliant language codes for the results to be rendered in. If there is no data for the result in the requested language, data will be returned in the default language for the entry.
         public var language: Swift.String?
         /// Boolean which indicates if it the preferred pronunciation.
         public var preferred: Swift.Bool?
@@ -406,13 +536,17 @@ extension GeoPlacesClientTypes {
             language: Swift.String? = nil,
             preferred: Swift.Bool? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.language = language
             self.preferred = preferred
             self.value = value
         }
     }
+}
+
+extension GeoPlacesClientTypes.PhonemeTranscription: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "PhonemeTranscription(language: \(Swift.String(describing: language)), preferred: \"CONTENT_REDACTED\", value: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoPlacesClientTypes {
@@ -448,8 +582,7 @@ extension GeoPlacesClientTypes {
             subBlock: [GeoPlacesClientTypes.PhonemeTranscription]? = nil,
             subDistrict: [GeoPlacesClientTypes.PhonemeTranscription]? = nil,
             subRegion: [GeoPlacesClientTypes.PhonemeTranscription]? = nil
-        )
-        {
+        ) {
             self.block = block
             self.country = country
             self.district = district
@@ -463,10 +596,173 @@ extension GeoPlacesClientTypes {
     }
 }
 
-/// The request processing has failed because of an unknown error, exception or failure.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+extension GeoPlacesClientTypes {
 
-    public struct Properties {
+    public enum AddressTranslationComponent: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case district
+        case locality
+        case region
+        case subRegion
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AddressTranslationComponent] {
+            return [
+                .district,
+                .locality,
+                .region,
+                .subRegion
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .district: return "District"
+            case .locality: return "Locality"
+            case .region: return "Region"
+            case .subRegion: return "SubRegion"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GeoPlacesClientTypes {
+
+    public enum TranslationNameType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case abbreviation
+        case areaCode
+        case baseName
+        case exonym
+        case shortened
+        case synonym
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [TranslationNameType] {
+            return [
+                .abbreviation,
+                .areaCode,
+                .baseName,
+                .exonym,
+                .shortened,
+                .synonym
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .abbreviation: return "Abbreviation"
+            case .areaCode: return "AreaCode"
+            case .baseName: return "BaseName"
+            case .exonym: return "Exonym"
+            case .shortened: return "Shortened"
+            case .synonym: return "Synonym"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GeoPlacesClientTypes {
+
+    /// A translation or alternative name for an address component.
+    public struct TranslationName: Swift.Sendable {
+        /// A [BCP 47](https://www.iana.org/assignments/language-subtag-registry/language-subtag-registry) compliant language code for the translation name.
+        public var language: Swift.String?
+        /// If true, indicates this is the primary name variant for the given language.
+        public var primary: Swift.Bool?
+        /// If true, indicates this name is a transliterated version rather than a native script translation.
+        public var transliterated: Swift.Bool?
+        /// The type of translation name. Valid values are Abbreviation, AreaCode, BaseName, Exonym, Shortened, and Synonym.
+        /// This member is required.
+        public var type: GeoPlacesClientTypes.TranslationNameType?
+        /// The translated or alternative name value.
+        /// This member is required.
+        public var value: Swift.String?
+
+        public init(
+            language: Swift.String? = nil,
+            primary: Swift.Bool? = nil,
+            transliterated: Swift.Bool? = nil,
+            type: GeoPlacesClientTypes.TranslationNameType? = nil,
+            value: Swift.String? = nil
+        ) {
+            self.language = language
+            self.primary = primary
+            self.transliterated = transliterated
+            self.type = type
+            self.value = value
+        }
+    }
+}
+
+extension GeoPlacesClientTypes.TranslationName: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "TranslationName(language: \(Swift.String(describing: language)), type: \(Swift.String(describing: type)), primary: \"CONTENT_REDACTED\", transliterated: \"CONTENT_REDACTED\", value: \"CONTENT_REDACTED\")"}
+}
+
+extension GeoPlacesClientTypes {
+
+    public enum AdminNamesPreference: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case alternative
+        case primary
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [AdminNamesPreference] {
+            return [
+                .alternative,
+                .primary
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .alternative: return "Alternative"
+            case .primary: return "Primary"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GeoPlacesClientTypes {
+
+    /// The official administrative names for an address component, returned when AddressNamesMode is set to Administrative.
+    public struct AdminNames: Swift.Sendable {
+        /// A list of translation names for the administrative address component, including name variants and translations in available languages.
+        /// This member is required.
+        public var names: [GeoPlacesClientTypes.TranslationName]?
+        /// Indicates the preference level of the administrative name. Valid values are Primary and Alternative.
+        public var preference: GeoPlacesClientTypes.AdminNamesPreference?
+
+        public init(
+            names: [GeoPlacesClientTypes.TranslationName]? = nil,
+            preference: GeoPlacesClientTypes.AdminNamesPreference? = nil
+        ) {
+            self.names = names
+            self.preference = preference
+        }
+    }
+}
+
+/// The request processing has failed because of an unknown error, exception or failure.
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -476,22 +772,21 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The request was denied due to request throttling.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -501,14 +796,13 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -527,8 +821,7 @@ extension GeoPlacesClientTypes {
         public init(
             message: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.message = message
             self.name = name
         }
@@ -538,9 +831,7 @@ extension GeoPlacesClientTypes {
 extension GeoPlacesClientTypes {
 
     public enum ValidationExceptionReason: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        /// The input cannot be parsed. For example a required JSON document, ARN identifier, date value, or numeric field cannot be parsed.
         case cannotParse
-        /// The input is present and parsable, but it is otherwise invalid. For example, a required numeric argument is outside the allowed range.
         case fieldValidationFailed
         /// The required input is missing.
         case missing
@@ -583,9 +874,9 @@ extension GeoPlacesClientTypes {
 }
 
 /// The input fails to satisfy the constraints specified by an AWS service.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// Test stub for FieldList.
         /// This member is required.
         public internal(set) var fieldList: [GeoPlacesClientTypes.ValidationExceptionField]? = nil
@@ -601,16 +892,15 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         fieldList: [GeoPlacesClientTypes.ValidationExceptionField]? = nil,
         message: Swift.String? = nil,
         reason: GeoPlacesClientTypes.ValidationExceptionReason? = nil
-    )
-    {
+    ) {
         self.properties.fieldList = fieldList
         self.properties.message = message
         self.properties.reason = reason
@@ -647,18 +937,17 @@ extension GeoPlacesClientTypes {
 
     /// The Circle that all results must be in.
     public struct FilterCircle: Swift.Sendable {
-        /// The center position, in longitude and latitude, of the FilterCircle.
+        /// The center position in World Geodetic System (WGS 84) format: [longitude, latitude].
         /// This member is required.
         public var center: [Swift.Double]?
-        /// The radius, in meters, of the FilterCircle.
+        /// The radius, in meters, of the FilterCircle. For [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers,ap-southeast-1 and ap-southeast-5 regions support only up to a maximum value of 300,000.
         /// This member is required.
         public var radius: Swift.Int?
 
         public init(
             center: [Swift.Double]? = nil,
-            radius: Swift.Int? = 0
-        )
-        {
+            radius: Swift.Int? = nil
+        ) {
             self.center = center
             self.radius = radius
         }
@@ -674,14 +963,26 @@ extension GeoPlacesClientTypes.FilterCircle: Swift.CustomDebugStringConvertible 
 extension GeoPlacesClientTypes {
 
     public enum AutocompleteFilterPlaceType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case country
+        case interpolatedAddress
+        case intersection
         case locality
+        case pointAddress
         case postalCode
+        case region
+        case street
         case sdkUnknown(Swift.String)
 
         public static var allCases: [AutocompleteFilterPlaceType] {
             return [
+                .country,
+                .interpolatedAddress,
+                .intersection,
                 .locality,
-                .postalCode
+                .pointAddress,
+                .postalCode,
+                .region,
+                .street
             ]
         }
 
@@ -692,8 +993,14 @@ extension GeoPlacesClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .country: return "Country"
+            case .interpolatedAddress: return "InterpolatedAddress"
+            case .intersection: return "Intersection"
             case .locality: return "Locality"
+            case .pointAddress: return "PointAddress"
             case .postalCode: return "PostalCode"
+            case .region: return "Region"
+            case .street: return "Street"
             case let .sdkUnknown(s): return s
             }
         }
@@ -702,7 +1009,7 @@ extension GeoPlacesClientTypes {
 
 extension GeoPlacesClientTypes {
 
-    /// Autocomplete structure which contains a set of inclusion/exclusion properties that results must posses in order to be returned as a result.
+    /// Autocomplete structure which contains a set of inclusion/exclusion properties that results must possess in order to be returned as a result.
     public struct AutocompleteFilter: Swift.Sendable {
         /// The bounding box enclosing the geometric shape (area or line) that an individual result covers. The bounding box formed is defined as a set 4 coordinates: [{westward lng}, {southern lat}, {eastward lng}, {northern lat}]
         public var boundingBox: [Swift.Double]?
@@ -718,8 +1025,7 @@ extension GeoPlacesClientTypes {
             circle: GeoPlacesClientTypes.FilterCircle? = nil,
             includeCountries: [Swift.String]? = nil,
             includePlaceTypes: [GeoPlacesClientTypes.AutocompleteFilterPlaceType]? = nil
-        )
-        {
+        ) {
             self.boundingBox = boundingBox
             self.circle = circle
             self.includeCountries = includeCountries
@@ -730,7 +1036,7 @@ extension GeoPlacesClientTypes {
 
 extension GeoPlacesClientTypes.AutocompleteFilter: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "AutocompleteFilter(includeCountries: \(Swift.String(describing: includeCountries)), includePlaceTypes: \(Swift.String(describing: includePlaceTypes)), boundingBox: \"CONTENT_REDACTED\", circle: \"CONTENT_REDACTED\")"}
+        "AutocompleteFilter(includePlaceTypes: \(Swift.String(describing: includePlaceTypes)), boundingBox: \"CONTENT_REDACTED\", circle: \"CONTENT_REDACTED\", includeCountries: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoPlacesClientTypes {
@@ -763,12 +1069,14 @@ extension GeoPlacesClientTypes {
 extension GeoPlacesClientTypes {
 
     public enum PostalCodeMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case enumerateSpannedDistricts
         case enumerateSpannedLocalities
         case mergeAllSpannedLocalities
         case sdkUnknown(Swift.String)
 
         public static var allCases: [PostalCodeMode] {
             return [
+                .enumerateSpannedDistricts,
                 .enumerateSpannedLocalities,
                 .mergeAllSpannedLocalities
             ]
@@ -781,6 +1089,7 @@ extension GeoPlacesClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .enumerateSpannedDistricts: return "EnumerateSpannedDistricts"
             case .enumerateSpannedLocalities: return "EnumerateSpannedLocalities"
             case .mergeAllSpannedLocalities: return "MergeAllSpannedLocalities"
             case let .sdkUnknown(s): return s
@@ -792,23 +1101,51 @@ extension GeoPlacesClientTypes {
 public struct AutocompleteInput: Swift.Sendable {
     /// A list of optional additional parameters that can be requested for each result.
     public var additionalFeatures: [GeoPlacesClientTypes.AutocompleteAdditionalFeature]?
-    /// The position in longitude and latitude that the results should be close to. Typically, place results returned are ranked higher the closer they are to this position. Stored in [lng, lat] and in the WSG84 format. The fields BiasPosition, FilterBoundingBox, and FilterCircle are mutually exclusive.
+    /// The position in longitude and latitude that the results should be close to. Typically, place results returned are ranked higher the closer they are to this position. Stored in [lng, lat] and in the WGS 84 format. The fields BiasPosition, FilterBoundingBox, and FilterCircle are mutually exclusive.
     public var biasPosition: [Swift.Double]?
-    /// A structure which contains a set of inclusion/exclusion properties that results must posses in order to be returned as a result.
+    /// A structure which contains a set of inclusion/exclusion properties that results must possess in order to be returned as a result.
     public var filter: GeoPlacesClientTypes.AutocompleteFilter?
-    /// Indicates if the results will be stored. Defaults to SingleUse, if left empty.
+    /// Indicates if the query results will be persisted in customer infrastructure. Defaults to SingleUse (not stored). Currently, Autocomplete does not support storage of results.
     public var intendedUse: GeoPlacesClientTypes.AutocompleteIntendedUse?
     /// Optional: The API key to be used for authorization. Either an API key or valid SigV4 signature must be provided when making a request.
     public var key: Swift.String?
-    /// A list of [BCP 47](https://en.wikipedia.org/wiki/IETF_language_tag) compliant language codes for the results to be rendered in. If there is no data for the result in the requested language, data will be returned in the default language for the entry.
+    /// A list of [BCP 47](https://www.iana.org/assignments/language-subtag-registry/language-subtag-registry) compliant language codes for the results to be rendered in. If there is no data for the result in the requested language, data will be returned in the default language for the entry.
     public var language: Swift.String?
-    /// An optional limit for the number of results returned in a single call.
+    /// An optional limit for the number of results returned in a single call. Default value: 5
     public var maxResults: Swift.Int?
-    /// The alpha-2 or alpha-3 character code for the political view of a country. The political view applies to the results of the request to represent unresolved territorial claims through the point of view of the specified country.
+    /// The alpha-2 or alpha-3 character code for the political view of a country. The political view applies to the results of the request to represent unresolved territorial claims through the point of view of the specified country. The following political views are currently supported:
+    ///
+    /// * ARG: Argentina's view on the Southern Patagonian Ice Field and Tierra Del Fuego, including the Falkland Islands, South Georgia, and South Sandwich Islands
+    ///
+    /// * EGY: Egypt's view on Bir Tawil
+    ///
+    /// * IND: India's view on Gilgit-Baltistan
+    ///
+    /// * KEN: Kenya's view on the Ilemi Triangle
+    ///
+    /// * MAR: Morocco's view on Western Sahara
+    ///
+    /// * RUS: Russia's view on Crimea
+    ///
+    /// * SDN: Sudan's view on the Halaib Triangle
+    ///
+    /// * SRB: Serbia's view on Kosovo, Vukovar, and Sarengrad Islands
+    ///
+    /// * SUR: Suriname's view on the Courantyne Headwaters and Lawa Headwaters
+    ///
+    /// * SYR: Syria's view on the Golan Heights
+    ///
+    /// * TUR: Turkey's view on Cyprus and Northern Cyprus
+    ///
+    /// * TZA: Tanzania's view on Lake Malawi
+    ///
+    /// * URY: Uruguay's view on Rincon de Artigas
+    ///
+    /// * VNM: Vietnam's view on the Paracel Islands and Spratly Islands
     public var politicalView: Swift.String?
-    /// The PostalCodeMode affects how postal code results are returned. If a postal code spans multiple localities and this value is empty, partial district or locality information may be returned under a single postal code result entry. If it's populated with the value cityLookup, all cities in that postal code are returned.
+    /// The PostalCodeMode affects how postal code results are returned. If a postal code spans multiple localities and this value is empty, partial district or locality information may be returned under a single postal code result entry. If it's populated with the value EnumerateSpannedLocalities, all cities in that postal code are returned. If it's populated with the value EnumerateSpannedDistricts, all combinations of the postal code with the corresponding district and city names are returned.
     public var postalCodeMode: GeoPlacesClientTypes.PostalCodeMode?
-    /// The free-form text query to match addresses against. This is usually a partially typed address from an end user in an address box or form.
+    /// The free-form text query to match addresses against. This is usually a partially typed address from an end user in an address box or form. The fields QueryText, and QueryID are mutually exclusive.
     /// This member is required.
     public var queryText: Swift.String?
 
@@ -823,8 +1160,7 @@ public struct AutocompleteInput: Swift.Sendable {
         politicalView: Swift.String? = nil,
         postalCodeMode: GeoPlacesClientTypes.PostalCodeMode? = nil,
         queryText: Swift.String? = nil
-    )
-    {
+    ) {
         self.additionalFeatures = additionalFeatures
         self.biasPosition = biasPosition
         self.filter = filter
@@ -840,12 +1176,12 @@ public struct AutocompleteInput: Swift.Sendable {
 
 extension AutocompleteInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "AutocompleteInput(additionalFeatures: \(Swift.String(describing: additionalFeatures)), filter: \(Swift.String(describing: filter)), intendedUse: \(Swift.String(describing: intendedUse)), language: \(Swift.String(describing: language)), maxResults: \(Swift.String(describing: maxResults)), politicalView: \(Swift.String(describing: politicalView)), postalCodeMode: \(Swift.String(describing: postalCodeMode)), biasPosition: \"CONTENT_REDACTED\", key: \"CONTENT_REDACTED\", queryText: \"CONTENT_REDACTED\")"}
+        "AutocompleteInput(additionalFeatures: \(Swift.String(describing: additionalFeatures)), filter: \(Swift.String(describing: filter)), intendedUse: \(Swift.String(describing: intendedUse)), language: \(Swift.String(describing: language)), maxResults: \(Swift.String(describing: maxResults)), postalCodeMode: \(Swift.String(describing: postalCodeMode)), biasPosition: \"CONTENT_REDACTED\", key: \"CONTENT_REDACTED\", politicalView: \"CONTENT_REDACTED\", queryText: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoPlacesClientTypes {
 
-    /// Describes how parts of the result response match the input query.
+    /// Indicates the starting and ending index of the text query that match the found title.
     public struct Highlight: Swift.Sendable {
         /// End index of the highlight.
         public var endIndex: Swift.Int?
@@ -858,13 +1194,17 @@ extension GeoPlacesClientTypes {
             endIndex: Swift.Int? = nil,
             startIndex: Swift.Int? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.endIndex = endIndex
             self.startIndex = startIndex
             self.value = value
         }
     }
+}
+
+extension GeoPlacesClientTypes.Highlight: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "Highlight(endIndex: \(Swift.String(describing: endIndex)), startIndex: \(Swift.String(describing: startIndex)), value: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoPlacesClientTypes {
@@ -879,8 +1219,7 @@ extension GeoPlacesClientTypes {
         public init(
             code: [GeoPlacesClientTypes.Highlight]? = nil,
             name: [GeoPlacesClientTypes.Highlight]? = nil
-        )
-        {
+        ) {
             self.code = code
             self.name = name
         }
@@ -899,8 +1238,7 @@ extension GeoPlacesClientTypes {
         public init(
             code: [GeoPlacesClientTypes.Highlight]? = nil,
             name: [GeoPlacesClientTypes.Highlight]? = nil
-        )
-        {
+        ) {
             self.code = code
             self.name = name
         }
@@ -919,8 +1257,7 @@ extension GeoPlacesClientTypes {
         public init(
             code: [GeoPlacesClientTypes.Highlight]? = nil,
             name: [GeoPlacesClientTypes.Highlight]? = nil
-        )
-        {
+        ) {
             self.code = code
             self.name = name
         }
@@ -947,13 +1284,13 @@ extension GeoPlacesClientTypes {
         public var label: [GeoPlacesClientTypes.Highlight]?
         /// The city or locality results should be present in. Example: Vancouver.
         public var locality: [GeoPlacesClientTypes.Highlight]?
-        /// An alphanumeric string included in a postal address to facilitate mail sorting, such as post code, postcode, or ZIP code for which the result should posses.
+        /// An alphanumeric string included in a postal address to facilitate mail sorting, such as post code, postcode, or ZIP code for which the result should possess.
         public var postalCode: [GeoPlacesClientTypes.Highlight]?
         /// The region or state results should be to be present in. Example: North Rhine-Westphalia.
         public var region: GeoPlacesClientTypes.RegionHighlights?
         /// The name of the street results should be present in.
         public var street: [GeoPlacesClientTypes.Highlight]?
-        /// Name of sub-block. Example Sunny Mansion 203 sub-block: 4
+        /// Name of sub-block. Example: Sunny Mansion 203 sub-block: 4
         public var subBlock: [GeoPlacesClientTypes.Highlight]?
         /// Indicates the starting and ending index of the title in the text query that match the found title.
         public var subDistrict: [GeoPlacesClientTypes.Highlight]?
@@ -975,8 +1312,7 @@ extension GeoPlacesClientTypes {
             subBlock: [GeoPlacesClientTypes.Highlight]? = nil,
             subDistrict: [GeoPlacesClientTypes.Highlight]? = nil,
             subRegion: GeoPlacesClientTypes.SubRegionHighlights? = nil
-        )
-        {
+        ) {
             self.addressNumber = addressNumber
             self.block = block
             self.building = building
@@ -1007,8 +1343,7 @@ extension GeoPlacesClientTypes {
         public init(
             address: GeoPlacesClientTypes.AutocompleteAddressHighlights? = nil,
             title: [GeoPlacesClientTypes.Highlight]? = nil
-        )
-        {
+        ) {
             self.address = address
             self.title = title
         }
@@ -1021,6 +1356,7 @@ extension GeoPlacesClientTypes {
         case block
         case country
         case district
+        case inferredSecondaryAddress
         case interpolatedAddress
         case intersection
         case locality
@@ -1028,6 +1364,7 @@ extension GeoPlacesClientTypes {
         case pointOfInterest
         case postalCode
         case region
+        case secondaryAddress
         case street
         case subBlock
         case subDistrict
@@ -1039,6 +1376,7 @@ extension GeoPlacesClientTypes {
                 .block,
                 .country,
                 .district,
+                .inferredSecondaryAddress,
                 .interpolatedAddress,
                 .intersection,
                 .locality,
@@ -1046,6 +1384,7 @@ extension GeoPlacesClientTypes {
                 .pointOfInterest,
                 .postalCode,
                 .region,
+                .secondaryAddress,
                 .street,
                 .subBlock,
                 .subDistrict,
@@ -1063,6 +1402,7 @@ extension GeoPlacesClientTypes {
             case .block: return "Block"
             case .country: return "Country"
             case .district: return "District"
+            case .inferredSecondaryAddress: return "InferredSecondaryAddress"
             case .interpolatedAddress: return "InterpolatedAddress"
             case .intersection: return "Intersection"
             case .locality: return "Locality"
@@ -1070,6 +1410,7 @@ extension GeoPlacesClientTypes {
             case .pointOfInterest: return "PointOfInterest"
             case .postalCode: return "PostalCode"
             case .region: return "Region"
+            case .secondaryAddress: return "SecondaryAddress"
             case .street: return "Street"
             case .subBlock: return "SubBlock"
             case .subDistrict: return "SubDistrict"
@@ -1088,9 +1429,11 @@ extension GeoPlacesClientTypes {
         public var address: GeoPlacesClientTypes.Address?
         /// The distance in meters between the center of the search area and this result. Useful to evaluate how far away from the original bias position the result is.
         public var distance: Swift.Int
+        /// If true, indicates that the coordinates of the position and access points of the point address are estimated.
+        public var estimatedPointAddress: Swift.Bool?
         /// Indicates the starting and ending index of the place in the text query that match the found title.
         public var highlights: GeoPlacesClientTypes.AutocompleteHighlights?
-        /// A list of [BCP 47](https://en.wikipedia.org/wiki/IETF_language_tag) compliant language codes for the results to be rendered in. If there is no data for the result in the requested language, data will be returned in the default language for the entry.
+        /// A list of [BCP 47](https://www.iana.org/assignments/language-subtag-registry/language-subtag-registry) compliant language codes for the results to be rendered in. If there is no data for the result in the requested language, data will be returned in the default language for the entry.
         public var language: Swift.String?
         /// The PlaceId of the place associated with this result. This can be used to look up additional details about the result via GetPlace.
         /// This member is required.
@@ -1107,16 +1450,17 @@ extension GeoPlacesClientTypes {
         public init(
             address: GeoPlacesClientTypes.Address? = nil,
             distance: Swift.Int = 0,
+            estimatedPointAddress: Swift.Bool? = nil,
             highlights: GeoPlacesClientTypes.AutocompleteHighlights? = nil,
             language: Swift.String? = nil,
             placeId: Swift.String? = nil,
             placeType: GeoPlacesClientTypes.PlaceType? = nil,
             politicalView: Swift.String? = nil,
             title: Swift.String? = nil
-        )
-        {
+        ) {
             self.address = address
             self.distance = distance
+            self.estimatedPointAddress = estimatedPointAddress
             self.highlights = highlights
             self.language = language
             self.placeId = placeId
@@ -1127,8 +1471,13 @@ extension GeoPlacesClientTypes {
     }
 }
 
+extension GeoPlacesClientTypes.AutocompleteResultItem: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "AutocompleteResultItem(address: \(Swift.String(describing: address)), highlights: \(Swift.String(describing: highlights)), language: \(Swift.String(describing: language)), distance: \"CONTENT_REDACTED\", estimatedPointAddress: \"CONTENT_REDACTED\", placeId: \"CONTENT_REDACTED\", placeType: \"CONTENT_REDACTED\", politicalView: \"CONTENT_REDACTED\", title: \"CONTENT_REDACTED\")"}
+}
+
 public struct AutocompleteOutput: Swift.Sendable {
-    /// The pricing bucket for which the query is charged at. For more inforamtion on pricing, please visit [Amazon Location Service Pricing](https://aws.amazon.com/location/pricing/).
+    /// The pricing bucket for which the query is charged at. For more information on pricing, please visit [Amazon Location Service Pricing](https://aws.amazon.com/location/pricing/).
     /// This member is required.
     public var pricingBucket: Swift.String?
     /// List of places or results returned for a query.
@@ -1137,8 +1486,7 @@ public struct AutocompleteOutput: Swift.Sendable {
     public init(
         pricingBucket: Swift.String? = nil,
         resultItems: [GeoPlacesClientTypes.AutocompleteResultItem]? = nil
-    )
-    {
+    ) {
         self.pricingBucket = pricingBucket
         self.resultItems = resultItems
     }
@@ -1156,28 +1504,31 @@ extension GeoPlacesClientTypes {
         public init(
             id: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.id = id
             self.name = name
         }
     }
 }
 
+extension GeoPlacesClientTypes.BusinessChain: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "BusinessChain(id: \"CONTENT_REDACTED\", name: \"CONTENT_REDACTED\")"}
+}
+
 extension GeoPlacesClientTypes {
 
-    /// Indicates how well the input matches the returned element. It is equal to 1 if all input tokens are recognized and matched to the title in the result.
+    /// Indicates how well the returned title and address components matches the input TextQuery. For each component a score is provied with 1 indicating all tokens were matched and 0 indicating no tokens were matched.
     public struct ComponentMatchScores: Swift.Sendable {
         /// The place's address.
         public var address: GeoPlacesClientTypes.AddressComponentMatchScores?
-        /// Indicates the starting and ending index of the title in the text query that match the found title.
+        /// Indicates the match score of the title in the text query that match the found title.
         public var title: Swift.Double
 
         public init(
             address: GeoPlacesClientTypes.AddressComponentMatchScores? = nil,
             title: Swift.Double = 0.0
-        )
-        {
+        ) {
             self.address = address
             self.title = title
         }
@@ -1199,13 +1550,17 @@ extension GeoPlacesClientTypes {
             categories: [GeoPlacesClientTypes.Category]? = nil,
             label: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.categories = categories
             self.label = label
             self.value = value
         }
     }
+}
+
+extension GeoPlacesClientTypes.ContactDetails: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "ContactDetails(categories: \(Swift.String(describing: categories)), label: \"CONTENT_REDACTED\", value: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoPlacesClientTypes {
@@ -1226,14 +1581,43 @@ extension GeoPlacesClientTypes {
             faxes: [GeoPlacesClientTypes.ContactDetails]? = nil,
             phones: [GeoPlacesClientTypes.ContactDetails]? = nil,
             websites: [GeoPlacesClientTypes.ContactDetails]? = nil
-        )
-        {
+        ) {
             self.emails = emails
             self.faxes = faxes
             self.phones = phones
             self.websites = websites
         }
     }
+}
+
+extension GeoPlacesClientTypes {
+
+    /// A reference to a third-party supplier's identifier for a place, enabling correlation of places across external systems.
+    public struct CrossReference: Swift.Sendable {
+        /// The name of the third-party data supplier (for example, Yelp or TripAdvisor).
+        /// This member is required.
+        public var source: Swift.String?
+        /// The list of place category identifiers this supplier reference relates to.
+        public var sourceCategories: [GeoPlacesClientTypes.Category]?
+        /// The place identifier assigned by the third-party supplier.
+        /// This member is required.
+        public var sourcePlaceId: Swift.String?
+
+        public init(
+            source: Swift.String? = nil,
+            sourceCategories: [GeoPlacesClientTypes.Category]? = nil,
+            sourcePlaceId: Swift.String? = nil
+        ) {
+            self.source = source
+            self.sourceCategories = sourceCategories
+            self.sourcePlaceId = sourcePlaceId
+        }
+    }
+}
+
+extension GeoPlacesClientTypes.CrossReference: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CrossReference(sourceCategories: \(Swift.String(describing: sourceCategories)), source: \"CONTENT_REDACTED\", sourcePlaceId: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoPlacesClientTypes {
@@ -1252,8 +1636,7 @@ extension GeoPlacesClientTypes {
             id: Swift.String? = nil,
             localizedName: Swift.String? = nil,
             primary: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.id = id
             self.localizedName = localizedName
             self.primary = primary
@@ -1261,16 +1644,25 @@ extension GeoPlacesClientTypes {
     }
 }
 
+extension GeoPlacesClientTypes.FoodType: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "FoodType(id: \"CONTENT_REDACTED\", localizedName: \"CONTENT_REDACTED\", primary: \"CONTENT_REDACTED\")"}
+}
+
 extension GeoPlacesClientTypes {
 
     public enum GeocodeAdditionalFeature: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case access
+        case intersections
+        case secondaryAddresses
         case timeZone
         case sdkUnknown(Swift.String)
 
         public static var allCases: [GeocodeAdditionalFeature] {
             return [
                 .access,
+                .intersections,
+                .secondaryAddresses,
                 .timeZone
             ]
         }
@@ -1283,6 +1675,8 @@ extension GeoPlacesClientTypes {
         public var rawValue: Swift.String {
             switch self {
             case .access: return "Access"
+            case .intersections: return "Intersections"
+            case .secondaryAddresses: return "SecondaryAddresses"
             case .timeZone: return "TimeZone"
             case let .sdkUnknown(s): return s
             }
@@ -1292,22 +1686,59 @@ extension GeoPlacesClientTypes {
 
 extension GeoPlacesClientTypes {
 
+    public enum GeocodeAddressNamesMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case administrative
+        case matched
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [GeocodeAddressNamesMode] {
+            return [
+                .administrative,
+                .matched
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .administrative: return "Administrative"
+            case .matched: return "Matched"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GeoPlacesClientTypes {
+
     public enum GeocodeFilterPlaceType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case country
         case interpolatedAddress
         case intersection
         case locality
         case pointAddress
+        case pointOfInterest
         case postalCode
+        case region
+        case secondaryAddress
         case street
         case sdkUnknown(Swift.String)
 
         public static var allCases: [GeocodeFilterPlaceType] {
             return [
+                .country,
                 .interpolatedAddress,
                 .intersection,
                 .locality,
                 .pointAddress,
+                .pointOfInterest,
                 .postalCode,
+                .region,
+                .secondaryAddress,
                 .street
             ]
         }
@@ -1319,11 +1750,15 @@ extension GeoPlacesClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .country: return "Country"
             case .interpolatedAddress: return "InterpolatedAddress"
             case .intersection: return "Intersection"
             case .locality: return "Locality"
             case .pointAddress: return "PointAddress"
+            case .pointOfInterest: return "PointOfInterest"
             case .postalCode: return "PostalCode"
+            case .region: return "Region"
+            case .secondaryAddress: return "SecondaryAddress"
             case .street: return "Street"
             case let .sdkUnknown(s): return s
             }
@@ -1333,7 +1768,7 @@ extension GeoPlacesClientTypes {
 
 extension GeoPlacesClientTypes {
 
-    /// Geocode structure which contains a set of inclusion/exclusion properties that results must posses in order to be returned as a result.
+    /// Geocode structure which contains a set of inclusion/exclusion properties that results must possess in order to be returned as a result.
     public struct GeocodeFilter: Swift.Sendable {
         /// A list of countries that all results must be in. Countries are represented by either their alpha-2 or alpha-3 character codes.
         public var includeCountries: [Swift.String]?
@@ -1343,12 +1778,16 @@ extension GeoPlacesClientTypes {
         public init(
             includeCountries: [Swift.String]? = nil,
             includePlaceTypes: [GeoPlacesClientTypes.GeocodeFilterPlaceType]? = nil
-        )
-        {
+        ) {
             self.includeCountries = includeCountries
             self.includePlaceTypes = includePlaceTypes
         }
     }
+}
+
+extension GeoPlacesClientTypes.GeocodeFilter: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "GeocodeFilter(includeCountries: \"CONTENT_REDACTED\", includePlaceTypes: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoPlacesClientTypes {
@@ -1392,9 +1831,9 @@ extension GeoPlacesClientTypes {
         public var country: Swift.String?
         /// The district or division of a city the results should be present in.
         public var district: Swift.String?
-        /// City or locality results should be present in. Example: Vancouver.
+        /// The city or locality results should be present in. Example: Vancouver.
         public var locality: Swift.String?
-        /// An alphanumeric string included in a postal address to facilitate mail sorting, such as post code, postcode, or ZIP code for which the result should posses.
+        /// An alphanumeric string included in a postal address to facilitate mail sorting, such as post code, postcode, or ZIP code for which the result should possess.
         public var postalCode: Swift.String?
         /// The region or state results should be to be present in. Example: North Rhine-Westphalia.
         public var region: Swift.String?
@@ -1412,8 +1851,7 @@ extension GeoPlacesClientTypes {
             region: Swift.String? = nil,
             street: Swift.String? = nil,
             subRegion: Swift.String? = nil
-        )
-        {
+        ) {
             self.addressNumber = addressNumber
             self.country = country
             self.district = district
@@ -1434,20 +1872,26 @@ extension GeoPlacesClientTypes.GeocodeQueryComponents: Swift.CustomDebugStringCo
 public struct GeocodeInput: Swift.Sendable {
     /// A list of optional additional parameters, such as time zone, that can be requested for each result.
     public var additionalFeatures: [GeoPlacesClientTypes.GeocodeAdditionalFeature]?
-    /// The position, in longitude and latitude, that the results should be close to. Typically, place results returned are ranked higher the closer they are to this position. Stored in [lng, lat] and in the WSG84 format. The fields BiasPosition, FilterBoundingBox, and FilterCircle are mutually exclusive.
+    /// Specifies how address names are returned. If not set, the service returns normalized (official) names by default. When set to Matched, address names in the response are based on the input query rather than official names. When set to Administrative, the service returns the official administrative names for address components. Administrative currently applies only to addresses in the United States.
+    public var addressNamesMode: GeoPlacesClientTypes.GeocodeAddressNamesMode?
+    /// Specifies which address components to include translations for. Translations include all name variants and alternative names for the requested fields in all available languages. Valid values are District, Locality, Region, and SubRegion.
+    public var addressTranslations: [GeoPlacesClientTypes.AddressTranslationComponent]?
+    /// The position, in longitude and latitude, that the results should be close to. Typically, place results returned are ranked higher the closer they are to this position. Stored in [lng, lat] and in the WGS 84 format.
     public var biasPosition: [Swift.Double]?
-    /// A structure which contains a set of inclusion/exclusion properties that results must posses in order to be returned as a result.
+    /// A structure which contains a set of inclusion/exclusion properties that results must possess in order to be returned as a result.
     public var filter: GeoPlacesClientTypes.GeocodeFilter?
-    /// Indicates if the results will be stored. Defaults to SingleUse, if left empty.
+    /// Indicates if the query results will be persisted in customer infrastructure. Defaults to SingleUse (not stored). Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers. When storing Geocode responses, you must set this field to Storage to comply with the terms of service. These requests will be charged at a higher rate. Please review the [user agreement](https://aws.amazon.com/location/sla/) and [service pricing structure](https://aws.amazon.com/location/pricing/) to determine the correct setting for your use case.
     public var intendedUse: GeoPlacesClientTypes.GeocodeIntendedUse?
     /// Optional: The API key to be used for authorization. Either an API key or valid SigV4 signature must be provided when making a request.
     public var key: Swift.String?
-    /// A list of [BCP 47](https://en.wikipedia.org/wiki/IETF_language_tag) compliant language codes for the results to be rendered in. If there is no data for the result in the requested language, data will be returned in the default language for the entry.
+    /// A list of [BCP 47](https://www.iana.org/assignments/language-subtag-registry/language-subtag-registry) compliant language codes for the results to be rendered in. If there is no data for the result in the requested language, data will be returned in the default language for the entry.
     public var language: Swift.String?
-    /// An optional limit for the number of results returned in a single call.
+    /// An optional limit for the number of results returned in a single call. Default value: 20
     public var maxResults: Swift.Int?
     /// The alpha-2 or alpha-3 character code for the political view of a country. The political view applies to the results of the request to represent unresolved territorial claims through the point of view of the specified country.
     public var politicalView: Swift.String?
+    /// The PostalCodeMode affects how postal code results are returned. If a postal code spans multiple localities and this value is empty, partial district or locality information may be returned under a single postal code result entry. If it's populated with the value EnumerateSpannedLocalities, all cities in that postal code are returned. If it's populated with the value EnumerateSpannedDistricts, all combinations of the postal code with the corresponding district and city names are returned.
+    public var postalCodeMode: GeoPlacesClientTypes.PostalCodeMode?
     /// A structured free text query allows you to search for places by the name or text representation of specific properties of the place.
     public var queryComponents: GeoPlacesClientTypes.GeocodeQueryComponents?
     /// The free-form text query to match addresses against. This is usually a partially typed address from an end user in an address box or form.
@@ -1455,6 +1899,8 @@ public struct GeocodeInput: Swift.Sendable {
 
     public init(
         additionalFeatures: [GeoPlacesClientTypes.GeocodeAdditionalFeature]? = nil,
+        addressNamesMode: GeoPlacesClientTypes.GeocodeAddressNamesMode? = nil,
+        addressTranslations: [GeoPlacesClientTypes.AddressTranslationComponent]? = nil,
         biasPosition: [Swift.Double]? = nil,
         filter: GeoPlacesClientTypes.GeocodeFilter? = nil,
         intendedUse: GeoPlacesClientTypes.GeocodeIntendedUse? = nil,
@@ -1462,11 +1908,13 @@ public struct GeocodeInput: Swift.Sendable {
         language: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         politicalView: Swift.String? = nil,
+        postalCodeMode: GeoPlacesClientTypes.PostalCodeMode? = nil,
         queryComponents: GeoPlacesClientTypes.GeocodeQueryComponents? = nil,
         queryText: Swift.String? = nil
-    )
-    {
+    ) {
         self.additionalFeatures = additionalFeatures
+        self.addressNamesMode = addressNamesMode
+        self.addressTranslations = addressTranslations
         self.biasPosition = biasPosition
         self.filter = filter
         self.intendedUse = intendedUse
@@ -1474,6 +1922,7 @@ public struct GeocodeInput: Swift.Sendable {
         self.language = language
         self.maxResults = maxResults
         self.politicalView = politicalView
+        self.postalCodeMode = postalCodeMode
         self.queryComponents = queryComponents
         self.queryText = queryText
     }
@@ -1481,7 +1930,100 @@ public struct GeocodeInput: Swift.Sendable {
 
 extension GeocodeInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "GeocodeInput(additionalFeatures: \(Swift.String(describing: additionalFeatures)), filter: \(Swift.String(describing: filter)), intendedUse: \(Swift.String(describing: intendedUse)), language: \(Swift.String(describing: language)), maxResults: \(Swift.String(describing: maxResults)), politicalView: \(Swift.String(describing: politicalView)), queryComponents: \(Swift.String(describing: queryComponents)), biasPosition: \"CONTENT_REDACTED\", key: \"CONTENT_REDACTED\", queryText: \"CONTENT_REDACTED\")"}
+        "GeocodeInput(additionalFeatures: \(Swift.String(describing: additionalFeatures)), addressNamesMode: \(Swift.String(describing: addressNamesMode)), addressTranslations: \(Swift.String(describing: addressTranslations)), filter: \(Swift.String(describing: filter)), intendedUse: \(Swift.String(describing: intendedUse)), language: \(Swift.String(describing: language)), maxResults: \(Swift.String(describing: maxResults)), postalCodeMode: \(Swift.String(describing: postalCodeMode)), queryComponents: \(Swift.String(describing: queryComponents)), biasPosition: \"CONTENT_REDACTED\", key: \"CONTENT_REDACTED\", politicalView: \"CONTENT_REDACTED\", queryText: \"CONTENT_REDACTED\")"}
+}
+
+extension GeoPlacesClientTypes {
+
+    /// All Intersections that are near the provided address.
+    public struct Intersection: Swift.Sendable {
+        /// Position of the access point in World Geodetic System (WGS 84) format: [longitude, latitude].
+        public var accessPoints: [GeoPlacesClientTypes.AccessPoint]?
+        /// The place address.
+        public var address: GeoPlacesClientTypes.Address?
+        /// The distance in meters from the QueryPosition.
+        public var distance: Swift.Int?
+        /// The bounding box enclosing the geometric shape (area or line) that an individual result covers. The bounding box formed is defined as a set of four coordinates: [{westward lng}, {southern lat}, {eastward lng}, {northern lat}]
+        public var mapView: [Swift.Double]?
+        /// The PlaceId of the place result.
+        /// This member is required.
+        public var placeId: Swift.String?
+        /// The position in World Geodetic System (WGS 84) format: [longitude, latitude].
+        public var position: [Swift.Double]?
+        /// The distance from the routing position of the nearby address to the street result.
+        public var routeDistance: Swift.Int?
+        /// The localized display name of this result item based on request parameter language.
+        /// This member is required.
+        public var title: Swift.String?
+
+        public init(
+            accessPoints: [GeoPlacesClientTypes.AccessPoint]? = nil,
+            address: GeoPlacesClientTypes.Address? = nil,
+            distance: Swift.Int? = nil,
+            mapView: [Swift.Double]? = nil,
+            placeId: Swift.String? = nil,
+            position: [Swift.Double]? = nil,
+            routeDistance: Swift.Int? = nil,
+            title: Swift.String? = nil
+        ) {
+            self.accessPoints = accessPoints
+            self.address = address
+            self.distance = distance
+            self.mapView = mapView
+            self.placeId = placeId
+            self.position = position
+            self.routeDistance = routeDistance
+            self.title = title
+        }
+    }
+}
+
+extension GeoPlacesClientTypes.Intersection: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "Intersection(accessPoints: \(Swift.String(describing: accessPoints)), address: \(Swift.String(describing: address)), distance: \"CONTENT_REDACTED\", mapView: \"CONTENT_REDACTED\", placeId: \"CONTENT_REDACTED\", position: \"CONTENT_REDACTED\", routeDistance: \"CONTENT_REDACTED\", title: \"CONTENT_REDACTED\")"}
+}
+
+extension GeoPlacesClientTypes {
+
+    /// Place that is related to the result item.
+    public struct RelatedPlace: Swift.Sendable {
+        /// Position of the access point in World Geodetic System (WGS 84) format: [longitude, latitude].
+        public var accessPoints: [GeoPlacesClientTypes.AccessPoint]?
+        /// The place address.
+        public var address: GeoPlacesClientTypes.Address?
+        /// The PlaceId of the place result.
+        /// This member is required.
+        public var placeId: Swift.String?
+        /// A PlaceType is a category that the result place must belong to.
+        /// This member is required.
+        public var placeType: GeoPlacesClientTypes.PlaceType?
+        /// The position in World Geodetic System (WGS 84) format: [longitude, latitude].
+        public var position: [Swift.Double]?
+        /// The localized display name of this result item based on request parameter language.
+        /// This member is required.
+        public var title: Swift.String?
+
+        public init(
+            accessPoints: [GeoPlacesClientTypes.AccessPoint]? = nil,
+            address: GeoPlacesClientTypes.Address? = nil,
+            placeId: Swift.String? = nil,
+            placeType: GeoPlacesClientTypes.PlaceType? = nil,
+            position: [Swift.Double]? = nil,
+            title: Swift.String? = nil
+        ) {
+            self.accessPoints = accessPoints
+            self.address = address
+            self.placeId = placeId
+            self.placeType = placeType
+            self.position = position
+            self.title = title
+        }
+    }
+}
+
+extension GeoPlacesClientTypes.RelatedPlace: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "RelatedPlace(accessPoints: \(Swift.String(describing: accessPoints)), address: \(Swift.String(describing: address)), placeId: \"CONTENT_REDACTED\", placeType: \"CONTENT_REDACTED\", position: \"CONTENT_REDACTED\", title: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoPlacesClientTypes {
@@ -1496,10 +2038,168 @@ extension GeoPlacesClientTypes {
         public init(
             components: GeoPlacesClientTypes.ComponentMatchScores? = nil,
             overall: Swift.Double = 0.0
-        )
-        {
+        ) {
             self.components = components
             self.overall = overall
+        }
+    }
+}
+
+extension GeoPlacesClientTypes {
+
+    /// Parsed components in the provided QueryText.
+    public struct ParsedQueryComponent: Swift.Sendable {
+        /// End index of the parsed query component.
+        public var endIndex: Swift.Int?
+        /// The address component that the parsed query component corresponds to.
+        public var queryComponent: Swift.String?
+        /// Start index of the parsed query component.
+        public var startIndex: Swift.Int?
+        /// Value of the parsed query component.
+        public var value: Swift.String?
+
+        public init(
+            endIndex: Swift.Int? = nil,
+            queryComponent: Swift.String? = nil,
+            startIndex: Swift.Int? = nil,
+            value: Swift.String? = nil
+        ) {
+            self.endIndex = endIndex
+            self.queryComponent = queryComponent
+            self.startIndex = startIndex
+            self.value = value
+        }
+    }
+}
+
+extension GeoPlacesClientTypes.ParsedQueryComponent: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "ParsedQueryComponent(endIndex: \(Swift.String(describing: endIndex)), startIndex: \(Swift.String(describing: startIndex)), queryComponent: \"CONTENT_REDACTED\", value: \"CONTENT_REDACTED\")"}
+}
+
+extension GeoPlacesClientTypes {
+
+    /// Information about a secondary address component parsed from the query text.
+    public struct ParsedQuerySecondaryAddressComponent: Swift.Sendable {
+        /// Secondary address designator provided in the query.
+        /// This member is required.
+        public var designator: Swift.String?
+        /// End index of the parsed secondary address component in the query text.
+        /// This member is required.
+        public var endIndex: Swift.Int?
+        /// Secondary address number provided in the query.
+        /// This member is required.
+        public var number: Swift.String?
+        /// Start index of the parsed secondary address component in the query text.
+        /// This member is required.
+        public var startIndex: Swift.Int?
+        /// Value of the parsed secondary address component.
+        /// This member is required.
+        public var value: Swift.String?
+
+        public init(
+            designator: Swift.String? = nil,
+            endIndex: Swift.Int? = nil,
+            number: Swift.String? = nil,
+            startIndex: Swift.Int? = nil,
+            value: Swift.String? = nil
+        ) {
+            self.designator = designator
+            self.endIndex = endIndex
+            self.number = number
+            self.startIndex = startIndex
+            self.value = value
+        }
+    }
+}
+
+extension GeoPlacesClientTypes.ParsedQuerySecondaryAddressComponent: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "ParsedQuerySecondaryAddressComponent(endIndex: \(Swift.String(describing: endIndex)), startIndex: \(Swift.String(describing: startIndex)), designator: \"CONTENT_REDACTED\", number: \"CONTENT_REDACTED\", value: \"CONTENT_REDACTED\")"}
+}
+
+extension GeoPlacesClientTypes {
+
+    /// Parsed address components in the provided QueryText.
+    public struct GeocodeParsedQueryAddressComponents: Swift.Sendable {
+        /// The number that identifies an address within a street.
+        public var addressNumber: [GeoPlacesClientTypes.ParsedQueryComponent]?
+        /// Name of the block. Example: Sunny Mansion 203 block: 2 Chome
+        public var block: [GeoPlacesClientTypes.ParsedQueryComponent]?
+        /// The name of the building at the address.
+        public var building: [GeoPlacesClientTypes.ParsedQueryComponent]?
+        /// The alpha-2 or alpha-3 character code for the country that the results will be present in.
+        public var country: [GeoPlacesClientTypes.ParsedQueryComponent]?
+        /// The district or division of a city the results should be present in.
+        public var district: [GeoPlacesClientTypes.ParsedQueryComponent]?
+        /// The city or locality of the address. Example: Vancouver.
+        public var locality: [GeoPlacesClientTypes.ParsedQueryComponent]?
+        /// Additional information extracted from the query that does not correspond to standard address components.
+        public var otherComponents: [GeoPlacesClientTypes.ParsedQueryComponent]?
+        /// An alphanumeric string included in a postal address to facilitate mail sorting, such as post code, postcode, or ZIP code, for which the result should possess.
+        public var postalCode: [GeoPlacesClientTypes.ParsedQueryComponent]?
+        /// The region or state results should be present in. Example: North Rhine-Westphalia.
+        public var region: [GeoPlacesClientTypes.ParsedQueryComponent]?
+        /// Parsed secondary address components from the provided query text. Coverage for ParsedQuery.Address.SecondaryAddressComponents is available in the following countries: AUS, AUT, BRA, CAN, ESP, FRA, GBR, HKG, IDN, IND, NZL, TUR, TWN, USA
+        public var secondaryAddressComponents: [GeoPlacesClientTypes.ParsedQuerySecondaryAddressComponent]?
+        /// The name of the street results should be present in.
+        public var street: [GeoPlacesClientTypes.ParsedQueryComponent]?
+        /// Name of sub-block. Example: Sunny Mansion 203 sub-block: 4
+        public var subBlock: [GeoPlacesClientTypes.ParsedQueryComponent]?
+        /// A subdivision of a district. Example: Minden-Lübbecke.
+        public var subDistrict: [GeoPlacesClientTypes.ParsedQueryComponent]?
+        /// The sub-region or county for which results should be present in.
+        public var subRegion: [GeoPlacesClientTypes.ParsedQueryComponent]?
+
+        public init(
+            addressNumber: [GeoPlacesClientTypes.ParsedQueryComponent]? = nil,
+            block: [GeoPlacesClientTypes.ParsedQueryComponent]? = nil,
+            building: [GeoPlacesClientTypes.ParsedQueryComponent]? = nil,
+            country: [GeoPlacesClientTypes.ParsedQueryComponent]? = nil,
+            district: [GeoPlacesClientTypes.ParsedQueryComponent]? = nil,
+            locality: [GeoPlacesClientTypes.ParsedQueryComponent]? = nil,
+            otherComponents: [GeoPlacesClientTypes.ParsedQueryComponent]? = nil,
+            postalCode: [GeoPlacesClientTypes.ParsedQueryComponent]? = nil,
+            region: [GeoPlacesClientTypes.ParsedQueryComponent]? = nil,
+            secondaryAddressComponents: [GeoPlacesClientTypes.ParsedQuerySecondaryAddressComponent]? = nil,
+            street: [GeoPlacesClientTypes.ParsedQueryComponent]? = nil,
+            subBlock: [GeoPlacesClientTypes.ParsedQueryComponent]? = nil,
+            subDistrict: [GeoPlacesClientTypes.ParsedQueryComponent]? = nil,
+            subRegion: [GeoPlacesClientTypes.ParsedQueryComponent]? = nil
+        ) {
+            self.addressNumber = addressNumber
+            self.block = block
+            self.building = building
+            self.country = country
+            self.district = district
+            self.locality = locality
+            self.otherComponents = otherComponents
+            self.postalCode = postalCode
+            self.region = region
+            self.secondaryAddressComponents = secondaryAddressComponents
+            self.street = street
+            self.subBlock = subBlock
+            self.subDistrict = subDistrict
+            self.subRegion = subRegion
+        }
+    }
+}
+
+extension GeoPlacesClientTypes {
+
+    /// Parsed components in the provided QueryText.
+    public struct GeocodeParsedQuery: Swift.Sendable {
+        /// The place address.
+        public var address: GeoPlacesClientTypes.GeocodeParsedQueryAddressComponents?
+        /// The localized display name of this result item based on request parameter language.
+        public var title: [GeoPlacesClientTypes.ParsedQueryComponent]?
+
+        public init(
+            address: GeoPlacesClientTypes.GeocodeParsedQueryAddressComponents? = nil,
+            title: [GeoPlacesClientTypes.ParsedQueryComponent]? = nil
+        ) {
+            self.address = address
+            self.title = title
         }
     }
 }
@@ -1600,11 +2300,15 @@ extension GeoPlacesClientTypes {
 
         public init(
             zipClassificationCode: GeoPlacesClientTypes.ZipClassificationCode? = nil
-        )
-        {
+        ) {
             self.zipClassificationCode = zipClassificationCode
         }
     }
+}
+
+extension GeoPlacesClientTypes.UspsZip: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "UspsZip(zipClassificationCode: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoPlacesClientTypes {
@@ -1657,11 +2361,15 @@ extension GeoPlacesClientTypes {
 
         public init(
             recordTypeCode: GeoPlacesClientTypes.RecordTypeCode? = nil
-        )
-        {
+        ) {
             self.recordTypeCode = recordTypeCode
         }
     }
+}
+
+extension GeoPlacesClientTypes.UspsZipPlus4: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "UspsZipPlus4(recordTypeCode: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoPlacesClientTypes {
@@ -1670,7 +2378,7 @@ extension GeoPlacesClientTypes {
     public struct PostalCodeDetails: Swift.Sendable {
         /// The postal authority or entity. This could be a governmental authority, a regulatory authority, or a designated postal operator.
         public var postalAuthority: GeoPlacesClientTypes.PostalAuthority?
-        /// An alphanumeric string included in a postal address to facilitate mail sorting, such as post code, postcode, or ZIP code for which the result should posses.
+        /// An alphanumeric string included in a postal address to facilitate mail sorting, such as post code, postcode, or ZIP code for which the result should possess.
         public var postalCode: Swift.String?
         /// The postal code type.
         public var postalCodeType: GeoPlacesClientTypes.PostalCodeType?
@@ -1685,8 +2393,7 @@ extension GeoPlacesClientTypes {
             postalCodeType: GeoPlacesClientTypes.PostalCodeType? = nil,
             uspsZip: GeoPlacesClientTypes.UspsZip? = nil,
             uspsZipPlus4: GeoPlacesClientTypes.UspsZipPlus4? = nil
-        )
-        {
+        ) {
             self.postalAuthority = postalAuthority
             self.postalCode = postalCode
             self.postalCodeType = postalCodeType
@@ -1694,6 +2401,11 @@ extension GeoPlacesClientTypes {
             self.uspsZipPlus4 = uspsZipPlus4
         }
     }
+}
+
+extension GeoPlacesClientTypes.PostalCodeDetails: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "PostalCodeDetails(uspsZip: \(Swift.String(describing: uspsZip)), uspsZipPlus4: \(Swift.String(describing: uspsZipPlus4)), postalAuthority: \"CONTENT_REDACTED\", postalCode: \"CONTENT_REDACTED\", postalCodeType: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoPlacesClientTypes {
@@ -1712,11 +2424,42 @@ extension GeoPlacesClientTypes {
             name: Swift.String? = nil,
             offset: Swift.String? = nil,
             offsetSeconds: Swift.Int = 0
-        )
-        {
+        ) {
             self.name = name
             self.offset = offset
             self.offsetSeconds = offsetSeconds
+        }
+    }
+}
+
+extension GeoPlacesClientTypes.TimeZone: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "TimeZone(name: \"CONTENT_REDACTED\", offset: \"CONTENT_REDACTED\", offsetSeconds: \"CONTENT_REDACTED\")"}
+}
+
+extension GeoPlacesClientTypes {
+
+    /// Translation details for the address, including alternative names and translations in available languages.
+    public struct TranslationDetails: Swift.Sendable {
+        /// A list of administrative names and translations for the district address component.
+        public var district: [GeoPlacesClientTypes.AdminNames]?
+        /// A list of administrative names and translations for the locality address component.
+        public var locality: [GeoPlacesClientTypes.AdminNames]?
+        /// A list of administrative names and translations for the region address component.
+        public var region: [GeoPlacesClientTypes.AdminNames]?
+        /// A list of administrative names and translations for the sub-region address component.
+        public var subRegion: [GeoPlacesClientTypes.AdminNames]?
+
+        public init(
+            district: [GeoPlacesClientTypes.AdminNames]? = nil,
+            locality: [GeoPlacesClientTypes.AdminNames]? = nil,
+            region: [GeoPlacesClientTypes.AdminNames]? = nil,
+            subRegion: [GeoPlacesClientTypes.AdminNames]? = nil
+        ) {
+            self.district = district
+            self.locality = locality
+            self.region = region
+            self.subRegion = subRegion
         }
     }
 }
@@ -1725,7 +2468,7 @@ extension GeoPlacesClientTypes {
 
     /// The Geocoded result.
     public struct GeocodeResultItem: Swift.Sendable {
-        /// Position of the access point represent by longitude and latitude.
+        /// Position of the access point in World Geodetic System (WGS 84) format: [longitude, latitude].
         public var accessPoints: [GeoPlacesClientTypes.AccessPoint]?
         /// The place's address.
         public var address: GeoPlacesClientTypes.Address?
@@ -1735,13 +2478,21 @@ extension GeoPlacesClientTypes {
         public var categories: [GeoPlacesClientTypes.Category]?
         /// The distance in meters from the QueryPosition.
         public var distance: Swift.Int
+        /// If true, indicates that the coordinates of the position and access points of the point address are estimated.
+        public var estimatedPointAddress: Swift.Bool?
         /// List of food types offered by this result.
         public var foodTypes: [GeoPlacesClientTypes.FoodType]?
+        /// All Intersections that are near the provided address.
+        public var intersections: [GeoPlacesClientTypes.Intersection]?
+        /// The main address corresponding to a place of type Secondary Address.
+        public var mainAddress: GeoPlacesClientTypes.RelatedPlace?
         /// The bounding box enclosing the geometric shape (area or line) that an individual result covers. The bounding box formed is defined as a set 4 coordinates: [{westward lng}, {southern lat}, {eastward lng}, {northern lat}]
         public var mapView: [Swift.Double]?
         /// Indicates how well the entire input matches the returned. It is equal to 1 if all input tokens are recognized and matched.
         public var matchScores: GeoPlacesClientTypes.MatchScoreDetails?
-        /// The PlaceId of the place you wish to receive the information for.
+        /// Free-form text query.
+        public var parsedQuery: GeoPlacesClientTypes.GeocodeParsedQuery?
+        /// The PlaceId of the place result.
         /// This member is required.
         public var placeId: Swift.String?
         /// A PlaceType is a category that the result place must belong to.
@@ -1749,15 +2500,19 @@ extension GeoPlacesClientTypes {
         public var placeType: GeoPlacesClientTypes.PlaceType?
         /// The alpha-2 or alpha-3 character code for the political view of a country. The political view applies to the results of the request to represent unresolved territorial claims through the point of view of the specified country.
         public var politicalView: Swift.String?
-        /// The position in longitude and latitude.
+        /// The position in World Geodetic System (WGS 84) format: [longitude, latitude].
         public var position: [Swift.Double]?
         /// Contains details about the postal code of the place/result.
         public var postalCodeDetails: [GeoPlacesClientTypes.PostalCodeDetails]?
+        /// All secondary addresses that are associated with a main address. A secondary address is one that includes secondary designators, such as a Suite or Unit Number, Building, or Floor information. Coverage for this functionality is available in the following countries: AUS, CAN, NZL, USA, PRI.
+        public var secondaryAddresses: [GeoPlacesClientTypes.RelatedPlace]?
         /// The time zone in which the place is located.
         public var timeZone: GeoPlacesClientTypes.TimeZone?
         /// The localized display name of this result item based on request parameter language.
         /// This member is required.
         public var title: Swift.String?
+        /// All name translations and alternative names for the requested address fields in all available languages.
+        public var translations: GeoPlacesClientTypes.TranslationDetails?
 
         public init(
             accessPoints: [GeoPlacesClientTypes.AccessPoint]? = nil,
@@ -1765,44 +2520,55 @@ extension GeoPlacesClientTypes {
             addressNumberCorrected: Swift.Bool? = nil,
             categories: [GeoPlacesClientTypes.Category]? = nil,
             distance: Swift.Int = 0,
+            estimatedPointAddress: Swift.Bool? = nil,
             foodTypes: [GeoPlacesClientTypes.FoodType]? = nil,
+            intersections: [GeoPlacesClientTypes.Intersection]? = nil,
+            mainAddress: GeoPlacesClientTypes.RelatedPlace? = nil,
             mapView: [Swift.Double]? = nil,
             matchScores: GeoPlacesClientTypes.MatchScoreDetails? = nil,
+            parsedQuery: GeoPlacesClientTypes.GeocodeParsedQuery? = nil,
             placeId: Swift.String? = nil,
             placeType: GeoPlacesClientTypes.PlaceType? = nil,
             politicalView: Swift.String? = nil,
             position: [Swift.Double]? = nil,
             postalCodeDetails: [GeoPlacesClientTypes.PostalCodeDetails]? = nil,
+            secondaryAddresses: [GeoPlacesClientTypes.RelatedPlace]? = nil,
             timeZone: GeoPlacesClientTypes.TimeZone? = nil,
-            title: Swift.String? = nil
-        )
-        {
+            title: Swift.String? = nil,
+            translations: GeoPlacesClientTypes.TranslationDetails? = nil
+        ) {
             self.accessPoints = accessPoints
             self.address = address
             self.addressNumberCorrected = addressNumberCorrected
             self.categories = categories
             self.distance = distance
+            self.estimatedPointAddress = estimatedPointAddress
             self.foodTypes = foodTypes
+            self.intersections = intersections
+            self.mainAddress = mainAddress
             self.mapView = mapView
             self.matchScores = matchScores
+            self.parsedQuery = parsedQuery
             self.placeId = placeId
             self.placeType = placeType
             self.politicalView = politicalView
             self.position = position
             self.postalCodeDetails = postalCodeDetails
+            self.secondaryAddresses = secondaryAddresses
             self.timeZone = timeZone
             self.title = title
+            self.translations = translations
         }
     }
 }
 
 extension GeoPlacesClientTypes.GeocodeResultItem: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "GeocodeResultItem(accessPoints: \(Swift.String(describing: accessPoints)), address: \(Swift.String(describing: address)), addressNumberCorrected: \(Swift.String(describing: addressNumberCorrected)), categories: \(Swift.String(describing: categories)), distance: \(Swift.String(describing: distance)), foodTypes: \(Swift.String(describing: foodTypes)), matchScores: \(Swift.String(describing: matchScores)), placeId: \(Swift.String(describing: placeId)), placeType: \(Swift.String(describing: placeType)), politicalView: \(Swift.String(describing: politicalView)), postalCodeDetails: \(Swift.String(describing: postalCodeDetails)), timeZone: \(Swift.String(describing: timeZone)), title: \(Swift.String(describing: title)), mapView: \"CONTENT_REDACTED\", position: \"CONTENT_REDACTED\")"}
+        "GeocodeResultItem(accessPoints: \(Swift.String(describing: accessPoints)), address: \(Swift.String(describing: address)), categories: \(Swift.String(describing: categories)), foodTypes: \(Swift.String(describing: foodTypes)), intersections: \(Swift.String(describing: intersections)), mainAddress: \(Swift.String(describing: mainAddress)), matchScores: \(Swift.String(describing: matchScores)), parsedQuery: \(Swift.String(describing: parsedQuery)), postalCodeDetails: \(Swift.String(describing: postalCodeDetails)), secondaryAddresses: \(Swift.String(describing: secondaryAddresses)), timeZone: \(Swift.String(describing: timeZone)), translations: \(Swift.String(describing: translations)), addressNumberCorrected: \"CONTENT_REDACTED\", distance: \"CONTENT_REDACTED\", estimatedPointAddress: \"CONTENT_REDACTED\", mapView: \"CONTENT_REDACTED\", placeId: \"CONTENT_REDACTED\", placeType: \"CONTENT_REDACTED\", politicalView: \"CONTENT_REDACTED\", position: \"CONTENT_REDACTED\", title: \"CONTENT_REDACTED\")"}
 }
 
 public struct GeocodeOutput: Swift.Sendable {
-    /// The pricing bucket for which the query is charged at. For more inforamtion on pricing, please visit [Amazon Location Service Pricing](https://aws.amazon.com/location/pricing/).
+    /// The pricing bucket for which the query is charged at, or the maximum pricing bucket when the query is charged per item within the query. For more information on pricing, please visit [Amazon Location Service Pricing](https://aws.amazon.com/location/pricing/).
     /// This member is required.
     public var pricingBucket: Swift.String?
     /// List of places or results returned for a query.
@@ -1811,8 +2577,7 @@ public struct GeocodeOutput: Swift.Sendable {
     public init(
         pricingBucket: Swift.String? = nil,
         resultItems: [GeoPlacesClientTypes.GeocodeResultItem]? = nil
-    )
-    {
+    ) {
         self.pricingBucket = pricingBucket
         self.resultItems = resultItems
     }
@@ -1823,7 +2588,9 @@ extension GeoPlacesClientTypes {
     public enum GetPlaceAdditionalFeature: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case access
         case contact
+        case crossReferences
         case phonemes
+        case secondaryAddresses
         case timeZone
         case sdkUnknown(Swift.String)
 
@@ -1831,7 +2598,9 @@ extension GeoPlacesClientTypes {
             return [
                 .access,
                 .contact,
+                .crossReferences,
                 .phonemes,
+                .secondaryAddresses,
                 .timeZone
             ]
         }
@@ -1845,8 +2614,36 @@ extension GeoPlacesClientTypes {
             switch self {
             case .access: return "Access"
             case .contact: return "Contact"
+            case .crossReferences: return "CrossReferences"
             case .phonemes: return "Phonemes"
+            case .secondaryAddresses: return "SecondaryAddresses"
             case .timeZone: return "TimeZone"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GeoPlacesClientTypes {
+
+    public enum GetPlaceAddressNamesMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case administrative
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [GetPlaceAddressNamesMode] {
+            return [
+                .administrative
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .administrative: return "Administrative"
             case let .sdkUnknown(s): return s
             }
         }
@@ -1885,30 +2682,33 @@ extension GeoPlacesClientTypes {
 }
 
 public struct GetPlaceInput: Swift.Sendable {
-    /// A list of optional additional parameters such as time zone that can be requested for each result.
+    /// A list of optional additional parameters such as time zone that can be requested for each result. For [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers, ap-southeast-1 and ap-southeast-5 regions support only the TimeZone value.
     public var additionalFeatures: [GeoPlacesClientTypes.GetPlaceAdditionalFeature]?
-    /// Indicates if the results will be stored. Defaults to SingleUse, if left empty.
+    /// Specifies how address names are returned. When set to Administrative, the service returns the official administrative names for address components. Administrative currently applies only to addresses in the United States.
+    public var addressNamesMode: GeoPlacesClientTypes.GetPlaceAddressNamesMode?
+    /// Indicates if the query results will be persisted in customer infrastructure. Defaults to SingleUse (not stored). Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers. When storing GetPlace responses, you must set this field to Storage to comply with the terms of service. These requests will be charged at a higher rate. Please review the [user agreement](https://aws.amazon.com/location/sla/) and [service pricing structure](https://aws.amazon.com/location/pricing/) to determine the correct setting for your use case.
     public var intendedUse: GeoPlacesClientTypes.GetPlaceIntendedUse?
     /// Optional: The API key to be used for authorization. Either an API key or valid SigV4 signature must be provided when making a request.
     public var key: Swift.String?
-    /// A list of [BCP 47](https://en.wikipedia.org/wiki/IETF_language_tag) compliant language codes for the results to be rendered in. If there is no data for the result in the requested language, data will be returned in the default language for the entry.
+    /// A list of [BCP 47](https://www.iana.org/assignments/language-subtag-registry/language-subtag-registry) compliant language codes for the results to be rendered in. If there is no data for the result in the requested language, data will be returned in the default language for the entry. For [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers, ap-southeast-1 and ap-southeast-5 regions support only the following codes: en, id, km, lo, ms, my, pt, th, tl, vi, zh
     public var language: Swift.String?
     /// The PlaceId of the place you wish to receive the information for.
     /// This member is required.
     public var placeId: Swift.String?
-    /// The alpha-2 or alpha-3 character code for the political view of a country. The political view applies to the results of the request to represent unresolved territorial claims through the point of view of the specified country.
+    /// The alpha-2 or alpha-3 character code for the political view of a country. The political view applies to the results of the request to represent unresolved territorial claims through the point of view of the specified country. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
     public var politicalView: Swift.String?
 
     public init(
         additionalFeatures: [GeoPlacesClientTypes.GetPlaceAdditionalFeature]? = nil,
+        addressNamesMode: GeoPlacesClientTypes.GetPlaceAddressNamesMode? = nil,
         intendedUse: GeoPlacesClientTypes.GetPlaceIntendedUse? = nil,
         key: Swift.String? = nil,
         language: Swift.String? = nil,
         placeId: Swift.String? = nil,
         politicalView: Swift.String? = nil
-    )
-    {
+    ) {
         self.additionalFeatures = additionalFeatures
+        self.addressNamesMode = addressNamesMode
         self.intendedUse = intendedUse
         self.key = key
         self.language = language
@@ -1919,7 +2719,7 @@ public struct GetPlaceInput: Swift.Sendable {
 
 extension GetPlaceInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "GetPlaceInput(additionalFeatures: \(Swift.String(describing: additionalFeatures)), intendedUse: \(Swift.String(describing: intendedUse)), language: \(Swift.String(describing: language)), politicalView: \(Swift.String(describing: politicalView)), key: \"CONTENT_REDACTED\", placeId: \"CONTENT_REDACTED\")"}
+        "GetPlaceInput(additionalFeatures: \(Swift.String(describing: additionalFeatures)), addressNamesMode: \(Swift.String(describing: addressNamesMode)), intendedUse: \(Swift.String(describing: intendedUse)), language: \(Swift.String(describing: language)), key: \"CONTENT_REDACTED\", placeId: \"CONTENT_REDACTED\", politicalView: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoPlacesClientTypes {
@@ -1937,13 +2737,17 @@ extension GeoPlacesClientTypes {
             openDuration: Swift.String? = nil,
             openTime: Swift.String? = nil,
             recurrence: Swift.String? = nil
-        )
-        {
+        ) {
             self.openDuration = openDuration
             self.openTime = openTime
             self.recurrence = recurrence
         }
     }
+}
+
+extension GeoPlacesClientTypes.OpeningHoursComponents: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "OpeningHoursComponents(openDuration: \"CONTENT_REDACTED\", openTime: \"CONTENT_REDACTED\", recurrence: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoPlacesClientTypes {
@@ -1964,14 +2768,18 @@ extension GeoPlacesClientTypes {
             components: [GeoPlacesClientTypes.OpeningHoursComponents]? = nil,
             display: [Swift.String]? = nil,
             openNow: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.categories = categories
             self.components = components
             self.display = display
             self.openNow = openNow
         }
     }
+}
+
+extension GeoPlacesClientTypes.OpeningHours: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "OpeningHours(categories: \(Swift.String(describing: categories)), components: \(Swift.String(describing: components)), display: \"CONTENT_REDACTED\", openNow: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoPlacesClientTypes {
@@ -1986,52 +2794,87 @@ extension GeoPlacesClientTypes {
         public init(
             address: GeoPlacesClientTypes.AddressComponentPhonemes? = nil,
             title: [GeoPlacesClientTypes.PhonemeTranscription]? = nil
-        )
-        {
+        ) {
             self.address = address
             self.title = title
         }
     }
 }
 
+extension GeoPlacesClientTypes {
+
+    public enum PlaceAttribute: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case driveThrough
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PlaceAttribute] {
+            return [
+                .driveThrough
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .driveThrough: return "DriveThrough"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
 public struct GetPlaceOutput: Swift.Sendable {
-    /// Position of the access point in (lng,lat).
+    /// Position of the access point in World Geodetic System (WGS 84) format: [longitude, latitude]. Not available in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
     public var accessPoints: [GeoPlacesClientTypes.AccessPoint]?
-    /// Indicates known access restrictions on a vehicle access point. The index correlates to an access point and indicates if access through this point has some form of restriction.
+    /// Indicates known access restrictions on a vehicle access point. The index correlates to an access point and indicates if access through this point has some form of restriction. Not available in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
     public var accessRestrictions: [GeoPlacesClientTypes.AccessRestriction]?
     /// The place's address.
     public var address: GeoPlacesClientTypes.Address?
-    /// Boolean indicating if the address provided has been corrected.
+    /// Boolean indicating if the address provided has been corrected. Not available in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
     public var addressNumberCorrected: Swift.Bool?
     /// The Business Chains associated with the place.
     public var businessChains: [GeoPlacesClientTypes.BusinessChain]?
     /// Categories of results that results must belong to.
     public var categories: [GeoPlacesClientTypes.Category]?
-    /// List of potential contact methods for the result/place.
+    /// List of potential contact methods for the result/place. Not available in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
     public var contacts: GeoPlacesClientTypes.Contacts?
-    /// List of food types offered by this result.
+    /// The list of supplier references available for this place. Requires the CrossReferences additional feature to be enabled.
+    public var crossReferences: [GeoPlacesClientTypes.CrossReference]?
+    /// If true, indicates that the coordinates of the position and access points of the point address are estimated.
+    public var estimatedPointAddress: Swift.Bool?
+    /// List of food types offered by this result. Not available in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
     public var foodTypes: [GeoPlacesClientTypes.FoodType]?
+    /// The main address corresponding to a place of type Secondary Address. Not available in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
+    public var mainAddress: GeoPlacesClientTypes.RelatedPlace?
     /// The bounding box enclosing the geometric shape (area or line) that an individual result covers. The bounding box formed is defined as a set of four coordinates: [{westward lng}, {southern lat}, {eastward lng}, {northern lat}]
     public var mapView: [Swift.Double]?
-    /// List of opening hours objects.
+    /// List of opening hours objects. Not available in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
     public var openingHours: [GeoPlacesClientTypes.OpeningHours]?
-    /// How the various components of the result's address are pronounced in various languages.
+    /// How the various components of the result's address are pronounced in various languages. Not available in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
     public var phonemes: GeoPlacesClientTypes.PhonemeDetails?
+    /// A list of place attributes for the result, such as whether the business offers drive-through service.
+    public var placeAttributes: [GeoPlacesClientTypes.PlaceAttribute]?
     /// The PlaceId of the place you wish to receive the information for.
     /// This member is required.
     public var placeId: Swift.String?
     /// A PlaceType is a category that the result place must belong to.
     /// This member is required.
     public var placeType: GeoPlacesClientTypes.PlaceType?
-    /// The alpha-2 or alpha-3 character code for the political view of a country. The political view applies to the results of the request to represent unresolved territorial claims through the point of view of the specified country.
+    /// The alpha-2 or alpha-3 character code for the political view of a country. The political view applies to the results of the request to represent unresolved territorial claims through the point of view of the specified country. Not available in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
     public var politicalView: Swift.String?
-    /// The position, in longitude and latitude.
+    /// The position in World Geodetic System (WGS 84) format: [longitude, latitude].
     public var position: [Swift.Double]?
-    /// Contains details about the postal code of the place/result.
+    /// Contains details about the postal code of the place/result. Not available in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
     public var postalCodeDetails: [GeoPlacesClientTypes.PostalCodeDetails]?
-    /// The pricing bucket for which the query is charged at. For more inforamtion on pricing, please visit [Amazon Location Service Pricing](https://aws.amazon.com/location/pricing/).
+    /// The pricing bucket for which the query is charged at. For more information on pricing, please visit [Amazon Location Service Pricing](https://aws.amazon.com/location/pricing/).
     /// This member is required.
     public var pricingBucket: Swift.String?
+    /// All secondary addresses that are associated with a main address. A secondary address is one that includes secondary designators, such as a Suite or Unit Number, Building, or Floor information. Not available in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers. Coverage for this functionality is available in the following countries: AUS, CAN, NZL, USA, PRI.
+    public var secondaryAddresses: [GeoPlacesClientTypes.RelatedPlace]?
     /// The time zone in which the place is located.
     public var timeZone: GeoPlacesClientTypes.TimeZone?
     /// The localized display name of this result item based on request parameter language.
@@ -2046,20 +2889,24 @@ public struct GetPlaceOutput: Swift.Sendable {
         businessChains: [GeoPlacesClientTypes.BusinessChain]? = nil,
         categories: [GeoPlacesClientTypes.Category]? = nil,
         contacts: GeoPlacesClientTypes.Contacts? = nil,
+        crossReferences: [GeoPlacesClientTypes.CrossReference]? = nil,
+        estimatedPointAddress: Swift.Bool? = nil,
         foodTypes: [GeoPlacesClientTypes.FoodType]? = nil,
+        mainAddress: GeoPlacesClientTypes.RelatedPlace? = nil,
         mapView: [Swift.Double]? = nil,
         openingHours: [GeoPlacesClientTypes.OpeningHours]? = nil,
         phonemes: GeoPlacesClientTypes.PhonemeDetails? = nil,
+        placeAttributes: [GeoPlacesClientTypes.PlaceAttribute]? = nil,
         placeId: Swift.String? = nil,
         placeType: GeoPlacesClientTypes.PlaceType? = nil,
         politicalView: Swift.String? = nil,
         position: [Swift.Double]? = nil,
         postalCodeDetails: [GeoPlacesClientTypes.PostalCodeDetails]? = nil,
         pricingBucket: Swift.String? = nil,
+        secondaryAddresses: [GeoPlacesClientTypes.RelatedPlace]? = nil,
         timeZone: GeoPlacesClientTypes.TimeZone? = nil,
         title: Swift.String? = nil
-    )
-    {
+    ) {
         self.accessPoints = accessPoints
         self.accessRestrictions = accessRestrictions
         self.address = address
@@ -2067,16 +2914,21 @@ public struct GetPlaceOutput: Swift.Sendable {
         self.businessChains = businessChains
         self.categories = categories
         self.contacts = contacts
+        self.crossReferences = crossReferences
+        self.estimatedPointAddress = estimatedPointAddress
         self.foodTypes = foodTypes
+        self.mainAddress = mainAddress
         self.mapView = mapView
         self.openingHours = openingHours
         self.phonemes = phonemes
+        self.placeAttributes = placeAttributes
         self.placeId = placeId
         self.placeType = placeType
         self.politicalView = politicalView
         self.position = position
         self.postalCodeDetails = postalCodeDetails
         self.pricingBucket = pricingBucket
+        self.secondaryAddresses = secondaryAddresses
         self.timeZone = timeZone
         self.title = title
     }
@@ -2084,19 +2936,21 @@ public struct GetPlaceOutput: Swift.Sendable {
 
 extension GetPlaceOutput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "GetPlaceOutput(accessPoints: \(Swift.String(describing: accessPoints)), accessRestrictions: \(Swift.String(describing: accessRestrictions)), address: \(Swift.String(describing: address)), addressNumberCorrected: \(Swift.String(describing: addressNumberCorrected)), businessChains: \(Swift.String(describing: businessChains)), categories: \(Swift.String(describing: categories)), contacts: \(Swift.String(describing: contacts)), foodTypes: \(Swift.String(describing: foodTypes)), openingHours: \(Swift.String(describing: openingHours)), phonemes: \(Swift.String(describing: phonemes)), placeId: \(Swift.String(describing: placeId)), placeType: \(Swift.String(describing: placeType)), politicalView: \(Swift.String(describing: politicalView)), postalCodeDetails: \(Swift.String(describing: postalCodeDetails)), pricingBucket: \(Swift.String(describing: pricingBucket)), timeZone: \(Swift.String(describing: timeZone)), title: \(Swift.String(describing: title)), mapView: \"CONTENT_REDACTED\", position: \"CONTENT_REDACTED\")"}
+        "GetPlaceOutput(accessPoints: \(Swift.String(describing: accessPoints)), accessRestrictions: \(Swift.String(describing: accessRestrictions)), address: \(Swift.String(describing: address)), businessChains: \(Swift.String(describing: businessChains)), categories: \(Swift.String(describing: categories)), contacts: \(Swift.String(describing: contacts)), crossReferences: \(Swift.String(describing: crossReferences)), foodTypes: \(Swift.String(describing: foodTypes)), mainAddress: \(Swift.String(describing: mainAddress)), openingHours: \(Swift.String(describing: openingHours)), phonemes: \(Swift.String(describing: phonemes)), postalCodeDetails: \(Swift.String(describing: postalCodeDetails)), pricingBucket: \(Swift.String(describing: pricingBucket)), secondaryAddresses: \(Swift.String(describing: secondaryAddresses)), timeZone: \(Swift.String(describing: timeZone)), addressNumberCorrected: \"CONTENT_REDACTED\", estimatedPointAddress: \"CONTENT_REDACTED\", mapView: \"CONTENT_REDACTED\", placeAttributes: \"CONTENT_REDACTED\", placeId: \"CONTENT_REDACTED\", placeType: \"CONTENT_REDACTED\", politicalView: \"CONTENT_REDACTED\", position: \"CONTENT_REDACTED\", title: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoPlacesClientTypes {
 
     public enum ReverseGeocodeAdditionalFeature: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case access
+        case intersections
         case timeZone
         case sdkUnknown(Swift.String)
 
         public static var allCases: [ReverseGeocodeAdditionalFeature] {
             return [
                 .access,
+                .intersections,
                 .timeZone
             ]
         }
@@ -2109,7 +2963,34 @@ extension GeoPlacesClientTypes {
         public var rawValue: Swift.String {
             switch self {
             case .access: return "Access"
+            case .intersections: return "Intersections"
             case .timeZone: return "TimeZone"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension GeoPlacesClientTypes {
+
+    public enum ReverseGeocodeAddressNamesMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case administrative
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ReverseGeocodeAddressNamesMode] {
+            return [
+                .administrative
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .administrative: return "Administrative"
             case let .sdkUnknown(s): return s
             }
         }
@@ -2123,6 +3004,8 @@ extension GeoPlacesClientTypes {
         case intersection
         case locality
         case pointAddress
+        case pointOfInterest
+        case secondaryAddress
         case street
         case sdkUnknown(Swift.String)
 
@@ -2132,6 +3015,8 @@ extension GeoPlacesClientTypes {
                 .intersection,
                 .locality,
                 .pointAddress,
+                .pointOfInterest,
+                .secondaryAddress,
                 .street
             ]
         }
@@ -2147,6 +3032,8 @@ extension GeoPlacesClientTypes {
             case .intersection: return "Intersection"
             case .locality: return "Locality"
             case .pointAddress: return "PointAddress"
+            case .pointOfInterest: return "PointOfInterest"
+            case .secondaryAddress: return "SecondaryAddress"
             case .street: return "Street"
             case let .sdkUnknown(s): return s
             }
@@ -2158,13 +3045,12 @@ extension GeoPlacesClientTypes {
 
     /// The included place types.
     public struct ReverseGeocodeFilter: Swift.Sendable {
-        /// The included place types.
+        /// The included place types. For [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers, ap-southeast-1 and ap-southeast-5 regions support only Street and PointAddress values.
         public var includePlaceTypes: [GeoPlacesClientTypes.ReverseGeocodeFilterPlaceType]?
 
         public init(
             includePlaceTypes: [GeoPlacesClientTypes.ReverseGeocodeFilterPlaceType]? = nil
-        )
-        {
+        ) {
             self.includePlaceTypes = includePlaceTypes
         }
     }
@@ -2202,40 +3088,47 @@ extension GeoPlacesClientTypes {
 }
 
 public struct ReverseGeocodeInput: Swift.Sendable {
-    /// A list of optional additional parameters, such as time zone that can be requested for each result.
+    /// A list of optional additional parameters, such as time zone that can be requested for each result. For [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers, ap-southeast-1 and ap-southeast-5 regions support only the TimeZone value.
     public var additionalFeatures: [GeoPlacesClientTypes.ReverseGeocodeAdditionalFeature]?
-    /// A structure which contains a set of inclusion/exclusion properties that results must posses in order to be returned as a result.
+    /// Specifies how address names are returned. When set to Administrative, the service returns the official administrative names for address components. Administrative currently applies only to addresses in the United States.
+    public var addressNamesMode: GeoPlacesClientTypes.ReverseGeocodeAddressNamesMode?
+    /// A structure which contains a set of inclusion/exclusion properties that results must possess in order to be returned as a result.
     public var filter: GeoPlacesClientTypes.ReverseGeocodeFilter?
-    /// Indicates if the results will be stored. Defaults to SingleUse, if left empty.
+    /// The heading in degrees from true north in a navigation context. The heading is measured as the angle clockwise from the North direction. Example: North is 0 degrees, East is 90 degrees, South is 180 degrees, and West is 270 degrees.
+    public var heading: Swift.Double?
+    /// Indicates if the query results will be persisted in customer infrastructure. Defaults to SingleUse (not stored). When storing ReverseGeocode responses, you must set this field to Storage to comply with the terms of service. These requests will be charged at a higher rate. Please review the [user agreement](https://aws.amazon.com/location/sla/) and [service pricing structure](https://aws.amazon.com/location/pricing/) to determine the correct setting for your use case.
     public var intendedUse: GeoPlacesClientTypes.ReverseGeocodeIntendedUse?
     /// Optional: The API key to be used for authorization. Either an API key or valid SigV4 signature must be provided when making a request.
     public var key: Swift.String?
-    /// A list of [BCP 47](https://en.wikipedia.org/wiki/IETF_language_tag) compliant language codes for the results to be rendered in. If there is no data for the result in the requested language, data will be returned in the default language for the entry.
+    /// A list of [BCP 47](https://www.iana.org/assignments/language-subtag-registry/language-subtag-registry) compliant language codes for the results to be rendered in. If there is no data for the result in the requested language, data will be returned in the default language for the entry. For [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers, ap-southeast-1 and ap-southeast-5 regions support only the following codes: en, id, km, lo, ms, my, pt, th, tl, vi, zh
     public var language: Swift.String?
-    /// An optional limit for the number of results returned in a single call.
+    /// An optional limit for the number of results returned in a single call. Default value: 1
     public var maxResults: Swift.Int?
-    /// The alpha-2 or alpha-3 character code for the political view of a country. The political view applies to the results of the request to represent unresolved territorial claims through the point of view of the specified country.
+    /// The alpha-2 or alpha-3 character code for the political view of a country. The political view applies to the results of the request to represent unresolved territorial claims through the point of view of the specified country. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
     public var politicalView: Swift.String?
-    /// The position, in [lng, lat] for which you are querying nearby resultsfor. Results closer to the position will be ranked higher then results further away from the position
+    /// The position in World Geodetic System (WGS 84) format: [longitude, latitude] for which you are querying nearby results for. Results closer to the position will be ranked higher then results further away from the position
     /// This member is required.
     public var queryPosition: [Swift.Double]?
-    /// The maximum distance in meters from the QueryPosition from which a result will be returned.
+    /// The maximum distance in meters from the QueryPosition from which a result will be returned. For [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers, ap-southeast-1 and ap-southeast-5 regions support only up to a maximum value of 100,000.
     public var queryRadius: Swift.Int?
 
     public init(
         additionalFeatures: [GeoPlacesClientTypes.ReverseGeocodeAdditionalFeature]? = nil,
+        addressNamesMode: GeoPlacesClientTypes.ReverseGeocodeAddressNamesMode? = nil,
         filter: GeoPlacesClientTypes.ReverseGeocodeFilter? = nil,
+        heading: Swift.Double? = 0.0,
         intendedUse: GeoPlacesClientTypes.ReverseGeocodeIntendedUse? = nil,
         key: Swift.String? = nil,
         language: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         politicalView: Swift.String? = nil,
         queryPosition: [Swift.Double]? = nil,
-        queryRadius: Swift.Int? = 0
-    )
-    {
+        queryRadius: Swift.Int? = nil
+    ) {
         self.additionalFeatures = additionalFeatures
+        self.addressNamesMode = addressNamesMode
         self.filter = filter
+        self.heading = heading
         self.intendedUse = intendedUse
         self.key = key
         self.language = language
@@ -2248,25 +3141,31 @@ public struct ReverseGeocodeInput: Swift.Sendable {
 
 extension ReverseGeocodeInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "ReverseGeocodeInput(additionalFeatures: \(Swift.String(describing: additionalFeatures)), filter: \(Swift.String(describing: filter)), intendedUse: \(Swift.String(describing: intendedUse)), language: \(Swift.String(describing: language)), maxResults: \(Swift.String(describing: maxResults)), politicalView: \(Swift.String(describing: politicalView)), queryRadius: \(Swift.String(describing: queryRadius)), key: \"CONTENT_REDACTED\", queryPosition: \"CONTENT_REDACTED\")"}
+        "ReverseGeocodeInput(additionalFeatures: \(Swift.String(describing: additionalFeatures)), addressNamesMode: \(Swift.String(describing: addressNamesMode)), filter: \(Swift.String(describing: filter)), intendedUse: \(Swift.String(describing: intendedUse)), language: \(Swift.String(describing: language)), maxResults: \(Swift.String(describing: maxResults)), heading: \"CONTENT_REDACTED\", key: \"CONTENT_REDACTED\", politicalView: \"CONTENT_REDACTED\", queryPosition: \"CONTENT_REDACTED\", queryRadius: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoPlacesClientTypes {
 
     /// The returned location from the Reverse Geocode action.
     public struct ReverseGeocodeResultItem: Swift.Sendable {
-        /// Position of the access point represent by longitude and latitude.
+        /// Position of the access point in World Geodetic System (WGS 84) format: [longitude, latitude]. Not available in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
         public var accessPoints: [GeoPlacesClientTypes.AccessPoint]?
         /// The place's address.
         public var address: GeoPlacesClientTypes.Address?
-        /// Boolean indicating if the address provided has been corrected.
+        /// Boolean indicating if the address provided has been corrected. Not available in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
         public var addressNumberCorrected: Swift.Bool?
         /// Categories of results that results must belong to.
         public var categories: [GeoPlacesClientTypes.Category]?
         /// The distance in meters from the QueryPosition.
         public var distance: Swift.Int
-        /// List of food types offered by this result.
+        /// If true, indicates that the coordinates of the position and access points of the point address are estimated.
+        public var estimatedPointAddress: Swift.Bool?
+        /// List of food types offered by this result. Not available in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
         public var foodTypes: [GeoPlacesClientTypes.FoodType]?
+        /// All Intersections that are near the provided address. Not available in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
+        public var intersections: [GeoPlacesClientTypes.Intersection]?
+        /// The main address corresponding to a place of type Secondary Address.
+        public var mainAddress: GeoPlacesClientTypes.RelatedPlace?
         /// The bounding box enclosing the geometric shape (area or line) that an individual result covers. The bounding box formed is defined as a set 4 coordinates: [{westward lng}, {southern lat}, {eastward lng}, {northern lat}]
         public var mapView: [Swift.Double]?
         /// The PlaceId of the place you wish to receive the information for.
@@ -2275,11 +3174,11 @@ extension GeoPlacesClientTypes {
         /// A PlaceType is a category that the result place must belong to.
         /// This member is required.
         public var placeType: GeoPlacesClientTypes.PlaceType?
-        /// The alpha-2 or alpha-3 character code for the political view of a country. The political view applies to the results of the request to represent unresolved territorial claims through the point of view of the specified country.
+        /// The alpha-2 or alpha-3 character code for the political view of a country. The political view applies to the results of the request to represent unresolved territorial claims through the point of view of the specified country. Not available in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
         public var politicalView: Swift.String?
-        /// The position in longitude and latitude.
+        /// The position in World Geodetic System (WGS 84) format: [longitude, latitude].
         public var position: [Swift.Double]?
-        /// Contains details about the postal code of the place/result.
+        /// Contains details about the postal code of the place/result. Not available in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
         public var postalCodeDetails: [GeoPlacesClientTypes.PostalCodeDetails]?
         /// The time zone in which the place is located.
         public var timeZone: GeoPlacesClientTypes.TimeZone?
@@ -2293,7 +3192,10 @@ extension GeoPlacesClientTypes {
             addressNumberCorrected: Swift.Bool? = nil,
             categories: [GeoPlacesClientTypes.Category]? = nil,
             distance: Swift.Int = 0,
+            estimatedPointAddress: Swift.Bool? = nil,
             foodTypes: [GeoPlacesClientTypes.FoodType]? = nil,
+            intersections: [GeoPlacesClientTypes.Intersection]? = nil,
+            mainAddress: GeoPlacesClientTypes.RelatedPlace? = nil,
             mapView: [Swift.Double]? = nil,
             placeId: Swift.String? = nil,
             placeType: GeoPlacesClientTypes.PlaceType? = nil,
@@ -2302,14 +3204,16 @@ extension GeoPlacesClientTypes {
             postalCodeDetails: [GeoPlacesClientTypes.PostalCodeDetails]? = nil,
             timeZone: GeoPlacesClientTypes.TimeZone? = nil,
             title: Swift.String? = nil
-        )
-        {
+        ) {
             self.accessPoints = accessPoints
             self.address = address
             self.addressNumberCorrected = addressNumberCorrected
             self.categories = categories
             self.distance = distance
+            self.estimatedPointAddress = estimatedPointAddress
             self.foodTypes = foodTypes
+            self.intersections = intersections
+            self.mainAddress = mainAddress
             self.mapView = mapView
             self.placeId = placeId
             self.placeType = placeType
@@ -2324,11 +3228,11 @@ extension GeoPlacesClientTypes {
 
 extension GeoPlacesClientTypes.ReverseGeocodeResultItem: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "ReverseGeocodeResultItem(accessPoints: \(Swift.String(describing: accessPoints)), address: \(Swift.String(describing: address)), addressNumberCorrected: \(Swift.String(describing: addressNumberCorrected)), categories: \(Swift.String(describing: categories)), distance: \(Swift.String(describing: distance)), foodTypes: \(Swift.String(describing: foodTypes)), placeId: \(Swift.String(describing: placeId)), placeType: \(Swift.String(describing: placeType)), politicalView: \(Swift.String(describing: politicalView)), postalCodeDetails: \(Swift.String(describing: postalCodeDetails)), timeZone: \(Swift.String(describing: timeZone)), title: \(Swift.String(describing: title)), mapView: \"CONTENT_REDACTED\", position: \"CONTENT_REDACTED\")"}
+        "ReverseGeocodeResultItem(accessPoints: \(Swift.String(describing: accessPoints)), address: \(Swift.String(describing: address)), categories: \(Swift.String(describing: categories)), foodTypes: \(Swift.String(describing: foodTypes)), intersections: \(Swift.String(describing: intersections)), mainAddress: \(Swift.String(describing: mainAddress)), postalCodeDetails: \(Swift.String(describing: postalCodeDetails)), timeZone: \(Swift.String(describing: timeZone)), addressNumberCorrected: \"CONTENT_REDACTED\", distance: \"CONTENT_REDACTED\", estimatedPointAddress: \"CONTENT_REDACTED\", mapView: \"CONTENT_REDACTED\", placeId: \"CONTENT_REDACTED\", placeType: \"CONTENT_REDACTED\", politicalView: \"CONTENT_REDACTED\", position: \"CONTENT_REDACTED\", title: \"CONTENT_REDACTED\")"}
 }
 
 public struct ReverseGeocodeOutput: Swift.Sendable {
-    /// The pricing bucket for which the query is charged at. For more inforamtion on pricing, please visit [Amazon Location Service Pricing](https://aws.amazon.com/location/pricing/).
+    /// The pricing bucket for which the query is charged at. For more information on pricing, please visit [Amazon Location Service Pricing](https://aws.amazon.com/location/pricing/).
     /// This member is required.
     public var pricingBucket: Swift.String?
     /// List of places or results returned for a query.
@@ -2337,8 +3241,7 @@ public struct ReverseGeocodeOutput: Swift.Sendable {
     public init(
         pricingBucket: Swift.String? = nil,
         resultItems: [GeoPlacesClientTypes.ReverseGeocodeResultItem]? = nil
-    )
-    {
+    ) {
         self.pricingBucket = pricingBucket
         self.resultItems = resultItems
     }
@@ -2349,6 +3252,7 @@ extension GeoPlacesClientTypes {
     public enum SearchNearbyAdditionalFeature: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case access
         case contact
+        case crossReferences
         case phonemes
         case timeZone
         case sdkUnknown(Swift.String)
@@ -2357,6 +3261,7 @@ extension GeoPlacesClientTypes {
             return [
                 .access,
                 .contact,
+                .crossReferences,
                 .phonemes,
                 .timeZone
             ]
@@ -2371,6 +3276,7 @@ extension GeoPlacesClientTypes {
             switch self {
             case .access: return "Access"
             case .contact: return "Contact"
+            case .crossReferences: return "CrossReferences"
             case .phonemes: return "Phonemes"
             case .timeZone: return "TimeZone"
             case let .sdkUnknown(s): return s
@@ -2381,7 +3287,7 @@ extension GeoPlacesClientTypes {
 
 extension GeoPlacesClientTypes {
 
-    /// SearchNearby structure which contains a set of inclusion/exclusion properties that results must posses in order to be returned as a result.
+    /// SearchNearby structure which contains a set of inclusion/exclusion properties that results must possess in order to be returned as a result.
     public struct SearchNearbyFilter: Swift.Sendable {
         /// The bounding box enclosing the geometric shape (area or line) that an individual result covers. The bounding box formed is defined as a set 4 coordinates: [{westward lng}, {southern lat}, {eastward lng}, {northern lat}]
         public var boundingBox: [Swift.Double]?
@@ -2409,8 +3315,7 @@ extension GeoPlacesClientTypes {
             includeCategories: [Swift.String]? = nil,
             includeCountries: [Swift.String]? = nil,
             includeFoodTypes: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.boundingBox = boundingBox
             self.excludeBusinessChains = excludeBusinessChains
             self.excludeCategories = excludeCategories
@@ -2425,7 +3330,7 @@ extension GeoPlacesClientTypes {
 
 extension GeoPlacesClientTypes.SearchNearbyFilter: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "SearchNearbyFilter(excludeBusinessChains: \(Swift.String(describing: excludeBusinessChains)), excludeCategories: \(Swift.String(describing: excludeCategories)), excludeFoodTypes: \(Swift.String(describing: excludeFoodTypes)), includeBusinessChains: \(Swift.String(describing: includeBusinessChains)), includeCategories: \(Swift.String(describing: includeCategories)), includeCountries: \(Swift.String(describing: includeCountries)), includeFoodTypes: \(Swift.String(describing: includeFoodTypes)), boundingBox: \"CONTENT_REDACTED\")"}
+        "SearchNearbyFilter(boundingBox: \"CONTENT_REDACTED\", excludeBusinessChains: \"CONTENT_REDACTED\", excludeCategories: \"CONTENT_REDACTED\", excludeFoodTypes: \"CONTENT_REDACTED\", includeBusinessChains: \"CONTENT_REDACTED\", includeCategories: \"CONTENT_REDACTED\", includeCountries: \"CONTENT_REDACTED\", includeFoodTypes: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoPlacesClientTypes {
@@ -2462,24 +3367,24 @@ extension GeoPlacesClientTypes {
 public struct SearchNearbyInput: Swift.Sendable {
     /// A list of optional additional parameters, such as time zone, that can be requested for each result.
     public var additionalFeatures: [GeoPlacesClientTypes.SearchNearbyAdditionalFeature]?
-    /// A structure which contains a set of inclusion/exclusion properties that results must posses in order to be returned as a result.
+    /// A structure which contains a set of inclusion/exclusion properties that results must possess in order to be returned as a result.
     public var filter: GeoPlacesClientTypes.SearchNearbyFilter?
-    /// Indicates if the results will be stored. Defaults to SingleUse, if left empty.
+    /// Indicates if the query results will be persisted in customer infrastructure. Defaults to SingleUse (not stored). Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers. When storing SearchNearby responses, you must set this field to Storage to comply with the terms of service. These requests will be charged at a higher rate. Please review the [user agreement](https://aws.amazon.com/location/sla/) and [service pricing structure](https://aws.amazon.com/location/pricing/) to determine the correct setting for your use case.
     public var intendedUse: GeoPlacesClientTypes.SearchNearbyIntendedUse?
     /// Optional: The API key to be used for authorization. Either an API key or valid SigV4 signature must be provided when making a request.
     public var key: Swift.String?
-    /// A list of [BCP 47](https://en.wikipedia.org/wiki/IETF_language_tag) compliant language codes for the results to be rendered in. If there is no data for the result in the requested language, data will be returned in the default language for the entry.
+    /// A list of [BCP 47](https://www.iana.org/assignments/language-subtag-registry/language-subtag-registry) compliant language codes for the results to be rendered in. If there is no data for the result in the requested language, data will be returned in the default language for the entry.
     public var language: Swift.String?
-    /// An optional limit for the number of results returned in a single call.
+    /// An optional limit for the number of results returned in a single call. Default value: 20
     public var maxResults: Swift.Int?
     /// If nextToken is returned, there are more results available. The value of nextToken is a unique pagination token for each page.
     public var nextToken: Swift.String?
     /// The alpha-2 or alpha-3 character code for the political view of a country. The political view applies to the results of the request to represent unresolved territorial claims through the point of view of the specified country.
     public var politicalView: Swift.String?
-    /// The position, in [lng, lat] for which you are querying nearby resultsfor. Results closer to the position will be ranked higher then results further away from the position
+    /// The position in World Geodetic System (WGS 84) format: [longitude, latitude] for which you are querying nearby results for. Results closer to the position will be ranked higher then results further away from the position
     /// This member is required.
     public var queryPosition: [Swift.Double]?
-    /// The maximum distance in meters from the QueryPosition from which a result will be returned.
+    /// The maximum distance in meters from the QueryPosition from which a result will be returned. The fields QueryText, and QueryID are mutually exclusive.
     public var queryRadius: Swift.Int?
 
     public init(
@@ -2492,9 +3397,8 @@ public struct SearchNearbyInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         politicalView: Swift.String? = nil,
         queryPosition: [Swift.Double]? = nil,
-        queryRadius: Swift.Int? = 0
-    )
-    {
+        queryRadius: Swift.Int? = nil
+    ) {
         self.additionalFeatures = additionalFeatures
         self.filter = filter
         self.intendedUse = intendedUse
@@ -2510,14 +3414,14 @@ public struct SearchNearbyInput: Swift.Sendable {
 
 extension SearchNearbyInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "SearchNearbyInput(additionalFeatures: \(Swift.String(describing: additionalFeatures)), filter: \(Swift.String(describing: filter)), intendedUse: \(Swift.String(describing: intendedUse)), language: \(Swift.String(describing: language)), maxResults: \(Swift.String(describing: maxResults)), nextToken: \(Swift.String(describing: nextToken)), politicalView: \(Swift.String(describing: politicalView)), queryRadius: \(Swift.String(describing: queryRadius)), key: \"CONTENT_REDACTED\", queryPosition: \"CONTENT_REDACTED\")"}
+        "SearchNearbyInput(additionalFeatures: \(Swift.String(describing: additionalFeatures)), filter: \(Swift.String(describing: filter)), intendedUse: \(Swift.String(describing: intendedUse)), language: \(Swift.String(describing: language)), maxResults: \(Swift.String(describing: maxResults)), nextToken: \(Swift.String(describing: nextToken)), key: \"CONTENT_REDACTED\", politicalView: \"CONTENT_REDACTED\", queryPosition: \"CONTENT_REDACTED\", queryRadius: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoPlacesClientTypes {
 
     /// The search results of nearby places.
     public struct SearchNearbyResultItem: Swift.Sendable {
-        /// Position of the access point represent by longitude and latitude.
+        /// Position of the access point in World Geodetic System (WGS 84) format: [longitude, latitude].
         public var accessPoints: [GeoPlacesClientTypes.AccessPoint]?
         /// Indicates known access restrictions on a vehicle access point. The index correlates to an access point and indicates if access through this point has some form of restriction.
         public var accessRestrictions: [GeoPlacesClientTypes.AccessRestriction]?
@@ -2531,6 +3435,8 @@ extension GeoPlacesClientTypes {
         public var categories: [GeoPlacesClientTypes.Category]?
         /// List of potential contact methods for the result/place.
         public var contacts: GeoPlacesClientTypes.Contacts?
+        /// The list of supplier references available for this place. Requires the CrossReferences additional feature to be enabled.
+        public var crossReferences: [GeoPlacesClientTypes.CrossReference]?
         /// The distance in meters from the QueryPosition.
         public var distance: Swift.Int
         /// List of food types offered by this result.
@@ -2541,6 +3447,8 @@ extension GeoPlacesClientTypes {
         public var openingHours: [GeoPlacesClientTypes.OpeningHours]?
         /// How the various components of the result's address are pronounced in various languages.
         public var phonemes: GeoPlacesClientTypes.PhonemeDetails?
+        /// A list of place attributes for the result, such as whether the business offers drive-through service.
+        public var placeAttributes: [GeoPlacesClientTypes.PlaceAttribute]?
         /// The PlaceId of the place you wish to receive the information for.
         /// This member is required.
         public var placeId: Swift.String?
@@ -2549,7 +3457,7 @@ extension GeoPlacesClientTypes {
         public var placeType: GeoPlacesClientTypes.PlaceType?
         /// The alpha-2 or alpha-3 character code for the political view of a country. The political view applies to the results of the request to represent unresolved territorial claims through the point of view of the specified country.
         public var politicalView: Swift.String?
-        /// The position in longitude and latitude.
+        /// The position in World Geodetic System (WGS 84) format: [longitude, latitude].
         public var position: [Swift.Double]?
         /// The time zone in which the place is located.
         public var timeZone: GeoPlacesClientTypes.TimeZone?
@@ -2565,19 +3473,20 @@ extension GeoPlacesClientTypes {
             businessChains: [GeoPlacesClientTypes.BusinessChain]? = nil,
             categories: [GeoPlacesClientTypes.Category]? = nil,
             contacts: GeoPlacesClientTypes.Contacts? = nil,
+            crossReferences: [GeoPlacesClientTypes.CrossReference]? = nil,
             distance: Swift.Int = 0,
             foodTypes: [GeoPlacesClientTypes.FoodType]? = nil,
             mapView: [Swift.Double]? = nil,
             openingHours: [GeoPlacesClientTypes.OpeningHours]? = nil,
             phonemes: GeoPlacesClientTypes.PhonemeDetails? = nil,
+            placeAttributes: [GeoPlacesClientTypes.PlaceAttribute]? = nil,
             placeId: Swift.String? = nil,
             placeType: GeoPlacesClientTypes.PlaceType? = nil,
             politicalView: Swift.String? = nil,
             position: [Swift.Double]? = nil,
             timeZone: GeoPlacesClientTypes.TimeZone? = nil,
             title: Swift.String? = nil
-        )
-        {
+        ) {
             self.accessPoints = accessPoints
             self.accessRestrictions = accessRestrictions
             self.address = address
@@ -2585,11 +3494,13 @@ extension GeoPlacesClientTypes {
             self.businessChains = businessChains
             self.categories = categories
             self.contacts = contacts
+            self.crossReferences = crossReferences
             self.distance = distance
             self.foodTypes = foodTypes
             self.mapView = mapView
             self.openingHours = openingHours
             self.phonemes = phonemes
+            self.placeAttributes = placeAttributes
             self.placeId = placeId
             self.placeType = placeType
             self.politicalView = politicalView
@@ -2602,13 +3513,13 @@ extension GeoPlacesClientTypes {
 
 extension GeoPlacesClientTypes.SearchNearbyResultItem: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "SearchNearbyResultItem(accessPoints: \(Swift.String(describing: accessPoints)), accessRestrictions: \(Swift.String(describing: accessRestrictions)), address: \(Swift.String(describing: address)), addressNumberCorrected: \(Swift.String(describing: addressNumberCorrected)), businessChains: \(Swift.String(describing: businessChains)), categories: \(Swift.String(describing: categories)), contacts: \(Swift.String(describing: contacts)), distance: \(Swift.String(describing: distance)), foodTypes: \(Swift.String(describing: foodTypes)), openingHours: \(Swift.String(describing: openingHours)), phonemes: \(Swift.String(describing: phonemes)), placeId: \(Swift.String(describing: placeId)), placeType: \(Swift.String(describing: placeType)), politicalView: \(Swift.String(describing: politicalView)), timeZone: \(Swift.String(describing: timeZone)), title: \(Swift.String(describing: title)), mapView: \"CONTENT_REDACTED\", position: \"CONTENT_REDACTED\")"}
+        "SearchNearbyResultItem(accessPoints: \(Swift.String(describing: accessPoints)), accessRestrictions: \(Swift.String(describing: accessRestrictions)), address: \(Swift.String(describing: address)), businessChains: \(Swift.String(describing: businessChains)), categories: \(Swift.String(describing: categories)), contacts: \(Swift.String(describing: contacts)), crossReferences: \(Swift.String(describing: crossReferences)), foodTypes: \(Swift.String(describing: foodTypes)), openingHours: \(Swift.String(describing: openingHours)), phonemes: \(Swift.String(describing: phonemes)), timeZone: \(Swift.String(describing: timeZone)), addressNumberCorrected: \"CONTENT_REDACTED\", distance: \"CONTENT_REDACTED\", mapView: \"CONTENT_REDACTED\", placeAttributes: \"CONTENT_REDACTED\", placeId: \"CONTENT_REDACTED\", placeType: \"CONTENT_REDACTED\", politicalView: \"CONTENT_REDACTED\", position: \"CONTENT_REDACTED\", title: \"CONTENT_REDACTED\")"}
 }
 
 public struct SearchNearbyOutput: Swift.Sendable {
     /// If nextToken is returned, there are more results available. The value of nextToken is a unique pagination token for each page.
     public var nextToken: Swift.String?
-    /// The pricing bucket for which the query is charged at. For more inforamtion on pricing, please visit [Amazon Location Service Pricing](https://aws.amazon.com/location/pricing/).
+    /// The pricing bucket for which the query is charged at. For more information on pricing, please visit [Amazon Location Service Pricing](https://aws.amazon.com/location/pricing/).
     /// This member is required.
     public var pricingBucket: Swift.String?
     /// List of places or results returned for a query.
@@ -2618,8 +3529,7 @@ public struct SearchNearbyOutput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         pricingBucket: Swift.String? = nil,
         resultItems: [GeoPlacesClientTypes.SearchNearbyResultItem]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.pricingBucket = pricingBucket
         self.resultItems = resultItems
@@ -2631,6 +3541,7 @@ extension GeoPlacesClientTypes {
     public enum SearchTextAdditionalFeature: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case access
         case contact
+        case crossReferences
         case phonemes
         case timeZone
         case sdkUnknown(Swift.String)
@@ -2639,6 +3550,7 @@ extension GeoPlacesClientTypes {
             return [
                 .access,
                 .contact,
+                .crossReferences,
                 .phonemes,
                 .timeZone
             ]
@@ -2653,6 +3565,7 @@ extension GeoPlacesClientTypes {
             switch self {
             case .access: return "Access"
             case .contact: return "Contact"
+            case .crossReferences: return "CrossReferences"
             case .phonemes: return "Phonemes"
             case .timeZone: return "TimeZone"
             case let .sdkUnknown(s): return s
@@ -2663,7 +3576,7 @@ extension GeoPlacesClientTypes {
 
 extension GeoPlacesClientTypes {
 
-    /// SearchText structure which contains a set of inclusion/exclusion properties that results must posses in order to be returned as a result.
+    /// SearchText structure which contains a set of inclusion/exclusion properties that results must possess in order to be returned as a result.
     public struct SearchTextFilter: Swift.Sendable {
         /// The bounding box enclosing the geometric shape (area or line) that an individual result covers. The bounding box formed is defined as a set 4 coordinates: [{westward lng}, {southern lat}, {eastward lng}, {northern lat}]
         public var boundingBox: [Swift.Double]?
@@ -2676,8 +3589,7 @@ extension GeoPlacesClientTypes {
             boundingBox: [Swift.Double]? = nil,
             circle: GeoPlacesClientTypes.FilterCircle? = nil,
             includeCountries: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.boundingBox = boundingBox
             self.circle = circle
             self.includeCountries = includeCountries
@@ -2687,7 +3599,7 @@ extension GeoPlacesClientTypes {
 
 extension GeoPlacesClientTypes.SearchTextFilter: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "SearchTextFilter(includeCountries: \(Swift.String(describing: includeCountries)), boundingBox: \"CONTENT_REDACTED\", circle: \"CONTENT_REDACTED\")"}
+        "SearchTextFilter(boundingBox: \"CONTENT_REDACTED\", circle: \"CONTENT_REDACTED\", includeCountries: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoPlacesClientTypes {
@@ -2721,29 +3633,63 @@ extension GeoPlacesClientTypes {
     }
 }
 
+extension GeoPlacesClientTypes {
+
+    public enum SearchTextTravelMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case car
+        case scooter
+        case truck
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SearchTextTravelMode] {
+            return [
+                .car,
+                .scooter,
+                .truck
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .car: return "Car"
+            case .scooter: return "Scooter"
+            case .truck: return "Truck"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
 public struct SearchTextInput: Swift.Sendable {
-    /// A list of optional additional parameters, such as time zone, that can be requested for each result.
+    /// A list of optional additional parameters, such as time zone, that can be requested for each result. For [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers, ap-southeast-1 and ap-southeast-5 regions support only the TimeZone value.
     public var additionalFeatures: [GeoPlacesClientTypes.SearchTextAdditionalFeature]?
-    /// The position, in longitude and latitude, that the results should be close to. Typically, place results returned are ranked higher the closer they are to this position. Stored in [lng, lat] and in the WSG84 format. The fields BiasPosition, FilterBoundingBox, and FilterCircle are mutually exclusive.
+    /// The position, in longitude and latitude, that the results should be close to. Typically, place results returned are ranked higher the closer they are to this position. Stored in [lng, lat] and in the WGS 84 format. Exactly one of the following fields must be set: BiasPosition, Filter.BoundingBox, or Filter.Circle.
     public var biasPosition: [Swift.Double]?
-    /// A structure which contains a set of inclusion/exclusion properties that results must posses in order to be returned as a result.
+    /// A structure which contains a set of inclusion/exclusion properties that results must possess in order to be returned as a result.
     public var filter: GeoPlacesClientTypes.SearchTextFilter?
-    /// Indicates if the results will be stored. Defaults to SingleUse, if left empty.
+    /// Indicates if the query results will be persisted in customer infrastructure. Defaults to SingleUse (not stored). When storing SearchText responses, you must set this field to Storage to comply with the terms of service. These requests will be charged at a higher rate. Please review the [user agreement](https://aws.amazon.com/location/sla/) and [service pricing structure](https://aws.amazon.com/location/pricing/) to determine the correct setting for your use case.
     public var intendedUse: GeoPlacesClientTypes.SearchTextIntendedUse?
     /// Optional: The API key to be used for authorization. Either an API key or valid SigV4 signature must be provided when making a request.
     public var key: Swift.String?
-    /// A list of [BCP 47](https://en.wikipedia.org/wiki/IETF_language_tag) compliant language codes for the results to be rendered in. If there is no data for the result in the requested language, data will be returned in the default language for the entry.
+    /// A list of [BCP 47](https://www.iana.org/assignments/language-subtag-registry/language-subtag-registry) compliant language codes for the results to be rendered in. If there is no data for the result in the requested language, data will be returned in the default language for the entry. For [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers, ap-southeast-1 and ap-southeast-5 regions support only the following codes: en, id, km, lo, ms, my, pt, th, tl, vi, zh
     public var language: Swift.String?
-    /// An optional limit for the number of results returned in a single call.
+    /// An optional limit for the number of results returned in a single call. Default value: 20
     public var maxResults: Swift.Int?
     /// If nextToken is returned, there are more results available. The value of nextToken is a unique pagination token for each page.
     public var nextToken: Swift.String?
-    /// The alpha-2 or alpha-3 character code for the political view of a country. The political view applies to the results of the request to represent unresolved territorial claims through the point of view of the specified country.
+    /// The alpha-2 or alpha-3 character code for the political view of a country. The political view applies to the results of the request to represent unresolved territorial claims through the point of view of the specified country. Not available in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
     public var politicalView: Swift.String?
-    /// The query Id.
+    /// The query Id returned by the suggest API. If passed in the request, the SearchText API will preform a SearchText query with the improved query terms for the original query made to the suggest API. Not available in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers. Exactly one of the following fields must be set: QueryText or QueryId.
     public var queryId: Swift.String?
-    /// The free-form text query to match addresses against. This is usually a partially typed address from an end user in an address box or form.
+    /// The free-form text query to match addresses against. This is usually a partially typed address from an end user in an address box or form. Exactly one of the following fields must be set: QueryText or QueryId.
     public var queryText: Swift.String?
+    /// Indicates the mode of mobility used by the end user. This is used to improve the relevance of search results. Valid values are Car, Scooter, and Truck.
+    public var travelMode: GeoPlacesClientTypes.SearchTextTravelMode?
 
     public init(
         additionalFeatures: [GeoPlacesClientTypes.SearchTextAdditionalFeature]? = nil,
@@ -2756,9 +3702,9 @@ public struct SearchTextInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         politicalView: Swift.String? = nil,
         queryId: Swift.String? = nil,
-        queryText: Swift.String? = nil
-    )
-    {
+        queryText: Swift.String? = nil,
+        travelMode: GeoPlacesClientTypes.SearchTextTravelMode? = nil
+    ) {
         self.additionalFeatures = additionalFeatures
         self.biasPosition = biasPosition
         self.filter = filter
@@ -2770,19 +3716,20 @@ public struct SearchTextInput: Swift.Sendable {
         self.politicalView = politicalView
         self.queryId = queryId
         self.queryText = queryText
+        self.travelMode = travelMode
     }
 }
 
 extension SearchTextInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "SearchTextInput(additionalFeatures: \(Swift.String(describing: additionalFeatures)), filter: \(Swift.String(describing: filter)), intendedUse: \(Swift.String(describing: intendedUse)), language: \(Swift.String(describing: language)), maxResults: \(Swift.String(describing: maxResults)), nextToken: \(Swift.String(describing: nextToken)), politicalView: \(Swift.String(describing: politicalView)), biasPosition: \"CONTENT_REDACTED\", key: \"CONTENT_REDACTED\", queryId: \"CONTENT_REDACTED\", queryText: \"CONTENT_REDACTED\")"}
+        "SearchTextInput(additionalFeatures: \(Swift.String(describing: additionalFeatures)), filter: \(Swift.String(describing: filter)), intendedUse: \(Swift.String(describing: intendedUse)), language: \(Swift.String(describing: language)), maxResults: \(Swift.String(describing: maxResults)), nextToken: \(Swift.String(describing: nextToken)), travelMode: \(Swift.String(describing: travelMode)), biasPosition: \"CONTENT_REDACTED\", key: \"CONTENT_REDACTED\", politicalView: \"CONTENT_REDACTED\", queryId: \"CONTENT_REDACTED\", queryText: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoPlacesClientTypes {
 
     /// The text search result.
     public struct SearchTextResultItem: Swift.Sendable {
-        /// Position of the access point represent by longitude and latitude.
+        /// Position of the access point in World Geodetic System (WGS 84) format: [longitude, latitude].
         public var accessPoints: [GeoPlacesClientTypes.AccessPoint]?
         /// Indicates known access restrictions on a vehicle access point. The index correlates to an access point and indicates if access through this point has some form of restriction.
         public var accessRestrictions: [GeoPlacesClientTypes.AccessRestriction]?
@@ -2796,16 +3743,20 @@ extension GeoPlacesClientTypes {
         public var categories: [GeoPlacesClientTypes.Category]?
         /// List of potential contact methods for the result/place.
         public var contacts: GeoPlacesClientTypes.Contacts?
+        /// The list of supplier references available for this place. Requires the CrossReferences additional feature to be enabled.
+        public var crossReferences: [GeoPlacesClientTypes.CrossReference]?
         /// The distance in meters from the QueryPosition.
         public var distance: Swift.Int
         /// List of food types offered by this result.
         public var foodTypes: [GeoPlacesClientTypes.FoodType]?
         /// The bounding box enclosing the geometric shape (area or line) that an individual result covers. The bounding box formed is defined as a set 4 coordinates: [{westward lng}, {southern lat}, {eastward lng}, {northern lat}]
         public var mapView: [Swift.Double]?
-        /// List of opening hours objects.
+        /// List of opening hours objects. Not available in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
         public var openingHours: [GeoPlacesClientTypes.OpeningHours]?
         /// How the various components of the result's address are pronounced in various languages.
         public var phonemes: GeoPlacesClientTypes.PhonemeDetails?
+        /// A list of place attributes for the result, such as whether the business offers drive-through service.
+        public var placeAttributes: [GeoPlacesClientTypes.PlaceAttribute]?
         /// The PlaceId of the place you wish to receive the information for.
         /// This member is required.
         public var placeId: Swift.String?
@@ -2814,7 +3765,7 @@ extension GeoPlacesClientTypes {
         public var placeType: GeoPlacesClientTypes.PlaceType?
         /// The alpha-2 or alpha-3 character code for the political view of a country. The political view applies to the results of the request to represent unresolved territorial claims through the point of view of the specified country.
         public var politicalView: Swift.String?
-        /// The position, in longitude and latitude.
+        /// The position in World Geodetic System (WGS 84) format: [longitude, latitude].
         public var position: [Swift.Double]?
         /// The time zone in which the place is located.
         public var timeZone: GeoPlacesClientTypes.TimeZone?
@@ -2830,19 +3781,20 @@ extension GeoPlacesClientTypes {
             businessChains: [GeoPlacesClientTypes.BusinessChain]? = nil,
             categories: [GeoPlacesClientTypes.Category]? = nil,
             contacts: GeoPlacesClientTypes.Contacts? = nil,
+            crossReferences: [GeoPlacesClientTypes.CrossReference]? = nil,
             distance: Swift.Int = 0,
             foodTypes: [GeoPlacesClientTypes.FoodType]? = nil,
             mapView: [Swift.Double]? = nil,
             openingHours: [GeoPlacesClientTypes.OpeningHours]? = nil,
             phonemes: GeoPlacesClientTypes.PhonemeDetails? = nil,
+            placeAttributes: [GeoPlacesClientTypes.PlaceAttribute]? = nil,
             placeId: Swift.String? = nil,
             placeType: GeoPlacesClientTypes.PlaceType? = nil,
             politicalView: Swift.String? = nil,
             position: [Swift.Double]? = nil,
             timeZone: GeoPlacesClientTypes.TimeZone? = nil,
             title: Swift.String? = nil
-        )
-        {
+        ) {
             self.accessPoints = accessPoints
             self.accessRestrictions = accessRestrictions
             self.address = address
@@ -2850,11 +3802,13 @@ extension GeoPlacesClientTypes {
             self.businessChains = businessChains
             self.categories = categories
             self.contacts = contacts
+            self.crossReferences = crossReferences
             self.distance = distance
             self.foodTypes = foodTypes
             self.mapView = mapView
             self.openingHours = openingHours
             self.phonemes = phonemes
+            self.placeAttributes = placeAttributes
             self.placeId = placeId
             self.placeType = placeType
             self.politicalView = politicalView
@@ -2867,13 +3821,13 @@ extension GeoPlacesClientTypes {
 
 extension GeoPlacesClientTypes.SearchTextResultItem: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "SearchTextResultItem(accessPoints: \(Swift.String(describing: accessPoints)), accessRestrictions: \(Swift.String(describing: accessRestrictions)), address: \(Swift.String(describing: address)), addressNumberCorrected: \(Swift.String(describing: addressNumberCorrected)), businessChains: \(Swift.String(describing: businessChains)), categories: \(Swift.String(describing: categories)), contacts: \(Swift.String(describing: contacts)), distance: \(Swift.String(describing: distance)), foodTypes: \(Swift.String(describing: foodTypes)), openingHours: \(Swift.String(describing: openingHours)), phonemes: \(Swift.String(describing: phonemes)), placeId: \(Swift.String(describing: placeId)), placeType: \(Swift.String(describing: placeType)), politicalView: \(Swift.String(describing: politicalView)), timeZone: \(Swift.String(describing: timeZone)), title: \(Swift.String(describing: title)), mapView: \"CONTENT_REDACTED\", position: \"CONTENT_REDACTED\")"}
+        "SearchTextResultItem(accessPoints: \(Swift.String(describing: accessPoints)), accessRestrictions: \(Swift.String(describing: accessRestrictions)), address: \(Swift.String(describing: address)), businessChains: \(Swift.String(describing: businessChains)), categories: \(Swift.String(describing: categories)), contacts: \(Swift.String(describing: contacts)), crossReferences: \(Swift.String(describing: crossReferences)), foodTypes: \(Swift.String(describing: foodTypes)), openingHours: \(Swift.String(describing: openingHours)), phonemes: \(Swift.String(describing: phonemes)), timeZone: \(Swift.String(describing: timeZone)), addressNumberCorrected: \"CONTENT_REDACTED\", distance: \"CONTENT_REDACTED\", mapView: \"CONTENT_REDACTED\", placeAttributes: \"CONTENT_REDACTED\", placeId: \"CONTENT_REDACTED\", placeType: \"CONTENT_REDACTED\", politicalView: \"CONTENT_REDACTED\", position: \"CONTENT_REDACTED\", title: \"CONTENT_REDACTED\")"}
 }
 
 public struct SearchTextOutput: Swift.Sendable {
     /// If nextToken is returned, there are more results available. The value of nextToken is a unique pagination token for each page.
     public var nextToken: Swift.String?
-    /// The pricing bucket for which the query is charged at. For more inforamtion on pricing, please visit [Amazon Location Service Pricing](https://aws.amazon.com/location/pricing/).
+    /// The pricing bucket for which the query is charged at. For more information on pricing, please visit [Amazon Location Service Pricing](https://aws.amazon.com/location/pricing/).
     /// This member is required.
     public var pricingBucket: Swift.String?
     /// List of places or results returned for a query.
@@ -2883,8 +3837,7 @@ public struct SearchTextOutput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         pricingBucket: Swift.String? = nil,
         resultItems: [GeoPlacesClientTypes.SearchTextResultItem]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.pricingBucket = pricingBucket
         self.resultItems = resultItems
@@ -2896,6 +3849,7 @@ extension GeoPlacesClientTypes {
     public enum SuggestAdditionalFeature: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case access
         case core
+        case crossReferences
         case phonemes
         case timeZone
         case sdkUnknown(Swift.String)
@@ -2904,6 +3858,7 @@ extension GeoPlacesClientTypes {
             return [
                 .access,
                 .core,
+                .crossReferences,
                 .phonemes,
                 .timeZone
             ]
@@ -2918,6 +3873,7 @@ extension GeoPlacesClientTypes {
             switch self {
             case .access: return "Access"
             case .core: return "Core"
+            case .crossReferences: return "CrossReferences"
             case .phonemes: return "Phonemes"
             case .timeZone: return "TimeZone"
             case let .sdkUnknown(s): return s
@@ -2928,7 +3884,7 @@ extension GeoPlacesClientTypes {
 
 extension GeoPlacesClientTypes {
 
-    /// SuggestFilter structure which contains a set of inclusion/exclusion properties that results must posses in order to be returned as a result.
+    /// SuggestFilter structure which contains a set of inclusion/exclusion properties that results must possess in order to be returned as a result.
     public struct SuggestFilter: Swift.Sendable {
         /// The bounding box enclosing the geometric shape (area or line) that an individual result covers. The bounding box formed is defined as a set 4 coordinates: [{westward lng}, {southern lat}, {eastward lng}, {northern lat}]
         public var boundingBox: [Swift.Double]?
@@ -2941,8 +3897,7 @@ extension GeoPlacesClientTypes {
             boundingBox: [Swift.Double]? = nil,
             circle: GeoPlacesClientTypes.FilterCircle? = nil,
             includeCountries: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.boundingBox = boundingBox
             self.circle = circle
             self.includeCountries = includeCountries
@@ -2952,7 +3907,7 @@ extension GeoPlacesClientTypes {
 
 extension GeoPlacesClientTypes.SuggestFilter: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "SuggestFilter(includeCountries: \(Swift.String(describing: includeCountries)), boundingBox: \"CONTENT_REDACTED\", circle: \"CONTENT_REDACTED\")"}
+        "SuggestFilter(boundingBox: \"CONTENT_REDACTED\", circle: \"CONTENT_REDACTED\", includeCountries: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoPlacesClientTypes {
@@ -2982,28 +3937,62 @@ extension GeoPlacesClientTypes {
     }
 }
 
+extension GeoPlacesClientTypes {
+
+    public enum SuggestTravelMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case car
+        case scooter
+        case truck
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SuggestTravelMode] {
+            return [
+                .car,
+                .scooter,
+                .truck
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .car: return "Car"
+            case .scooter: return "Scooter"
+            case .truck: return "Truck"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
 public struct SuggestInput: Swift.Sendable {
-    /// A list of optional additional parameters, such as time zone, that can be requested for each result.
+    /// A list of optional additional parameters, such as time zone, that can be requested for each result. For [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers, ap-southeast-1 and ap-southeast-5 regions support only the Core and TimeZone values.
     public var additionalFeatures: [GeoPlacesClientTypes.SuggestAdditionalFeature]?
-    /// The position, in longitude and latitude, that the results should be close to. Typically, place results returned are ranked higher the closer they are to this position. Stored in [lng, lat] and in the WSG84 format. The fields BiasPosition, FilterBoundingBox, and FilterCircle are mutually exclusive.
+    /// The position, in longitude and latitude, that the results should be close to. Typically, place results returned are ranked higher the closer they are to this position. Stored in [lng, lat] and in the WGS 84 format. The fields BiasPosition, FilterBoundingBox, and FilterCircle are mutually exclusive.
     public var biasPosition: [Swift.Double]?
-    /// A structure which contains a set of inclusion/exclusion properties that results must posses in order to be returned as a result.
+    /// A structure which contains a set of inclusion/exclusion properties that results must possess in order to be returned as a result.
     public var filter: GeoPlacesClientTypes.SuggestFilter?
-    /// Indicates if the results will be stored. Defaults to SingleUse, if left empty.
+    /// Indicates if the query results will be persisted in customer infrastructure. Defaults to SingleUse (not stored). Currently, Suggest does not support storage of results.
     public var intendedUse: GeoPlacesClientTypes.SuggestIntendedUse?
     /// Optional: The API key to be used for authorization. Either an API key or valid SigV4 signature must be provided when making a request.
     public var key: Swift.String?
-    /// A list of [BCP 47](https://en.wikipedia.org/wiki/IETF_language_tag) compliant language codes for the results to be rendered in. If there is no data for the result in the requested language, data will be returned in the default language for the entry.
+    /// A list of [BCP 47](https://www.iana.org/assignments/language-subtag-registry/language-subtag-registry) compliant language codes for the results to be rendered in. If there is no data for the result in the requested language, data will be returned in the default language for the entry. For [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers, ap-southeast-1 and ap-southeast-5 regions support only the following codes: en, id, km, lo, ms, my, pt, th, tl, vi, zh
     public var language: Swift.String?
-    /// Maximum number of query terms to be returned for use with a search text query.
+    /// Maximum number of query terms to be returned for use with a search text query. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
     public var maxQueryRefinements: Swift.Int?
-    /// An optional limit for the number of results returned in a single call.
+    /// An optional limit for the number of results returned in a single call. Default value: 20
     public var maxResults: Swift.Int?
-    /// The alpha-2 or alpha-3 character code for the political view of a country. The political view applies to the results of the request to represent unresolved territorial claims through the point of view of the specified country.
+    /// The alpha-2 or alpha-3 character code for the political view of a country. The political view applies to the results of the request to represent unresolved territorial claims through the point of view of the specified country. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
     public var politicalView: Swift.String?
-    /// The free-form text query to match addresses against. This is usually a partially typed address from an end user in an address box or form.
+    /// The free-form text query to match addresses against. This is usually a partially typed address from an end user in an address box or form. The fields QueryText and QueryID are mutually exclusive.
     /// This member is required.
     public var queryText: Swift.String?
+    /// Indicates the mode of mobility used by the end user. This is used to improve the relevance of search results. Valid values are Car, Scooter, and Truck.
+    public var travelMode: GeoPlacesClientTypes.SuggestTravelMode?
 
     public init(
         additionalFeatures: [GeoPlacesClientTypes.SuggestAdditionalFeature]? = nil,
@@ -3015,9 +4004,9 @@ public struct SuggestInput: Swift.Sendable {
         maxQueryRefinements: Swift.Int? = nil,
         maxResults: Swift.Int? = nil,
         politicalView: Swift.String? = nil,
-        queryText: Swift.String? = nil
-    )
-    {
+        queryText: Swift.String? = nil,
+        travelMode: GeoPlacesClientTypes.SuggestTravelMode? = nil
+    ) {
         self.additionalFeatures = additionalFeatures
         self.biasPosition = biasPosition
         self.filter = filter
@@ -3028,12 +4017,13 @@ public struct SuggestInput: Swift.Sendable {
         self.maxResults = maxResults
         self.politicalView = politicalView
         self.queryText = queryText
+        self.travelMode = travelMode
     }
 }
 
 extension SuggestInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "SuggestInput(additionalFeatures: \(Swift.String(describing: additionalFeatures)), filter: \(Swift.String(describing: filter)), intendedUse: \(Swift.String(describing: intendedUse)), language: \(Swift.String(describing: language)), maxQueryRefinements: \(Swift.String(describing: maxQueryRefinements)), maxResults: \(Swift.String(describing: maxResults)), politicalView: \(Swift.String(describing: politicalView)), biasPosition: \"CONTENT_REDACTED\", key: \"CONTENT_REDACTED\", queryText: \"CONTENT_REDACTED\")"}
+        "SuggestInput(additionalFeatures: \(Swift.String(describing: additionalFeatures)), filter: \(Swift.String(describing: filter)), intendedUse: \(Swift.String(describing: intendedUse)), language: \(Swift.String(describing: language)), maxQueryRefinements: \(Swift.String(describing: maxQueryRefinements)), maxResults: \(Swift.String(describing: maxResults)), travelMode: \(Swift.String(describing: travelMode)), biasPosition: \"CONTENT_REDACTED\", key: \"CONTENT_REDACTED\", politicalView: \"CONTENT_REDACTED\", queryText: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoPlacesClientTypes {
@@ -3058,14 +4048,18 @@ extension GeoPlacesClientTypes {
             originalTerm: Swift.String? = nil,
             refinedTerm: Swift.String? = nil,
             startIndex: Swift.Int? = nil
-        )
-        {
+        ) {
             self.endIndex = endIndex
             self.originalTerm = originalTerm
             self.refinedTerm = refinedTerm
             self.startIndex = startIndex
         }
     }
+}
+
+extension GeoPlacesClientTypes.QueryRefinement: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "QueryRefinement(endIndex: \(Swift.String(describing: endIndex)), startIndex: \(Swift.String(describing: startIndex)), originalTerm: \"CONTENT_REDACTED\", refinedTerm: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoPlacesClientTypes {
@@ -3077,8 +4071,7 @@ extension GeoPlacesClientTypes {
 
         public init(
             label: [GeoPlacesClientTypes.Highlight]? = nil
-        )
-        {
+        ) {
             self.label = label
         }
     }
@@ -3096,8 +4089,7 @@ extension GeoPlacesClientTypes {
         public init(
             address: GeoPlacesClientTypes.SuggestAddressHighlights? = nil,
             title: [GeoPlacesClientTypes.Highlight]? = nil
-        )
-        {
+        ) {
             self.address = address
             self.title = title
         }
@@ -3108,31 +4100,35 @@ extension GeoPlacesClientTypes {
 
     /// The suggested place results.
     public struct SuggestPlaceResult: Swift.Sendable {
-        /// Position of the access point represent by longitude and latitude.
+        /// Position of the access point in World Geodetic System (WGS 84) format: [longitude, latitude]. Not available in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
         public var accessPoints: [GeoPlacesClientTypes.AccessPoint]?
-        /// Indicates known access restrictions on a vehicle access point. The index correlates to an access point and indicates if access through this point has some form of restriction.
+        /// Indicates known access restrictions on a vehicle access point. The index correlates to an access point and indicates if access through this point has some form of restriction. Not available in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
         public var accessRestrictions: [GeoPlacesClientTypes.AccessRestriction]?
         /// The place's address.
         public var address: GeoPlacesClientTypes.Address?
-        /// The Business Chains associated with the place.
+        /// The Business Chains associated with the place. Not available in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
         public var businessChains: [GeoPlacesClientTypes.BusinessChain]?
         /// Categories of results that results must belong to.
         public var categories: [GeoPlacesClientTypes.Category]?
+        /// The list of supplier references available for this place. Requires the CrossReferences additional feature to be enabled.
+        public var crossReferences: [GeoPlacesClientTypes.CrossReference]?
         /// The distance in meters from the QueryPosition.
         public var distance: Swift.Int
-        /// List of food types offered by this result.
+        /// List of food types offered by this result. Not available in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
         public var foodTypes: [GeoPlacesClientTypes.FoodType]?
         /// The bounding box enclosing the geometric shape (area or line) that an individual result covers. The bounding box formed is defined as a set 4 coordinates: [{westward lng}, {southern lat}, {eastward lng}, {northern lat}]
         public var mapView: [Swift.Double]?
-        /// How the various components of the result's address are pronounced in various languages.
+        /// How the various components of the result's address are pronounced in various languages. Not available in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
         public var phonemes: GeoPlacesClientTypes.PhonemeDetails?
+        /// A list of place attributes for the result, such as whether the business offers drive-through service.
+        public var placeAttributes: [GeoPlacesClientTypes.PlaceAttribute]?
         /// The PlaceId of the place you wish to receive the information for.
         public var placeId: Swift.String?
         /// A PlaceType is a category that the result place must belong to.
         public var placeType: GeoPlacesClientTypes.PlaceType?
-        /// The alpha-2 or alpha-3 character code for the political view of a country. The political view applies to the results of the request to represent unresolved territorial claims through the point of view of the specified country.
+        /// The alpha-2 or alpha-3 character code for the political view of a country. The political view applies to the results of the request to represent unresolved territorial claims through the point of view of the specified country. Not available in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
         public var politicalView: Swift.String?
-        /// The position, in longitude and latitude.
+        /// The position in World Geodetic System (WGS 84) format: [longitude, latitude].
         public var position: [Swift.Double]?
         /// The time zone in which the place is located.
         public var timeZone: GeoPlacesClientTypes.TimeZone?
@@ -3143,26 +4139,29 @@ extension GeoPlacesClientTypes {
             address: GeoPlacesClientTypes.Address? = nil,
             businessChains: [GeoPlacesClientTypes.BusinessChain]? = nil,
             categories: [GeoPlacesClientTypes.Category]? = nil,
+            crossReferences: [GeoPlacesClientTypes.CrossReference]? = nil,
             distance: Swift.Int = 0,
             foodTypes: [GeoPlacesClientTypes.FoodType]? = nil,
             mapView: [Swift.Double]? = nil,
             phonemes: GeoPlacesClientTypes.PhonemeDetails? = nil,
+            placeAttributes: [GeoPlacesClientTypes.PlaceAttribute]? = nil,
             placeId: Swift.String? = nil,
             placeType: GeoPlacesClientTypes.PlaceType? = nil,
             politicalView: Swift.String? = nil,
             position: [Swift.Double]? = nil,
             timeZone: GeoPlacesClientTypes.TimeZone? = nil
-        )
-        {
+        ) {
             self.accessPoints = accessPoints
             self.accessRestrictions = accessRestrictions
             self.address = address
             self.businessChains = businessChains
             self.categories = categories
+            self.crossReferences = crossReferences
             self.distance = distance
             self.foodTypes = foodTypes
             self.mapView = mapView
             self.phonemes = phonemes
+            self.placeAttributes = placeAttributes
             self.placeId = placeId
             self.placeType = placeType
             self.politicalView = politicalView
@@ -3174,7 +4173,7 @@ extension GeoPlacesClientTypes {
 
 extension GeoPlacesClientTypes.SuggestPlaceResult: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "SuggestPlaceResult(accessPoints: \(Swift.String(describing: accessPoints)), accessRestrictions: \(Swift.String(describing: accessRestrictions)), address: \(Swift.String(describing: address)), businessChains: \(Swift.String(describing: businessChains)), categories: \(Swift.String(describing: categories)), distance: \(Swift.String(describing: distance)), foodTypes: \(Swift.String(describing: foodTypes)), phonemes: \(Swift.String(describing: phonemes)), placeId: \(Swift.String(describing: placeId)), placeType: \(Swift.String(describing: placeType)), politicalView: \(Swift.String(describing: politicalView)), timeZone: \(Swift.String(describing: timeZone)), mapView: \"CONTENT_REDACTED\", position: \"CONTENT_REDACTED\")"}
+        "SuggestPlaceResult(accessPoints: \(Swift.String(describing: accessPoints)), accessRestrictions: \(Swift.String(describing: accessRestrictions)), address: \(Swift.String(describing: address)), businessChains: \(Swift.String(describing: businessChains)), categories: \(Swift.String(describing: categories)), crossReferences: \(Swift.String(describing: crossReferences)), foodTypes: \(Swift.String(describing: foodTypes)), phonemes: \(Swift.String(describing: phonemes)), timeZone: \(Swift.String(describing: timeZone)), distance: \"CONTENT_REDACTED\", mapView: \"CONTENT_REDACTED\", placeAttributes: \"CONTENT_REDACTED\", placeId: \"CONTENT_REDACTED\", placeType: \"CONTENT_REDACTED\", politicalView: \"CONTENT_REDACTED\", position: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoPlacesClientTypes {
@@ -3210,20 +4209,24 @@ extension GeoPlacesClientTypes {
 
     /// The suggested query results.
     public struct SuggestQueryResult: Swift.Sendable {
-        /// QueryId can be used to complete a follow up query through the SearchText API. The QueryId retains context from the original Suggest request such as filters, political view and language. See the SearchText API documentation for more details [SearchText API docs](https://docs.aws.amazon.com/latest/APIReference/API_geoplaces_SearchText.html).
+        /// QueryId can be used to complete a follow up query through the SearchText API. The QueryId retains context from the original Suggest request such as filters, political view and language. See the SearchText API documentation for more details [SearchText API docs](https://docs.aws.amazon.com/location/latest/APIReference/API_geoplaces_SearchText.html). Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers. The fields QueryText, and QueryID are mutually exclusive.
         public var queryId: Swift.String?
-        /// The query type. Category qeuries will search for places which have an entry matching the given category, for example "doctor office". BusinessChain queries will search for instances of a given business.
+        /// The query type. Category queries will search for places which have an entry matching the given category, for example "doctor office". BusinessChain queries will search for instances of a given business. Not supported in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
         public var queryType: GeoPlacesClientTypes.QueryType?
 
         public init(
             queryId: Swift.String? = nil,
             queryType: GeoPlacesClientTypes.QueryType? = nil
-        )
-        {
+        ) {
             self.queryId = queryId
             self.queryType = queryType
         }
     }
+}
+
+extension GeoPlacesClientTypes.SuggestQueryResult: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "SuggestQueryResult(queryType: \(Swift.String(describing: queryType)), queryId: \"CONTENT_REDACTED\")"}
 }
 
 extension GeoPlacesClientTypes {
@@ -3278,8 +4281,7 @@ extension GeoPlacesClientTypes {
             query: GeoPlacesClientTypes.SuggestQueryResult? = nil,
             suggestResultItemType: GeoPlacesClientTypes.SuggestResultItemType? = nil,
             title: Swift.String? = nil
-        )
-        {
+        ) {
             self.highlights = highlights
             self.place = place
             self.query = query
@@ -3289,11 +4291,16 @@ extension GeoPlacesClientTypes {
     }
 }
 
+extension GeoPlacesClientTypes.SuggestResultItem: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "SuggestResultItem(highlights: \(Swift.String(describing: highlights)), place: \(Swift.String(describing: place)), query: \(Swift.String(describing: query)), suggestResultItemType: \(Swift.String(describing: suggestResultItemType)), title: \"CONTENT_REDACTED\")"}
+}
+
 public struct SuggestOutput: Swift.Sendable {
-    /// The pricing bucket for which the query is charged at. For more inforamtion on pricing, please visit [Amazon Location Service Pricing](https://aws.amazon.com/location/pricing/).
+    /// The pricing bucket for which the query is charged at. For more information on pricing, please visit [Amazon Location Service Pricing](https://aws.amazon.com/location/pricing/).
     /// This member is required.
     public var pricingBucket: Swift.String?
-    /// Maximum number of query terms to be returned for use with a search text query.
+    /// Maximum number of query terms to be returned for use with a search text query. Not available in ap-southeast-1 and ap-southeast-5 regions for [GrabMaps](https://docs.aws.amazon.com/location/latest/developerguide/GrabMaps.html) customers.
     public var queryRefinements: [GeoPlacesClientTypes.QueryRefinement]?
     /// List of places or results returned for a query.
     public var resultItems: [GeoPlacesClientTypes.SuggestResultItem]?
@@ -3302,8 +4309,7 @@ public struct SuggestOutput: Swift.Sendable {
         pricingBucket: Swift.String? = nil,
         queryRefinements: [GeoPlacesClientTypes.QueryRefinement]? = nil,
         resultItems: [GeoPlacesClientTypes.SuggestResultItem]? = nil
-    )
-    {
+    ) {
         self.pricingBucket = pricingBucket
         self.queryRefinements = queryRefinements
         self.resultItems = resultItems
@@ -3313,7 +4319,7 @@ public struct SuggestOutput: Swift.Sendable {
 extension AutocompleteInput {
 
     static func urlPathProvider(_ value: AutocompleteInput) -> Swift.String? {
-        return "/autocomplete"
+        return "/v2/autocomplete"
     }
 }
 
@@ -3332,7 +4338,7 @@ extension AutocompleteInput {
 extension GeocodeInput {
 
     static func urlPathProvider(_ value: GeocodeInput) -> Swift.String? {
-        return "/geocode"
+        return "/v2/geocode"
     }
 }
 
@@ -3354,7 +4360,7 @@ extension GetPlaceInput {
         guard let placeId = value.placeId else {
             return nil
         }
-        return "/place/\(placeId.urlPercentEncoding())"
+        return "/v2/place/\(placeId.urlPercentEncoding())"
     }
 }
 
@@ -3376,6 +4382,10 @@ extension GetPlaceInput {
             let languageQueryItem = Smithy.URIQueryItem(name: "language".urlPercentEncoding(), value: Swift.String(language).urlPercentEncoding())
             items.append(languageQueryItem)
         }
+        if let addressNamesMode = value.addressNamesMode {
+            let addressNamesModeQueryItem = Smithy.URIQueryItem(name: "address-names-mode".urlPercentEncoding(), value: Swift.String(addressNamesMode.rawValue).urlPercentEncoding())
+            items.append(addressNamesModeQueryItem)
+        }
         if let politicalView = value.politicalView {
             let politicalViewQueryItem = Smithy.URIQueryItem(name: "political-view".urlPercentEncoding(), value: Swift.String(politicalView).urlPercentEncoding())
             items.append(politicalViewQueryItem)
@@ -3391,7 +4401,7 @@ extension GetPlaceInput {
 extension ReverseGeocodeInput {
 
     static func urlPathProvider(_ value: ReverseGeocodeInput) -> Swift.String? {
-        return "/reverse-geocode"
+        return "/v2/reverse-geocode"
     }
 }
 
@@ -3410,7 +4420,7 @@ extension ReverseGeocodeInput {
 extension SearchNearbyInput {
 
     static func urlPathProvider(_ value: SearchNearbyInput) -> Swift.String? {
-        return "/search-nearby"
+        return "/v2/search-nearby"
     }
 }
 
@@ -3429,7 +4439,7 @@ extension SearchNearbyInput {
 extension SearchTextInput {
 
     static func urlPathProvider(_ value: SearchTextInput) -> Swift.String? {
-        return "/search-text"
+        return "/v2/search-text"
     }
 }
 
@@ -3448,7 +4458,7 @@ extension SearchTextInput {
 extension SuggestInput {
 
     static func urlPathProvider(_ value: SuggestInput) -> Swift.String? {
-        return "/suggest"
+        return "/v2/suggest"
     }
 }
 
@@ -3485,12 +4495,15 @@ extension GeocodeInput {
     static func write(value: GeocodeInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["AdditionalFeatures"].writeList(value.additionalFeatures, memberWritingClosure: SmithyReadWrite.WritingClosureBox<GeoPlacesClientTypes.GeocodeAdditionalFeature>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["AddressNamesMode"].write(value.addressNamesMode)
+        try writer["AddressTranslations"].writeList(value.addressTranslations, memberWritingClosure: SmithyReadWrite.WritingClosureBox<GeoPlacesClientTypes.AddressTranslationComponent>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["BiasPosition"].writeList(value.biasPosition, memberWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["Filter"].write(value.filter, with: GeoPlacesClientTypes.GeocodeFilter.write(value:to:))
         try writer["IntendedUse"].write(value.intendedUse)
         try writer["Language"].write(value.language)
         try writer["MaxResults"].write(value.maxResults)
         try writer["PoliticalView"].write(value.politicalView)
+        try writer["PostalCodeMode"].write(value.postalCodeMode)
         try writer["QueryComponents"].write(value.queryComponents, with: GeoPlacesClientTypes.GeocodeQueryComponents.write(value:to:))
         try writer["QueryText"].write(value.queryText)
     }
@@ -3501,7 +4514,9 @@ extension ReverseGeocodeInput {
     static func write(value: ReverseGeocodeInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["AdditionalFeatures"].writeList(value.additionalFeatures, memberWritingClosure: SmithyReadWrite.WritingClosureBox<GeoPlacesClientTypes.ReverseGeocodeAdditionalFeature>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["AddressNamesMode"].write(value.addressNamesMode)
         try writer["Filter"].write(value.filter, with: GeoPlacesClientTypes.ReverseGeocodeFilter.write(value:to:))
+        try writer["Heading"].write(value.heading)
         try writer["IntendedUse"].write(value.intendedUse)
         try writer["Language"].write(value.language)
         try writer["MaxResults"].write(value.maxResults)
@@ -3541,6 +4556,7 @@ extension SearchTextInput {
         try writer["PoliticalView"].write(value.politicalView)
         try writer["QueryId"].write(value.queryId)
         try writer["QueryText"].write(value.queryText)
+        try writer["TravelMode"].write(value.travelMode)
     }
 }
 
@@ -3557,6 +4573,7 @@ extension SuggestInput {
         try writer["MaxResults"].write(value.maxResults)
         try writer["PoliticalView"].write(value.politicalView)
         try writer["QueryText"].write(value.queryText)
+        try writer["TravelMode"].write(value.travelMode)
     }
 }
 
@@ -3607,15 +4624,20 @@ extension GetPlaceOutput {
         value.businessChains = try reader["BusinessChains"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.BusinessChain.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.categories = try reader["Categories"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.Category.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.contacts = try reader["Contacts"].readIfPresent(with: GeoPlacesClientTypes.Contacts.read(from:))
+        value.crossReferences = try reader["CrossReferences"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.CrossReference.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.estimatedPointAddress = try reader["EstimatedPointAddress"].readIfPresent()
         value.foodTypes = try reader["FoodTypes"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.FoodType.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.mainAddress = try reader["MainAddress"].readIfPresent(with: GeoPlacesClientTypes.RelatedPlace.read(from:))
         value.mapView = try reader["MapView"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false)
         value.openingHours = try reader["OpeningHours"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.OpeningHours.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.phonemes = try reader["Phonemes"].readIfPresent(with: GeoPlacesClientTypes.PhonemeDetails.read(from:))
+        value.placeAttributes = try reader["PlaceAttributes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<GeoPlacesClientTypes.PlaceAttribute>().read(from:), memberNodeInfo: "member", isFlattened: false)
         value.placeId = try reader["PlaceId"].readIfPresent() ?? ""
         value.placeType = try reader["PlaceType"].readIfPresent() ?? .sdkUnknown("")
         value.politicalView = try reader["PoliticalView"].readIfPresent()
         value.position = try reader["Position"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false)
         value.postalCodeDetails = try reader["PostalCodeDetails"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.PostalCodeDetails.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.secondaryAddresses = try reader["SecondaryAddresses"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.RelatedPlace.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.timeZone = try reader["TimeZone"].readIfPresent(with: GeoPlacesClientTypes.TimeZone.read(from:))
         value.title = try reader["Title"].readIfPresent() ?? ""
         return value
@@ -3690,7 +4712,7 @@ enum AutocompleteOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3707,7 +4729,7 @@ enum GeocodeOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3724,7 +4746,7 @@ enum GetPlaceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3741,7 +4763,7 @@ enum ReverseGeocodeOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3758,7 +4780,7 @@ enum SearchNearbyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3775,7 +4797,7 @@ enum SearchTextOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3792,7 +4814,7 @@ enum SuggestOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3806,7 +4828,7 @@ enum SuggestOutputError {
 
 extension AccessDeniedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
         let reader = baseError.errorBodyReader
         var value = AccessDeniedException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -3817,24 +4839,9 @@ extension AccessDeniedException {
     }
 }
 
-extension ValidationException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
-        let reader = baseError.errorBodyReader
-        var value = ValidationException()
-        value.properties.fieldList = try reader["fieldList"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.ValidationExceptionField.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.properties.reason = try reader["reason"].readIfPresent() ?? .sdkUnknown("")
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension InternalServerException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
         let reader = baseError.errorBodyReader
         var value = InternalServerException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -3847,7 +4854,7 @@ extension InternalServerException {
 
 extension ThrottlingException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
         let reader = baseError.errorBodyReader
         var value = ThrottlingException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -3858,30 +4865,117 @@ extension ThrottlingException {
     }
 }
 
-extension GeoPlacesClientTypes.AutocompleteResultItem {
+extension ValidationException {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.AutocompleteResultItem {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoPlacesClientTypes.AutocompleteResultItem()
-        value.placeId = try reader["PlaceId"].readIfPresent() ?? ""
-        value.placeType = try reader["PlaceType"].readIfPresent() ?? .sdkUnknown("")
-        value.title = try reader["Title"].readIfPresent() ?? ""
-        value.address = try reader["Address"].readIfPresent(with: GeoPlacesClientTypes.Address.read(from:))
-        value.distance = try reader["Distance"].readIfPresent() ?? 0
-        value.language = try reader["Language"].readIfPresent()
-        value.politicalView = try reader["PoliticalView"].readIfPresent()
-        value.highlights = try reader["Highlights"].readIfPresent(with: GeoPlacesClientTypes.AutocompleteHighlights.read(from:))
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
+        let reader = baseError.errorBodyReader
+        var value = ValidationException()
+        value.properties.fieldList = try reader["fieldList"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.ValidationExceptionField.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.properties.reason = try reader["reason"].readIfPresent() ?? .sdkUnknown("")
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
         return value
     }
 }
 
-extension GeoPlacesClientTypes.AutocompleteHighlights {
+extension GeoPlacesClientTypes.AccessPoint {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.AutocompleteHighlights {
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.AccessPoint {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoPlacesClientTypes.AutocompleteHighlights()
-        value.title = try reader["Title"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.Highlight.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.address = try reader["Address"].readIfPresent(with: GeoPlacesClientTypes.AutocompleteAddressHighlights.read(from:))
+        var value = GeoPlacesClientTypes.AccessPoint()
+        value.position = try reader["Position"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false)
+        value.type = try reader["Type"].readIfPresent()
+        value.primary = try reader["Primary"].readIfPresent()
+        value.label = try reader["Label"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoPlacesClientTypes.AccessRestriction {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.AccessRestriction {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoPlacesClientTypes.AccessRestriction()
+        value.restricted = try reader["Restricted"].readIfPresent()
+        value.categories = try reader["Categories"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.Category.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension GeoPlacesClientTypes.Address {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.Address {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoPlacesClientTypes.Address()
+        value.label = try reader["Label"].readIfPresent()
+        value.country = try reader["Country"].readIfPresent(with: GeoPlacesClientTypes.Country.read(from:))
+        value.region = try reader["Region"].readIfPresent(with: GeoPlacesClientTypes.Region.read(from:))
+        value.subRegion = try reader["SubRegion"].readIfPresent(with: GeoPlacesClientTypes.SubRegion.read(from:))
+        value.locality = try reader["Locality"].readIfPresent()
+        value.district = try reader["District"].readIfPresent()
+        value.subDistrict = try reader["SubDistrict"].readIfPresent()
+        value.postalCode = try reader["PostalCode"].readIfPresent()
+        value.block = try reader["Block"].readIfPresent()
+        value.subBlock = try reader["SubBlock"].readIfPresent()
+        value.intersection = try reader["Intersection"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.street = try reader["Street"].readIfPresent()
+        value.streetComponents = try reader["StreetComponents"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.StreetComponents.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.addressNumber = try reader["AddressNumber"].readIfPresent()
+        value.building = try reader["Building"].readIfPresent()
+        value.secondaryAddressComponents = try reader["SecondaryAddressComponents"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.SecondaryAddressComponent.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension GeoPlacesClientTypes.AddressComponentMatchScores {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.AddressComponentMatchScores {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoPlacesClientTypes.AddressComponentMatchScores()
+        value.country = try reader["Country"].readIfPresent() ?? 0
+        value.region = try reader["Region"].readIfPresent() ?? 0
+        value.subRegion = try reader["SubRegion"].readIfPresent() ?? 0
+        value.locality = try reader["Locality"].readIfPresent() ?? 0
+        value.district = try reader["District"].readIfPresent() ?? 0
+        value.subDistrict = try reader["SubDistrict"].readIfPresent() ?? 0
+        value.postalCode = try reader["PostalCode"].readIfPresent() ?? 0
+        value.block = try reader["Block"].readIfPresent() ?? 0
+        value.subBlock = try reader["SubBlock"].readIfPresent() ?? 0
+        value.intersection = try reader["Intersection"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false)
+        value.addressNumber = try reader["AddressNumber"].readIfPresent() ?? 0
+        value.building = try reader["Building"].readIfPresent() ?? 0
+        value.secondaryAddressComponents = try reader["SecondaryAddressComponents"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.SecondaryAddressComponentMatchScore.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension GeoPlacesClientTypes.AddressComponentPhonemes {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.AddressComponentPhonemes {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoPlacesClientTypes.AddressComponentPhonemes()
+        value.country = try reader["Country"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.PhonemeTranscription.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.region = try reader["Region"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.PhonemeTranscription.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.subRegion = try reader["SubRegion"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.PhonemeTranscription.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.locality = try reader["Locality"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.PhonemeTranscription.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.district = try reader["District"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.PhonemeTranscription.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.subDistrict = try reader["SubDistrict"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.PhonemeTranscription.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.block = try reader["Block"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.PhonemeTranscription.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.subBlock = try reader["SubBlock"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.PhonemeTranscription.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.street = try reader["Street"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.PhonemeTranscription.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension GeoPlacesClientTypes.AdminNames {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.AdminNames {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoPlacesClientTypes.AdminNames()
+        value.names = try reader["Names"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.TranslationName.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.preference = try reader["Preference"].readIfPresent()
         return value
     }
 }
@@ -3909,36 +5003,114 @@ extension GeoPlacesClientTypes.AutocompleteAddressHighlights {
     }
 }
 
-extension GeoPlacesClientTypes.Highlight {
+extension GeoPlacesClientTypes.AutocompleteFilter {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.Highlight {
+    static func write(value: GeoPlacesClientTypes.AutocompleteFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["BoundingBox"].writeList(value.boundingBox, memberWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Circle"].write(value.circle, with: GeoPlacesClientTypes.FilterCircle.write(value:to:))
+        try writer["IncludeCountries"].writeList(value.includeCountries, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["IncludePlaceTypes"].writeList(value.includePlaceTypes, memberWritingClosure: SmithyReadWrite.WritingClosureBox<GeoPlacesClientTypes.AutocompleteFilterPlaceType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension GeoPlacesClientTypes.AutocompleteHighlights {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.AutocompleteHighlights {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoPlacesClientTypes.Highlight()
-        value.startIndex = try reader["StartIndex"].readIfPresent()
-        value.endIndex = try reader["EndIndex"].readIfPresent()
+        var value = GeoPlacesClientTypes.AutocompleteHighlights()
+        value.title = try reader["Title"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.Highlight.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.address = try reader["Address"].readIfPresent(with: GeoPlacesClientTypes.AutocompleteAddressHighlights.read(from:))
+        return value
+    }
+}
+
+extension GeoPlacesClientTypes.AutocompleteResultItem {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.AutocompleteResultItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoPlacesClientTypes.AutocompleteResultItem()
+        value.placeId = try reader["PlaceId"].readIfPresent() ?? ""
+        value.placeType = try reader["PlaceType"].readIfPresent() ?? .sdkUnknown("")
+        value.title = try reader["Title"].readIfPresent() ?? ""
+        value.address = try reader["Address"].readIfPresent(with: GeoPlacesClientTypes.Address.read(from:))
+        value.distance = try reader["Distance"].readIfPresent() ?? 0
+        value.language = try reader["Language"].readIfPresent()
+        value.politicalView = try reader["PoliticalView"].readIfPresent()
+        value.highlights = try reader["Highlights"].readIfPresent(with: GeoPlacesClientTypes.AutocompleteHighlights.read(from:))
+        value.estimatedPointAddress = try reader["EstimatedPointAddress"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoPlacesClientTypes.BusinessChain {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.BusinessChain {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoPlacesClientTypes.BusinessChain()
+        value.name = try reader["Name"].readIfPresent()
+        value.id = try reader["Id"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoPlacesClientTypes.Category {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.Category {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoPlacesClientTypes.Category()
+        value.id = try reader["Id"].readIfPresent() ?? ""
+        value.name = try reader["Name"].readIfPresent() ?? ""
+        value.localizedName = try reader["LocalizedName"].readIfPresent()
+        value.primary = try reader["Primary"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoPlacesClientTypes.ComponentMatchScores {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.ComponentMatchScores {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoPlacesClientTypes.ComponentMatchScores()
+        value.title = try reader["Title"].readIfPresent() ?? 0
+        value.address = try reader["Address"].readIfPresent(with: GeoPlacesClientTypes.AddressComponentMatchScores.read(from:))
+        return value
+    }
+}
+
+extension GeoPlacesClientTypes.ContactDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.ContactDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoPlacesClientTypes.ContactDetails()
+        value.label = try reader["Label"].readIfPresent()
         value.value = try reader["Value"].readIfPresent()
+        value.categories = try reader["Categories"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.Category.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
 
-extension GeoPlacesClientTypes.SubRegionHighlights {
+extension GeoPlacesClientTypes.Contacts {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.SubRegionHighlights {
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.Contacts {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoPlacesClientTypes.SubRegionHighlights()
-        value.code = try reader["Code"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.Highlight.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.name = try reader["Name"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.Highlight.read(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = GeoPlacesClientTypes.Contacts()
+        value.phones = try reader["Phones"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.ContactDetails.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.faxes = try reader["Faxes"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.ContactDetails.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.websites = try reader["Websites"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.ContactDetails.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.emails = try reader["Emails"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.ContactDetails.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
 
-extension GeoPlacesClientTypes.RegionHighlights {
+extension GeoPlacesClientTypes.Country {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.RegionHighlights {
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.Country {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoPlacesClientTypes.RegionHighlights()
-        value.code = try reader["Code"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.Highlight.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.name = try reader["Name"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.Highlight.read(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = GeoPlacesClientTypes.Country()
+        value.code2 = try reader["Code2"].readIfPresent()
+        value.code3 = try reader["Code3"].readIfPresent()
+        value.name = try reader["Name"].readIfPresent()
         return value
     }
 }
@@ -3954,26 +5126,440 @@ extension GeoPlacesClientTypes.CountryHighlights {
     }
 }
 
-extension GeoPlacesClientTypes.Address {
+extension GeoPlacesClientTypes.CrossReference {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.Address {
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.CrossReference {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoPlacesClientTypes.Address()
-        value.label = try reader["Label"].readIfPresent()
-        value.country = try reader["Country"].readIfPresent(with: GeoPlacesClientTypes.Country.read(from:))
-        value.region = try reader["Region"].readIfPresent(with: GeoPlacesClientTypes.Region.read(from:))
-        value.subRegion = try reader["SubRegion"].readIfPresent(with: GeoPlacesClientTypes.SubRegion.read(from:))
-        value.locality = try reader["Locality"].readIfPresent()
-        value.district = try reader["District"].readIfPresent()
-        value.subDistrict = try reader["SubDistrict"].readIfPresent()
+        var value = GeoPlacesClientTypes.CrossReference()
+        value.source = try reader["Source"].readIfPresent() ?? ""
+        value.sourcePlaceId = try reader["SourcePlaceId"].readIfPresent() ?? ""
+        value.sourceCategories = try reader["SourceCategories"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.Category.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension GeoPlacesClientTypes.FilterCircle {
+
+    static func write(value: GeoPlacesClientTypes.FilterCircle?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Center"].writeList(value.center, memberWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Radius"].write(value.radius)
+    }
+}
+
+extension GeoPlacesClientTypes.FoodType {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.FoodType {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoPlacesClientTypes.FoodType()
+        value.localizedName = try reader["LocalizedName"].readIfPresent() ?? ""
+        value.id = try reader["Id"].readIfPresent()
+        value.primary = try reader["Primary"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoPlacesClientTypes.GeocodeFilter {
+
+    static func write(value: GeoPlacesClientTypes.GeocodeFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["IncludeCountries"].writeList(value.includeCountries, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["IncludePlaceTypes"].writeList(value.includePlaceTypes, memberWritingClosure: SmithyReadWrite.WritingClosureBox<GeoPlacesClientTypes.GeocodeFilterPlaceType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension GeoPlacesClientTypes.GeocodeParsedQuery {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.GeocodeParsedQuery {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoPlacesClientTypes.GeocodeParsedQuery()
+        value.title = try reader["Title"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.ParsedQueryComponent.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.address = try reader["Address"].readIfPresent(with: GeoPlacesClientTypes.GeocodeParsedQueryAddressComponents.read(from:))
+        return value
+    }
+}
+
+extension GeoPlacesClientTypes.GeocodeParsedQueryAddressComponents {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.GeocodeParsedQueryAddressComponents {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoPlacesClientTypes.GeocodeParsedQueryAddressComponents()
+        value.country = try reader["Country"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.ParsedQueryComponent.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.region = try reader["Region"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.ParsedQueryComponent.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.subRegion = try reader["SubRegion"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.ParsedQueryComponent.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.locality = try reader["Locality"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.ParsedQueryComponent.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.district = try reader["District"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.ParsedQueryComponent.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.subDistrict = try reader["SubDistrict"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.ParsedQueryComponent.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.postalCode = try reader["PostalCode"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.ParsedQueryComponent.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.block = try reader["Block"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.ParsedQueryComponent.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.subBlock = try reader["SubBlock"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.ParsedQueryComponent.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.street = try reader["Street"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.ParsedQueryComponent.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.addressNumber = try reader["AddressNumber"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.ParsedQueryComponent.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.building = try reader["Building"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.ParsedQueryComponent.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.secondaryAddressComponents = try reader["SecondaryAddressComponents"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.ParsedQuerySecondaryAddressComponent.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.otherComponents = try reader["OtherComponents"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.ParsedQueryComponent.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension GeoPlacesClientTypes.GeocodeQueryComponents {
+
+    static func write(value: GeoPlacesClientTypes.GeocodeQueryComponents?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AddressNumber"].write(value.addressNumber)
+        try writer["Country"].write(value.country)
+        try writer["District"].write(value.district)
+        try writer["Locality"].write(value.locality)
+        try writer["PostalCode"].write(value.postalCode)
+        try writer["Region"].write(value.region)
+        try writer["Street"].write(value.street)
+        try writer["SubRegion"].write(value.subRegion)
+    }
+}
+
+extension GeoPlacesClientTypes.GeocodeResultItem {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.GeocodeResultItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoPlacesClientTypes.GeocodeResultItem()
+        value.placeId = try reader["PlaceId"].readIfPresent() ?? ""
+        value.placeType = try reader["PlaceType"].readIfPresent() ?? .sdkUnknown("")
+        value.title = try reader["Title"].readIfPresent() ?? ""
+        value.address = try reader["Address"].readIfPresent(with: GeoPlacesClientTypes.Address.read(from:))
+        value.addressNumberCorrected = try reader["AddressNumberCorrected"].readIfPresent()
+        value.postalCodeDetails = try reader["PostalCodeDetails"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.PostalCodeDetails.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.position = try reader["Position"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false)
+        value.distance = try reader["Distance"].readIfPresent() ?? 0
+        value.mapView = try reader["MapView"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false)
+        value.categories = try reader["Categories"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.Category.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.foodTypes = try reader["FoodTypes"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.FoodType.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.accessPoints = try reader["AccessPoints"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.AccessPoint.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.timeZone = try reader["TimeZone"].readIfPresent(with: GeoPlacesClientTypes.TimeZone.read(from:))
+        value.politicalView = try reader["PoliticalView"].readIfPresent()
+        value.matchScores = try reader["MatchScores"].readIfPresent(with: GeoPlacesClientTypes.MatchScoreDetails.read(from:))
+        value.parsedQuery = try reader["ParsedQuery"].readIfPresent(with: GeoPlacesClientTypes.GeocodeParsedQuery.read(from:))
+        value.intersections = try reader["Intersections"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.Intersection.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.mainAddress = try reader["MainAddress"].readIfPresent(with: GeoPlacesClientTypes.RelatedPlace.read(from:))
+        value.secondaryAddresses = try reader["SecondaryAddresses"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.RelatedPlace.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.translations = try reader["Translations"].readIfPresent(with: GeoPlacesClientTypes.TranslationDetails.read(from:))
+        value.estimatedPointAddress = try reader["EstimatedPointAddress"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoPlacesClientTypes.Highlight {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.Highlight {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoPlacesClientTypes.Highlight()
+        value.startIndex = try reader["StartIndex"].readIfPresent()
+        value.endIndex = try reader["EndIndex"].readIfPresent()
+        value.value = try reader["Value"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoPlacesClientTypes.Intersection {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.Intersection {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoPlacesClientTypes.Intersection()
+        value.placeId = try reader["PlaceId"].readIfPresent() ?? ""
+        value.title = try reader["Title"].readIfPresent() ?? ""
+        value.address = try reader["Address"].readIfPresent(with: GeoPlacesClientTypes.Address.read(from:))
+        value.position = try reader["Position"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false)
+        value.distance = try reader["Distance"].readIfPresent()
+        value.routeDistance = try reader["RouteDistance"].readIfPresent()
+        value.mapView = try reader["MapView"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false)
+        value.accessPoints = try reader["AccessPoints"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.AccessPoint.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension GeoPlacesClientTypes.MatchScoreDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.MatchScoreDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoPlacesClientTypes.MatchScoreDetails()
+        value.overall = try reader["Overall"].readIfPresent() ?? 0
+        value.components = try reader["Components"].readIfPresent(with: GeoPlacesClientTypes.ComponentMatchScores.read(from:))
+        return value
+    }
+}
+
+extension GeoPlacesClientTypes.OpeningHours {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.OpeningHours {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoPlacesClientTypes.OpeningHours()
+        value.display = try reader["Display"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.openNow = try reader["OpenNow"].readIfPresent()
+        value.components = try reader["Components"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.OpeningHoursComponents.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.categories = try reader["Categories"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.Category.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension GeoPlacesClientTypes.OpeningHoursComponents {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.OpeningHoursComponents {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoPlacesClientTypes.OpeningHoursComponents()
+        value.openTime = try reader["OpenTime"].readIfPresent()
+        value.openDuration = try reader["OpenDuration"].readIfPresent()
+        value.recurrence = try reader["Recurrence"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoPlacesClientTypes.ParsedQueryComponent {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.ParsedQueryComponent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoPlacesClientTypes.ParsedQueryComponent()
+        value.startIndex = try reader["StartIndex"].readIfPresent()
+        value.endIndex = try reader["EndIndex"].readIfPresent()
+        value.value = try reader["Value"].readIfPresent()
+        value.queryComponent = try reader["QueryComponent"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoPlacesClientTypes.ParsedQuerySecondaryAddressComponent {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.ParsedQuerySecondaryAddressComponent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoPlacesClientTypes.ParsedQuerySecondaryAddressComponent()
+        value.startIndex = try reader["StartIndex"].readIfPresent() ?? 0
+        value.endIndex = try reader["EndIndex"].readIfPresent() ?? 0
+        value.value = try reader["Value"].readIfPresent() ?? ""
+        value.number = try reader["Number"].readIfPresent() ?? ""
+        value.designator = try reader["Designator"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension GeoPlacesClientTypes.PhonemeDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.PhonemeDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoPlacesClientTypes.PhonemeDetails()
+        value.title = try reader["Title"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.PhonemeTranscription.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.address = try reader["Address"].readIfPresent(with: GeoPlacesClientTypes.AddressComponentPhonemes.read(from:))
+        return value
+    }
+}
+
+extension GeoPlacesClientTypes.PhonemeTranscription {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.PhonemeTranscription {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoPlacesClientTypes.PhonemeTranscription()
+        value.value = try reader["Value"].readIfPresent()
+        value.language = try reader["Language"].readIfPresent()
+        value.preferred = try reader["Preferred"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoPlacesClientTypes.PostalCodeDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.PostalCodeDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoPlacesClientTypes.PostalCodeDetails()
         value.postalCode = try reader["PostalCode"].readIfPresent()
-        value.block = try reader["Block"].readIfPresent()
-        value.subBlock = try reader["SubBlock"].readIfPresent()
-        value.intersection = try reader["Intersection"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.street = try reader["Street"].readIfPresent()
-        value.streetComponents = try reader["StreetComponents"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.StreetComponents.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.addressNumber = try reader["AddressNumber"].readIfPresent()
-        value.building = try reader["Building"].readIfPresent()
+        value.postalAuthority = try reader["PostalAuthority"].readIfPresent()
+        value.postalCodeType = try reader["PostalCodeType"].readIfPresent()
+        value.uspsZip = try reader["UspsZip"].readIfPresent(with: GeoPlacesClientTypes.UspsZip.read(from:))
+        value.uspsZipPlus4 = try reader["UspsZipPlus4"].readIfPresent(with: GeoPlacesClientTypes.UspsZipPlus4.read(from:))
+        return value
+    }
+}
+
+extension GeoPlacesClientTypes.QueryRefinement {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.QueryRefinement {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoPlacesClientTypes.QueryRefinement()
+        value.refinedTerm = try reader["RefinedTerm"].readIfPresent() ?? ""
+        value.originalTerm = try reader["OriginalTerm"].readIfPresent() ?? ""
+        value.startIndex = try reader["StartIndex"].readIfPresent() ?? 0
+        value.endIndex = try reader["EndIndex"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension GeoPlacesClientTypes.Region {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.Region {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoPlacesClientTypes.Region()
+        value.code = try reader["Code"].readIfPresent()
+        value.name = try reader["Name"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoPlacesClientTypes.RegionHighlights {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.RegionHighlights {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoPlacesClientTypes.RegionHighlights()
+        value.code = try reader["Code"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.Highlight.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.name = try reader["Name"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.Highlight.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension GeoPlacesClientTypes.RelatedPlace {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.RelatedPlace {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoPlacesClientTypes.RelatedPlace()
+        value.placeId = try reader["PlaceId"].readIfPresent() ?? ""
+        value.placeType = try reader["PlaceType"].readIfPresent() ?? .sdkUnknown("")
+        value.title = try reader["Title"].readIfPresent() ?? ""
+        value.address = try reader["Address"].readIfPresent(with: GeoPlacesClientTypes.Address.read(from:))
+        value.position = try reader["Position"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false)
+        value.accessPoints = try reader["AccessPoints"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.AccessPoint.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension GeoPlacesClientTypes.ReverseGeocodeFilter {
+
+    static func write(value: GeoPlacesClientTypes.ReverseGeocodeFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["IncludePlaceTypes"].writeList(value.includePlaceTypes, memberWritingClosure: SmithyReadWrite.WritingClosureBox<GeoPlacesClientTypes.ReverseGeocodeFilterPlaceType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension GeoPlacesClientTypes.ReverseGeocodeResultItem {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.ReverseGeocodeResultItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoPlacesClientTypes.ReverseGeocodeResultItem()
+        value.placeId = try reader["PlaceId"].readIfPresent() ?? ""
+        value.placeType = try reader["PlaceType"].readIfPresent() ?? .sdkUnknown("")
+        value.title = try reader["Title"].readIfPresent() ?? ""
+        value.address = try reader["Address"].readIfPresent(with: GeoPlacesClientTypes.Address.read(from:))
+        value.addressNumberCorrected = try reader["AddressNumberCorrected"].readIfPresent()
+        value.postalCodeDetails = try reader["PostalCodeDetails"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.PostalCodeDetails.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.position = try reader["Position"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false)
+        value.distance = try reader["Distance"].readIfPresent() ?? 0
+        value.mapView = try reader["MapView"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false)
+        value.categories = try reader["Categories"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.Category.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.foodTypes = try reader["FoodTypes"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.FoodType.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.accessPoints = try reader["AccessPoints"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.AccessPoint.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.timeZone = try reader["TimeZone"].readIfPresent(with: GeoPlacesClientTypes.TimeZone.read(from:))
+        value.politicalView = try reader["PoliticalView"].readIfPresent()
+        value.intersections = try reader["Intersections"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.Intersection.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.mainAddress = try reader["MainAddress"].readIfPresent(with: GeoPlacesClientTypes.RelatedPlace.read(from:))
+        value.estimatedPointAddress = try reader["EstimatedPointAddress"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoPlacesClientTypes.SearchNearbyFilter {
+
+    static func write(value: GeoPlacesClientTypes.SearchNearbyFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["BoundingBox"].writeList(value.boundingBox, memberWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["ExcludeBusinessChains"].writeList(value.excludeBusinessChains, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["ExcludeCategories"].writeList(value.excludeCategories, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["ExcludeFoodTypes"].writeList(value.excludeFoodTypes, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["IncludeBusinessChains"].writeList(value.includeBusinessChains, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["IncludeCategories"].writeList(value.includeCategories, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["IncludeCountries"].writeList(value.includeCountries, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["IncludeFoodTypes"].writeList(value.includeFoodTypes, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension GeoPlacesClientTypes.SearchNearbyResultItem {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.SearchNearbyResultItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoPlacesClientTypes.SearchNearbyResultItem()
+        value.placeId = try reader["PlaceId"].readIfPresent() ?? ""
+        value.placeType = try reader["PlaceType"].readIfPresent() ?? .sdkUnknown("")
+        value.title = try reader["Title"].readIfPresent() ?? ""
+        value.address = try reader["Address"].readIfPresent(with: GeoPlacesClientTypes.Address.read(from:))
+        value.addressNumberCorrected = try reader["AddressNumberCorrected"].readIfPresent()
+        value.position = try reader["Position"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false)
+        value.distance = try reader["Distance"].readIfPresent() ?? 0
+        value.mapView = try reader["MapView"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false)
+        value.categories = try reader["Categories"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.Category.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.foodTypes = try reader["FoodTypes"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.FoodType.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.businessChains = try reader["BusinessChains"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.BusinessChain.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.contacts = try reader["Contacts"].readIfPresent(with: GeoPlacesClientTypes.Contacts.read(from:))
+        value.openingHours = try reader["OpeningHours"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.OpeningHours.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.accessPoints = try reader["AccessPoints"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.AccessPoint.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.accessRestrictions = try reader["AccessRestrictions"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.AccessRestriction.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.timeZone = try reader["TimeZone"].readIfPresent(with: GeoPlacesClientTypes.TimeZone.read(from:))
+        value.politicalView = try reader["PoliticalView"].readIfPresent()
+        value.phonemes = try reader["Phonemes"].readIfPresent(with: GeoPlacesClientTypes.PhonemeDetails.read(from:))
+        value.placeAttributes = try reader["PlaceAttributes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<GeoPlacesClientTypes.PlaceAttribute>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.crossReferences = try reader["CrossReferences"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.CrossReference.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension GeoPlacesClientTypes.SearchTextFilter {
+
+    static func write(value: GeoPlacesClientTypes.SearchTextFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["BoundingBox"].writeList(value.boundingBox, memberWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Circle"].write(value.circle, with: GeoPlacesClientTypes.FilterCircle.write(value:to:))
+        try writer["IncludeCountries"].writeList(value.includeCountries, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension GeoPlacesClientTypes.SearchTextResultItem {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.SearchTextResultItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoPlacesClientTypes.SearchTextResultItem()
+        value.placeId = try reader["PlaceId"].readIfPresent() ?? ""
+        value.placeType = try reader["PlaceType"].readIfPresent() ?? .sdkUnknown("")
+        value.title = try reader["Title"].readIfPresent() ?? ""
+        value.address = try reader["Address"].readIfPresent(with: GeoPlacesClientTypes.Address.read(from:))
+        value.addressNumberCorrected = try reader["AddressNumberCorrected"].readIfPresent()
+        value.position = try reader["Position"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false)
+        value.distance = try reader["Distance"].readIfPresent() ?? 0
+        value.mapView = try reader["MapView"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false)
+        value.categories = try reader["Categories"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.Category.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.foodTypes = try reader["FoodTypes"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.FoodType.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.businessChains = try reader["BusinessChains"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.BusinessChain.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.contacts = try reader["Contacts"].readIfPresent(with: GeoPlacesClientTypes.Contacts.read(from:))
+        value.openingHours = try reader["OpeningHours"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.OpeningHours.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.accessPoints = try reader["AccessPoints"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.AccessPoint.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.accessRestrictions = try reader["AccessRestrictions"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.AccessRestriction.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.timeZone = try reader["TimeZone"].readIfPresent(with: GeoPlacesClientTypes.TimeZone.read(from:))
+        value.politicalView = try reader["PoliticalView"].readIfPresent()
+        value.phonemes = try reader["Phonemes"].readIfPresent(with: GeoPlacesClientTypes.PhonemeDetails.read(from:))
+        value.placeAttributes = try reader["PlaceAttributes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<GeoPlacesClientTypes.PlaceAttribute>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.crossReferences = try reader["CrossReferences"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.CrossReference.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension GeoPlacesClientTypes.SecondaryAddressComponent {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.SecondaryAddressComponent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoPlacesClientTypes.SecondaryAddressComponent()
+        value.number = try reader["Number"].readIfPresent() ?? ""
+        value.designator = try reader["Designator"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoPlacesClientTypes.SecondaryAddressComponentMatchScore {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.SecondaryAddressComponentMatchScore {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoPlacesClientTypes.SecondaryAddressComponentMatchScore()
+        value.number = try reader["Number"].readIfPresent() ?? 0
         return value
     }
 }
@@ -4006,388 +5592,13 @@ extension GeoPlacesClientTypes.SubRegion {
     }
 }
 
-extension GeoPlacesClientTypes.Region {
+extension GeoPlacesClientTypes.SubRegionHighlights {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.Region {
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.SubRegionHighlights {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoPlacesClientTypes.Region()
-        value.code = try reader["Code"].readIfPresent()
-        value.name = try reader["Name"].readIfPresent()
-        return value
-    }
-}
-
-extension GeoPlacesClientTypes.Country {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.Country {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoPlacesClientTypes.Country()
-        value.code2 = try reader["Code2"].readIfPresent()
-        value.code3 = try reader["Code3"].readIfPresent()
-        value.name = try reader["Name"].readIfPresent()
-        return value
-    }
-}
-
-extension GeoPlacesClientTypes.GeocodeResultItem {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.GeocodeResultItem {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoPlacesClientTypes.GeocodeResultItem()
-        value.placeId = try reader["PlaceId"].readIfPresent() ?? ""
-        value.placeType = try reader["PlaceType"].readIfPresent() ?? .sdkUnknown("")
-        value.title = try reader["Title"].readIfPresent() ?? ""
-        value.address = try reader["Address"].readIfPresent(with: GeoPlacesClientTypes.Address.read(from:))
-        value.addressNumberCorrected = try reader["AddressNumberCorrected"].readIfPresent()
-        value.postalCodeDetails = try reader["PostalCodeDetails"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.PostalCodeDetails.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.position = try reader["Position"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false)
-        value.distance = try reader["Distance"].readIfPresent() ?? 0
-        value.mapView = try reader["MapView"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false)
-        value.categories = try reader["Categories"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.Category.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.foodTypes = try reader["FoodTypes"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.FoodType.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.accessPoints = try reader["AccessPoints"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.AccessPoint.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.timeZone = try reader["TimeZone"].readIfPresent(with: GeoPlacesClientTypes.TimeZone.read(from:))
-        value.politicalView = try reader["PoliticalView"].readIfPresent()
-        value.matchScores = try reader["MatchScores"].readIfPresent(with: GeoPlacesClientTypes.MatchScoreDetails.read(from:))
-        return value
-    }
-}
-
-extension GeoPlacesClientTypes.MatchScoreDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.MatchScoreDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoPlacesClientTypes.MatchScoreDetails()
-        value.overall = try reader["Overall"].readIfPresent() ?? 0
-        value.components = try reader["Components"].readIfPresent(with: GeoPlacesClientTypes.ComponentMatchScores.read(from:))
-        return value
-    }
-}
-
-extension GeoPlacesClientTypes.ComponentMatchScores {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.ComponentMatchScores {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoPlacesClientTypes.ComponentMatchScores()
-        value.title = try reader["Title"].readIfPresent() ?? 0
-        value.address = try reader["Address"].readIfPresent(with: GeoPlacesClientTypes.AddressComponentMatchScores.read(from:))
-        return value
-    }
-}
-
-extension GeoPlacesClientTypes.AddressComponentMatchScores {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.AddressComponentMatchScores {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoPlacesClientTypes.AddressComponentMatchScores()
-        value.country = try reader["Country"].readIfPresent() ?? 0
-        value.region = try reader["Region"].readIfPresent() ?? 0
-        value.subRegion = try reader["SubRegion"].readIfPresent() ?? 0
-        value.locality = try reader["Locality"].readIfPresent() ?? 0
-        value.district = try reader["District"].readIfPresent() ?? 0
-        value.subDistrict = try reader["SubDistrict"].readIfPresent() ?? 0
-        value.postalCode = try reader["PostalCode"].readIfPresent() ?? 0
-        value.block = try reader["Block"].readIfPresent() ?? 0
-        value.subBlock = try reader["SubBlock"].readIfPresent() ?? 0
-        value.intersection = try reader["Intersection"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false)
-        value.addressNumber = try reader["AddressNumber"].readIfPresent() ?? 0
-        value.building = try reader["Building"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension GeoPlacesClientTypes.TimeZone {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.TimeZone {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoPlacesClientTypes.TimeZone()
-        value.name = try reader["Name"].readIfPresent() ?? ""
-        value.offset = try reader["Offset"].readIfPresent()
-        value.offsetSeconds = try reader["OffsetSeconds"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension GeoPlacesClientTypes.AccessPoint {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.AccessPoint {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoPlacesClientTypes.AccessPoint()
-        value.position = try reader["Position"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension GeoPlacesClientTypes.FoodType {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.FoodType {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoPlacesClientTypes.FoodType()
-        value.localizedName = try reader["LocalizedName"].readIfPresent() ?? ""
-        value.id = try reader["Id"].readIfPresent()
-        value.primary = try reader["Primary"].readIfPresent()
-        return value
-    }
-}
-
-extension GeoPlacesClientTypes.Category {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.Category {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoPlacesClientTypes.Category()
-        value.id = try reader["Id"].readIfPresent() ?? ""
-        value.name = try reader["Name"].readIfPresent() ?? ""
-        value.localizedName = try reader["LocalizedName"].readIfPresent()
-        value.primary = try reader["Primary"].readIfPresent()
-        return value
-    }
-}
-
-extension GeoPlacesClientTypes.PostalCodeDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.PostalCodeDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoPlacesClientTypes.PostalCodeDetails()
-        value.postalCode = try reader["PostalCode"].readIfPresent()
-        value.postalAuthority = try reader["PostalAuthority"].readIfPresent()
-        value.postalCodeType = try reader["PostalCodeType"].readIfPresent()
-        value.uspsZip = try reader["UspsZip"].readIfPresent(with: GeoPlacesClientTypes.UspsZip.read(from:))
-        value.uspsZipPlus4 = try reader["UspsZipPlus4"].readIfPresent(with: GeoPlacesClientTypes.UspsZipPlus4.read(from:))
-        return value
-    }
-}
-
-extension GeoPlacesClientTypes.UspsZipPlus4 {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.UspsZipPlus4 {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoPlacesClientTypes.UspsZipPlus4()
-        value.recordTypeCode = try reader["RecordTypeCode"].readIfPresent()
-        return value
-    }
-}
-
-extension GeoPlacesClientTypes.UspsZip {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.UspsZip {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoPlacesClientTypes.UspsZip()
-        value.zipClassificationCode = try reader["ZipClassificationCode"].readIfPresent()
-        return value
-    }
-}
-
-extension GeoPlacesClientTypes.BusinessChain {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.BusinessChain {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoPlacesClientTypes.BusinessChain()
-        value.name = try reader["Name"].readIfPresent()
-        value.id = try reader["Id"].readIfPresent()
-        return value
-    }
-}
-
-extension GeoPlacesClientTypes.Contacts {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.Contacts {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoPlacesClientTypes.Contacts()
-        value.phones = try reader["Phones"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.ContactDetails.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.faxes = try reader["Faxes"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.ContactDetails.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.websites = try reader["Websites"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.ContactDetails.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.emails = try reader["Emails"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.ContactDetails.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension GeoPlacesClientTypes.ContactDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.ContactDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoPlacesClientTypes.ContactDetails()
-        value.label = try reader["Label"].readIfPresent()
-        value.value = try reader["Value"].readIfPresent()
-        value.categories = try reader["Categories"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.Category.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension GeoPlacesClientTypes.OpeningHours {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.OpeningHours {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoPlacesClientTypes.OpeningHours()
-        value.display = try reader["Display"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.openNow = try reader["OpenNow"].readIfPresent()
-        value.components = try reader["Components"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.OpeningHoursComponents.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.categories = try reader["Categories"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.Category.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension GeoPlacesClientTypes.OpeningHoursComponents {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.OpeningHoursComponents {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoPlacesClientTypes.OpeningHoursComponents()
-        value.openTime = try reader["OpenTime"].readIfPresent()
-        value.openDuration = try reader["OpenDuration"].readIfPresent()
-        value.recurrence = try reader["Recurrence"].readIfPresent()
-        return value
-    }
-}
-
-extension GeoPlacesClientTypes.AccessRestriction {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.AccessRestriction {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoPlacesClientTypes.AccessRestriction()
-        value.restricted = try reader["Restricted"].readIfPresent()
-        value.categories = try reader["Categories"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.Category.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension GeoPlacesClientTypes.PhonemeDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.PhonemeDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoPlacesClientTypes.PhonemeDetails()
-        value.title = try reader["Title"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.PhonemeTranscription.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.address = try reader["Address"].readIfPresent(with: GeoPlacesClientTypes.AddressComponentPhonemes.read(from:))
-        return value
-    }
-}
-
-extension GeoPlacesClientTypes.AddressComponentPhonemes {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.AddressComponentPhonemes {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoPlacesClientTypes.AddressComponentPhonemes()
-        value.country = try reader["Country"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.PhonemeTranscription.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.region = try reader["Region"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.PhonemeTranscription.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.subRegion = try reader["SubRegion"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.PhonemeTranscription.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.locality = try reader["Locality"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.PhonemeTranscription.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.district = try reader["District"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.PhonemeTranscription.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.subDistrict = try reader["SubDistrict"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.PhonemeTranscription.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.block = try reader["Block"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.PhonemeTranscription.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.subBlock = try reader["SubBlock"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.PhonemeTranscription.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.street = try reader["Street"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.PhonemeTranscription.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension GeoPlacesClientTypes.PhonemeTranscription {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.PhonemeTranscription {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoPlacesClientTypes.PhonemeTranscription()
-        value.value = try reader["Value"].readIfPresent()
-        value.language = try reader["Language"].readIfPresent()
-        value.preferred = try reader["Preferred"].readIfPresent()
-        return value
-    }
-}
-
-extension GeoPlacesClientTypes.ReverseGeocodeResultItem {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.ReverseGeocodeResultItem {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoPlacesClientTypes.ReverseGeocodeResultItem()
-        value.placeId = try reader["PlaceId"].readIfPresent() ?? ""
-        value.placeType = try reader["PlaceType"].readIfPresent() ?? .sdkUnknown("")
-        value.title = try reader["Title"].readIfPresent() ?? ""
-        value.address = try reader["Address"].readIfPresent(with: GeoPlacesClientTypes.Address.read(from:))
-        value.addressNumberCorrected = try reader["AddressNumberCorrected"].readIfPresent()
-        value.postalCodeDetails = try reader["PostalCodeDetails"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.PostalCodeDetails.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.position = try reader["Position"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false)
-        value.distance = try reader["Distance"].readIfPresent() ?? 0
-        value.mapView = try reader["MapView"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false)
-        value.categories = try reader["Categories"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.Category.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.foodTypes = try reader["FoodTypes"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.FoodType.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.accessPoints = try reader["AccessPoints"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.AccessPoint.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.timeZone = try reader["TimeZone"].readIfPresent(with: GeoPlacesClientTypes.TimeZone.read(from:))
-        value.politicalView = try reader["PoliticalView"].readIfPresent()
-        return value
-    }
-}
-
-extension GeoPlacesClientTypes.SearchNearbyResultItem {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.SearchNearbyResultItem {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoPlacesClientTypes.SearchNearbyResultItem()
-        value.placeId = try reader["PlaceId"].readIfPresent() ?? ""
-        value.placeType = try reader["PlaceType"].readIfPresent() ?? .sdkUnknown("")
-        value.title = try reader["Title"].readIfPresent() ?? ""
-        value.address = try reader["Address"].readIfPresent(with: GeoPlacesClientTypes.Address.read(from:))
-        value.addressNumberCorrected = try reader["AddressNumberCorrected"].readIfPresent()
-        value.position = try reader["Position"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false)
-        value.distance = try reader["Distance"].readIfPresent() ?? 0
-        value.mapView = try reader["MapView"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false)
-        value.categories = try reader["Categories"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.Category.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.foodTypes = try reader["FoodTypes"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.FoodType.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.businessChains = try reader["BusinessChains"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.BusinessChain.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.contacts = try reader["Contacts"].readIfPresent(with: GeoPlacesClientTypes.Contacts.read(from:))
-        value.openingHours = try reader["OpeningHours"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.OpeningHours.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.accessPoints = try reader["AccessPoints"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.AccessPoint.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.accessRestrictions = try reader["AccessRestrictions"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.AccessRestriction.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.timeZone = try reader["TimeZone"].readIfPresent(with: GeoPlacesClientTypes.TimeZone.read(from:))
-        value.politicalView = try reader["PoliticalView"].readIfPresent()
-        value.phonemes = try reader["Phonemes"].readIfPresent(with: GeoPlacesClientTypes.PhonemeDetails.read(from:))
-        return value
-    }
-}
-
-extension GeoPlacesClientTypes.SearchTextResultItem {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.SearchTextResultItem {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoPlacesClientTypes.SearchTextResultItem()
-        value.placeId = try reader["PlaceId"].readIfPresent() ?? ""
-        value.placeType = try reader["PlaceType"].readIfPresent() ?? .sdkUnknown("")
-        value.title = try reader["Title"].readIfPresent() ?? ""
-        value.address = try reader["Address"].readIfPresent(with: GeoPlacesClientTypes.Address.read(from:))
-        value.addressNumberCorrected = try reader["AddressNumberCorrected"].readIfPresent()
-        value.position = try reader["Position"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false)
-        value.distance = try reader["Distance"].readIfPresent() ?? 0
-        value.mapView = try reader["MapView"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false)
-        value.categories = try reader["Categories"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.Category.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.foodTypes = try reader["FoodTypes"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.FoodType.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.businessChains = try reader["BusinessChains"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.BusinessChain.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.contacts = try reader["Contacts"].readIfPresent(with: GeoPlacesClientTypes.Contacts.read(from:))
-        value.openingHours = try reader["OpeningHours"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.OpeningHours.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.accessPoints = try reader["AccessPoints"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.AccessPoint.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.accessRestrictions = try reader["AccessRestrictions"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.AccessRestriction.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.timeZone = try reader["TimeZone"].readIfPresent(with: GeoPlacesClientTypes.TimeZone.read(from:))
-        value.politicalView = try reader["PoliticalView"].readIfPresent()
-        value.phonemes = try reader["Phonemes"].readIfPresent(with: GeoPlacesClientTypes.PhonemeDetails.read(from:))
-        return value
-    }
-}
-
-extension GeoPlacesClientTypes.SuggestResultItem {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.SuggestResultItem {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoPlacesClientTypes.SuggestResultItem()
-        value.title = try reader["Title"].readIfPresent() ?? ""
-        value.suggestResultItemType = try reader["SuggestResultItemType"].readIfPresent() ?? .sdkUnknown("")
-        value.place = try reader["Place"].readIfPresent(with: GeoPlacesClientTypes.SuggestPlaceResult.read(from:))
-        value.query = try reader["Query"].readIfPresent(with: GeoPlacesClientTypes.SuggestQueryResult.read(from:))
-        value.highlights = try reader["Highlights"].readIfPresent(with: GeoPlacesClientTypes.SuggestHighlights.read(from:))
-        return value
-    }
-}
-
-extension GeoPlacesClientTypes.SuggestHighlights {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.SuggestHighlights {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoPlacesClientTypes.SuggestHighlights()
-        value.title = try reader["Title"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.Highlight.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.address = try reader["Address"].readIfPresent(with: GeoPlacesClientTypes.SuggestAddressHighlights.read(from:))
+        var value = GeoPlacesClientTypes.SubRegionHighlights()
+        value.code = try reader["Code"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.Highlight.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.name = try reader["Name"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.Highlight.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -4402,13 +5613,23 @@ extension GeoPlacesClientTypes.SuggestAddressHighlights {
     }
 }
 
-extension GeoPlacesClientTypes.SuggestQueryResult {
+extension GeoPlacesClientTypes.SuggestFilter {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.SuggestQueryResult {
+    static func write(value: GeoPlacesClientTypes.SuggestFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["BoundingBox"].writeList(value.boundingBox, memberWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Circle"].write(value.circle, with: GeoPlacesClientTypes.FilterCircle.write(value:to:))
+        try writer["IncludeCountries"].writeList(value.includeCountries, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension GeoPlacesClientTypes.SuggestHighlights {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.SuggestHighlights {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoPlacesClientTypes.SuggestQueryResult()
-        value.queryId = try reader["QueryId"].readIfPresent()
-        value.queryType = try reader["QueryType"].readIfPresent()
+        var value = GeoPlacesClientTypes.SuggestHighlights()
+        value.title = try reader["Title"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.Highlight.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.address = try reader["Address"].readIfPresent(with: GeoPlacesClientTypes.SuggestAddressHighlights.read(from:))
         return value
     }
 }
@@ -4432,19 +5653,92 @@ extension GeoPlacesClientTypes.SuggestPlaceResult {
         value.timeZone = try reader["TimeZone"].readIfPresent(with: GeoPlacesClientTypes.TimeZone.read(from:))
         value.politicalView = try reader["PoliticalView"].readIfPresent()
         value.phonemes = try reader["Phonemes"].readIfPresent(with: GeoPlacesClientTypes.PhonemeDetails.read(from:))
+        value.placeAttributes = try reader["PlaceAttributes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<GeoPlacesClientTypes.PlaceAttribute>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.crossReferences = try reader["CrossReferences"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.CrossReference.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
 
-extension GeoPlacesClientTypes.QueryRefinement {
+extension GeoPlacesClientTypes.SuggestQueryResult {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.QueryRefinement {
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.SuggestQueryResult {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = GeoPlacesClientTypes.QueryRefinement()
-        value.refinedTerm = try reader["RefinedTerm"].readIfPresent() ?? ""
-        value.originalTerm = try reader["OriginalTerm"].readIfPresent() ?? ""
-        value.startIndex = try reader["StartIndex"].readIfPresent() ?? 0
-        value.endIndex = try reader["EndIndex"].readIfPresent() ?? 0
+        var value = GeoPlacesClientTypes.SuggestQueryResult()
+        value.queryId = try reader["QueryId"].readIfPresent()
+        value.queryType = try reader["QueryType"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoPlacesClientTypes.SuggestResultItem {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.SuggestResultItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoPlacesClientTypes.SuggestResultItem()
+        value.title = try reader["Title"].readIfPresent() ?? ""
+        value.suggestResultItemType = try reader["SuggestResultItemType"].readIfPresent() ?? .sdkUnknown("")
+        value.place = try reader["Place"].readIfPresent(with: GeoPlacesClientTypes.SuggestPlaceResult.read(from:))
+        value.query = try reader["Query"].readIfPresent(with: GeoPlacesClientTypes.SuggestQueryResult.read(from:))
+        value.highlights = try reader["Highlights"].readIfPresent(with: GeoPlacesClientTypes.SuggestHighlights.read(from:))
+        return value
+    }
+}
+
+extension GeoPlacesClientTypes.TimeZone {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.TimeZone {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoPlacesClientTypes.TimeZone()
+        value.name = try reader["Name"].readIfPresent() ?? ""
+        value.offset = try reader["Offset"].readIfPresent()
+        value.offsetSeconds = try reader["OffsetSeconds"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension GeoPlacesClientTypes.TranslationDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.TranslationDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoPlacesClientTypes.TranslationDetails()
+        value.locality = try reader["Locality"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.AdminNames.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.region = try reader["Region"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.AdminNames.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.district = try reader["District"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.AdminNames.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.subRegion = try reader["SubRegion"].readListIfPresent(memberReadingClosure: GeoPlacesClientTypes.AdminNames.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension GeoPlacesClientTypes.TranslationName {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.TranslationName {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoPlacesClientTypes.TranslationName()
+        value.value = try reader["Value"].readIfPresent() ?? ""
+        value.language = try reader["Language"].readIfPresent()
+        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
+        value.primary = try reader["Primary"].readIfPresent()
+        value.transliterated = try reader["Transliterated"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoPlacesClientTypes.UspsZip {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.UspsZip {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoPlacesClientTypes.UspsZip()
+        value.zipClassificationCode = try reader["ZipClassificationCode"].readIfPresent()
+        return value
+    }
+}
+
+extension GeoPlacesClientTypes.UspsZipPlus4 {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> GeoPlacesClientTypes.UspsZipPlus4 {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = GeoPlacesClientTypes.UspsZipPlus4()
+        value.recordTypeCode = try reader["RecordTypeCode"].readIfPresent()
         return value
     }
 }
@@ -4457,93 +5751,6 @@ extension GeoPlacesClientTypes.ValidationExceptionField {
         value.name = try reader["name"].readIfPresent() ?? ""
         value.message = try reader["message"].readIfPresent() ?? ""
         return value
-    }
-}
-
-extension GeoPlacesClientTypes.AutocompleteFilter {
-
-    static func write(value: GeoPlacesClientTypes.AutocompleteFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["BoundingBox"].writeList(value.boundingBox, memberWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["Circle"].write(value.circle, with: GeoPlacesClientTypes.FilterCircle.write(value:to:))
-        try writer["IncludeCountries"].writeList(value.includeCountries, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["IncludePlaceTypes"].writeList(value.includePlaceTypes, memberWritingClosure: SmithyReadWrite.WritingClosureBox<GeoPlacesClientTypes.AutocompleteFilterPlaceType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension GeoPlacesClientTypes.FilterCircle {
-
-    static func write(value: GeoPlacesClientTypes.FilterCircle?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Center"].writeList(value.center, memberWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["Radius"].write(value.radius)
-    }
-}
-
-extension GeoPlacesClientTypes.GeocodeQueryComponents {
-
-    static func write(value: GeoPlacesClientTypes.GeocodeQueryComponents?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AddressNumber"].write(value.addressNumber)
-        try writer["Country"].write(value.country)
-        try writer["District"].write(value.district)
-        try writer["Locality"].write(value.locality)
-        try writer["PostalCode"].write(value.postalCode)
-        try writer["Region"].write(value.region)
-        try writer["Street"].write(value.street)
-        try writer["SubRegion"].write(value.subRegion)
-    }
-}
-
-extension GeoPlacesClientTypes.GeocodeFilter {
-
-    static func write(value: GeoPlacesClientTypes.GeocodeFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["IncludeCountries"].writeList(value.includeCountries, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["IncludePlaceTypes"].writeList(value.includePlaceTypes, memberWritingClosure: SmithyReadWrite.WritingClosureBox<GeoPlacesClientTypes.GeocodeFilterPlaceType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension GeoPlacesClientTypes.ReverseGeocodeFilter {
-
-    static func write(value: GeoPlacesClientTypes.ReverseGeocodeFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["IncludePlaceTypes"].writeList(value.includePlaceTypes, memberWritingClosure: SmithyReadWrite.WritingClosureBox<GeoPlacesClientTypes.ReverseGeocodeFilterPlaceType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension GeoPlacesClientTypes.SearchNearbyFilter {
-
-    static func write(value: GeoPlacesClientTypes.SearchNearbyFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["BoundingBox"].writeList(value.boundingBox, memberWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["ExcludeBusinessChains"].writeList(value.excludeBusinessChains, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["ExcludeCategories"].writeList(value.excludeCategories, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["ExcludeFoodTypes"].writeList(value.excludeFoodTypes, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["IncludeBusinessChains"].writeList(value.includeBusinessChains, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["IncludeCategories"].writeList(value.includeCategories, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["IncludeCountries"].writeList(value.includeCountries, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["IncludeFoodTypes"].writeList(value.includeFoodTypes, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension GeoPlacesClientTypes.SearchTextFilter {
-
-    static func write(value: GeoPlacesClientTypes.SearchTextFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["BoundingBox"].writeList(value.boundingBox, memberWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["Circle"].write(value.circle, with: GeoPlacesClientTypes.FilterCircle.write(value:to:))
-        try writer["IncludeCountries"].writeList(value.includeCountries, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension GeoPlacesClientTypes.SuggestFilter {
-
-    static func write(value: GeoPlacesClientTypes.SuggestFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["BoundingBox"].writeList(value.boundingBox, memberWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["Circle"].write(value.circle, with: GeoPlacesClientTypes.FilterCircle.write(value:to:))
-        try writer["IncludeCountries"].writeList(value.includeCountries, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
 

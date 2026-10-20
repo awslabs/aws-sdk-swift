@@ -22,14 +22,14 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.WritingClosureBox
 
 /// You do not have required permissions to perform this operation.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -38,22 +38,21 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// You have reached the maximum limit of active signaling channels for this Amazon Web Services account in this region.
-public struct AccountChannelLimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccountChannelLimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -62,22 +61,21 @@ public struct AccountChannelLimitExceededException: ClientRuntime.ModeledError, 
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The number of streams created for the account is too high.
-public struct AccountStreamLimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccountStreamLimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -86,14 +84,13 @@ public struct AccountStreamLimitExceededException: ClientRuntime.ModeledError, A
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -213,13 +210,12 @@ extension KinesisVideoClientTypes {
 
     /// A structure that contains the configuration for the SINGLE_MASTER channel type.
     public struct SingleMasterConfiguration: Swift.Sendable {
-        /// The period of time a signaling channel retains undelivered messages before they are discarded.
+        /// The period of time (in seconds) a signaling channel retains undelivered messages before they are discarded. Use to update this value.
         public var messageTtlSeconds: Swift.Int?
 
         public init(
             messageTtlSeconds: Swift.Int? = nil
-        )
-        {
+        ) {
             self.messageTtlSeconds = messageTtlSeconds
         }
     }
@@ -252,8 +248,7 @@ extension KinesisVideoClientTypes {
             creationTime: Foundation.Date? = nil,
             singleMasterConfiguration: KinesisVideoClientTypes.SingleMasterConfiguration? = nil,
             version: Swift.String? = nil
-        )
-        {
+        ) {
             self.channelARN = channelARN
             self.channelName = channelName
             self.channelStatus = channelStatus
@@ -303,8 +298,7 @@ extension KinesisVideoClientTypes {
         public init(
             comparisonOperator: KinesisVideoClientTypes.ComparisonOperator? = nil,
             comparisonValue: Swift.String? = nil
-        )
-        {
+        ) {
             self.comparisonOperator = comparisonOperator
             self.comparisonValue = comparisonValue
         }
@@ -373,9 +367,9 @@ extension KinesisVideoClientTypes {
 }
 
 /// Kinesis Video Streams has throttled the request because you have exceeded the limit of allowed client calls. Try making the call later.
-public struct ClientLimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ClientLimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -384,14 +378,13 @@ public struct ClientLimitExceededException: ClientRuntime.ModeledError, AWSClien
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -426,9 +419,9 @@ extension KinesisVideoClientTypes {
 }
 
 /// The value for this input parameter is invalid.
-public struct InvalidArgumentException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidArgumentException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -437,14 +430,13 @@ public struct InvalidArgumentException: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -456,9 +448,9 @@ public struct InvalidArgumentException: ClientRuntime.ModeledError, AWSClientRun
 /// * The DescribeMappedResourceConfiguration API to determine the channel that the given stream is mapped to.
 ///
 /// * The DescribeStream or DescribeSignalingChannel API to determine the status of the resource.
-public struct ResourceInUseException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceInUseException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -467,22 +459,21 @@ public struct ResourceInUseException: ClientRuntime.ModeledError, AWSClientRunti
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// You have exceeded the limit of tags that you can associate with the resource. A Kinesis video stream can support up to 50 tags.
-public struct TagsPerResourceExceededLimitException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TagsPerResourceExceededLimitException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -491,14 +482,13 @@ public struct TagsPerResourceExceededLimitException: ClientRuntime.ModeledError,
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -517,8 +507,7 @@ extension KinesisVideoClientTypes {
         public init(
             key: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.key = key
             self.value = value
         }
@@ -531,7 +520,7 @@ public struct CreateSignalingChannelInput: Swift.Sendable {
     public var channelName: Swift.String?
     /// A type of the signaling channel that you are creating. Currently, SINGLE_MASTER is the only supported channel type.
     public var channelType: KinesisVideoClientTypes.ChannelType?
-    /// A structure containing the configuration for the SINGLE_MASTER channel type.
+    /// A structure containing the configuration for the SINGLE_MASTER channel type. The default configuration for the channel message's time to live is 60 seconds (1 minute).
     public var singleMasterConfiguration: KinesisVideoClientTypes.SingleMasterConfiguration?
     /// A set of tags (key-value pairs) that you want to associate with this channel.
     public var tags: [KinesisVideoClientTypes.Tag]?
@@ -541,8 +530,7 @@ public struct CreateSignalingChannelInput: Swift.Sendable {
         channelType: KinesisVideoClientTypes.ChannelType? = nil,
         singleMasterConfiguration: KinesisVideoClientTypes.SingleMasterConfiguration? = nil,
         tags: [KinesisVideoClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.channelName = channelName
         self.channelType = channelType
         self.singleMasterConfiguration = singleMasterConfiguration
@@ -556,16 +544,15 @@ public struct CreateSignalingChannelOutput: Swift.Sendable {
 
     public init(
         channelARN: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelARN = channelARN
     }
 }
 
 /// Not implemented.
-public struct DeviceStreamLimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct DeviceStreamLimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -574,22 +561,21 @@ public struct DeviceStreamLimitExceededException: ClientRuntime.ModeledError, AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// Not implemented.
-public struct InvalidDeviceException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidDeviceException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -598,30 +584,80 @@ public struct InvalidDeviceException: ClientRuntime.ModeledError, AWSClientRunti
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
+extension KinesisVideoClientTypes {
+
+    public enum DefaultStorageTier: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case hot
+        case warm
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DefaultStorageTier] {
+            return [
+                .hot,
+                .warm
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .hot: return "HOT"
+            case .warm: return "WARM"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension KinesisVideoClientTypes {
+
+    /// The configuration for stream storage, including the default storage tier for stream data. This configuration determines how stream data is stored and accessed, with different tiers offering varying levels of performance and cost optimization.
+    public struct StreamStorageConfiguration: Swift.Sendable {
+        /// The default storage tier for the stream data. This setting determines the storage class used for stream data, affecting both performance characteristics and storage costs. Available storage tiers:
+        ///
+        /// * HOT - Optimized for frequent access with the lowest latency and highest performance. Ideal for real-time applications and frequently accessed data.
+        ///
+        /// * WARM - Balanced performance and cost for moderately accessed data. Suitable for data that is accessed regularly but not continuously.
+        /// This member is required.
+        public var defaultStorageTier: KinesisVideoClientTypes.DefaultStorageTier?
+
+        public init(
+            defaultStorageTier: KinesisVideoClientTypes.DefaultStorageTier? = nil
+        ) {
+            self.defaultStorageTier = defaultStorageTier
+        }
+    }
+}
+
 public struct CreateStreamInput: Swift.Sendable {
-    /// The number of hours that you want to retain the data in the stream. Kinesis Video Streams retains the data in a data store that is associated with the stream. The default value is 0, indicating that the stream does not persist data. When the DataRetentionInHours value is 0, consumers can still consume the fragments that remain in the service host buffer, which has a retention time limit of 5 minutes and a retention memory limit of 200 MB. Fragments are removed from the buffer when either limit is reached.
+    /// The number of hours that you want to retain the data in the stream. Kinesis Video Streams retains the data in a data store that is associated with the stream. The default value is 0, indicating that the stream does not persist data. The minimum is 1 hour. When the DataRetentionInHours value is 0, consumers can still consume the fragments that remain in the service host buffer, which has a retention time limit of 5 minutes and a retention memory limit of 200 MB. Fragments are removed from the buffer when either limit is reached.
     public var dataRetentionInHours: Swift.Int?
-    /// The name of the device that is writing to the stream. In the current implementation, Kinesis Video Streams does not use this name.
+    /// The name of the device that is writing to the stream. In the current implementation, Kinesis Video Streams doesn't use this name.
     public var deviceName: Swift.String?
-    /// The ID of the Key Management Service (KMS) key that you want Kinesis Video Streams to use to encrypt stream data. If no key ID is specified, the default, Kinesis Video-managed key (Amazon Web Services/kinesisvideo) is used. For more information, see [DescribeKey](https://docs.aws.amazon.com/kms/latest/APIReference/API_DescribeKey.html#API_DescribeKey_RequestParameters).
+    /// The ID of the Key Management Service (KMS) key that you want Kinesis Video Streams to use to encrypt stream data. If no key ID is specified, the default, Kinesis Video-managed key (aws/kinesisvideo) is used. For more information, see [DescribeKey](https://docs.aws.amazon.com/kms/latest/APIReference/API_DescribeKey.html#API_DescribeKey_RequestParameters).
     public var kmsKeyId: Swift.String?
     /// The media type of the stream. Consumers of the stream can use this information when processing the stream. For more information about media types, see [Media Types](http://www.iana.org/assignments/media-types/media-types.xhtml). If you choose to specify the MediaType, see [Naming Requirements](https://tools.ietf.org/html/rfc6838#section-4.2) for guidelines. Example valid values include "video/h264" and "video/h264,audio/aac". This parameter is optional; the default value is null (or empty in JSON).
     public var mediaType: Swift.String?
     /// A name for the stream that you are creating. The stream name is an identifier for the stream, and must be unique for each account and region.
     /// This member is required.
     public var streamName: Swift.String?
+    /// The configuration for the stream's storage, including the default storage tier for stream data. This configuration determines how stream data is stored and accessed, with different tiers offering varying levels of performance and cost optimization. If not specified, the stream will use the default storage configuration with HOT tier for optimal performance.
+    public var streamStorageConfiguration: KinesisVideoClientTypes.StreamStorageConfiguration?
     /// A list of tags to associate with the specified stream. Each tag is a key-value pair (the value is optional).
     public var tags: [Swift.String: Swift.String]?
 
@@ -631,14 +667,15 @@ public struct CreateStreamInput: Swift.Sendable {
         kmsKeyId: Swift.String? = nil,
         mediaType: Swift.String? = nil,
         streamName: Swift.String? = nil,
+        streamStorageConfiguration: KinesisVideoClientTypes.StreamStorageConfiguration? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.dataRetentionInHours = dataRetentionInHours
         self.deviceName = deviceName
         self.kmsKeyId = kmsKeyId
         self.mediaType = mediaType
         self.streamName = streamName
+        self.streamStorageConfiguration = streamStorageConfiguration
         self.tags = tags
     }
 }
@@ -649,16 +686,15 @@ public struct CreateStreamOutput: Swift.Sendable {
 
     public init(
         streamARN: Swift.String? = nil
-    )
-    {
+    ) {
         self.streamARN = streamARN
     }
 }
 
 /// Amazon Kinesis Video Streams can't find the stream that you specified.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -667,22 +703,21 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The Exception rendered when the Amazon Kinesis Video Stream can't find a stream's edge configuration that you specified.
-public struct StreamEdgeConfigurationNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct StreamEdgeConfigurationNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -691,14 +726,13 @@ public struct StreamEdgeConfigurationNotFoundException: ClientRuntime.ModeledErr
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -712,8 +746,7 @@ public struct DeleteEdgeConfigurationInput: Swift.Sendable {
     public init(
         streamARN: Swift.String? = nil,
         streamName: Swift.String? = nil
-    )
-    {
+    ) {
         self.streamARN = streamARN
         self.streamName = streamName
     }
@@ -725,9 +758,9 @@ public struct DeleteEdgeConfigurationOutput: Swift.Sendable {
 }
 
 /// The stream version that you specified is not the latest version. To get the latest version, use the [DescribeStream](https://docs.aws.amazon.com/kinesisvideostreams/latest/dg/API_DescribeStream.html) API.
-public struct VersionMismatchException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct VersionMismatchException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -736,14 +769,13 @@ public struct VersionMismatchException: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -758,8 +790,7 @@ public struct DeleteSignalingChannelInput: Swift.Sendable {
     public init(
         channelARN: Swift.String? = nil,
         currentVersion: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelARN = channelARN
         self.currentVersion = currentVersion
     }
@@ -771,9 +802,9 @@ public struct DeleteSignalingChannelOutput: Swift.Sendable {
 }
 
 /// The caller is not authorized to perform this operation.
-public struct NotAuthorizedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct NotAuthorizedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -782,14 +813,13 @@ public struct NotAuthorizedException: ClientRuntime.ModeledError, AWSClientRunti
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -804,8 +834,7 @@ public struct DeleteStreamInput: Swift.Sendable {
     public init(
         currentVersion: Swift.String? = nil,
         streamARN: Swift.String? = nil
-    )
-    {
+    ) {
         self.currentVersion = currentVersion
         self.streamARN = streamARN
     }
@@ -857,8 +886,7 @@ extension KinesisVideoClientTypes {
         public init(
             maxLocalMediaSizeInMB: Swift.Int? = nil,
             strategyOnFullSize: KinesisVideoClientTypes.StrategyOnFullSize? = nil
-        )
-        {
+        ) {
             self.maxLocalMediaSizeInMB = maxLocalMediaSizeInMB
             self.strategyOnFullSize = strategyOnFullSize
         }
@@ -880,8 +908,7 @@ extension KinesisVideoClientTypes {
             deleteAfterUpload: Swift.Bool? = nil,
             edgeRetentionInHours: Swift.Int? = nil,
             localSizeConfig: KinesisVideoClientTypes.LocalSizeConfig? = nil
-        )
-        {
+        ) {
             self.deleteAfterUpload = deleteAfterUpload
             self.edgeRetentionInHours = edgeRetentionInHours
             self.localSizeConfig = localSizeConfig
@@ -898,8 +925,7 @@ public struct DescribeEdgeConfigurationInput: Swift.Sendable {
     public init(
         streamARN: Swift.String? = nil,
         streamName: Swift.String? = nil
-    )
-    {
+    ) {
         self.streamARN = streamARN
         self.streamName = streamName
     }
@@ -955,8 +981,7 @@ extension KinesisVideoClientTypes {
             lastCollectedTime: Foundation.Date? = nil,
             lastUpdatedTime: Foundation.Date? = nil,
             recorderStatus: KinesisVideoClientTypes.RecorderStatus? = nil
-        )
-        {
+        ) {
             self.jobStatusDetails = jobStatusDetails
             self.lastCollectedTime = lastCollectedTime
             self.lastUpdatedTime = lastUpdatedTime
@@ -1015,8 +1040,7 @@ extension KinesisVideoClientTypes {
             lastCollectedTime: Foundation.Date? = nil,
             lastUpdatedTime: Foundation.Date? = nil,
             uploaderStatus: KinesisVideoClientTypes.UploaderStatus? = nil
-        )
-        {
+        ) {
             self.jobStatusDetails = jobStatusDetails
             self.lastCollectedTime = lastCollectedTime
             self.lastUpdatedTime = lastUpdatedTime
@@ -1037,8 +1061,7 @@ extension KinesisVideoClientTypes {
         public init(
             lastRecorderStatus: KinesisVideoClientTypes.LastRecorderStatus? = nil,
             lastUploaderStatus: KinesisVideoClientTypes.LastUploaderStatus? = nil
-        )
-        {
+        ) {
             self.lastRecorderStatus = lastRecorderStatus
             self.lastUploaderStatus = lastUploaderStatus
         }
@@ -1088,8 +1111,7 @@ extension KinesisVideoClientTypes {
         public init(
             mediaUriSecretArn: Swift.String? = nil,
             mediaUriType: KinesisVideoClientTypes.MediaUriType? = nil
-        )
-        {
+        ) {
             self.mediaUriSecretArn = mediaUriSecretArn
             self.mediaUriType = mediaUriType
         }
@@ -1108,15 +1130,14 @@ extension KinesisVideoClientTypes {
         /// The total duration to record the media. If the ScheduleExpression attribute is provided, then the DurationInSeconds attribute should also be specified.
         /// This member is required.
         public var durationInSeconds: Swift.Int?
-        /// The Quartz cron expression that takes care of scheduling jobs to record from the camera, or local media file, onto the Edge Agent. If the ScheduleExpression is not provided for the RecorderConfig, then the Edge Agent will always be set to recording mode. For more information about Quartz, refer to the [ Cron Trigger Tutorial ](http://www.quartz-scheduler.org/documentation/quartz-2.3.0/tutorials/crontrigger.html) page to understand the valid expressions and its use.
+        /// The Quartz cron expression that takes care of scheduling jobs to record from the camera, or local media file, onto the Edge Agent. If the ScheduleExpression is not provided for the RecorderConfig, then the Edge Agent will always be set to recording mode. For more information about Quartz, refer to the [ Cron Trigger Tutorial ](https://www.quartz-scheduler.org/documentation/quartz-2.3.0/tutorials/crontrigger.html) page to understand the valid expressions and its use.
         /// This member is required.
         public var scheduleExpression: Swift.String?
 
         public init(
             durationInSeconds: Swift.Int? = nil,
             scheduleExpression: Swift.String? = nil
-        )
-        {
+        ) {
             self.durationInSeconds = durationInSeconds
             self.scheduleExpression = scheduleExpression
         }
@@ -1125,7 +1146,7 @@ extension KinesisVideoClientTypes {
 
 extension KinesisVideoClientTypes {
 
-    /// The recorder configuration consists of the local MediaSourceConfig details that are used as credentials to accesss the local media files streamed on the camera.
+    /// The recorder configuration consists of the local MediaSourceConfig details that are used as credentials to access the local media files streamed on the camera.
     public struct RecorderConfig: Swift.Sendable {
         /// The configuration details that consist of the credentials required (MediaUriSecretArn and MediaUriType) to access the media files streamed to the camera.
         /// This member is required.
@@ -1136,8 +1157,7 @@ extension KinesisVideoClientTypes {
         public init(
             mediaSourceConfig: KinesisVideoClientTypes.MediaSourceConfig? = nil,
             scheduleConfig: KinesisVideoClientTypes.ScheduleConfig? = nil
-        )
-        {
+        ) {
             self.mediaSourceConfig = mediaSourceConfig
             self.scheduleConfig = scheduleConfig
         }
@@ -1154,8 +1174,7 @@ extension KinesisVideoClientTypes {
 
         public init(
             scheduleConfig: KinesisVideoClientTypes.ScheduleConfig? = nil
-        )
-        {
+        ) {
             self.scheduleConfig = scheduleConfig
         }
     }
@@ -1181,8 +1200,7 @@ extension KinesisVideoClientTypes {
             hubDeviceArn: Swift.String? = nil,
             recorderConfig: KinesisVideoClientTypes.RecorderConfig? = nil,
             uploaderConfig: KinesisVideoClientTypes.UploaderConfig? = nil
-        )
-        {
+        ) {
             self.deletionConfig = deletionConfig
             self.hubDeviceArn = hubDeviceArn
             self.recorderConfig = recorderConfig
@@ -1262,8 +1280,7 @@ public struct DescribeEdgeConfigurationOutput: Swift.Sendable {
         streamARN: Swift.String? = nil,
         streamName: Swift.String? = nil,
         syncStatus: KinesisVideoClientTypes.SyncStatus? = nil
-    )
-    {
+    ) {
         self.creationTime = creationTime
         self.edgeAgentStatus = edgeAgentStatus
         self.edgeConfig = edgeConfig
@@ -1284,8 +1301,7 @@ public struct DescribeImageGenerationConfigurationInput: Swift.Sendable {
     public init(
         streamARN: Swift.String? = nil,
         streamName: Swift.String? = nil
-    )
-    {
+    ) {
         self.streamARN = streamARN
         self.streamName = streamName
     }
@@ -1305,8 +1321,7 @@ extension KinesisVideoClientTypes {
         public init(
             destinationRegion: Swift.String? = nil,
             uri: Swift.String? = nil
-        )
-        {
+        ) {
             self.destinationRegion = destinationRegion
             self.uri = uri
         }
@@ -1432,8 +1447,7 @@ extension KinesisVideoClientTypes {
             samplingInterval: Swift.Int? = nil,
             status: KinesisVideoClientTypes.ConfigurationStatus? = nil,
             widthPixels: Swift.Int? = nil
-        )
-        {
+        ) {
             self.destinationConfig = destinationConfig
             self.format = format
             self.formatConfig = formatConfig
@@ -1452,8 +1466,7 @@ public struct DescribeImageGenerationConfigurationOutput: Swift.Sendable {
 
     public init(
         imageGenerationConfiguration: KinesisVideoClientTypes.ImageGenerationConfiguration? = nil
-    )
-    {
+    ) {
         self.imageGenerationConfiguration = imageGenerationConfiguration
     }
 }
@@ -1473,8 +1486,7 @@ public struct DescribeMappedResourceConfigurationInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         streamARN: Swift.String? = nil,
         streamName: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.streamARN = streamARN
@@ -1494,8 +1506,7 @@ extension KinesisVideoClientTypes {
         public init(
             arn: Swift.String? = nil,
             type: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.type = type
         }
@@ -1511,8 +1522,7 @@ public struct DescribeMappedResourceConfigurationOutput: Swift.Sendable {
     public init(
         mappedResourceConfigurationList: [KinesisVideoClientTypes.MappedResourceConfigurationListItem]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.mappedResourceConfigurationList = mappedResourceConfigurationList
         self.nextToken = nextToken
     }
@@ -1527,8 +1537,7 @@ public struct DescribeMediaStorageConfigurationInput: Swift.Sendable {
     public init(
         channelARN: Swift.String? = nil,
         channelName: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelARN = channelARN
         self.channelName = channelName
     }
@@ -1580,8 +1589,7 @@ extension KinesisVideoClientTypes {
         public init(
             status: KinesisVideoClientTypes.MediaStorageConfigurationStatus? = nil,
             streamARN: Swift.String? = nil
-        )
-        {
+        ) {
             self.status = status
             self.streamARN = streamARN
         }
@@ -1594,8 +1602,7 @@ public struct DescribeMediaStorageConfigurationOutput: Swift.Sendable {
 
     public init(
         mediaStorageConfiguration: KinesisVideoClientTypes.MediaStorageConfiguration? = nil
-    )
-    {
+    ) {
         self.mediaStorageConfiguration = mediaStorageConfiguration
     }
 }
@@ -1609,8 +1616,7 @@ public struct DescribeNotificationConfigurationInput: Swift.Sendable {
     public init(
         streamARN: Swift.String? = nil,
         streamName: Swift.String? = nil
-    )
-    {
+    ) {
         self.streamARN = streamARN
         self.streamName = streamName
     }
@@ -1626,8 +1632,7 @@ extension KinesisVideoClientTypes {
 
         public init(
             uri: Swift.String? = nil
-        )
-        {
+        ) {
             self.uri = uri
         }
     }
@@ -1635,7 +1640,7 @@ extension KinesisVideoClientTypes {
 
 extension KinesisVideoClientTypes {
 
-    /// The structure that contains the notification information for the KVS images delivery. If this parameter is null, the configuration will be deleted from the stream.
+    /// Use this API to configure Amazon Simple Notification Service (Amazon SNS) notifications for when fragments become available in a stream. If this parameter is null, the configuration will be deleted from the stream. See [Notifications in Kinesis Video Streams](https://docs.aws.amazon.com/kinesisvideostreams/latest/dg/notifications.html) for more information.
     public struct NotificationConfiguration: Swift.Sendable {
         /// The destination information required to deliver a notification to a customer.
         /// This member is required.
@@ -1647,8 +1652,7 @@ extension KinesisVideoClientTypes {
         public init(
             destinationConfig: KinesisVideoClientTypes.NotificationDestinationConfig? = nil,
             status: KinesisVideoClientTypes.ConfigurationStatus? = nil
-        )
-        {
+        ) {
             self.destinationConfig = destinationConfig
             self.status = status
         }
@@ -1661,8 +1665,7 @@ public struct DescribeNotificationConfigurationOutput: Swift.Sendable {
 
     public init(
         notificationConfiguration: KinesisVideoClientTypes.NotificationConfiguration? = nil
-    )
-    {
+    ) {
         self.notificationConfiguration = notificationConfiguration
     }
 }
@@ -1676,8 +1679,7 @@ public struct DescribeSignalingChannelInput: Swift.Sendable {
     public init(
         channelARN: Swift.String? = nil,
         channelName: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelARN = channelARN
         self.channelName = channelName
     }
@@ -1689,8 +1691,7 @@ public struct DescribeSignalingChannelOutput: Swift.Sendable {
 
     public init(
         channelInfo: KinesisVideoClientTypes.ChannelInfo? = nil
-    )
-    {
+    ) {
         self.channelInfo = channelInfo
     }
 }
@@ -1704,8 +1705,7 @@ public struct DescribeStreamInput: Swift.Sendable {
     public init(
         streamARN: Swift.String? = nil,
         streamName: Swift.String? = nil
-    )
-    {
+    ) {
         self.streamARN = streamARN
         self.streamName = streamName
     }
@@ -1744,8 +1744,7 @@ extension KinesisVideoClientTypes {
             streamARN: Swift.String? = nil,
             streamName: Swift.String? = nil,
             version: Swift.String? = nil
-        )
-        {
+        ) {
             self.creationTime = creationTime
             self.dataRetentionInHours = dataRetentionInHours
             self.deviceName = deviceName
@@ -1765,9 +1764,42 @@ public struct DescribeStreamOutput: Swift.Sendable {
 
     public init(
         streamInfo: KinesisVideoClientTypes.StreamInfo? = nil
-    )
-    {
+    ) {
         self.streamInfo = streamInfo
+    }
+}
+
+public struct DescribeStreamStorageConfigurationInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the stream for which you want to retrieve the storage configuration.
+    public var streamARN: Swift.String?
+    /// The name of the stream for which you want to retrieve the storage configuration.
+    public var streamName: Swift.String?
+
+    public init(
+        streamARN: Swift.String? = nil,
+        streamName: Swift.String? = nil
+    ) {
+        self.streamARN = streamARN
+        self.streamName = streamName
+    }
+}
+
+public struct DescribeStreamStorageConfigurationOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the stream.
+    public var streamARN: Swift.String?
+    /// The name of the stream.
+    public var streamName: Swift.String?
+    /// The current storage configuration for the stream, including the default storage tier and other storage-related settings.
+    public var streamStorageConfiguration: KinesisVideoClientTypes.StreamStorageConfiguration?
+
+    public init(
+        streamARN: Swift.String? = nil,
+        streamName: Swift.String? = nil,
+        streamStorageConfiguration: KinesisVideoClientTypes.StreamStorageConfiguration? = nil
+    ) {
+        self.streamARN = streamARN
+        self.streamName = streamName
+        self.streamStorageConfiguration = streamStorageConfiguration
     }
 }
 
@@ -1784,8 +1816,7 @@ public struct GetDataEndpointInput: Swift.Sendable {
         apiName: KinesisVideoClientTypes.APIName? = nil,
         streamARN: Swift.String? = nil,
         streamName: Swift.String? = nil
-    )
-    {
+    ) {
         self.apiName = apiName
         self.streamARN = streamARN
         self.streamName = streamName
@@ -1798,8 +1829,7 @@ public struct GetDataEndpointOutput: Swift.Sendable {
 
     public init(
         dataEndpoint: Swift.String? = nil
-    )
-    {
+    ) {
         self.dataEndpoint = dataEndpoint
     }
 }
@@ -1816,8 +1846,7 @@ extension KinesisVideoClientTypes {
         public init(
             protocols: [KinesisVideoClientTypes.ChannelProtocol]? = nil,
             role: KinesisVideoClientTypes.ChannelRole? = nil
-        )
-        {
+        ) {
             self.protocols = protocols
             self.role = role
         }
@@ -1834,8 +1863,7 @@ public struct GetSignalingChannelEndpointInput: Swift.Sendable {
     public init(
         channelARN: Swift.String? = nil,
         singleMasterChannelEndpointConfiguration: KinesisVideoClientTypes.SingleMasterChannelEndpointConfiguration? = nil
-    )
-    {
+    ) {
         self.channelARN = channelARN
         self.singleMasterChannelEndpointConfiguration = singleMasterChannelEndpointConfiguration
     }
@@ -1853,8 +1881,7 @@ extension KinesisVideoClientTypes {
         public init(
             `protocol`: KinesisVideoClientTypes.ChannelProtocol? = nil,
             resourceEndpoint: Swift.String? = nil
-        )
-        {
+        ) {
             self.`protocol` = `protocol`
             self.resourceEndpoint = resourceEndpoint
         }
@@ -1867,16 +1894,15 @@ public struct GetSignalingChannelEndpointOutput: Swift.Sendable {
 
     public init(
         resourceEndpointList: [KinesisVideoClientTypes.ResourceEndpointListItem]? = nil
-    )
-    {
+    ) {
         self.resourceEndpointList = resourceEndpointList
     }
 }
 
 /// The format of the StreamARN is invalid.
-public struct InvalidResourceFormatException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidResourceFormatException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1885,14 +1911,13 @@ public struct InvalidResourceFormatException: ClientRuntime.ModeledError, AWSCli
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -1910,8 +1935,7 @@ public struct ListEdgeAgentConfigurationsInput: Swift.Sendable {
         hubDeviceArn: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.hubDeviceArn = hubDeviceArn
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -1945,8 +1969,7 @@ extension KinesisVideoClientTypes {
             streamARN: Swift.String? = nil,
             streamName: Swift.String? = nil,
             syncStatus: KinesisVideoClientTypes.SyncStatus? = nil
-        )
-        {
+        ) {
             self.creationTime = creationTime
             self.edgeConfig = edgeConfig
             self.failedStatusDetails = failedStatusDetails
@@ -1967,8 +1990,7 @@ public struct ListEdgeAgentConfigurationsOutput: Swift.Sendable {
     public init(
         edgeConfigs: [KinesisVideoClientTypes.ListEdgeAgentConfigurationsEdgeConfig]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.edgeConfigs = edgeConfigs
         self.nextToken = nextToken
     }
@@ -1986,8 +2008,7 @@ public struct ListSignalingChannelsInput: Swift.Sendable {
         channelNameCondition: KinesisVideoClientTypes.ChannelNameCondition? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelNameCondition = channelNameCondition
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -2003,8 +2024,7 @@ public struct ListSignalingChannelsOutput: Swift.Sendable {
     public init(
         channelInfoList: [KinesisVideoClientTypes.ChannelInfo]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelInfoList = channelInfoList
         self.nextToken = nextToken
     }
@@ -2022,8 +2042,7 @@ extension KinesisVideoClientTypes {
         public init(
             comparisonOperator: KinesisVideoClientTypes.ComparisonOperator? = nil,
             comparisonValue: Swift.String? = nil
-        )
-        {
+        ) {
             self.comparisonOperator = comparisonOperator
             self.comparisonValue = comparisonValue
         }
@@ -2042,8 +2061,7 @@ public struct ListStreamsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         streamNameCondition: KinesisVideoClientTypes.StreamNameCondition? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.streamNameCondition = streamNameCondition
@@ -2059,8 +2077,7 @@ public struct ListStreamsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         streamInfoList: [KinesisVideoClientTypes.StreamInfo]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.streamInfoList = streamInfoList
     }
@@ -2076,8 +2093,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         resourceARN: Swift.String? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.resourceARN = resourceARN
     }
@@ -2092,8 +2108,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.tags = tags
     }
@@ -2111,8 +2126,7 @@ public struct ListTagsForStreamInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         streamARN: Swift.String? = nil,
         streamName: Swift.String? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.streamARN = streamARN
         self.streamName = streamName
@@ -2128,17 +2142,16 @@ public struct ListTagsForStreamOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.tags = tags
     }
 }
 
 /// The Stream data retention in hours is equal to zero.
-public struct NoDataRetentionException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct NoDataRetentionException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -2147,14 +2160,13 @@ public struct NoDataRetentionException: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -2172,8 +2184,7 @@ public struct StartEdgeConfigurationUpdateInput: Swift.Sendable {
         edgeConfig: KinesisVideoClientTypes.EdgeConfig? = nil,
         streamARN: Swift.String? = nil,
         streamName: Swift.String? = nil
-    )
-    {
+    ) {
         self.edgeConfig = edgeConfig
         self.streamARN = streamARN
         self.streamName = streamName
@@ -2204,8 +2215,7 @@ public struct StartEdgeConfigurationUpdateOutput: Swift.Sendable {
         streamARN: Swift.String? = nil,
         streamName: Swift.String? = nil,
         syncStatus: KinesisVideoClientTypes.SyncStatus? = nil
-    )
-    {
+    ) {
         self.creationTime = creationTime
         self.edgeConfig = edgeConfig
         self.failedStatusDetails = failedStatusDetails
@@ -2227,8 +2237,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceARN: Swift.String? = nil,
         tags: [KinesisVideoClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.resourceARN = resourceARN
         self.tags = tags
     }
@@ -2252,8 +2261,7 @@ public struct TagStreamInput: Swift.Sendable {
         streamARN: Swift.String? = nil,
         streamName: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.streamARN = streamARN
         self.streamName = streamName
         self.tags = tags
@@ -2276,8 +2284,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceARN: Swift.String? = nil,
         tagKeyList: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceARN = resourceARN
         self.tagKeyList = tagKeyList
     }
@@ -2301,8 +2308,7 @@ public struct UntagStreamInput: Swift.Sendable {
         streamARN: Swift.String? = nil,
         streamName: Swift.String? = nil,
         tagKeyList: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.streamARN = streamARN
         self.streamName = streamName
         self.tagKeyList = tagKeyList
@@ -2364,8 +2370,7 @@ public struct UpdateDataRetentionInput: Swift.Sendable {
         operation: KinesisVideoClientTypes.UpdateDataRetentionOperation? = nil,
         streamARN: Swift.String? = nil,
         streamName: Swift.String? = nil
-    )
-    {
+    ) {
         self.currentVersion = currentVersion
         self.dataRetentionChangeInHours = dataRetentionChangeInHours
         self.operation = operation
@@ -2391,8 +2396,7 @@ public struct UpdateImageGenerationConfigurationInput: Swift.Sendable {
         imageGenerationConfiguration: KinesisVideoClientTypes.ImageGenerationConfiguration? = nil,
         streamARN: Swift.String? = nil,
         streamName: Swift.String? = nil
-    )
-    {
+    ) {
         self.imageGenerationConfiguration = imageGenerationConfiguration
         self.streamARN = streamARN
         self.streamName = streamName
@@ -2415,8 +2419,7 @@ public struct UpdateMediaStorageConfigurationInput: Swift.Sendable {
     public init(
         channelARN: Swift.String? = nil,
         mediaStorageConfiguration: KinesisVideoClientTypes.MediaStorageConfiguration? = nil
-    )
-    {
+    ) {
         self.channelARN = channelARN
         self.mediaStorageConfiguration = mediaStorageConfiguration
     }
@@ -2439,8 +2442,7 @@ public struct UpdateNotificationConfigurationInput: Swift.Sendable {
         notificationConfiguration: KinesisVideoClientTypes.NotificationConfiguration? = nil,
         streamARN: Swift.String? = nil,
         streamName: Swift.String? = nil
-    )
-    {
+    ) {
         self.notificationConfiguration = notificationConfiguration
         self.streamARN = streamARN
         self.streamName = streamName
@@ -2459,15 +2461,14 @@ public struct UpdateSignalingChannelInput: Swift.Sendable {
     /// The current version of the signaling channel that you want to update.
     /// This member is required.
     public var currentVersion: Swift.String?
-    /// The structure containing the configuration for the SINGLE_MASTER type of the signaling channel that you want to update.
+    /// The structure containing the configuration for the SINGLE_MASTER type of the signaling channel that you want to update. This parameter and the channel message's time-to-live are required for channels with the SINGLE_MASTER channel type.
     public var singleMasterConfiguration: KinesisVideoClientTypes.SingleMasterConfiguration?
 
     public init(
         channelARN: Swift.String? = nil,
         currentVersion: Swift.String? = nil,
         singleMasterConfiguration: KinesisVideoClientTypes.SingleMasterConfiguration? = nil
-    )
-    {
+    ) {
         self.channelARN = channelARN
         self.currentVersion = currentVersion
         self.singleMasterConfiguration = singleMasterConfiguration
@@ -2498,8 +2499,7 @@ public struct UpdateStreamInput: Swift.Sendable {
         mediaType: Swift.String? = nil,
         streamARN: Swift.String? = nil,
         streamName: Swift.String? = nil
-    )
-    {
+    ) {
         self.currentVersion = currentVersion
         self.deviceName = deviceName
         self.mediaType = mediaType
@@ -2509,6 +2509,36 @@ public struct UpdateStreamInput: Swift.Sendable {
 }
 
 public struct UpdateStreamOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct UpdateStreamStorageConfigurationInput: Swift.Sendable {
+    /// The version of the stream whose storage configuration you want to change. To get the version, call either the DescribeStream or the ListStreams API.
+    /// This member is required.
+    public var currentVersion: Swift.String?
+    /// The Amazon Resource Name (ARN) of the stream for which you want to update the storage configuration.
+    public var streamARN: Swift.String?
+    /// The name of the stream for which you want to update the storage configuration.
+    public var streamName: Swift.String?
+    /// The new storage configuration for the stream. This includes the default storage tier that determines how stream data is stored and accessed. Different storage tiers offer varying levels of performance and cost optimization to match your specific use case requirements.
+    /// This member is required.
+    public var streamStorageConfiguration: KinesisVideoClientTypes.StreamStorageConfiguration?
+
+    public init(
+        currentVersion: Swift.String? = nil,
+        streamARN: Swift.String? = nil,
+        streamName: Swift.String? = nil,
+        streamStorageConfiguration: KinesisVideoClientTypes.StreamStorageConfiguration? = nil
+    ) {
+        self.currentVersion = currentVersion
+        self.streamARN = streamARN
+        self.streamName = streamName
+        self.streamStorageConfiguration = streamStorageConfiguration
+    }
+}
+
+public struct UpdateStreamStorageConfigurationOutput: Swift.Sendable {
 
     public init() { }
 }
@@ -2594,6 +2624,13 @@ extension DescribeStreamInput {
 
     static func urlPathProvider(_ value: DescribeStreamInput) -> Swift.String? {
         return "/describeStream"
+    }
+}
+
+extension DescribeStreamStorageConfigurationInput {
+
+    static func urlPathProvider(_ value: DescribeStreamStorageConfigurationInput) -> Swift.String? {
+        return "/describeStreamStorageConfiguration"
     }
 }
 
@@ -2723,6 +2760,13 @@ extension UpdateStreamInput {
     }
 }
 
+extension UpdateStreamStorageConfigurationInput {
+
+    static func urlPathProvider(_ value: UpdateStreamStorageConfigurationInput) -> Swift.String? {
+        return "/updateStreamStorageConfiguration"
+    }
+}
+
 extension CreateSignalingChannelInput {
 
     static func write(value: CreateSignalingChannelInput?, to writer: SmithyJSON.Writer) throws {
@@ -2743,6 +2787,7 @@ extension CreateStreamInput {
         try writer["KmsKeyId"].write(value.kmsKeyId)
         try writer["MediaType"].write(value.mediaType)
         try writer["StreamName"].write(value.streamName)
+        try writer["StreamStorageConfiguration"].write(value.streamStorageConfiguration, with: KinesisVideoClientTypes.StreamStorageConfiguration.write(value:to:))
         try writer["Tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
     }
 }
@@ -2833,6 +2878,15 @@ extension DescribeSignalingChannelInput {
 extension DescribeStreamInput {
 
     static func write(value: DescribeStreamInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["StreamARN"].write(value.streamARN)
+        try writer["StreamName"].write(value.streamName)
+    }
+}
+
+extension DescribeStreamStorageConfigurationInput {
+
+    static func write(value: DescribeStreamStorageConfigurationInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["StreamARN"].write(value.streamARN)
         try writer["StreamName"].write(value.streamName)
@@ -3018,6 +3072,17 @@ extension UpdateStreamInput {
     }
 }
 
+extension UpdateStreamStorageConfigurationInput {
+
+    static func write(value: UpdateStreamStorageConfigurationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CurrentVersion"].write(value.currentVersion)
+        try writer["StreamARN"].write(value.streamARN)
+        try writer["StreamName"].write(value.streamName)
+        try writer["StreamStorageConfiguration"].write(value.streamStorageConfiguration, with: KinesisVideoClientTypes.StreamStorageConfiguration.write(value:to:))
+    }
+}
+
 extension CreateSignalingChannelOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateSignalingChannelOutput {
@@ -3151,6 +3216,20 @@ extension DescribeStreamOutput {
         let reader = responseReader
         var value = DescribeStreamOutput()
         value.streamInfo = try reader["StreamInfo"].readIfPresent(with: KinesisVideoClientTypes.StreamInfo.read(from:))
+        return value
+    }
+}
+
+extension DescribeStreamStorageConfigurationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DescribeStreamStorageConfigurationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = DescribeStreamStorageConfigurationOutput()
+        value.streamARN = try reader["StreamARN"].readIfPresent()
+        value.streamName = try reader["StreamName"].readIfPresent()
+        value.streamStorageConfiguration = try reader["StreamStorageConfiguration"].readIfPresent(with: KinesisVideoClientTypes.StreamStorageConfiguration.read(from:))
         return value
     }
 }
@@ -3332,12 +3411,19 @@ extension UpdateStreamOutput {
     }
 }
 
+extension UpdateStreamStorageConfigurationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateStreamStorageConfigurationOutput {
+        return UpdateStreamStorageConfigurationOutput()
+    }
+}
+
 enum CreateSignalingChannelOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3356,7 +3442,7 @@ enum CreateStreamOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccountStreamLimitExceededException": return try AccountStreamLimitExceededException.makeError(baseError: baseError)
@@ -3376,7 +3462,7 @@ enum DeleteEdgeConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3394,7 +3480,7 @@ enum DeleteSignalingChannelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3413,7 +3499,7 @@ enum DeleteStreamOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientLimitExceededException": return try ClientLimitExceededException.makeError(baseError: baseError)
@@ -3432,7 +3518,7 @@ enum DescribeEdgeConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3450,7 +3536,7 @@ enum DescribeImageGenerationConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3467,7 +3553,7 @@ enum DescribeMappedResourceConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3484,7 +3570,7 @@ enum DescribeMediaStorageConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3501,7 +3587,7 @@ enum DescribeNotificationConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3518,7 +3604,7 @@ enum DescribeSignalingChannelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3535,7 +3621,7 @@ enum DescribeStreamOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientLimitExceededException": return try ClientLimitExceededException.makeError(baseError: baseError)
@@ -3547,12 +3633,29 @@ enum DescribeStreamOutputError {
     }
 }
 
+enum DescribeStreamStorageConfigurationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ClientLimitExceededException": return try ClientLimitExceededException.makeError(baseError: baseError)
+            case "InvalidArgumentException": return try InvalidArgumentException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum GetDataEndpointOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientLimitExceededException": return try ClientLimitExceededException.makeError(baseError: baseError)
@@ -3569,7 +3672,7 @@ enum GetSignalingChannelEndpointOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3587,7 +3690,7 @@ enum ListEdgeAgentConfigurationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientLimitExceededException": return try ClientLimitExceededException.makeError(baseError: baseError)
@@ -3603,7 +3706,7 @@ enum ListSignalingChannelsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3619,7 +3722,7 @@ enum ListStreamsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientLimitExceededException": return try ClientLimitExceededException.makeError(baseError: baseError)
@@ -3634,7 +3737,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3651,7 +3754,7 @@ enum ListTagsForStreamOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientLimitExceededException": return try ClientLimitExceededException.makeError(baseError: baseError)
@@ -3669,7 +3772,7 @@ enum StartEdgeConfigurationUpdateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3688,7 +3791,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3706,7 +3809,7 @@ enum TagStreamOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientLimitExceededException": return try ClientLimitExceededException.makeError(baseError: baseError)
@@ -3725,7 +3828,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3742,7 +3845,7 @@ enum UntagStreamOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientLimitExceededException": return try ClientLimitExceededException.makeError(baseError: baseError)
@@ -3760,7 +3863,7 @@ enum UpdateDataRetentionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientLimitExceededException": return try ClientLimitExceededException.makeError(baseError: baseError)
@@ -3779,7 +3882,7 @@ enum UpdateImageGenerationConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3798,7 +3901,7 @@ enum UpdateMediaStorageConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3817,7 +3920,7 @@ enum UpdateNotificationConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3836,7 +3939,7 @@ enum UpdateSignalingChannelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -3855,7 +3958,7 @@ enum UpdateStreamOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ClientLimitExceededException": return try ClientLimitExceededException.makeError(baseError: baseError)
@@ -3869,61 +3972,28 @@ enum UpdateStreamOutputError {
     }
 }
 
-extension InvalidArgumentException {
+enum UpdateStreamStorageConfigurationOutputError {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidArgumentException {
-        let reader = baseError.errorBodyReader
-        var value = InvalidArgumentException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ResourceInUseException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceInUseException {
-        let reader = baseError.errorBodyReader
-        var value = ResourceInUseException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ClientLimitExceededException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ClientLimitExceededException {
-        let reader = baseError.errorBodyReader
-        var value = ClientLimitExceededException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension TagsPerResourceExceededLimitException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> TagsPerResourceExceededLimitException {
-        let reader = baseError.errorBodyReader
-        var value = TagsPerResourceExceededLimitException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ClientLimitExceededException": return try ClientLimitExceededException.makeError(baseError: baseError)
+            case "InvalidArgumentException": return try InvalidArgumentException.makeError(baseError: baseError)
+            case "ResourceInUseException": return try ResourceInUseException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "VersionMismatchException": return try VersionMismatchException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
     }
 }
 
 extension AccessDeniedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
         let reader = baseError.errorBodyReader
         var value = AccessDeniedException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -3936,7 +4006,7 @@ extension AccessDeniedException {
 
 extension AccountChannelLimitExceededException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccountChannelLimitExceededException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccountChannelLimitExceededException {
         let reader = baseError.errorBodyReader
         var value = AccountChannelLimitExceededException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -3947,9 +4017,61 @@ extension AccountChannelLimitExceededException {
     }
 }
 
+extension ClientLimitExceededException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ClientLimitExceededException {
+        let reader = baseError.errorBodyReader
+        var value = ClientLimitExceededException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension InvalidArgumentException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidArgumentException {
+        let reader = baseError.errorBodyReader
+        var value = InvalidArgumentException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ResourceInUseException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceInUseException {
+        let reader = baseError.errorBodyReader
+        var value = ResourceInUseException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension TagsPerResourceExceededLimitException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> TagsPerResourceExceededLimitException {
+        let reader = baseError.errorBodyReader
+        var value = TagsPerResourceExceededLimitException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension AccountStreamLimitExceededException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccountStreamLimitExceededException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccountStreamLimitExceededException {
         let reader = baseError.errorBodyReader
         var value = AccountStreamLimitExceededException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -3960,22 +4082,9 @@ extension AccountStreamLimitExceededException {
     }
 }
 
-extension InvalidDeviceException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidDeviceException {
-        let reader = baseError.errorBodyReader
-        var value = InvalidDeviceException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension DeviceStreamLimitExceededException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> DeviceStreamLimitExceededException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> DeviceStreamLimitExceededException {
         let reader = baseError.errorBodyReader
         var value = DeviceStreamLimitExceededException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -3986,9 +4095,22 @@ extension DeviceStreamLimitExceededException {
     }
 }
 
+extension InvalidDeviceException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidDeviceException {
+        let reader = baseError.errorBodyReader
+        var value = InvalidDeviceException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
         var value = ResourceNotFoundException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -4001,7 +4123,7 @@ extension ResourceNotFoundException {
 
 extension StreamEdgeConfigurationNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> StreamEdgeConfigurationNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> StreamEdgeConfigurationNotFoundException {
         let reader = baseError.errorBodyReader
         var value = StreamEdgeConfigurationNotFoundException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -4014,7 +4136,7 @@ extension StreamEdgeConfigurationNotFoundException {
 
 extension VersionMismatchException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> VersionMismatchException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> VersionMismatchException {
         let reader = baseError.errorBodyReader
         var value = VersionMismatchException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -4027,7 +4149,7 @@ extension VersionMismatchException {
 
 extension NotAuthorizedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> NotAuthorizedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> NotAuthorizedException {
         let reader = baseError.errorBodyReader
         var value = NotAuthorizedException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -4040,7 +4162,7 @@ extension NotAuthorizedException {
 
 extension InvalidResourceFormatException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidResourceFormatException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidResourceFormatException {
         let reader = baseError.errorBodyReader
         var value = InvalidResourceFormatException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -4053,7 +4175,7 @@ extension InvalidResourceFormatException {
 
 extension NoDataRetentionException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> NoDataRetentionException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> NoDataRetentionException {
         let reader = baseError.errorBodyReader
         var value = NoDataRetentionException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -4064,24 +4186,28 @@ extension NoDataRetentionException {
     }
 }
 
-extension KinesisVideoClientTypes.EdgeConfig {
+extension KinesisVideoClientTypes.ChannelInfo {
 
-    static func write(value: KinesisVideoClientTypes.EdgeConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["DeletionConfig"].write(value.deletionConfig, with: KinesisVideoClientTypes.DeletionConfig.write(value:to:))
-        try writer["HubDeviceArn"].write(value.hubDeviceArn)
-        try writer["RecorderConfig"].write(value.recorderConfig, with: KinesisVideoClientTypes.RecorderConfig.write(value:to:))
-        try writer["UploaderConfig"].write(value.uploaderConfig, with: KinesisVideoClientTypes.UploaderConfig.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> KinesisVideoClientTypes.EdgeConfig {
+    static func read(from reader: SmithyJSON.Reader) throws -> KinesisVideoClientTypes.ChannelInfo {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = KinesisVideoClientTypes.EdgeConfig()
-        value.hubDeviceArn = try reader["HubDeviceArn"].readIfPresent() ?? ""
-        value.recorderConfig = try reader["RecorderConfig"].readIfPresent(with: KinesisVideoClientTypes.RecorderConfig.read(from:))
-        value.uploaderConfig = try reader["UploaderConfig"].readIfPresent(with: KinesisVideoClientTypes.UploaderConfig.read(from:))
-        value.deletionConfig = try reader["DeletionConfig"].readIfPresent(with: KinesisVideoClientTypes.DeletionConfig.read(from:))
+        var value = KinesisVideoClientTypes.ChannelInfo()
+        value.channelName = try reader["ChannelName"].readIfPresent()
+        value.channelARN = try reader["ChannelARN"].readIfPresent()
+        value.channelType = try reader["ChannelType"].readIfPresent()
+        value.channelStatus = try reader["ChannelStatus"].readIfPresent()
+        value.creationTime = try reader["CreationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.singleMasterConfiguration = try reader["SingleMasterConfiguration"].readIfPresent(with: KinesisVideoClientTypes.SingleMasterConfiguration.read(from:))
+        value.version = try reader["Version"].readIfPresent()
         return value
+    }
+}
+
+extension KinesisVideoClientTypes.ChannelNameCondition {
+
+    static func write(value: KinesisVideoClientTypes.ChannelNameCondition?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ComparisonOperator"].write(value.comparisonOperator)
+        try writer["ComparisonValue"].write(value.comparisonValue)
     }
 }
 
@@ -4104,89 +4230,6 @@ extension KinesisVideoClientTypes.DeletionConfig {
     }
 }
 
-extension KinesisVideoClientTypes.LocalSizeConfig {
-
-    static func write(value: KinesisVideoClientTypes.LocalSizeConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["MaxLocalMediaSizeInMB"].write(value.maxLocalMediaSizeInMB)
-        try writer["StrategyOnFullSize"].write(value.strategyOnFullSize)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> KinesisVideoClientTypes.LocalSizeConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = KinesisVideoClientTypes.LocalSizeConfig()
-        value.maxLocalMediaSizeInMB = try reader["MaxLocalMediaSizeInMB"].readIfPresent()
-        value.strategyOnFullSize = try reader["StrategyOnFullSize"].readIfPresent()
-        return value
-    }
-}
-
-extension KinesisVideoClientTypes.UploaderConfig {
-
-    static func write(value: KinesisVideoClientTypes.UploaderConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ScheduleConfig"].write(value.scheduleConfig, with: KinesisVideoClientTypes.ScheduleConfig.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> KinesisVideoClientTypes.UploaderConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = KinesisVideoClientTypes.UploaderConfig()
-        value.scheduleConfig = try reader["ScheduleConfig"].readIfPresent(with: KinesisVideoClientTypes.ScheduleConfig.read(from:))
-        return value
-    }
-}
-
-extension KinesisVideoClientTypes.ScheduleConfig {
-
-    static func write(value: KinesisVideoClientTypes.ScheduleConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["DurationInSeconds"].write(value.durationInSeconds)
-        try writer["ScheduleExpression"].write(value.scheduleExpression)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> KinesisVideoClientTypes.ScheduleConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = KinesisVideoClientTypes.ScheduleConfig()
-        value.scheduleExpression = try reader["ScheduleExpression"].readIfPresent() ?? ""
-        value.durationInSeconds = try reader["DurationInSeconds"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension KinesisVideoClientTypes.RecorderConfig {
-
-    static func write(value: KinesisVideoClientTypes.RecorderConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["MediaSourceConfig"].write(value.mediaSourceConfig, with: KinesisVideoClientTypes.MediaSourceConfig.write(value:to:))
-        try writer["ScheduleConfig"].write(value.scheduleConfig, with: KinesisVideoClientTypes.ScheduleConfig.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> KinesisVideoClientTypes.RecorderConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = KinesisVideoClientTypes.RecorderConfig()
-        value.mediaSourceConfig = try reader["MediaSourceConfig"].readIfPresent(with: KinesisVideoClientTypes.MediaSourceConfig.read(from:))
-        value.scheduleConfig = try reader["ScheduleConfig"].readIfPresent(with: KinesisVideoClientTypes.ScheduleConfig.read(from:))
-        return value
-    }
-}
-
-extension KinesisVideoClientTypes.MediaSourceConfig {
-
-    static func write(value: KinesisVideoClientTypes.MediaSourceConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["MediaUriSecretArn"].write(value.mediaUriSecretArn)
-        try writer["MediaUriType"].write(value.mediaUriType)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> KinesisVideoClientTypes.MediaSourceConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = KinesisVideoClientTypes.MediaSourceConfig()
-        value.mediaUriSecretArn = try reader["MediaUriSecretArn"].readIfPresent() ?? ""
-        value.mediaUriType = try reader["MediaUriType"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
 extension KinesisVideoClientTypes.EdgeAgentStatus {
 
     static func read(from reader: SmithyJSON.Reader) throws -> KinesisVideoClientTypes.EdgeAgentStatus {
@@ -4198,28 +4241,23 @@ extension KinesisVideoClientTypes.EdgeAgentStatus {
     }
 }
 
-extension KinesisVideoClientTypes.LastUploaderStatus {
+extension KinesisVideoClientTypes.EdgeConfig {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> KinesisVideoClientTypes.LastUploaderStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = KinesisVideoClientTypes.LastUploaderStatus()
-        value.jobStatusDetails = try reader["JobStatusDetails"].readIfPresent()
-        value.lastCollectedTime = try reader["LastCollectedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lastUpdatedTime = try reader["LastUpdatedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.uploaderStatus = try reader["UploaderStatus"].readIfPresent()
-        return value
+    static func write(value: KinesisVideoClientTypes.EdgeConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DeletionConfig"].write(value.deletionConfig, with: KinesisVideoClientTypes.DeletionConfig.write(value:to:))
+        try writer["HubDeviceArn"].write(value.hubDeviceArn)
+        try writer["RecorderConfig"].write(value.recorderConfig, with: KinesisVideoClientTypes.RecorderConfig.write(value:to:))
+        try writer["UploaderConfig"].write(value.uploaderConfig, with: KinesisVideoClientTypes.UploaderConfig.write(value:to:))
     }
-}
 
-extension KinesisVideoClientTypes.LastRecorderStatus {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> KinesisVideoClientTypes.LastRecorderStatus {
+    static func read(from reader: SmithyJSON.Reader) throws -> KinesisVideoClientTypes.EdgeConfig {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = KinesisVideoClientTypes.LastRecorderStatus()
-        value.jobStatusDetails = try reader["JobStatusDetails"].readIfPresent()
-        value.lastCollectedTime = try reader["LastCollectedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lastUpdatedTime = try reader["LastUpdatedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.recorderStatus = try reader["RecorderStatus"].readIfPresent()
+        var value = KinesisVideoClientTypes.EdgeConfig()
+        value.hubDeviceArn = try reader["HubDeviceArn"].readIfPresent() ?? ""
+        value.recorderConfig = try reader["RecorderConfig"].readIfPresent(with: KinesisVideoClientTypes.RecorderConfig.read(from:))
+        value.uploaderConfig = try reader["UploaderConfig"].readIfPresent(with: KinesisVideoClientTypes.UploaderConfig.read(from:))
+        value.deletionConfig = try reader["DeletionConfig"].readIfPresent(with: KinesisVideoClientTypes.DeletionConfig.read(from:))
         return value
     }
 }
@@ -4270,6 +4308,65 @@ extension KinesisVideoClientTypes.ImageGenerationDestinationConfig {
     }
 }
 
+extension KinesisVideoClientTypes.LastRecorderStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> KinesisVideoClientTypes.LastRecorderStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = KinesisVideoClientTypes.LastRecorderStatus()
+        value.jobStatusDetails = try reader["JobStatusDetails"].readIfPresent()
+        value.lastCollectedTime = try reader["LastCollectedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastUpdatedTime = try reader["LastUpdatedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.recorderStatus = try reader["RecorderStatus"].readIfPresent()
+        return value
+    }
+}
+
+extension KinesisVideoClientTypes.LastUploaderStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> KinesisVideoClientTypes.LastUploaderStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = KinesisVideoClientTypes.LastUploaderStatus()
+        value.jobStatusDetails = try reader["JobStatusDetails"].readIfPresent()
+        value.lastCollectedTime = try reader["LastCollectedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastUpdatedTime = try reader["LastUpdatedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.uploaderStatus = try reader["UploaderStatus"].readIfPresent()
+        return value
+    }
+}
+
+extension KinesisVideoClientTypes.ListEdgeAgentConfigurationsEdgeConfig {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> KinesisVideoClientTypes.ListEdgeAgentConfigurationsEdgeConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = KinesisVideoClientTypes.ListEdgeAgentConfigurationsEdgeConfig()
+        value.streamName = try reader["StreamName"].readIfPresent()
+        value.streamARN = try reader["StreamARN"].readIfPresent()
+        value.creationTime = try reader["CreationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastUpdatedTime = try reader["LastUpdatedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.syncStatus = try reader["SyncStatus"].readIfPresent()
+        value.failedStatusDetails = try reader["FailedStatusDetails"].readIfPresent()
+        value.edgeConfig = try reader["EdgeConfig"].readIfPresent(with: KinesisVideoClientTypes.EdgeConfig.read(from:))
+        return value
+    }
+}
+
+extension KinesisVideoClientTypes.LocalSizeConfig {
+
+    static func write(value: KinesisVideoClientTypes.LocalSizeConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["MaxLocalMediaSizeInMB"].write(value.maxLocalMediaSizeInMB)
+        try writer["StrategyOnFullSize"].write(value.strategyOnFullSize)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> KinesisVideoClientTypes.LocalSizeConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = KinesisVideoClientTypes.LocalSizeConfig()
+        value.maxLocalMediaSizeInMB = try reader["MaxLocalMediaSizeInMB"].readIfPresent()
+        value.strategyOnFullSize = try reader["StrategyOnFullSize"].readIfPresent()
+        return value
+    }
+}
+
 extension KinesisVideoClientTypes.MappedResourceConfigurationListItem {
 
     static func read(from reader: SmithyJSON.Reader) throws -> KinesisVideoClientTypes.MappedResourceConfigurationListItem {
@@ -4277,6 +4374,23 @@ extension KinesisVideoClientTypes.MappedResourceConfigurationListItem {
         var value = KinesisVideoClientTypes.MappedResourceConfigurationListItem()
         value.type = try reader["Type"].readIfPresent()
         value.arn = try reader["ARN"].readIfPresent()
+        return value
+    }
+}
+
+extension KinesisVideoClientTypes.MediaSourceConfig {
+
+    static func write(value: KinesisVideoClientTypes.MediaSourceConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["MediaUriSecretArn"].write(value.mediaUriSecretArn)
+        try writer["MediaUriType"].write(value.mediaUriType)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> KinesisVideoClientTypes.MediaSourceConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = KinesisVideoClientTypes.MediaSourceConfig()
+        value.mediaUriSecretArn = try reader["MediaUriSecretArn"].readIfPresent() ?? ""
+        value.mediaUriType = try reader["MediaUriType"].readIfPresent() ?? .sdkUnknown("")
         return value
     }
 }
@@ -4330,19 +4444,57 @@ extension KinesisVideoClientTypes.NotificationDestinationConfig {
     }
 }
 
-extension KinesisVideoClientTypes.ChannelInfo {
+extension KinesisVideoClientTypes.RecorderConfig {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> KinesisVideoClientTypes.ChannelInfo {
+    static func write(value: KinesisVideoClientTypes.RecorderConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["MediaSourceConfig"].write(value.mediaSourceConfig, with: KinesisVideoClientTypes.MediaSourceConfig.write(value:to:))
+        try writer["ScheduleConfig"].write(value.scheduleConfig, with: KinesisVideoClientTypes.ScheduleConfig.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> KinesisVideoClientTypes.RecorderConfig {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = KinesisVideoClientTypes.ChannelInfo()
-        value.channelName = try reader["ChannelName"].readIfPresent()
-        value.channelARN = try reader["ChannelARN"].readIfPresent()
-        value.channelType = try reader["ChannelType"].readIfPresent()
-        value.channelStatus = try reader["ChannelStatus"].readIfPresent()
-        value.creationTime = try reader["CreationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.singleMasterConfiguration = try reader["SingleMasterConfiguration"].readIfPresent(with: KinesisVideoClientTypes.SingleMasterConfiguration.read(from:))
-        value.version = try reader["Version"].readIfPresent()
+        var value = KinesisVideoClientTypes.RecorderConfig()
+        value.mediaSourceConfig = try reader["MediaSourceConfig"].readIfPresent(with: KinesisVideoClientTypes.MediaSourceConfig.read(from:))
+        value.scheduleConfig = try reader["ScheduleConfig"].readIfPresent(with: KinesisVideoClientTypes.ScheduleConfig.read(from:))
         return value
+    }
+}
+
+extension KinesisVideoClientTypes.ResourceEndpointListItem {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> KinesisVideoClientTypes.ResourceEndpointListItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = KinesisVideoClientTypes.ResourceEndpointListItem()
+        value.`protocol` = try reader["Protocol"].readIfPresent()
+        value.resourceEndpoint = try reader["ResourceEndpoint"].readIfPresent()
+        return value
+    }
+}
+
+extension KinesisVideoClientTypes.ScheduleConfig {
+
+    static func write(value: KinesisVideoClientTypes.ScheduleConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DurationInSeconds"].write(value.durationInSeconds)
+        try writer["ScheduleExpression"].write(value.scheduleExpression)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> KinesisVideoClientTypes.ScheduleConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = KinesisVideoClientTypes.ScheduleConfig()
+        value.scheduleExpression = try reader["ScheduleExpression"].readIfPresent() ?? ""
+        value.durationInSeconds = try reader["DurationInSeconds"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension KinesisVideoClientTypes.SingleMasterChannelEndpointConfiguration {
+
+    static func write(value: KinesisVideoClientTypes.SingleMasterChannelEndpointConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Protocols"].writeList(value.protocols, memberWritingClosure: SmithyReadWrite.WritingClosureBox<KinesisVideoClientTypes.ChannelProtocol>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Role"].write(value.role)
     }
 }
 
@@ -4379,29 +4531,26 @@ extension KinesisVideoClientTypes.StreamInfo {
     }
 }
 
-extension KinesisVideoClientTypes.ResourceEndpointListItem {
+extension KinesisVideoClientTypes.StreamNameCondition {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> KinesisVideoClientTypes.ResourceEndpointListItem {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = KinesisVideoClientTypes.ResourceEndpointListItem()
-        value.`protocol` = try reader["Protocol"].readIfPresent()
-        value.resourceEndpoint = try reader["ResourceEndpoint"].readIfPresent()
-        return value
+    static func write(value: KinesisVideoClientTypes.StreamNameCondition?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ComparisonOperator"].write(value.comparisonOperator)
+        try writer["ComparisonValue"].write(value.comparisonValue)
     }
 }
 
-extension KinesisVideoClientTypes.ListEdgeAgentConfigurationsEdgeConfig {
+extension KinesisVideoClientTypes.StreamStorageConfiguration {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> KinesisVideoClientTypes.ListEdgeAgentConfigurationsEdgeConfig {
+    static func write(value: KinesisVideoClientTypes.StreamStorageConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DefaultStorageTier"].write(value.defaultStorageTier)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> KinesisVideoClientTypes.StreamStorageConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = KinesisVideoClientTypes.ListEdgeAgentConfigurationsEdgeConfig()
-        value.streamName = try reader["StreamName"].readIfPresent()
-        value.streamARN = try reader["StreamARN"].readIfPresent()
-        value.creationTime = try reader["CreationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lastUpdatedTime = try reader["LastUpdatedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.syncStatus = try reader["SyncStatus"].readIfPresent()
-        value.failedStatusDetails = try reader["FailedStatusDetails"].readIfPresent()
-        value.edgeConfig = try reader["EdgeConfig"].readIfPresent(with: KinesisVideoClientTypes.EdgeConfig.read(from:))
+        var value = KinesisVideoClientTypes.StreamStorageConfiguration()
+        value.defaultStorageTier = try reader["DefaultStorageTier"].readIfPresent() ?? .sdkUnknown("")
         return value
     }
 }
@@ -4415,30 +4564,18 @@ extension KinesisVideoClientTypes.Tag {
     }
 }
 
-extension KinesisVideoClientTypes.SingleMasterChannelEndpointConfiguration {
+extension KinesisVideoClientTypes.UploaderConfig {
 
-    static func write(value: KinesisVideoClientTypes.SingleMasterChannelEndpointConfiguration?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: KinesisVideoClientTypes.UploaderConfig?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["Protocols"].writeList(value.protocols, memberWritingClosure: SmithyReadWrite.WritingClosureBox<KinesisVideoClientTypes.ChannelProtocol>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["Role"].write(value.role)
+        try writer["ScheduleConfig"].write(value.scheduleConfig, with: KinesisVideoClientTypes.ScheduleConfig.write(value:to:))
     }
-}
 
-extension KinesisVideoClientTypes.ChannelNameCondition {
-
-    static func write(value: KinesisVideoClientTypes.ChannelNameCondition?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ComparisonOperator"].write(value.comparisonOperator)
-        try writer["ComparisonValue"].write(value.comparisonValue)
-    }
-}
-
-extension KinesisVideoClientTypes.StreamNameCondition {
-
-    static func write(value: KinesisVideoClientTypes.StreamNameCondition?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ComparisonOperator"].write(value.comparisonOperator)
-        try writer["ComparisonValue"].write(value.comparisonValue)
+    static func read(from reader: SmithyJSON.Reader) throws -> KinesisVideoClientTypes.UploaderConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = KinesisVideoClientTypes.UploaderConfig()
+        value.scheduleConfig = try reader["ScheduleConfig"].readIfPresent(with: KinesisVideoClientTypes.ScheduleConfig.read(from:))
+        return value
     }
 }
 

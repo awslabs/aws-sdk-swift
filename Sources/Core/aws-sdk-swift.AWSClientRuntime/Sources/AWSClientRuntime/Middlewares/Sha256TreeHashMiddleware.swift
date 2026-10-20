@@ -1,13 +1,11 @@
 // Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
 // SPDX-License-Identifier: Apache-2.0.
 
-import class Smithy.Context
-import AwsCCal
-import AwsCommonRuntimeKit
 import ClientRuntime
-import SmithyHTTPAPI
 import struct Foundation.Data
 import struct Smithy.AttributeKey
+import class Smithy.Context
+import SmithyHTTPAPI
 
 public struct Sha256TreeHashMiddleware<OperationStackInput, OperationStackOutput> {
     public let id: String = "Sha256TreeHash"
@@ -46,7 +44,7 @@ public struct Sha256TreeHashMiddleware<OperationStackInput, OperationStackOutput
             if let treeHash = treeHash, let linearHash = linearHash {
                 builder.withHeader(name: X_AMZ_SHA256_TREE_HASH_HEADER_NAME, value: treeHash)
                 // provide the value but let CRT add the SHA256 header during signing
-                context.attributes.set(key: AttributeKey(name: X_AMZ_CONTENT_SHA256_HEADER_NAME), value: linearHash)
+                context.set(key: AttributeKey(name: X_AMZ_CONTENT_SHA256_HEADER_NAME), value: linearHash)
             }
         case .noStream:
             break

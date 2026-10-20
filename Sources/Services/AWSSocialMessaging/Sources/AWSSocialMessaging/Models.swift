@@ -15,22 +15,27 @@ import class SmithyHTTPAPI.HTTPResponse
 import enum ClientRuntime.ErrorFault
 import enum Smithy.ClientError
 import enum SmithyReadWrite.ReaderError
+@_spi(SmithyReadWrite) import enum SmithyReadWrite.ReadingClosures
 @_spi(SmithyReadWrite) import enum SmithyReadWrite.WritingClosures
 @_spi(SmithyTimestamps) import enum SmithyTimestamps.TimestampFormat
+@_spi(SmithyReadWrite) import func SmithyReadWrite.mapReadingClosure
+@_spi(SmithyReadWrite) import func SmithyReadWrite.mapWritingClosure
 import protocol AWSClientRuntime.AWSServiceError
 import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
+@_spi(SmithyReadWrite) import struct SmithyReadWrite.ReadingClosureBox
+@_spi(SmithyReadWrite) import struct SmithyReadWrite.WritingClosureBox
 @_spi(SmithyTimestamps) import struct SmithyTimestamps.TimestampFormatter
 
 /// You do not have sufficient access to perform this action.
-public struct AccessDeniedByMetaException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedByMetaException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -39,22 +44,21 @@ public struct AccessDeniedByMetaException: ClientRuntime.ModeledError, AWSClient
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// You do not have sufficient access to perform this action.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -63,22 +67,21 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// Thrown when performing an action because a dependency would be broken.
-public struct DependencyException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct DependencyException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -87,22 +90,21 @@ public struct DependencyException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// One or more parameters provided to the action are not valid.
-public struct InvalidParametersException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidParametersException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -111,22 +113,44 @@ public struct InvalidParametersException: ClientRuntime.ModeledError, AWSClientR
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// The request was denied because it would exceed one or more service quotas or limits.
+public struct LimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "LimitExceededException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
         self.properties.message = message
     }
 }
 
 /// The request was denied due to request throttling.
-public struct ThrottledRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottledRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -135,14 +159,13 @@ public struct ThrottledRequestException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -160,8 +183,7 @@ extension SocialMessagingClientTypes {
         public init(
             key: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.key = key
             self.value = value
         }
@@ -214,7 +236,7 @@ extension SocialMessagingClientTypes {
         ///
         /// * Canada CA
         public var dataLocalizationRegion: Swift.String?
-        /// The unique identifier of the originating phone number associated with the media. Phone number identifiers are formatted as phone-number-id-01234567890123456789012345678901. Use [GetLinkedWhatsAppBusinessAccount](https://docs.aws.amazon.com/social-messaging/latest/APIReference/API_GetLinkedWhatsAppBusinessAccountPhoneNumber.html) to find a phone number's id.
+        /// The unique identifier of the originating phone number associated with the media. Phone number identifiers are formatted as phone-number-id-01234567890123456789012345678901. Use the [GetLinkedWhatsAppBusinessAccount](https://docs.aws.amazon.com/social-messaging/latest/APIReference/API_GetLinkedWhatsAppBusinessAccount.html) API action to find a phone number's id.
         /// This member is required.
         public var id: Swift.String?
         /// An array of key and value pair tags.
@@ -228,8 +250,7 @@ extension SocialMessagingClientTypes {
             id: Swift.String? = nil,
             tags: [SocialMessagingClientTypes.Tag]? = nil,
             twoFactorPin: Swift.String? = nil
-        )
-        {
+        ) {
             self.dataLocalizationRegion = dataLocalizationRegion
             self.id = id
             self.tags = tags
@@ -250,12 +271,15 @@ extension SocialMessagingClientTypes {
         /// The ARN of the event destination.
         /// This member is required.
         public var eventDestinationArn: Swift.String?
+        /// The Amazon Resource Name (ARN) of an Identity and Access Management role that is able to import phone numbers and write events.
+        public var roleArn: Swift.String?
 
         public init(
-            eventDestinationArn: Swift.String? = nil
-        )
-        {
+            eventDestinationArn: Swift.String? = nil,
+            roleArn: Swift.String? = nil
+        ) {
             self.eventDestinationArn = eventDestinationArn
+            self.roleArn = roleArn
         }
     }
 }
@@ -275,8 +299,7 @@ extension SocialMessagingClientTypes {
             eventDestinations: [SocialMessagingClientTypes.WhatsAppBusinessAccountEventDestination]? = nil,
             id: Swift.String? = nil,
             tags: [SocialMessagingClientTypes.Tag]? = nil
-        )
-        {
+        ) {
             self.eventDestinations = eventDestinations
             self.id = id
             self.tags = tags
@@ -304,8 +327,7 @@ extension SocialMessagingClientTypes {
             phoneNumberParent: Swift.String? = nil,
             phoneNumbers: [SocialMessagingClientTypes.WabaPhoneNumberSetupFinalization]? = nil,
             waba: SocialMessagingClientTypes.WabaSetupFinalization? = nil
-        )
-        {
+        ) {
             self.associateInProgressToken = associateInProgressToken
             self.phoneNumberParent = phoneNumberParent
             self.phoneNumbers = phoneNumbers
@@ -326,12 +348,15 @@ extension SocialMessagingClientTypes {
         /// The access token for your WhatsApp Business Account. The accessToken value is provided by Meta.
         /// This member is required.
         public var accessToken: Swift.String?
+        /// The URL where WhatsApp will send callback notifications for this account.
+        public var callbackUrl: Swift.String?
 
         public init(
-            accessToken: Swift.String? = nil
-        )
-        {
+            accessToken: Swift.String? = nil,
+            callbackUrl: Swift.String? = nil
+        ) {
             self.accessToken = accessToken
+            self.callbackUrl = callbackUrl
         }
     }
 }
@@ -345,8 +370,7 @@ public struct AssociateWhatsAppBusinessAccountInput: Swift.Sendable {
     public init(
         setupFinalization: SocialMessagingClientTypes.WhatsAppSetupFinalization? = nil,
         signupCallback: SocialMessagingClientTypes.WhatsAppSignupCallback? = nil
-    )
-    {
+    ) {
         self.setupFinalization = setupFinalization
         self.signupCallback = signupCallback
     }
@@ -388,6 +412,8 @@ extension SocialMessagingClientTypes {
         /// The ARN of the WhatsApp phone number.
         /// This member is required.
         public var arn: Swift.String?
+        /// The geographic region where the WhatsApp phone number's data is stored and processed.
+        public var dataLocalizationRegion: Swift.String?
         /// The phone number that appears in the recipients display.
         /// This member is required.
         public var displayPhoneNumber: Swift.String?
@@ -409,15 +435,16 @@ extension SocialMessagingClientTypes {
 
         public init(
             arn: Swift.String? = nil,
+            dataLocalizationRegion: Swift.String? = nil,
             displayPhoneNumber: Swift.String? = nil,
             displayPhoneNumberName: Swift.String? = nil,
             metaPhoneNumberId: Swift.String? = nil,
             phoneNumber: Swift.String? = nil,
             phoneNumberId: Swift.String? = nil,
             qualityRating: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
+            self.dataLocalizationRegion = dataLocalizationRegion
             self.displayPhoneNumber = displayPhoneNumber
             self.displayPhoneNumberName = displayPhoneNumberName
             self.metaPhoneNumberId = metaPhoneNumberId
@@ -438,16 +465,19 @@ extension SocialMessagingClientTypes {
         public var registrationStatus: SocialMessagingClientTypes.RegistrationStatus?
         /// The details for unregistered WhatsApp phone numbers.
         public var unregisteredWhatsAppPhoneNumbers: [SocialMessagingClientTypes.WhatsAppPhoneNumberDetail]?
+        /// The Amazon Resource Name (ARN) of the WhatsApp Business Account ID.
+        public var wabaId: Swift.String?
 
         public init(
             accountName: Swift.String? = nil,
             registrationStatus: SocialMessagingClientTypes.RegistrationStatus? = nil,
-            unregisteredWhatsAppPhoneNumbers: [SocialMessagingClientTypes.WhatsAppPhoneNumberDetail]? = nil
-        )
-        {
+            unregisteredWhatsAppPhoneNumbers: [SocialMessagingClientTypes.WhatsAppPhoneNumberDetail]? = nil,
+            wabaId: Swift.String? = nil
+        ) {
             self.accountName = accountName
             self.registrationStatus = registrationStatus
             self.unregisteredWhatsAppPhoneNumbers = unregisteredWhatsAppPhoneNumbers
+            self.wabaId = wabaId
         }
     }
 }
@@ -464,8 +494,7 @@ extension SocialMessagingClientTypes {
         public init(
             associateInProgressToken: Swift.String? = nil,
             linkedAccountsWithIncompleteSetup: [Swift.String: SocialMessagingClientTypes.LinkedWhatsAppBusinessAccountIdMetaData]? = nil
-        )
-        {
+        ) {
             self.associateInProgressToken = associateInProgressToken
             self.linkedAccountsWithIncompleteSetup = linkedAccountsWithIncompleteSetup
         }
@@ -478,25 +507,51 @@ extension SocialMessagingClientTypes.WhatsAppSignupCallbackResult: Swift.CustomD
 }
 
 public struct AssociateWhatsAppBusinessAccountOutput: Swift.Sendable {
+    /// The ID of the WhatsApp Business Account that was linked to your Amazon Web Services account.
+    public var linkedWhatsAppBusinessAccountId: Swift.String?
     /// Contains your WhatsApp registration status.
     public var signupCallbackResult: SocialMessagingClientTypes.WhatsAppSignupCallbackResult?
     /// The status code for the response.
     public var statusCode: Swift.Int?
 
     public init(
+        linkedWhatsAppBusinessAccountId: Swift.String? = nil,
         signupCallbackResult: SocialMessagingClientTypes.WhatsAppSignupCallbackResult? = nil,
         statusCode: Swift.Int? = nil
-    )
-    {
+    ) {
+        self.linkedWhatsAppBusinessAccountId = linkedWhatsAppBusinessAccountId
         self.signupCallbackResult = signupCallbackResult
         self.statusCode = statusCode
     }
 }
 
-/// The request processing has failed because of an unknown error, exception, or failure.
-public struct InternalServiceException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+/// Your request has conflicting operations. This can occur if you're trying to perform more than one operation on the same resource at the same time.
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ConflictException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// The request processing has failed because of an unknown error, exception, or failure.
+public struct InternalServiceException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -505,22 +560,21 @@ public struct InternalServiceException: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The resource was not found.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -529,31 +583,415 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
+}
+
+public struct CreateWhatsAppDatasetInput: Swift.Sendable {
+    /// The ID of the WhatsApp Business Account to create a dataset for, formatted as waba-01234567890123456789012345678901.
+    /// This member is required.
+    public var id: Swift.String?
+
+    public init(
+        id: Swift.String? = nil
+    ) {
+        self.id = id
+    }
+}
+
+public struct CreateWhatsAppDatasetOutput: Swift.Sendable {
+    /// The Meta-generated dataset ID, a numeric string of 10 to 20 digits.
+    /// This member is required.
+    public var datasetId: Swift.String?
+
+    public init(
+        datasetId: Swift.String? = nil
+    ) {
+        self.datasetId = datasetId
+    }
+}
+
+extension SocialMessagingClientTypes {
+
+    /// The category that classifies the business purpose of a WhatsApp Flow.
+    public enum MetaFlowCategory: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case appointmentBooking
+        case contactUs
+        case customerSupport
+        case leadGeneration
+        case other
+        case shopping
+        case signIn
+        case signUp
+        case survey
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [MetaFlowCategory] {
+            return [
+                .appointmentBooking,
+                .contactUs,
+                .customerSupport,
+                .leadGeneration,
+                .other,
+                .shopping,
+                .signIn,
+                .signUp,
+                .survey
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .appointmentBooking: return "APPOINTMENT_BOOKING"
+            case .contactUs: return "CONTACT_US"
+            case .customerSupport: return "CUSTOMER_SUPPORT"
+            case .leadGeneration: return "LEAD_GENERATION"
+            case .other: return "OTHER"
+            case .shopping: return "SHOPPING"
+            case .signIn: return "SIGN_IN"
+            case .signUp: return "SIGN_UP"
+            case .survey: return "SURVEY"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct CreateWhatsAppFlowInput: Swift.Sendable {
+    /// The categories that classify the business purpose of the Flow. At least one category is required.
+    /// This member is required.
+    public var categories: [SocialMessagingClientTypes.MetaFlowCategory]?
+    /// The ID of an existing Flow within the same WhatsApp Business Account to clone.
+    public var cloneFlowId: Swift.String?
+    /// The HTTPS endpoint that Meta calls for a data exchange Flow.
+    public var endpointUri: Swift.String?
+    /// The Flow JSON definition that describes the screens, components, and logic of the Flow. Maximum size is 10 MB.
+    public var flowJson: Foundation.Data?
+    /// The name of the Flow. Must be unique within the WhatsApp Business Account.
+    /// This member is required.
+    public var flowName: Swift.String?
+    /// The ID of the WhatsApp Business Account to associate with this Flow.
+    /// This member is required.
+    public var id: Swift.String?
+    /// Set to true to publish the Flow immediately after creation. Requires a valid flowJson that passes Meta's validation.
+    public var publish: Swift.Bool?
+
+    public init(
+        categories: [SocialMessagingClientTypes.MetaFlowCategory]? = nil,
+        cloneFlowId: Swift.String? = nil,
+        endpointUri: Swift.String? = nil,
+        flowJson: Foundation.Data? = nil,
+        flowName: Swift.String? = nil,
+        id: Swift.String? = nil,
+        publish: Swift.Bool? = nil
+    ) {
+        self.categories = categories
+        self.cloneFlowId = cloneFlowId
+        self.endpointUri = endpointUri
+        self.flowJson = flowJson
+        self.flowName = flowName
+        self.id = id
+        self.publish = publish
+    }
+}
+
+public struct CreateWhatsAppFlowOutput: Swift.Sendable {
+    /// The unique identifier assigned to the Flow by Meta.
+    public var flowId: Swift.String?
+    /// A list of validation errors returned by Meta, if any. Validation errors must be resolved before the Flow can be published.
+    public var validationErrors: [Swift.String]?
+
+    public init(
+        flowId: Swift.String? = nil,
+        validationErrors: [Swift.String]? = nil
+    ) {
+        self.flowId = flowId
+        self.validationErrors = validationErrors
+    }
+}
+
+public struct CreateWhatsAppMessageTemplateInput: Swift.Sendable {
+    /// The ID of the WhatsApp Business Account to associate with this template.
+    /// This member is required.
+    public var id: Swift.String?
+    /// The complete template definition as a JSON blob.
+    /// This member is required.
+    public var templateDefinition: Foundation.Data?
+
+    public init(
+        id: Swift.String? = nil,
+        templateDefinition: Foundation.Data? = nil
+    ) {
+        self.id = id
+        self.templateDefinition = templateDefinition
+    }
+}
+
+public struct CreateWhatsAppMessageTemplateOutput: Swift.Sendable {
+    /// The category of the template, such as UTILITY or MARKETING.
+    public var category: Swift.String?
+    /// The numeric ID assigned to the template by Meta.
+    public var metaTemplateId: Swift.String?
+    /// The status of the created template, such as PENDING or APPROVED..
+    public var templateStatus: Swift.String?
+
+    public init(
+        category: Swift.String? = nil,
+        metaTemplateId: Swift.String? = nil,
+        templateStatus: Swift.String? = nil
+    ) {
+        self.category = category
+        self.metaTemplateId = metaTemplateId
+        self.templateStatus = templateStatus
+    }
+}
+
+extension SocialMessagingClientTypes {
+
+    /// Configuration options for customizing the body content of a template from Meta's library.
+    public struct LibraryTemplateBodyInputs: Swift.Sendable {
+        /// When true, includes a contact number in the template body.
+        public var addContactNumber: Swift.Bool?
+        /// When true, includes a "learn more" link in the template body.
+        public var addLearnMoreLink: Swift.Bool?
+        /// When true, includes security recommendations in the template body.
+        public var addSecurityRecommendation: Swift.Bool?
+        /// When true, includes a package tracking link in the template body.
+        public var addTrackPackageLink: Swift.Bool?
+        /// The number of minutes until a verification code or OTP expires.
+        public var codeExpirationMinutes: Swift.Int?
+
+        public init(
+            addContactNumber: Swift.Bool? = nil,
+            addLearnMoreLink: Swift.Bool? = nil,
+            addSecurityRecommendation: Swift.Bool? = nil,
+            addTrackPackageLink: Swift.Bool? = nil,
+            codeExpirationMinutes: Swift.Int? = nil
+        ) {
+            self.addContactNumber = addContactNumber
+            self.addLearnMoreLink = addLearnMoreLink
+            self.addSecurityRecommendation = addSecurityRecommendation
+            self.addTrackPackageLink = addTrackPackageLink
+            self.codeExpirationMinutes = codeExpirationMinutes
+        }
+    }
+}
+
+extension SocialMessagingClientTypes {
+
+    /// Configuration options for customizing buttons in a template from Meta's library.
+    public struct LibraryTemplateButtonInput: Swift.Sendable {
+        /// The type of one-time password for OTP buttons.
+        public var otpType: Swift.String?
+        /// The phone number in E.164 format for CALL-type buttons.
+        public var phoneNumber: Swift.String?
+        /// List of supported applications for this button type.
+        public var supportedApps: [[Swift.String: Swift.String]]?
+        /// The type of button (for example, QUICK_REPLY, CALL, or URL).
+        public var type: Swift.String?
+        /// The URL with dynamic parameters for URL-type buttons.
+        public var url: [Swift.String: Swift.String]?
+        /// When true, indicates acceptance of zero-tap terms for the button.
+        public var zeroTapTermsAccepted: Swift.Bool?
+
+        public init(
+            otpType: Swift.String? = nil,
+            phoneNumber: Swift.String? = nil,
+            supportedApps: [[Swift.String: Swift.String]]? = nil,
+            type: Swift.String? = nil,
+            url: [Swift.String: Swift.String]? = nil,
+            zeroTapTermsAccepted: Swift.Bool? = nil
+        ) {
+            self.otpType = otpType
+            self.phoneNumber = phoneNumber
+            self.supportedApps = supportedApps
+            self.type = type
+            self.url = url
+            self.zeroTapTermsAccepted = zeroTapTermsAccepted
+        }
+    }
+}
+
+extension SocialMessagingClientTypes {
+
+    /// Represents a template from Meta's library with customization options.
+    public struct MetaLibraryTemplate: Swift.Sendable {
+        /// Body text customizations for the template.
+        public var libraryTemplateBodyInputs: SocialMessagingClientTypes.LibraryTemplateBodyInputs?
+        /// Button customizations for the template.
+        public var libraryTemplateButtonInputs: [SocialMessagingClientTypes.LibraryTemplateButtonInput]?
+        /// The name of the template in Meta's library.
+        /// This member is required.
+        public var libraryTemplateName: Swift.String?
+        /// The category of the template (for example, UTILITY or MARKETING).
+        /// This member is required.
+        public var templateCategory: Swift.String?
+        /// The language code for the template (for example, en_US).
+        /// This member is required.
+        public var templateLanguage: Swift.String?
+        /// The name to assign to the template.
+        /// This member is required.
+        public var templateName: Swift.String?
+
+        public init(
+            libraryTemplateBodyInputs: SocialMessagingClientTypes.LibraryTemplateBodyInputs? = nil,
+            libraryTemplateButtonInputs: [SocialMessagingClientTypes.LibraryTemplateButtonInput]? = nil,
+            libraryTemplateName: Swift.String? = nil,
+            templateCategory: Swift.String? = nil,
+            templateLanguage: Swift.String? = nil,
+            templateName: Swift.String? = nil
+        ) {
+            self.libraryTemplateBodyInputs = libraryTemplateBodyInputs
+            self.libraryTemplateButtonInputs = libraryTemplateButtonInputs
+            self.libraryTemplateName = libraryTemplateName
+            self.templateCategory = templateCategory
+            self.templateLanguage = templateLanguage
+            self.templateName = templateName
+        }
+    }
+}
+
+public struct CreateWhatsAppMessageTemplateFromLibraryInput: Swift.Sendable {
+    /// The ID of the WhatsApp Business Account to associate with this template.
+    /// This member is required.
+    public var id: Swift.String?
+    /// The template configuration from Meta's library, including customizations for buttons and body text.
+    /// This member is required.
+    public var metaLibraryTemplate: SocialMessagingClientTypes.MetaLibraryTemplate?
+
+    public init(
+        id: Swift.String? = nil,
+        metaLibraryTemplate: SocialMessagingClientTypes.MetaLibraryTemplate? = nil
+    ) {
+        self.id = id
+        self.metaLibraryTemplate = metaLibraryTemplate
+    }
+}
+
+public struct CreateWhatsAppMessageTemplateFromLibraryOutput: Swift.Sendable {
+    /// The category of the template (for example, UTILITY or MARKETING).
+    public var category: Swift.String?
+    /// The numeric ID assigned to the template by Meta.
+    public var metaTemplateId: Swift.String?
+    /// The status of the created template (for example, PENDING or APPROVED).
+    public var templateStatus: Swift.String?
+
+    public init(
+        category: Swift.String? = nil,
+        metaTemplateId: Swift.String? = nil,
+        templateStatus: Swift.String? = nil
+    ) {
+        self.category = category
+        self.metaTemplateId = metaTemplateId
+        self.templateStatus = templateStatus
+    }
+}
+
+extension SocialMessagingClientTypes {
+
+    /// Contains information for the S3 bucket that contains media files.
+    public struct S3File: Swift.Sendable {
+        /// The bucket name.
+        /// This member is required.
+        public var bucketName: Swift.String?
+        /// The S3 key prefix that defines the storage location of your media files. The prefix works like a folder path in S3, and is combined with the WhatsApp mediaId to create the final file path. For example, if a media file's WhatsApp mediaId is 123.ogg, and the key is audio/example.ogg, the final file path is audio/example.ogg123.ogg. For the same mediaId, a key of audio/ results in the file path audio/123.ogg.
+        /// This member is required.
+        public var key: Swift.String?
+
+        public init(
+            bucketName: Swift.String? = nil,
+            key: Swift.String? = nil
+        ) {
+            self.bucketName = bucketName
+            self.key = key
+        }
+    }
+}
+
+extension SocialMessagingClientTypes.S3File: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CONTENT_REDACTED"
+    }
+}
+
+public struct CreateWhatsAppMessageTemplateMediaInput: Swift.Sendable {
+    /// The ID of the WhatsApp Business Account associated with this media upload.
+    /// This member is required.
+    public var id: Swift.String?
+    /// Contains information for the S3 bucket that contains media files.
+    public var sourceS3File: SocialMessagingClientTypes.S3File?
+
+    public init(
+        id: Swift.String? = nil,
+        sourceS3File: SocialMessagingClientTypes.S3File? = nil
+    ) {
+        self.id = id
+        self.sourceS3File = sourceS3File
+    }
+}
+
+extension CreateWhatsAppMessageTemplateMediaInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CreateWhatsAppMessageTemplateMediaInput(id: \(Swift.String(describing: id)), sourceS3File: \"CONTENT_REDACTED\")"}
+}
+
+public struct CreateWhatsAppMessageTemplateMediaOutput: Swift.Sendable {
+    /// The handle assigned to the uploaded media by Meta, used to reference the media in templates.
+    public var metaHeaderHandle: Swift.String?
+
+    public init(
+        metaHeaderHandle: Swift.String? = nil
+    ) {
+        self.metaHeaderHandle = metaHeaderHandle
+    }
+}
+
+public struct DeleteWhatsAppFlowInput: Swift.Sendable {
+    /// The unique identifier of the Flow to delete.
+    /// This member is required.
+    public var flowId: Swift.String?
+    /// The ID of the WhatsApp Business Account associated with this Flow.
+    /// This member is required.
+    public var id: Swift.String?
+
+    public init(
+        flowId: Swift.String? = nil,
+        id: Swift.String? = nil
+    ) {
+        self.flowId = flowId
+        self.id = id
+    }
+}
+
+public struct DeleteWhatsAppFlowOutput: Swift.Sendable {
+
+    public init() { }
 }
 
 public struct DeleteWhatsAppMessageMediaInput: Swift.Sendable {
     /// The unique identifier of the media file to delete. Use the mediaId returned from [PostWhatsAppMessageMedia](https://console.aws.amazon.com/social-messaging/latest/APIReference/API_PostWhatsAppMessageMedia.html).
     /// This member is required.
     public var mediaId: Swift.String?
-    /// The unique identifier of the originating phone number associated with the media. Phone number identifiers are formatted as phone-number-id-01234567890123456789012345678901. Use [GetLinkedWhatsAppBusinessAccount](https://docs.aws.amazon.com/social-messaging/latest/APIReference/API_GetLinkedWhatsAppBusinessAccountPhoneNumber.html) to find a phone number's id.
+    /// The unique identifier of the originating phone number associated with the media. Phone number identifiers are formatted as phone-number-id-01234567890123456789012345678901. Use [GetLinkedWhatsAppBusinessAccount](https://docs.aws.amazon.com/social-messaging/latest/APIReference/API_GetLinkedWhatsAppBusinessAccount.html) to find a phone number's id.
     /// This member is required.
     public var originationPhoneNumberId: Swift.String?
 
     public init(
         mediaId: Swift.String? = nil,
         originationPhoneNumberId: Swift.String? = nil
-    )
-    {
+    ) {
         self.mediaId = mediaId
         self.originationPhoneNumberId = originationPhoneNumberId
     }
@@ -565,10 +1003,61 @@ public struct DeleteWhatsAppMessageMediaOutput: Swift.Sendable {
 
     public init(
         success: Swift.Bool? = nil
-    )
-    {
+    ) {
         self.success = success
     }
+}
+
+public struct DeleteWhatsAppMessageTemplateInput: Swift.Sendable {
+    /// If true, deletes all language versions of the template.
+    public var deleteAllLanguages: Swift.Bool?
+    /// The ID of the WhatsApp Business Account associated with this template.
+    /// This member is required.
+    public var id: Swift.String?
+    /// The numeric ID of the template assigned by Meta.
+    public var metaTemplateId: Swift.String?
+    /// The name of the template to delete.
+    /// This member is required.
+    public var templateName: Swift.String?
+
+    public init(
+        deleteAllLanguages: Swift.Bool? = nil,
+        id: Swift.String? = nil,
+        metaTemplateId: Swift.String? = nil,
+        templateName: Swift.String? = nil
+    ) {
+        self.deleteAllLanguages = deleteAllLanguages
+        self.id = id
+        self.metaTemplateId = metaTemplateId
+        self.templateName = templateName
+    }
+}
+
+public struct DeleteWhatsAppMessageTemplateOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct DeprecateWhatsAppFlowInput: Swift.Sendable {
+    /// The unique identifier of the Flow to deprecate.
+    /// This member is required.
+    public var flowId: Swift.String?
+    /// The ID of the WhatsApp Business Account associated with this Flow.
+    /// This member is required.
+    public var id: Swift.String?
+
+    public init(
+        flowId: Swift.String? = nil,
+        id: Swift.String? = nil
+    ) {
+        self.flowId = flowId
+        self.id = id
+    }
+}
+
+public struct DeprecateWhatsAppFlowOutput: Swift.Sendable {
+
+    public init() { }
 }
 
 public struct DisassociateWhatsAppBusinessAccountInput: Swift.Sendable {
@@ -578,8 +1067,7 @@ public struct DisassociateWhatsAppBusinessAccountInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -596,8 +1084,7 @@ public struct GetLinkedWhatsAppBusinessAccountInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -609,6 +1096,8 @@ extension SocialMessagingClientTypes {
         /// The full Amazon Resource Name (ARN) for the phone number.
         /// This member is required.
         public var arn: Swift.String?
+        /// The geographic region where the WhatsApp phone number's data is stored and processed.
+        public var dataLocalizationRegion: Swift.String?
         /// The phone number that appears in the recipients display.
         /// This member is required.
         public var displayPhoneNumber: Swift.String?
@@ -630,15 +1119,16 @@ extension SocialMessagingClientTypes {
 
         public init(
             arn: Swift.String? = nil,
+            dataLocalizationRegion: Swift.String? = nil,
             displayPhoneNumber: Swift.String? = nil,
             displayPhoneNumberName: Swift.String? = nil,
             metaPhoneNumberId: Swift.String? = nil,
             phoneNumber: Swift.String? = nil,
             phoneNumberId: Swift.String? = nil,
             qualityRating: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
+            self.dataLocalizationRegion = dataLocalizationRegion
             self.displayPhoneNumber = displayPhoneNumber
             self.displayPhoneNumberName = displayPhoneNumberName
             self.metaPhoneNumberId = metaPhoneNumberId
@@ -656,6 +1146,12 @@ extension SocialMessagingClientTypes {
         /// The ARN of the linked WhatsApp Business Account.
         /// This member is required.
         public var arn: Swift.String?
+        /// The Meta Conversions API dataset ID associated with this WhatsApp Business Account. This value is a numeric string of 10 to 20 digits. This field is not present when no dataset has been created for this account.
+        public var datasetId: Swift.String?
+        /// The Direct Send enforcement status for the WhatsApp Business Account. Enforcement applies when an account repeatedly sends messages in a category that does not match the content. This field is not present when no enforcement is active.
+        public var directSendEnforcementStatus: Swift.String?
+        /// The time when the current Direct Send enforcement is expected to lift. This field is not present for permanent enforcement or when no enforcement is active.
+        public var directSendEnforcementStatusExpiresAt: Foundation.Date?
         /// The event destinations for the linked WhatsApp Business Account.
         /// This member is required.
         public var eventDestinations: [SocialMessagingClientTypes.WhatsAppBusinessAccountEventDestination]?
@@ -665,6 +1161,8 @@ extension SocialMessagingClientTypes {
         /// The date the WhatsApp Business Account was linked.
         /// This member is required.
         public var linkDate: Foundation.Date?
+        /// The onboarding status for the Marketing Messages API. This value is fetched from Meta and indicates whether the WhatsApp Business Account is onboarded for Meta's Marketing Messages API.
+        public var marketingMessagesOnboardingStatus: Swift.String?
         /// The phone numbers associated with the Linked WhatsApp Business Account.
         /// This member is required.
         public var phoneNumbers: [SocialMessagingClientTypes.WhatsAppPhoneNumberSummary]?
@@ -680,19 +1178,26 @@ extension SocialMessagingClientTypes {
 
         public init(
             arn: Swift.String? = nil,
+            datasetId: Swift.String? = nil,
+            directSendEnforcementStatus: Swift.String? = nil,
+            directSendEnforcementStatusExpiresAt: Foundation.Date? = nil,
             eventDestinations: [SocialMessagingClientTypes.WhatsAppBusinessAccountEventDestination]? = nil,
             id: Swift.String? = nil,
             linkDate: Foundation.Date? = nil,
+            marketingMessagesOnboardingStatus: Swift.String? = nil,
             phoneNumbers: [SocialMessagingClientTypes.WhatsAppPhoneNumberSummary]? = nil,
             registrationStatus: SocialMessagingClientTypes.RegistrationStatus? = nil,
             wabaId: Swift.String? = nil,
             wabaName: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
+            self.datasetId = datasetId
+            self.directSendEnforcementStatus = directSendEnforcementStatus
+            self.directSendEnforcementStatusExpiresAt = directSendEnforcementStatusExpiresAt
             self.eventDestinations = eventDestinations
             self.id = id
             self.linkDate = linkDate
+            self.marketingMessagesOnboardingStatus = marketingMessagesOnboardingStatus
             self.phoneNumbers = phoneNumbers
             self.registrationStatus = registrationStatus
             self.wabaId = wabaId
@@ -707,66 +1212,597 @@ public struct GetLinkedWhatsAppBusinessAccountOutput: Swift.Sendable {
 
     public init(
         account: SocialMessagingClientTypes.LinkedWhatsAppBusinessAccount? = nil
-    )
-    {
+    ) {
         self.account = account
     }
 }
 
 public struct GetLinkedWhatsAppBusinessAccountPhoneNumberInput: Swift.Sendable {
-    /// The unique identifier of the phone number. Phone number identifiers are formatted as phone-number-id-01234567890123456789012345678901. Use [GetLinkedWhatsAppBusinessAccount](https://docs.aws.amazon.com/social-messaging/latest/APIReference/API_GetLinkedWhatsAppBusinessAccountPhoneNumber.html) to find a phone number's id.
+    /// The unique identifier of the phone number. Phone number identifiers are formatted as phone-number-id-01234567890123456789012345678901. Use [GetLinkedWhatsAppBusinessAccount](https://docs.aws.amazon.com/social-messaging/latest/APIReference/API_GetLinkedWhatsAppBusinessAccount.html) to find a phone number's id.
     /// This member is required.
     public var id: Swift.String?
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
 
+extension SocialMessagingClientTypes {
+
+    /// A time of day, expressed as an hour and minute.
+    public struct WhatsAppTimeOfDay: Swift.Sendable {
+        /// The hour of the day, from 0 to 23.
+        /// This member is required.
+        public var hours: Swift.Int?
+        /// The minute of the hour, from 0 to 59.
+        /// This member is required.
+        public var minutes: Swift.Int?
+
+        public init(
+            hours: Swift.Int? = nil,
+            minutes: Swift.Int? = nil
+        ) {
+            self.hours = hours
+            self.minutes = minutes
+        }
+    }
+}
+
+extension SocialMessagingClientTypes {
+
+    /// A date-specific override to the weekly operating hours, such as a holiday.
+    public struct WhatsAppHolidayScheduleEntry: Swift.Sendable {
+        /// The date that the override applies to, in ISO 8601 format (YYYY-MM-DD).
+        /// This member is required.
+        public var date: Swift.String?
+        /// The time of day when the business stops accepting calls on the override date.
+        /// This member is required.
+        public var endTime: SocialMessagingClientTypes.WhatsAppTimeOfDay?
+        /// The time of day when the business begins accepting calls on the override date.
+        /// This member is required.
+        public var startTime: SocialMessagingClientTypes.WhatsAppTimeOfDay?
+
+        public init(
+            date: Swift.String? = nil,
+            endTime: SocialMessagingClientTypes.WhatsAppTimeOfDay? = nil,
+            startTime: SocialMessagingClientTypes.WhatsAppTimeOfDay? = nil
+        ) {
+            self.date = date
+            self.endTime = endTime
+            self.startTime = startTime
+        }
+    }
+}
+
+extension SocialMessagingClientTypes {
+
+    public enum WhatsAppDayOfWeek: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case friday
+        case monday
+        case saturday
+        case sunday
+        case thursday
+        case tuesday
+        case wednesday
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [WhatsAppDayOfWeek] {
+            return [
+                .friday,
+                .monday,
+                .saturday,
+                .sunday,
+                .thursday,
+                .tuesday,
+                .wednesday
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .friday: return "FRIDAY"
+            case .monday: return "MONDAY"
+            case .saturday: return "SATURDAY"
+            case .sunday: return "SUNDAY"
+            case .thursday: return "THURSDAY"
+            case .tuesday: return "TUESDAY"
+            case .wednesday: return "WEDNESDAY"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension SocialMessagingClientTypes {
+
+    /// A single entry in a weekly calling schedule, defining the open and close times for one day of the week.
+    public struct WhatsAppWeeklyOperatingHoursEntry: Swift.Sendable {
+        /// The time of day when the business stops accepting calls.
+        /// This member is required.
+        public var closeTime: SocialMessagingClientTypes.WhatsAppTimeOfDay?
+        /// The day of the week that the entry applies to.
+        /// This member is required.
+        public var dayOfWeek: SocialMessagingClientTypes.WhatsAppDayOfWeek?
+        /// The time of day when the business begins accepting calls.
+        /// This member is required.
+        public var openTime: SocialMessagingClientTypes.WhatsAppTimeOfDay?
+
+        public init(
+            closeTime: SocialMessagingClientTypes.WhatsAppTimeOfDay? = nil,
+            dayOfWeek: SocialMessagingClientTypes.WhatsAppDayOfWeek? = nil,
+            openTime: SocialMessagingClientTypes.WhatsAppTimeOfDay? = nil
+        ) {
+            self.closeTime = closeTime
+            self.dayOfWeek = dayOfWeek
+            self.openTime = openTime
+        }
+    }
+}
+
+extension SocialMessagingClientTypes {
+
+    /// The operating hours during which a business phone number accepts WhatsApp calls, including the time zone, weekly schedule, and any holiday overrides.
+    public struct WhatsAppCallHours: Swift.Sendable {
+        /// Specifies whether call hours are enforced. When disabled, the business accepts calls at any time.
+        /// This member is required.
+        public var enabled: Swift.Bool?
+        /// Date-specific overrides to the weekly operating hours, such as holidays.
+        public var holidaySchedule: [SocialMessagingClientTypes.WhatsAppHolidayScheduleEntry]?
+        /// The IANA time zone in which the operating hours are interpreted, such as America/New_York.
+        /// This member is required.
+        public var timezone: Swift.String?
+        /// The weekly schedule of hours during which the business accepts calls.
+        /// This member is required.
+        public var weeklyOperatingHours: [SocialMessagingClientTypes.WhatsAppWeeklyOperatingHoursEntry]?
+
+        public init(
+            enabled: Swift.Bool? = nil,
+            holidaySchedule: [SocialMessagingClientTypes.WhatsAppHolidayScheduleEntry]? = nil,
+            timezone: Swift.String? = nil,
+            weeklyOperatingHours: [SocialMessagingClientTypes.WhatsAppWeeklyOperatingHoursEntry]? = nil
+        ) {
+            self.enabled = enabled
+            self.holidaySchedule = holidaySchedule
+            self.timezone = timezone
+            self.weeklyOperatingHours = weeklyOperatingHours
+        }
+    }
+}
+
+extension SocialMessagingClientTypes {
+
+    /// The calling configuration for a WhatsApp business phone number.
+    public struct WhatsAppCallSettings: Swift.Sendable {
+        /// Specifies whether calling is enabled for the phone number.
+        /// This member is required.
+        public var callEnabled: Swift.Bool?
+        /// The hours during which the business accepts calls on the phone number.
+        public var callHours: SocialMessagingClientTypes.WhatsAppCallHours?
+        /// The visibility setting for the call icon shown to end users in WhatsApp.
+        public var callIconVisibility: Swift.String?
+        /// The callback permission status for the phone number.
+        public var callbackPermissionStatus: Swift.String?
+
+        public init(
+            callEnabled: Swift.Bool? = nil,
+            callHours: SocialMessagingClientTypes.WhatsAppCallHours? = nil,
+            callIconVisibility: Swift.String? = nil,
+            callbackPermissionStatus: Swift.String? = nil
+        ) {
+            self.callEnabled = callEnabled
+            self.callHours = callHours
+            self.callIconVisibility = callIconVisibility
+            self.callbackPermissionStatus = callbackPermissionStatus
+        }
+    }
+}
+
 public struct GetLinkedWhatsAppBusinessAccountPhoneNumberOutput: Swift.Sendable {
+    /// The calling settings configured for the phone number. This value is absent when calling is not configured.
+    public var callSettings: SocialMessagingClientTypes.WhatsAppCallSettings?
     /// The WABA identifier linked to the phone number, formatted as waba-01234567890123456789012345678901.
     public var linkedWhatsAppBusinessAccountId: Swift.String?
     /// The details of your WhatsApp phone number.
     public var phoneNumber: SocialMessagingClientTypes.WhatsAppPhoneNumberDetail?
 
     public init(
+        callSettings: SocialMessagingClientTypes.WhatsAppCallSettings? = nil,
         linkedWhatsAppBusinessAccountId: Swift.String? = nil,
         phoneNumber: SocialMessagingClientTypes.WhatsAppPhoneNumberDetail? = nil
-    )
-    {
+    ) {
+        self.callSettings = callSettings
         self.linkedWhatsAppBusinessAccountId = linkedWhatsAppBusinessAccountId
         self.phoneNumber = phoneNumber
     }
 }
 
+public struct GetWhatsAppBusinessPublicKeyInput: Swift.Sendable {
+    /// The unique identifier of the phone number whose business public key to retrieve.
+    /// This member is required.
+    public var originationPhoneNumberId: Swift.String?
+
+    public init(
+        originationPhoneNumberId: Swift.String? = nil
+    ) {
+        self.originationPhoneNumberId = originationPhoneNumberId
+    }
+}
+
+public struct GetWhatsAppBusinessPublicKeyOutput: Swift.Sendable {
+    /// The stored PEM-encoded 2048-bit RSA public key.
+    public var businessPublicKey: Swift.String?
+    /// The signature status of the stored business public key. Valid values are VALID and MISMATCH.
+    public var businessPublicKeySignatureStatus: Swift.String?
+
+    public init(
+        businessPublicKey: Swift.String? = nil,
+        businessPublicKeySignatureStatus: Swift.String? = nil
+    ) {
+        self.businessPublicKey = businessPublicKey
+        self.businessPublicKeySignatureStatus = businessPublicKeySignatureStatus
+    }
+}
+
+public struct GetWhatsAppCallPermissionInput: Swift.Sendable {
+    /// The end user's phone number, in E.164 format, for which to retrieve the calling permission.
+    public var destinationPhoneNumber: Swift.String?
+    /// The business-scoped user identifier (BSUID) of the end user for which to retrieve the calling permission.
+    public var endUserBsuid: Swift.String?
+    /// The unique identifier of the business phone number for which to retrieve the calling permission. The phone number identifiers are formatted as phone-number-id-01234567890123456789012345678901.
+    /// This member is required.
+    public var originationPhoneNumberId: Swift.String?
+
+    public init(
+        destinationPhoneNumber: Swift.String? = nil,
+        endUserBsuid: Swift.String? = nil,
+        originationPhoneNumberId: Swift.String? = nil
+    ) {
+        self.destinationPhoneNumber = destinationPhoneNumber
+        self.endUserBsuid = endUserBsuid
+        self.originationPhoneNumberId = originationPhoneNumberId
+    }
+}
+
+extension GetWhatsAppCallPermissionInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "GetWhatsAppCallPermissionInput(originationPhoneNumberId: \(Swift.String(describing: originationPhoneNumberId)), destinationPhoneNumber: \"CONTENT_REDACTED\", endUserBsuid: \"CONTENT_REDACTED\")"}
+}
+
 extension SocialMessagingClientTypes {
 
-    /// Contains information for the S3 bucket that contains media files.
-    public struct S3File: Swift.Sendable {
-        /// The bucket name.
+    /// A time-bound restriction on a calling action, such as the number of calls allowed within a time period.
+    public struct WhatsAppCallPermissionLimit: Swift.Sendable {
+        /// The number of times the action has been used within the current time period.
         /// This member is required.
-        public var bucketName: Swift.String?
-        /// The object key of the media file.
+        public var currentUsage: Swift.Int?
+        /// The time when the limit resets. This value is present only when the current usage has reached the maximum allowed.
+        public var limitExpirationTime: Foundation.Date?
+        /// The maximum number of times the action is allowed within the time period.
         /// This member is required.
-        public var key: Swift.String?
+        public var maxAllowed: Swift.Int?
+        /// The time period over which the limit applies, as an ISO 8601 duration.
+        /// This member is required.
+        public var timePeriod: Swift.String?
 
         public init(
-            bucketName: Swift.String? = nil,
-            key: Swift.String? = nil
-        )
-        {
-            self.bucketName = bucketName
-            self.key = key
+            currentUsage: Swift.Int? = nil,
+            limitExpirationTime: Foundation.Date? = nil,
+            maxAllowed: Swift.Int? = nil,
+            timePeriod: Swift.String? = nil
+        ) {
+            self.currentUsage = currentUsage
+            self.limitExpirationTime = limitExpirationTime
+            self.maxAllowed = maxAllowed
+            self.timePeriod = timePeriod
         }
     }
 }
 
-extension SocialMessagingClientTypes.S3File: Swift.CustomDebugStringConvertible {
-    public var debugDescription: Swift.String {
-        "CONTENT_REDACTED"
+extension SocialMessagingClientTypes {
+
+    /// Describes a single calling action the business can take with an end user, including whether the action is currently allowed and any limits that apply to it. Returned as an item in the actions list from GetWhatsAppCallPermission.
+    public struct WhatsAppCallPermissionAction: Swift.Sendable {
+        /// The name of the calling action.
+        /// This member is required.
+        public var actionName: Swift.String?
+        /// Specifies whether the business can currently perform the action.
+        /// This member is required.
+        public var canPerformAction: Swift.Bool?
+        /// The time-bound limits that apply to the action.
+        /// This member is required.
+        public var limits: [SocialMessagingClientTypes.WhatsAppCallPermissionLimit]?
+
+        public init(
+            actionName: Swift.String? = nil,
+            canPerformAction: Swift.Bool? = nil,
+            limits: [SocialMessagingClientTypes.WhatsAppCallPermissionLimit]? = nil
+        ) {
+            self.actionName = actionName
+            self.canPerformAction = canPerformAction
+            self.limits = limits
+        }
+    }
+}
+
+extension SocialMessagingClientTypes {
+
+    /// The current calling permission state for a business phone number and a specific WhatsApp end user.
+    public struct WhatsAppCallPermission: Swift.Sendable {
+        /// The time when a temporary permission expires. This value is absent for permanent permissions and when there is no permission.
+        public var expirationTime: Foundation.Date?
+        /// The permission status for the end user.
+        /// This member is required.
+        public var status: Swift.String?
+
+        public init(
+            expirationTime: Foundation.Date? = nil,
+            status: Swift.String? = nil
+        ) {
+            self.expirationTime = expirationTime
+            self.status = status
+        }
+    }
+}
+
+public struct GetWhatsAppCallPermissionOutput: Swift.Sendable {
+    /// The calling actions the business can take with the end user, and any limits that apply to each action.
+    /// This member is required.
+    public var actions: [SocialMessagingClientTypes.WhatsAppCallPermissionAction]?
+    /// The current calling permission state for the end user.
+    /// This member is required.
+    public var permission: SocialMessagingClientTypes.WhatsAppCallPermission?
+
+    public init(
+        actions: [SocialMessagingClientTypes.WhatsAppCallPermissionAction]? = nil,
+        permission: SocialMessagingClientTypes.WhatsAppCallPermission? = nil
+    ) {
+        self.actions = actions
+        self.permission = permission
+    }
+}
+
+public struct GetWhatsAppFlowInput: Swift.Sendable {
+    /// The unique identifier of the Flow to retrieve.
+    /// This member is required.
+    public var flowId: Swift.String?
+    /// The ID of the WhatsApp Business Account associated with this Flow.
+    /// This member is required.
+    public var id: Swift.String?
+
+    public init(
+        flowId: Swift.String? = nil,
+        id: Swift.String? = nil
+    ) {
+        self.flowId = flowId
+        self.id = id
+    }
+}
+
+extension SocialMessagingClientTypes {
+
+    /// Contains the Meta application metadata associated with a WhatsApp Flow.
+    public struct MetaFlowApplicationInfo: Swift.Sendable {
+        /// The unique identifier of the Meta application.
+        /// This member is required.
+        public var id: Swift.String?
+        /// The URL link for the Meta application.
+        public var link: Swift.String?
+        /// The name of the Meta application.
+        /// This member is required.
+        public var name: Swift.String?
+
+        public init(
+            id: Swift.String? = nil,
+            link: Swift.String? = nil,
+            name: Swift.String? = nil
+        ) {
+            self.id = id
+            self.link = link
+            self.name = name
+        }
+    }
+}
+
+extension SocialMessagingClientTypes {
+
+    /// Represents a single entity in the health status check for a WhatsApp Flow.
+    public struct MetaFlowHealthEntity: Swift.Sendable {
+        /// The messaging availability status for this entity (for example, AVAILABLE, LIMITED, or BLOCKED).
+        /// This member is required.
+        public var canSendMessage: Swift.String?
+        /// The type of entity (for example, FLOW, WABA, BUSINESS, or APP).
+        /// This member is required.
+        public var entityType: Swift.String?
+        /// The unique identifier of the entity.
+        /// This member is required.
+        public var id: Swift.String?
+
+        public init(
+            canSendMessage: Swift.String? = nil,
+            entityType: Swift.String? = nil,
+            id: Swift.String? = nil
+        ) {
+            self.canSendMessage = canSendMessage
+            self.entityType = entityType
+            self.id = id
+        }
+    }
+}
+
+extension SocialMessagingClientTypes {
+
+    /// Contains the overall health status and per-entity breakdown for a WhatsApp Flow.
+    public struct MetaFlowHealthStatus: Swift.Sendable {
+        /// The overall messaging availability status (for example, AVAILABLE, LIMITED, or BLOCKED).
+        /// This member is required.
+        public var canSendMessage: Swift.String?
+        /// A list of health status entities with per-entity availability information.
+        public var entities: [SocialMessagingClientTypes.MetaFlowHealthEntity]?
+
+        public init(
+            canSendMessage: Swift.String? = nil,
+            entities: [SocialMessagingClientTypes.MetaFlowHealthEntity]? = nil
+        ) {
+            self.canSendMessage = canSendMessage
+            self.entities = entities
+        }
+    }
+}
+
+extension SocialMessagingClientTypes {
+
+    /// Contains the preview URL for testing a WhatsApp Flow and its expiration timestamp.
+    public struct MetaFlowPreviewInfo: Swift.Sendable {
+        /// The timestamp when the preview URL expires.
+        /// This member is required.
+        public var expiresAt: Swift.String?
+        /// The web URL for previewing the Flow. Can be shared with stakeholders for review.
+        /// This member is required.
+        public var previewUrl: Swift.String?
+
+        public init(
+            expiresAt: Swift.String? = nil,
+            previewUrl: Swift.String? = nil
+        ) {
+            self.expiresAt = expiresAt
+            self.previewUrl = previewUrl
+        }
+    }
+}
+
+extension SocialMessagingClientTypes {
+
+    /// Contains WhatsApp Business Account metadata associated with a Flow, as returned by Meta.
+    public struct MetaFlowWhatsAppBusinessAccountInfo: Swift.Sendable {
+        /// The currency code for the WhatsApp Business Account (for example, USD).
+        public var currency: Swift.String?
+        /// The WhatsApp Business Account ID from Meta.
+        /// This member is required.
+        public var id: Swift.String?
+        /// The message template namespace for the WhatsApp Business Account.
+        public var messageTemplateNamespace: Swift.String?
+        /// The name of the WhatsApp Business Account.
+        /// This member is required.
+        public var name: Swift.String?
+        /// The timezone ID for the WhatsApp Business Account.
+        public var timezoneId: Swift.String?
+
+        public init(
+            currency: Swift.String? = nil,
+            id: Swift.String? = nil,
+            messageTemplateNamespace: Swift.String? = nil,
+            name: Swift.String? = nil,
+            timezoneId: Swift.String? = nil
+        ) {
+            self.currency = currency
+            self.id = id
+            self.messageTemplateNamespace = messageTemplateNamespace
+            self.name = name
+            self.timezoneId = timezoneId
+        }
+    }
+}
+
+public struct GetWhatsAppFlowOutput: Swift.Sendable {
+    /// The Meta application information associated with this Flow.
+    public var application: SocialMessagingClientTypes.MetaFlowApplicationInfo?
+    /// The categories that classify the business purpose of the Flow.
+    public var categories: [SocialMessagingClientTypes.MetaFlowCategory]?
+    /// The data API version for data exchange endpoint Flows.
+    public var dataApiVersion: Swift.String?
+    /// The HTTPS endpoint that Meta calls for a data exchange Flow.
+    public var endpointUri: Swift.String?
+    /// The unique identifier of the Flow.
+    /// This member is required.
+    public var flowId: Swift.String?
+    /// The name of the Flow.
+    /// This member is required.
+    public var flowName: Swift.String?
+    /// The lifecycle status of the Flow. Valid values are DRAFT, PUBLISHED, DEPRECATED, BLOCKED, and THROTTLED.
+    /// This member is required.
+    public var flowStatus: Swift.String?
+    /// The health status information for this Flow from Meta.
+    public var healthStatus: SocialMessagingClientTypes.MetaFlowHealthStatus?
+    /// The version of the Flow JSON schema used by this Flow (for example, 7.3).
+    public var jsonVersion: Swift.String?
+    /// The preview URL and its expiration timestamp for testing the Flow.
+    public var preview: SocialMessagingClientTypes.MetaFlowPreviewInfo?
+    /// A list of validation errors from Meta, if any.
+    public var validationErrors: [Swift.String]?
+    /// The WhatsApp Business Account information from Meta associated with this Flow.
+    public var whatsAppBusinessAccount: SocialMessagingClientTypes.MetaFlowWhatsAppBusinessAccountInfo?
+
+    public init(
+        application: SocialMessagingClientTypes.MetaFlowApplicationInfo? = nil,
+        categories: [SocialMessagingClientTypes.MetaFlowCategory]? = nil,
+        dataApiVersion: Swift.String? = nil,
+        endpointUri: Swift.String? = nil,
+        flowId: Swift.String? = nil,
+        flowName: Swift.String? = nil,
+        flowStatus: Swift.String? = nil,
+        healthStatus: SocialMessagingClientTypes.MetaFlowHealthStatus? = nil,
+        jsonVersion: Swift.String? = nil,
+        preview: SocialMessagingClientTypes.MetaFlowPreviewInfo? = nil,
+        validationErrors: [Swift.String]? = nil,
+        whatsAppBusinessAccount: SocialMessagingClientTypes.MetaFlowWhatsAppBusinessAccountInfo? = nil
+    ) {
+        self.application = application
+        self.categories = categories
+        self.dataApiVersion = dataApiVersion
+        self.endpointUri = endpointUri
+        self.flowId = flowId
+        self.flowName = flowName
+        self.flowStatus = flowStatus
+        self.healthStatus = healthStatus
+        self.jsonVersion = jsonVersion
+        self.preview = preview
+        self.validationErrors = validationErrors
+        self.whatsAppBusinessAccount = whatsAppBusinessAccount
+    }
+}
+
+public struct GetWhatsAppFlowPreviewInput: Swift.Sendable {
+    /// The unique identifier of the Flow to preview.
+    /// This member is required.
+    public var flowId: Swift.String?
+    /// The ID of the WhatsApp Business Account associated with this Flow.
+    /// This member is required.
+    public var id: Swift.String?
+    /// Set to true to force generation of a new preview URL. Use this if the previous URL has been compromised or you want a fresh expiration period.
+    public var invalidate: Swift.Bool?
+
+    public init(
+        flowId: Swift.String? = nil,
+        id: Swift.String? = nil,
+        invalidate: Swift.Bool? = nil
+    ) {
+        self.flowId = flowId
+        self.id = id
+        self.invalidate = invalidate
+    }
+}
+
+public struct GetWhatsAppFlowPreviewOutput: Swift.Sendable {
+    /// The unique identifier of the Flow.
+    /// This member is required.
+    public var flowId: Swift.String?
+    /// The preview URL and its expiration timestamp.
+    /// This member is required.
+    public var preview: SocialMessagingClientTypes.MetaFlowPreviewInfo?
+
+    public init(
+        flowId: Swift.String? = nil,
+        preview: SocialMessagingClientTypes.MetaFlowPreviewInfo? = nil
+    ) {
+        self.flowId = flowId
+        self.preview = preview
     }
 }
 
@@ -784,8 +1820,7 @@ extension SocialMessagingClientTypes {
         public init(
             headers: [Swift.String: Swift.String]? = nil,
             url: Swift.String? = nil
-        )
-        {
+        ) {
             self.headers = headers
             self.url = url
         }
@@ -808,7 +1843,7 @@ public struct GetWhatsAppMessageMediaInput: Swift.Sendable {
     public var mediaId: Swift.String?
     /// Set to True to get only the metadata for the file.
     public var metadataOnly: Swift.Bool?
-    /// The unique identifier of the originating phone number for the WhatsApp message media. The phone number identifiers are formatted as phone-number-id-01234567890123456789012345678901. Use [GetLinkedWhatsAppBusinessAccount](https://docs.aws.amazon.com/social-messaging/latest/APIReference/API_GetLinkedWhatsAppBusinessAccountPhoneNumber.html) to find a phone number's id.
+    /// The unique identifier of the originating phone number for the WhatsApp message media. The phone number identifiers are formatted as phone-number-id-01234567890123456789012345678901. Use [GetLinkedWhatsAppBusinessAccount](https://docs.aws.amazon.com/social-messaging/latest/APIReference/API_GetLinkedWhatsAppBusinessAccount.html) to find a phone number's id.
     /// This member is required.
     public var originationPhoneNumberId: Swift.String?
 
@@ -818,8 +1853,7 @@ public struct GetWhatsAppMessageMediaInput: Swift.Sendable {
         mediaId: Swift.String? = nil,
         metadataOnly: Swift.Bool? = nil,
         originationPhoneNumberId: Swift.String? = nil
-    )
-    {
+    ) {
         self.destinationS3File = destinationS3File
         self.destinationS3PresignedUrl = destinationS3PresignedUrl
         self.mediaId = mediaId
@@ -834,7 +1868,7 @@ extension GetWhatsAppMessageMediaInput: Swift.CustomDebugStringConvertible {
 }
 
 public struct GetWhatsAppMessageMediaOutput: Swift.Sendable {
-    /// The file size of the media, in KB.
+    /// The size of the media file, in KB.
     public var fileSize: Swift.Int?
     /// The MIME type of the media.
     public var mimeType: Swift.String?
@@ -842,10 +1876,83 @@ public struct GetWhatsAppMessageMediaOutput: Swift.Sendable {
     public init(
         fileSize: Swift.Int? = nil,
         mimeType: Swift.String? = nil
-    )
-    {
+    ) {
         self.fileSize = fileSize
         self.mimeType = mimeType
+    }
+}
+
+public struct GetWhatsAppMessageTemplateInput: Swift.Sendable {
+    /// The ID of the WhatsApp Business Account associated with this template.
+    /// This member is required.
+    public var id: Swift.String?
+    /// The numeric ID of the template assigned by Meta.
+    public var metaTemplateId: Swift.String?
+    /// The language code of the message template (for example, en or en_US). Use together with templateName as an alternative to metaTemplateId to identify a template.
+    public var templateLanguageCode: Swift.String?
+    /// The name of the message template. Use together with templateLanguageCode as an alternative to metaTemplateId to identify a template.
+    public var templateName: Swift.String?
+
+    public init(
+        id: Swift.String? = nil,
+        metaTemplateId: Swift.String? = nil,
+        templateLanguageCode: Swift.String? = nil,
+        templateName: Swift.String? = nil
+    ) {
+        self.id = id
+        self.metaTemplateId = metaTemplateId
+        self.templateLanguageCode = templateLanguageCode
+        self.templateName = templateName
+    }
+}
+
+public struct GetWhatsAppMessageTemplateOutput: Swift.Sendable {
+    /// The complete template definition as a JSON string (maximum 6000 characters).
+    public var template: Swift.String?
+
+    public init(
+        template: Swift.String? = nil
+    ) {
+        self.template = template
+    }
+}
+
+extension SocialMessagingClientTypes {
+
+    /// Defines a button in a template from Meta's library.
+    public struct LibraryTemplateButtonList: Swift.Sendable {
+        /// The type of one-time password for OTP buttons.
+        public var otpType: Swift.String?
+        /// The phone number in E.164 format for CALL-type buttons.
+        public var phoneNumber: Swift.String?
+        /// List of supported applications for this button type.
+        public var supportedApps: [[Swift.String: Swift.String]]?
+        /// The text displayed on the button (maximum 40 characters).
+        public var text: Swift.String?
+        /// The type of button (for example, QUICK_REPLY, CALL, or URL).
+        public var type: Swift.String?
+        /// The URL for URL-type buttons.
+        public var url: Swift.String?
+        /// When true, indicates acceptance of zero-tap terms for the button.
+        public var zeroTapTermsAccepted: Swift.Bool?
+
+        public init(
+            otpType: Swift.String? = nil,
+            phoneNumber: Swift.String? = nil,
+            supportedApps: [[Swift.String: Swift.String]]? = nil,
+            text: Swift.String? = nil,
+            type: Swift.String? = nil,
+            url: Swift.String? = nil,
+            zeroTapTermsAccepted: Swift.Bool? = nil
+        ) {
+            self.otpType = otpType
+            self.phoneNumber = phoneNumber
+            self.supportedApps = supportedApps
+            self.text = text
+            self.type = type
+            self.url = url
+            self.zeroTapTermsAccepted = zeroTapTermsAccepted
+        }
     }
 }
 
@@ -858,8 +1965,7 @@ public struct ListLinkedWhatsAppBusinessAccountsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -872,6 +1978,12 @@ extension SocialMessagingClientTypes {
         /// The ARN of the linked WhatsApp Business Account.
         /// This member is required.
         public var arn: Swift.String?
+        /// The Meta Conversions API dataset ID associated with this WhatsApp Business Account. This value is a numeric string of 10 to 20 digits. This field is not present when no dataset has been created for this account.
+        public var datasetId: Swift.String?
+        /// The Direct Send enforcement status for the WhatsApp Business Account. Enforcement applies when an account repeatedly sends messages in a category that does not match the content. This field is not present when no enforcement is active.
+        public var directSendEnforcementStatus: Swift.String?
+        /// The time when the current Direct Send enforcement is expected to lift. This field is not present for permanent enforcement or when no enforcement is active.
+        public var directSendEnforcementStatusExpiresAt: Foundation.Date?
         /// The event destinations for the linked WhatsApp Business Account.
         /// This member is required.
         public var eventDestinations: [SocialMessagingClientTypes.WhatsAppBusinessAccountEventDestination]?
@@ -881,6 +1993,8 @@ extension SocialMessagingClientTypes {
         /// The date the WhatsApp Business Account was linked.
         /// This member is required.
         public var linkDate: Foundation.Date?
+        /// The onboarding status for the Marketing Messages API. This value is fetched from Meta and indicates whether the WhatsApp Business Account is onboarded for Meta's Marketing Messages API.
+        public var marketingMessagesOnboardingStatus: Swift.String?
         /// The registration status of the linked WhatsApp Business Account.
         /// This member is required.
         public var registrationStatus: SocialMessagingClientTypes.RegistrationStatus?
@@ -893,18 +2007,25 @@ extension SocialMessagingClientTypes {
 
         public init(
             arn: Swift.String? = nil,
+            datasetId: Swift.String? = nil,
+            directSendEnforcementStatus: Swift.String? = nil,
+            directSendEnforcementStatusExpiresAt: Foundation.Date? = nil,
             eventDestinations: [SocialMessagingClientTypes.WhatsAppBusinessAccountEventDestination]? = nil,
             id: Swift.String? = nil,
             linkDate: Foundation.Date? = nil,
+            marketingMessagesOnboardingStatus: Swift.String? = nil,
             registrationStatus: SocialMessagingClientTypes.RegistrationStatus? = nil,
             wabaId: Swift.String? = nil,
             wabaName: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
+            self.datasetId = datasetId
+            self.directSendEnforcementStatus = directSendEnforcementStatus
+            self.directSendEnforcementStatusExpiresAt = directSendEnforcementStatusExpiresAt
             self.eventDestinations = eventDestinations
             self.id = id
             self.linkDate = linkDate
+            self.marketingMessagesOnboardingStatus = marketingMessagesOnboardingStatus
             self.registrationStatus = registrationStatus
             self.wabaId = wabaId
             self.wabaName = wabaName
@@ -921,11 +2042,343 @@ public struct ListLinkedWhatsAppBusinessAccountsOutput: Swift.Sendable {
     public init(
         linkedAccounts: [SocialMessagingClientTypes.LinkedWhatsAppBusinessAccountSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.linkedAccounts = linkedAccounts
         self.nextToken = nextToken
     }
+}
+
+public struct ListWhatsAppFlowAssetsInput: Swift.Sendable {
+    /// The unique identifier of the Flow whose assets to list.
+    /// This member is required.
+    public var flowId: Swift.String?
+    /// The ID of the WhatsApp Business Account associated with this Flow.
+    /// This member is required.
+    public var id: Swift.String?
+    /// The maximum number of results to return per page.
+    public var maxResults: Swift.Int?
+    /// The token for the next page of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        flowId: Swift.String? = nil,
+        id: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.flowId = flowId
+        self.id = id
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension SocialMessagingClientTypes {
+
+    /// Represents a single asset file associated with a WhatsApp Flow, including a presigned download URL.
+    public struct MetaFlowAsset: Swift.Sendable {
+        /// The type of asset. Currently the only supported value is FLOW_JSON.
+        /// This member is required.
+        public var assetType: Swift.String?
+        /// A presigned URL from Meta for downloading the asset. The URL expires after a short period.
+        /// This member is required.
+        public var downloadUrl: Swift.String?
+        /// The filename of the asset (for example, flow.json).
+        /// This member is required.
+        public var name: Swift.String?
+
+        public init(
+            assetType: Swift.String? = nil,
+            downloadUrl: Swift.String? = nil,
+            name: Swift.String? = nil
+        ) {
+            self.assetType = assetType
+            self.downloadUrl = downloadUrl
+            self.name = name
+        }
+    }
+}
+
+public struct ListWhatsAppFlowAssetsOutput: Swift.Sendable {
+    /// A list of Flow assets with download URLs.
+    /// This member is required.
+    public var flowAssets: [SocialMessagingClientTypes.MetaFlowAsset]?
+    /// The token to retrieve the next page of results, if any.
+    public var nextToken: Swift.String?
+
+    public init(
+        flowAssets: [SocialMessagingClientTypes.MetaFlowAsset]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.flowAssets = flowAssets
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListWhatsAppFlowsInput: Swift.Sendable {
+    /// The ID of the WhatsApp Business Account to list Flows for.
+    /// This member is required.
+    public var id: Swift.String?
+    /// The maximum number of results to return per page.
+    public var maxResults: Swift.Int?
+    /// The token for the next page of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        id: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.id = id
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension SocialMessagingClientTypes {
+
+    /// Contains summary information about a WhatsApp Flow, including its ID, name, status, and categories.
+    public struct MetaFlowSummary: Swift.Sendable {
+        /// The categories that classify the business purpose of the Flow.
+        /// This member is required.
+        public var flowCategories: [SocialMessagingClientTypes.MetaFlowCategory]?
+        /// The unique identifier of the Flow assigned by Meta.
+        /// This member is required.
+        public var flowId: Swift.String?
+        /// The name of the Flow.
+        /// This member is required.
+        public var flowName: Swift.String?
+        /// The lifecycle status of the Flow (DRAFT, PUBLISHED, DEPRECATED, BLOCKED, or THROTTLED).
+        /// This member is required.
+        public var flowStatus: Swift.String?
+        /// A list of validation errors from Meta, if any.
+        /// This member is required.
+        public var validationErrors: [Swift.String]?
+
+        public init(
+            flowCategories: [SocialMessagingClientTypes.MetaFlowCategory]? = nil,
+            flowId: Swift.String? = nil,
+            flowName: Swift.String? = nil,
+            flowStatus: Swift.String? = nil,
+            validationErrors: [Swift.String]? = nil
+        ) {
+            self.flowCategories = flowCategories
+            self.flowId = flowId
+            self.flowName = flowName
+            self.flowStatus = flowStatus
+            self.validationErrors = validationErrors
+        }
+    }
+}
+
+public struct ListWhatsAppFlowsOutput: Swift.Sendable {
+    /// A list of Flow summaries.
+    /// This member is required.
+    public var flows: [SocialMessagingClientTypes.MetaFlowSummary]?
+    /// The token to retrieve the next page of results, if any.
+    public var nextToken: Swift.String?
+
+    public init(
+        flows: [SocialMessagingClientTypes.MetaFlowSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.flows = flows
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListWhatsAppMessageTemplatesInput: Swift.Sendable {
+    /// The ID of the WhatsApp Business Account to list templates for.
+    /// This member is required.
+    public var id: Swift.String?
+    /// The maximum number of results to return per page (1-100).
+    public var maxResults: Swift.Int?
+    /// The token for the next page of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        id: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.id = id
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension SocialMessagingClientTypes {
+
+    /// Provides a summary of a WhatsApp message template's key attributes.
+    public struct TemplateSummary: Swift.Sendable {
+        /// The category that the template content actually belongs to, when it differs from the template's current category. This field is present only when the template has been flagged as miscategorized.
+        public var correctCategory: Swift.String?
+        /// The numeric ID assigned to the template by Meta.
+        public var metaTemplateId: Swift.String?
+        /// The category of the template (for example, UTILITY or MARKETING).
+        public var templateCategory: Swift.String?
+        /// The language code of the template (for example, en_US).
+        public var templateLanguage: Swift.String?
+        /// The name of the template.
+        public var templateName: Swift.String?
+        /// The quality score assigned to the template by Meta.
+        public var templateQualityScore: Swift.String?
+        /// The source of the template. A value of AUTO_GENERATED indicates that the template was created automatically from a message that you sent. This field is not present for templates that you created manually.
+        public var templateSource: Swift.String?
+        /// The current status of the template (for example, APPROVED, PENDING, or REJECTED).
+        public var templateStatus: Swift.String?
+
+        public init(
+            correctCategory: Swift.String? = nil,
+            metaTemplateId: Swift.String? = nil,
+            templateCategory: Swift.String? = nil,
+            templateLanguage: Swift.String? = nil,
+            templateName: Swift.String? = nil,
+            templateQualityScore: Swift.String? = nil,
+            templateSource: Swift.String? = nil,
+            templateStatus: Swift.String? = nil
+        ) {
+            self.correctCategory = correctCategory
+            self.metaTemplateId = metaTemplateId
+            self.templateCategory = templateCategory
+            self.templateLanguage = templateLanguage
+            self.templateName = templateName
+            self.templateQualityScore = templateQualityScore
+            self.templateSource = templateSource
+            self.templateStatus = templateStatus
+        }
+    }
+}
+
+public struct ListWhatsAppMessageTemplatesOutput: Swift.Sendable {
+    /// The token to retrieve the next page of results, if any.
+    public var nextToken: Swift.String?
+    /// A list of template summaries.
+    public var templates: [SocialMessagingClientTypes.TemplateSummary]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        templates: [SocialMessagingClientTypes.TemplateSummary]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.templates = templates
+    }
+}
+
+public struct ListWhatsAppTemplateLibraryInput: Swift.Sendable {
+    /// Map of filters to apply (searchKey, topic, usecase, industry, language).
+    public var filters: [Swift.String: Swift.String]?
+    /// The ID of the WhatsApp Business Account to list library templates for.
+    /// This member is required.
+    public var id: Swift.String?
+    /// The maximum number of results to return per page (1-100).
+    public var maxResults: Swift.Int?
+    /// The token for the next page of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        filters: [Swift.String: Swift.String]? = nil,
+        id: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.filters = filters
+        self.id = id
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+extension SocialMessagingClientTypes {
+
+    /// Defines the complete structure and content of a template in Meta's library.
+    public struct MetaLibraryTemplateDefinition: Swift.Sendable {
+        /// The body text of the template.
+        public var templateBody: Swift.String?
+        /// Example parameter values for the template body, used to demonstrate how dynamic content appears in the template.
+        public var templateBodyExampleParams: [Swift.String]?
+        /// The buttons included in the template.
+        public var templateButtons: [SocialMessagingClientTypes.LibraryTemplateButtonList]?
+        /// The category of the template (for example, UTILITY or MARKETING).
+        public var templateCategory: Swift.String?
+        /// The header text of the template.
+        public var templateHeader: Swift.String?
+        /// The ID of the template in Meta's library.
+        public var templateId: Swift.String?
+        /// The industries the template is designed for.
+        public var templateIndustry: [Swift.String]?
+        /// The language code for the template (for example, en_US).
+        public var templateLanguage: Swift.String?
+        /// The name of the template.
+        public var templateName: Swift.String?
+        /// The topic or subject matter of the template.
+        public var templateTopic: Swift.String?
+        /// The intended use case for the template.
+        public var templateUseCase: Swift.String?
+
+        public init(
+            templateBody: Swift.String? = nil,
+            templateBodyExampleParams: [Swift.String]? = nil,
+            templateButtons: [SocialMessagingClientTypes.LibraryTemplateButtonList]? = nil,
+            templateCategory: Swift.String? = nil,
+            templateHeader: Swift.String? = nil,
+            templateId: Swift.String? = nil,
+            templateIndustry: [Swift.String]? = nil,
+            templateLanguage: Swift.String? = nil,
+            templateName: Swift.String? = nil,
+            templateTopic: Swift.String? = nil,
+            templateUseCase: Swift.String? = nil
+        ) {
+            self.templateBody = templateBody
+            self.templateBodyExampleParams = templateBodyExampleParams
+            self.templateButtons = templateButtons
+            self.templateCategory = templateCategory
+            self.templateHeader = templateHeader
+            self.templateId = templateId
+            self.templateIndustry = templateIndustry
+            self.templateLanguage = templateLanguage
+            self.templateName = templateName
+            self.templateTopic = templateTopic
+            self.templateUseCase = templateUseCase
+        }
+    }
+}
+
+public struct ListWhatsAppTemplateLibraryOutput: Swift.Sendable {
+    /// A list of templates from Meta's library.
+    public var metaLibraryTemplates: [SocialMessagingClientTypes.MetaLibraryTemplateDefinition]?
+    /// The token to retrieve the next page of results, if any.
+    public var nextToken: Swift.String?
+
+    public init(
+        metaLibraryTemplates: [SocialMessagingClientTypes.MetaLibraryTemplateDefinition]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.metaLibraryTemplates = metaLibraryTemplates
+        self.nextToken = nextToken
+    }
+}
+
+public struct PublishWhatsAppFlowInput: Swift.Sendable {
+    /// The unique identifier of the Flow to publish.
+    /// This member is required.
+    public var flowId: Swift.String?
+    /// The ID of the WhatsApp Business Account associated with this Flow.
+    /// This member is required.
+    public var id: Swift.String?
+
+    public init(
+        flowId: Swift.String? = nil,
+        id: Swift.String? = nil
+    ) {
+        self.flowId = flowId
+        self.id = id
+    }
+}
+
+public struct PublishWhatsAppFlowOutput: Swift.Sendable {
+
+    public init() { }
 }
 
 public struct PutWhatsAppBusinessAccountEventDestinationsInput: Swift.Sendable {
@@ -939,8 +2392,7 @@ public struct PutWhatsAppBusinessAccountEventDestinationsInput: Swift.Sendable {
     public init(
         eventDestinations: [SocialMessagingClientTypes.WhatsAppBusinessAccountEventDestination]? = nil,
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.eventDestinations = eventDestinations
         self.id = id
     }
@@ -951,8 +2403,163 @@ public struct PutWhatsAppBusinessAccountEventDestinationsOutput: Swift.Sendable 
     public init() { }
 }
 
+public struct SendWhatsAppConversionEventInput: Swift.Sendable {
+    /// The Meta-generated dataset ID to send the event to.
+    /// This member is required.
+    public var datasetId: Swift.String?
+    /// The raw Meta Conversions API event payload as a JSON blob. See [Meta's server event parameters](https://developers.facebook.com/docs/marketing-api/conversions-api/parameters/server-event) for the supported format.
+    /// This member is required.
+    public var eventData: Foundation.Data?
+    /// The ID of the WhatsApp Business Account associated with the dataset, formatted as waba-01234567890123456789012345678901.
+    /// This member is required.
+    public var id: Swift.String?
+
+    public init(
+        datasetId: Swift.String? = nil,
+        eventData: Foundation.Data? = nil,
+        id: Swift.String? = nil
+    ) {
+        self.datasetId = datasetId
+        self.eventData = eventData
+        self.id = id
+    }
+}
+
+extension SendWhatsAppConversionEventInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "SendWhatsAppConversionEventInput(datasetId: \(Swift.String(describing: datasetId)), id: \(Swift.String(describing: id)), eventData: \"CONTENT_REDACTED\")"}
+}
+
+public struct SendWhatsAppConversionEventOutput: Swift.Sendable {
+    /// The unique identifier for the conversion event request.
+    /// This member is required.
+    public var requestId: Swift.String?
+
+    public init(
+        requestId: Swift.String? = nil
+    ) {
+        self.requestId = requestId
+    }
+}
+
+public struct UpdateWhatsAppFlowInput: Swift.Sendable {
+    /// The updated categories for the Flow.
+    public var categories: [SocialMessagingClientTypes.MetaFlowCategory]?
+    /// The updated HTTPS endpoint for a data exchange Flow.
+    public var endpointUri: Swift.String?
+    /// The unique identifier of the Flow to update.
+    /// This member is required.
+    public var flowId: Swift.String?
+    /// The updated name for the Flow.
+    public var flowName: Swift.String?
+    /// The ID of the WhatsApp Business Account associated with this Flow.
+    /// This member is required.
+    public var id: Swift.String?
+    /// The ID of the Meta application to attach to the Flow.
+    public var metaAppId: Swift.String?
+
+    public init(
+        categories: [SocialMessagingClientTypes.MetaFlowCategory]? = nil,
+        endpointUri: Swift.String? = nil,
+        flowId: Swift.String? = nil,
+        flowName: Swift.String? = nil,
+        id: Swift.String? = nil,
+        metaAppId: Swift.String? = nil
+    ) {
+        self.categories = categories
+        self.endpointUri = endpointUri
+        self.flowId = flowId
+        self.flowName = flowName
+        self.id = id
+        self.metaAppId = metaAppId
+    }
+}
+
+public struct UpdateWhatsAppFlowOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct UpdateWhatsAppFlowAssetsInput: Swift.Sendable {
+    /// The unique identifier of the Flow whose assets to update.
+    /// This member is required.
+    public var flowId: Swift.String?
+    /// The updated Flow JSON definition. Maximum size is 10 MB.
+    /// This member is required.
+    public var flowJson: Foundation.Data?
+    /// The ID of the WhatsApp Business Account associated with this Flow.
+    /// This member is required.
+    public var id: Swift.String?
+
+    public init(
+        flowId: Swift.String? = nil,
+        flowJson: Foundation.Data? = nil,
+        id: Swift.String? = nil
+    ) {
+        self.flowId = flowId
+        self.flowJson = flowJson
+        self.id = id
+    }
+}
+
+public struct UpdateWhatsAppFlowAssetsOutput: Swift.Sendable {
+    /// A list of validation errors returned by Meta, if any. Validation errors must be resolved before the Flow can be published.
+    public var validationErrors: [Swift.String]?
+
+    public init(
+        validationErrors: [Swift.String]? = nil
+    ) {
+        self.validationErrors = validationErrors
+    }
+}
+
+public struct UpdateWhatsAppMessageTemplateInput: Swift.Sendable {
+    /// When true, disables click tracking for call-to-action URL buttons in the template.
+    public var ctaUrlLinkTrackingOptedOut: Swift.Bool?
+    /// The ID of the WhatsApp Business Account associated with this template.
+    /// This member is required.
+    public var id: Swift.String?
+    /// The numeric ID of the template assigned by Meta.
+    public var metaTemplateId: Swift.String?
+    /// The format specification for parameters in the template, this can be either 'named' or 'positional'.
+    public var parameterFormat: Swift.String?
+    /// The new category for the template (for example, UTILITY or MARKETING).
+    public var templateCategory: Swift.String?
+    /// The updated components of the template as a JSON blob (maximum 3000 characters).
+    public var templateComponents: Foundation.Data?
+    /// The language code of the message template (for example, en or en_US). Use together with templateName as an alternative to metaTemplateId to identify a template.
+    public var templateLanguageCode: Swift.String?
+    /// The name of the message template. Use together with templateLanguageCode as an alternative to metaTemplateId to identify a template.
+    public var templateName: Swift.String?
+
+    public init(
+        ctaUrlLinkTrackingOptedOut: Swift.Bool? = nil,
+        id: Swift.String? = nil,
+        metaTemplateId: Swift.String? = nil,
+        parameterFormat: Swift.String? = nil,
+        templateCategory: Swift.String? = nil,
+        templateComponents: Foundation.Data? = nil,
+        templateLanguageCode: Swift.String? = nil,
+        templateName: Swift.String? = nil
+    ) {
+        self.ctaUrlLinkTrackingOptedOut = ctaUrlLinkTrackingOptedOut
+        self.id = id
+        self.metaTemplateId = metaTemplateId
+        self.parameterFormat = parameterFormat
+        self.templateCategory = templateCategory
+        self.templateComponents = templateComponents
+        self.templateLanguageCode = templateLanguageCode
+        self.templateName = templateName
+    }
+}
+
+public struct UpdateWhatsAppMessageTemplateOutput: Swift.Sendable {
+
+    public init() { }
+}
+
 public struct PostWhatsAppMessageMediaInput: Swift.Sendable {
-    /// The ID of the phone number to associate with the WhatsApp media file. The phone number identifiers are formatted as phone-number-id-01234567890123456789012345678901. Use [GetLinkedWhatsAppBusinessAccount](https://docs.aws.amazon.com/social-messaging/latest/APIReference/API_GetLinkedWhatsAppBusinessAccountPhoneNumber.html) to find a phone number's id.
+    /// The ID of the phone number to associate with the WhatsApp media file. The phone number identifiers are formatted as phone-number-id-01234567890123456789012345678901. Use [GetLinkedWhatsAppBusinessAccount](https://docs.aws.amazon.com/social-messaging/latest/APIReference/API_GetLinkedWhatsAppBusinessAccount.html) to find a phone number's id.
     /// This member is required.
     public var originationPhoneNumberId: Swift.String?
     /// The source S3 url for the media file.
@@ -964,8 +2571,7 @@ public struct PostWhatsAppMessageMediaInput: Swift.Sendable {
         originationPhoneNumberId: Swift.String? = nil,
         sourceS3File: SocialMessagingClientTypes.S3File? = nil,
         sourceS3PresignedUrl: SocialMessagingClientTypes.S3PresignedUrl? = nil
-    )
-    {
+    ) {
         self.originationPhoneNumberId = originationPhoneNumberId
         self.sourceS3File = sourceS3File
         self.sourceS3PresignedUrl = sourceS3PresignedUrl
@@ -983,9 +2589,72 @@ public struct PostWhatsAppMessageMediaOutput: Swift.Sendable {
 
     public init(
         mediaId: Swift.String? = nil
-    )
-    {
+    ) {
         self.mediaId = mediaId
+    }
+}
+
+public struct PutWhatsAppBusinessPublicKeyInput: Swift.Sendable {
+    /// The PEM-encoded 2048-bit RSA public key to set. Mutually exclusive with kmsKeyArn.
+    public var businessPublicKey: Swift.String?
+    /// The ARN of a customer managed asymmetric RSA key in Amazon Web Services KMS. Mutually exclusive with businessPublicKey.
+    public var kmsKeyArn: Swift.String?
+    /// The unique identifier of the phone number to associate with the business public key.
+    /// This member is required.
+    public var originationPhoneNumberId: Swift.String?
+
+    public init(
+        businessPublicKey: Swift.String? = nil,
+        kmsKeyArn: Swift.String? = nil,
+        originationPhoneNumberId: Swift.String? = nil
+    ) {
+        self.businessPublicKey = businessPublicKey
+        self.kmsKeyArn = kmsKeyArn
+        self.originationPhoneNumberId = originationPhoneNumberId
+    }
+}
+
+public struct PutWhatsAppBusinessPublicKeyOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct SendWhatsAppCallEventInput: Swift.Sendable {
+    /// The call event payload to send, as a JSON blob in the format defined by the Meta calling API.
+    /// This member is required.
+    public var callEvent: Foundation.Data?
+    /// The version of the Meta Graph API to use for the request.
+    /// This member is required.
+    public var metaApiVersion: Swift.String?
+    /// The unique identifier of the origination phone number for the call. The phone number identifiers are formatted as phone-number-id-01234567890123456789012345678901. Use GetLinkedWhatsAppBusinessAccount to find a phone number's ID.
+    /// This member is required.
+    public var originationPhoneNumberId: Swift.String?
+
+    public init(
+        callEvent: Foundation.Data? = nil,
+        metaApiVersion: Swift.String? = nil,
+        originationPhoneNumberId: Swift.String? = nil
+    ) {
+        self.callEvent = callEvent
+        self.metaApiVersion = metaApiVersion
+        self.originationPhoneNumberId = originationPhoneNumberId
+    }
+}
+
+extension SendWhatsAppCallEventInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "SendWhatsAppCallEventInput(metaApiVersion: \(Swift.String(describing: metaApiVersion)), originationPhoneNumberId: \(Swift.String(describing: originationPhoneNumberId)), callEvent: \"CONTENT_REDACTED\")"}
+}
+
+public struct SendWhatsAppCallEventOutput: Swift.Sendable {
+    /// The unique identifier that Meta assigns to the call.
+    /// This member is required.
+    public var callId: Swift.String?
+
+    public init(
+        callId: Swift.String? = nil
+    ) {
+        self.callId = callId
     }
 }
 
@@ -996,7 +2665,7 @@ public struct SendWhatsAppMessageInput: Swift.Sendable {
     /// The API version for the request formatted as v{VersionNumber}. For a list of supported API versions and Amazon Web Services Regions, see [ Amazon Web Services End User Messaging Social API Service Endpoints](https://docs.aws.amazon.com/general/latest/gr/end-user-messaging.html) in the Amazon Web Services General Reference.
     /// This member is required.
     public var metaApiVersion: Swift.String?
-    /// The ID of the phone number used to send the WhatsApp message. If you are sending a media file only the originationPhoneNumberId used to upload the file can be used. Phone number identifiers are formatted as phone-number-id-01234567890123456789012345678901. Use [GetLinkedWhatsAppBusinessAccount](https://docs.aws.amazon.com/social-messaging/latest/APIReference/API_GetLinkedWhatsAppBusinessAccountPhoneNumber.html) to find a phone number's id.
+    /// The ID of the phone number used to send the WhatsApp message. If you are sending a media file only the originationPhoneNumberId used to upload the file can be used. Phone number identifiers are formatted as phone-number-id-01234567890123456789012345678901. Use [GetLinkedWhatsAppBusinessAccount](https://docs.aws.amazon.com/social-messaging/latest/APIReference/API_GetLinkedWhatsAppBusinessAccount.html) to find a phone number's id.
     /// This member is required.
     public var originationPhoneNumberId: Swift.String?
 
@@ -1004,8 +2673,7 @@ public struct SendWhatsAppMessageInput: Swift.Sendable {
         message: Foundation.Data? = nil,
         metaApiVersion: Swift.String? = nil,
         originationPhoneNumberId: Swift.String? = nil
-    )
-    {
+    ) {
         self.message = message
         self.metaApiVersion = metaApiVersion
         self.originationPhoneNumberId = originationPhoneNumberId
@@ -1023,9 +2691,37 @@ public struct SendWhatsAppMessageOutput: Swift.Sendable {
 
     public init(
         messageId: Swift.String? = nil
-    )
-    {
+    ) {
         self.messageId = messageId
+    }
+}
+
+public struct UpdateLinkedWhatsAppBusinessAccountPhoneNumberInput: Swift.Sendable {
+    /// The calling settings to apply to the phone number.
+    /// This member is required.
+    public var callSettings: SocialMessagingClientTypes.WhatsAppCallSettings?
+    /// The unique identifier of the phone number to update. The phone number identifiers are formatted as phone-number-id-01234567890123456789012345678901.
+    /// This member is required.
+    public var id: Swift.String?
+
+    public init(
+        callSettings: SocialMessagingClientTypes.WhatsAppCallSettings? = nil,
+        id: Swift.String? = nil
+    ) {
+        self.callSettings = callSettings
+        self.id = id
+    }
+}
+
+public struct UpdateLinkedWhatsAppBusinessAccountPhoneNumberOutput: Swift.Sendable {
+    /// The unique identifier of the phone number that was updated.
+    /// This member is required.
+    public var phoneNumberId: Swift.String?
+
+    public init(
+        phoneNumberId: Swift.String? = nil
+    ) {
+        self.phoneNumberId = phoneNumberId
     }
 }
 
@@ -1036,8 +2732,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -1051,8 +2746,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
     public init(
         statusCode: Swift.Int? = nil,
         tags: [SocialMessagingClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.statusCode = statusCode
         self.tags = tags
     }
@@ -1069,8 +2763,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [SocialMessagingClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -1082,8 +2775,7 @@ public struct TagResourceOutput: Swift.Sendable {
 
     public init(
         statusCode: Swift.Int? = nil
-    )
-    {
+    ) {
         self.statusCode = statusCode
     }
 }
@@ -1099,8 +2791,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -1112,16 +2803,15 @@ public struct UntagResourceOutput: Swift.Sendable {
 
     public init(
         statusCode: Swift.Int? = nil
-    )
-    {
+    ) {
         self.statusCode = statusCode
     }
 }
 
 /// The request contains an invalid parameter value.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1130,14 +2820,13 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -1146,6 +2835,68 @@ extension AssociateWhatsAppBusinessAccountInput {
 
     static func urlPathProvider(_ value: AssociateWhatsAppBusinessAccountInput) -> Swift.String? {
         return "/v1/whatsapp/signup"
+    }
+}
+
+extension CreateWhatsAppDatasetInput {
+
+    static func urlPathProvider(_ value: CreateWhatsAppDatasetInput) -> Swift.String? {
+        return "/v1/whatsapp/waba/dataset"
+    }
+}
+
+extension CreateWhatsAppFlowInput {
+
+    static func urlPathProvider(_ value: CreateWhatsAppFlowInput) -> Swift.String? {
+        return "/v1/whatsapp/flow/create"
+    }
+}
+
+extension CreateWhatsAppMessageTemplateInput {
+
+    static func urlPathProvider(_ value: CreateWhatsAppMessageTemplateInput) -> Swift.String? {
+        return "/v1/whatsapp/template/put"
+    }
+}
+
+extension CreateWhatsAppMessageTemplateFromLibraryInput {
+
+    static func urlPathProvider(_ value: CreateWhatsAppMessageTemplateFromLibraryInput) -> Swift.String? {
+        return "/v1/whatsapp/template/create"
+    }
+}
+
+extension CreateWhatsAppMessageTemplateMediaInput {
+
+    static func urlPathProvider(_ value: CreateWhatsAppMessageTemplateMediaInput) -> Swift.String? {
+        return "/v1/whatsapp/template/media"
+    }
+}
+
+extension DeleteWhatsAppFlowInput {
+
+    static func urlPathProvider(_ value: DeleteWhatsAppFlowInput) -> Swift.String? {
+        return "/v1/whatsapp/flow"
+    }
+}
+
+extension DeleteWhatsAppFlowInput {
+
+    static func queryItemProvider(_ value: DeleteWhatsAppFlowInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        guard let id = value.id else {
+            let message = "Creating a URL Query Item failed. id is required and must not be nil."
+            throw Smithy.ClientError.unknownError(message)
+        }
+        let idQueryItem = Smithy.URIQueryItem(name: "id".urlPercentEncoding(), value: Swift.String(id).urlPercentEncoding())
+        items.append(idQueryItem)
+        guard let flowId = value.flowId else {
+            let message = "Creating a URL Query Item failed. flowId is required and must not be nil."
+            throw Smithy.ClientError.unknownError(message)
+        }
+        let flowIdQueryItem = Smithy.URIQueryItem(name: "flowId".urlPercentEncoding(), value: Swift.String(flowId).urlPercentEncoding())
+        items.append(flowIdQueryItem)
+        return items
     }
 }
 
@@ -1173,6 +2924,48 @@ extension DeleteWhatsAppMessageMediaInput {
         let mediaIdQueryItem = Smithy.URIQueryItem(name: "mediaId".urlPercentEncoding(), value: Swift.String(mediaId).urlPercentEncoding())
         items.append(mediaIdQueryItem)
         return items
+    }
+}
+
+extension DeleteWhatsAppMessageTemplateInput {
+
+    static func urlPathProvider(_ value: DeleteWhatsAppMessageTemplateInput) -> Swift.String? {
+        return "/v1/whatsapp/template"
+    }
+}
+
+extension DeleteWhatsAppMessageTemplateInput {
+
+    static func queryItemProvider(_ value: DeleteWhatsAppMessageTemplateInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let deleteAllLanguages = value.deleteAllLanguages {
+            let deleteAllLanguagesQueryItem = Smithy.URIQueryItem(name: "deleteAllTemplates".urlPercentEncoding(), value: Swift.String(deleteAllLanguages).urlPercentEncoding())
+            items.append(deleteAllLanguagesQueryItem)
+        }
+        guard let templateName = value.templateName else {
+            let message = "Creating a URL Query Item failed. templateName is required and must not be nil."
+            throw Smithy.ClientError.unknownError(message)
+        }
+        let templateNameQueryItem = Smithy.URIQueryItem(name: "templateName".urlPercentEncoding(), value: Swift.String(templateName).urlPercentEncoding())
+        items.append(templateNameQueryItem)
+        if let metaTemplateId = value.metaTemplateId {
+            let metaTemplateIdQueryItem = Smithy.URIQueryItem(name: "metaTemplateId".urlPercentEncoding(), value: Swift.String(metaTemplateId).urlPercentEncoding())
+            items.append(metaTemplateIdQueryItem)
+        }
+        guard let id = value.id else {
+            let message = "Creating a URL Query Item failed. id is required and must not be nil."
+            throw Smithy.ClientError.unknownError(message)
+        }
+        let idQueryItem = Smithy.URIQueryItem(name: "id".urlPercentEncoding(), value: Swift.String(id).urlPercentEncoding())
+        items.append(idQueryItem)
+        return items
+    }
+}
+
+extension DeprecateWhatsAppFlowInput {
+
+    static func urlPathProvider(_ value: DeprecateWhatsAppFlowInput) -> Swift.String? {
+        return "/v1/whatsapp/flow/deprecate"
     }
 }
 
@@ -1239,10 +3032,129 @@ extension GetLinkedWhatsAppBusinessAccountPhoneNumberInput {
     }
 }
 
+extension GetWhatsAppBusinessPublicKeyInput {
+
+    static func urlPathProvider(_ value: GetWhatsAppBusinessPublicKeyInput) -> Swift.String? {
+        return "/v1/whatsapp/business-public-key"
+    }
+}
+
+extension GetWhatsAppBusinessPublicKeyInput {
+
+    static func queryItemProvider(_ value: GetWhatsAppBusinessPublicKeyInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        guard let originationPhoneNumberId = value.originationPhoneNumberId else {
+            let message = "Creating a URL Query Item failed. originationPhoneNumberId is required and must not be nil."
+            throw Smithy.ClientError.unknownError(message)
+        }
+        let originationPhoneNumberIdQueryItem = Smithy.URIQueryItem(name: "originationPhoneNumberId".urlPercentEncoding(), value: Swift.String(originationPhoneNumberId).urlPercentEncoding())
+        items.append(originationPhoneNumberIdQueryItem)
+        return items
+    }
+}
+
+extension GetWhatsAppCallPermissionInput {
+
+    static func urlPathProvider(_ value: GetWhatsAppCallPermissionInput) -> Swift.String? {
+        return "/v1/whatsapp/call/permission/get"
+    }
+}
+
+extension GetWhatsAppFlowInput {
+
+    static func urlPathProvider(_ value: GetWhatsAppFlowInput) -> Swift.String? {
+        return "/v1/whatsapp/flow"
+    }
+}
+
+extension GetWhatsAppFlowInput {
+
+    static func queryItemProvider(_ value: GetWhatsAppFlowInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        guard let id = value.id else {
+            let message = "Creating a URL Query Item failed. id is required and must not be nil."
+            throw Smithy.ClientError.unknownError(message)
+        }
+        let idQueryItem = Smithy.URIQueryItem(name: "id".urlPercentEncoding(), value: Swift.String(id).urlPercentEncoding())
+        items.append(idQueryItem)
+        guard let flowId = value.flowId else {
+            let message = "Creating a URL Query Item failed. flowId is required and must not be nil."
+            throw Smithy.ClientError.unknownError(message)
+        }
+        let flowIdQueryItem = Smithy.URIQueryItem(name: "flowId".urlPercentEncoding(), value: Swift.String(flowId).urlPercentEncoding())
+        items.append(flowIdQueryItem)
+        return items
+    }
+}
+
+extension GetWhatsAppFlowPreviewInput {
+
+    static func urlPathProvider(_ value: GetWhatsAppFlowPreviewInput) -> Swift.String? {
+        return "/v1/whatsapp/flow/preview"
+    }
+}
+
+extension GetWhatsAppFlowPreviewInput {
+
+    static func queryItemProvider(_ value: GetWhatsAppFlowPreviewInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        guard let id = value.id else {
+            let message = "Creating a URL Query Item failed. id is required and must not be nil."
+            throw Smithy.ClientError.unknownError(message)
+        }
+        let idQueryItem = Smithy.URIQueryItem(name: "id".urlPercentEncoding(), value: Swift.String(id).urlPercentEncoding())
+        items.append(idQueryItem)
+        if let invalidate = value.invalidate {
+            let invalidateQueryItem = Smithy.URIQueryItem(name: "invalidate".urlPercentEncoding(), value: Swift.String(invalidate).urlPercentEncoding())
+            items.append(invalidateQueryItem)
+        }
+        guard let flowId = value.flowId else {
+            let message = "Creating a URL Query Item failed. flowId is required and must not be nil."
+            throw Smithy.ClientError.unknownError(message)
+        }
+        let flowIdQueryItem = Smithy.URIQueryItem(name: "flowId".urlPercentEncoding(), value: Swift.String(flowId).urlPercentEncoding())
+        items.append(flowIdQueryItem)
+        return items
+    }
+}
+
 extension GetWhatsAppMessageMediaInput {
 
     static func urlPathProvider(_ value: GetWhatsAppMessageMediaInput) -> Swift.String? {
         return "/v1/whatsapp/media/get"
+    }
+}
+
+extension GetWhatsAppMessageTemplateInput {
+
+    static func urlPathProvider(_ value: GetWhatsAppMessageTemplateInput) -> Swift.String? {
+        return "/v1/whatsapp/template"
+    }
+}
+
+extension GetWhatsAppMessageTemplateInput {
+
+    static func queryItemProvider(_ value: GetWhatsAppMessageTemplateInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let templateLanguageCode = value.templateLanguageCode {
+            let templateLanguageCodeQueryItem = Smithy.URIQueryItem(name: "templateLanguageCode".urlPercentEncoding(), value: Swift.String(templateLanguageCode).urlPercentEncoding())
+            items.append(templateLanguageCodeQueryItem)
+        }
+        if let templateName = value.templateName {
+            let templateNameQueryItem = Smithy.URIQueryItem(name: "templateName".urlPercentEncoding(), value: Swift.String(templateName).urlPercentEncoding())
+            items.append(templateNameQueryItem)
+        }
+        if let metaTemplateId = value.metaTemplateId {
+            let metaTemplateIdQueryItem = Smithy.URIQueryItem(name: "metaTemplateId".urlPercentEncoding(), value: Swift.String(metaTemplateId).urlPercentEncoding())
+            items.append(metaTemplateIdQueryItem)
+        }
+        guard let id = value.id else {
+            let message = "Creating a URL Query Item failed. id is required and must not be nil."
+            throw Smithy.ClientError.unknownError(message)
+        }
+        let idQueryItem = Smithy.URIQueryItem(name: "id".urlPercentEncoding(), value: Swift.String(id).urlPercentEncoding())
+        items.append(idQueryItem)
+        return items
     }
 }
 
@@ -1290,6 +3202,120 @@ extension ListTagsForResourceInput {
     }
 }
 
+extension ListWhatsAppFlowAssetsInput {
+
+    static func urlPathProvider(_ value: ListWhatsAppFlowAssetsInput) -> Swift.String? {
+        return "/v1/whatsapp/flow/assets"
+    }
+}
+
+extension ListWhatsAppFlowAssetsInput {
+
+    static func queryItemProvider(_ value: ListWhatsAppFlowAssetsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        guard let id = value.id else {
+            let message = "Creating a URL Query Item failed. id is required and must not be nil."
+            throw Smithy.ClientError.unknownError(message)
+        }
+        let idQueryItem = Smithy.URIQueryItem(name: "id".urlPercentEncoding(), value: Swift.String(id).urlPercentEncoding())
+        items.append(idQueryItem)
+        guard let flowId = value.flowId else {
+            let message = "Creating a URL Query Item failed. flowId is required and must not be nil."
+            throw Smithy.ClientError.unknownError(message)
+        }
+        let flowIdQueryItem = Smithy.URIQueryItem(name: "flowId".urlPercentEncoding(), value: Swift.String(flowId).urlPercentEncoding())
+        items.append(flowIdQueryItem)
+        return items
+    }
+}
+
+extension ListWhatsAppFlowsInput {
+
+    static func urlPathProvider(_ value: ListWhatsAppFlowsInput) -> Swift.String? {
+        return "/v1/whatsapp/flow/list"
+    }
+}
+
+extension ListWhatsAppFlowsInput {
+
+    static func queryItemProvider(_ value: ListWhatsAppFlowsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        guard let id = value.id else {
+            let message = "Creating a URL Query Item failed. id is required and must not be nil."
+            throw Smithy.ClientError.unknownError(message)
+        }
+        let idQueryItem = Smithy.URIQueryItem(name: "id".urlPercentEncoding(), value: Swift.String(id).urlPercentEncoding())
+        items.append(idQueryItem)
+        return items
+    }
+}
+
+extension ListWhatsAppMessageTemplatesInput {
+
+    static func urlPathProvider(_ value: ListWhatsAppMessageTemplatesInput) -> Swift.String? {
+        return "/v1/whatsapp/template/list"
+    }
+}
+
+extension ListWhatsAppMessageTemplatesInput {
+
+    static func queryItemProvider(_ value: ListWhatsAppMessageTemplatesInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        guard let id = value.id else {
+            let message = "Creating a URL Query Item failed. id is required and must not be nil."
+            throw Smithy.ClientError.unknownError(message)
+        }
+        let idQueryItem = Smithy.URIQueryItem(name: "id".urlPercentEncoding(), value: Swift.String(id).urlPercentEncoding())
+        items.append(idQueryItem)
+        return items
+    }
+}
+
+extension ListWhatsAppTemplateLibraryInput {
+
+    static func urlPathProvider(_ value: ListWhatsAppTemplateLibraryInput) -> Swift.String? {
+        return "/v1/whatsapp/template/library"
+    }
+}
+
+extension ListWhatsAppTemplateLibraryInput {
+
+    static func queryItemProvider(_ value: ListWhatsAppTemplateLibraryInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        guard let id = value.id else {
+            let message = "Creating a URL Query Item failed. id is required and must not be nil."
+            throw Smithy.ClientError.unknownError(message)
+        }
+        let idQueryItem = Smithy.URIQueryItem(name: "id".urlPercentEncoding(), value: Swift.String(id).urlPercentEncoding())
+        items.append(idQueryItem)
+        return items
+    }
+}
+
 extension PostWhatsAppMessageMediaInput {
 
     static func urlPathProvider(_ value: PostWhatsAppMessageMediaInput) -> Swift.String? {
@@ -1297,10 +3323,38 @@ extension PostWhatsAppMessageMediaInput {
     }
 }
 
+extension PublishWhatsAppFlowInput {
+
+    static func urlPathProvider(_ value: PublishWhatsAppFlowInput) -> Swift.String? {
+        return "/v1/whatsapp/flow/publish"
+    }
+}
+
 extension PutWhatsAppBusinessAccountEventDestinationsInput {
 
     static func urlPathProvider(_ value: PutWhatsAppBusinessAccountEventDestinationsInput) -> Swift.String? {
         return "/v1/whatsapp/waba/eventdestinations"
+    }
+}
+
+extension PutWhatsAppBusinessPublicKeyInput {
+
+    static func urlPathProvider(_ value: PutWhatsAppBusinessPublicKeyInput) -> Swift.String? {
+        return "/v1/whatsapp/business-public-key"
+    }
+}
+
+extension SendWhatsAppCallEventInput {
+
+    static func urlPathProvider(_ value: SendWhatsAppCallEventInput) -> Swift.String? {
+        return "/v1/whatsapp/call/event"
+    }
+}
+
+extension SendWhatsAppConversionEventInput {
+
+    static func urlPathProvider(_ value: SendWhatsAppConversionEventInput) -> Swift.String? {
+        return "/v1/whatsapp/waba/dataset/events"
     }
 }
 
@@ -1325,12 +3379,122 @@ extension UntagResourceInput {
     }
 }
 
+extension UpdateLinkedWhatsAppBusinessAccountPhoneNumberInput {
+
+    static func urlPathProvider(_ value: UpdateLinkedWhatsAppBusinessAccountPhoneNumberInput) -> Swift.String? {
+        return "/v1/whatsapp/waba/phone"
+    }
+}
+
+extension UpdateLinkedWhatsAppBusinessAccountPhoneNumberInput {
+
+    static func queryItemProvider(_ value: UpdateLinkedWhatsAppBusinessAccountPhoneNumberInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        guard let id = value.id else {
+            let message = "Creating a URL Query Item failed. id is required and must not be nil."
+            throw Smithy.ClientError.unknownError(message)
+        }
+        let idQueryItem = Smithy.URIQueryItem(name: "id".urlPercentEncoding(), value: Swift.String(id).urlPercentEncoding())
+        items.append(idQueryItem)
+        return items
+    }
+}
+
+extension UpdateWhatsAppFlowInput {
+
+    static func urlPathProvider(_ value: UpdateWhatsAppFlowInput) -> Swift.String? {
+        return "/v1/whatsapp/flow/update"
+    }
+}
+
+extension UpdateWhatsAppFlowAssetsInput {
+
+    static func urlPathProvider(_ value: UpdateWhatsAppFlowAssetsInput) -> Swift.String? {
+        return "/v1/whatsapp/flow/assets/update"
+    }
+}
+
+extension UpdateWhatsAppMessageTemplateInput {
+
+    static func urlPathProvider(_ value: UpdateWhatsAppMessageTemplateInput) -> Swift.String? {
+        return "/v1/whatsapp/template"
+    }
+}
+
 extension AssociateWhatsAppBusinessAccountInput {
 
     static func write(value: AssociateWhatsAppBusinessAccountInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["setupFinalization"].write(value.setupFinalization, with: SocialMessagingClientTypes.WhatsAppSetupFinalization.write(value:to:))
         try writer["signupCallback"].write(value.signupCallback, with: SocialMessagingClientTypes.WhatsAppSignupCallback.write(value:to:))
+    }
+}
+
+extension CreateWhatsAppDatasetInput {
+
+    static func write(value: CreateWhatsAppDatasetInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["id"].write(value.id)
+    }
+}
+
+extension CreateWhatsAppFlowInput {
+
+    static func write(value: CreateWhatsAppFlowInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["categories"].writeList(value.categories, memberWritingClosure: SmithyReadWrite.WritingClosureBox<SocialMessagingClientTypes.MetaFlowCategory>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["cloneFlowId"].write(value.cloneFlowId)
+        try writer["endpointUri"].write(value.endpointUri)
+        try writer["flowJson"].write(value.flowJson)
+        try writer["flowName"].write(value.flowName)
+        try writer["id"].write(value.id)
+        try writer["publish"].write(value.publish)
+    }
+}
+
+extension CreateWhatsAppMessageTemplateInput {
+
+    static func write(value: CreateWhatsAppMessageTemplateInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["id"].write(value.id)
+        try writer["templateDefinition"].write(value.templateDefinition)
+    }
+}
+
+extension CreateWhatsAppMessageTemplateFromLibraryInput {
+
+    static func write(value: CreateWhatsAppMessageTemplateFromLibraryInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["id"].write(value.id)
+        try writer["metaLibraryTemplate"].write(value.metaLibraryTemplate, with: SocialMessagingClientTypes.MetaLibraryTemplate.write(value:to:))
+    }
+}
+
+extension CreateWhatsAppMessageTemplateMediaInput {
+
+    static func write(value: CreateWhatsAppMessageTemplateMediaInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["id"].write(value.id)
+        try writer["sourceS3File"].write(value.sourceS3File, with: SocialMessagingClientTypes.S3File.write(value:to:))
+    }
+}
+
+extension DeprecateWhatsAppFlowInput {
+
+    static func write(value: DeprecateWhatsAppFlowInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["flowId"].write(value.flowId)
+        try writer["id"].write(value.id)
+    }
+}
+
+extension GetWhatsAppCallPermissionInput {
+
+    static func write(value: GetWhatsAppCallPermissionInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["destinationPhoneNumber"].write(value.destinationPhoneNumber)
+        try writer["endUserBsuid"].write(value.endUserBsuid)
+        try writer["originationPhoneNumberId"].write(value.originationPhoneNumberId)
     }
 }
 
@@ -1346,6 +3510,16 @@ extension GetWhatsAppMessageMediaInput {
     }
 }
 
+extension ListWhatsAppTemplateLibraryInput {
+
+    static func write(value: ListWhatsAppTemplateLibraryInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["filters"].writeMap(value.filters, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["maxResults"].write(value.maxResults)
+        try writer["nextToken"].write(value.nextToken)
+    }
+}
+
 extension PostWhatsAppMessageMediaInput {
 
     static func write(value: PostWhatsAppMessageMediaInput?, to writer: SmithyJSON.Writer) throws {
@@ -1356,11 +3530,50 @@ extension PostWhatsAppMessageMediaInput {
     }
 }
 
+extension PublishWhatsAppFlowInput {
+
+    static func write(value: PublishWhatsAppFlowInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["flowId"].write(value.flowId)
+        try writer["id"].write(value.id)
+    }
+}
+
 extension PutWhatsAppBusinessAccountEventDestinationsInput {
 
     static func write(value: PutWhatsAppBusinessAccountEventDestinationsInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["eventDestinations"].writeList(value.eventDestinations, memberWritingClosure: SocialMessagingClientTypes.WhatsAppBusinessAccountEventDestination.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["id"].write(value.id)
+    }
+}
+
+extension PutWhatsAppBusinessPublicKeyInput {
+
+    static func write(value: PutWhatsAppBusinessPublicKeyInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["businessPublicKey"].write(value.businessPublicKey)
+        try writer["kmsKeyArn"].write(value.kmsKeyArn)
+        try writer["originationPhoneNumberId"].write(value.originationPhoneNumberId)
+    }
+}
+
+extension SendWhatsAppCallEventInput {
+
+    static func write(value: SendWhatsAppCallEventInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["callEvent"].write(value.callEvent)
+        try writer["metaApiVersion"].write(value.metaApiVersion)
+        try writer["originationPhoneNumberId"].write(value.originationPhoneNumberId)
+    }
+}
+
+extension SendWhatsAppConversionEventInput {
+
+    static func write(value: SendWhatsAppConversionEventInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["datasetId"].write(value.datasetId)
+        try writer["eventData"].write(value.eventData)
         try writer["id"].write(value.id)
     }
 }
@@ -1393,6 +3606,52 @@ extension UntagResourceInput {
     }
 }
 
+extension UpdateLinkedWhatsAppBusinessAccountPhoneNumberInput {
+
+    static func write(value: UpdateLinkedWhatsAppBusinessAccountPhoneNumberInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["callSettings"].write(value.callSettings, with: SocialMessagingClientTypes.WhatsAppCallSettings.write(value:to:))
+    }
+}
+
+extension UpdateWhatsAppFlowInput {
+
+    static func write(value: UpdateWhatsAppFlowInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["categories"].writeList(value.categories, memberWritingClosure: SmithyReadWrite.WritingClosureBox<SocialMessagingClientTypes.MetaFlowCategory>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["endpointUri"].write(value.endpointUri)
+        try writer["flowId"].write(value.flowId)
+        try writer["flowName"].write(value.flowName)
+        try writer["id"].write(value.id)
+        try writer["metaAppId"].write(value.metaAppId)
+    }
+}
+
+extension UpdateWhatsAppFlowAssetsInput {
+
+    static func write(value: UpdateWhatsAppFlowAssetsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["flowId"].write(value.flowId)
+        try writer["flowJson"].write(value.flowJson)
+        try writer["id"].write(value.id)
+    }
+}
+
+extension UpdateWhatsAppMessageTemplateInput {
+
+    static func write(value: UpdateWhatsAppMessageTemplateInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ctaUrlLinkTrackingOptedOut"].write(value.ctaUrlLinkTrackingOptedOut)
+        try writer["id"].write(value.id)
+        try writer["metaTemplateId"].write(value.metaTemplateId)
+        try writer["parameterFormat"].write(value.parameterFormat)
+        try writer["templateCategory"].write(value.templateCategory)
+        try writer["templateComponents"].write(value.templateComponents)
+        try writer["templateLanguageCode"].write(value.templateLanguageCode)
+        try writer["templateName"].write(value.templateName)
+    }
+}
+
 extension AssociateWhatsAppBusinessAccountOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> AssociateWhatsAppBusinessAccountOutput {
@@ -1400,9 +3659,82 @@ extension AssociateWhatsAppBusinessAccountOutput {
         let responseReader = try SmithyJSON.Reader.from(data: data)
         let reader = responseReader
         var value = AssociateWhatsAppBusinessAccountOutput()
+        value.linkedWhatsAppBusinessAccountId = try reader["linkedWhatsAppBusinessAccountId"].readIfPresent()
         value.signupCallbackResult = try reader["signupCallbackResult"].readIfPresent(with: SocialMessagingClientTypes.WhatsAppSignupCallbackResult.read(from:))
         value.statusCode = try reader["statusCode"].readIfPresent()
         return value
+    }
+}
+
+extension CreateWhatsAppDatasetOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateWhatsAppDatasetOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateWhatsAppDatasetOutput()
+        value.datasetId = try reader["datasetId"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension CreateWhatsAppFlowOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateWhatsAppFlowOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateWhatsAppFlowOutput()
+        value.flowId = try reader["flowId"].readIfPresent()
+        value.validationErrors = try reader["validationErrors"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension CreateWhatsAppMessageTemplateOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateWhatsAppMessageTemplateOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateWhatsAppMessageTemplateOutput()
+        value.category = try reader["category"].readIfPresent()
+        value.metaTemplateId = try reader["metaTemplateId"].readIfPresent()
+        value.templateStatus = try reader["templateStatus"].readIfPresent()
+        return value
+    }
+}
+
+extension CreateWhatsAppMessageTemplateFromLibraryOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateWhatsAppMessageTemplateFromLibraryOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateWhatsAppMessageTemplateFromLibraryOutput()
+        value.category = try reader["category"].readIfPresent()
+        value.metaTemplateId = try reader["metaTemplateId"].readIfPresent()
+        value.templateStatus = try reader["templateStatus"].readIfPresent()
+        return value
+    }
+}
+
+extension CreateWhatsAppMessageTemplateMediaOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateWhatsAppMessageTemplateMediaOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateWhatsAppMessageTemplateMediaOutput()
+        value.metaHeaderHandle = try reader["metaHeaderHandle"].readIfPresent()
+        return value
+    }
+}
+
+extension DeleteWhatsAppFlowOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteWhatsAppFlowOutput {
+        return DeleteWhatsAppFlowOutput()
     }
 }
 
@@ -1415,6 +3747,20 @@ extension DeleteWhatsAppMessageMediaOutput {
         var value = DeleteWhatsAppMessageMediaOutput()
         value.success = try reader["success"].readIfPresent()
         return value
+    }
+}
+
+extension DeleteWhatsAppMessageTemplateOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteWhatsAppMessageTemplateOutput {
+        return DeleteWhatsAppMessageTemplateOutput()
+    }
+}
+
+extension DeprecateWhatsAppFlowOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeprecateWhatsAppFlowOutput {
+        return DeprecateWhatsAppFlowOutput()
     }
 }
 
@@ -1444,8 +3790,71 @@ extension GetLinkedWhatsAppBusinessAccountPhoneNumberOutput {
         let responseReader = try SmithyJSON.Reader.from(data: data)
         let reader = responseReader
         var value = GetLinkedWhatsAppBusinessAccountPhoneNumberOutput()
+        value.callSettings = try reader["callSettings"].readIfPresent(with: SocialMessagingClientTypes.WhatsAppCallSettings.read(from:))
         value.linkedWhatsAppBusinessAccountId = try reader["linkedWhatsAppBusinessAccountId"].readIfPresent()
         value.phoneNumber = try reader["phoneNumber"].readIfPresent(with: SocialMessagingClientTypes.WhatsAppPhoneNumberDetail.read(from:))
+        return value
+    }
+}
+
+extension GetWhatsAppBusinessPublicKeyOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetWhatsAppBusinessPublicKeyOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetWhatsAppBusinessPublicKeyOutput()
+        value.businessPublicKey = try reader["businessPublicKey"].readIfPresent()
+        value.businessPublicKeySignatureStatus = try reader["businessPublicKeySignatureStatus"].readIfPresent()
+        return value
+    }
+}
+
+extension GetWhatsAppCallPermissionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetWhatsAppCallPermissionOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetWhatsAppCallPermissionOutput()
+        value.actions = try reader["actions"].readListIfPresent(memberReadingClosure: SocialMessagingClientTypes.WhatsAppCallPermissionAction.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.permission = try reader["permission"].readIfPresent(with: SocialMessagingClientTypes.WhatsAppCallPermission.read(from:))
+        return value
+    }
+}
+
+extension GetWhatsAppFlowOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetWhatsAppFlowOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetWhatsAppFlowOutput()
+        value.application = try reader["application"].readIfPresent(with: SocialMessagingClientTypes.MetaFlowApplicationInfo.read(from:))
+        value.categories = try reader["categories"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<SocialMessagingClientTypes.MetaFlowCategory>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.dataApiVersion = try reader["dataApiVersion"].readIfPresent()
+        value.endpointUri = try reader["endpointUri"].readIfPresent()
+        value.flowId = try reader["flowId"].readIfPresent() ?? ""
+        value.flowName = try reader["flowName"].readIfPresent() ?? ""
+        value.flowStatus = try reader["flowStatus"].readIfPresent() ?? ""
+        value.healthStatus = try reader["healthStatus"].readIfPresent(with: SocialMessagingClientTypes.MetaFlowHealthStatus.read(from:))
+        value.jsonVersion = try reader["jsonVersion"].readIfPresent()
+        value.preview = try reader["preview"].readIfPresent(with: SocialMessagingClientTypes.MetaFlowPreviewInfo.read(from:))
+        value.validationErrors = try reader["validationErrors"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.whatsAppBusinessAccount = try reader["whatsAppBusinessAccount"].readIfPresent(with: SocialMessagingClientTypes.MetaFlowWhatsAppBusinessAccountInfo.read(from:))
+        return value
+    }
+}
+
+extension GetWhatsAppFlowPreviewOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetWhatsAppFlowPreviewOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetWhatsAppFlowPreviewOutput()
+        value.flowId = try reader["flowId"].readIfPresent() ?? ""
+        value.preview = try reader["preview"].readIfPresent(with: SocialMessagingClientTypes.MetaFlowPreviewInfo.read(from:))
         return value
     }
 }
@@ -1459,6 +3868,18 @@ extension GetWhatsAppMessageMediaOutput {
         var value = GetWhatsAppMessageMediaOutput()
         value.fileSize = try reader["fileSize"].readIfPresent()
         value.mimeType = try reader["mimeType"].readIfPresent()
+        return value
+    }
+}
+
+extension GetWhatsAppMessageTemplateOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetWhatsAppMessageTemplateOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetWhatsAppMessageTemplateOutput()
+        value.template = try reader["template"].readIfPresent()
         return value
     }
 }
@@ -1489,6 +3910,58 @@ extension ListTagsForResourceOutput {
     }
 }
 
+extension ListWhatsAppFlowAssetsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListWhatsAppFlowAssetsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListWhatsAppFlowAssetsOutput()
+        value.flowAssets = try reader["flowAssets"].readListIfPresent(memberReadingClosure: SocialMessagingClientTypes.MetaFlowAsset.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ListWhatsAppFlowsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListWhatsAppFlowsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListWhatsAppFlowsOutput()
+        value.flows = try reader["flows"].readListIfPresent(memberReadingClosure: SocialMessagingClientTypes.MetaFlowSummary.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ListWhatsAppMessageTemplatesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListWhatsAppMessageTemplatesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListWhatsAppMessageTemplatesOutput()
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        value.templates = try reader["templates"].readListIfPresent(memberReadingClosure: SocialMessagingClientTypes.TemplateSummary.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension ListWhatsAppTemplateLibraryOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListWhatsAppTemplateLibraryOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListWhatsAppTemplateLibraryOutput()
+        value.metaLibraryTemplates = try reader["metaLibraryTemplates"].readListIfPresent(memberReadingClosure: SocialMessagingClientTypes.MetaLibraryTemplateDefinition.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        return value
+    }
+}
+
 extension PostWhatsAppMessageMediaOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> PostWhatsAppMessageMediaOutput {
@@ -1501,10 +3974,48 @@ extension PostWhatsAppMessageMediaOutput {
     }
 }
 
+extension PublishWhatsAppFlowOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> PublishWhatsAppFlowOutput {
+        return PublishWhatsAppFlowOutput()
+    }
+}
+
 extension PutWhatsAppBusinessAccountEventDestinationsOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> PutWhatsAppBusinessAccountEventDestinationsOutput {
         return PutWhatsAppBusinessAccountEventDestinationsOutput()
+    }
+}
+
+extension PutWhatsAppBusinessPublicKeyOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> PutWhatsAppBusinessPublicKeyOutput {
+        return PutWhatsAppBusinessPublicKeyOutput()
+    }
+}
+
+extension SendWhatsAppCallEventOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> SendWhatsAppCallEventOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = SendWhatsAppCallEventOutput()
+        value.callId = try reader["callId"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension SendWhatsAppConversionEventOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> SendWhatsAppConversionEventOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = SendWhatsAppConversionEventOutput()
+        value.requestId = try reader["requestId"].readIfPresent() ?? ""
+        return value
     }
 }
 
@@ -1544,7 +4055,45 @@ extension UntagResourceOutput {
     }
 }
 
-func httpServiceError(baseError: AWSClientRuntime.RestJSONError) throws -> Swift.Error? {
+extension UpdateLinkedWhatsAppBusinessAccountPhoneNumberOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateLinkedWhatsAppBusinessAccountPhoneNumberOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UpdateLinkedWhatsAppBusinessAccountPhoneNumberOutput()
+        value.phoneNumberId = try reader["phoneNumberId"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension UpdateWhatsAppFlowOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateWhatsAppFlowOutput {
+        return UpdateWhatsAppFlowOutput()
+    }
+}
+
+extension UpdateWhatsAppFlowAssetsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateWhatsAppFlowAssetsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UpdateWhatsAppFlowAssetsOutput()
+        value.validationErrors = try reader["validationErrors"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension UpdateWhatsAppMessageTemplateOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateWhatsAppMessageTemplateOutput {
+        return UpdateWhatsAppMessageTemplateOutput()
+    }
+}
+
+func httpServiceError(baseError: ClientRuntime.RestJSONError) throws -> Swift.Error? {
     switch baseError.code {
         case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
         case "ValidationException": return try ValidationException.makeError(baseError: baseError)
@@ -1557,12 +4106,133 @@ enum AssociateWhatsAppBusinessAccountOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
             case "DependencyException": return try DependencyException.makeError(baseError: baseError)
             case "InvalidParametersException": return try InvalidParametersException.makeError(baseError: baseError)
+            case "LimitExceededException": return try LimitExceededException.makeError(baseError: baseError)
+            case "ThrottledRequestException": return try ThrottledRequestException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateWhatsAppDatasetOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
+        switch baseError.code {
+            case "AccessDeniedByMetaException": return try AccessDeniedByMetaException.makeError(baseError: baseError)
+            case "DependencyException": return try DependencyException.makeError(baseError: baseError)
+            case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
+            case "InvalidParametersException": return try InvalidParametersException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottledRequestException": return try ThrottledRequestException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateWhatsAppFlowOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
+        switch baseError.code {
+            case "AccessDeniedByMetaException": return try AccessDeniedByMetaException.makeError(baseError: baseError)
+            case "DependencyException": return try DependencyException.makeError(baseError: baseError)
+            case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
+            case "InvalidParametersException": return try InvalidParametersException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottledRequestException": return try ThrottledRequestException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateWhatsAppMessageTemplateOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
+        switch baseError.code {
+            case "AccessDeniedByMetaException": return try AccessDeniedByMetaException.makeError(baseError: baseError)
+            case "DependencyException": return try DependencyException.makeError(baseError: baseError)
+            case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
+            case "InvalidParametersException": return try InvalidParametersException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottledRequestException": return try ThrottledRequestException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateWhatsAppMessageTemplateFromLibraryOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
+        switch baseError.code {
+            case "AccessDeniedByMetaException": return try AccessDeniedByMetaException.makeError(baseError: baseError)
+            case "DependencyException": return try DependencyException.makeError(baseError: baseError)
+            case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
+            case "InvalidParametersException": return try InvalidParametersException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottledRequestException": return try ThrottledRequestException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateWhatsAppMessageTemplateMediaOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
+        switch baseError.code {
+            case "AccessDeniedByMetaException": return try AccessDeniedByMetaException.makeError(baseError: baseError)
+            case "DependencyException": return try DependencyException.makeError(baseError: baseError)
+            case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
+            case "InvalidParametersException": return try InvalidParametersException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottledRequestException": return try ThrottledRequestException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteWhatsAppFlowOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
+        switch baseError.code {
+            case "AccessDeniedByMetaException": return try AccessDeniedByMetaException.makeError(baseError: baseError)
+            case "DependencyException": return try DependencyException.makeError(baseError: baseError)
+            case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
+            case "InvalidParametersException": return try InvalidParametersException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ThrottledRequestException": return try ThrottledRequestException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -1574,7 +4244,47 @@ enum DeleteWhatsAppMessageMediaOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
+        switch baseError.code {
+            case "AccessDeniedByMetaException": return try AccessDeniedByMetaException.makeError(baseError: baseError)
+            case "DependencyException": return try DependencyException.makeError(baseError: baseError)
+            case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
+            case "InvalidParametersException": return try InvalidParametersException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottledRequestException": return try ThrottledRequestException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteWhatsAppMessageTemplateOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
+        switch baseError.code {
+            case "AccessDeniedByMetaException": return try AccessDeniedByMetaException.makeError(baseError: baseError)
+            case "DependencyException": return try DependencyException.makeError(baseError: baseError)
+            case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
+            case "InvalidParametersException": return try InvalidParametersException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottledRequestException": return try ThrottledRequestException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeprecateWhatsAppFlowOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
@@ -1594,7 +4304,7 @@ enum DisassociateWhatsAppBusinessAccountOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
@@ -1612,7 +4322,7 @@ enum GetLinkedWhatsAppBusinessAccountOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
@@ -1631,10 +4341,91 @@ enum GetLinkedWhatsAppBusinessAccountPhoneNumberOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
+            case "DependencyException": return try DependencyException.makeError(baseError: baseError)
+            case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
+            case "InvalidParametersException": return try InvalidParametersException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottledRequestException": return try ThrottledRequestException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetWhatsAppBusinessPublicKeyOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
+        switch baseError.code {
+            case "AccessDeniedByMetaException": return try AccessDeniedByMetaException.makeError(baseError: baseError)
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "DependencyException": return try DependencyException.makeError(baseError: baseError)
+            case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
+            case "InvalidParametersException": return try InvalidParametersException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottledRequestException": return try ThrottledRequestException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetWhatsAppCallPermissionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
+        switch baseError.code {
+            case "AccessDeniedByMetaException": return try AccessDeniedByMetaException.makeError(baseError: baseError)
+            case "DependencyException": return try DependencyException.makeError(baseError: baseError)
+            case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
+            case "InvalidParametersException": return try InvalidParametersException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottledRequestException": return try ThrottledRequestException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetWhatsAppFlowOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
+        switch baseError.code {
+            case "AccessDeniedByMetaException": return try AccessDeniedByMetaException.makeError(baseError: baseError)
+            case "DependencyException": return try DependencyException.makeError(baseError: baseError)
+            case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
+            case "InvalidParametersException": return try InvalidParametersException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottledRequestException": return try ThrottledRequestException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetWhatsAppFlowPreviewOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
+        switch baseError.code {
+            case "AccessDeniedByMetaException": return try AccessDeniedByMetaException.makeError(baseError: baseError)
             case "DependencyException": return try DependencyException.makeError(baseError: baseError)
             case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
             case "InvalidParametersException": return try InvalidParametersException.makeError(baseError: baseError)
@@ -1650,7 +4441,27 @@ enum GetWhatsAppMessageMediaOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
+        switch baseError.code {
+            case "AccessDeniedByMetaException": return try AccessDeniedByMetaException.makeError(baseError: baseError)
+            case "DependencyException": return try DependencyException.makeError(baseError: baseError)
+            case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
+            case "InvalidParametersException": return try InvalidParametersException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottledRequestException": return try ThrottledRequestException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetWhatsAppMessageTemplateOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
@@ -1670,7 +4481,7 @@ enum ListLinkedWhatsAppBusinessAccountsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
@@ -1688,7 +4499,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
@@ -1700,12 +4511,112 @@ enum ListTagsForResourceOutputError {
     }
 }
 
+enum ListWhatsAppFlowAssetsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
+        switch baseError.code {
+            case "AccessDeniedByMetaException": return try AccessDeniedByMetaException.makeError(baseError: baseError)
+            case "DependencyException": return try DependencyException.makeError(baseError: baseError)
+            case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
+            case "InvalidParametersException": return try InvalidParametersException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottledRequestException": return try ThrottledRequestException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListWhatsAppFlowsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
+        switch baseError.code {
+            case "AccessDeniedByMetaException": return try AccessDeniedByMetaException.makeError(baseError: baseError)
+            case "DependencyException": return try DependencyException.makeError(baseError: baseError)
+            case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
+            case "InvalidParametersException": return try InvalidParametersException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottledRequestException": return try ThrottledRequestException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListWhatsAppMessageTemplatesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
+        switch baseError.code {
+            case "AccessDeniedByMetaException": return try AccessDeniedByMetaException.makeError(baseError: baseError)
+            case "DependencyException": return try DependencyException.makeError(baseError: baseError)
+            case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
+            case "InvalidParametersException": return try InvalidParametersException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottledRequestException": return try ThrottledRequestException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListWhatsAppTemplateLibraryOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
+        switch baseError.code {
+            case "AccessDeniedByMetaException": return try AccessDeniedByMetaException.makeError(baseError: baseError)
+            case "DependencyException": return try DependencyException.makeError(baseError: baseError)
+            case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
+            case "InvalidParametersException": return try InvalidParametersException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottledRequestException": return try ThrottledRequestException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum PostWhatsAppMessageMediaOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
+        switch baseError.code {
+            case "AccessDeniedByMetaException": return try AccessDeniedByMetaException.makeError(baseError: baseError)
+            case "DependencyException": return try DependencyException.makeError(baseError: baseError)
+            case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
+            case "InvalidParametersException": return try InvalidParametersException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottledRequestException": return try ThrottledRequestException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum PublishWhatsAppFlowOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
@@ -1725,7 +4636,7 @@ enum PutWhatsAppBusinessAccountEventDestinationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
@@ -1737,12 +4648,74 @@ enum PutWhatsAppBusinessAccountEventDestinationsOutputError {
     }
 }
 
+enum PutWhatsAppBusinessPublicKeyOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
+        switch baseError.code {
+            case "AccessDeniedByMetaException": return try AccessDeniedByMetaException.makeError(baseError: baseError)
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "DependencyException": return try DependencyException.makeError(baseError: baseError)
+            case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
+            case "InvalidParametersException": return try InvalidParametersException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottledRequestException": return try ThrottledRequestException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum SendWhatsAppCallEventOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
+        switch baseError.code {
+            case "AccessDeniedByMetaException": return try AccessDeniedByMetaException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "DependencyException": return try DependencyException.makeError(baseError: baseError)
+            case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
+            case "InvalidParametersException": return try InvalidParametersException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottledRequestException": return try ThrottledRequestException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum SendWhatsAppConversionEventOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
+        switch baseError.code {
+            case "AccessDeniedByMetaException": return try AccessDeniedByMetaException.makeError(baseError: baseError)
+            case "DependencyException": return try DependencyException.makeError(baseError: baseError)
+            case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
+            case "InvalidParametersException": return try InvalidParametersException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottledRequestException": return try ThrottledRequestException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum SendWhatsAppMessageOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
@@ -1761,7 +4734,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
@@ -1778,7 +4751,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         if let error = try httpServiceError(baseError: baseError) { return error }
         switch baseError.code {
@@ -1790,35 +4763,89 @@ enum UntagResourceOutputError {
     }
 }
 
-extension ThrottledRequestException {
+enum UpdateLinkedWhatsAppBusinessAccountPhoneNumberOutputError {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottledRequestException {
-        let reader = baseError.errorBodyReader
-        var value = ThrottledRequestException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
+        switch baseError.code {
+            case "AccessDeniedByMetaException": return try AccessDeniedByMetaException.makeError(baseError: baseError)
+            case "DependencyException": return try DependencyException.makeError(baseError: baseError)
+            case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
+            case "InvalidParametersException": return try InvalidParametersException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottledRequestException": return try ThrottledRequestException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
     }
 }
 
-extension InvalidParametersException {
+enum UpdateWhatsAppFlowOutputError {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidParametersException {
-        let reader = baseError.errorBodyReader
-        var value = InvalidParametersException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
+        switch baseError.code {
+            case "AccessDeniedByMetaException": return try AccessDeniedByMetaException.makeError(baseError: baseError)
+            case "DependencyException": return try DependencyException.makeError(baseError: baseError)
+            case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
+            case "InvalidParametersException": return try InvalidParametersException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottledRequestException": return try ThrottledRequestException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum UpdateWhatsAppFlowAssetsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
+        switch baseError.code {
+            case "AccessDeniedByMetaException": return try AccessDeniedByMetaException.makeError(baseError: baseError)
+            case "DependencyException": return try DependencyException.makeError(baseError: baseError)
+            case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
+            case "InvalidParametersException": return try InvalidParametersException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottledRequestException": return try ThrottledRequestException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum UpdateWhatsAppMessageTemplateOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        if let error = try httpServiceError(baseError: baseError) { return error }
+        switch baseError.code {
+            case "AccessDeniedByMetaException": return try AccessDeniedByMetaException.makeError(baseError: baseError)
+            case "DependencyException": return try DependencyException.makeError(baseError: baseError)
+            case "InternalServiceException": return try InternalServiceException.makeError(baseError: baseError)
+            case "InvalidParametersException": return try InvalidParametersException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottledRequestException": return try ThrottledRequestException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
     }
 }
 
 extension DependencyException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> DependencyException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> DependencyException {
         let reader = baseError.errorBodyReader
         var value = DependencyException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -1829,11 +4856,37 @@ extension DependencyException {
     }
 }
 
-extension ResourceNotFoundException {
+extension InvalidParametersException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidParametersException {
         let reader = baseError.errorBodyReader
-        var value = ResourceNotFoundException()
+        var value = InvalidParametersException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension LimitExceededException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> LimitExceededException {
+        let reader = baseError.errorBodyReader
+        var value = LimitExceededException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ThrottledRequestException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottledRequestException {
+        let reader = baseError.errorBodyReader
+        var value = ThrottledRequestException()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -1844,7 +4897,7 @@ extension ResourceNotFoundException {
 
 extension AccessDeniedByMetaException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedByMetaException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedByMetaException {
         let reader = baseError.errorBodyReader
         var value = AccessDeniedByMetaException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -1857,7 +4910,7 @@ extension AccessDeniedByMetaException {
 
 extension InternalServiceException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServiceException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServiceException {
         let reader = baseError.errorBodyReader
         var value = InternalServiceException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -1868,9 +4921,22 @@ extension InternalServiceException {
     }
 }
 
+extension ResourceNotFoundException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+        let reader = baseError.errorBodyReader
+        var value = ResourceNotFoundException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension AccessDeniedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
         let reader = baseError.errorBodyReader
         var value = AccessDeniedException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -1881,9 +4947,22 @@ extension AccessDeniedException {
     }
 }
 
+extension ConflictException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
+        let reader = baseError.errorBodyReader
+        var value = ConflictException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ValidationException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
         let reader = baseError.errorBodyReader
         var value = ValidationException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -1894,41 +4973,43 @@ extension ValidationException {
     }
 }
 
-extension SocialMessagingClientTypes.WhatsAppSignupCallbackResult {
+extension SocialMessagingClientTypes.LibraryTemplateBodyInputs {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> SocialMessagingClientTypes.WhatsAppSignupCallbackResult {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SocialMessagingClientTypes.WhatsAppSignupCallbackResult()
-        value.associateInProgressToken = try reader["associateInProgressToken"].readIfPresent()
-        value.linkedAccountsWithIncompleteSetup = try reader["linkedAccountsWithIncompleteSetup"].readMapIfPresent(valueReadingClosure: SocialMessagingClientTypes.LinkedWhatsAppBusinessAccountIdMetaData.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
+    static func write(value: SocialMessagingClientTypes.LibraryTemplateBodyInputs?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["addContactNumber"].write(value.addContactNumber)
+        try writer["addLearnMoreLink"].write(value.addLearnMoreLink)
+        try writer["addSecurityRecommendation"].write(value.addSecurityRecommendation)
+        try writer["addTrackPackageLink"].write(value.addTrackPackageLink)
+        try writer["codeExpirationMinutes"].write(value.codeExpirationMinutes)
     }
 }
 
-extension SocialMessagingClientTypes.LinkedWhatsAppBusinessAccountIdMetaData {
+extension SocialMessagingClientTypes.LibraryTemplateButtonInput {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> SocialMessagingClientTypes.LinkedWhatsAppBusinessAccountIdMetaData {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SocialMessagingClientTypes.LinkedWhatsAppBusinessAccountIdMetaData()
-        value.accountName = try reader["accountName"].readIfPresent()
-        value.registrationStatus = try reader["registrationStatus"].readIfPresent()
-        value.unregisteredWhatsAppPhoneNumbers = try reader["unregisteredWhatsAppPhoneNumbers"].readListIfPresent(memberReadingClosure: SocialMessagingClientTypes.WhatsAppPhoneNumberDetail.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
+    static func write(value: SocialMessagingClientTypes.LibraryTemplateButtonInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["otpType"].write(value.otpType)
+        try writer["phoneNumber"].write(value.phoneNumber)
+        try writer["supportedApps"].writeList(value.supportedApps, memberWritingClosure: SmithyReadWrite.mapWritingClosure(valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
+        try writer["type"].write(value.type)
+        try writer["url"].writeMap(value.url, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["zeroTapTermsAccepted"].write(value.zeroTapTermsAccepted)
     }
 }
 
-extension SocialMessagingClientTypes.WhatsAppPhoneNumberDetail {
+extension SocialMessagingClientTypes.LibraryTemplateButtonList {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> SocialMessagingClientTypes.WhatsAppPhoneNumberDetail {
+    static func read(from reader: SmithyJSON.Reader) throws -> SocialMessagingClientTypes.LibraryTemplateButtonList {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SocialMessagingClientTypes.WhatsAppPhoneNumberDetail()
-        value.arn = try reader["arn"].readIfPresent() ?? ""
-        value.phoneNumber = try reader["phoneNumber"].readIfPresent() ?? ""
-        value.phoneNumberId = try reader["phoneNumberId"].readIfPresent() ?? ""
-        value.metaPhoneNumberId = try reader["metaPhoneNumberId"].readIfPresent() ?? ""
-        value.displayPhoneNumberName = try reader["displayPhoneNumberName"].readIfPresent() ?? ""
-        value.displayPhoneNumber = try reader["displayPhoneNumber"].readIfPresent() ?? ""
-        value.qualityRating = try reader["qualityRating"].readIfPresent() ?? ""
+        var value = SocialMessagingClientTypes.LibraryTemplateButtonList()
+        value.type = try reader["type"].readIfPresent()
+        value.text = try reader["text"].readIfPresent()
+        value.phoneNumber = try reader["phoneNumber"].readIfPresent()
+        value.url = try reader["url"].readIfPresent()
+        value.otpType = try reader["otpType"].readIfPresent()
+        value.zeroTapTermsAccepted = try reader["zeroTapTermsAccepted"].readIfPresent()
+        value.supportedApps = try reader["supportedApps"].readListIfPresent(memberReadingClosure: SmithyReadWrite.mapReadingClosure(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -1945,38 +5026,24 @@ extension SocialMessagingClientTypes.LinkedWhatsAppBusinessAccount {
         value.linkDate = try reader["linkDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.wabaName = try reader["wabaName"].readIfPresent() ?? ""
         value.eventDestinations = try reader["eventDestinations"].readListIfPresent(memberReadingClosure: SocialMessagingClientTypes.WhatsAppBusinessAccountEventDestination.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.marketingMessagesOnboardingStatus = try reader["marketingMessagesOnboardingStatus"].readIfPresent()
+        value.directSendEnforcementStatus = try reader["directSendEnforcementStatus"].readIfPresent()
+        value.directSendEnforcementStatusExpiresAt = try reader["directSendEnforcementStatusExpiresAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.datasetId = try reader["datasetId"].readIfPresent()
         value.phoneNumbers = try reader["phoneNumbers"].readListIfPresent(memberReadingClosure: SocialMessagingClientTypes.WhatsAppPhoneNumberSummary.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         return value
     }
 }
 
-extension SocialMessagingClientTypes.WhatsAppPhoneNumberSummary {
+extension SocialMessagingClientTypes.LinkedWhatsAppBusinessAccountIdMetaData {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> SocialMessagingClientTypes.WhatsAppPhoneNumberSummary {
+    static func read(from reader: SmithyJSON.Reader) throws -> SocialMessagingClientTypes.LinkedWhatsAppBusinessAccountIdMetaData {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SocialMessagingClientTypes.WhatsAppPhoneNumberSummary()
-        value.arn = try reader["arn"].readIfPresent() ?? ""
-        value.phoneNumber = try reader["phoneNumber"].readIfPresent() ?? ""
-        value.phoneNumberId = try reader["phoneNumberId"].readIfPresent() ?? ""
-        value.metaPhoneNumberId = try reader["metaPhoneNumberId"].readIfPresent() ?? ""
-        value.displayPhoneNumberName = try reader["displayPhoneNumberName"].readIfPresent() ?? ""
-        value.displayPhoneNumber = try reader["displayPhoneNumber"].readIfPresent() ?? ""
-        value.qualityRating = try reader["qualityRating"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension SocialMessagingClientTypes.WhatsAppBusinessAccountEventDestination {
-
-    static func write(value: SocialMessagingClientTypes.WhatsAppBusinessAccountEventDestination?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["eventDestinationArn"].write(value.eventDestinationArn)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> SocialMessagingClientTypes.WhatsAppBusinessAccountEventDestination {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SocialMessagingClientTypes.WhatsAppBusinessAccountEventDestination()
-        value.eventDestinationArn = try reader["eventDestinationArn"].readIfPresent() ?? ""
+        var value = SocialMessagingClientTypes.LinkedWhatsAppBusinessAccountIdMetaData()
+        value.accountName = try reader["accountName"].readIfPresent()
+        value.registrationStatus = try reader["registrationStatus"].readIfPresent()
+        value.unregisteredWhatsAppPhoneNumbers = try reader["unregisteredWhatsAppPhoneNumbers"].readListIfPresent(memberReadingClosure: SocialMessagingClientTypes.WhatsAppPhoneNumberDetail.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.wabaId = try reader["wabaId"].readIfPresent()
         return value
     }
 }
@@ -1993,7 +5060,148 @@ extension SocialMessagingClientTypes.LinkedWhatsAppBusinessAccountSummary {
         value.linkDate = try reader["linkDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         value.wabaName = try reader["wabaName"].readIfPresent() ?? ""
         value.eventDestinations = try reader["eventDestinations"].readListIfPresent(memberReadingClosure: SocialMessagingClientTypes.WhatsAppBusinessAccountEventDestination.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.marketingMessagesOnboardingStatus = try reader["marketingMessagesOnboardingStatus"].readIfPresent()
+        value.directSendEnforcementStatus = try reader["directSendEnforcementStatus"].readIfPresent()
+        value.directSendEnforcementStatusExpiresAt = try reader["directSendEnforcementStatusExpiresAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.datasetId = try reader["datasetId"].readIfPresent()
         return value
+    }
+}
+
+extension SocialMessagingClientTypes.MetaFlowApplicationInfo {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SocialMessagingClientTypes.MetaFlowApplicationInfo {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SocialMessagingClientTypes.MetaFlowApplicationInfo()
+        value.link = try reader["link"].readIfPresent()
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.id = try reader["id"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension SocialMessagingClientTypes.MetaFlowAsset {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SocialMessagingClientTypes.MetaFlowAsset {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SocialMessagingClientTypes.MetaFlowAsset()
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.assetType = try reader["assetType"].readIfPresent() ?? ""
+        value.downloadUrl = try reader["downloadUrl"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension SocialMessagingClientTypes.MetaFlowHealthEntity {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SocialMessagingClientTypes.MetaFlowHealthEntity {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SocialMessagingClientTypes.MetaFlowHealthEntity()
+        value.entityType = try reader["entityType"].readIfPresent() ?? ""
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.canSendMessage = try reader["canSendMessage"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension SocialMessagingClientTypes.MetaFlowHealthStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SocialMessagingClientTypes.MetaFlowHealthStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SocialMessagingClientTypes.MetaFlowHealthStatus()
+        value.canSendMessage = try reader["canSendMessage"].readIfPresent() ?? ""
+        value.entities = try reader["entities"].readListIfPresent(memberReadingClosure: SocialMessagingClientTypes.MetaFlowHealthEntity.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension SocialMessagingClientTypes.MetaFlowPreviewInfo {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SocialMessagingClientTypes.MetaFlowPreviewInfo {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SocialMessagingClientTypes.MetaFlowPreviewInfo()
+        value.previewUrl = try reader["previewUrl"].readIfPresent() ?? ""
+        value.expiresAt = try reader["expiresAt"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension SocialMessagingClientTypes.MetaFlowSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SocialMessagingClientTypes.MetaFlowSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SocialMessagingClientTypes.MetaFlowSummary()
+        value.flowId = try reader["flowId"].readIfPresent() ?? ""
+        value.flowName = try reader["flowName"].readIfPresent() ?? ""
+        value.flowStatus = try reader["flowStatus"].readIfPresent() ?? ""
+        value.flowCategories = try reader["flowCategories"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<SocialMessagingClientTypes.MetaFlowCategory>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.validationErrors = try reader["validationErrors"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension SocialMessagingClientTypes.MetaFlowWhatsAppBusinessAccountInfo {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SocialMessagingClientTypes.MetaFlowWhatsAppBusinessAccountInfo {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SocialMessagingClientTypes.MetaFlowWhatsAppBusinessAccountInfo()
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.currency = try reader["currency"].readIfPresent()
+        value.timezoneId = try reader["timezoneId"].readIfPresent()
+        value.messageTemplateNamespace = try reader["messageTemplateNamespace"].readIfPresent()
+        return value
+    }
+}
+
+extension SocialMessagingClientTypes.MetaLibraryTemplate {
+
+    static func write(value: SocialMessagingClientTypes.MetaLibraryTemplate?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["libraryTemplateBodyInputs"].write(value.libraryTemplateBodyInputs, with: SocialMessagingClientTypes.LibraryTemplateBodyInputs.write(value:to:))
+        try writer["libraryTemplateButtonInputs"].writeList(value.libraryTemplateButtonInputs, memberWritingClosure: SocialMessagingClientTypes.LibraryTemplateButtonInput.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["libraryTemplateName"].write(value.libraryTemplateName)
+        try writer["templateCategory"].write(value.templateCategory)
+        try writer["templateLanguage"].write(value.templateLanguage)
+        try writer["templateName"].write(value.templateName)
+    }
+}
+
+extension SocialMessagingClientTypes.MetaLibraryTemplateDefinition {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SocialMessagingClientTypes.MetaLibraryTemplateDefinition {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SocialMessagingClientTypes.MetaLibraryTemplateDefinition()
+        value.templateName = try reader["templateName"].readIfPresent()
+        value.templateLanguage = try reader["templateLanguage"].readIfPresent()
+        value.templateCategory = try reader["templateCategory"].readIfPresent()
+        value.templateTopic = try reader["templateTopic"].readIfPresent()
+        value.templateUseCase = try reader["templateUseCase"].readIfPresent()
+        value.templateIndustry = try reader["templateIndustry"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.templateHeader = try reader["templateHeader"].readIfPresent()
+        value.templateBody = try reader["templateBody"].readIfPresent()
+        value.templateButtons = try reader["templateButtons"].readListIfPresent(memberReadingClosure: SocialMessagingClientTypes.LibraryTemplateButtonList.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.templateId = try reader["templateId"].readIfPresent()
+        value.templateBodyExampleParams = try reader["templateBodyExampleParams"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension SocialMessagingClientTypes.S3File {
+
+    static func write(value: SocialMessagingClientTypes.S3File?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["bucketName"].write(value.bucketName)
+        try writer["key"].write(value.key)
+    }
+}
+
+extension SocialMessagingClientTypes.S3PresignedUrl {
+
+    static func write(value: SocialMessagingClientTypes.S3PresignedUrl?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["headers"].writeMap(value.headers, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["url"].write(value.url)
     }
 }
 
@@ -2014,32 +5222,20 @@ extension SocialMessagingClientTypes.Tag {
     }
 }
 
-extension SocialMessagingClientTypes.WhatsAppSignupCallback {
+extension SocialMessagingClientTypes.TemplateSummary {
 
-    static func write(value: SocialMessagingClientTypes.WhatsAppSignupCallback?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["accessToken"].write(value.accessToken)
-    }
-}
-
-extension SocialMessagingClientTypes.WhatsAppSetupFinalization {
-
-    static func write(value: SocialMessagingClientTypes.WhatsAppSetupFinalization?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["associateInProgressToken"].write(value.associateInProgressToken)
-        try writer["phoneNumberParent"].write(value.phoneNumberParent)
-        try writer["phoneNumbers"].writeList(value.phoneNumbers, memberWritingClosure: SocialMessagingClientTypes.WabaPhoneNumberSetupFinalization.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["waba"].write(value.waba, with: SocialMessagingClientTypes.WabaSetupFinalization.write(value:to:))
-    }
-}
-
-extension SocialMessagingClientTypes.WabaSetupFinalization {
-
-    static func write(value: SocialMessagingClientTypes.WabaSetupFinalization?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["eventDestinations"].writeList(value.eventDestinations, memberWritingClosure: SocialMessagingClientTypes.WhatsAppBusinessAccountEventDestination.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["id"].write(value.id)
-        try writer["tags"].writeList(value.tags, memberWritingClosure: SocialMessagingClientTypes.Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    static func read(from reader: SmithyJSON.Reader) throws -> SocialMessagingClientTypes.TemplateSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SocialMessagingClientTypes.TemplateSummary()
+        value.templateName = try reader["templateName"].readIfPresent()
+        value.metaTemplateId = try reader["metaTemplateId"].readIfPresent()
+        value.templateStatus = try reader["templateStatus"].readIfPresent()
+        value.templateQualityScore = try reader["templateQualityScore"].readIfPresent()
+        value.templateLanguage = try reader["templateLanguage"].readIfPresent()
+        value.templateCategory = try reader["templateCategory"].readIfPresent()
+        value.templateSource = try reader["templateSource"].readIfPresent()
+        value.correctCategory = try reader["correctCategory"].readIfPresent()
+        return value
     }
 }
 
@@ -2054,21 +5250,228 @@ extension SocialMessagingClientTypes.WabaPhoneNumberSetupFinalization {
     }
 }
 
-extension SocialMessagingClientTypes.S3PresignedUrl {
+extension SocialMessagingClientTypes.WabaSetupFinalization {
 
-    static func write(value: SocialMessagingClientTypes.S3PresignedUrl?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: SocialMessagingClientTypes.WabaSetupFinalization?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["headers"].writeMap(value.headers, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["url"].write(value.url)
+        try writer["eventDestinations"].writeList(value.eventDestinations, memberWritingClosure: SocialMessagingClientTypes.WhatsAppBusinessAccountEventDestination.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["id"].write(value.id)
+        try writer["tags"].writeList(value.tags, memberWritingClosure: SocialMessagingClientTypes.Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
 
-extension SocialMessagingClientTypes.S3File {
+extension SocialMessagingClientTypes.WhatsAppBusinessAccountEventDestination {
 
-    static func write(value: SocialMessagingClientTypes.S3File?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: SocialMessagingClientTypes.WhatsAppBusinessAccountEventDestination?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["bucketName"].write(value.bucketName)
-        try writer["key"].write(value.key)
+        try writer["eventDestinationArn"].write(value.eventDestinationArn)
+        try writer["roleArn"].write(value.roleArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SocialMessagingClientTypes.WhatsAppBusinessAccountEventDestination {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SocialMessagingClientTypes.WhatsAppBusinessAccountEventDestination()
+        value.eventDestinationArn = try reader["eventDestinationArn"].readIfPresent() ?? ""
+        value.roleArn = try reader["roleArn"].readIfPresent()
+        return value
+    }
+}
+
+extension SocialMessagingClientTypes.WhatsAppCallHours {
+
+    static func write(value: SocialMessagingClientTypes.WhatsAppCallHours?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["enabled"].write(value.enabled)
+        try writer["holidaySchedule"].writeList(value.holidaySchedule, memberWritingClosure: SocialMessagingClientTypes.WhatsAppHolidayScheduleEntry.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["timezone"].write(value.timezone)
+        try writer["weeklyOperatingHours"].writeList(value.weeklyOperatingHours, memberWritingClosure: SocialMessagingClientTypes.WhatsAppWeeklyOperatingHoursEntry.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SocialMessagingClientTypes.WhatsAppCallHours {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SocialMessagingClientTypes.WhatsAppCallHours()
+        value.enabled = try reader["enabled"].readIfPresent() ?? false
+        value.timezone = try reader["timezone"].readIfPresent() ?? ""
+        value.weeklyOperatingHours = try reader["weeklyOperatingHours"].readListIfPresent(memberReadingClosure: SocialMessagingClientTypes.WhatsAppWeeklyOperatingHoursEntry.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.holidaySchedule = try reader["holidaySchedule"].readListIfPresent(memberReadingClosure: SocialMessagingClientTypes.WhatsAppHolidayScheduleEntry.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension SocialMessagingClientTypes.WhatsAppCallPermission {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SocialMessagingClientTypes.WhatsAppCallPermission {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SocialMessagingClientTypes.WhatsAppCallPermission()
+        value.status = try reader["status"].readIfPresent() ?? ""
+        value.expirationTime = try reader["expirationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension SocialMessagingClientTypes.WhatsAppCallPermissionAction {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SocialMessagingClientTypes.WhatsAppCallPermissionAction {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SocialMessagingClientTypes.WhatsAppCallPermissionAction()
+        value.actionName = try reader["actionName"].readIfPresent() ?? ""
+        value.canPerformAction = try reader["canPerformAction"].readIfPresent() ?? false
+        value.limits = try reader["limits"].readListIfPresent(memberReadingClosure: SocialMessagingClientTypes.WhatsAppCallPermissionLimit.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension SocialMessagingClientTypes.WhatsAppCallPermissionLimit {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SocialMessagingClientTypes.WhatsAppCallPermissionLimit {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SocialMessagingClientTypes.WhatsAppCallPermissionLimit()
+        value.timePeriod = try reader["timePeriod"].readIfPresent() ?? ""
+        value.maxAllowed = try reader["maxAllowed"].readIfPresent() ?? 0
+        value.currentUsage = try reader["currentUsage"].readIfPresent() ?? 0
+        value.limitExpirationTime = try reader["limitExpirationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension SocialMessagingClientTypes.WhatsAppCallSettings {
+
+    static func write(value: SocialMessagingClientTypes.WhatsAppCallSettings?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["callEnabled"].write(value.callEnabled)
+        try writer["callHours"].write(value.callHours, with: SocialMessagingClientTypes.WhatsAppCallHours.write(value:to:))
+        try writer["callIconVisibility"].write(value.callIconVisibility)
+        try writer["callbackPermissionStatus"].write(value.callbackPermissionStatus)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SocialMessagingClientTypes.WhatsAppCallSettings {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SocialMessagingClientTypes.WhatsAppCallSettings()
+        value.callEnabled = try reader["callEnabled"].readIfPresent() ?? false
+        value.callHours = try reader["callHours"].readIfPresent(with: SocialMessagingClientTypes.WhatsAppCallHours.read(from:))
+        value.callIconVisibility = try reader["callIconVisibility"].readIfPresent()
+        value.callbackPermissionStatus = try reader["callbackPermissionStatus"].readIfPresent()
+        return value
+    }
+}
+
+extension SocialMessagingClientTypes.WhatsAppHolidayScheduleEntry {
+
+    static func write(value: SocialMessagingClientTypes.WhatsAppHolidayScheduleEntry?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["date"].write(value.date)
+        try writer["endTime"].write(value.endTime, with: SocialMessagingClientTypes.WhatsAppTimeOfDay.write(value:to:))
+        try writer["startTime"].write(value.startTime, with: SocialMessagingClientTypes.WhatsAppTimeOfDay.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SocialMessagingClientTypes.WhatsAppHolidayScheduleEntry {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SocialMessagingClientTypes.WhatsAppHolidayScheduleEntry()
+        value.date = try reader["date"].readIfPresent() ?? ""
+        value.startTime = try reader["startTime"].readIfPresent(with: SocialMessagingClientTypes.WhatsAppTimeOfDay.read(from:))
+        value.endTime = try reader["endTime"].readIfPresent(with: SocialMessagingClientTypes.WhatsAppTimeOfDay.read(from:))
+        return value
+    }
+}
+
+extension SocialMessagingClientTypes.WhatsAppPhoneNumberDetail {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SocialMessagingClientTypes.WhatsAppPhoneNumberDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SocialMessagingClientTypes.WhatsAppPhoneNumberDetail()
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.phoneNumber = try reader["phoneNumber"].readIfPresent() ?? ""
+        value.phoneNumberId = try reader["phoneNumberId"].readIfPresent() ?? ""
+        value.metaPhoneNumberId = try reader["metaPhoneNumberId"].readIfPresent() ?? ""
+        value.displayPhoneNumberName = try reader["displayPhoneNumberName"].readIfPresent() ?? ""
+        value.displayPhoneNumber = try reader["displayPhoneNumber"].readIfPresent() ?? ""
+        value.qualityRating = try reader["qualityRating"].readIfPresent() ?? ""
+        value.dataLocalizationRegion = try reader["dataLocalizationRegion"].readIfPresent()
+        return value
+    }
+}
+
+extension SocialMessagingClientTypes.WhatsAppPhoneNumberSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SocialMessagingClientTypes.WhatsAppPhoneNumberSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SocialMessagingClientTypes.WhatsAppPhoneNumberSummary()
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.phoneNumber = try reader["phoneNumber"].readIfPresent() ?? ""
+        value.phoneNumberId = try reader["phoneNumberId"].readIfPresent() ?? ""
+        value.metaPhoneNumberId = try reader["metaPhoneNumberId"].readIfPresent() ?? ""
+        value.displayPhoneNumberName = try reader["displayPhoneNumberName"].readIfPresent() ?? ""
+        value.displayPhoneNumber = try reader["displayPhoneNumber"].readIfPresent() ?? ""
+        value.qualityRating = try reader["qualityRating"].readIfPresent() ?? ""
+        value.dataLocalizationRegion = try reader["dataLocalizationRegion"].readIfPresent()
+        return value
+    }
+}
+
+extension SocialMessagingClientTypes.WhatsAppSetupFinalization {
+
+    static func write(value: SocialMessagingClientTypes.WhatsAppSetupFinalization?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["associateInProgressToken"].write(value.associateInProgressToken)
+        try writer["phoneNumberParent"].write(value.phoneNumberParent)
+        try writer["phoneNumbers"].writeList(value.phoneNumbers, memberWritingClosure: SocialMessagingClientTypes.WabaPhoneNumberSetupFinalization.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["waba"].write(value.waba, with: SocialMessagingClientTypes.WabaSetupFinalization.write(value:to:))
+    }
+}
+
+extension SocialMessagingClientTypes.WhatsAppSignupCallback {
+
+    static func write(value: SocialMessagingClientTypes.WhatsAppSignupCallback?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["accessToken"].write(value.accessToken)
+        try writer["callbackUrl"].write(value.callbackUrl)
+    }
+}
+
+extension SocialMessagingClientTypes.WhatsAppSignupCallbackResult {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SocialMessagingClientTypes.WhatsAppSignupCallbackResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SocialMessagingClientTypes.WhatsAppSignupCallbackResult()
+        value.associateInProgressToken = try reader["associateInProgressToken"].readIfPresent()
+        value.linkedAccountsWithIncompleteSetup = try reader["linkedAccountsWithIncompleteSetup"].readMapIfPresent(valueReadingClosure: SocialMessagingClientTypes.LinkedWhatsAppBusinessAccountIdMetaData.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension SocialMessagingClientTypes.WhatsAppTimeOfDay {
+
+    static func write(value: SocialMessagingClientTypes.WhatsAppTimeOfDay?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["hours"].write(value.hours)
+        try writer["minutes"].write(value.minutes)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SocialMessagingClientTypes.WhatsAppTimeOfDay {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SocialMessagingClientTypes.WhatsAppTimeOfDay()
+        value.hours = try reader["hours"].readIfPresent() ?? 0
+        value.minutes = try reader["minutes"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension SocialMessagingClientTypes.WhatsAppWeeklyOperatingHoursEntry {
+
+    static func write(value: SocialMessagingClientTypes.WhatsAppWeeklyOperatingHoursEntry?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["closeTime"].write(value.closeTime, with: SocialMessagingClientTypes.WhatsAppTimeOfDay.write(value:to:))
+        try writer["dayOfWeek"].write(value.dayOfWeek)
+        try writer["openTime"].write(value.openTime, with: SocialMessagingClientTypes.WhatsAppTimeOfDay.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> SocialMessagingClientTypes.WhatsAppWeeklyOperatingHoursEntry {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SocialMessagingClientTypes.WhatsAppWeeklyOperatingHoursEntry()
+        value.dayOfWeek = try reader["dayOfWeek"].readIfPresent() ?? .sdkUnknown("")
+        value.openTime = try reader["openTime"].readIfPresent(with: SocialMessagingClientTypes.WhatsAppTimeOfDay.read(from:))
+        value.closeTime = try reader["closeTime"].readIfPresent(with: SocialMessagingClientTypes.WhatsAppTimeOfDay.read(from:))
+        return value
     }
 }
 

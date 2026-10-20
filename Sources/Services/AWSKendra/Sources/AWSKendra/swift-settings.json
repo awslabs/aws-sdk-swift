@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.kendra#AWSKendraFrontendService",
+    "modelPath": "codegen/sdk-codegen/aws-models/kendra.json"
+}

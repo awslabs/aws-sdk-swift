@@ -21,8 +21,8 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.ReadingClosureBox
 @_spi(SmithyTimestamps) import struct SmithyTimestamps.TimestampFormatter
@@ -39,9 +39,9 @@ public struct UpdateRecommendationLifecycleOutput: Swift.Sendable {
 }
 
 /// Exception that access has been denied due to insufficient access
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -51,14 +51,13 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -172,8 +171,7 @@ extension TrustedAdvisorClientTypes {
             updateReasonCode: TrustedAdvisorClientTypes.UpdateRecommendationLifecycleStageReasonCode? = nil,
             updatedOnBehalfOf: Swift.String? = nil,
             updatedOnBehalfOfJobTitle: Swift.String? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.accountRecommendationArn = accountRecommendationArn
             self.lastUpdatedAt = lastUpdatedAt
@@ -192,9 +190,9 @@ extension TrustedAdvisorClientTypes.AccountRecommendationLifecycleSummary: Swift
 }
 
 /// Exception that the request was denied due to conflictions in state
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -204,22 +202,21 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// Exception to notify that an unexpected internal error occurred during processing of the request
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -229,22 +226,21 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// Exception to notify that requests are being throttled
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -254,22 +250,21 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { true }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// Exception that the request failed to satisfy service constraints
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -279,14 +274,13 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -305,8 +299,7 @@ extension TrustedAdvisorClientTypes {
         public init(
             arn: Swift.String? = nil,
             isExcluded: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.isExcluded = isExcluded
         }
@@ -320,8 +313,7 @@ public struct BatchUpdateRecommendationResourceExclusionInput: Swift.Sendable {
 
     public init(
         recommendationResourceExclusions: [TrustedAdvisorClientTypes.RecommendationResourceExclusion]? = nil
-    )
-    {
+    ) {
         self.recommendationResourceExclusions = recommendationResourceExclusions
     }
 }
@@ -341,8 +333,7 @@ extension TrustedAdvisorClientTypes {
             arn: Swift.String? = nil,
             errorCode: Swift.String? = nil,
             errorMessage: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.errorCode = errorCode
             self.errorMessage = errorMessage
@@ -357,8 +348,7 @@ public struct BatchUpdateRecommendationResourceExclusionOutput: Swift.Sendable {
 
     public init(
         batchUpdateRecommendationResourceExclusionErrors: [TrustedAdvisorClientTypes.UpdateRecommendationResourceExclusionError]? = nil
-    )
-    {
+    ) {
         self.batchUpdateRecommendationResourceExclusionErrors = batchUpdateRecommendationResourceExclusionErrors
     }
 }
@@ -410,6 +400,7 @@ extension TrustedAdvisorClientTypes {
         case awsConfig
         case computeOptimizer
         case costExplorer
+        case costOptimizationHub
         case lse
         case manual
         case pse
@@ -427,6 +418,7 @@ extension TrustedAdvisorClientTypes {
                 .awsConfig,
                 .computeOptimizer,
                 .costExplorer,
+                .costOptimizationHub,
                 .lse,
                 .manual,
                 .pse,
@@ -450,6 +442,7 @@ extension TrustedAdvisorClientTypes {
             case .awsConfig: return "aws_config"
             case .computeOptimizer: return "compute_optimizer"
             case .costExplorer: return "cost_explorer"
+            case .costOptimizationHub: return "cost_optimization_hub"
             case .lse: return "lse"
             case .manual: return "manual"
             case .pse: return "pse"
@@ -473,9 +466,13 @@ extension TrustedAdvisorClientTypes {
         /// The ARN of the AWS Trusted Advisor Check
         /// This member is required.
         public var arn: Swift.String?
+        /// The AWS resource types that this check evaluates (for example, AWS::EC2::Instance).
+        public var awsResourceTypes: [Swift.String]?
         /// The AWS Services that the Check applies to
         /// This member is required.
         public var awsServices: [Swift.String]?
+        /// The granularity level at which the check operates: resource, account, or account_region.
+        public var checkGranularity: Swift.String?
         /// A description of what the AWS Trusted Advisor Check is monitoring
         /// This member is required.
         public var description: Swift.String?
@@ -491,28 +488,39 @@ extension TrustedAdvisorClientTypes {
         /// The Recommendation pillars that the AWS Trusted Advisor Check falls under
         /// This member is required.
         public var pillars: [TrustedAdvisorClientTypes.RecommendationPillar]?
+        /// The recommendation identifier associated with the check.
+        public var recommendationId: Swift.String?
+        /// Indicates whether this check is supported by the ListRecommendationsForResource API.
+        public var resourceArnQueryable: Swift.Bool
         /// The source of the Recommendation
         /// This member is required.
         public var source: TrustedAdvisorClientTypes.RecommendationSource?
 
         public init(
             arn: Swift.String? = nil,
+            awsResourceTypes: [Swift.String]? = [],
             awsServices: [Swift.String]? = nil,
+            checkGranularity: Swift.String? = nil,
             description: Swift.String? = nil,
             id: Swift.String? = nil,
             metadata: [Swift.String: Swift.String]? = nil,
             name: Swift.String? = nil,
             pillars: [TrustedAdvisorClientTypes.RecommendationPillar]? = nil,
+            recommendationId: Swift.String? = nil,
+            resourceArnQueryable: Swift.Bool = false,
             source: TrustedAdvisorClientTypes.RecommendationSource? = nil
-        )
-        {
+        ) {
             self.arn = arn
+            self.awsResourceTypes = awsResourceTypes
             self.awsServices = awsServices
+            self.checkGranularity = checkGranularity
             self.description = description
             self.id = id
             self.metadata = metadata
             self.name = name
             self.pillars = pillars
+            self.recommendationId = recommendationId
+            self.resourceArnQueryable = resourceArnQueryable
             self.source = source
         }
     }
@@ -548,9 +556,9 @@ extension TrustedAdvisorClientTypes {
 }
 
 /// Exception that the requested resource has not been found
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -560,14 +568,13 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -579,8 +586,7 @@ public struct GetOrganizationRecommendationInput: Swift.Sendable {
 
     public init(
         organizationRecommendationIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.organizationRecommendationIdentifier = organizationRecommendationIdentifier
     }
 }
@@ -599,8 +605,7 @@ extension TrustedAdvisorClientTypes {
         public init(
             estimatedMonthlySavings: Swift.Double? = nil,
             estimatedPercentMonthlySavings: Swift.Double? = nil
-        )
-        {
+        ) {
             self.estimatedMonthlySavings = estimatedMonthlySavings
             self.estimatedPercentMonthlySavings = estimatedPercentMonthlySavings
         }
@@ -616,8 +621,7 @@ extension TrustedAdvisorClientTypes {
 
         public init(
             costOptimizing: TrustedAdvisorClientTypes.RecommendationCostOptimizingAggregates? = nil
-        )
-        {
+        ) {
             self.costOptimizing = costOptimizing
         }
     }
@@ -630,6 +634,8 @@ extension TrustedAdvisorClientTypes {
         /// The number of AWS resources that were flagged to have errors according to the Trusted Advisor check
         /// This member is required.
         public var errorCount: Swift.Int?
+        /// The number of AWS resources belonging to this Trusted Advisor check that were excluded by the customer
+        public var excludedCount: Swift.Int?
         /// The number of AWS resources that were flagged to be OK according to the Trusted Advisor check
         /// This member is required.
         public var okCount: Swift.Int?
@@ -639,11 +645,12 @@ extension TrustedAdvisorClientTypes {
 
         public init(
             errorCount: Swift.Int? = nil,
+            excludedCount: Swift.Int? = nil,
             okCount: Swift.Int? = nil,
             warningCount: Swift.Int? = nil
-        )
-        {
+        ) {
             self.errorCount = errorCount
+            self.excludedCount = excludedCount
             self.okCount = okCount
             self.warningCount = warningCount
         }
@@ -789,8 +796,7 @@ extension TrustedAdvisorClientTypes {
             updateReasonCode: TrustedAdvisorClientTypes.UpdateRecommendationLifecycleStageReasonCode? = nil,
             updatedOnBehalfOf: Swift.String? = nil,
             updatedOnBehalfOfJobTitle: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.awsServices = awsServices
             self.checkArn = checkArn
@@ -827,144 +833,8 @@ public struct GetOrganizationRecommendationOutput: Swift.Sendable {
 
     public init(
         organizationRecommendation: TrustedAdvisorClientTypes.OrganizationRecommendation? = nil
-    )
-    {
+    ) {
         self.organizationRecommendation = organizationRecommendation
-    }
-}
-
-public struct GetRecommendationInput: Swift.Sendable {
-    /// The Recommendation identifier
-    /// This member is required.
-    public var recommendationIdentifier: Swift.String?
-
-    public init(
-        recommendationIdentifier: Swift.String? = nil
-    )
-    {
-        self.recommendationIdentifier = recommendationIdentifier
-    }
-}
-
-extension TrustedAdvisorClientTypes {
-
-    /// A Recommendation for an Account
-    public struct Recommendation: Swift.Sendable {
-        /// The ARN of the Recommendation
-        /// This member is required.
-        public var arn: Swift.String?
-        /// The AWS Services that the Recommendation applies to
-        public var awsServices: [Swift.String]?
-        /// The AWS Trusted Advisor Check ARN that relates to the Recommendation
-        public var checkArn: Swift.String?
-        /// When the Recommendation was created, if created by AWS Trusted Advisor Priority
-        public var createdAt: Foundation.Date?
-        /// The creator, if created by AWS Trusted Advisor Priority
-        public var createdBy: Swift.String?
-        /// A description for AWS Trusted Advisor recommendations
-        /// This member is required.
-        public var description: Swift.String?
-        /// The ID which identifies where the Recommendation was produced
-        /// This member is required.
-        public var id: Swift.String?
-        /// When the Recommendation was last updated
-        public var lastUpdatedAt: Foundation.Date?
-        /// The lifecycle stage from AWS Trusted Advisor Priority
-        public var lifecycleStage: TrustedAdvisorClientTypes.RecommendationLifecycleStage?
-        /// The name of the AWS Trusted Advisor Recommendation
-        /// This member is required.
-        public var name: Swift.String?
-        /// The pillar aggregations for cost savings
-        public var pillarSpecificAggregates: TrustedAdvisorClientTypes.RecommendationPillarSpecificAggregates?
-        /// The Pillars that the Recommendation is optimizing
-        /// This member is required.
-        public var pillars: [TrustedAdvisorClientTypes.RecommendationPillar]?
-        /// When the Recommendation was resolved
-        public var resolvedAt: Foundation.Date?
-        /// An aggregation of all resources
-        /// This member is required.
-        public var resourcesAggregates: TrustedAdvisorClientTypes.RecommendationResourcesAggregates?
-        /// The source of the Recommendation
-        /// This member is required.
-        public var source: TrustedAdvisorClientTypes.RecommendationSource?
-        /// The status of the Recommendation
-        /// This member is required.
-        public var status: TrustedAdvisorClientTypes.RecommendationStatus?
-        /// Whether the Recommendation was automated or generated by AWS Trusted Advisor Priority
-        /// This member is required.
-        public var type: TrustedAdvisorClientTypes.RecommendationType?
-        /// Reason for the lifecycle stage change
-        public var updateReason: Swift.String?
-        /// Reason code for the lifecycle state change
-        public var updateReasonCode: TrustedAdvisorClientTypes.UpdateRecommendationLifecycleStageReasonCode?
-        /// The person on whose behalf a Technical Account Manager (TAM) updated the recommendation. This information is only available when a Technical Account Manager takes an action on a recommendation managed by AWS Trusted Advisor Priority
-        public var updatedOnBehalfOf: Swift.String?
-        /// The job title of the person on whose behalf a Technical Account Manager (TAM) updated the recommendation. This information is only available when a Technical Account Manager takes an action on a recommendation managed by AWS Trusted Advisor Priority
-        public var updatedOnBehalfOfJobTitle: Swift.String?
-
-        public init(
-            arn: Swift.String? = nil,
-            awsServices: [Swift.String]? = nil,
-            checkArn: Swift.String? = nil,
-            createdAt: Foundation.Date? = nil,
-            createdBy: Swift.String? = nil,
-            description: Swift.String? = nil,
-            id: Swift.String? = nil,
-            lastUpdatedAt: Foundation.Date? = nil,
-            lifecycleStage: TrustedAdvisorClientTypes.RecommendationLifecycleStage? = nil,
-            name: Swift.String? = nil,
-            pillarSpecificAggregates: TrustedAdvisorClientTypes.RecommendationPillarSpecificAggregates? = nil,
-            pillars: [TrustedAdvisorClientTypes.RecommendationPillar]? = nil,
-            resolvedAt: Foundation.Date? = nil,
-            resourcesAggregates: TrustedAdvisorClientTypes.RecommendationResourcesAggregates? = nil,
-            source: TrustedAdvisorClientTypes.RecommendationSource? = nil,
-            status: TrustedAdvisorClientTypes.RecommendationStatus? = nil,
-            type: TrustedAdvisorClientTypes.RecommendationType? = nil,
-            updateReason: Swift.String? = nil,
-            updateReasonCode: TrustedAdvisorClientTypes.UpdateRecommendationLifecycleStageReasonCode? = nil,
-            updatedOnBehalfOf: Swift.String? = nil,
-            updatedOnBehalfOfJobTitle: Swift.String? = nil
-        )
-        {
-            self.arn = arn
-            self.awsServices = awsServices
-            self.checkArn = checkArn
-            self.createdAt = createdAt
-            self.createdBy = createdBy
-            self.description = description
-            self.id = id
-            self.lastUpdatedAt = lastUpdatedAt
-            self.lifecycleStage = lifecycleStage
-            self.name = name
-            self.pillarSpecificAggregates = pillarSpecificAggregates
-            self.pillars = pillars
-            self.resolvedAt = resolvedAt
-            self.resourcesAggregates = resourcesAggregates
-            self.source = source
-            self.status = status
-            self.type = type
-            self.updateReason = updateReason
-            self.updateReasonCode = updateReasonCode
-            self.updatedOnBehalfOf = updatedOnBehalfOf
-            self.updatedOnBehalfOfJobTitle = updatedOnBehalfOfJobTitle
-        }
-    }
-}
-
-extension TrustedAdvisorClientTypes.Recommendation: Swift.CustomDebugStringConvertible {
-    public var debugDescription: Swift.String {
-        "Recommendation(arn: \(Swift.String(describing: arn)), awsServices: \(Swift.String(describing: awsServices)), checkArn: \(Swift.String(describing: checkArn)), createdAt: \(Swift.String(describing: createdAt)), createdBy: \(Swift.String(describing: createdBy)), description: \(Swift.String(describing: description)), id: \(Swift.String(describing: id)), lastUpdatedAt: \(Swift.String(describing: lastUpdatedAt)), lifecycleStage: \(Swift.String(describing: lifecycleStage)), name: \(Swift.String(describing: name)), pillarSpecificAggregates: \(Swift.String(describing: pillarSpecificAggregates)), pillars: \(Swift.String(describing: pillars)), resolvedAt: \(Swift.String(describing: resolvedAt)), resourcesAggregates: \(Swift.String(describing: resourcesAggregates)), source: \(Swift.String(describing: source)), status: \(Swift.String(describing: status)), type: \(Swift.String(describing: type)), updateReasonCode: \(Swift.String(describing: updateReasonCode)), updatedOnBehalfOf: \(Swift.String(describing: updatedOnBehalfOf)), updatedOnBehalfOfJobTitle: \(Swift.String(describing: updatedOnBehalfOfJobTitle)), updateReason: \"CONTENT_REDACTED\")"}
-}
-
-public struct GetRecommendationOutput: Swift.Sendable {
-    /// The Recommendation
-    public var recommendation: TrustedAdvisorClientTypes.Recommendation?
-
-    public init(
-        recommendation: TrustedAdvisorClientTypes.Recommendation? = nil
-    )
-    {
-        self.recommendation = recommendation
     }
 }
 
@@ -1024,6 +894,172 @@ extension TrustedAdvisorClientTypes {
     }
 }
 
+public struct GetRecommendationInput: Swift.Sendable {
+    /// The ISO 639-1 code for the language that you want your recommendations to appear in.
+    public var language: TrustedAdvisorClientTypes.RecommendationLanguage?
+    /// The Recommendation identifier
+    /// This member is required.
+    public var recommendationIdentifier: Swift.String?
+
+    public init(
+        language: TrustedAdvisorClientTypes.RecommendationLanguage? = nil,
+        recommendationIdentifier: Swift.String? = nil
+    ) {
+        self.language = language
+        self.recommendationIdentifier = recommendationIdentifier
+    }
+}
+
+extension TrustedAdvisorClientTypes {
+
+    public enum StatusReason: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case noDataOk
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [StatusReason] {
+            return [
+                .noDataOk
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .noDataOk: return "no_data_ok"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension TrustedAdvisorClientTypes {
+
+    /// A Recommendation for an Account
+    public struct Recommendation: Swift.Sendable {
+        /// The ARN of the Recommendation
+        /// This member is required.
+        public var arn: Swift.String?
+        /// The AWS Services that the Recommendation applies to
+        public var awsServices: [Swift.String]?
+        /// The AWS Trusted Advisor Check ARN that relates to the Recommendation
+        public var checkArn: Swift.String?
+        /// When the Recommendation was created, if created by AWS Trusted Advisor Priority
+        public var createdAt: Foundation.Date?
+        /// The creator, if created by AWS Trusted Advisor Priority
+        public var createdBy: Swift.String?
+        /// A description for AWS Trusted Advisor recommendations
+        /// This member is required.
+        public var description: Swift.String?
+        /// The ID which identifies where the Recommendation was produced
+        /// This member is required.
+        public var id: Swift.String?
+        /// When the Recommendation was last updated
+        public var lastUpdatedAt: Foundation.Date?
+        /// The lifecycle stage from AWS Trusted Advisor Priority
+        public var lifecycleStage: TrustedAdvisorClientTypes.RecommendationLifecycleStage?
+        /// The name of the AWS Trusted Advisor Recommendation
+        /// This member is required.
+        public var name: Swift.String?
+        /// The pillar aggregations for cost savings
+        public var pillarSpecificAggregates: TrustedAdvisorClientTypes.RecommendationPillarSpecificAggregates?
+        /// The Pillars that the Recommendation is optimizing
+        /// This member is required.
+        public var pillars: [TrustedAdvisorClientTypes.RecommendationPillar]?
+        /// When the Recommendation was resolved
+        public var resolvedAt: Foundation.Date?
+        /// An aggregation of all resources
+        /// This member is required.
+        public var resourcesAggregates: TrustedAdvisorClientTypes.RecommendationResourcesAggregates?
+        /// The source of the Recommendation
+        /// This member is required.
+        public var source: TrustedAdvisorClientTypes.RecommendationSource?
+        /// The status of the Recommendation
+        /// This member is required.
+        public var status: TrustedAdvisorClientTypes.RecommendationStatus?
+        /// This attribute provides additional details about potential discrepancies in check status determination.
+        public var statusReason: TrustedAdvisorClientTypes.StatusReason?
+        /// Whether the Recommendation was automated or generated by AWS Trusted Advisor Priority
+        /// This member is required.
+        public var type: TrustedAdvisorClientTypes.RecommendationType?
+        /// Reason for the lifecycle stage change
+        public var updateReason: Swift.String?
+        /// Reason code for the lifecycle state change
+        public var updateReasonCode: TrustedAdvisorClientTypes.UpdateRecommendationLifecycleStageReasonCode?
+        /// The person on whose behalf a Technical Account Manager (TAM) updated the recommendation. This information is only available when a Technical Account Manager takes an action on a recommendation managed by AWS Trusted Advisor Priority
+        public var updatedOnBehalfOf: Swift.String?
+        /// The job title of the person on whose behalf a Technical Account Manager (TAM) updated the recommendation. This information is only available when a Technical Account Manager takes an action on a recommendation managed by AWS Trusted Advisor Priority
+        public var updatedOnBehalfOfJobTitle: Swift.String?
+
+        public init(
+            arn: Swift.String? = nil,
+            awsServices: [Swift.String]? = nil,
+            checkArn: Swift.String? = nil,
+            createdAt: Foundation.Date? = nil,
+            createdBy: Swift.String? = nil,
+            description: Swift.String? = nil,
+            id: Swift.String? = nil,
+            lastUpdatedAt: Foundation.Date? = nil,
+            lifecycleStage: TrustedAdvisorClientTypes.RecommendationLifecycleStage? = nil,
+            name: Swift.String? = nil,
+            pillarSpecificAggregates: TrustedAdvisorClientTypes.RecommendationPillarSpecificAggregates? = nil,
+            pillars: [TrustedAdvisorClientTypes.RecommendationPillar]? = nil,
+            resolvedAt: Foundation.Date? = nil,
+            resourcesAggregates: TrustedAdvisorClientTypes.RecommendationResourcesAggregates? = nil,
+            source: TrustedAdvisorClientTypes.RecommendationSource? = nil,
+            status: TrustedAdvisorClientTypes.RecommendationStatus? = nil,
+            statusReason: TrustedAdvisorClientTypes.StatusReason? = nil,
+            type: TrustedAdvisorClientTypes.RecommendationType? = nil,
+            updateReason: Swift.String? = nil,
+            updateReasonCode: TrustedAdvisorClientTypes.UpdateRecommendationLifecycleStageReasonCode? = nil,
+            updatedOnBehalfOf: Swift.String? = nil,
+            updatedOnBehalfOfJobTitle: Swift.String? = nil
+        ) {
+            self.arn = arn
+            self.awsServices = awsServices
+            self.checkArn = checkArn
+            self.createdAt = createdAt
+            self.createdBy = createdBy
+            self.description = description
+            self.id = id
+            self.lastUpdatedAt = lastUpdatedAt
+            self.lifecycleStage = lifecycleStage
+            self.name = name
+            self.pillarSpecificAggregates = pillarSpecificAggregates
+            self.pillars = pillars
+            self.resolvedAt = resolvedAt
+            self.resourcesAggregates = resourcesAggregates
+            self.source = source
+            self.status = status
+            self.statusReason = statusReason
+            self.type = type
+            self.updateReason = updateReason
+            self.updateReasonCode = updateReasonCode
+            self.updatedOnBehalfOf = updatedOnBehalfOf
+            self.updatedOnBehalfOfJobTitle = updatedOnBehalfOfJobTitle
+        }
+    }
+}
+
+extension TrustedAdvisorClientTypes.Recommendation: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "Recommendation(arn: \(Swift.String(describing: arn)), awsServices: \(Swift.String(describing: awsServices)), checkArn: \(Swift.String(describing: checkArn)), createdAt: \(Swift.String(describing: createdAt)), createdBy: \(Swift.String(describing: createdBy)), description: \(Swift.String(describing: description)), id: \(Swift.String(describing: id)), lastUpdatedAt: \(Swift.String(describing: lastUpdatedAt)), lifecycleStage: \(Swift.String(describing: lifecycleStage)), name: \(Swift.String(describing: name)), pillarSpecificAggregates: \(Swift.String(describing: pillarSpecificAggregates)), pillars: \(Swift.String(describing: pillars)), resolvedAt: \(Swift.String(describing: resolvedAt)), resourcesAggregates: \(Swift.String(describing: resourcesAggregates)), source: \(Swift.String(describing: source)), status: \(Swift.String(describing: status)), statusReason: \(Swift.String(describing: statusReason)), type: \(Swift.String(describing: type)), updateReasonCode: \(Swift.String(describing: updateReasonCode)), updatedOnBehalfOf: \(Swift.String(describing: updatedOnBehalfOf)), updatedOnBehalfOfJobTitle: \(Swift.String(describing: updatedOnBehalfOfJobTitle)), updateReason: \"CONTENT_REDACTED\")"}
+}
+
+public struct GetRecommendationOutput: Swift.Sendable {
+    /// The Recommendation
+    public var recommendation: TrustedAdvisorClientTypes.Recommendation?
+
+    public init(
+        recommendation: TrustedAdvisorClientTypes.Recommendation? = nil
+    ) {
+        self.recommendation = recommendation
+    }
+}
+
 public struct ListChecksInput: Swift.Sendable {
     /// The aws service associated with the check
     public var awsService: Swift.String?
@@ -1045,8 +1081,7 @@ public struct ListChecksInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         pillar: TrustedAdvisorClientTypes.RecommendationPillar? = nil,
         source: TrustedAdvisorClientTypes.RecommendationSource? = nil
-    )
-    {
+    ) {
         self.awsService = awsService
         self.language = language
         self.maxResults = maxResults
@@ -1066,8 +1101,7 @@ public struct ListChecksOutput: Swift.Sendable {
     public init(
         checkSummaries: [TrustedAdvisorClientTypes.CheckSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.checkSummaries = checkSummaries
         self.nextToken = nextToken
     }
@@ -1089,8 +1123,7 @@ public struct ListOrganizationRecommendationAccountsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         organizationRecommendationIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.affectedAccountId = affectedAccountId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -1108,8 +1141,7 @@ public struct ListOrganizationRecommendationAccountsOutput: Swift.Sendable {
     public init(
         accountRecommendationLifecycleSummaries: [TrustedAdvisorClientTypes.AccountRecommendationLifecycleSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountRecommendationLifecycleSummaries = accountRecommendationLifecycleSummaries
         self.nextToken = nextToken
     }
@@ -1172,8 +1204,7 @@ public struct ListOrganizationRecommendationResourcesInput: Swift.Sendable {
         organizationRecommendationIdentifier: Swift.String? = nil,
         regionCode: Swift.String? = nil,
         status: TrustedAdvisorClientTypes.ResourceStatus? = nil
-    )
-    {
+    ) {
         self.affectedAccountId = affectedAccountId
         self.exclusionStatus = exclusionStatus
         self.maxResults = maxResults
@@ -1193,7 +1224,7 @@ extension TrustedAdvisorClientTypes {
         /// The ARN of the Recommendation Resource
         /// This member is required.
         public var arn: Swift.String?
-        /// The AWS resource identifier
+        /// The AWS resource identifier. There are certain checks that generate recommendation resources without an awsResourceId.
         /// This member is required.
         public var awsResourceId: Swift.String?
         /// The exclusion status of the Recommendation Resource
@@ -1228,8 +1259,7 @@ extension TrustedAdvisorClientTypes {
             recommendationArn: Swift.String? = nil,
             regionCode: Swift.String? = nil,
             status: TrustedAdvisorClientTypes.ResourceStatus? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.arn = arn
             self.awsResourceId = awsResourceId
@@ -1254,8 +1284,7 @@ public struct ListOrganizationRecommendationResourcesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         organizationRecommendationResourceSummaries: [TrustedAdvisorClientTypes.OrganizationRecommendationResourceSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.organizationRecommendationResourceSummaries = organizationRecommendationResourceSummaries
     }
@@ -1294,8 +1323,7 @@ public struct ListOrganizationRecommendationsInput: Swift.Sendable {
         source: TrustedAdvisorClientTypes.RecommendationSource? = nil,
         status: TrustedAdvisorClientTypes.RecommendationStatus? = nil,
         type: TrustedAdvisorClientTypes.RecommendationType? = nil
-    )
-    {
+    ) {
         self.afterLastUpdatedAt = afterLastUpdatedAt
         self.awsService = awsService
         self.beforeLastUpdatedAt = beforeLastUpdatedAt
@@ -1365,8 +1393,7 @@ extension TrustedAdvisorClientTypes {
             source: TrustedAdvisorClientTypes.RecommendationSource? = nil,
             status: TrustedAdvisorClientTypes.RecommendationStatus? = nil,
             type: TrustedAdvisorClientTypes.RecommendationType? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.awsServices = awsServices
             self.checkArn = checkArn
@@ -1395,8 +1422,7 @@ public struct ListOrganizationRecommendationsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         organizationRecommendationSummaries: [TrustedAdvisorClientTypes.OrganizationRecommendationSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.organizationRecommendationSummaries = organizationRecommendationSummaries
     }
@@ -1405,6 +1431,8 @@ public struct ListOrganizationRecommendationsOutput: Swift.Sendable {
 public struct ListRecommendationResourcesInput: Swift.Sendable {
     /// The exclusion status of the resource
     public var exclusionStatus: TrustedAdvisorClientTypes.ExclusionStatus?
+    /// The ISO 639-1 code for the language that you want your recommendations to appear in.
+    public var language: TrustedAdvisorClientTypes.RecommendationLanguage?
     /// The maximum number of results to return per page.
     public var maxResults: Swift.Int?
     /// The token for the next set of results. Use the value returned in the previous response in the next request to retrieve the next set of results.
@@ -1419,14 +1447,15 @@ public struct ListRecommendationResourcesInput: Swift.Sendable {
 
     public init(
         exclusionStatus: TrustedAdvisorClientTypes.ExclusionStatus? = nil,
+        language: TrustedAdvisorClientTypes.RecommendationLanguage? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         recommendationIdentifier: Swift.String? = nil,
         regionCode: Swift.String? = nil,
         status: TrustedAdvisorClientTypes.ResourceStatus? = nil
-    )
-    {
+    ) {
         self.exclusionStatus = exclusionStatus
+        self.language = language
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.recommendationIdentifier = recommendationIdentifier
@@ -1442,7 +1471,7 @@ extension TrustedAdvisorClientTypes {
         /// The ARN of the Recommendation Resource
         /// This member is required.
         public var arn: Swift.String?
-        /// The AWS resource identifier
+        /// The AWS resource identifier. There are certain checks that generate recommendation resources without an awsResourceId.
         /// This member is required.
         public var awsResourceId: Swift.String?
         /// The exclusion status of the Recommendation Resource
@@ -1476,8 +1505,7 @@ extension TrustedAdvisorClientTypes {
             recommendationArn: Swift.String? = nil,
             regionCode: Swift.String? = nil,
             status: TrustedAdvisorClientTypes.ResourceStatus? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.awsResourceId = awsResourceId
             self.exclusionStatus = exclusionStatus
@@ -1501,8 +1529,7 @@ public struct ListRecommendationResourcesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         recommendationResourceSummaries: [TrustedAdvisorClientTypes.RecommendationResourceSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.recommendationResourceSummaries = recommendationResourceSummaries
     }
@@ -1517,6 +1544,8 @@ public struct ListRecommendationsInput: Swift.Sendable {
     public var beforeLastUpdatedAt: Foundation.Date?
     /// The check identifier of the Recommendation
     public var checkIdentifier: Swift.String?
+    /// The ISO 639-1 code for the language that you want your recommendations to appear in.
+    public var language: TrustedAdvisorClientTypes.RecommendationLanguage?
     /// The maximum number of results to return per page.
     public var maxResults: Swift.Int?
     /// The token for the next set of results. Use the value returned in the previous response in the next request to retrieve the next set of results.
@@ -1535,18 +1564,19 @@ public struct ListRecommendationsInput: Swift.Sendable {
         awsService: Swift.String? = nil,
         beforeLastUpdatedAt: Foundation.Date? = nil,
         checkIdentifier: Swift.String? = nil,
+        language: TrustedAdvisorClientTypes.RecommendationLanguage? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         pillar: TrustedAdvisorClientTypes.RecommendationPillar? = nil,
         source: TrustedAdvisorClientTypes.RecommendationSource? = nil,
         status: TrustedAdvisorClientTypes.RecommendationStatus? = nil,
         type: TrustedAdvisorClientTypes.RecommendationType? = nil
-    )
-    {
+    ) {
         self.afterLastUpdatedAt = afterLastUpdatedAt
         self.awsService = awsService
         self.beforeLastUpdatedAt = beforeLastUpdatedAt
         self.checkIdentifier = checkIdentifier
+        self.language = language
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.pillar = pillar
@@ -1593,6 +1623,8 @@ extension TrustedAdvisorClientTypes {
         /// The status of the Recommendation
         /// This member is required.
         public var status: TrustedAdvisorClientTypes.RecommendationStatus?
+        /// This attribute provides additional details about potential discrepancies in check status determination.
+        public var statusReason: TrustedAdvisorClientTypes.StatusReason?
         /// Whether the Recommendation was automated or generated by AWS Trusted Advisor Priority
         /// This member is required.
         public var type: TrustedAdvisorClientTypes.RecommendationType?
@@ -1611,9 +1643,9 @@ extension TrustedAdvisorClientTypes {
             resourcesAggregates: TrustedAdvisorClientTypes.RecommendationResourcesAggregates? = nil,
             source: TrustedAdvisorClientTypes.RecommendationSource? = nil,
             status: TrustedAdvisorClientTypes.RecommendationStatus? = nil,
+            statusReason: TrustedAdvisorClientTypes.StatusReason? = nil,
             type: TrustedAdvisorClientTypes.RecommendationType? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.awsServices = awsServices
             self.checkArn = checkArn
@@ -1627,6 +1659,7 @@ extension TrustedAdvisorClientTypes {
             self.resourcesAggregates = resourcesAggregates
             self.source = source
             self.status = status
+            self.statusReason = statusReason
             self.type = type
         }
     }
@@ -1642,10 +1675,112 @@ public struct ListRecommendationsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         recommendationSummaries: [TrustedAdvisorClientTypes.RecommendationSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.recommendationSummaries = recommendationSummaries
+    }
+}
+
+public struct ListRecommendationsForResourceInput: Swift.Sendable {
+    /// The ARN of the AWS resource to query recommendations for
+    /// This member is required.
+    public var awsResourceArn: Swift.String?
+    /// The AWS Trusted Advisor Check ARN that relates to the Recommendation
+    public var checkArn: Swift.String?
+    /// The ISO 639-1 code for the language that you want your recommendations to appear in.
+    public var language: TrustedAdvisorClientTypes.RecommendationLanguage?
+    /// The maximum number of results to return per page
+    public var maxResults: Swift.Int?
+    /// The token for the next set of results. Use the value returned in the previous response in the next request to retrieve the next set of results.
+    public var nextToken: Swift.String?
+    /// The pillar that the recommendation belongs to
+    public var pillar: TrustedAdvisorClientTypes.RecommendationPillar?
+    /// The current status of the Recommendation Resource
+    public var status: TrustedAdvisorClientTypes.ResourceStatus?
+
+    public init(
+        awsResourceArn: Swift.String? = nil,
+        checkArn: Swift.String? = nil,
+        language: TrustedAdvisorClientTypes.RecommendationLanguage? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        pillar: TrustedAdvisorClientTypes.RecommendationPillar? = nil,
+        status: TrustedAdvisorClientTypes.ResourceStatus? = nil
+    ) {
+        self.awsResourceArn = awsResourceArn
+        self.checkArn = checkArn
+        self.language = language
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.pillar = pillar
+        self.status = status
+    }
+}
+
+extension TrustedAdvisorClientTypes {
+
+    /// Summary of a Recommendation for a specific AWS Resource
+    public struct RecommendationForResourceSummary: Swift.Sendable {
+        /// The AWS Resource ARN
+        /// This member is required.
+        public var awsResourceArn: Swift.String?
+        /// The Check ARN
+        /// This member is required.
+        public var checkArn: Swift.String?
+        /// The exclusion status of the recommendation
+        /// This member is required.
+        public var exclusionStatus: TrustedAdvisorClientTypes.ExclusionStatus?
+        /// When the recommendation was last updated
+        /// This member is required.
+        public var lastUpdatedAt: Foundation.Date?
+        /// Metadata associated with the recommendation
+        /// This member is required.
+        public var metadata: [Swift.String: Swift.String]?
+        /// The Pillars that the Recommendation is optimizing
+        /// This member is required.
+        public var pillars: [TrustedAdvisorClientTypes.RecommendationPillar]?
+        /// The Recommendation ARN
+        /// This member is required.
+        public var recommendationArn: Swift.String?
+        /// The current status of the recommendation
+        /// This member is required.
+        public var status: TrustedAdvisorClientTypes.ResourceStatus?
+
+        public init(
+            awsResourceArn: Swift.String? = nil,
+            checkArn: Swift.String? = nil,
+            exclusionStatus: TrustedAdvisorClientTypes.ExclusionStatus? = nil,
+            lastUpdatedAt: Foundation.Date? = nil,
+            metadata: [Swift.String: Swift.String]? = nil,
+            pillars: [TrustedAdvisorClientTypes.RecommendationPillar]? = nil,
+            recommendationArn: Swift.String? = nil,
+            status: TrustedAdvisorClientTypes.ResourceStatus? = nil
+        ) {
+            self.awsResourceArn = awsResourceArn
+            self.checkArn = checkArn
+            self.exclusionStatus = exclusionStatus
+            self.lastUpdatedAt = lastUpdatedAt
+            self.metadata = metadata
+            self.pillars = pillars
+            self.recommendationArn = recommendationArn
+            self.status = status
+        }
+    }
+}
+
+public struct ListRecommendationsForResourceOutput: Swift.Sendable {
+    /// The token for the next set of results. Use the value returned in the previous response in the next request to retrieve the next set of results.
+    public var nextToken: Swift.String?
+    /// List of Trusted Advisor recommendations associated with the given AWS resource
+    /// This member is required.
+    public var recommendationForResourceSummaries: [TrustedAdvisorClientTypes.RecommendationForResourceSummary]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        recommendationForResourceSummaries: [TrustedAdvisorClientTypes.RecommendationForResourceSummary]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.recommendationForResourceSummaries = recommendationForResourceSummaries
     }
 }
 
@@ -1701,8 +1836,7 @@ public struct UpdateOrganizationRecommendationLifecycleInput: Swift.Sendable {
         organizationRecommendationIdentifier: Swift.String? = nil,
         updateReason: Swift.String? = nil,
         updateReasonCode: TrustedAdvisorClientTypes.UpdateRecommendationLifecycleStageReasonCode? = nil
-    )
-    {
+    ) {
         self.lifecycleStage = lifecycleStage
         self.organizationRecommendationIdentifier = organizationRecommendationIdentifier
         self.updateReason = updateReason
@@ -1732,8 +1866,7 @@ public struct UpdateRecommendationLifecycleInput: Swift.Sendable {
         recommendationIdentifier: Swift.String? = nil,
         updateReason: Swift.String? = nil,
         updateReasonCode: TrustedAdvisorClientTypes.UpdateRecommendationLifecycleStageReasonCode? = nil
-    )
-    {
+    ) {
         self.lifecycleStage = lifecycleStage
         self.recommendationIdentifier = recommendationIdentifier
         self.updateReason = updateReason
@@ -1770,6 +1903,18 @@ extension GetRecommendationInput {
             return nil
         }
         return "/v1/recommendations/\(recommendationIdentifier.urlPercentEncoding())"
+    }
+}
+
+extension GetRecommendationInput {
+
+    static func queryItemProvider(_ value: GetRecommendationInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let language = value.language {
+            let languageQueryItem = Smithy.URIQueryItem(name: "language".urlPercentEncoding(), value: Swift.String(language.rawValue).urlPercentEncoding())
+            items.append(languageQueryItem)
+        }
+        return items
     }
 }
 
@@ -1965,6 +2110,10 @@ extension ListRecommendationResourcesInput {
             let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
             items.append(maxResultsQueryItem)
         }
+        if let language = value.language {
+            let languageQueryItem = Smithy.URIQueryItem(name: "language".urlPercentEncoding(), value: Swift.String(language.rawValue).urlPercentEncoding())
+            items.append(languageQueryItem)
+        }
         if let exclusionStatus = value.exclusionStatus {
             let exclusionStatusQueryItem = Smithy.URIQueryItem(name: "exclusionStatus".urlPercentEncoding(), value: Swift.String(exclusionStatus.rawValue).urlPercentEncoding())
             items.append(exclusionStatusQueryItem)
@@ -2012,6 +2161,10 @@ extension ListRecommendationsInput {
             let checkIdentifierQueryItem = Smithy.URIQueryItem(name: "checkIdentifier".urlPercentEncoding(), value: Swift.String(checkIdentifier).urlPercentEncoding())
             items.append(checkIdentifierQueryItem)
         }
+        if let language = value.language {
+            let languageQueryItem = Smithy.URIQueryItem(name: "language".urlPercentEncoding(), value: Swift.String(language.rawValue).urlPercentEncoding())
+            items.append(languageQueryItem)
+        }
         if let source = value.source {
             let sourceQueryItem = Smithy.URIQueryItem(name: "source".urlPercentEncoding(), value: Swift.String(source.rawValue).urlPercentEncoding())
             items.append(sourceQueryItem)
@@ -2027,6 +2180,48 @@ extension ListRecommendationsInput {
         if let status = value.status {
             let statusQueryItem = Smithy.URIQueryItem(name: "status".urlPercentEncoding(), value: Swift.String(status.rawValue).urlPercentEncoding())
             items.append(statusQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListRecommendationsForResourceInput {
+
+    static func urlPathProvider(_ value: ListRecommendationsForResourceInput) -> Swift.String? {
+        guard let awsResourceArn = value.awsResourceArn else {
+            return nil
+        }
+        return "/v1/recommendations-for-resource/\(awsResourceArn.urlPercentEncoding())"
+    }
+}
+
+extension ListRecommendationsForResourceInput {
+
+    static func queryItemProvider(_ value: ListRecommendationsForResourceInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let pillar = value.pillar {
+            let pillarQueryItem = Smithy.URIQueryItem(name: "pillar".urlPercentEncoding(), value: Swift.String(pillar.rawValue).urlPercentEncoding())
+            items.append(pillarQueryItem)
+        }
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        if let language = value.language {
+            let languageQueryItem = Smithy.URIQueryItem(name: "language".urlPercentEncoding(), value: Swift.String(language.rawValue).urlPercentEncoding())
+            items.append(languageQueryItem)
+        }
+        if let status = value.status {
+            let statusQueryItem = Smithy.URIQueryItem(name: "status".urlPercentEncoding(), value: Swift.String(status.rawValue).urlPercentEncoding())
+            items.append(statusQueryItem)
+        }
+        if let checkArn = value.checkArn {
+            let checkArnQueryItem = Smithy.URIQueryItem(name: "checkArn".urlPercentEncoding(), value: Swift.String(checkArn).urlPercentEncoding())
+            items.append(checkArnQueryItem)
         }
         return items
     }
@@ -2194,6 +2389,19 @@ extension ListRecommendationsOutput {
     }
 }
 
+extension ListRecommendationsForResourceOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListRecommendationsForResourceOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListRecommendationsForResourceOutput()
+        value.nextToken = try reader["nextToken"].readIfPresent()
+        value.recommendationForResourceSummaries = try reader["recommendationForResourceSummaries"].readListIfPresent(memberReadingClosure: TrustedAdvisorClientTypes.RecommendationForResourceSummary.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
 extension UpdateOrganizationRecommendationLifecycleOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateOrganizationRecommendationLifecycleOutput {
@@ -2213,7 +2421,7 @@ enum BatchUpdateRecommendationResourceExclusionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2231,7 +2439,7 @@ enum GetOrganizationRecommendationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2249,7 +2457,7 @@ enum GetRecommendationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2267,7 +2475,7 @@ enum ListChecksOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2284,7 +2492,7 @@ enum ListOrganizationRecommendationAccountsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2302,7 +2510,7 @@ enum ListOrganizationRecommendationResourcesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2320,7 +2528,7 @@ enum ListOrganizationRecommendationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2337,7 +2545,7 @@ enum ListRecommendationResourcesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2355,7 +2563,24 @@ enum ListRecommendationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListRecommendationsForResourceOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2372,7 +2597,7 @@ enum UpdateOrganizationRecommendationLifecycleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2391,7 +2616,7 @@ enum UpdateRecommendationLifecycleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2405,22 +2630,9 @@ enum UpdateRecommendationLifecycleOutputError {
     }
 }
 
-extension InternalServerException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
-        let reader = baseError.errorBodyReader
-        var value = InternalServerException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension AccessDeniedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
         let reader = baseError.errorBodyReader
         var value = AccessDeniedException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -2433,7 +2645,7 @@ extension AccessDeniedException {
 
 extension ConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
         let reader = baseError.errorBodyReader
         var value = ConflictException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -2444,11 +2656,11 @@ extension ConflictException {
     }
 }
 
-extension ValidationException {
+extension InternalServerException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
         let reader = baseError.errorBodyReader
-        var value = ValidationException()
+        var value = InternalServerException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -2459,7 +2671,7 @@ extension ValidationException {
 
 extension ThrottlingException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
         let reader = baseError.errorBodyReader
         var value = ThrottlingException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -2470,9 +2682,22 @@ extension ThrottlingException {
     }
 }
 
+extension ValidationException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
+        let reader = baseError.errorBodyReader
+        var value = ValidationException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
         var value = ResourceNotFoundException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -2483,14 +2708,40 @@ extension ResourceNotFoundException {
     }
 }
 
-extension TrustedAdvisorClientTypes.UpdateRecommendationResourceExclusionError {
+extension TrustedAdvisorClientTypes.AccountRecommendationLifecycleSummary {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> TrustedAdvisorClientTypes.UpdateRecommendationResourceExclusionError {
+    static func read(from reader: SmithyJSON.Reader) throws -> TrustedAdvisorClientTypes.AccountRecommendationLifecycleSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = TrustedAdvisorClientTypes.UpdateRecommendationResourceExclusionError()
-        value.arn = try reader["arn"].readIfPresent()
-        value.errorCode = try reader["errorCode"].readIfPresent()
-        value.errorMessage = try reader["errorMessage"].readIfPresent()
+        var value = TrustedAdvisorClientTypes.AccountRecommendationLifecycleSummary()
+        value.accountId = try reader["accountId"].readIfPresent()
+        value.accountRecommendationArn = try reader["accountRecommendationArn"].readIfPresent()
+        value.lifecycleStage = try reader["lifecycleStage"].readIfPresent()
+        value.updatedOnBehalfOf = try reader["updatedOnBehalfOf"].readIfPresent()
+        value.updatedOnBehalfOfJobTitle = try reader["updatedOnBehalfOfJobTitle"].readIfPresent()
+        value.updateReason = try reader["updateReason"].readIfPresent()
+        value.updateReasonCode = try reader["updateReasonCode"].readIfPresent()
+        value.lastUpdatedAt = try reader["lastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
+    }
+}
+
+extension TrustedAdvisorClientTypes.CheckSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> TrustedAdvisorClientTypes.CheckSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = TrustedAdvisorClientTypes.CheckSummary()
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.description = try reader["description"].readIfPresent() ?? ""
+        value.pillars = try reader["pillars"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<TrustedAdvisorClientTypes.RecommendationPillar>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.awsServices = try reader["awsServices"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.source = try reader["source"].readIfPresent() ?? .sdkUnknown("")
+        value.metadata = try reader["metadata"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
+        value.resourceArnQueryable = try reader["resourceArnQueryable"].readIfPresent() ?? false
+        value.awsResourceTypes = try reader["awsResourceTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.checkGranularity = try reader["checkGranularity"].readIfPresent()
+        value.recommendationId = try reader["recommendationId"].readIfPresent()
         return value
     }
 }
@@ -2525,103 +2776,6 @@ extension TrustedAdvisorClientTypes.OrganizationRecommendation {
     }
 }
 
-extension TrustedAdvisorClientTypes.RecommendationPillarSpecificAggregates {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> TrustedAdvisorClientTypes.RecommendationPillarSpecificAggregates {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = TrustedAdvisorClientTypes.RecommendationPillarSpecificAggregates()
-        value.costOptimizing = try reader["costOptimizing"].readIfPresent(with: TrustedAdvisorClientTypes.RecommendationCostOptimizingAggregates.read(from:))
-        return value
-    }
-}
-
-extension TrustedAdvisorClientTypes.RecommendationCostOptimizingAggregates {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> TrustedAdvisorClientTypes.RecommendationCostOptimizingAggregates {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = TrustedAdvisorClientTypes.RecommendationCostOptimizingAggregates()
-        value.estimatedMonthlySavings = try reader["estimatedMonthlySavings"].readIfPresent() ?? 0.0
-        value.estimatedPercentMonthlySavings = try reader["estimatedPercentMonthlySavings"].readIfPresent() ?? 0.0
-        return value
-    }
-}
-
-extension TrustedAdvisorClientTypes.RecommendationResourcesAggregates {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> TrustedAdvisorClientTypes.RecommendationResourcesAggregates {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = TrustedAdvisorClientTypes.RecommendationResourcesAggregates()
-        value.okCount = try reader["okCount"].readIfPresent() ?? 0
-        value.warningCount = try reader["warningCount"].readIfPresent() ?? 0
-        value.errorCount = try reader["errorCount"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension TrustedAdvisorClientTypes.Recommendation {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> TrustedAdvisorClientTypes.Recommendation {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = TrustedAdvisorClientTypes.Recommendation()
-        value.id = try reader["id"].readIfPresent() ?? ""
-        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
-        value.checkArn = try reader["checkArn"].readIfPresent()
-        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
-        value.lifecycleStage = try reader["lifecycleStage"].readIfPresent()
-        value.pillars = try reader["pillars"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<TrustedAdvisorClientTypes.RecommendationPillar>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.source = try reader["source"].readIfPresent() ?? .sdkUnknown("")
-        value.awsServices = try reader["awsServices"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.name = try reader["name"].readIfPresent() ?? ""
-        value.resourcesAggregates = try reader["resourcesAggregates"].readIfPresent(with: TrustedAdvisorClientTypes.RecommendationResourcesAggregates.read(from:))
-        value.pillarSpecificAggregates = try reader["pillarSpecificAggregates"].readIfPresent(with: TrustedAdvisorClientTypes.RecommendationPillarSpecificAggregates.read(from:))
-        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.lastUpdatedAt = try reader["lastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.arn = try reader["arn"].readIfPresent() ?? ""
-        value.description = try reader["description"].readIfPresent() ?? ""
-        value.createdBy = try reader["createdBy"].readIfPresent()
-        value.updatedOnBehalfOf = try reader["updatedOnBehalfOf"].readIfPresent()
-        value.updatedOnBehalfOfJobTitle = try reader["updatedOnBehalfOfJobTitle"].readIfPresent()
-        value.updateReason = try reader["updateReason"].readIfPresent()
-        value.updateReasonCode = try reader["updateReasonCode"].readIfPresent()
-        value.resolvedAt = try reader["resolvedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        return value
-    }
-}
-
-extension TrustedAdvisorClientTypes.CheckSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> TrustedAdvisorClientTypes.CheckSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = TrustedAdvisorClientTypes.CheckSummary()
-        value.id = try reader["id"].readIfPresent() ?? ""
-        value.arn = try reader["arn"].readIfPresent() ?? ""
-        value.name = try reader["name"].readIfPresent() ?? ""
-        value.description = try reader["description"].readIfPresent() ?? ""
-        value.pillars = try reader["pillars"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<TrustedAdvisorClientTypes.RecommendationPillar>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.awsServices = try reader["awsServices"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.source = try reader["source"].readIfPresent() ?? .sdkUnknown("")
-        value.metadata = try reader["metadata"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
-        return value
-    }
-}
-
-extension TrustedAdvisorClientTypes.AccountRecommendationLifecycleSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> TrustedAdvisorClientTypes.AccountRecommendationLifecycleSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = TrustedAdvisorClientTypes.AccountRecommendationLifecycleSummary()
-        value.accountId = try reader["accountId"].readIfPresent()
-        value.accountRecommendationArn = try reader["accountRecommendationArn"].readIfPresent()
-        value.lifecycleStage = try reader["lifecycleStage"].readIfPresent()
-        value.updatedOnBehalfOf = try reader["updatedOnBehalfOf"].readIfPresent()
-        value.updatedOnBehalfOfJobTitle = try reader["updatedOnBehalfOfJobTitle"].readIfPresent()
-        value.updateReason = try reader["updateReason"].readIfPresent()
-        value.updateReasonCode = try reader["updateReasonCode"].readIfPresent()
-        value.lastUpdatedAt = try reader["lastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        return value
-    }
-}
-
 extension TrustedAdvisorClientTypes.OrganizationRecommendationResourceSummary {
 
     static func read(from reader: SmithyJSON.Reader) throws -> TrustedAdvisorClientTypes.OrganizationRecommendationResourceSummary {
@@ -2634,7 +2788,7 @@ extension TrustedAdvisorClientTypes.OrganizationRecommendationResourceSummary {
         value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
         value.metadata = try reader["metadata"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
         value.lastUpdatedAt = try reader["lastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.exclusionStatus = try reader["exclusionStatus"].readIfPresent() ?? .included
+        value.exclusionStatus = try reader["exclusionStatus"].readIfPresent() ?? TrustedAdvisorClientTypes.ExclusionStatus.included
         value.accountId = try reader["accountId"].readIfPresent()
         value.recommendationArn = try reader["recommendationArn"].readIfPresent() ?? ""
         return value
@@ -2664,6 +2818,97 @@ extension TrustedAdvisorClientTypes.OrganizationRecommendationSummary {
     }
 }
 
+extension TrustedAdvisorClientTypes.Recommendation {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> TrustedAdvisorClientTypes.Recommendation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = TrustedAdvisorClientTypes.Recommendation()
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
+        value.checkArn = try reader["checkArn"].readIfPresent()
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.lifecycleStage = try reader["lifecycleStage"].readIfPresent()
+        value.pillars = try reader["pillars"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<TrustedAdvisorClientTypes.RecommendationPillar>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.source = try reader["source"].readIfPresent() ?? .sdkUnknown("")
+        value.awsServices = try reader["awsServices"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.name = try reader["name"].readIfPresent() ?? ""
+        value.resourcesAggregates = try reader["resourcesAggregates"].readIfPresent(with: TrustedAdvisorClientTypes.RecommendationResourcesAggregates.read(from:))
+        value.pillarSpecificAggregates = try reader["pillarSpecificAggregates"].readIfPresent(with: TrustedAdvisorClientTypes.RecommendationPillarSpecificAggregates.read(from:))
+        value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.lastUpdatedAt = try reader["lastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.statusReason = try reader["statusReason"].readIfPresent()
+        value.description = try reader["description"].readIfPresent() ?? ""
+        value.createdBy = try reader["createdBy"].readIfPresent()
+        value.updatedOnBehalfOf = try reader["updatedOnBehalfOf"].readIfPresent()
+        value.updatedOnBehalfOfJobTitle = try reader["updatedOnBehalfOfJobTitle"].readIfPresent()
+        value.updateReason = try reader["updateReason"].readIfPresent()
+        value.updateReasonCode = try reader["updateReasonCode"].readIfPresent()
+        value.resolvedAt = try reader["resolvedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
+    }
+}
+
+extension TrustedAdvisorClientTypes.RecommendationCostOptimizingAggregates {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> TrustedAdvisorClientTypes.RecommendationCostOptimizingAggregates {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = TrustedAdvisorClientTypes.RecommendationCostOptimizingAggregates()
+        value.estimatedMonthlySavings = try reader["estimatedMonthlySavings"].readIfPresent() ?? 0.0
+        value.estimatedPercentMonthlySavings = try reader["estimatedPercentMonthlySavings"].readIfPresent() ?? 0.0
+        return value
+    }
+}
+
+extension TrustedAdvisorClientTypes.RecommendationForResourceSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> TrustedAdvisorClientTypes.RecommendationForResourceSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = TrustedAdvisorClientTypes.RecommendationForResourceSummary()
+        value.checkArn = try reader["checkArn"].readIfPresent() ?? ""
+        value.recommendationArn = try reader["recommendationArn"].readIfPresent() ?? ""
+        value.awsResourceArn = try reader["awsResourceArn"].readIfPresent() ?? ""
+        value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
+        value.lastUpdatedAt = try reader["lastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.exclusionStatus = try reader["exclusionStatus"].readIfPresent() ?? .sdkUnknown("")
+        value.metadata = try reader["metadata"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
+        value.pillars = try reader["pillars"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<TrustedAdvisorClientTypes.RecommendationPillar>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension TrustedAdvisorClientTypes.RecommendationPillarSpecificAggregates {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> TrustedAdvisorClientTypes.RecommendationPillarSpecificAggregates {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = TrustedAdvisorClientTypes.RecommendationPillarSpecificAggregates()
+        value.costOptimizing = try reader["costOptimizing"].readIfPresent(with: TrustedAdvisorClientTypes.RecommendationCostOptimizingAggregates.read(from:))
+        return value
+    }
+}
+
+extension TrustedAdvisorClientTypes.RecommendationResourceExclusion {
+
+    static func write(value: TrustedAdvisorClientTypes.RecommendationResourceExclusion?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["arn"].write(value.arn)
+        try writer["isExcluded"].write(value.isExcluded)
+    }
+}
+
+extension TrustedAdvisorClientTypes.RecommendationResourcesAggregates {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> TrustedAdvisorClientTypes.RecommendationResourcesAggregates {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = TrustedAdvisorClientTypes.RecommendationResourcesAggregates()
+        value.okCount = try reader["okCount"].readIfPresent() ?? 0
+        value.warningCount = try reader["warningCount"].readIfPresent() ?? 0
+        value.errorCount = try reader["errorCount"].readIfPresent() ?? 0
+        value.excludedCount = try reader["excludedCount"].readIfPresent()
+        return value
+    }
+}
+
 extension TrustedAdvisorClientTypes.RecommendationResourceSummary {
 
     static func read(from reader: SmithyJSON.Reader) throws -> TrustedAdvisorClientTypes.RecommendationResourceSummary {
@@ -2676,7 +2921,7 @@ extension TrustedAdvisorClientTypes.RecommendationResourceSummary {
         value.status = try reader["status"].readIfPresent() ?? .sdkUnknown("")
         value.metadata = try reader["metadata"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
         value.lastUpdatedAt = try reader["lastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.exclusionStatus = try reader["exclusionStatus"].readIfPresent() ?? .included
+        value.exclusionStatus = try reader["exclusionStatus"].readIfPresent() ?? TrustedAdvisorClientTypes.ExclusionStatus.included
         value.recommendationArn = try reader["recommendationArn"].readIfPresent() ?? ""
         return value
     }
@@ -2701,16 +2946,20 @@ extension TrustedAdvisorClientTypes.RecommendationSummary {
         value.createdAt = try reader["createdAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         value.lastUpdatedAt = try reader["lastUpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         value.arn = try reader["arn"].readIfPresent() ?? ""
+        value.statusReason = try reader["statusReason"].readIfPresent()
         return value
     }
 }
 
-extension TrustedAdvisorClientTypes.RecommendationResourceExclusion {
+extension TrustedAdvisorClientTypes.UpdateRecommendationResourceExclusionError {
 
-    static func write(value: TrustedAdvisorClientTypes.RecommendationResourceExclusion?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["arn"].write(value.arn)
-        try writer["isExcluded"].write(value.isExcluded)
+    static func read(from reader: SmithyJSON.Reader) throws -> TrustedAdvisorClientTypes.UpdateRecommendationResourceExclusionError {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = TrustedAdvisorClientTypes.UpdateRecommendationResourceExclusionError()
+        value.arn = try reader["arn"].readIfPresent()
+        value.errorCode = try reader["errorCode"].readIfPresent()
+        value.errorMessage = try reader["errorMessage"].readIfPresent()
+        return value
     }
 }
 

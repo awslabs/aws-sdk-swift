@@ -19,20 +19,28 @@ import enum SmithyReadWrite.ReaderError
 @_spi(SmithyReadWrite) import enum SmithyReadWrite.WritingClosures
 @_spi(SmithyTimestamps) import enum SmithyTimestamps.TimestampFormat
 @_spi(SmithyReadWrite) import func SmithyReadWrite.mapReadingClosure
+@_spi(SmithyReadWrite) import func SmithyReadWrite.mapWritingClosure
 import protocol AWSClientRuntime.AWSServiceError
 import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
+@_spi(SmithyReadWrite) import struct SmithyReadWrite.WritingClosureBox
 @_spi(SmithyTimestamps) import struct SmithyTimestamps.TimestampFormatter
 
-/// You don't have sufficient permissions to perform this action.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
 
-    public struct Properties {
+public struct DeleteGroupingConfigurationInput: Swift.Sendable {
+
+    public init() { }
+}
+
+/// You don't have sufficient permissions to perform this action.
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -41,22 +49,21 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The request was throttled because of quota limits.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -66,22 +73,21 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The resource is not valid.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -90,15 +96,224 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
+    }
+}
+
+extension ApplicationSignalsClientTypes {
+
+    /// Type of instrumentation configuration
+    public enum InstrumentationType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Temporary instrumentation that expires automatically (default 24 hours)
+        case breakpoint
+        /// Permanent instrumentation that persists until explicitly deleted
+        case probe
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [InstrumentationType] {
+            return [
+                .breakpoint,
+                .probe
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .breakpoint: return "BREAKPOINT"
+            case .probe: return "PROBE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ApplicationSignalsClientTypes {
+
+    /// Parameters for targeted delete by ARN list.
+    public struct BatchDeleteByResourceArns: Swift.Sendable {
+        /// Instrumentation type: BREAKPOINT or PROBE.
+        /// This member is required.
+        public var instrumentationType: ApplicationSignalsClientTypes.InstrumentationType?
+        /// List of resource ARNs to delete.
+        /// This member is required.
+        public var resourceArns: [Swift.String]?
+
+        public init(
+            instrumentationType: ApplicationSignalsClientTypes.InstrumentationType? = nil,
+            resourceArns: [Swift.String]? = nil
+        ) {
+            self.instrumentationType = instrumentationType
+            self.resourceArns = resourceArns
+        }
+    }
+}
+
+extension ApplicationSignalsClientTypes {
+
+    /// Scope parameters for bulk delete by scope.
+    public struct BatchDeleteScope: Swift.Sendable {
+        /// Environment identifier for the instrumentation configurations.
+        /// This member is required.
+        public var environment: Swift.String?
+        /// Instrumentation type: BREAKPOINT or PROBE.
+        /// This member is required.
+        public var instrumentationType: ApplicationSignalsClientTypes.InstrumentationType?
+        /// Service name for the instrumentation configurations.
+        /// This member is required.
+        public var service: Swift.String?
+
+        public init(
+            environment: Swift.String? = nil,
+            instrumentationType: ApplicationSignalsClientTypes.InstrumentationType? = nil,
+            service: Swift.String? = nil
+        ) {
+            self.environment = environment
+            self.instrumentationType = instrumentationType
+            self.service = service
+        }
+    }
+}
+
+extension ApplicationSignalsClientTypes {
+
+    /// Union type for batch delete target selection. Exactly one of the two modes must be specified.
+    public enum BatchDeleteDeletionTarget: Swift.Sendable {
+        /// Delete all configurations matching the specified scope.
+        case scope(ApplicationSignalsClientTypes.BatchDeleteScope)
+        /// Delete specific configurations by ARN list.
+        case resourcearns(ApplicationSignalsClientTypes.BatchDeleteByResourceArns)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+public struct BatchDeleteInstrumentationConfigurationsInput: Swift.Sendable {
+    /// The deletion target - either bulk by scope or targeted by ARN list.
+    /// This member is required.
+    public var deletionTarget: ApplicationSignalsClientTypes.BatchDeleteDeletionTarget?
+
+    public init(
+        deletionTarget: ApplicationSignalsClientTypes.BatchDeleteDeletionTarget? = nil
+    ) {
+        self.deletionTarget = deletionTarget
+    }
+}
+
+extension ApplicationSignalsClientTypes {
+
+    /// Error codes for batch delete item-level failures.
+    public enum BatchDeleteErrorCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Insufficient permissions to delete the configuration.
+        case accessDenied
+        /// Internal service error for this item.
+        case internalServiceError
+        /// Configuration already deleted or expired.
+        case resourceNotFound
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [BatchDeleteErrorCode] {
+            return [
+                .accessDenied,
+                .internalServiceError,
+                .resourceNotFound
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .accessDenied: return "AccessDeniedException"
+            case .internalServiceError: return "InternalServiceException"
+            case .resourceNotFound: return "ResourceNotFoundException"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ApplicationSignalsClientTypes {
+
+    /// Represents an error that occurred when attempting to delete a configuration.
+    public struct BatchDeleteError: Swift.Sendable {
+        /// Error code indicating the type of failure.
+        /// This member is required.
+        public var code: ApplicationSignalsClientTypes.BatchDeleteErrorCode?
+        /// Descriptive error message.
+        /// This member is required.
+        public var message: Swift.String?
+        /// ARN of the configuration that failed to delete.
+        /// This member is required.
+        public var resourceArn: Swift.String?
+
+        public init(
+            code: ApplicationSignalsClientTypes.BatchDeleteErrorCode? = nil,
+            message: Swift.String? = nil,
+            resourceArn: Swift.String? = nil
+        ) {
+            self.code = code
+            self.message = message
+            self.resourceArn = resourceArn
+        }
+    }
+}
+
+extension ApplicationSignalsClientTypes {
+
+    /// Represents a successfully deleted instrumentation configuration.
+    public struct BatchDeleteSuccessfulDeletion: Swift.Sendable {
+        /// Location hash of the deleted configuration (populated only when deleting by scope).
+        public var locationHash: Swift.String?
+        /// ARN of the deleted configuration (populated only when deleting by ARN list).
+        public var resourceArn: Swift.String?
+        /// Signal type of the deleted configuration (populated only when deleting by scope).
+        public var signalType: Swift.String?
+
+        public init(
+            locationHash: Swift.String? = nil,
+            resourceArn: Swift.String? = nil,
+            signalType: Swift.String? = nil
+        ) {
+            self.locationHash = locationHash
+            self.resourceArn = resourceArn
+            self.signalType = signalType
+        }
+    }
+}
+
+public struct BatchDeleteInstrumentationConfigurationsOutput: Swift.Sendable {
+    /// Number of configurations successfully deleted. When deleting by scope, this is the total count of deleted items. When deleting by ARN list, this equals the length of SuccessfulDeletions.
+    /// This member is required.
+    public var deletedCount: Swift.Int?
+    /// List of configurations that failed to delete.
+    /// This member is required.
+    public var errors: [ApplicationSignalsClientTypes.BatchDeleteError]?
+    /// List of successfully deleted configurations. Deleting by scope populates SignalType and LocationHash per item. Deleting by ARN list populates ResourceArn per item.
+    /// This member is required.
+    public var successfulDeletions: [ApplicationSignalsClientTypes.BatchDeleteSuccessfulDeletion]?
+
+    public init(
+        deletedCount: Swift.Int? = nil,
+        errors: [ApplicationSignalsClientTypes.BatchDeleteError]? = nil,
+        successfulDeletions: [ApplicationSignalsClientTypes.BatchDeleteSuccessfulDeletion]? = nil
+    ) {
+        self.deletedCount = deletedCount
+        self.errors = errors
+        self.successfulDeletions = successfulDeletions
     }
 }
 
@@ -113,8 +328,7 @@ public struct BatchGetServiceLevelObjectiveBudgetReportInput: Swift.Sendable {
     public init(
         sloIds: [Swift.String]? = nil,
         timestamp: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.sloIds = sloIds
         self.timestamp = timestamp
     }
@@ -142,8 +356,7 @@ extension ApplicationSignalsClientTypes {
             errorCode: Swift.String? = nil,
             errorMessage: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.errorCode = errorCode
             self.errorMessage = errorMessage
@@ -269,8 +482,7 @@ extension ApplicationSignalsClientTypes {
             duration: Swift.Int? = nil,
             durationUnit: ApplicationSignalsClientTypes.DurationUnit? = nil,
             startTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.duration = duration
             self.durationUnit = durationUnit
             self.startTime = startTime
@@ -292,8 +504,7 @@ extension ApplicationSignalsClientTypes {
         public init(
             duration: Swift.Int? = nil,
             durationUnit: ApplicationSignalsClientTypes.DurationUnit? = nil
-        )
-        {
+        ) {
             self.duration = duration
             self.durationUnit = durationUnit
         }
@@ -327,8 +538,7 @@ extension ApplicationSignalsClientTypes {
             attainmentGoal: Swift.Double? = nil,
             interval: ApplicationSignalsClientTypes.Interval? = nil,
             warningThreshold: Swift.Double? = nil
-        )
-        {
+        ) {
             self.attainmentGoal = attainmentGoal
             self.interval = interval
             self.warningThreshold = warningThreshold
@@ -367,6 +577,152 @@ extension ApplicationSignalsClientTypes {
             case .lessThanOrEqualTo: return "LessThanOrEqualTo"
             case let .sdkUnknown(s): return s
             }
+        }
+    }
+}
+
+extension ApplicationSignalsClientTypes {
+
+    /// Identifies a single operation to include in a composite SLI for a service-level SLO. Used as an element of the Components list in CompositeSliConfig.
+    public enum CompositeSliComponent: Swift.Sendable {
+        /// The name of the operation to include in the composite SLI.
+        case operationname(Swift.String)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension ApplicationSignalsClientTypes {
+
+    /// The strategy for selecting operations to include in a service-level SLO.
+    ///
+    /// * EXPLICIT — You provide a specific list of operations in the Components field of CompositeSliConfig.
+    ///
+    /// * PREFIX — You provide a prefix string in the Pattern field of SelectionConfig, and all operations whose names start with the prefix are included.
+    ///
+    /// * REGEX — You provide a regular expression in the Pattern field of SelectionConfig, and all operations whose names match the pattern are included.
+    public enum SelectionType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case explicit
+        case `prefix`
+        case regex
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SelectionType] {
+            return [
+                .explicit,
+                .prefix,
+                .regex
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .explicit: return "EXPLICIT"
+            case .prefix: return "PREFIX"
+            case .regex: return "REGEX"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ApplicationSignalsClientTypes {
+
+    /// Defines how operations are selected for a service-level SLO.
+    public struct SelectionConfig: Swift.Sendable {
+        /// A prefix string or regular expression that specifies which operations to include in a service-level SLO. When SelectionType is PREFIX, this value is a prefix string that matches the beginning of operation names. When SelectionType is REGEX, this value is a regular expression that matches operation names.
+        public var pattern: Swift.String?
+        /// The strategy for selecting operations to include in a service-level SLO.
+        ///
+        /// * EXPLICIT — You provide a specific list of operations in the Components field of CompositeSliConfig.
+        ///
+        /// * PREFIX — You provide a prefix string in the Pattern field of SelectionConfig, and all operations whose names start with the prefix are included.
+        ///
+        /// * REGEX — You provide a regular expression in the Pattern field of SelectionConfig, and all operations whose names match the pattern are included.
+        /// This member is required.
+        public var type: ApplicationSignalsClientTypes.SelectionType?
+
+        public init(
+            pattern: Swift.String? = nil,
+            type: ApplicationSignalsClientTypes.SelectionType? = nil
+        ) {
+            self.pattern = pattern
+            self.type = type
+        }
+    }
+}
+
+extension ApplicationSignalsClientTypes {
+
+    /// This structure contains the configuration for a composite service level indicator (SLI) that aggregates metrics across multiple operations of a service for service-level SLOs.
+    public struct CompositeSliConfig: Swift.Sendable {
+        /// The list of operations included in this composite SLI. You must specify between 2 and 20 components. Each component is a CompositeSliComponent that identifies a single operation by its OperationName.
+        public var components: [ApplicationSignalsClientTypes.CompositeSliComponent]?
+        /// Specifies how operations are selected for this service-level SLO. Operations can be selected explicitly by listing them, by specifying a prefix to match operation names, or by providing a regular expression pattern.
+        /// This member is required.
+        public var selectionConfig: ApplicationSignalsClientTypes.SelectionConfig?
+
+        public init(
+            components: [ApplicationSignalsClientTypes.CompositeSliComponent]? = nil,
+            selectionConfig: ApplicationSignalsClientTypes.SelectionConfig? = nil
+        ) {
+            self.components = components
+            self.selectionConfig = selectionConfig
+        }
+    }
+}
+
+extension ApplicationSignalsClientTypes {
+
+    /// Identifies the dependency using the DependencyKeyAttributes and DependencyOperationName. When creating a service dependency SLO, you must specify the KeyAttributes of the service, and the DependencyConfig for the dependency. You can specify the OperationName of the service, from which it calls the dependency. Alternatively, you can exclude OperationName and the SLO will monitor all of the service's operations that call the dependency.
+    public struct DependencyConfig: Swift.Sendable {
+        /// This is a string-to-string map. It can include the following fields.
+        ///
+        /// * Type designates the type of object this is.
+        ///
+        /// * ResourceType specifies the type of the resource. This field is used only when the value of the Type field is Resource or AWS::Resource.
+        ///
+        /// * Name specifies the name of the object. This is used only if the value of the Type field is Service, RemoteService, or AWS::Service.
+        ///
+        /// * Identifier identifies the resource objects of this resource. This is used only if the value of the Type field is Resource or AWS::Resource.
+        ///
+        /// * Environment specifies the location where this object is hosted, or what it belongs to.
+        /// This member is required.
+        public var dependencyKeyAttributes: [Swift.String: Swift.String]?
+        /// The name of the called operation in the dependency.
+        /// This member is required.
+        public var dependencyOperationName: Swift.String?
+
+        public init(
+            dependencyKeyAttributes: [Swift.String: Swift.String]? = nil,
+            dependencyOperationName: Swift.String? = nil
+        ) {
+            self.dependencyKeyAttributes = dependencyKeyAttributes
+            self.dependencyOperationName = dependencyOperationName
+        }
+    }
+}
+
+extension ApplicationSignalsClientTypes {
+
+    /// Identifies the metric source for SLOs on resources other than Application Signals services.
+    public struct MetricSource: Swift.Sendable {
+        /// Additional attributes for the metric source.
+        public var metricSourceAttributes: [Swift.String: Swift.String]?
+        /// Key attributes that identify the metric source.
+        /// This member is required.
+        public var metricSourceKeyAttributes: [Swift.String: Swift.String]?
+
+        public init(
+            metricSourceAttributes: [Swift.String: Swift.String]? = nil,
+            metricSourceKeyAttributes: [Swift.String: Swift.String]? = nil
+        ) {
+            self.metricSourceAttributes = metricSourceAttributes
+            self.metricSourceKeyAttributes = metricSourceKeyAttributes
         }
     }
 }
@@ -414,8 +770,7 @@ extension ApplicationSignalsClientTypes {
         public init(
             name: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.name = name
             self.value = value
         }
@@ -437,8 +792,7 @@ extension ApplicationSignalsClientTypes {
             dimensions: [ApplicationSignalsClientTypes.Dimension]? = nil,
             metricName: Swift.String? = nil,
             namespace: Swift.String? = nil
-        )
-        {
+        ) {
             self.dimensions = dimensions
             self.metricName = metricName
             self.namespace = namespace
@@ -571,8 +925,7 @@ extension ApplicationSignalsClientTypes {
             period: Swift.Int? = nil,
             stat: Swift.String? = nil,
             unit: ApplicationSignalsClientTypes.StandardUnit? = nil
-        )
-        {
+        ) {
             self.metric = metric
             self.period = period
             self.stat = stat
@@ -615,8 +968,7 @@ extension ApplicationSignalsClientTypes {
             metricStat: ApplicationSignalsClientTypes.MetricStat? = nil,
             period: Swift.Int? = nil,
             returnData: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.expression = expression
             self.id = id
@@ -644,6 +996,10 @@ extension ApplicationSignalsClientTypes {
 
     /// This structure contains the information about the metric that is used for a request-based SLO.
     public struct RequestBasedServiceLevelIndicatorMetric: Swift.Sendable {
+        /// The composite SLI configuration for service-level SLOs that monitor multiple operations of a service.
+        public var compositeSliConfig: ApplicationSignalsClientTypes.CompositeSliConfig?
+        /// Identifies the dependency using the DependencyKeyAttributes and DependencyOperationName.
+        public var dependencyConfig: ApplicationSignalsClientTypes.DependencyConfig?
         /// This is a string-to-string map that contains information about the type of object that this SLO is related to. It can include the following fields.
         ///
         /// * Type designates the type of object that this SLO is related to.
@@ -656,6 +1012,8 @@ extension ApplicationSignalsClientTypes {
         ///
         /// * Environment specifies the location where this object is hosted, or what it belongs to.
         public var keyAttributes: [Swift.String: Swift.String]?
+        /// Identifies the metric source for SLOs on resources other than Application Signals services.
+        public var metricSource: ApplicationSignalsClientTypes.MetricSource?
         /// If the SLO monitors either the LATENCY or AVAILABILITY metric that Application Signals collects, this field displays which of those metrics is used.
         public var metricType: ApplicationSignalsClientTypes.ServiceLevelIndicatorMetricType?
         /// This structure defines the metric that is used as the "good request" or "bad request" value for a request-based SLO. This value observed for the metric defined in TotalRequestCountMetric is divided by the number found for MonitoredRequestCountMetric to determine the percentage of successful requests that this SLO tracks.
@@ -668,14 +1026,19 @@ extension ApplicationSignalsClientTypes {
         public var totalRequestCountMetric: [ApplicationSignalsClientTypes.MetricDataQuery]?
 
         public init(
+            compositeSliConfig: ApplicationSignalsClientTypes.CompositeSliConfig? = nil,
+            dependencyConfig: ApplicationSignalsClientTypes.DependencyConfig? = nil,
             keyAttributes: [Swift.String: Swift.String]? = nil,
+            metricSource: ApplicationSignalsClientTypes.MetricSource? = nil,
             metricType: ApplicationSignalsClientTypes.ServiceLevelIndicatorMetricType? = nil,
             monitoredRequestCountMetric: ApplicationSignalsClientTypes.MonitoredRequestCountMetricDataQueries? = nil,
             operationName: Swift.String? = nil,
             totalRequestCountMetric: [ApplicationSignalsClientTypes.MetricDataQuery]? = nil
-        )
-        {
+        ) {
+            self.compositeSliConfig = compositeSliConfig
+            self.dependencyConfig = dependencyConfig
             self.keyAttributes = keyAttributes
+            self.metricSource = metricSource
             self.metricType = metricType
             self.monitoredRequestCountMetric = monitoredRequestCountMetric
             self.operationName = operationName
@@ -700,8 +1063,7 @@ extension ApplicationSignalsClientTypes {
             comparisonOperator: ApplicationSignalsClientTypes.ServiceLevelIndicatorComparisonOperator? = nil,
             metricThreshold: Swift.Double? = nil,
             requestBasedSliMetric: ApplicationSignalsClientTypes.RequestBasedServiceLevelIndicatorMetric? = nil
-        )
-        {
+        ) {
             self.comparisonOperator = comparisonOperator
             self.metricThreshold = metricThreshold
             self.requestBasedSliMetric = requestBasedSliMetric
@@ -713,6 +1075,10 @@ extension ApplicationSignalsClientTypes {
 
     /// This structure contains the information about the metric that is used for a period-based SLO.
     public struct ServiceLevelIndicatorMetric: Swift.Sendable {
+        /// The composite SLI configuration for service-level SLOs that monitor multiple operations of a service.
+        public var compositeSliConfig: ApplicationSignalsClientTypes.CompositeSliConfig?
+        /// Identifies the dependency using the DependencyKeyAttributes and DependencyOperationName.
+        public var dependencyConfig: ApplicationSignalsClientTypes.DependencyConfig?
         /// This is a string-to-string map that contains information about the type of object that this SLO is related to. It can include the following fields.
         ///
         /// * Type designates the type of object that this SLO is related to.
@@ -728,20 +1094,27 @@ extension ApplicationSignalsClientTypes {
         /// If this SLO monitors a CloudWatch metric or the result of a CloudWatch metric math expression, this structure includes the information about that metric or expression.
         /// This member is required.
         public var metricDataQueries: [ApplicationSignalsClientTypes.MetricDataQuery]?
+        /// Identifies the metric source for SLOs on resources other than Application Signals services.
+        public var metricSource: ApplicationSignalsClientTypes.MetricSource?
         /// If the SLO monitors either the LATENCY or AVAILABILITY metric that Application Signals collects, this field displays which of those metrics is used.
         public var metricType: ApplicationSignalsClientTypes.ServiceLevelIndicatorMetricType?
         /// If the SLO monitors a specific operation of the service, this field displays that operation name.
         public var operationName: Swift.String?
 
         public init(
+            compositeSliConfig: ApplicationSignalsClientTypes.CompositeSliConfig? = nil,
+            dependencyConfig: ApplicationSignalsClientTypes.DependencyConfig? = nil,
             keyAttributes: [Swift.String: Swift.String]? = nil,
             metricDataQueries: [ApplicationSignalsClientTypes.MetricDataQuery]? = nil,
+            metricSource: ApplicationSignalsClientTypes.MetricSource? = nil,
             metricType: ApplicationSignalsClientTypes.ServiceLevelIndicatorMetricType? = nil,
             operationName: Swift.String? = nil
-        )
-        {
+        ) {
+            self.compositeSliConfig = compositeSliConfig
+            self.dependencyConfig = dependencyConfig
             self.keyAttributes = keyAttributes
             self.metricDataQueries = metricDataQueries
+            self.metricSource = metricSource
             self.metricType = metricType
             self.operationName = operationName
         }
@@ -766,8 +1139,7 @@ extension ApplicationSignalsClientTypes {
             comparisonOperator: ApplicationSignalsClientTypes.ServiceLevelIndicatorComparisonOperator? = nil,
             metricThreshold: Swift.Double? = nil,
             sliMetric: ApplicationSignalsClientTypes.ServiceLevelIndicatorMetric? = nil
-        )
-        {
+        ) {
             self.comparisonOperator = comparisonOperator
             self.metricThreshold = metricThreshold
             self.sliMetric = sliMetric
@@ -828,8 +1200,7 @@ extension ApplicationSignalsClientTypes {
             sli: ApplicationSignalsClientTypes.ServiceLevelIndicator? = nil,
             totalBudgetRequests: Swift.Int? = nil,
             totalBudgetSeconds: Swift.Int? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.attainment = attainment
             self.budgetRequestsRemaining = budgetRequestsRemaining
@@ -861,11 +1232,963 @@ public struct BatchGetServiceLevelObjectiveBudgetReportOutput: Swift.Sendable {
         errors: [ApplicationSignalsClientTypes.ServiceLevelObjectiveBudgetReportError]? = nil,
         reports: [ApplicationSignalsClientTypes.ServiceLevelObjectiveBudgetReport]? = nil,
         timestamp: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.errors = errors
         self.reports = reports
         self.timestamp = timestamp
+    }
+}
+
+/// Resource not found.
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// This member is required.
+        public internal(set) var message: Swift.String? = nil
+        /// Can't find the resource id.
+        /// This member is required.
+        public internal(set) var resourceId: Swift.String? = nil
+        /// The resource type is not valid.
+        /// This member is required.
+        public internal(set) var resourceType: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ResourceNotFoundException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil,
+        resourceId: Swift.String? = nil,
+        resourceType: Swift.String? = nil
+    ) {
+        self.properties.message = message
+        self.properties.resourceId = resourceId
+        self.properties.resourceType = resourceType
+    }
+}
+
+extension ApplicationSignalsClientTypes {
+
+    /// The recurrence rule for the SLO time window exclusion .
+    public struct RecurrenceRule: Swift.Sendable {
+        /// A cron or rate expression that specifies the schedule for the exclusion window.
+        /// This member is required.
+        public var expression: Swift.String?
+
+        public init(
+            expression: Swift.String? = nil
+        ) {
+            self.expression = expression
+        }
+    }
+}
+
+extension ApplicationSignalsClientTypes {
+
+    /// The object that defines the time length of an exclusion window.
+    public struct Window: Swift.Sendable {
+        /// The number of time units for the exclusion window length.
+        /// This member is required.
+        public var duration: Swift.Int?
+        /// The unit of time for the exclusion window duration. Valid values: MINUTE, HOUR, DAY, MONTH.
+        /// This member is required.
+        public var durationUnit: ApplicationSignalsClientTypes.DurationUnit?
+
+        public init(
+            duration: Swift.Int? = nil,
+            durationUnit: ApplicationSignalsClientTypes.DurationUnit? = nil
+        ) {
+            self.duration = duration
+            self.durationUnit = durationUnit
+        }
+    }
+}
+
+extension ApplicationSignalsClientTypes {
+
+    /// The core SLO time window exclusion object that includes Window, StartTime, RecurrenceRule, and Reason.
+    public struct ExclusionWindow: Swift.Sendable {
+        /// A description explaining why this time period should be excluded from SLO calculations.
+        public var reason: Swift.String?
+        /// The recurrence rule for the SLO time window exclusion. Supports both cron and rate expressions.
+        public var recurrenceRule: ApplicationSignalsClientTypes.RecurrenceRule?
+        /// The start of the SLO time window exclusion. Defaults to current time if not specified.
+        public var startTime: Foundation.Date?
+        /// The SLO time window exclusion .
+        /// This member is required.
+        public var window: ApplicationSignalsClientTypes.Window?
+
+        public init(
+            reason: Swift.String? = nil,
+            recurrenceRule: ApplicationSignalsClientTypes.RecurrenceRule? = nil,
+            startTime: Foundation.Date? = nil,
+            window: ApplicationSignalsClientTypes.Window? = nil
+        ) {
+            self.reason = reason
+            self.recurrenceRule = recurrenceRule
+            self.startTime = startTime
+            self.window = window
+        }
+    }
+}
+
+public struct BatchUpdateExclusionWindowsInput: Swift.Sendable {
+    /// A list of exclusion windows to add to the specified SLOs. You can add up to 10 exclusion windows per SLO.
+    public var addExclusionWindows: [ApplicationSignalsClientTypes.ExclusionWindow]?
+    /// A list of exclusion windows to remove from the specified SLOs. The window configuration must match an existing exclusion window.
+    public var removeExclusionWindows: [ApplicationSignalsClientTypes.ExclusionWindow]?
+    /// The list of SLO IDs to add or remove exclusion windows from.
+    /// This member is required.
+    public var sloIds: [Swift.String]?
+
+    public init(
+        addExclusionWindows: [ApplicationSignalsClientTypes.ExclusionWindow]? = nil,
+        removeExclusionWindows: [ApplicationSignalsClientTypes.ExclusionWindow]? = nil,
+        sloIds: [Swift.String]? = nil
+    ) {
+        self.addExclusionWindows = addExclusionWindows
+        self.removeExclusionWindows = removeExclusionWindows
+        self.sloIds = sloIds
+    }
+}
+
+extension ApplicationSignalsClientTypes {
+
+    /// An array of structures, where each structure includes an error indicating that one of the requests in the array was not valid.
+    public struct BatchUpdateExclusionWindowsError: Swift.Sendable {
+        /// The error code.
+        /// This member is required.
+        public var errorCode: Swift.String?
+        /// The error message.
+        /// This member is required.
+        public var errorMessage: Swift.String?
+        /// The SLO ID in the error.
+        /// This member is required.
+        public var sloId: Swift.String?
+
+        public init(
+            errorCode: Swift.String? = nil,
+            errorMessage: Swift.String? = nil,
+            sloId: Swift.String? = nil
+        ) {
+            self.errorCode = errorCode
+            self.errorMessage = errorMessage
+            self.sloId = sloId
+        }
+    }
+}
+
+public struct BatchUpdateExclusionWindowsOutput: Swift.Sendable {
+    /// A list of errors that occurred while processing the request.
+    /// This member is required.
+    public var errors: [ApplicationSignalsClientTypes.BatchUpdateExclusionWindowsError]?
+    /// The list of SLO IDs that were successfully processed.
+    /// This member is required.
+    public var sloIds: [Swift.String]?
+
+    public init(
+        errors: [ApplicationSignalsClientTypes.BatchUpdateExclusionWindowsError]? = nil,
+        sloIds: [Swift.String]? = nil
+    ) {
+        self.errors = errors
+        self.sloIds = sloIds
+    }
+}
+
+/// This operation attempted to create a resource that already exists.
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// This member is required.
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ConflictException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+/// This request exceeds a service quota.
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// This member is required.
+        public internal(set) var message: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ServiceQuotaExceededException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil
+    ) {
+        self.properties.message = message
+    }
+}
+
+extension ApplicationSignalsClientTypes {
+
+    /// Guardrails that prevent instrumentation from impacting application performance by limiting how much data is captured.
+    public struct CaptureLimitsConfig: Swift.Sendable {
+        /// The maximum nesting depth to traverse inside collections. Defaults to 3.
+        public var maxCollectionDepth: Swift.Int?
+        /// The maximum number of items to capture from any collection to prevent large payloads. Defaults to 10.
+        public var maxCollectionWidth: Swift.Int?
+        /// The maximum number of fields to capture for any object. Defaults to 10.
+        public var maxFieldsPerObject: Swift.Int?
+        /// The maximum number of times the instrumentation point can be hit before it is automatically disabled. Defaults to 100.
+        public var maxHits: Swift.Int?
+        /// The maximum depth for nested object traversal when capturing structured data. Defaults to 3.
+        public var maxObjectDepth: Swift.Int?
+        /// The maximum number of stack frames to capture in stack traces. Defaults to 2.
+        public var maxStackFrames: Swift.Int?
+        /// The maximum total size, in bytes, of a captured stack trace. Defaults to 1000.
+        public var maxStackTraceSize: Swift.Int?
+        /// The maximum length of captured string values in characters. Strings longer than this are truncated. Defaults to 128.
+        public var maxStringLength: Swift.Int?
+
+        public init(
+            maxCollectionDepth: Swift.Int? = nil,
+            maxCollectionWidth: Swift.Int? = nil,
+            maxFieldsPerObject: Swift.Int? = nil,
+            maxHits: Swift.Int? = nil,
+            maxObjectDepth: Swift.Int? = nil,
+            maxStackFrames: Swift.Int? = nil,
+            maxStackTraceSize: Swift.Int? = nil,
+            maxStringLength: Swift.Int? = nil
+        ) {
+            self.maxCollectionDepth = maxCollectionDepth
+            self.maxCollectionWidth = maxCollectionWidth
+            self.maxFieldsPerObject = maxFieldsPerObject
+            self.maxHits = maxHits
+            self.maxObjectDepth = maxObjectDepth
+            self.maxStackFrames = maxStackFrames
+            self.maxStackTraceSize = maxStackTraceSize
+            self.maxStringLength = maxStringLength
+        }
+    }
+}
+
+extension ApplicationSignalsClientTypes {
+
+    /// Defines what data to capture for code-level instrumentation, including arguments, return values, stack traces, local variables, and safety limits.
+    public struct CodeCaptureConfiguration: Swift.Sendable {
+        /// The function arguments to capture. Omit to capture defaults, use an empty list to capture none, use ["*"] to capture all arguments, or specify argument names to capture selectively (up to 10 entries).
+        public var captureArguments: [Swift.String]?
+        /// Safety limits that bound what is captured, including hit counts, string length, collection depth, and stack trace size.
+        /// This member is required.
+        public var captureLimits: ApplicationSignalsClientTypes.CaptureLimitsConfig?
+        /// The local variables to capture by name. Omit or pass an empty list to capture none. You can specify up to 20 names.
+        public var captureLocals: [Swift.String]?
+        /// Whether to capture the return value. Defaults to false.
+        public var captureReturn: Swift.Bool?
+        /// Whether to capture a stack trace when the instrumentation point is hit. Defaults to true.
+        public var captureStackTrace: Swift.Bool?
+
+        public init(
+            captureArguments: [Swift.String]? = nil,
+            captureLimits: ApplicationSignalsClientTypes.CaptureLimitsConfig? = nil,
+            captureLocals: [Swift.String]? = nil,
+            captureReturn: Swift.Bool? = nil,
+            captureStackTrace: Swift.Bool? = nil
+        ) {
+            self.captureArguments = captureArguments
+            self.captureLimits = captureLimits
+            self.captureLocals = captureLocals
+            self.captureReturn = captureReturn
+            self.captureStackTrace = captureStackTrace
+        }
+    }
+}
+
+extension ApplicationSignalsClientTypes {
+
+    /// A union that defines what data to capture when the instrumentation point is hit. Specify CodeCapture for code-level capture settings.
+    public enum CaptureConfiguration: Swift.Sendable {
+        /// Capture settings for code-level instrumentation, including arguments, return values, stack traces, local variables, and safety limits.
+        case codecapture(ApplicationSignalsClientTypes.CodeCaptureConfiguration)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension ApplicationSignalsClientTypes {
+
+    /// The programming language of the instrumentation point. Java, Python, and JavaScript are currently supported.
+    public enum ProgrammingLanguage: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case java
+        case javascript
+        case python
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ProgrammingLanguage] {
+            return [
+                .java,
+                .javascript,
+                .python
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .java: return "Java"
+            case .javascript: return "Javascript"
+            case .python: return "Python"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ApplicationSignalsClientTypes {
+
+    /// Identifies a code location to instrument, including the programming language, code unit, class, method, file path, and optional line number.
+    public struct CodeLocation: Swift.Sendable {
+        /// The class or type name that contains the method. This is required for Java and optional for Python module-level functions.
+        public var className: Swift.String?
+        /// The package, module, or namespace that contains the target code, for example com.amazon.payment or payment_service.
+        public var codeUnit: Swift.String?
+        /// The source file path relative to the project or source root, such as src/payment/PaymentProcessor.java or src/payment/PaymentProcessor.py.
+        /// This member is required.
+        public var filePath: Swift.String?
+        /// The programming language for this instrumentation point, such as Java, Python, or JavaScript.
+        /// This member is required.
+        public var language: ApplicationSignalsClientTypes.ProgrammingLanguage?
+        /// The line number to instrument. Provide this to disambiguate overloaded methods and to target a specific line when needed.
+        public var lineNumber: Swift.Int?
+        /// The method or function name to instrument, such as validateCreditCard or __init__.
+        public var methodName: Swift.String?
+
+        public init(
+            className: Swift.String? = nil,
+            codeUnit: Swift.String? = nil,
+            filePath: Swift.String? = nil,
+            language: ApplicationSignalsClientTypes.ProgrammingLanguage? = nil,
+            lineNumber: Swift.Int? = nil,
+            methodName: Swift.String? = nil
+        ) {
+            self.className = className
+            self.codeUnit = codeUnit
+            self.filePath = filePath
+            self.language = language
+            self.lineNumber = lineNumber
+            self.methodName = methodName
+        }
+    }
+}
+
+extension ApplicationSignalsClientTypes {
+
+    /// A union that identifies the location to instrument. Specify a CodeLocation for code-level instrumentation.
+    public enum Location: Swift.Sendable {
+        /// A code location for code-level instrumentation, including language, code unit, class, method, file path, and optional line number.
+        case codelocation(ApplicationSignalsClientTypes.CodeLocation)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension ApplicationSignalsClientTypes {
+
+    /// The telemetry signal type for instrumentation.
+    ///
+    /// * SNAPSHOT - Captures a snapshot of the instrumentation point.
+    public enum DynamicInstrumentationSignalType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case snapshot
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DynamicInstrumentationSignalType] {
+            return [
+                .snapshot
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .snapshot: return "SNAPSHOT"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ApplicationSignalsClientTypes {
+
+    /// A key-value pair associated with a resource. Tags can help you organize and categorize your resources.
+    public struct Tag: Swift.Sendable {
+        /// A string that you can use to assign a value. The combination of tag keys and values can help you organize and categorize your resources.
+        /// This member is required.
+        public var key: Swift.String?
+        /// The value for the specified tag key.
+        /// This member is required.
+        public var value: Swift.String?
+
+        public init(
+            key: Swift.String? = nil,
+            value: Swift.String? = nil
+        ) {
+            self.key = key
+            self.value = value
+        }
+    }
+}
+
+public struct CreateInstrumentationConfigurationInput: Swift.Sendable {
+    /// Client-side filters that target specific instances. Each object in the array is AND-matched on its keys, and multiple objects are OR-matched to decide where to apply the instrumentation.
+    public var attributeFilters: [[Swift.String: Swift.String]]?
+    /// Specifies what to capture when the instrumentation point is hit. Specify CodeCapture for code-level capture settings.
+    /// This member is required.
+    public var captureConfiguration: ApplicationSignalsClientTypes.CaptureConfiguration?
+    /// An optional short description (up to 50 characters) that explains the purpose of this instrumentation.
+    public var description: Swift.String?
+    /// The environment that the service is running in, such as eks:cluster-prod/namespace or ec2:production.
+    /// This member is required.
+    public var environment: Swift.String?
+    /// For BREAKPOINT: optional, defaults to 24 hours, must be between 5 min and 24 hours. For PROBE: not supported. PROBE configurations are permanent and persist until explicitly deleted.
+    public var expiresAt: Foundation.Date?
+    /// Type of instrumentation: BREAKPOINT (temporary) or PROBE (permanent)
+    /// This member is required.
+    public var instrumentationType: ApplicationSignalsClientTypes.InstrumentationType?
+    /// The location where instrumentation should be applied. Specify a CodeLocation for code-level instrumentation.
+    /// This member is required.
+    public var location: ApplicationSignalsClientTypes.Location?
+    /// The name of the service to instrument. This should match the service.name resource attribute reported by the application.
+    /// This member is required.
+    public var service: Swift.String?
+    /// The telemetry signal type to emit for this instrumentation. The supported value is SNAPSHOT.
+    /// This member is required.
+    public var signalType: ApplicationSignalsClientTypes.DynamicInstrumentationSignalType?
+    /// An optional list of key-value pairs to associate with the instrumentation configuration. Tags can help you organize and categorize your resources.
+    public var tags: [ApplicationSignalsClientTypes.Tag]?
+
+    public init(
+        attributeFilters: [[Swift.String: Swift.String]]? = nil,
+        captureConfiguration: ApplicationSignalsClientTypes.CaptureConfiguration? = nil,
+        description: Swift.String? = nil,
+        environment: Swift.String? = nil,
+        expiresAt: Foundation.Date? = nil,
+        instrumentationType: ApplicationSignalsClientTypes.InstrumentationType? = nil,
+        location: ApplicationSignalsClientTypes.Location? = nil,
+        service: Swift.String? = nil,
+        signalType: ApplicationSignalsClientTypes.DynamicInstrumentationSignalType? = nil,
+        tags: [ApplicationSignalsClientTypes.Tag]? = nil
+    ) {
+        self.attributeFilters = attributeFilters
+        self.captureConfiguration = captureConfiguration
+        self.description = description
+        self.environment = environment
+        self.expiresAt = expiresAt
+        self.instrumentationType = instrumentationType
+        self.location = location
+        self.service = service
+        self.signalType = signalType
+        self.tags = tags
+    }
+}
+
+public struct CreateInstrumentationConfigurationOutput: Swift.Sendable {
+    /// ARN for the created instrumentation configuration
+    /// This member is required.
+    public var arn: Swift.String?
+    /// The attribute filters returned with the configuration so SDKs can perform client-side targeting.
+    public var attributeFilters: [[Swift.String: Swift.String]]?
+    /// The capture settings that were stored for this instrumentation configuration.
+    /// This member is required.
+    public var captureConfiguration: ApplicationSignalsClientTypes.CaptureConfiguration?
+    /// The server-generated creation timestamp for this instrumentation configuration.
+    /// This member is required.
+    public var createdAt: Foundation.Date?
+    /// The optional description that was stored with the instrumentation configuration.
+    public var description: Swift.String?
+    /// The environment for the instrumentation configuration, echoed from the request.
+    /// This member is required.
+    public var environment: Swift.String?
+    /// The timestamp after which this configuration is no longer served to clients. Present only for BREAKPOINT configurations; PROBE configurations do not expire.
+    public var expiresAt: Foundation.Date?
+    /// The type of instrumentation that was created, echoed from the request.
+    /// This member is required.
+    public var instrumentationType: ApplicationSignalsClientTypes.InstrumentationType?
+    /// The location where instrumentation is applied, echoed from the request.
+    /// This member is required.
+    public var location: ApplicationSignalsClientTypes.Location?
+    /// A stable hash computed from the location that uniquely identifies this instrumentation point within the service, environment, and signal type.
+    /// This member is required.
+    public var locationHash: Swift.String?
+    /// The service name for the instrumentation configuration, echoed from the request.
+    /// This member is required.
+    public var service: Swift.String?
+    /// The telemetry signal type for the instrumentation configuration, echoed from the request.
+    /// This member is required.
+    public var signalType: ApplicationSignalsClientTypes.DynamicInstrumentationSignalType?
+
+    public init(
+        arn: Swift.String? = nil,
+        attributeFilters: [[Swift.String: Swift.String]]? = nil,
+        captureConfiguration: ApplicationSignalsClientTypes.CaptureConfiguration? = nil,
+        createdAt: Foundation.Date? = nil,
+        description: Swift.String? = nil,
+        environment: Swift.String? = nil,
+        expiresAt: Foundation.Date? = nil,
+        instrumentationType: ApplicationSignalsClientTypes.InstrumentationType? = nil,
+        location: ApplicationSignalsClientTypes.Location? = nil,
+        locationHash: Swift.String? = nil,
+        service: Swift.String? = nil,
+        signalType: ApplicationSignalsClientTypes.DynamicInstrumentationSignalType? = nil
+    ) {
+        self.arn = arn
+        self.attributeFilters = attributeFilters
+        self.captureConfiguration = captureConfiguration
+        self.createdAt = createdAt
+        self.description = description
+        self.environment = environment
+        self.expiresAt = expiresAt
+        self.instrumentationType = instrumentationType
+        self.location = location
+        self.locationHash = locationHash
+        self.service = service
+        self.signalType = signalType
+    }
+}
+
+public struct DeleteGroupingConfigurationOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+extension ApplicationSignalsClientTypes {
+
+    /// Union type for identifying an instrumentation configuration by code location or locationHash. Used in Get/Delete/GetStatus operations to allow flexible identification.
+    public enum LocationIdentifier: Swift.Sendable {
+        /// The full code location specification (will be hashed internally)
+        case codelocation(ApplicationSignalsClientTypes.CodeLocation)
+        /// The pre-computed location hash (16-character hex string)
+        case locationhash(Swift.String)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+public struct DeleteInstrumentationConfigurationInput: Swift.Sendable {
+    /// Environment name for the instrumentation configuration.
+    /// This member is required.
+    public var environment: Swift.String?
+    /// Type of instrumentation configuration (BREAKPOINT or PROBE). Required to identify the configuration to delete.
+    /// This member is required.
+    public var instrumentationType: ApplicationSignalsClientTypes.InstrumentationType?
+    /// Location identifier - either full code location or a pre-computed hash.
+    /// This member is required.
+    public var locationIdentifier: ApplicationSignalsClientTypes.LocationIdentifier?
+    /// Service name for the instrumentation configuration.
+    /// This member is required.
+    public var service: Swift.String?
+    /// Signal type for the instrumentation configuration.
+    /// This member is required.
+    public var signalType: ApplicationSignalsClientTypes.DynamicInstrumentationSignalType?
+
+    public init(
+        environment: Swift.String? = nil,
+        instrumentationType: ApplicationSignalsClientTypes.InstrumentationType? = nil,
+        locationIdentifier: ApplicationSignalsClientTypes.LocationIdentifier? = nil,
+        service: Swift.String? = nil,
+        signalType: ApplicationSignalsClientTypes.DynamicInstrumentationSignalType? = nil
+    ) {
+        self.environment = environment
+        self.instrumentationType = instrumentationType
+        self.locationIdentifier = locationIdentifier
+        self.service = service
+        self.signalType = signalType
+    }
+}
+
+extension ApplicationSignalsClientTypes {
+
+    /// The status of a delete request for an instrumentation configuration. The value is DELETED after a successful deletion.
+    public enum DynamicInstrumentationDeletionStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case deleted
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DynamicInstrumentationDeletionStatus] {
+            return [
+                .deleted
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .deleted: return "DELETED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct DeleteInstrumentationConfigurationOutput: Swift.Sendable {
+    /// The result of the delete request. The value is DELETED when the configuration has been removed.
+    /// This member is required.
+    public var deletionStatus: ApplicationSignalsClientTypes.DynamicInstrumentationDeletionStatus?
+
+    public init(
+        deletionStatus: ApplicationSignalsClientTypes.DynamicInstrumentationDeletionStatus? = nil
+    ) {
+        self.deletionStatus = deletionStatus
+    }
+}
+
+public struct GetInstrumentationConfigurationInput: Swift.Sendable {
+    /// Environment name for the instrumentation configuration.
+    /// This member is required.
+    public var environment: Swift.String?
+    /// Type of instrumentation configuration (BREAKPOINT or PROBE). Required to identify the configuration to retrieve.
+    /// This member is required.
+    public var instrumentationType: ApplicationSignalsClientTypes.InstrumentationType?
+    /// Location identifier - either full code location or a pre-computed hash.
+    /// This member is required.
+    public var locationIdentifier: ApplicationSignalsClientTypes.LocationIdentifier?
+    /// Service name for the instrumentation configuration.
+    /// This member is required.
+    public var service: Swift.String?
+    /// Signal type for the instrumentation configuration.
+    /// This member is required.
+    public var signalType: ApplicationSignalsClientTypes.DynamicInstrumentationSignalType?
+
+    public init(
+        environment: Swift.String? = nil,
+        instrumentationType: ApplicationSignalsClientTypes.InstrumentationType? = nil,
+        locationIdentifier: ApplicationSignalsClientTypes.LocationIdentifier? = nil,
+        service: Swift.String? = nil,
+        signalType: ApplicationSignalsClientTypes.DynamicInstrumentationSignalType? = nil
+    ) {
+        self.environment = environment
+        self.instrumentationType = instrumentationType
+        self.locationIdentifier = locationIdentifier
+        self.service = service
+        self.signalType = signalType
+    }
+}
+
+extension ApplicationSignalsClientTypes {
+
+    /// The full instrumentation configuration, including the instrumentation type, service, environment, signal type, location details, stable location hash, capture settings, filters, expiration, creation time, and ARN.
+    public struct InstrumentationConfiguration: Swift.Sendable {
+        /// ARN for the instrumentation configuration
+        /// This member is required.
+        public var arn: Swift.String?
+        /// Client-side filters that determine which instances apply this instrumentation.
+        public var attributeFilters: [[Swift.String: Swift.String]]?
+        /// The capture settings for this instrumentation configuration.
+        /// This member is required.
+        public var captureConfiguration: ApplicationSignalsClientTypes.CaptureConfiguration?
+        /// The timestamp when this instrumentation configuration was created.
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// An optional short description of the instrumentation configuration.
+        public var description: Swift.String?
+        /// The environment where the service is running.
+        /// This member is required.
+        public var environment: Swift.String?
+        /// The timestamp when this configuration expires.
+        public var expiresAt: Foundation.Date?
+        /// The type of instrumentation for this configuration.
+        /// This member is required.
+        public var instrumentationType: ApplicationSignalsClientTypes.InstrumentationType?
+        /// The location where this instrumentation is applied.
+        /// This member is required.
+        public var location: ApplicationSignalsClientTypes.Location?
+        /// The stable hash derived from the location that uniquely identifies this instrumentation point within the service and environment.
+        /// This member is required.
+        public var locationHash: Swift.String?
+        /// The service that this instrumentation configuration targets.
+        /// This member is required.
+        public var service: Swift.String?
+        /// The telemetry signal type for this instrumentation configuration.
+        /// This member is required.
+        public var signalType: ApplicationSignalsClientTypes.DynamicInstrumentationSignalType?
+
+        public init(
+            arn: Swift.String? = nil,
+            attributeFilters: [[Swift.String: Swift.String]]? = nil,
+            captureConfiguration: ApplicationSignalsClientTypes.CaptureConfiguration? = nil,
+            createdAt: Foundation.Date? = nil,
+            description: Swift.String? = nil,
+            environment: Swift.String? = nil,
+            expiresAt: Foundation.Date? = nil,
+            instrumentationType: ApplicationSignalsClientTypes.InstrumentationType? = nil,
+            location: ApplicationSignalsClientTypes.Location? = nil,
+            locationHash: Swift.String? = nil,
+            service: Swift.String? = nil,
+            signalType: ApplicationSignalsClientTypes.DynamicInstrumentationSignalType? = nil
+        ) {
+            self.arn = arn
+            self.attributeFilters = attributeFilters
+            self.captureConfiguration = captureConfiguration
+            self.createdAt = createdAt
+            self.description = description
+            self.environment = environment
+            self.expiresAt = expiresAt
+            self.instrumentationType = instrumentationType
+            self.location = location
+            self.locationHash = locationHash
+            self.service = service
+            self.signalType = signalType
+        }
+    }
+}
+
+public struct GetInstrumentationConfigurationOutput: Swift.Sendable {
+    /// The complete instrumentation configuration, including its location hash, capture settings, filters, expiration, and creation time.
+    /// This member is required.
+    public var configuration: ApplicationSignalsClientTypes.InstrumentationConfiguration?
+
+    public init(
+        configuration: ApplicationSignalsClientTypes.InstrumentationConfiguration? = nil
+    ) {
+        self.configuration = configuration
+    }
+}
+
+extension ApplicationSignalsClientTypes {
+
+    /// The status of an instrumentation configuration on a host.
+    ///
+    /// * READY - The configuration has been applied but has not been hit yet.
+    ///
+    /// * ERROR - Applying the configuration failed; see the error cause.
+    ///
+    /// * ACTIVE - The configuration has been hit and is capturing data.
+    ///
+    /// * DISABLED - The configuration was disabled, for example because a limit was reached.
+    public enum InstrumentationConfigurationStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case active
+        case disabled
+        case error
+        case ready
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [InstrumentationConfigurationStatus] {
+            return [
+                .active,
+                .disabled,
+                .error,
+                .ready
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "ACTIVE"
+            case .disabled: return "DISABLED"
+            case .error: return "ERROR"
+            case .ready: return "READY"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct GetInstrumentationConfigurationStatusInput: Swift.Sendable {
+    /// The end of the time range to retrieve status events for. StartTime and EndTime must both be provided together or both be omitted. When both are omitted, the time range defaults to the last hour.
+    public var endTime: Foundation.Date?
+    /// Environment name for the instrumentation configuration.
+    /// This member is required.
+    public var environment: Swift.String?
+    /// Type of instrumentation configuration (BREAKPOINT or PROBE). Required to identify the configuration to retrieve.
+    /// This member is required.
+    public var instrumentationType: ApplicationSignalsClientTypes.InstrumentationType?
+    /// Location identifier - either full code location or a pre-computed hash.
+    /// This member is required.
+    public var locationIdentifier: ApplicationSignalsClientTypes.LocationIdentifier?
+    /// The maximum number of status events to return in one call. The default is 60.
+    public var maxResults: Swift.Int?
+    /// Use the token returned by a previous call to retrieve the next page of status events.
+    public var nextToken: Swift.String?
+    /// Service name for the instrumentation configuration.
+    /// This member is required.
+    public var service: Swift.String?
+    /// Signal type for the instrumentation configuration.
+    /// This member is required.
+    public var signalType: ApplicationSignalsClientTypes.DynamicInstrumentationSignalType?
+    /// The start of the time range to retrieve status events for. StartTime and EndTime must both be provided together or both be omitted. When both are omitted, the time range defaults to the last hour.
+    public var startTime: Foundation.Date?
+    /// The single status to query for. If omitted, only ACTIVE status events are returned.
+    public var status: ApplicationSignalsClientTypes.InstrumentationConfigurationStatus?
+
+    public init(
+        endTime: Foundation.Date? = nil,
+        environment: Swift.String? = nil,
+        instrumentationType: ApplicationSignalsClientTypes.InstrumentationType? = nil,
+        locationIdentifier: ApplicationSignalsClientTypes.LocationIdentifier? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        service: Swift.String? = nil,
+        signalType: ApplicationSignalsClientTypes.DynamicInstrumentationSignalType? = nil,
+        startTime: Foundation.Date? = nil,
+        status: ApplicationSignalsClientTypes.InstrumentationConfigurationStatus? = nil
+    ) {
+        self.endTime = endTime
+        self.environment = environment
+        self.instrumentationType = instrumentationType
+        self.locationIdentifier = locationIdentifier
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.service = service
+        self.signalType = signalType
+        self.startTime = startTime
+        self.status = status
+    }
+}
+
+extension ApplicationSignalsClientTypes {
+
+    /// The reason why applying an instrumentation configuration failed.
+    ///
+    /// * FILE_NOT_FOUND - The specified file or file location could not be located.
+    ///
+    /// * METHOD_NOT_FOUND - The specified method or function does not exist.
+    ///
+    /// * LINE_NOT_EXECUTABLE - The specified line does not contain executable code.
+    ///
+    /// * OVERLOADED_METHODS - Multiple overloaded methods were found; provide a line number to disambiguate.
+    ///
+    /// * LANGUAGE_MISMATCH - The language specified in the configuration does not match the service.
+    ///
+    /// * RUNTIME_ERROR - A runtime error occurred while applying the instrumentation.
+    public enum InstrumentationErrorCause: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case fileNotFound
+        case languageMismatch
+        case lineNotExecutable
+        case methodNotFound
+        case overloadedMethods
+        case runtimeError
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [InstrumentationErrorCause] {
+            return [
+                .fileNotFound,
+                .languageMismatch,
+                .lineNotExecutable,
+                .methodNotFound,
+                .overloadedMethods,
+                .runtimeError
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .fileNotFound: return "FILE_NOT_FOUND"
+            case .languageMismatch: return "LANGUAGE_MISMATCH"
+            case .lineNotExecutable: return "LINE_NOT_EXECUTABLE"
+            case .methodNotFound: return "METHOD_NOT_FOUND"
+            case .overloadedMethods: return "OVERLOADED_METHODS"
+            case .runtimeError: return "RUNTIME_ERROR"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ApplicationSignalsClientTypes {
+
+    /// A status event for an instrumentation configuration returned by GetInstrumentationConfigurationStatus. Events include the timestamp and, for errors, an error cause.
+    public struct InstrumentationStatusEvent: Swift.Sendable {
+        /// The error cause when the status is ERROR.
+        public var errorCause: ApplicationSignalsClientTypes.InstrumentationErrorCause?
+        /// The time when the status was reported, rounded to the nearest minute.
+        /// This member is required.
+        public var time: Foundation.Date?
+
+        public init(
+            errorCause: ApplicationSignalsClientTypes.InstrumentationErrorCause? = nil,
+            time: Foundation.Date? = nil
+        ) {
+            self.errorCause = errorCause
+            self.time = time
+        }
+    }
+}
+
+public struct GetInstrumentationConfigurationStatusOutput: Swift.Sendable {
+    /// The environment echoed from the request.
+    /// This member is required.
+    public var environment: Swift.String?
+    /// The list of status events within the requested time window, sorted with the most recent first. Error events include an error cause.
+    /// This member is required.
+    public var events: [ApplicationSignalsClientTypes.InstrumentationStatusEvent]?
+    /// The code location echoed from the request.
+    /// This member is required.
+    public var location: ApplicationSignalsClientTypes.Location?
+    /// Pagination token to continue retrieving status events.
+    public var nextToken: Swift.String?
+    /// The service name echoed from the request.
+    /// This member is required.
+    public var service: Swift.String?
+    /// The telemetry signal type echoed from the request.
+    /// This member is required.
+    public var signalType: ApplicationSignalsClientTypes.DynamicInstrumentationSignalType?
+    /// The status that was queried. If not specified in the request, this is ACTIVE.
+    /// This member is required.
+    public var status: ApplicationSignalsClientTypes.InstrumentationConfigurationStatus?
+
+    public init(
+        environment: Swift.String? = nil,
+        events: [ApplicationSignalsClientTypes.InstrumentationStatusEvent]? = nil,
+        location: ApplicationSignalsClientTypes.Location? = nil,
+        nextToken: Swift.String? = nil,
+        service: Swift.String? = nil,
+        signalType: ApplicationSignalsClientTypes.DynamicInstrumentationSignalType? = nil,
+        status: ApplicationSignalsClientTypes.InstrumentationConfigurationStatus? = nil
+    ) {
+        self.environment = environment
+        self.events = events
+        self.location = location
+        self.nextToken = nextToken
+        self.service = service
+        self.signalType = signalType
+        self.status = status
     }
 }
 
@@ -894,8 +2217,7 @@ public struct GetServiceInput: Swift.Sendable {
         endTime: Foundation.Date? = nil,
         keyAttributes: [Swift.String: Swift.String]? = nil,
         startTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.endTime = endTime
         self.keyAttributes = keyAttributes
         self.startTime = startTime
@@ -906,6 +2228,8 @@ extension ApplicationSignalsClientTypes {
 
     /// This structure contains information about one CloudWatch metric associated with this entity discovered by Application Signals.
     public struct MetricReference: Swift.Sendable {
+        /// Amazon Web Services account ID.
+        public var accountId: Swift.String?
         /// An array of one or more dimensions that further define the metric. For more information, see [CloudWatchDimensions](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/cloudwatch_concepts.html#Dimension).
         public var dimensions: [ApplicationSignalsClientTypes.Dimension]?
         /// The name of the metric.
@@ -919,16 +2243,48 @@ extension ApplicationSignalsClientTypes {
         public var namespace: Swift.String?
 
         public init(
+            accountId: Swift.String? = nil,
             dimensions: [ApplicationSignalsClientTypes.Dimension]? = nil,
             metricName: Swift.String? = nil,
             metricType: Swift.String? = nil,
             namespace: Swift.String? = nil
-        )
-        {
+        ) {
+            self.accountId = accountId
             self.dimensions = dimensions
             self.metricName = metricName
             self.metricType = metricType
             self.namespace = namespace
+        }
+    }
+}
+
+extension ApplicationSignalsClientTypes {
+
+    /// A structure that represents a logical grouping of services based on shared attributes such as business unit, environment, or entry point.
+    public struct ServiceGroup: Swift.Sendable {
+        /// A unique identifier for this grouping attribute value, used for filtering and API operations.
+        /// This member is required.
+        public var groupIdentifier: Swift.String?
+        /// The name of the grouping attribute, such as BusinessUnit or Environment.
+        /// This member is required.
+        public var groupName: Swift.String?
+        /// The source of the grouping attribute, such as TAG, OTEL, or DEFAULT.
+        /// This member is required.
+        public var groupSource: Swift.String?
+        /// The value of the grouping attribute for this service, such as Payments or Production.
+        /// This member is required.
+        public var groupValue: Swift.String?
+
+        public init(
+            groupIdentifier: Swift.String? = nil,
+            groupName: Swift.String? = nil,
+            groupSource: Swift.String? = nil,
+            groupValue: Swift.String? = nil
+        ) {
+            self.groupIdentifier = groupIdentifier
+            self.groupName = groupName
+            self.groupSource = groupSource
+            self.groupValue = groupValue
         }
     }
 }
@@ -999,18 +2355,21 @@ extension ApplicationSignalsClientTypes {
         /// An array of structures that each contain information about one metric associated with this service.
         /// This member is required.
         public var metricReferences: [ApplicationSignalsClientTypes.MetricReference]?
+        /// An array of service groups that this service belongs to, based on the configured grouping attributes.
+        public var serviceGroups: [ApplicationSignalsClientTypes.ServiceGroup]?
 
         public init(
             attributeMaps: [[Swift.String: Swift.String]]? = nil,
             keyAttributes: [Swift.String: Swift.String]? = nil,
             logGroupReferences: [[Swift.String: Swift.String]]? = nil,
-            metricReferences: [ApplicationSignalsClientTypes.MetricReference]? = nil
-        )
-        {
+            metricReferences: [ApplicationSignalsClientTypes.MetricReference]? = nil,
+            serviceGroups: [ApplicationSignalsClientTypes.ServiceGroup]? = nil
+        ) {
             self.attributeMaps = attributeMaps
             self.keyAttributes = keyAttributes
             self.logGroupReferences = logGroupReferences
             self.metricReferences = metricReferences
+            self.serviceGroups = serviceGroups
         }
     }
 }
@@ -1039,12 +2398,843 @@ public struct GetServiceOutput: Swift.Sendable {
         logGroupReferences: [[Swift.String: Swift.String]]? = nil,
         service: ApplicationSignalsClientTypes.Service? = nil,
         startTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.endTime = endTime
         self.logGroupReferences = logGroupReferences
         self.service = service
         self.startTime = startTime
+    }
+}
+
+extension ApplicationSignalsClientTypes {
+
+    /// A structure that contains identifying information for a CloudWatch Synthetics canary entity used in audit targeting.
+    public struct CanaryEntity: Swift.Sendable {
+        /// The name of the CloudWatch Synthetics canary.
+        /// This member is required.
+        public var canaryName: Swift.String?
+
+        public init(
+            canaryName: Swift.String? = nil
+        ) {
+            self.canaryName = canaryName
+        }
+    }
+}
+
+extension ApplicationSignalsClientTypes {
+
+    /// A structure that contains identifying information for a service entity.
+    public struct ServiceEntity: Swift.Sendable {
+        /// The Amazon Web Services account ID where the service is located. Provide this value only for cross-account access.
+        public var awsAccountId: Swift.String?
+        /// The environment where the service is deployed.
+        public var environment: Swift.String?
+        /// The name of the service.
+        public var name: Swift.String?
+        /// The type of the service entity.
+        public var type: Swift.String?
+
+        public init(
+            awsAccountId: Swift.String? = nil,
+            environment: Swift.String? = nil,
+            name: Swift.String? = nil,
+            type: Swift.String? = nil
+        ) {
+            self.awsAccountId = awsAccountId
+            self.environment = environment
+            self.name = name
+            self.type = type
+        }
+    }
+}
+
+extension ApplicationSignalsClientTypes {
+
+    /// A structure that contains identifying information for a service operation entity.
+    public struct ServiceOperationEntity: Swift.Sendable {
+        /// The type of metric associated with this service operation.
+        public var metricType: Swift.String?
+        /// The name of the operation.
+        public var operation: Swift.String?
+        /// The service entity that contains this operation.
+        public var service: ApplicationSignalsClientTypes.ServiceEntity?
+
+        public init(
+            metricType: Swift.String? = nil,
+            operation: Swift.String? = nil,
+            service: ApplicationSignalsClientTypes.ServiceEntity? = nil
+        ) {
+            self.metricType = metricType
+            self.operation = operation
+            self.service = service
+        }
+    }
+}
+
+extension ApplicationSignalsClientTypes {
+
+    /// A structure that contains identifying information for a service level objective entity.
+    public struct ServiceLevelObjectiveEntity: Swift.Sendable {
+        /// The ARN of the service level objective. The SLO must be provided with ARN for cross-account access.
+        public var sloArn: Swift.String?
+        /// The name of the service level objective.
+        public var sloName: Swift.String?
+
+        public init(
+            sloArn: Swift.String? = nil,
+            sloName: Swift.String? = nil
+        ) {
+            self.sloArn = sloArn
+            self.sloName = sloName
+        }
+    }
+}
+
+extension ApplicationSignalsClientTypes {
+
+    /// A union structure that contains the specific entity information for different types of audit targets.
+    public enum AuditTargetEntity: Swift.Sendable {
+        /// Service entity information when the audit target is a service.
+        case service(ApplicationSignalsClientTypes.ServiceEntity)
+        /// SLO entity information when the audit target is a service level objective.
+        case slo(ApplicationSignalsClientTypes.ServiceLevelObjectiveEntity)
+        /// Service operation entity information when the audit target is a specific service operation.
+        case serviceoperation(ApplicationSignalsClientTypes.ServiceOperationEntity)
+        /// Canary entity information when the audit target is a CloudWatch Synthetics canary.
+        case canary(ApplicationSignalsClientTypes.CanaryEntity)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension ApplicationSignalsClientTypes {
+
+    /// A structure that specifies the target entity for audit analysis, such as a service, SLO, service_operation, or canary.
+    public struct AuditTarget: Swift.Sendable {
+        /// The specific data identifying the audit target entity.
+        /// This member is required.
+        public var data: ApplicationSignalsClientTypes.AuditTargetEntity?
+        /// The type of entity being audited, such as service, SLO, service_operation, or canary.
+        /// This member is required.
+        public var type: Swift.String?
+
+        public init(
+            data: ApplicationSignalsClientTypes.AuditTargetEntity? = nil,
+            type: Swift.String? = nil
+        ) {
+            self.data = data
+            self.type = type
+        }
+    }
+}
+
+extension ApplicationSignalsClientTypes {
+
+    public enum DetailLevel: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case brief
+        case detailed
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DetailLevel] {
+            return [
+                .brief,
+                .detailed
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .brief: return "BRIEF"
+            case .detailed: return "DETAILED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct ListAuditFindingsInput: Swift.Sendable {
+    /// A list of audit targets to filter the findings by. You can specify services, SLOs, or service operations to limit the audit findings to specific entities.
+    /// This member is required.
+    public var auditTargets: [ApplicationSignalsClientTypes.AuditTarget]?
+    /// A list of auditor names to filter the findings by. Only findings generated by the specified auditors will be returned. The following auditors are available for configuration:
+    ///
+    /// * slo - SloAuditor: Identifies SLO violations and detects breached thresholds during the Assessment phase.
+    ///
+    /// * operation_metric - OperationMetricAuditor: Detects anomalies in service operation metrics from Application Signals RED metrics during the Assessment phase Anomaly detection is not supported for sparse metrics (those missing more than 80% of datapoints within the given time period).
+    ///
+    /// * service_quota - ServiceQuotaAuditor: Monitors resource utilization against service quotas during the Assessment phase
+    ///
+    /// * trace - TraceAuditor: Performs deep-dive analysis of distributed traces, correlating traces with breached SLOs or abnormal RED metrics during the Analysis phase
+    ///
+    /// * dependency_metric - CriticalPathAuditor: Analyzes service dependency impacts and maps dependency relationships from Application Signals RED metrics during the Analysis phase
+    ///
+    /// * top_contributor - TopContributorAuditor: Identifies infrastructure-level contributors to issues by analyzing EMF logs of Application Signals RED metrics during the Analysis phase
+    ///
+    /// * log - LogAuditor: Extracts insights from application logs, categorizing error types and ranking severity by frequency during the Analysis phase
+    ///
+    /// * change_indicator - ChangeIndicatorAuditor: Detects change events (deployments, configuration changes) that occurred within 10 minutes before and during a detected anomaly, and surfaces them as findings with deployment timestamps in the Analysis phase. When changes are detected, the top_contributor auditor skips its analysis to avoid redundancy.
+    ///
+    ///
+    /// InitAuditor and Summarizer auditors are not configurable as they are automatically triggered during the audit process.
+    public var auditors: [Swift.String]?
+    /// The level of details of the audit findings. Supported values: BRIEF, DETAILED.
+    public var detailLevel: ApplicationSignalsClientTypes.DetailLevel?
+    /// The end of the time period to retrieve audit findings for. When used in a raw HTTP Query API, it is formatted as epoch time in seconds. For example, 1698778057
+    /// This member is required.
+    public var endTime: Foundation.Date?
+    /// The maximum number of audit findings to return in one operation. If you omit this parameter, the default of 10 is used.
+    public var maxResults: Swift.Int?
+    /// Include this value, if it was returned by the previous operation, to get the next set of audit findings.
+    public var nextToken: Swift.String?
+    /// The start of the time period to retrieve audit findings for. When used in a raw HTTP Query API, it is formatted as epoch time in seconds. For example, 1698778057
+    /// This member is required.
+    public var startTime: Foundation.Date?
+
+    public init(
+        auditTargets: [ApplicationSignalsClientTypes.AuditTarget]? = nil,
+        auditors: [Swift.String]? = nil,
+        detailLevel: ApplicationSignalsClientTypes.DetailLevel? = nil,
+        endTime: Foundation.Date? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        startTime: Foundation.Date? = nil
+    ) {
+        self.auditTargets = auditTargets
+        self.auditors = auditors
+        self.detailLevel = detailLevel
+        self.endTime = endTime
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.startTime = startTime
+    }
+}
+
+extension ApplicationSignalsClientTypes {
+
+    public enum Severity: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case critical
+        case high
+        case low
+        case medium
+        case `none`
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [Severity] {
+            return [
+                .critical,
+                .high,
+                .low,
+                .medium,
+                .none
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .critical: return "CRITICAL"
+            case .high: return "HIGH"
+            case .low: return "LOW"
+            case .medium: return "MEDIUM"
+            case .none: return "NONE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ApplicationSignalsClientTypes {
+
+    /// A structure that contains the result of an automated audit analysis, including the auditor name, description of findings, additional data, and severity level.
+    public struct AuditorResult: Swift.Sendable {
+        /// The name of the auditor algorithm that generated this result.
+        public var auditor: Swift.String?
+        /// This is a string-to-string map. It contains additional data about the result of an automated audit analysis.
+        public var data: [Swift.String: Swift.String]?
+        /// A detailed description of the audit finding, explaining what was observed and potential implications.
+        public var description: Swift.String?
+        /// The severity level of this audit finding, indicating the importance and potential impact of the issue.
+        public var severity: ApplicationSignalsClientTypes.Severity?
+
+        public init(
+            auditor: Swift.String? = nil,
+            data: [Swift.String: Swift.String]? = nil,
+            description: Swift.String? = nil,
+            severity: ApplicationSignalsClientTypes.Severity? = nil
+        ) {
+            self.auditor = auditor
+            self.data = data
+            self.description = description
+            self.severity = severity
+        }
+    }
+}
+
+extension ApplicationSignalsClientTypes {
+
+    public enum ConnectionType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case direct
+        case `indirect`
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ConnectionType] {
+            return [
+                .direct,
+                .indirect
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .direct: return "DIRECT"
+            case .indirect: return "INDIRECT"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ApplicationSignalsClientTypes {
+
+    /// A structure that represents a connection between two nodes in a dependency graph, showing the relationship and characteristics of the connection.
+    public struct Edge: Swift.Sendable {
+        /// The type of connection between the nodes, indicating the nature of the relationship.
+        public var connectionType: ApplicationSignalsClientTypes.ConnectionType?
+        /// The identifier of the destination node in this edge connection.
+        public var destinationNodeId: Swift.String?
+        /// The duration or latency associated with this connection, if applicable.
+        public var duration: Swift.Double?
+        /// The identifier of the source node in this edge connection.
+        public var sourceNodeId: Swift.String?
+
+        public init(
+            connectionType: ApplicationSignalsClientTypes.ConnectionType? = nil,
+            destinationNodeId: Swift.String? = nil,
+            duration: Swift.Double? = nil,
+            sourceNodeId: Swift.String? = nil
+        ) {
+            self.connectionType = connectionType
+            self.destinationNodeId = destinationNodeId
+            self.duration = duration
+            self.sourceNodeId = sourceNodeId
+        }
+    }
+}
+
+extension ApplicationSignalsClientTypes {
+
+    /// A structure that represents a node in a dependency graph, containing information about a service, resource, or other entity and its characteristics.
+    public struct Node: Swift.Sendable {
+        /// The duration or processing time associated with this node, if applicable.
+        public var duration: Swift.Double?
+        /// The key attributes that identify this node, including Type, Name, and Environment information.
+        /// This member is required.
+        public var keyAttributes: [Swift.String: Swift.String]?
+        /// The name of the entity represented by this node.
+        /// This member is required.
+        public var name: Swift.String?
+        /// A unique identifier for this node within the dependency graph.
+        /// This member is required.
+        public var nodeId: Swift.String?
+        /// The operation associated with this node, if applicable.
+        public var operation: Swift.String?
+        /// The status of the entity represented by this node.
+        public var status: Swift.String?
+        /// The type of entity represented by this node, such as Service or Resource.
+        public var type: Swift.String?
+
+        public init(
+            duration: Swift.Double? = nil,
+            keyAttributes: [Swift.String: Swift.String]? = nil,
+            name: Swift.String? = nil,
+            nodeId: Swift.String? = nil,
+            operation: Swift.String? = nil,
+            status: Swift.String? = nil,
+            type: Swift.String? = nil
+        ) {
+            self.duration = duration
+            self.keyAttributes = keyAttributes
+            self.name = name
+            self.nodeId = nodeId
+            self.operation = operation
+            self.status = status
+            self.type = type
+        }
+    }
+}
+
+extension ApplicationSignalsClientTypes {
+
+    /// A structure that represents the dependency relationships relevant to an audit finding, containing nodes and edges that show how services and resources are connected.
+    public struct DependencyGraph: Swift.Sendable {
+        /// An array of edges representing the connections and relationships between the nodes in the dependency graph.
+        public var edges: [ApplicationSignalsClientTypes.Edge]?
+        /// An array of nodes representing the services, resources, or other entities in the dependency graph.
+        public var nodes: [ApplicationSignalsClientTypes.Node]?
+
+        public init(
+            edges: [ApplicationSignalsClientTypes.Edge]? = nil,
+            nodes: [ApplicationSignalsClientTypes.Node]? = nil
+        ) {
+            self.edges = edges
+            self.nodes = nodes
+        }
+    }
+}
+
+extension ApplicationSignalsClientTypes {
+
+    /// A structure that contains metric data queries and time range information that provides context for audit findings through relevant performance metrics.
+    public struct MetricGraph: Swift.Sendable {
+        /// The end time for the metric data included in this graph. When used in a raw HTTP Query API, it is formatted as epoch time in seconds.
+        public var endTime: Foundation.Date?
+        /// An array of metric data queries that define the metrics to be retrieved and analyzed as part of the audit finding context.
+        public var metricDataQueries: [ApplicationSignalsClientTypes.MetricDataQuery]?
+        /// The start time for the metric data included in this graph. When used in a raw HTTP Query API, it is formatted as epoch time in seconds.
+        public var startTime: Foundation.Date?
+
+        public init(
+            endTime: Foundation.Date? = nil,
+            metricDataQueries: [ApplicationSignalsClientTypes.MetricDataQuery]? = nil,
+            startTime: Foundation.Date? = nil
+        ) {
+            self.endTime = endTime
+            self.metricDataQueries = metricDataQueries
+            self.startTime = startTime
+        }
+    }
+}
+
+extension ApplicationSignalsClientTypes {
+
+    /// A structure that contains information about an audit finding, which represents an automated analysis result about service behavior, performance issues, or potential problems identified through heuristic algorithms.
+    public struct AuditFinding: Swift.Sendable {
+        /// An array of auditor results that contain the specific findings, descriptions, and severity levels identified by different auditing algorithms.
+        public var auditorResults: [ApplicationSignalsClientTypes.AuditorResult]?
+        /// A structure containing nodes and edges that represent the dependency relationships relevant to this audit finding, helping to understand the context and potential impact.
+        public var dependencyGraph: ApplicationSignalsClientTypes.DependencyGraph?
+        /// The key attributes that identify the service or entity this audit finding relates to. This is a string-to-string map that includes fields like Type, Name, and Environment.
+        /// This member is required.
+        public var keyAttributes: [Swift.String: Swift.String]?
+        /// A structure containing metric data queries and time range information that provides context for the audit finding through relevant performance metrics.
+        public var metricGraph: ApplicationSignalsClientTypes.MetricGraph?
+        /// The name of the operation associated with this audit finding, if the finding is specific to a particular service operation.
+        public var operation: Swift.String?
+        /// The type of audit finding.
+        public var type: Swift.String?
+
+        public init(
+            auditorResults: [ApplicationSignalsClientTypes.AuditorResult]? = nil,
+            dependencyGraph: ApplicationSignalsClientTypes.DependencyGraph? = nil,
+            keyAttributes: [Swift.String: Swift.String]? = nil,
+            metricGraph: ApplicationSignalsClientTypes.MetricGraph? = nil,
+            operation: Swift.String? = nil,
+            type: Swift.String? = nil
+        ) {
+            self.auditorResults = auditorResults
+            self.dependencyGraph = dependencyGraph
+            self.keyAttributes = keyAttributes
+            self.metricGraph = metricGraph
+            self.operation = operation
+            self.type = type
+        }
+    }
+}
+
+public struct ListAuditFindingsOutput: Swift.Sendable {
+    /// An array of structures, where each structure contains information about one audit finding, including the auditor results, severity, and associated metric and dependency graphs.
+    /// This member is required.
+    public var auditFindings: [ApplicationSignalsClientTypes.AuditFinding]?
+    /// The end of the time period that the returned audit findings apply to. When used in a raw HTTP Query API, it is formatted as epoch time in seconds. For example, 1698778057
+    public var endTime: Foundation.Date?
+    /// Include this value in your next use of this API to get the next set of audit findings.
+    public var nextToken: Swift.String?
+    /// The start of the time period that the returned audit findings apply to. When used in a raw HTTP Query API, it is formatted as epoch time in seconds. For example, 1698778057
+    public var startTime: Foundation.Date?
+
+    public init(
+        auditFindings: [ApplicationSignalsClientTypes.AuditFinding]? = nil,
+        endTime: Foundation.Date? = nil,
+        nextToken: Swift.String? = nil,
+        startTime: Foundation.Date? = nil
+    ) {
+        self.auditFindings = auditFindings
+        self.endTime = endTime
+        self.nextToken = nextToken
+        self.startTime = startTime
+    }
+}
+
+public struct ListEntityEventsInput: Swift.Sendable {
+    /// The end of the time period to retrieve change events for. When used in a raw HTTP Query API, it is formatted as epoch time in seconds. For example: 1698778057
+    /// This member is required.
+    public var endTime: Foundation.Date?
+    /// The entity for which to retrieve change events. This specifies the service, resource, or other entity whose event history you want to examine. This is a string-to-string map. It can include the following fields.
+    ///
+    /// * Type designates the type of object this is.
+    ///
+    /// * ResourceType specifies the type of the resource. This field is used only when the value of the Type field is Resource or AWS::Resource.
+    ///
+    /// * Name specifies the name of the object. This is used only if the value of the Type field is Service, RemoteService, or AWS::Service.
+    ///
+    /// * Identifier identifies the resource objects of this resource. This is used only if the value of the Type field is Resource or AWS::Resource.
+    ///
+    /// * Environment specifies the location where this object is hosted, or what it belongs to.
+    ///
+    /// * AwsAccountId specifies the account where this object is in.
+    ///
+    ///
+    /// Below is an example of a service. { "Type": "Service", "Name": "visits-service", "Environment": "petclinic-test" } Below is an example of a resource. { "Type": "AWS::Resource", "ResourceType": "AWS::DynamoDB::Table", "Identifier": "Customers" }
+    /// This member is required.
+    public var entity: [Swift.String: Swift.String]?
+    /// The maximum number of change events to return in one operation. If you omit this parameter, the default of 50 is used.
+    public var maxResults: Swift.Int?
+    /// Include this value, if it was returned by the previous operation, to get the next set of change events.
+    public var nextToken: Swift.String?
+    /// The start of the time period to retrieve change events for. When used in a raw HTTP Query API, it is formatted as epoch time in seconds. For example: 1698778057
+    /// This member is required.
+    public var startTime: Foundation.Date?
+
+    public init(
+        endTime: Foundation.Date? = nil,
+        entity: [Swift.String: Swift.String]? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        startTime: Foundation.Date? = nil
+    ) {
+        self.endTime = endTime
+        self.entity = entity
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.startTime = startTime
+    }
+}
+
+extension ApplicationSignalsClientTypes {
+
+    public enum ChangeEventType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case configuration
+        case deployment
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ChangeEventType] {
+            return [
+                .configuration,
+                .deployment
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .configuration: return "CONFIGURATION"
+            case .deployment: return "DEPLOYMENT"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ApplicationSignalsClientTypes {
+
+    /// A structure that contains information about a change event that occurred for a service, such as a deployment or configuration change.
+    public struct ChangeEvent: Swift.Sendable {
+        /// The Amazon Web Services account ID where this change event occurred.
+        /// This member is required.
+        public var accountId: Swift.String?
+        /// The type of change event that occurred, such as DEPLOYMENT.
+        /// This member is required.
+        public var changeEventType: ApplicationSignalsClientTypes.ChangeEventType?
+        /// The entity (service or resource) that was affected by this change event, including its key attributes. This is a string-to-string map. It can include the following fields.
+        ///
+        /// * Type designates the type of object this is.
+        ///
+        /// * ResourceType specifies the type of the resource. This field is used only when the value of the Type field is Resource or AWS::Resource.
+        ///
+        /// * Name specifies the name of the object. This is used only if the value of the Type field is Service, RemoteService, or AWS::Service.
+        ///
+        /// * Identifier identifies the resource objects of this resource. This is used only if the value of the Type field is Resource or AWS::Resource.
+        ///
+        /// * Environment specifies the location where this object is hosted, or what it belongs to.
+        ///
+        /// * AwsAccountId specifies the account where this object is in.
+        ///
+        ///
+        /// Below is an example of a service. { "Type": "Service", "Name": "visits-service", "Environment": "petclinic-test" } Below is an example of a resource. { "Type": "AWS::Resource", "ResourceType": "AWS::DynamoDB::Table", "Identifier": "Customers" }
+        /// This member is required.
+        public var entity: [Swift.String: Swift.String]?
+        /// A unique identifier for this change event. For CloudTrail-based events, this is the CloudTrail event id. For other events, this will be Unknown.
+        /// This member is required.
+        public var eventId: Swift.String?
+        /// The name or description of this change event.
+        public var eventName: Swift.String?
+        /// The Amazon Web Services region where this change event occurred.
+        /// This member is required.
+        public var region: Swift.String?
+        /// The timestamp when this change event occurred. When used in a raw HTTP Query API, it is formatted as epoch time in seconds.
+        /// This member is required.
+        public var timestamp: Foundation.Date?
+        /// The name of the user who initiated this change event, if available.
+        public var userName: Swift.String?
+
+        public init(
+            accountId: Swift.String? = nil,
+            changeEventType: ApplicationSignalsClientTypes.ChangeEventType? = nil,
+            entity: [Swift.String: Swift.String]? = nil,
+            eventId: Swift.String? = nil,
+            eventName: Swift.String? = nil,
+            region: Swift.String? = nil,
+            timestamp: Foundation.Date? = nil,
+            userName: Swift.String? = nil
+        ) {
+            self.accountId = accountId
+            self.changeEventType = changeEventType
+            self.entity = entity
+            self.eventId = eventId
+            self.eventName = eventName
+            self.region = region
+            self.timestamp = timestamp
+            self.userName = userName
+        }
+    }
+}
+
+public struct ListEntityEventsOutput: Swift.Sendable {
+    /// An array of structures, where each structure contains information about one change event that occurred for the specified entity during the requested time period.
+    /// This member is required.
+    public var changeEvents: [ApplicationSignalsClientTypes.ChangeEvent]?
+    /// The end of the time period that the returned change events apply to. When used in a raw HTTP Query API, it is formatted as epoch time in seconds. For example: 1698778057
+    /// This member is required.
+    public var endTime: Foundation.Date?
+    /// Include this value in your next use of this API to get the next set of change events.
+    public var nextToken: Swift.String?
+    /// The start of the time period that the returned change events apply to. When used in a raw HTTP Query API, it is formatted as epoch time in seconds. For example: 1698778057
+    /// This member is required.
+    public var startTime: Foundation.Date?
+
+    public init(
+        changeEvents: [ApplicationSignalsClientTypes.ChangeEvent]? = nil,
+        endTime: Foundation.Date? = nil,
+        nextToken: Swift.String? = nil,
+        startTime: Foundation.Date? = nil
+    ) {
+        self.changeEvents = changeEvents
+        self.endTime = endTime
+        self.nextToken = nextToken
+        self.startTime = startTime
+    }
+}
+
+public struct ListGroupingAttributeDefinitionsInput: Swift.Sendable {
+    /// The Amazon Web Services account ID to retrieve grouping attribute definitions for. Use this when accessing grouping configurations from a different account in cross-account monitoring scenarios.
+    public var awsAccountId: Swift.String?
+    /// If you are using this operation in a monitoring account, specify true to include grouping attributes from source accounts in the returned data.
+    public var includeLinkedAccounts: Swift.Bool?
+    /// Include this value, if it was returned by the previous operation, to get the next set of grouping attribute definitions.
+    public var nextToken: Swift.String?
+
+    public init(
+        awsAccountId: Swift.String? = nil,
+        includeLinkedAccounts: Swift.Bool? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.awsAccountId = awsAccountId
+        self.includeLinkedAccounts = includeLinkedAccounts
+        self.nextToken = nextToken
+    }
+}
+
+extension ApplicationSignalsClientTypes {
+
+    /// A structure that defines how services should be grouped based on specific attributes. This includes the friendly name for the grouping, the source keys to derive values from, and an optional default value.
+    public struct GroupingAttributeDefinition: Swift.Sendable {
+        /// The default value to use for this grouping attribute when no value can be derived from the source keys. This ensures all services have a grouping value even if the source data is missing.
+        public var defaultGroupingValue: Swift.String?
+        /// The friendly name for this grouping attribute, such as BusinessUnit or Environment. This name is used to identify the grouping in the console and APIs.
+        /// This member is required.
+        public var groupingName: Swift.String?
+        /// An array of source keys used to derive the grouping attribute value from telemetry data, Amazon Web Services tags, or other sources. For example, ["business_unit", "team"] would look for values in those fields.
+        public var groupingSourceKeys: [Swift.String]?
+
+        public init(
+            defaultGroupingValue: Swift.String? = nil,
+            groupingName: Swift.String? = nil,
+            groupingSourceKeys: [Swift.String]? = nil
+        ) {
+            self.defaultGroupingValue = defaultGroupingValue
+            self.groupingName = groupingName
+            self.groupingSourceKeys = groupingSourceKeys
+        }
+    }
+}
+
+public struct ListGroupingAttributeDefinitionsOutput: Swift.Sendable {
+    /// An array of structures, where each structure contains information about one grouping attribute definition, including the grouping name, source keys, and default values.
+    /// This member is required.
+    public var groupingAttributeDefinitions: [ApplicationSignalsClientTypes.GroupingAttributeDefinition]?
+    /// Include this value in your next use of this API to get the next set of grouping attribute definitions.
+    public var nextToken: Swift.String?
+    /// The timestamp when the grouping configuration was last updated. When used in a raw HTTP Query API, it is formatted as epoch time in seconds.
+    public var updatedAt: Foundation.Date?
+
+    public init(
+        groupingAttributeDefinitions: [ApplicationSignalsClientTypes.GroupingAttributeDefinition]? = nil,
+        nextToken: Swift.String? = nil,
+        updatedAt: Foundation.Date? = nil
+    ) {
+        self.groupingAttributeDefinitions = groupingAttributeDefinitions
+        self.nextToken = nextToken
+        self.updatedAt = updatedAt
+    }
+}
+
+public struct ListInstrumentationConfigurationsInput: Swift.Sendable {
+    /// The environment that the service is running in.
+    /// This member is required.
+    public var environment: Swift.String?
+    /// Type of instrumentation configuration (BREAKPOINT or PROBE). Required to determine which backing store to query.
+    /// This member is required.
+    public var instrumentationType: ApplicationSignalsClientTypes.InstrumentationType?
+    /// The maximum number of configurations to return in one call. The default is 50 and the maximum is 100.
+    public var maxResults: Swift.Int?
+    /// Use the token returned by a previous call to retrieve the next page of configurations.
+    public var nextToken: Swift.String?
+    /// The name of the service to retrieve instrumentation configurations for.
+    /// This member is required.
+    public var service: Swift.String?
+    /// The timestamp from the last successful sync. When provided, the response returns Changed as false if nothing is new since this time, or returns the latest configurations when changes exist.
+    public var syncedAt: Foundation.Date?
+
+    public init(
+        environment: Swift.String? = nil,
+        instrumentationType: ApplicationSignalsClientTypes.InstrumentationType? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        service: Swift.String? = nil,
+        syncedAt: Foundation.Date? = nil
+    ) {
+        self.environment = environment
+        self.instrumentationType = instrumentationType
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.service = service
+        self.syncedAt = syncedAt
+    }
+}
+
+extension ApplicationSignalsClientTypes {
+
+    /// An instrumentation configuration that omits service and environment because they are provided at a higher level, such as in a list response.
+    public struct InstrumentationConfigurationWithoutServiceEnv: Swift.Sendable {
+        /// ARN for the instrumentation configuration
+        /// This member is required.
+        public var arn: Swift.String?
+        /// Client-side filters that determine which instances apply this instrumentation.
+        public var attributeFilters: [[Swift.String: Swift.String]]?
+        /// The capture settings for this instrumentation configuration.
+        /// This member is required.
+        public var captureConfiguration: ApplicationSignalsClientTypes.CaptureConfiguration?
+        /// The timestamp when this instrumentation configuration was created.
+        /// This member is required.
+        public var createdAt: Foundation.Date?
+        /// An optional short description of the instrumentation configuration.
+        public var description: Swift.String?
+        /// The timestamp when this configuration expires.
+        public var expiresAt: Foundation.Date?
+        /// The type of instrumentation for this configuration.
+        /// This member is required.
+        public var instrumentationType: ApplicationSignalsClientTypes.InstrumentationType?
+        /// The location where this instrumentation is applied.
+        /// This member is required.
+        public var location: ApplicationSignalsClientTypes.Location?
+        /// The stable hash derived from the location that identifies this instrumentation point.
+        /// This member is required.
+        public var locationHash: Swift.String?
+        /// The telemetry signal type for this instrumentation configuration.
+        /// This member is required.
+        public var signalType: ApplicationSignalsClientTypes.DynamicInstrumentationSignalType?
+
+        public init(
+            arn: Swift.String? = nil,
+            attributeFilters: [[Swift.String: Swift.String]]? = nil,
+            captureConfiguration: ApplicationSignalsClientTypes.CaptureConfiguration? = nil,
+            createdAt: Foundation.Date? = nil,
+            description: Swift.String? = nil,
+            expiresAt: Foundation.Date? = nil,
+            instrumentationType: ApplicationSignalsClientTypes.InstrumentationType? = nil,
+            location: ApplicationSignalsClientTypes.Location? = nil,
+            locationHash: Swift.String? = nil,
+            signalType: ApplicationSignalsClientTypes.DynamicInstrumentationSignalType? = nil
+        ) {
+            self.arn = arn
+            self.attributeFilters = attributeFilters
+            self.captureConfiguration = captureConfiguration
+            self.createdAt = createdAt
+            self.description = description
+            self.expiresAt = expiresAt
+            self.instrumentationType = instrumentationType
+            self.location = location
+            self.locationHash = locationHash
+            self.signalType = signalType
+        }
+    }
+}
+
+public struct ListInstrumentationConfigurationsOutput: Swift.Sendable {
+    /// Indicates whether there are configuration changes since the provided SyncedAt timestamp.
+    /// This member is required.
+    public var changed: Swift.Bool?
+    /// The environment associated with the returned configurations.
+    /// This member is required.
+    public var environment: Swift.String?
+    /// The current set of active instrumentation configurations for the service and environment. Items omit service and environment because they are provided in the request.
+    public var latestConfigurations: [ApplicationSignalsClientTypes.InstrumentationConfigurationWithoutServiceEnv]?
+    /// Pagination token to continue listing configurations when more results are available.
+    public var nextToken: Swift.String?
+    /// The service name associated with the returned configurations.
+    /// This member is required.
+    public var service: Swift.String?
+    /// The suggested number of seconds to wait before the next sync request. This is at least 60 seconds to prevent excessive polling.
+    /// This member is required.
+    public var syncInterval: Swift.Int?
+    /// The server timestamp to supply on the next sync call.
+    /// This member is required.
+    public var syncedAt: Foundation.Date?
+
+    public init(
+        changed: Swift.Bool? = nil,
+        environment: Swift.String? = nil,
+        latestConfigurations: [ApplicationSignalsClientTypes.InstrumentationConfigurationWithoutServiceEnv]? = nil,
+        nextToken: Swift.String? = nil,
+        service: Swift.String? = nil,
+        syncInterval: Swift.Int? = nil,
+        syncedAt: Foundation.Date? = nil
+    ) {
+        self.changed = changed
+        self.environment = environment
+        self.latestConfigurations = latestConfigurations
+        self.nextToken = nextToken
+        self.service = service
+        self.syncInterval = syncInterval
+        self.syncedAt = syncedAt
     }
 }
 
@@ -1079,8 +3269,7 @@ public struct ListServiceDependenciesInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         startTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.endTime = endTime
         self.keyAttributes = keyAttributes
         self.maxResults = maxResults
@@ -1121,8 +3310,7 @@ extension ApplicationSignalsClientTypes {
             dependencyOperationName: Swift.String? = nil,
             metricReferences: [ApplicationSignalsClientTypes.MetricReference]? = nil,
             operationName: Swift.String? = nil
-        )
-        {
+        ) {
             self.dependencyKeyAttributes = dependencyKeyAttributes
             self.dependencyOperationName = dependencyOperationName
             self.metricReferences = metricReferences
@@ -1149,8 +3337,7 @@ public struct ListServiceDependenciesOutput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         serviceDependencies: [ApplicationSignalsClientTypes.ServiceDependency]? = nil,
         startTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.endTime = endTime
         self.nextToken = nextToken
         self.serviceDependencies = serviceDependencies
@@ -1189,8 +3376,7 @@ public struct ListServiceDependentsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         startTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.endTime = endTime
         self.keyAttributes = keyAttributes
         self.maxResults = maxResults
@@ -1229,8 +3415,7 @@ extension ApplicationSignalsClientTypes {
             dependentOperationName: Swift.String? = nil,
             metricReferences: [ApplicationSignalsClientTypes.MetricReference]? = nil,
             operationName: Swift.String? = nil
-        )
-        {
+        ) {
             self.dependentKeyAttributes = dependentKeyAttributes
             self.dependentOperationName = dependentOperationName
             self.metricReferences = metricReferences
@@ -1257,12 +3442,47 @@ public struct ListServiceDependentsOutput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         serviceDependents: [ApplicationSignalsClientTypes.ServiceDependent]? = nil,
         startTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.endTime = endTime
         self.nextToken = nextToken
         self.serviceDependents = serviceDependents
         self.startTime = startTime
+    }
+}
+
+public struct ListServiceLevelObjectiveExclusionWindowsInput: Swift.Sendable {
+    /// The ID of the SLO to list exclusion windows for.
+    /// This member is required.
+    public var id: Swift.String?
+    /// The maximum number of results to return in one operation. If you omit this parameter, the default of 50 is used.
+    public var maxResults: Swift.Int?
+    /// Include this value, if it was returned by the previous operation, to get the next set of service level objectives.
+    public var nextToken: Swift.String?
+
+    public init(
+        id: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.id = id
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListServiceLevelObjectiveExclusionWindowsOutput: Swift.Sendable {
+    /// A list of exclusion windows configured for the SLO.
+    /// This member is required.
+    public var exclusionWindows: [ApplicationSignalsClientTypes.ExclusionWindow]?
+    /// Include this value, if it was returned by the previous operation, to get the next set of service level objectives.
+    public var nextToken: Swift.String?
+
+    public init(
+        exclusionWindows: [ApplicationSignalsClientTypes.ExclusionWindow]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.exclusionWindows = exclusionWindows
+        self.nextToken = nextToken
     }
 }
 
@@ -1297,8 +3517,7 @@ public struct ListServiceOperationsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         startTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.endTime = endTime
         self.keyAttributes = keyAttributes
         self.maxResults = maxResults
@@ -1321,8 +3540,7 @@ extension ApplicationSignalsClientTypes {
         public init(
             metricReferences: [ApplicationSignalsClientTypes.MetricReference]? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.metricReferences = metricReferences
             self.name = name
         }
@@ -1347,8 +3565,7 @@ public struct ListServiceOperationsOutput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         serviceOperations: [ApplicationSignalsClientTypes.ServiceOperation]? = nil,
         startTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.endTime = endTime
         self.nextToken = nextToken
         self.serviceOperations = serviceOperations
@@ -1357,9 +3574,13 @@ public struct ListServiceOperationsOutput: Swift.Sendable {
 }
 
 public struct ListServicesInput: Swift.Sendable {
+    /// Amazon Web Services Account ID.
+    public var awsAccountId: Swift.String?
     /// The end of the time period to retrieve information about. When used in a raw HTTP Query API, it is formatted as be epoch time in seconds. For example: 1698778057 Your requested start time will be rounded to the nearest hour.
     /// This member is required.
     public var endTime: Foundation.Date?
+    /// If you are using this operation in a monitoring account, specify true to include services from source accounts in the returned data.
+    public var includeLinkedAccounts: Swift.Bool?
     /// The maximum number of results to return in one operation. If you omit this parameter, the default of 50 is used.
     public var maxResults: Swift.Int?
     /// Include this value, if it was returned by the previous operation, to get the next set of services.
@@ -1369,13 +3590,16 @@ public struct ListServicesInput: Swift.Sendable {
     public var startTime: Foundation.Date?
 
     public init(
+        awsAccountId: Swift.String? = nil,
         endTime: Foundation.Date? = nil,
+        includeLinkedAccounts: Swift.Bool? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         startTime: Foundation.Date? = nil
-    )
-    {
+    ) {
+        self.awsAccountId = awsAccountId
         self.endTime = endTime
+        self.includeLinkedAccounts = includeLinkedAccounts
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.startTime = startTime
@@ -1440,16 +3664,19 @@ extension ApplicationSignalsClientTypes {
         /// An array of structures that each contain information about one metric associated with this service.
         /// This member is required.
         public var metricReferences: [ApplicationSignalsClientTypes.MetricReference]?
+        /// An array of service groups that this service belongs to, based on the configured grouping attributes.
+        public var serviceGroups: [ApplicationSignalsClientTypes.ServiceGroup]?
 
         public init(
             attributeMaps: [[Swift.String: Swift.String]]? = nil,
             keyAttributes: [Swift.String: Swift.String]? = nil,
-            metricReferences: [ApplicationSignalsClientTypes.MetricReference]? = nil
-        )
-        {
+            metricReferences: [ApplicationSignalsClientTypes.MetricReference]? = nil,
+            serviceGroups: [ApplicationSignalsClientTypes.ServiceGroup]? = nil
+        ) {
             self.attributeMaps = attributeMaps
             self.keyAttributes = keyAttributes
             self.metricReferences = metricReferences
+            self.serviceGroups = serviceGroups
         }
     }
 }
@@ -1472,8 +3699,7 @@ public struct ListServicesOutput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         serviceSummaries: [ApplicationSignalsClientTypes.ServiceSummary]? = nil,
         startTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.endTime = endTime
         self.nextToken = nextToken
         self.serviceSummaries = serviceSummaries
@@ -1481,38 +3707,112 @@ public struct ListServicesOutput: Swift.Sendable {
     }
 }
 
-/// Resource not found.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+extension ApplicationSignalsClientTypes {
 
-    public struct Properties {
+    /// A structure that defines a filter for narrowing down results based on specific attribute values. This can be used to filter services by platform, environment, or other service characteristics.
+    public struct AttributeFilter: Swift.Sendable {
+        /// The name of the attribute to filter by, such as Platform, Environment, or BusinessUnit.
         /// This member is required.
-        public internal(set) var message: Swift.String? = nil
-        /// Can't find the resource id.
+        public var attributeFilterName: Swift.String?
+        /// An array of values to match for the specified attribute. Services that have any of these values for the attribute will be included in the results.
         /// This member is required.
-        public internal(set) var resourceId: Swift.String? = nil
-        /// The resource type is not valid.
-        /// This member is required.
-        public internal(set) var resourceType: Swift.String? = nil
+        public var attributeFilterValues: [Swift.String]?
+
+        public init(
+            attributeFilterName: Swift.String? = nil,
+            attributeFilterValues: [Swift.String]? = nil
+        ) {
+            self.attributeFilterName = attributeFilterName
+            self.attributeFilterValues = attributeFilterValues
+        }
     }
+}
 
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "ResourceNotFoundException" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+public struct ListServiceStatesInput: Swift.Sendable {
+    /// A list of attribute filters to narrow down the services. You can filter by platform, environment, or other service attributes.
+    public var attributeFilters: [ApplicationSignalsClientTypes.AttributeFilter]?
+    /// The Amazon Web Services account ID to filter service states by. Use this to limit results to services from a specific account.
+    public var awsAccountId: Swift.String?
+    /// The end of the time period to retrieve service state information for. When used in a raw HTTP Query API, it is formatted as epoch time in seconds. For example, 1698778057.
+    /// This member is required.
+    public var endTime: Foundation.Date?
+    /// If you are using this operation in a monitoring account, specify true to include service states from source accounts in the returned data.
+    public var includeLinkedAccounts: Swift.Bool?
+    /// The maximum number of service states to return in one operation. If you omit this parameter, the default of 20 is used.
+    public var maxResults: Swift.Int?
+    /// Include this value, if it was returned by the previous operation, to get the next set of service states.
+    public var nextToken: Swift.String?
+    /// The start of the time period to retrieve service state information for. When used in a raw HTTP Query API, it is formatted as epoch time in seconds. For example, 1698778057.
+    /// This member is required.
+    public var startTime: Foundation.Date?
 
     public init(
-        message: Swift.String? = nil,
-        resourceId: Swift.String? = nil,
-        resourceType: Swift.String? = nil
-    )
-    {
-        self.properties.message = message
-        self.properties.resourceId = resourceId
-        self.properties.resourceType = resourceType
+        attributeFilters: [ApplicationSignalsClientTypes.AttributeFilter]? = nil,
+        awsAccountId: Swift.String? = nil,
+        endTime: Foundation.Date? = nil,
+        includeLinkedAccounts: Swift.Bool? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        startTime: Foundation.Date? = nil
+    ) {
+        self.attributeFilters = attributeFilters
+        self.awsAccountId = awsAccountId
+        self.endTime = endTime
+        self.includeLinkedAccounts = includeLinkedAccounts
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.startTime = startTime
+    }
+}
+
+extension ApplicationSignalsClientTypes {
+
+    /// A structure that contains information about the current state of a service, including its latest change events such as deployments and other state-changing activities.
+    public struct ServiceState: Swift.Sendable {
+        /// The attribute filters that were applied when retrieving this service state information.
+        public var attributeFilters: [ApplicationSignalsClientTypes.AttributeFilter]?
+        /// An array containing the most recent change events for this service, such as deployments, with information about when they occurred and who initiated them.
+        /// This member is required.
+        public var latestChangeEvents: [ApplicationSignalsClientTypes.ChangeEvent]?
+        /// The key attributes that identify this service, including Type, Name, and Environment information.
+        /// This member is required.
+        public var service: [Swift.String: Swift.String]?
+
+        public init(
+            attributeFilters: [ApplicationSignalsClientTypes.AttributeFilter]? = nil,
+            latestChangeEvents: [ApplicationSignalsClientTypes.ChangeEvent]? = nil,
+            service: [Swift.String: Swift.String]? = nil
+        ) {
+            self.attributeFilters = attributeFilters
+            self.latestChangeEvents = latestChangeEvents
+            self.service = service
+        }
+    }
+}
+
+public struct ListServiceStatesOutput: Swift.Sendable {
+    /// The end of the time period that the returned information applies to. When used in a raw HTTP Query API, it is formatted as epoch time in seconds. For example, 1698778057.
+    /// This member is required.
+    public var endTime: Foundation.Date?
+    /// Include this value in your next use of this API to get the next set of service states.
+    public var nextToken: Swift.String?
+    /// An array of structures, where each structure contains information about the state of one service, including its latest change events such as deployments.
+    /// This member is required.
+    public var serviceStates: [ApplicationSignalsClientTypes.ServiceState]?
+    /// The start of the time period that the returned information applies to. When used in a raw HTTP Query API, it is formatted as epoch time in seconds. For example, 1698778057.
+    /// This member is required.
+    public var startTime: Foundation.Date?
+
+    public init(
+        endTime: Foundation.Date? = nil,
+        nextToken: Swift.String? = nil,
+        serviceStates: [ApplicationSignalsClientTypes.ServiceState]? = nil,
+        startTime: Foundation.Date? = nil
+    ) {
+        self.endTime = endTime
+        self.nextToken = nextToken
+        self.serviceStates = serviceStates
+        self.startTime = startTime
     }
 }
 
@@ -1523,31 +3823,8 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
-    }
-}
-
-extension ApplicationSignalsClientTypes {
-
-    /// A key-value pair associated with a resource. Tags can help you organize and categorize your resources.
-    public struct Tag: Swift.Sendable {
-        /// A string that you can use to assign a value. The combination of tag keys and values can help you organize and categorize your resources.
-        /// This member is required.
-        public var key: Swift.String?
-        /// The value for the specified tag key.
-        /// This member is required.
-        public var value: Swift.String?
-
-        public init(
-            key: Swift.String? = nil,
-            value: Swift.String? = nil
-        )
-        {
-            self.key = key
-            self.value = value
-        }
     }
 }
 
@@ -1557,59 +3834,233 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [ApplicationSignalsClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
 
-/// This operation attempted to create a resource that already exists.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
-
-    public struct Properties {
-        /// This member is required.
-        public internal(set) var message: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "ConflictException" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+public struct PutGroupingConfigurationInput: Swift.Sendable {
+    /// An array of grouping attribute definitions that specify how services should be grouped. Each definition includes a friendly name, source keys to derive the grouping value from, and an optional default value.
+    /// This member is required.
+    public var groupingAttributeDefinitions: [ApplicationSignalsClientTypes.GroupingAttributeDefinition]?
 
     public init(
-        message: Swift.String? = nil
-    )
-    {
-        self.properties.message = message
+        groupingAttributeDefinitions: [ApplicationSignalsClientTypes.GroupingAttributeDefinition]? = nil
+    ) {
+        self.groupingAttributeDefinitions = groupingAttributeDefinitions
     }
 }
 
-/// This request exceeds a service quota.
-public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+extension ApplicationSignalsClientTypes {
 
-    public struct Properties {
+    /// A structure that contains the complete grouping configuration for an account, including all defined grouping attributes and metadata about when it was last updated.
+    public struct GroupingConfiguration: Swift.Sendable {
+        /// An array of grouping attribute definitions that specify how services should be grouped based on various attributes and source keys.
         /// This member is required.
-        public internal(set) var message: Swift.String? = nil
-    }
+        public var groupingAttributeDefinitions: [ApplicationSignalsClientTypes.GroupingAttributeDefinition]?
+        /// The timestamp when this grouping configuration was last updated. When used in a raw HTTP Query API, it is formatted as epoch time in seconds.
+        /// This member is required.
+        public var updatedAt: Foundation.Date?
 
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "ServiceQuotaExceededException" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+        public init(
+            groupingAttributeDefinitions: [ApplicationSignalsClientTypes.GroupingAttributeDefinition]? = nil,
+            updatedAt: Foundation.Date? = nil
+        ) {
+            self.groupingAttributeDefinitions = groupingAttributeDefinitions
+            self.updatedAt = updatedAt
+        }
+    }
+}
+
+public struct PutGroupingConfigurationOutput: Swift.Sendable {
+    /// A structure containing the updated grouping configuration, including all grouping attribute definitions and the timestamp when it was last updated.
+    /// This member is required.
+    public var groupingConfiguration: ApplicationSignalsClientTypes.GroupingConfiguration?
 
     public init(
-        message: Swift.String? = nil
-    )
-    {
-        self.properties.message = message
+        groupingConfiguration: ApplicationSignalsClientTypes.GroupingConfiguration? = nil
+    ) {
+        self.groupingConfiguration = groupingConfiguration
+    }
+}
+
+extension ApplicationSignalsClientTypes {
+
+    /// The status of a single instrumentation configuration reported by an SDK instance.
+    public struct InstrumentationConfigurationStatusReport: Swift.Sendable {
+        /// The error cause when the status is ERROR, such as the file or method not being found.
+        public var errorCause: ApplicationSignalsClientTypes.InstrumentationErrorCause?
+        /// The type of instrumentation configuration being reported.
+        /// This member is required.
+        public var instrumentationType: ApplicationSignalsClientTypes.InstrumentationType?
+        /// The stable hash of the instrumentation location that identifies the configuration being reported.
+        /// This member is required.
+        public var locationHash: Swift.String?
+        /// The telemetry signal type for this instrumentation configuration.
+        /// This member is required.
+        public var signalType: ApplicationSignalsClientTypes.DynamicInstrumentationSignalType?
+        /// The status of the instrumentation configuration: READY, ERROR, ACTIVE, or DISABLED.
+        /// This member is required.
+        public var status: ApplicationSignalsClientTypes.InstrumentationConfigurationStatus?
+        /// The timestamp when the status event occurred.
+        /// This member is required.
+        public var time: Foundation.Date?
+
+        public init(
+            errorCause: ApplicationSignalsClientTypes.InstrumentationErrorCause? = nil,
+            instrumentationType: ApplicationSignalsClientTypes.InstrumentationType? = nil,
+            locationHash: Swift.String? = nil,
+            signalType: ApplicationSignalsClientTypes.DynamicInstrumentationSignalType? = nil,
+            status: ApplicationSignalsClientTypes.InstrumentationConfigurationStatus? = nil,
+            time: Foundation.Date? = nil
+        ) {
+            self.errorCause = errorCause
+            self.instrumentationType = instrumentationType
+            self.locationHash = locationHash
+            self.signalType = signalType
+            self.status = status
+            self.time = time
+        }
+    }
+}
+
+public struct ReportInstrumentationConfigurationStatusInput: Swift.Sendable {
+    /// An array of configuration status reports (up to 100) that include the instrumentation type, signal type, location hash, status, timestamp, and optional error cause.
+    /// This member is required.
+    public var configurations: [ApplicationSignalsClientTypes.InstrumentationConfigurationStatusReport]?
+    /// The environment that the service is running in.
+    /// This member is required.
+    public var environment: Swift.String?
+    /// The service that the reported configurations belong to.
+    /// This member is required.
+    public var service: Swift.String?
+
+    public init(
+        configurations: [ApplicationSignalsClientTypes.InstrumentationConfigurationStatusReport]? = nil,
+        environment: Swift.String? = nil,
+        service: Swift.String? = nil
+    ) {
+        self.configurations = configurations
+        self.environment = environment
+        self.service = service
+    }
+}
+
+extension ApplicationSignalsClientTypes {
+
+    /// The reason an instrumentation status event could not be processed.
+    ///
+    /// * THROTTLED - The request exceeded allowed throughput.
+    ///
+    /// * INTERNAL_ERROR - An internal server error occurred while processing the event.
+    ///
+    /// * VALIDATION_ERROR - The event failed validation.
+    public enum UnprocessedStatusEventFailureReason: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case internalError
+        case throttled
+        case validationError
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [UnprocessedStatusEventFailureReason] {
+            return [
+                .internalError,
+                .throttled,
+                .validationError
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .internalError: return "INTERNAL_ERROR"
+            case .throttled: return "THROTTLED"
+            case .validationError: return "VALIDATION_ERROR"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ApplicationSignalsClientTypes {
+
+    /// A status event that could not be processed by the service.
+    public struct UnprocessedStatusEvent: Swift.Sendable {
+        /// The reason why this status event could not be processed, such as throttling or validation errors.
+        /// This member is required.
+        public var failedReason: ApplicationSignalsClientTypes.UnprocessedStatusEventFailureReason?
+        /// The type of instrumentation configuration for the unprocessed status event.
+        /// This member is required.
+        public var instrumentationType: ApplicationSignalsClientTypes.InstrumentationType?
+        /// The stable hash of the instrumentation location for the unprocessed event.
+        /// This member is required.
+        public var locationHash: Swift.String?
+        /// The telemetry signal type for the unprocessed status event.
+        /// This member is required.
+        public var signalType: ApplicationSignalsClientTypes.DynamicInstrumentationSignalType?
+        /// The status that failed to be processed.
+        /// This member is required.
+        public var status: ApplicationSignalsClientTypes.InstrumentationConfigurationStatus?
+        /// The timestamp of the status event that failed to be processed.
+        /// This member is required.
+        public var time: Foundation.Date?
+
+        public init(
+            failedReason: ApplicationSignalsClientTypes.UnprocessedStatusEventFailureReason? = nil,
+            instrumentationType: ApplicationSignalsClientTypes.InstrumentationType? = nil,
+            locationHash: Swift.String? = nil,
+            signalType: ApplicationSignalsClientTypes.DynamicInstrumentationSignalType? = nil,
+            status: ApplicationSignalsClientTypes.InstrumentationConfigurationStatus? = nil,
+            time: Foundation.Date? = nil
+        ) {
+            self.failedReason = failedReason
+            self.instrumentationType = instrumentationType
+            self.locationHash = locationHash
+            self.signalType = signalType
+            self.status = status
+            self.time = time
+        }
+    }
+}
+
+public struct ReportInstrumentationConfigurationStatusOutput: Swift.Sendable {
+    /// The environment echoed from the request.
+    /// This member is required.
+    public var environment: Swift.String?
+    /// The service name echoed from the request.
+    /// This member is required.
+    public var service: Swift.String?
+    /// Status events that failed to be processed. Each entry includes the configuration identifiers, status, timestamp, and a reason for the failure.
+    /// This member is required.
+    public var unprocessedStatusEvents: [ApplicationSignalsClientTypes.UnprocessedStatusEvent]?
+
+    public init(
+        environment: Swift.String? = nil,
+        service: Swift.String? = nil,
+        unprocessedStatusEvents: [ApplicationSignalsClientTypes.UnprocessedStatusEvent]? = nil
+    ) {
+        self.environment = environment
+        self.service = service
+        self.unprocessedStatusEvents = unprocessedStatusEvents
+    }
+}
+
+extension ApplicationSignalsClientTypes {
+
+    /// This object defines the length of the look-back window used to calculate one burn rate metric for this SLO. The burn rate measures how fast the service is consuming the error budget, relative to the attainment goal of the SLO. A burn rate of exactly 1 indicates that the SLO goal will be met exactly. For example, if you specify 60 as the number of minutes in the look-back window, the burn rate is calculated as the following: burn rate = error rate over the look-back window / (100% - attainment goal percentage) For more information about burn rates, see [Calculate burn rates](https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/CloudWatch-ServiceLevelObjectives.html#CloudWatch-ServiceLevelObjectives-burn).
+    public struct BurnRateConfiguration: Swift.Sendable {
+        /// The number of minutes to use as the look-back window.
+        /// This member is required.
+        public var lookBackWindowMinutes: Swift.Int?
+
+        public init(
+            lookBackWindowMinutes: Swift.Int? = nil
+        ) {
+            self.lookBackWindowMinutes = lookBackWindowMinutes
+        }
     }
 }
 
@@ -1617,6 +4068,10 @@ extension ApplicationSignalsClientTypes {
 
     /// Use this structure to specify the information for the metric that a period-based SLO will monitor.
     public struct RequestBasedServiceLevelIndicatorMetricConfig: Swift.Sendable {
+        /// The composite SLI configuration for service-level SLOs that monitor multiple operations of a service.
+        public var compositeSliConfig: ApplicationSignalsClientTypes.CompositeSliConfig?
+        /// Identifies the dependency using the DependencyKeyAttributes and DependencyOperationName.
+        public var dependencyConfig: ApplicationSignalsClientTypes.DependencyConfig?
         /// If this SLO is related to a metric collected by Application Signals, you must use this field to specify which service the SLO metric is related to. To do so, you must specify at least the Type, Name, and Environment attributes. This is a string-to-string map. It can include the following fields.
         ///
         /// * Type designates the type of object this is.
@@ -1629,6 +4084,10 @@ extension ApplicationSignalsClientTypes {
         ///
         /// * Environment specifies the location where this object is hosted, or what it belongs to.
         public var keyAttributes: [Swift.String: Swift.String]?
+        /// The name of the metric for SLOs on resources other than Application Signals services.
+        public var metricName: Swift.String?
+        /// Identifies the metric source for SLOs on resources other than Application Signals services.
+        public var metricSource: ApplicationSignalsClientTypes.MetricSource?
         /// If the SLO is to monitor either the LATENCY or AVAILABILITY metric that Application Signals collects, use this field to specify which of those metrics is used.
         public var metricType: ApplicationSignalsClientTypes.ServiceLevelIndicatorMetricType?
         /// Use this structure to define the metric that you want to use as the "good request" or "bad request" value for a request-based SLO. This value observed for the metric defined in TotalRequestCountMetric will be divided by the number found for MonitoredRequestCountMetric to determine the percentage of successful requests that this SLO tracks.
@@ -1639,14 +4098,21 @@ extension ApplicationSignalsClientTypes {
         public var totalRequestCountMetric: [ApplicationSignalsClientTypes.MetricDataQuery]?
 
         public init(
+            compositeSliConfig: ApplicationSignalsClientTypes.CompositeSliConfig? = nil,
+            dependencyConfig: ApplicationSignalsClientTypes.DependencyConfig? = nil,
             keyAttributes: [Swift.String: Swift.String]? = nil,
+            metricName: Swift.String? = nil,
+            metricSource: ApplicationSignalsClientTypes.MetricSource? = nil,
             metricType: ApplicationSignalsClientTypes.ServiceLevelIndicatorMetricType? = nil,
             monitoredRequestCountMetric: ApplicationSignalsClientTypes.MonitoredRequestCountMetricDataQueries? = nil,
             operationName: Swift.String? = nil,
             totalRequestCountMetric: [ApplicationSignalsClientTypes.MetricDataQuery]? = nil
-        )
-        {
+        ) {
+            self.compositeSliConfig = compositeSliConfig
+            self.dependencyConfig = dependencyConfig
             self.keyAttributes = keyAttributes
+            self.metricName = metricName
+            self.metricSource = metricSource
             self.metricType = metricType
             self.monitoredRequestCountMetric = monitoredRequestCountMetric
             self.operationName = operationName
@@ -1671,8 +4137,7 @@ extension ApplicationSignalsClientTypes {
             comparisonOperator: ApplicationSignalsClientTypes.ServiceLevelIndicatorComparisonOperator? = nil,
             metricThreshold: Swift.Double? = nil,
             requestBasedSliMetricConfig: ApplicationSignalsClientTypes.RequestBasedServiceLevelIndicatorMetricConfig? = nil
-        )
-        {
+        ) {
             self.comparisonOperator = comparisonOperator
             self.metricThreshold = metricThreshold
             self.requestBasedSliMetricConfig = requestBasedSliMetricConfig
@@ -1684,6 +4149,10 @@ extension ApplicationSignalsClientTypes {
 
     /// Use this structure to specify the information for the metric that a period-based SLO will monitor.
     public struct ServiceLevelIndicatorMetricConfig: Swift.Sendable {
+        /// The composite SLI configuration for service-level SLOs that monitor multiple operations of a service.
+        public var compositeSliConfig: ApplicationSignalsClientTypes.CompositeSliConfig?
+        /// Identifies the dependency using the DependencyKeyAttributes and DependencyOperationName.
+        public var dependencyConfig: ApplicationSignalsClientTypes.DependencyConfig?
         /// If this SLO is related to a metric collected by Application Signals, you must use this field to specify which service the SLO metric is related to. To do so, you must specify at least the Type, Name, and Environment attributes. This is a string-to-string map. It can include the following fields.
         ///
         /// * Type designates the type of object this is.
@@ -1698,6 +4167,10 @@ extension ApplicationSignalsClientTypes {
         public var keyAttributes: [Swift.String: Swift.String]?
         /// If this SLO monitors a CloudWatch metric or the result of a CloudWatch metric math expression, use this structure to specify that metric or expression.
         public var metricDataQueries: [ApplicationSignalsClientTypes.MetricDataQuery]?
+        /// The name of the CloudWatch metric to use for the SLO, when using a custom metric rather than Application Signals standard metrics.
+        public var metricName: Swift.String?
+        /// Identifies the metric source for SLOs on resources other than Application Signals services.
+        public var metricSource: ApplicationSignalsClientTypes.MetricSource?
         /// If the SLO is to monitor either the LATENCY or AVAILABILITY metric that Application Signals collects, use this field to specify which of those metrics is used.
         public var metricType: ApplicationSignalsClientTypes.ServiceLevelIndicatorMetricType?
         /// If the SLO is to monitor a specific operation of the service, use this field to specify the name of that operation.
@@ -1708,16 +4181,23 @@ extension ApplicationSignalsClientTypes {
         public var statistic: Swift.String?
 
         public init(
+            compositeSliConfig: ApplicationSignalsClientTypes.CompositeSliConfig? = nil,
+            dependencyConfig: ApplicationSignalsClientTypes.DependencyConfig? = nil,
             keyAttributes: [Swift.String: Swift.String]? = nil,
             metricDataQueries: [ApplicationSignalsClientTypes.MetricDataQuery]? = nil,
+            metricName: Swift.String? = nil,
+            metricSource: ApplicationSignalsClientTypes.MetricSource? = nil,
             metricType: ApplicationSignalsClientTypes.ServiceLevelIndicatorMetricType? = nil,
             operationName: Swift.String? = nil,
             periodSeconds: Swift.Int? = nil,
             statistic: Swift.String? = nil
-        )
-        {
+        ) {
+            self.compositeSliConfig = compositeSliConfig
+            self.dependencyConfig = dependencyConfig
             self.keyAttributes = keyAttributes
             self.metricDataQueries = metricDataQueries
+            self.metricName = metricName
+            self.metricSource = metricSource
             self.metricType = metricType
             self.operationName = operationName
             self.periodSeconds = periodSeconds
@@ -1730,22 +4210,19 @@ extension ApplicationSignalsClientTypes {
 
     /// This structure specifies the information about the service and the performance metric that a period-based SLO is to monitor.
     public struct ServiceLevelIndicatorConfig: Swift.Sendable {
-        /// The arithmetic operation to use when comparing the specified metric to the threshold.
-        /// This member is required.
+        /// The arithmetic operation to use when comparing the specified metric to the threshold. This is not required if CreateRecommendedSlo is set to true.
         public var comparisonOperator: ApplicationSignalsClientTypes.ServiceLevelIndicatorComparisonOperator?
-        /// This parameter is used only when a request-based SLO tracks the Latency metric. Specify the threshold value that the observed Latency metric values are to be compared to.
-        /// This member is required.
+        /// This parameter is used only when a request-based SLO tracks the Latency metric. Specify the threshold value that the observed Latency metric values are to be compared to. This is not required if CreateRecommendedSlo is set to true.
         public var metricThreshold: Swift.Double?
         /// Use this structure to specify the metric to be used for the SLO.
         /// This member is required.
         public var sliMetricConfig: ApplicationSignalsClientTypes.ServiceLevelIndicatorMetricConfig?
 
         public init(
-            comparisonOperator: ApplicationSignalsClientTypes.ServiceLevelIndicatorComparisonOperator? = nil,
-            metricThreshold: Swift.Double? = nil,
+            comparisonOperator: ApplicationSignalsClientTypes.ServiceLevelIndicatorComparisonOperator? = .lessThan,
+            metricThreshold: Swift.Double? = 0.0,
             sliMetricConfig: ApplicationSignalsClientTypes.ServiceLevelIndicatorMetricConfig? = nil
-        )
-        {
+        ) {
             self.comparisonOperator = comparisonOperator
             self.metricThreshold = metricThreshold
             self.sliMetricConfig = sliMetricConfig
@@ -1754,6 +4231,12 @@ extension ApplicationSignalsClientTypes {
 }
 
 public struct CreateServiceLevelObjectiveInput: Swift.Sendable {
+    /// Indicates whether DevOps Agent will automatically investigate this SLO when it is breached
+    public var autoInvestigationEnabled: Swift.Bool?
+    /// Use this array to create burn rates for this SLO. Each burn rate is a metric that indicates how fast the service is consuming the error budget, relative to the attainment goal of the SLO.
+    public var burnRateConfigurations: [ApplicationSignalsClientTypes.BurnRateConfiguration]?
+    /// Set this to true to create a recommended SLO out of the box. When set to true, you don't need to specify the MetricThreshold or ComparisonOperator in the SliConfig or RequestBasedSliConfig. The default value is false. This is supported for SLOs on a service, service operation, or a dependency.
+    public var createRecommendedSlo: Swift.Bool?
     /// An optional description for this SLO.
     public var description: Swift.String?
     /// This structure contains the attributes that determine the goal of the SLO.
@@ -1769,14 +4252,19 @@ public struct CreateServiceLevelObjectiveInput: Swift.Sendable {
     public var tags: [ApplicationSignalsClientTypes.Tag]?
 
     public init(
+        autoInvestigationEnabled: Swift.Bool? = nil,
+        burnRateConfigurations: [ApplicationSignalsClientTypes.BurnRateConfiguration]? = nil,
+        createRecommendedSlo: Swift.Bool? = nil,
         description: Swift.String? = nil,
         goal: ApplicationSignalsClientTypes.Goal? = nil,
         name: Swift.String? = nil,
         requestBasedSliConfig: ApplicationSignalsClientTypes.RequestBasedServiceLevelIndicatorConfig? = nil,
         sliConfig: ApplicationSignalsClientTypes.ServiceLevelIndicatorConfig? = nil,
         tags: [ApplicationSignalsClientTypes.Tag]? = nil
-    )
-    {
+    ) {
+        self.autoInvestigationEnabled = autoInvestigationEnabled
+        self.burnRateConfigurations = burnRateConfigurations
+        self.createRecommendedSlo = createRecommendedSlo
         self.description = description
         self.goal = goal
         self.name = name
@@ -1788,11 +4276,56 @@ public struct CreateServiceLevelObjectiveInput: Swift.Sendable {
 
 extension ApplicationSignalsClientTypes {
 
+    public enum MetricSourceType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case appmonitor
+        case canary
+        case cloudwatchMetric
+        case service
+        case serviceDependency
+        case serviceOperation
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [MetricSourceType] {
+            return [
+                .appmonitor,
+                .canary,
+                .cloudwatchMetric,
+                .service,
+                .serviceDependency,
+                .serviceOperation
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .appmonitor: return "AppMonitor"
+            case .canary: return "Canary"
+            case .cloudwatchMetric: return "CloudWatchMetric"
+            case .service: return "Service"
+            case .serviceDependency: return "ServiceDependency"
+            case .serviceOperation: return "ServiceOperation"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ApplicationSignalsClientTypes {
+
     /// A structure containing information about one service level objective (SLO) that has been created in Application Signals. Creating SLOs can help you ensure your services are performing to the level that you expect. SLOs help you set and track a specific target level for the reliability and availability of your applications and services. Each SLO uses a service level indicator (SLI), which is a key performance metric, to calculate how much underperformance can be tolerated before the goal that you set for the SLO is not achieved.
     public struct ServiceLevelObjective: Swift.Sendable {
         /// The ARN of this SLO.
         /// This member is required.
         public var arn: Swift.String?
+        /// Indicates whether DevOps Agent will automatically investigate this SLO when it is breached
+        public var autoInvestigationEnabled: Swift.Bool?
+        /// Each object in this array defines the length of the look-back window used to calculate one burn rate metric for this SLO. The burn rate measures how fast the service is consuming the error budget, relative to the attainment goal of the SLO.
+        public var burnRateConfigurations: [ApplicationSignalsClientTypes.BurnRateConfiguration]?
         /// The date and time that this SLO was created. When used in a raw HTTP Query API, it is formatted as yyyy-MM-dd'T'HH:mm:ss. For example, 2019-07-01T23:59:59.
         /// This member is required.
         public var createdTime: Foundation.Date?
@@ -1806,6 +4339,20 @@ extension ApplicationSignalsClientTypes {
         /// The time that this SLO was most recently updated. When used in a raw HTTP Query API, it is formatted as yyyy-MM-dd'T'HH:mm:ss. For example, 2019-07-01T23:59:59.
         /// This member is required.
         public var lastUpdatedTime: Foundation.Date?
+        /// Displays the SLI metric source type for this SLO. Supported types are:
+        ///
+        /// * Service operation
+        ///
+        /// * Service dependency
+        ///
+        /// * Service
+        ///
+        /// * CloudWatch metric
+        ///
+        /// * AppMonitor
+        ///
+        /// * Canary
+        public var metricSourceType: ApplicationSignalsClientTypes.MetricSourceType?
         /// The name of this SLO.
         /// This member is required.
         public var name: Swift.String?
@@ -1816,22 +4363,27 @@ extension ApplicationSignalsClientTypes {
 
         public init(
             arn: Swift.String? = nil,
+            autoInvestigationEnabled: Swift.Bool? = nil,
+            burnRateConfigurations: [ApplicationSignalsClientTypes.BurnRateConfiguration]? = nil,
             createdTime: Foundation.Date? = nil,
             description: Swift.String? = nil,
             evaluationType: ApplicationSignalsClientTypes.EvaluationType? = nil,
             goal: ApplicationSignalsClientTypes.Goal? = nil,
             lastUpdatedTime: Foundation.Date? = nil,
+            metricSourceType: ApplicationSignalsClientTypes.MetricSourceType? = nil,
             name: Swift.String? = nil,
             requestBasedSli: ApplicationSignalsClientTypes.RequestBasedServiceLevelIndicator? = nil,
             sli: ApplicationSignalsClientTypes.ServiceLevelIndicator? = nil
-        )
-        {
+        ) {
             self.arn = arn
+            self.autoInvestigationEnabled = autoInvestigationEnabled
+            self.burnRateConfigurations = burnRateConfigurations
             self.createdTime = createdTime
             self.description = description
             self.evaluationType = evaluationType
             self.goal = goal
             self.lastUpdatedTime = lastUpdatedTime
+            self.metricSourceType = metricSourceType
             self.name = name
             self.requestBasedSli = requestBasedSli
             self.sli = sli
@@ -1846,8 +4398,7 @@ public struct CreateServiceLevelObjectiveOutput: Swift.Sendable {
 
     public init(
         slo: ApplicationSignalsClientTypes.ServiceLevelObjective? = nil
-    )
-    {
+    ) {
         self.slo = slo
     }
 }
@@ -1859,8 +4410,7 @@ public struct DeleteServiceLevelObjectiveInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -1877,8 +4427,7 @@ public struct GetServiceLevelObjectiveInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -1890,13 +4439,16 @@ public struct GetServiceLevelObjectiveOutput: Swift.Sendable {
 
     public init(
         slo: ApplicationSignalsClientTypes.ServiceLevelObjective? = nil
-    )
-    {
+    ) {
         self.slo = slo
     }
 }
 
 public struct ListServiceLevelObjectivesInput: Swift.Sendable {
+    /// Identifies the dependency using the DependencyKeyAttributes and DependencyOperationName.
+    public var dependencyConfig: ApplicationSignalsClientTypes.DependencyConfig?
+    /// If you are using this operation in a monitoring account, specify true to include SLO from source accounts in the returned data. When you are monitoring an account, you can use Amazon Web Services account ID in KeyAttribute filter for service source account and SloOwnerawsaccountID for SLO source account with IncludeLinkedAccounts to filter the returned data to only a single source account.
+    public var includeLinkedAccounts: Swift.Bool?
     /// You can use this optional field to specify which services you want to retrieve SLO information for. This is a string-to-string map. It can include the following fields.
     ///
     /// * Type designates the type of object this is.
@@ -1911,22 +4463,49 @@ public struct ListServiceLevelObjectivesInput: Swift.Sendable {
     public var keyAttributes: [Swift.String: Swift.String]?
     /// The maximum number of results to return in one operation. If you omit this parameter, the default of 50 is used.
     public var maxResults: Swift.Int?
+    /// Identifies the metric source to filter SLOs by.
+    public var metricSource: ApplicationSignalsClientTypes.MetricSource?
+    /// Use this optional field to only include SLOs with the specified metric source types in the output. Supported types are:
+    ///
+    /// * Service operation
+    ///
+    /// * Service dependency
+    ///
+    /// * Service
+    ///
+    /// * CloudWatch metric
+    ///
+    /// * AppMonitor
+    ///
+    /// * Canary
+    public var metricSourceTypes: [ApplicationSignalsClientTypes.MetricSourceType]?
     /// Include this value, if it was returned by the previous operation, to get the next set of service level objectives.
     public var nextToken: Swift.String?
     /// The name of the operation that this SLO is associated with.
     public var operationName: Swift.String?
+    /// SLO's Amazon Web Services account ID.
+    public var sloOwnerAwsAccountId: Swift.String?
 
     public init(
+        dependencyConfig: ApplicationSignalsClientTypes.DependencyConfig? = nil,
+        includeLinkedAccounts: Swift.Bool? = nil,
         keyAttributes: [Swift.String: Swift.String]? = nil,
         maxResults: Swift.Int? = nil,
+        metricSource: ApplicationSignalsClientTypes.MetricSource? = nil,
+        metricSourceTypes: [ApplicationSignalsClientTypes.MetricSourceType]? = nil,
         nextToken: Swift.String? = nil,
-        operationName: Swift.String? = nil
-    )
-    {
+        operationName: Swift.String? = nil,
+        sloOwnerAwsAccountId: Swift.String? = nil
+    ) {
+        self.dependencyConfig = dependencyConfig
+        self.includeLinkedAccounts = includeLinkedAccounts
         self.keyAttributes = keyAttributes
         self.maxResults = maxResults
+        self.metricSource = metricSource
+        self.metricSourceTypes = metricSourceTypes
         self.nextToken = nextToken
         self.operationName = operationName
+        self.sloOwnerAwsAccountId = sloOwnerAwsAccountId
     }
 }
 
@@ -1937,8 +4516,14 @@ extension ApplicationSignalsClientTypes {
         /// The ARN of this service level objective.
         /// This member is required.
         public var arn: Swift.String?
+        /// The composite SLI configuration for service-level SLOs that monitor multiple operations of a service.
+        public var compositeSliConfig: ApplicationSignalsClientTypes.CompositeSliConfig?
         /// The date and time that this service level objective was created. It is expressed as the number of milliseconds since Jan 1, 1970 00:00:00 UTC.
         public var createdTime: Foundation.Date?
+        /// Identifies the dependency using the DependencyKeyAttributes and DependencyOperationName.
+        public var dependencyConfig: ApplicationSignalsClientTypes.DependencyConfig?
+        /// Displays whether this is a period-based SLO or a request-based SLO.
+        public var evaluationType: ApplicationSignalsClientTypes.EvaluationType?
         /// This is a string-to-string map. It can include the following fields.
         ///
         /// * Type designates the type of object this service level objective is for.
@@ -1951,6 +4536,22 @@ extension ApplicationSignalsClientTypes {
         ///
         /// * Environment specifies the location where this object is hosted, or what it belongs to.
         public var keyAttributes: [Swift.String: Swift.String]?
+        /// Identifies the metric source for SLOs on resources other than Application Signals services.
+        public var metricSource: ApplicationSignalsClientTypes.MetricSource?
+        /// Displays the SLI metric source type for this SLO. Supported types are:
+        ///
+        /// * Service operation
+        ///
+        /// * Service dependency
+        ///
+        /// * Service
+        ///
+        /// * CloudWatch metric
+        ///
+        /// * AppMonitor
+        ///
+        /// * Canary
+        public var metricSourceType: ApplicationSignalsClientTypes.MetricSourceType?
         /// The name of the service level objective.
         /// This member is required.
         public var name: Swift.String?
@@ -1959,15 +4560,24 @@ extension ApplicationSignalsClientTypes {
 
         public init(
             arn: Swift.String? = nil,
+            compositeSliConfig: ApplicationSignalsClientTypes.CompositeSliConfig? = nil,
             createdTime: Foundation.Date? = nil,
+            dependencyConfig: ApplicationSignalsClientTypes.DependencyConfig? = nil,
+            evaluationType: ApplicationSignalsClientTypes.EvaluationType? = nil,
             keyAttributes: [Swift.String: Swift.String]? = nil,
+            metricSource: ApplicationSignalsClientTypes.MetricSource? = nil,
+            metricSourceType: ApplicationSignalsClientTypes.MetricSourceType? = nil,
             name: Swift.String? = nil,
             operationName: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
+            self.compositeSliConfig = compositeSliConfig
             self.createdTime = createdTime
+            self.dependencyConfig = dependencyConfig
+            self.evaluationType = evaluationType
             self.keyAttributes = keyAttributes
+            self.metricSource = metricSource
+            self.metricSourceType = metricSourceType
             self.name = name
             self.operationName = operationName
         }
@@ -1983,14 +4593,17 @@ public struct ListServiceLevelObjectivesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         sloSummaries: [ApplicationSignalsClientTypes.ServiceLevelObjectiveSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.sloSummaries = sloSummaries
     }
 }
 
 public struct UpdateServiceLevelObjectiveInput: Swift.Sendable {
+    /// Indicates whether DevOps Agent will automatically investigate this SLO when it is breached
+    public var autoInvestigationEnabled: Swift.Bool?
+    /// Use this array to create burn rates for this SLO. Each burn rate is a metric that indicates how fast the service is consuming the error budget, relative to the attainment goal of the SLO.
+    public var burnRateConfigurations: [ApplicationSignalsClientTypes.BurnRateConfiguration]?
     /// An optional description for the SLO.
     public var description: Swift.String?
     /// A structure that contains the attributes that determine the goal of the SLO. This includes the time period for evaluation and the attainment threshold.
@@ -2004,13 +4617,16 @@ public struct UpdateServiceLevelObjectiveInput: Swift.Sendable {
     public var sliConfig: ApplicationSignalsClientTypes.ServiceLevelIndicatorConfig?
 
     public init(
+        autoInvestigationEnabled: Swift.Bool? = nil,
+        burnRateConfigurations: [ApplicationSignalsClientTypes.BurnRateConfiguration]? = nil,
         description: Swift.String? = nil,
         goal: ApplicationSignalsClientTypes.Goal? = nil,
         id: Swift.String? = nil,
         requestBasedSliConfig: ApplicationSignalsClientTypes.RequestBasedServiceLevelIndicatorConfig? = nil,
         sliConfig: ApplicationSignalsClientTypes.ServiceLevelIndicatorConfig? = nil
-    )
-    {
+    ) {
+        self.autoInvestigationEnabled = autoInvestigationEnabled
+        self.burnRateConfigurations = burnRateConfigurations
         self.description = description
         self.goal = goal
         self.id = id
@@ -2026,8 +4642,7 @@ public struct UpdateServiceLevelObjectiveOutput: Swift.Sendable {
 
     public init(
         slo: ApplicationSignalsClientTypes.ServiceLevelObjective? = nil
-    )
-    {
+    ) {
         self.slo = slo
     }
 }
@@ -2053,8 +4668,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [ApplicationSignalsClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -2076,8 +4690,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -2088,10 +4701,31 @@ public struct UntagResourceOutput: Swift.Sendable {
     public init() { }
 }
 
+extension BatchDeleteInstrumentationConfigurationsInput {
+
+    static func urlPathProvider(_ value: BatchDeleteInstrumentationConfigurationsInput) -> Swift.String? {
+        return "/batch-delete-instrumentation-configurations"
+    }
+}
+
 extension BatchGetServiceLevelObjectiveBudgetReportInput {
 
     static func urlPathProvider(_ value: BatchGetServiceLevelObjectiveBudgetReportInput) -> Swift.String? {
         return "/budget-report"
+    }
+}
+
+extension BatchUpdateExclusionWindowsInput {
+
+    static func urlPathProvider(_ value: BatchUpdateExclusionWindowsInput) -> Swift.String? {
+        return "/exclusion-windows"
+    }
+}
+
+extension CreateInstrumentationConfigurationInput {
+
+    static func urlPathProvider(_ value: CreateInstrumentationConfigurationInput) -> Swift.String? {
+        return "/create-instrumentation-configuration"
     }
 }
 
@@ -2102,6 +4736,20 @@ extension CreateServiceLevelObjectiveInput {
     }
 }
 
+extension DeleteGroupingConfigurationInput {
+
+    static func urlPathProvider(_ value: DeleteGroupingConfigurationInput) -> Swift.String? {
+        return "/grouping-configuration"
+    }
+}
+
+extension DeleteInstrumentationConfigurationInput {
+
+    static func urlPathProvider(_ value: DeleteInstrumentationConfigurationInput) -> Swift.String? {
+        return "/delete-instrumentation-configuration"
+    }
+}
+
 extension DeleteServiceLevelObjectiveInput {
 
     static func urlPathProvider(_ value: DeleteServiceLevelObjectiveInput) -> Swift.String? {
@@ -2109,6 +4757,20 @@ extension DeleteServiceLevelObjectiveInput {
             return nil
         }
         return "/slo/\(id.urlPercentEncoding())"
+    }
+}
+
+extension GetInstrumentationConfigurationInput {
+
+    static func urlPathProvider(_ value: GetInstrumentationConfigurationInput) -> Swift.String? {
+        return "/get-instrumentation-configuration"
+    }
+}
+
+extension GetInstrumentationConfigurationStatusInput {
+
+    static func urlPathProvider(_ value: GetInstrumentationConfigurationStatusInput) -> Swift.String? {
+        return "/get-instrumentation-configuration-status"
     }
 }
 
@@ -2146,6 +4808,90 @@ extension GetServiceLevelObjectiveInput {
             return nil
         }
         return "/slo/\(id.urlPercentEncoding())"
+    }
+}
+
+extension ListAuditFindingsInput {
+
+    static func urlPathProvider(_ value: ListAuditFindingsInput) -> Swift.String? {
+        return "/auditFindings"
+    }
+}
+
+extension ListAuditFindingsInput {
+
+    static func queryItemProvider(_ value: ListAuditFindingsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        guard let endTime = value.endTime else {
+            let message = "Creating a URL Query Item failed. endTime is required and must not be nil."
+            throw Smithy.ClientError.unknownError(message)
+        }
+        let endTimeQueryItem = Smithy.URIQueryItem(name: "EndTime".urlPercentEncoding(), value: Swift.String(SmithyTimestamps.TimestampFormatter(format: .dateTime).string(from: endTime)).urlPercentEncoding())
+        items.append(endTimeQueryItem)
+        guard let startTime = value.startTime else {
+            let message = "Creating a URL Query Item failed. startTime is required and must not be nil."
+            throw Smithy.ClientError.unknownError(message)
+        }
+        let startTimeQueryItem = Smithy.URIQueryItem(name: "StartTime".urlPercentEncoding(), value: Swift.String(SmithyTimestamps.TimestampFormatter(format: .dateTime).string(from: startTime)).urlPercentEncoding())
+        items.append(startTimeQueryItem)
+        return items
+    }
+}
+
+extension ListEntityEventsInput {
+
+    static func urlPathProvider(_ value: ListEntityEventsInput) -> Swift.String? {
+        return "/events"
+    }
+}
+
+extension ListEntityEventsInput {
+
+    static func queryItemProvider(_ value: ListEntityEventsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "NextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "MaxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListGroupingAttributeDefinitionsInput {
+
+    static func urlPathProvider(_ value: ListGroupingAttributeDefinitionsInput) -> Swift.String? {
+        return "/grouping-attribute-definitions"
+    }
+}
+
+extension ListGroupingAttributeDefinitionsInput {
+
+    static func queryItemProvider(_ value: ListGroupingAttributeDefinitionsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "NextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let includeLinkedAccounts = value.includeLinkedAccounts {
+            let includeLinkedAccountsQueryItem = Smithy.URIQueryItem(name: "IncludeLinkedAccounts".urlPercentEncoding(), value: Swift.String(includeLinkedAccounts).urlPercentEncoding())
+            items.append(includeLinkedAccountsQueryItem)
+        }
+        if let awsAccountId = value.awsAccountId {
+            let awsAccountIdQueryItem = Smithy.URIQueryItem(name: "AwsAccountId".urlPercentEncoding(), value: Swift.String(awsAccountId).urlPercentEncoding())
+            items.append(awsAccountIdQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListInstrumentationConfigurationsInput {
+
+    static func urlPathProvider(_ value: ListInstrumentationConfigurationsInput) -> Swift.String? {
+        return "/list-instrumentation-configurations"
     }
 }
 
@@ -2219,6 +4965,32 @@ extension ListServiceDependentsInput {
     }
 }
 
+extension ListServiceLevelObjectiveExclusionWindowsInput {
+
+    static func urlPathProvider(_ value: ListServiceLevelObjectiveExclusionWindowsInput) -> Swift.String? {
+        guard let id = value.id else {
+            return nil
+        }
+        return "/slo/\(id.urlPercentEncoding())/exclusion-windows"
+    }
+}
+
+extension ListServiceLevelObjectiveExclusionWindowsInput {
+
+    static func queryItemProvider(_ value: ListServiceLevelObjectiveExclusionWindowsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "NextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "MaxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
+    }
+}
+
 extension ListServiceLevelObjectivesInput {
 
     static func urlPathProvider(_ value: ListServiceLevelObjectivesInput) -> Swift.String? {
@@ -2230,9 +5002,17 @@ extension ListServiceLevelObjectivesInput {
 
     static func queryItemProvider(_ value: ListServiceLevelObjectivesInput) throws -> [Smithy.URIQueryItem] {
         var items = [Smithy.URIQueryItem]()
+        if let sloOwnerAwsAccountId = value.sloOwnerAwsAccountId {
+            let sloOwnerAwsAccountIdQueryItem = Smithy.URIQueryItem(name: "SloOwnerAwsAccountId".urlPercentEncoding(), value: Swift.String(sloOwnerAwsAccountId).urlPercentEncoding())
+            items.append(sloOwnerAwsAccountIdQueryItem)
+        }
         if let nextToken = value.nextToken {
             let nextTokenQueryItem = Smithy.URIQueryItem(name: "NextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
             items.append(nextTokenQueryItem)
+        }
+        if let includeLinkedAccounts = value.includeLinkedAccounts {
+            let includeLinkedAccountsQueryItem = Smithy.URIQueryItem(name: "IncludeLinkedAccounts".urlPercentEncoding(), value: Swift.String(includeLinkedAccounts).urlPercentEncoding())
+            items.append(includeLinkedAccountsQueryItem)
         }
         if let operationName = value.operationName {
             let operationNameQueryItem = Smithy.URIQueryItem(name: "OperationName".urlPercentEncoding(), value: Swift.String(operationName).urlPercentEncoding())
@@ -2302,6 +5082,10 @@ extension ListServicesInput {
             let nextTokenQueryItem = Smithy.URIQueryItem(name: "NextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
             items.append(nextTokenQueryItem)
         }
+        if let includeLinkedAccounts = value.includeLinkedAccounts {
+            let includeLinkedAccountsQueryItem = Smithy.URIQueryItem(name: "IncludeLinkedAccounts".urlPercentEncoding(), value: Swift.String(includeLinkedAccounts).urlPercentEncoding())
+            items.append(includeLinkedAccountsQueryItem)
+        }
         if let maxResults = value.maxResults {
             let maxResultsQueryItem = Smithy.URIQueryItem(name: "MaxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
             items.append(maxResultsQueryItem)
@@ -2312,7 +5096,18 @@ extension ListServicesInput {
         }
         let startTimeQueryItem = Smithy.URIQueryItem(name: "StartTime".urlPercentEncoding(), value: Swift.String(SmithyTimestamps.TimestampFormatter(format: .dateTime).string(from: startTime)).urlPercentEncoding())
         items.append(startTimeQueryItem)
+        if let awsAccountId = value.awsAccountId {
+            let awsAccountIdQueryItem = Smithy.URIQueryItem(name: "AwsAccountId".urlPercentEncoding(), value: Swift.String(awsAccountId).urlPercentEncoding())
+            items.append(awsAccountIdQueryItem)
+        }
         return items
+    }
+}
+
+extension ListServiceStatesInput {
+
+    static func urlPathProvider(_ value: ListServiceStatesInput) -> Swift.String? {
+        return "/service/states"
     }
 }
 
@@ -2334,6 +5129,20 @@ extension ListTagsForResourceInput {
         let resourceArnQueryItem = Smithy.URIQueryItem(name: "ResourceArn".urlPercentEncoding(), value: Swift.String(resourceArn).urlPercentEncoding())
         items.append(resourceArnQueryItem)
         return items
+    }
+}
+
+extension PutGroupingConfigurationInput {
+
+    static func urlPathProvider(_ value: PutGroupingConfigurationInput) -> Swift.String? {
+        return "/grouping-configuration"
+    }
+}
+
+extension ReportInstrumentationConfigurationStatusInput {
+
+    static func urlPathProvider(_ value: ReportInstrumentationConfigurationStatusInput) -> Swift.String? {
+        return "/report-instrumentation-configuration-status"
     }
 }
 
@@ -2368,6 +5177,14 @@ extension UpdateServiceLevelObjectiveInput {
     }
 }
 
+extension BatchDeleteInstrumentationConfigurationsInput {
+
+    static func write(value: BatchDeleteInstrumentationConfigurationsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DeletionTarget"].write(value.deletionTarget, with: ApplicationSignalsClientTypes.BatchDeleteDeletionTarget.write(value:to:))
+    }
+}
+
 extension BatchGetServiceLevelObjectiveBudgetReportInput {
 
     static func write(value: BatchGetServiceLevelObjectiveBudgetReportInput?, to writer: SmithyJSON.Writer) throws {
@@ -2377,10 +5194,40 @@ extension BatchGetServiceLevelObjectiveBudgetReportInput {
     }
 }
 
+extension BatchUpdateExclusionWindowsInput {
+
+    static func write(value: BatchUpdateExclusionWindowsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AddExclusionWindows"].writeList(value.addExclusionWindows, memberWritingClosure: ApplicationSignalsClientTypes.ExclusionWindow.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["RemoveExclusionWindows"].writeList(value.removeExclusionWindows, memberWritingClosure: ApplicationSignalsClientTypes.ExclusionWindow.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["SloIds"].writeList(value.sloIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension CreateInstrumentationConfigurationInput {
+
+    static func write(value: CreateInstrumentationConfigurationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AttributeFilters"].writeList(value.attributeFilters, memberWritingClosure: SmithyReadWrite.mapWritingClosure(valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
+        try writer["CaptureConfiguration"].write(value.captureConfiguration, with: ApplicationSignalsClientTypes.CaptureConfiguration.write(value:to:))
+        try writer["Description"].write(value.description)
+        try writer["Environment"].write(value.environment)
+        try writer["ExpiresAt"].writeTimestamp(value.expiresAt, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        try writer["InstrumentationType"].write(value.instrumentationType)
+        try writer["Location"].write(value.location, with: ApplicationSignalsClientTypes.Location.write(value:to:))
+        try writer["Service"].write(value.service)
+        try writer["SignalType"].write(value.signalType)
+        try writer["Tags"].writeList(value.tags, memberWritingClosure: ApplicationSignalsClientTypes.Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
 extension CreateServiceLevelObjectiveInput {
 
     static func write(value: CreateServiceLevelObjectiveInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["AutoInvestigationEnabled"].write(value.autoInvestigationEnabled)
+        try writer["BurnRateConfigurations"].writeList(value.burnRateConfigurations, memberWritingClosure: ApplicationSignalsClientTypes.BurnRateConfiguration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["CreateRecommendedSlo"].write(value.createRecommendedSlo)
         try writer["Description"].write(value.description)
         try writer["Goal"].write(value.goal, with: ApplicationSignalsClientTypes.Goal.write(value:to:))
         try writer["Name"].write(value.name)
@@ -2390,11 +5237,87 @@ extension CreateServiceLevelObjectiveInput {
     }
 }
 
+extension DeleteInstrumentationConfigurationInput {
+
+    static func write(value: DeleteInstrumentationConfigurationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Environment"].write(value.environment)
+        try writer["InstrumentationType"].write(value.instrumentationType)
+        try writer["LocationIdentifier"].write(value.locationIdentifier, with: ApplicationSignalsClientTypes.LocationIdentifier.write(value:to:))
+        try writer["Service"].write(value.service)
+        try writer["SignalType"].write(value.signalType)
+    }
+}
+
+extension GetInstrumentationConfigurationInput {
+
+    static func write(value: GetInstrumentationConfigurationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Environment"].write(value.environment)
+        try writer["InstrumentationType"].write(value.instrumentationType)
+        try writer["LocationIdentifier"].write(value.locationIdentifier, with: ApplicationSignalsClientTypes.LocationIdentifier.write(value:to:))
+        try writer["Service"].write(value.service)
+        try writer["SignalType"].write(value.signalType)
+    }
+}
+
+extension GetInstrumentationConfigurationStatusInput {
+
+    static func write(value: GetInstrumentationConfigurationStatusInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["EndTime"].writeTimestamp(value.endTime, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        try writer["Environment"].write(value.environment)
+        try writer["InstrumentationType"].write(value.instrumentationType)
+        try writer["LocationIdentifier"].write(value.locationIdentifier, with: ApplicationSignalsClientTypes.LocationIdentifier.write(value:to:))
+        try writer["MaxResults"].write(value.maxResults)
+        try writer["NextToken"].write(value.nextToken)
+        try writer["Service"].write(value.service)
+        try writer["SignalType"].write(value.signalType)
+        try writer["StartTime"].writeTimestamp(value.startTime, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        try writer["Status"].write(value.status)
+    }
+}
+
 extension GetServiceInput {
 
     static func write(value: GetServiceInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["KeyAttributes"].writeMap(value.keyAttributes, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension ListAuditFindingsInput {
+
+    static func write(value: ListAuditFindingsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AuditTargets"].writeList(value.auditTargets, memberWritingClosure: ApplicationSignalsClientTypes.AuditTarget.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Auditors"].writeList(value.auditors, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["DetailLevel"].write(value.detailLevel)
+        try writer["MaxResults"].write(value.maxResults)
+        try writer["NextToken"].write(value.nextToken)
+    }
+}
+
+extension ListEntityEventsInput {
+
+    static func write(value: ListEntityEventsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["EndTime"].writeTimestamp(value.endTime, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        try writer["Entity"].writeMap(value.entity, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["StartTime"].writeTimestamp(value.startTime, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+    }
+}
+
+extension ListInstrumentationConfigurationsInput {
+
+    static func write(value: ListInstrumentationConfigurationsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Environment"].write(value.environment)
+        try writer["InstrumentationType"].write(value.instrumentationType)
+        try writer["MaxResults"].write(value.maxResults)
+        try writer["NextToken"].write(value.nextToken)
+        try writer["Service"].write(value.service)
+        try writer["SyncedAt"].writeTimestamp(value.syncedAt, format: SmithyTimestamps.TimestampFormat.epochSeconds)
     }
 }
 
@@ -2418,7 +5341,10 @@ extension ListServiceLevelObjectivesInput {
 
     static func write(value: ListServiceLevelObjectivesInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["DependencyConfig"].write(value.dependencyConfig, with: ApplicationSignalsClientTypes.DependencyConfig.write(value:to:))
         try writer["KeyAttributes"].writeMap(value.keyAttributes, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["MetricSource"].write(value.metricSource, with: ApplicationSignalsClientTypes.MetricSource.write(value:to:))
+        try writer["MetricSourceTypes"].writeList(value.metricSourceTypes, memberWritingClosure: SmithyReadWrite.WritingClosureBox<ApplicationSignalsClientTypes.MetricSourceType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
 
@@ -2427,6 +5353,38 @@ extension ListServiceOperationsInput {
     static func write(value: ListServiceOperationsInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["KeyAttributes"].writeMap(value.keyAttributes, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension ListServiceStatesInput {
+
+    static func write(value: ListServiceStatesInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AttributeFilters"].writeList(value.attributeFilters, memberWritingClosure: ApplicationSignalsClientTypes.AttributeFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["AwsAccountId"].write(value.awsAccountId)
+        try writer["EndTime"].writeTimestamp(value.endTime, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        try writer["IncludeLinkedAccounts"].write(value.includeLinkedAccounts)
+        try writer["MaxResults"].write(value.maxResults)
+        try writer["NextToken"].write(value.nextToken)
+        try writer["StartTime"].writeTimestamp(value.startTime, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+    }
+}
+
+extension PutGroupingConfigurationInput {
+
+    static func write(value: PutGroupingConfigurationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["GroupingAttributeDefinitions"].writeList(value.groupingAttributeDefinitions, memberWritingClosure: ApplicationSignalsClientTypes.GroupingAttributeDefinition.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension ReportInstrumentationConfigurationStatusInput {
+
+    static func write(value: ReportInstrumentationConfigurationStatusInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Configurations"].writeList(value.configurations, memberWritingClosure: ApplicationSignalsClientTypes.InstrumentationConfigurationStatusReport.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Environment"].write(value.environment)
+        try writer["Service"].write(value.service)
     }
 }
 
@@ -2452,10 +5410,26 @@ extension UpdateServiceLevelObjectiveInput {
 
     static func write(value: UpdateServiceLevelObjectiveInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["AutoInvestigationEnabled"].write(value.autoInvestigationEnabled)
+        try writer["BurnRateConfigurations"].writeList(value.burnRateConfigurations, memberWritingClosure: ApplicationSignalsClientTypes.BurnRateConfiguration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["Description"].write(value.description)
         try writer["Goal"].write(value.goal, with: ApplicationSignalsClientTypes.Goal.write(value:to:))
         try writer["RequestBasedSliConfig"].write(value.requestBasedSliConfig, with: ApplicationSignalsClientTypes.RequestBasedServiceLevelIndicatorConfig.write(value:to:))
         try writer["SliConfig"].write(value.sliConfig, with: ApplicationSignalsClientTypes.ServiceLevelIndicatorConfig.write(value:to:))
+    }
+}
+
+extension BatchDeleteInstrumentationConfigurationsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> BatchDeleteInstrumentationConfigurationsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = BatchDeleteInstrumentationConfigurationsOutput()
+        value.deletedCount = try reader["DeletedCount"].readIfPresent() ?? 0
+        value.errors = try reader["Errors"].readListIfPresent(memberReadingClosure: ApplicationSignalsClientTypes.BatchDeleteError.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.successfulDeletions = try reader["SuccessfulDeletions"].readListIfPresent(memberReadingClosure: ApplicationSignalsClientTypes.BatchDeleteSuccessfulDeletion.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
     }
 }
 
@@ -2473,6 +5447,42 @@ extension BatchGetServiceLevelObjectiveBudgetReportOutput {
     }
 }
 
+extension BatchUpdateExclusionWindowsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> BatchUpdateExclusionWindowsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = BatchUpdateExclusionWindowsOutput()
+        value.errors = try reader["Errors"].readListIfPresent(memberReadingClosure: ApplicationSignalsClientTypes.BatchUpdateExclusionWindowsError.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.sloIds = try reader["SloIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension CreateInstrumentationConfigurationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateInstrumentationConfigurationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateInstrumentationConfigurationOutput()
+        value.arn = try reader["ARN"].readIfPresent() ?? ""
+        value.attributeFilters = try reader["AttributeFilters"].readListIfPresent(memberReadingClosure: SmithyReadWrite.mapReadingClosure(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
+        value.captureConfiguration = try reader["CaptureConfiguration"].readIfPresent(with: ApplicationSignalsClientTypes.CaptureConfiguration.read(from:))
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.description = try reader["Description"].readIfPresent()
+        value.environment = try reader["Environment"].readIfPresent() ?? ""
+        value.expiresAt = try reader["ExpiresAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.instrumentationType = try reader["InstrumentationType"].readIfPresent() ?? .sdkUnknown("")
+        value.location = try reader["Location"].readIfPresent(with: ApplicationSignalsClientTypes.Location.read(from:))
+        value.locationHash = try reader["LocationHash"].readIfPresent() ?? ""
+        value.service = try reader["Service"].readIfPresent() ?? ""
+        value.signalType = try reader["SignalType"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
 extension CreateServiceLevelObjectiveOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateServiceLevelObjectiveOutput {
@@ -2485,10 +5495,59 @@ extension CreateServiceLevelObjectiveOutput {
     }
 }
 
+extension DeleteGroupingConfigurationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteGroupingConfigurationOutput {
+        return DeleteGroupingConfigurationOutput()
+    }
+}
+
+extension DeleteInstrumentationConfigurationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteInstrumentationConfigurationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = DeleteInstrumentationConfigurationOutput()
+        value.deletionStatus = try reader["DeletionStatus"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
 extension DeleteServiceLevelObjectiveOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteServiceLevelObjectiveOutput {
         return DeleteServiceLevelObjectiveOutput()
+    }
+}
+
+extension GetInstrumentationConfigurationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetInstrumentationConfigurationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetInstrumentationConfigurationOutput()
+        value.configuration = try reader["Configuration"].readIfPresent(with: ApplicationSignalsClientTypes.InstrumentationConfiguration.read(from:))
+        return value
+    }
+}
+
+extension GetInstrumentationConfigurationStatusOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetInstrumentationConfigurationStatusOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetInstrumentationConfigurationStatusOutput()
+        value.environment = try reader["Environment"].readIfPresent() ?? ""
+        value.events = try reader["Events"].readListIfPresent(memberReadingClosure: ApplicationSignalsClientTypes.InstrumentationStatusEvent.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.location = try reader["Location"].readIfPresent(with: ApplicationSignalsClientTypes.Location.read(from:))
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        value.service = try reader["Service"].readIfPresent() ?? ""
+        value.signalType = try reader["SignalType"].readIfPresent() ?? .sdkUnknown("")
+        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
+        return value
     }
 }
 
@@ -2519,6 +5578,68 @@ extension GetServiceLevelObjectiveOutput {
     }
 }
 
+extension ListAuditFindingsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListAuditFindingsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListAuditFindingsOutput()
+        value.auditFindings = try reader["AuditFindings"].readListIfPresent(memberReadingClosure: ApplicationSignalsClientTypes.AuditFinding.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.endTime = try reader["EndTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        value.startTime = try reader["StartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension ListEntityEventsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListEntityEventsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListEntityEventsOutput()
+        value.changeEvents = try reader["ChangeEvents"].readListIfPresent(memberReadingClosure: ApplicationSignalsClientTypes.ChangeEvent.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.endTime = try reader["EndTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        value.startTime = try reader["StartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        return value
+    }
+}
+
+extension ListGroupingAttributeDefinitionsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListGroupingAttributeDefinitionsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListGroupingAttributeDefinitionsOutput()
+        value.groupingAttributeDefinitions = try reader["GroupingAttributeDefinitions"].readListIfPresent(memberReadingClosure: ApplicationSignalsClientTypes.GroupingAttributeDefinition.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        value.updatedAt = try reader["UpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension ListInstrumentationConfigurationsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListInstrumentationConfigurationsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListInstrumentationConfigurationsOutput()
+        value.changed = try reader["Changed"].readIfPresent() ?? false
+        value.environment = try reader["Environment"].readIfPresent() ?? ""
+        value.latestConfigurations = try reader["LatestConfigurations"].readListIfPresent(memberReadingClosure: ApplicationSignalsClientTypes.InstrumentationConfigurationWithoutServiceEnv.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        value.service = try reader["Service"].readIfPresent() ?? ""
+        value.syncInterval = try reader["SyncInterval"].readIfPresent() ?? 0
+        value.syncedAt = try reader["SyncedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        return value
+    }
+}
+
 extension ListServiceDependenciesOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListServiceDependenciesOutput {
@@ -2545,6 +5666,19 @@ extension ListServiceDependentsOutput {
         value.nextToken = try reader["NextToken"].readIfPresent()
         value.serviceDependents = try reader["ServiceDependents"].readListIfPresent(memberReadingClosure: ApplicationSignalsClientTypes.ServiceDependent.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         value.startTime = try reader["StartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        return value
+    }
+}
+
+extension ListServiceLevelObjectiveExclusionWindowsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListServiceLevelObjectiveExclusionWindowsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListServiceLevelObjectiveExclusionWindowsOutput()
+        value.exclusionWindows = try reader["ExclusionWindows"].readListIfPresent(memberReadingClosure: ApplicationSignalsClientTypes.ExclusionWindow.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.nextToken = try reader["NextToken"].readIfPresent()
         return value
     }
 }
@@ -2592,6 +5726,21 @@ extension ListServicesOutput {
     }
 }
 
+extension ListServiceStatesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListServiceStatesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListServiceStatesOutput()
+        value.endTime = try reader["EndTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        value.serviceStates = try reader["ServiceStates"].readListIfPresent(memberReadingClosure: ApplicationSignalsClientTypes.ServiceState.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.startTime = try reader["StartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        return value
+    }
+}
+
 extension ListTagsForResourceOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListTagsForResourceOutput {
@@ -2600,6 +5749,32 @@ extension ListTagsForResourceOutput {
         let reader = responseReader
         var value = ListTagsForResourceOutput()
         value.tags = try reader["Tags"].readListIfPresent(memberReadingClosure: ApplicationSignalsClientTypes.Tag.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension PutGroupingConfigurationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> PutGroupingConfigurationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = PutGroupingConfigurationOutput()
+        value.groupingConfiguration = try reader["GroupingConfiguration"].readIfPresent(with: ApplicationSignalsClientTypes.GroupingConfiguration.read(from:))
+        return value
+    }
+}
+
+extension ReportInstrumentationConfigurationStatusOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ReportInstrumentationConfigurationStatusOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ReportInstrumentationConfigurationStatusOutput()
+        value.environment = try reader["Environment"].readIfPresent() ?? ""
+        value.service = try reader["Service"].readIfPresent() ?? ""
+        value.unprocessedStatusEvents = try reader["UnprocessedStatusEvents"].readListIfPresent(memberReadingClosure: ApplicationSignalsClientTypes.UnprocessedStatusEvent.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         return value
     }
 }
@@ -2637,14 +5812,62 @@ extension UpdateServiceLevelObjectiveOutput {
     }
 }
 
+enum BatchDeleteInstrumentationConfigurationsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationError": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum BatchGetServiceLevelObjectiveBudgetReportOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationError": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum BatchUpdateExclusionWindowsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationError": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateInstrumentationConfigurationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationError": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -2657,7 +5880,7 @@ enum CreateServiceLevelObjectiveOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDenied": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2670,12 +5893,76 @@ enum CreateServiceLevelObjectiveOutputError {
     }
 }
 
+enum DeleteGroupingConfigurationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDenied": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationError": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteInstrumentationConfigurationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationError": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum DeleteServiceLevelObjectiveOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationError": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetInstrumentationConfigurationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationError": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetInstrumentationConfigurationStatusOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -2691,7 +5978,7 @@ enum GetServiceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
@@ -2706,7 +5993,69 @@ enum GetServiceLevelObjectiveOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationError": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListAuditFindingsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationError": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListEntityEventsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationError": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListGroupingAttributeDefinitionsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDenied": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationError": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListInstrumentationConfigurationsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -2722,7 +6071,7 @@ enum ListServiceDependenciesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
@@ -2737,9 +6086,25 @@ enum ListServiceDependentsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationError": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListServiceLevelObjectiveExclusionWindowsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
             case "ValidationError": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -2752,7 +6117,7 @@ enum ListServiceLevelObjectivesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
@@ -2767,7 +6132,7 @@ enum ListServiceOperationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
@@ -2782,7 +6147,22 @@ enum ListServicesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationError": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListServiceStatesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
@@ -2797,11 +6177,42 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum PutGroupingConfigurationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDenied": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationError": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ReportInstrumentationConfigurationStatusOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationError": return try ValidationException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
     }
@@ -2812,7 +6223,7 @@ enum StartDiscoveryOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDenied": return try AccessDeniedException.makeError(baseError: baseError)
@@ -2828,7 +6239,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -2844,7 +6255,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -2859,7 +6270,7 @@ enum UpdateServiceLevelObjectiveOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
@@ -2872,7 +6283,7 @@ enum UpdateServiceLevelObjectiveOutputError {
 
 extension ThrottlingException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
         let reader = baseError.errorBodyReader
         var value = ThrottlingException()
         value.properties.message = try reader["Message"].readIfPresent() ?? ""
@@ -2885,7 +6296,7 @@ extension ThrottlingException {
 
 extension ValidationException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
         let reader = baseError.errorBodyReader
         var value = ValidationException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -2896,48 +6307,9 @@ extension ValidationException {
     }
 }
 
-extension ServiceQuotaExceededException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
-        let reader = baseError.errorBodyReader
-        var value = ServiceQuotaExceededException()
-        value.properties.message = try reader["Message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension AccessDeniedException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
-        let reader = baseError.errorBodyReader
-        var value = AccessDeniedException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ConflictException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
-        let reader = baseError.errorBodyReader
-        var value = ConflictException()
-        value.properties.message = try reader["Message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension ResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
         var value = ResourceNotFoundException()
         value.properties.message = try reader["Message"].readIfPresent() ?? ""
@@ -2950,23 +6322,464 @@ extension ResourceNotFoundException {
     }
 }
 
-extension ApplicationSignalsClientTypes.ServiceLevelObjectiveBudgetReport {
+extension ConflictException {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.ServiceLevelObjectiveBudgetReport {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
+        let reader = baseError.errorBodyReader
+        var value = ConflictException()
+        value.properties.message = try reader["Message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ServiceQuotaExceededException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
+        let reader = baseError.errorBodyReader
+        var value = ServiceQuotaExceededException()
+        value.properties.message = try reader["Message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension AccessDeniedException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
+        let reader = baseError.errorBodyReader
+        var value = AccessDeniedException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ApplicationSignalsClientTypes.AttributeFilter {
+
+    static func write(value: ApplicationSignalsClientTypes.AttributeFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AttributeFilterName"].write(value.attributeFilterName)
+        try writer["AttributeFilterValues"].writeList(value.attributeFilterValues, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.AttributeFilter {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ApplicationSignalsClientTypes.ServiceLevelObjectiveBudgetReport()
-        value.arn = try reader["Arn"].readIfPresent() ?? ""
+        var value = ApplicationSignalsClientTypes.AttributeFilter()
+        value.attributeFilterName = try reader["AttributeFilterName"].readIfPresent() ?? ""
+        value.attributeFilterValues = try reader["AttributeFilterValues"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension ApplicationSignalsClientTypes.AuditFinding {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.AuditFinding {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApplicationSignalsClientTypes.AuditFinding()
+        value.keyAttributes = try reader["KeyAttributes"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
+        value.auditorResults = try reader["AuditorResults"].readListIfPresent(memberReadingClosure: ApplicationSignalsClientTypes.AuditorResult.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.operation = try reader["Operation"].readIfPresent()
+        value.metricGraph = try reader["MetricGraph"].readIfPresent(with: ApplicationSignalsClientTypes.MetricGraph.read(from:))
+        value.dependencyGraph = try reader["DependencyGraph"].readIfPresent(with: ApplicationSignalsClientTypes.DependencyGraph.read(from:))
+        value.type = try reader["Type"].readIfPresent()
+        return value
+    }
+}
+
+extension ApplicationSignalsClientTypes.AuditorResult {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.AuditorResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApplicationSignalsClientTypes.AuditorResult()
+        value.auditor = try reader["Auditor"].readIfPresent()
+        value.description = try reader["Description"].readIfPresent()
+        value.data = try reader["Data"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.severity = try reader["Severity"].readIfPresent()
+        return value
+    }
+}
+
+extension ApplicationSignalsClientTypes.AuditTarget {
+
+    static func write(value: ApplicationSignalsClientTypes.AuditTarget?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Data"].write(value.data, with: ApplicationSignalsClientTypes.AuditTargetEntity.write(value:to:))
+        try writer["Type"].write(value.type)
+    }
+}
+
+extension ApplicationSignalsClientTypes.AuditTargetEntity {
+
+    static func write(value: ApplicationSignalsClientTypes.AuditTargetEntity?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .canary(canary):
+                try writer["Canary"].write(canary, with: ApplicationSignalsClientTypes.CanaryEntity.write(value:to:))
+            case let .service(service):
+                try writer["Service"].write(service, with: ApplicationSignalsClientTypes.ServiceEntity.write(value:to:))
+            case let .serviceoperation(serviceoperation):
+                try writer["ServiceOperation"].write(serviceoperation, with: ApplicationSignalsClientTypes.ServiceOperationEntity.write(value:to:))
+            case let .slo(slo):
+                try writer["Slo"].write(slo, with: ApplicationSignalsClientTypes.ServiceLevelObjectiveEntity.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension ApplicationSignalsClientTypes.BatchDeleteByResourceArns {
+
+    static func write(value: ApplicationSignalsClientTypes.BatchDeleteByResourceArns?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["InstrumentationType"].write(value.instrumentationType)
+        try writer["ResourceArns"].writeList(value.resourceArns, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension ApplicationSignalsClientTypes.BatchDeleteDeletionTarget {
+
+    static func write(value: ApplicationSignalsClientTypes.BatchDeleteDeletionTarget?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .resourcearns(resourcearns):
+                try writer["ResourceArns"].write(resourcearns, with: ApplicationSignalsClientTypes.BatchDeleteByResourceArns.write(value:to:))
+            case let .scope(scope):
+                try writer["Scope"].write(scope, with: ApplicationSignalsClientTypes.BatchDeleteScope.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension ApplicationSignalsClientTypes.BatchDeleteError {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.BatchDeleteError {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApplicationSignalsClientTypes.BatchDeleteError()
+        value.resourceArn = try reader["ResourceArn"].readIfPresent() ?? ""
+        value.code = try reader["Code"].readIfPresent() ?? .sdkUnknown("")
+        value.message = try reader["Message"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension ApplicationSignalsClientTypes.BatchDeleteScope {
+
+    static func write(value: ApplicationSignalsClientTypes.BatchDeleteScope?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Environment"].write(value.environment)
+        try writer["InstrumentationType"].write(value.instrumentationType)
+        try writer["Service"].write(value.service)
+    }
+}
+
+extension ApplicationSignalsClientTypes.BatchDeleteSuccessfulDeletion {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.BatchDeleteSuccessfulDeletion {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApplicationSignalsClientTypes.BatchDeleteSuccessfulDeletion()
+        value.resourceArn = try reader["ResourceArn"].readIfPresent()
+        value.signalType = try reader["SignalType"].readIfPresent()
+        value.locationHash = try reader["LocationHash"].readIfPresent()
+        return value
+    }
+}
+
+extension ApplicationSignalsClientTypes.BatchUpdateExclusionWindowsError {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.BatchUpdateExclusionWindowsError {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApplicationSignalsClientTypes.BatchUpdateExclusionWindowsError()
+        value.sloId = try reader["SloId"].readIfPresent() ?? ""
+        value.errorCode = try reader["ErrorCode"].readIfPresent() ?? ""
+        value.errorMessage = try reader["ErrorMessage"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension ApplicationSignalsClientTypes.BurnRateConfiguration {
+
+    static func write(value: ApplicationSignalsClientTypes.BurnRateConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["LookBackWindowMinutes"].write(value.lookBackWindowMinutes)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.BurnRateConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApplicationSignalsClientTypes.BurnRateConfiguration()
+        value.lookBackWindowMinutes = try reader["LookBackWindowMinutes"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension ApplicationSignalsClientTypes.CalendarInterval {
+
+    static func write(value: ApplicationSignalsClientTypes.CalendarInterval?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Duration"].write(value.duration)
+        try writer["DurationUnit"].write(value.durationUnit)
+        try writer["StartTime"].writeTimestamp(value.startTime, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.CalendarInterval {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApplicationSignalsClientTypes.CalendarInterval()
+        value.startTime = try reader["StartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.durationUnit = try reader["DurationUnit"].readIfPresent() ?? .sdkUnknown("")
+        value.duration = try reader["Duration"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension ApplicationSignalsClientTypes.CanaryEntity {
+
+    static func write(value: ApplicationSignalsClientTypes.CanaryEntity?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CanaryName"].write(value.canaryName)
+    }
+}
+
+extension ApplicationSignalsClientTypes.CaptureConfiguration {
+
+    static func write(value: ApplicationSignalsClientTypes.CaptureConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .codecapture(codecapture):
+                try writer["CodeCapture"].write(codecapture, with: ApplicationSignalsClientTypes.CodeCaptureConfiguration.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.CaptureConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "CodeCapture":
+                return .codecapture(try reader["CodeCapture"].read(with: ApplicationSignalsClientTypes.CodeCaptureConfiguration.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension ApplicationSignalsClientTypes.CaptureLimitsConfig {
+
+    static func write(value: ApplicationSignalsClientTypes.CaptureLimitsConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["MaxCollectionDepth"].write(value.maxCollectionDepth)
+        try writer["MaxCollectionWidth"].write(value.maxCollectionWidth)
+        try writer["MaxFieldsPerObject"].write(value.maxFieldsPerObject)
+        try writer["MaxHits"].write(value.maxHits)
+        try writer["MaxObjectDepth"].write(value.maxObjectDepth)
+        try writer["MaxStackFrames"].write(value.maxStackFrames)
+        try writer["MaxStackTraceSize"].write(value.maxStackTraceSize)
+        try writer["MaxStringLength"].write(value.maxStringLength)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.CaptureLimitsConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApplicationSignalsClientTypes.CaptureLimitsConfig()
+        value.maxHits = try reader["MaxHits"].readIfPresent()
+        value.maxStringLength = try reader["MaxStringLength"].readIfPresent()
+        value.maxCollectionWidth = try reader["MaxCollectionWidth"].readIfPresent()
+        value.maxCollectionDepth = try reader["MaxCollectionDepth"].readIfPresent()
+        value.maxStackFrames = try reader["MaxStackFrames"].readIfPresent()
+        value.maxStackTraceSize = try reader["MaxStackTraceSize"].readIfPresent()
+        value.maxObjectDepth = try reader["MaxObjectDepth"].readIfPresent()
+        value.maxFieldsPerObject = try reader["MaxFieldsPerObject"].readIfPresent()
+        return value
+    }
+}
+
+extension ApplicationSignalsClientTypes.ChangeEvent {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.ChangeEvent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApplicationSignalsClientTypes.ChangeEvent()
+        value.timestamp = try reader["Timestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.accountId = try reader["AccountId"].readIfPresent() ?? ""
+        value.region = try reader["Region"].readIfPresent() ?? ""
+        value.entity = try reader["Entity"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
+        value.changeEventType = try reader["ChangeEventType"].readIfPresent() ?? .sdkUnknown("")
+        value.eventId = try reader["EventId"].readIfPresent() ?? ""
+        value.userName = try reader["UserName"].readIfPresent()
+        value.eventName = try reader["EventName"].readIfPresent()
+        return value
+    }
+}
+
+extension ApplicationSignalsClientTypes.CodeCaptureConfiguration {
+
+    static func write(value: ApplicationSignalsClientTypes.CodeCaptureConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CaptureArguments"].writeList(value.captureArguments, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["CaptureLimits"].write(value.captureLimits, with: ApplicationSignalsClientTypes.CaptureLimitsConfig.write(value:to:))
+        try writer["CaptureLocals"].writeList(value.captureLocals, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["CaptureReturn"].write(value.captureReturn)
+        try writer["CaptureStackTrace"].write(value.captureStackTrace)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.CodeCaptureConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApplicationSignalsClientTypes.CodeCaptureConfiguration()
+        value.captureArguments = try reader["CaptureArguments"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.captureReturn = try reader["CaptureReturn"].readIfPresent()
+        value.captureStackTrace = try reader["CaptureStackTrace"].readIfPresent()
+        value.captureLocals = try reader["CaptureLocals"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.captureLimits = try reader["CaptureLimits"].readIfPresent(with: ApplicationSignalsClientTypes.CaptureLimitsConfig.read(from:))
+        return value
+    }
+}
+
+extension ApplicationSignalsClientTypes.CodeLocation {
+
+    static func write(value: ApplicationSignalsClientTypes.CodeLocation?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ClassName"].write(value.className)
+        try writer["CodeUnit"].write(value.codeUnit)
+        try writer["FilePath"].write(value.filePath)
+        try writer["Language"].write(value.language)
+        try writer["LineNumber"].write(value.lineNumber)
+        try writer["MethodName"].write(value.methodName)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.CodeLocation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApplicationSignalsClientTypes.CodeLocation()
+        value.language = try reader["Language"].readIfPresent() ?? .sdkUnknown("")
+        value.codeUnit = try reader["CodeUnit"].readIfPresent()
+        value.className = try reader["ClassName"].readIfPresent()
+        value.methodName = try reader["MethodName"].readIfPresent()
+        value.filePath = try reader["FilePath"].readIfPresent() ?? ""
+        value.lineNumber = try reader["LineNumber"].readIfPresent()
+        return value
+    }
+}
+
+extension ApplicationSignalsClientTypes.CompositeSliComponent {
+
+    static func write(value: ApplicationSignalsClientTypes.CompositeSliComponent?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .operationname(operationname):
+                try writer["OperationName"].write(operationname)
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.CompositeSliComponent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "OperationName":
+                return .operationname(try reader["OperationName"].read())
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension ApplicationSignalsClientTypes.CompositeSliConfig {
+
+    static func write(value: ApplicationSignalsClientTypes.CompositeSliConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Components"].writeList(value.components, memberWritingClosure: ApplicationSignalsClientTypes.CompositeSliComponent.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["SelectionConfig"].write(value.selectionConfig, with: ApplicationSignalsClientTypes.SelectionConfig.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.CompositeSliConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApplicationSignalsClientTypes.CompositeSliConfig()
+        value.selectionConfig = try reader["SelectionConfig"].readIfPresent(with: ApplicationSignalsClientTypes.SelectionConfig.read(from:))
+        value.components = try reader["Components"].readListIfPresent(memberReadingClosure: ApplicationSignalsClientTypes.CompositeSliComponent.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension ApplicationSignalsClientTypes.DependencyConfig {
+
+    static func write(value: ApplicationSignalsClientTypes.DependencyConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DependencyKeyAttributes"].writeMap(value.dependencyKeyAttributes, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["DependencyOperationName"].write(value.dependencyOperationName)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.DependencyConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApplicationSignalsClientTypes.DependencyConfig()
+        value.dependencyKeyAttributes = try reader["DependencyKeyAttributes"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
+        value.dependencyOperationName = try reader["DependencyOperationName"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension ApplicationSignalsClientTypes.DependencyGraph {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.DependencyGraph {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApplicationSignalsClientTypes.DependencyGraph()
+        value.nodes = try reader["Nodes"].readListIfPresent(memberReadingClosure: ApplicationSignalsClientTypes.Node.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.edges = try reader["Edges"].readListIfPresent(memberReadingClosure: ApplicationSignalsClientTypes.Edge.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension ApplicationSignalsClientTypes.Dimension {
+
+    static func write(value: ApplicationSignalsClientTypes.Dimension?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Name"].write(value.name)
+        try writer["Value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.Dimension {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApplicationSignalsClientTypes.Dimension()
         value.name = try reader["Name"].readIfPresent() ?? ""
-        value.evaluationType = try reader["EvaluationType"].readIfPresent()
-        value.budgetStatus = try reader["BudgetStatus"].readIfPresent() ?? .sdkUnknown("")
-        value.attainment = try reader["Attainment"].readIfPresent()
-        value.totalBudgetSeconds = try reader["TotalBudgetSeconds"].readIfPresent()
-        value.budgetSecondsRemaining = try reader["BudgetSecondsRemaining"].readIfPresent()
-        value.totalBudgetRequests = try reader["TotalBudgetRequests"].readIfPresent()
-        value.budgetRequestsRemaining = try reader["BudgetRequestsRemaining"].readIfPresent()
-        value.sli = try reader["Sli"].readIfPresent(with: ApplicationSignalsClientTypes.ServiceLevelIndicator.read(from:))
-        value.requestBasedSli = try reader["RequestBasedSli"].readIfPresent(with: ApplicationSignalsClientTypes.RequestBasedServiceLevelIndicator.read(from:))
-        value.goal = try reader["Goal"].readIfPresent(with: ApplicationSignalsClientTypes.Goal.read(from:))
+        value.value = try reader["Value"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension ApplicationSignalsClientTypes.Edge {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.Edge {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApplicationSignalsClientTypes.Edge()
+        value.sourceNodeId = try reader["SourceNodeId"].readIfPresent()
+        value.destinationNodeId = try reader["DestinationNodeId"].readIfPresent()
+        value.duration = try reader["Duration"].readIfPresent()
+        value.connectionType = try reader["ConnectionType"].readIfPresent()
+        return value
+    }
+}
+
+extension ApplicationSignalsClientTypes.ExclusionWindow {
+
+    static func write(value: ApplicationSignalsClientTypes.ExclusionWindow?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Reason"].write(value.reason)
+        try writer["RecurrenceRule"].write(value.recurrenceRule, with: ApplicationSignalsClientTypes.RecurrenceRule.write(value:to:))
+        try writer["StartTime"].writeTimestamp(value.startTime, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        try writer["Window"].write(value.window, with: ApplicationSignalsClientTypes.Window.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.ExclusionWindow {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApplicationSignalsClientTypes.ExclusionWindow()
+        value.window = try reader["Window"].readIfPresent(with: ApplicationSignalsClientTypes.Window.read(from:))
+        value.startTime = try reader["StartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.recurrenceRule = try reader["RecurrenceRule"].readIfPresent(with: ApplicationSignalsClientTypes.RecurrenceRule.read(from:))
+        value.reason = try reader["Reason"].readIfPresent()
         return value
     }
 }
@@ -2986,6 +6799,100 @@ extension ApplicationSignalsClientTypes.Goal {
         value.interval = try reader["Interval"].readIfPresent(with: ApplicationSignalsClientTypes.Interval.read(from:))
         value.attainmentGoal = try reader["AttainmentGoal"].readIfPresent()
         value.warningThreshold = try reader["WarningThreshold"].readIfPresent()
+        return value
+    }
+}
+
+extension ApplicationSignalsClientTypes.GroupingAttributeDefinition {
+
+    static func write(value: ApplicationSignalsClientTypes.GroupingAttributeDefinition?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DefaultGroupingValue"].write(value.defaultGroupingValue)
+        try writer["GroupingName"].write(value.groupingName)
+        try writer["GroupingSourceKeys"].writeList(value.groupingSourceKeys, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.GroupingAttributeDefinition {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApplicationSignalsClientTypes.GroupingAttributeDefinition()
+        value.groupingName = try reader["GroupingName"].readIfPresent() ?? ""
+        value.groupingSourceKeys = try reader["GroupingSourceKeys"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.defaultGroupingValue = try reader["DefaultGroupingValue"].readIfPresent()
+        return value
+    }
+}
+
+extension ApplicationSignalsClientTypes.GroupingConfiguration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.GroupingConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApplicationSignalsClientTypes.GroupingConfiguration()
+        value.groupingAttributeDefinitions = try reader["GroupingAttributeDefinitions"].readListIfPresent(memberReadingClosure: ApplicationSignalsClientTypes.GroupingAttributeDefinition.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.updatedAt = try reader["UpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        return value
+    }
+}
+
+extension ApplicationSignalsClientTypes.InstrumentationConfiguration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.InstrumentationConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApplicationSignalsClientTypes.InstrumentationConfiguration()
+        value.instrumentationType = try reader["InstrumentationType"].readIfPresent() ?? .sdkUnknown("")
+        value.service = try reader["Service"].readIfPresent() ?? ""
+        value.environment = try reader["Environment"].readIfPresent() ?? ""
+        value.signalType = try reader["SignalType"].readIfPresent() ?? .sdkUnknown("")
+        value.location = try reader["Location"].readIfPresent(with: ApplicationSignalsClientTypes.Location.read(from:))
+        value.locationHash = try reader["LocationHash"].readIfPresent() ?? ""
+        value.description = try reader["Description"].readIfPresent()
+        value.expiresAt = try reader["ExpiresAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.attributeFilters = try reader["AttributeFilters"].readListIfPresent(memberReadingClosure: SmithyReadWrite.mapReadingClosure(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
+        value.captureConfiguration = try reader["CaptureConfiguration"].readIfPresent(with: ApplicationSignalsClientTypes.CaptureConfiguration.read(from:))
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.arn = try reader["ARN"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension ApplicationSignalsClientTypes.InstrumentationConfigurationStatusReport {
+
+    static func write(value: ApplicationSignalsClientTypes.InstrumentationConfigurationStatusReport?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ErrorCause"].write(value.errorCause)
+        try writer["InstrumentationType"].write(value.instrumentationType)
+        try writer["LocationHash"].write(value.locationHash)
+        try writer["SignalType"].write(value.signalType)
+        try writer["Status"].write(value.status)
+        try writer["Time"].writeTimestamp(value.time, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+    }
+}
+
+extension ApplicationSignalsClientTypes.InstrumentationConfigurationWithoutServiceEnv {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.InstrumentationConfigurationWithoutServiceEnv {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApplicationSignalsClientTypes.InstrumentationConfigurationWithoutServiceEnv()
+        value.instrumentationType = try reader["InstrumentationType"].readIfPresent() ?? .sdkUnknown("")
+        value.signalType = try reader["SignalType"].readIfPresent() ?? .sdkUnknown("")
+        value.location = try reader["Location"].readIfPresent(with: ApplicationSignalsClientTypes.Location.read(from:))
+        value.locationHash = try reader["LocationHash"].readIfPresent() ?? ""
+        value.description = try reader["Description"].readIfPresent()
+        value.expiresAt = try reader["ExpiresAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.attributeFilters = try reader["AttributeFilters"].readListIfPresent(memberReadingClosure: SmithyReadWrite.mapReadingClosure(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
+        value.captureConfiguration = try reader["CaptureConfiguration"].readIfPresent(with: ApplicationSignalsClientTypes.CaptureConfiguration.read(from:))
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.arn = try reader["ARN"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension ApplicationSignalsClientTypes.InstrumentationStatusEvent {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.InstrumentationStatusEvent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApplicationSignalsClientTypes.InstrumentationStatusEvent()
+        value.time = try reader["Time"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.errorCause = try reader["ErrorCause"].readIfPresent()
         return value
     }
 }
@@ -3018,64 +6925,151 @@ extension ApplicationSignalsClientTypes.Interval {
     }
 }
 
-extension ApplicationSignalsClientTypes.CalendarInterval {
+extension ApplicationSignalsClientTypes.Location {
 
-    static func write(value: ApplicationSignalsClientTypes.CalendarInterval?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: ApplicationSignalsClientTypes.Location?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["Duration"].write(value.duration)
-        try writer["DurationUnit"].write(value.durationUnit)
-        try writer["StartTime"].writeTimestamp(value.startTime, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        switch value {
+            case let .codelocation(codelocation):
+                try writer["CodeLocation"].write(codelocation, with: ApplicationSignalsClientTypes.CodeLocation.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.CalendarInterval {
+    static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.Location {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ApplicationSignalsClientTypes.CalendarInterval()
-        value.startTime = try reader["StartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.durationUnit = try reader["DurationUnit"].readIfPresent() ?? .sdkUnknown("")
-        value.duration = try reader["Duration"].readIfPresent() ?? 0
-        return value
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "CodeLocation":
+                return .codelocation(try reader["CodeLocation"].read(with: ApplicationSignalsClientTypes.CodeLocation.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
     }
 }
 
-extension ApplicationSignalsClientTypes.RollingInterval {
+extension ApplicationSignalsClientTypes.LocationIdentifier {
 
-    static func write(value: ApplicationSignalsClientTypes.RollingInterval?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: ApplicationSignalsClientTypes.LocationIdentifier?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["Duration"].write(value.duration)
-        try writer["DurationUnit"].write(value.durationUnit)
+        switch value {
+            case let .codelocation(codelocation):
+                try writer["CodeLocation"].write(codelocation, with: ApplicationSignalsClientTypes.CodeLocation.write(value:to:))
+            case let .locationhash(locationhash):
+                try writer["LocationHash"].write(locationhash)
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+}
+
+extension ApplicationSignalsClientTypes.Metric {
+
+    static func write(value: ApplicationSignalsClientTypes.Metric?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Dimensions"].writeList(value.dimensions, memberWritingClosure: ApplicationSignalsClientTypes.Dimension.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["MetricName"].write(value.metricName)
+        try writer["Namespace"].write(value.namespace)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.RollingInterval {
+    static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.Metric {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ApplicationSignalsClientTypes.RollingInterval()
-        value.durationUnit = try reader["DurationUnit"].readIfPresent() ?? .sdkUnknown("")
-        value.duration = try reader["Duration"].readIfPresent() ?? 0
+        var value = ApplicationSignalsClientTypes.Metric()
+        value.namespace = try reader["Namespace"].readIfPresent()
+        value.metricName = try reader["MetricName"].readIfPresent()
+        value.dimensions = try reader["Dimensions"].readListIfPresent(memberReadingClosure: ApplicationSignalsClientTypes.Dimension.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
 
-extension ApplicationSignalsClientTypes.RequestBasedServiceLevelIndicator {
+extension ApplicationSignalsClientTypes.MetricDataQuery {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.RequestBasedServiceLevelIndicator {
+    static func write(value: ApplicationSignalsClientTypes.MetricDataQuery?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AccountId"].write(value.accountId)
+        try writer["Expression"].write(value.expression)
+        try writer["Id"].write(value.id)
+        try writer["Label"].write(value.label)
+        try writer["MetricStat"].write(value.metricStat, with: ApplicationSignalsClientTypes.MetricStat.write(value:to:))
+        try writer["Period"].write(value.period)
+        try writer["ReturnData"].write(value.returnData)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.MetricDataQuery {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ApplicationSignalsClientTypes.RequestBasedServiceLevelIndicator()
-        value.requestBasedSliMetric = try reader["RequestBasedSliMetric"].readIfPresent(with: ApplicationSignalsClientTypes.RequestBasedServiceLevelIndicatorMetric.read(from:))
-        value.metricThreshold = try reader["MetricThreshold"].readIfPresent()
-        value.comparisonOperator = try reader["ComparisonOperator"].readIfPresent()
+        var value = ApplicationSignalsClientTypes.MetricDataQuery()
+        value.id = try reader["Id"].readIfPresent() ?? ""
+        value.metricStat = try reader["MetricStat"].readIfPresent(with: ApplicationSignalsClientTypes.MetricStat.read(from:))
+        value.expression = try reader["Expression"].readIfPresent()
+        value.label = try reader["Label"].readIfPresent()
+        value.returnData = try reader["ReturnData"].readIfPresent()
+        value.period = try reader["Period"].readIfPresent()
+        value.accountId = try reader["AccountId"].readIfPresent()
         return value
     }
 }
 
-extension ApplicationSignalsClientTypes.RequestBasedServiceLevelIndicatorMetric {
+extension ApplicationSignalsClientTypes.MetricGraph {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.RequestBasedServiceLevelIndicatorMetric {
+    static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.MetricGraph {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ApplicationSignalsClientTypes.RequestBasedServiceLevelIndicatorMetric()
-        value.keyAttributes = try reader["KeyAttributes"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.operationName = try reader["OperationName"].readIfPresent()
-        value.metricType = try reader["MetricType"].readIfPresent()
-        value.totalRequestCountMetric = try reader["TotalRequestCountMetric"].readListIfPresent(memberReadingClosure: ApplicationSignalsClientTypes.MetricDataQuery.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.monitoredRequestCountMetric = try reader["MonitoredRequestCountMetric"].readIfPresent(with: ApplicationSignalsClientTypes.MonitoredRequestCountMetricDataQueries.read(from:))
+        var value = ApplicationSignalsClientTypes.MetricGraph()
+        value.metricDataQueries = try reader["MetricDataQueries"].readListIfPresent(memberReadingClosure: ApplicationSignalsClientTypes.MetricDataQuery.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.startTime = try reader["StartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.endTime = try reader["EndTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension ApplicationSignalsClientTypes.MetricReference {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.MetricReference {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApplicationSignalsClientTypes.MetricReference()
+        value.namespace = try reader["Namespace"].readIfPresent() ?? ""
+        value.metricType = try reader["MetricType"].readIfPresent() ?? ""
+        value.dimensions = try reader["Dimensions"].readListIfPresent(memberReadingClosure: ApplicationSignalsClientTypes.Dimension.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.metricName = try reader["MetricName"].readIfPresent() ?? ""
+        value.accountId = try reader["AccountId"].readIfPresent()
+        return value
+    }
+}
+
+extension ApplicationSignalsClientTypes.MetricSource {
+
+    static func write(value: ApplicationSignalsClientTypes.MetricSource?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["MetricSourceAttributes"].writeMap(value.metricSourceAttributes, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["MetricSourceKeyAttributes"].writeMap(value.metricSourceKeyAttributes, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.MetricSource {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApplicationSignalsClientTypes.MetricSource()
+        value.metricSourceKeyAttributes = try reader["MetricSourceKeyAttributes"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
+        value.metricSourceAttributes = try reader["MetricSourceAttributes"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension ApplicationSignalsClientTypes.MetricStat {
+
+    static func write(value: ApplicationSignalsClientTypes.MetricStat?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Metric"].write(value.metric, with: ApplicationSignalsClientTypes.Metric.write(value:to:))
+        try writer["Period"].write(value.period)
+        try writer["Stat"].write(value.stat)
+        try writer["Unit"].write(value.unit)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.MetricStat {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApplicationSignalsClientTypes.MetricStat()
+        value.metric = try reader["Metric"].readIfPresent(with: ApplicationSignalsClientTypes.Metric.read(from:))
+        value.period = try reader["Period"].readIfPresent() ?? 0
+        value.stat = try reader["Stat"].readIfPresent() ?? ""
+        value.unit = try reader["Unit"].readIfPresent()
         return value
     }
 }
@@ -3108,142 +7102,122 @@ extension ApplicationSignalsClientTypes.MonitoredRequestCountMetricDataQueries {
     }
 }
 
-extension ApplicationSignalsClientTypes.MetricDataQuery {
+extension ApplicationSignalsClientTypes.Node {
 
-    static func write(value: ApplicationSignalsClientTypes.MetricDataQuery?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AccountId"].write(value.accountId)
-        try writer["Expression"].write(value.expression)
-        try writer["Id"].write(value.id)
-        try writer["Label"].write(value.label)
-        try writer["MetricStat"].write(value.metricStat, with: ApplicationSignalsClientTypes.MetricStat.write(value:to:))
-        try writer["Period"].write(value.period)
-        try writer["ReturnData"].write(value.returnData)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.MetricDataQuery {
+    static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.Node {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ApplicationSignalsClientTypes.MetricDataQuery()
-        value.id = try reader["Id"].readIfPresent() ?? ""
-        value.metricStat = try reader["MetricStat"].readIfPresent(with: ApplicationSignalsClientTypes.MetricStat.read(from:))
-        value.expression = try reader["Expression"].readIfPresent()
-        value.label = try reader["Label"].readIfPresent()
-        value.returnData = try reader["ReturnData"].readIfPresent()
-        value.period = try reader["Period"].readIfPresent()
-        value.accountId = try reader["AccountId"].readIfPresent()
-        return value
-    }
-}
-
-extension ApplicationSignalsClientTypes.MetricStat {
-
-    static func write(value: ApplicationSignalsClientTypes.MetricStat?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Metric"].write(value.metric, with: ApplicationSignalsClientTypes.Metric.write(value:to:))
-        try writer["Period"].write(value.period)
-        try writer["Stat"].write(value.stat)
-        try writer["Unit"].write(value.unit)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.MetricStat {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ApplicationSignalsClientTypes.MetricStat()
-        value.metric = try reader["Metric"].readIfPresent(with: ApplicationSignalsClientTypes.Metric.read(from:))
-        value.period = try reader["Period"].readIfPresent() ?? 0
-        value.stat = try reader["Stat"].readIfPresent() ?? ""
-        value.unit = try reader["Unit"].readIfPresent()
-        return value
-    }
-}
-
-extension ApplicationSignalsClientTypes.Metric {
-
-    static func write(value: ApplicationSignalsClientTypes.Metric?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Dimensions"].writeList(value.dimensions, memberWritingClosure: ApplicationSignalsClientTypes.Dimension.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["MetricName"].write(value.metricName)
-        try writer["Namespace"].write(value.namespace)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.Metric {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ApplicationSignalsClientTypes.Metric()
-        value.namespace = try reader["Namespace"].readIfPresent()
-        value.metricName = try reader["MetricName"].readIfPresent()
-        value.dimensions = try reader["Dimensions"].readListIfPresent(memberReadingClosure: ApplicationSignalsClientTypes.Dimension.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension ApplicationSignalsClientTypes.Dimension {
-
-    static func write(value: ApplicationSignalsClientTypes.Dimension?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Name"].write(value.name)
-        try writer["Value"].write(value.value)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.Dimension {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ApplicationSignalsClientTypes.Dimension()
+        var value = ApplicationSignalsClientTypes.Node()
+        value.keyAttributes = try reader["KeyAttributes"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
         value.name = try reader["Name"].readIfPresent() ?? ""
-        value.value = try reader["Value"].readIfPresent() ?? ""
+        value.nodeId = try reader["NodeId"].readIfPresent() ?? ""
+        value.operation = try reader["Operation"].readIfPresent()
+        value.type = try reader["Type"].readIfPresent()
+        value.duration = try reader["Duration"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
         return value
     }
 }
 
-extension ApplicationSignalsClientTypes.ServiceLevelIndicator {
+extension ApplicationSignalsClientTypes.RecurrenceRule {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.ServiceLevelIndicator {
+    static func write(value: ApplicationSignalsClientTypes.RecurrenceRule?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Expression"].write(value.expression)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.RecurrenceRule {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ApplicationSignalsClientTypes.ServiceLevelIndicator()
-        value.sliMetric = try reader["SliMetric"].readIfPresent(with: ApplicationSignalsClientTypes.ServiceLevelIndicatorMetric.read(from:))
-        value.metricThreshold = try reader["MetricThreshold"].readIfPresent() ?? 0.0
-        value.comparisonOperator = try reader["ComparisonOperator"].readIfPresent() ?? .sdkUnknown("")
+        var value = ApplicationSignalsClientTypes.RecurrenceRule()
+        value.expression = try reader["Expression"].readIfPresent() ?? ""
         return value
     }
 }
 
-extension ApplicationSignalsClientTypes.ServiceLevelIndicatorMetric {
+extension ApplicationSignalsClientTypes.RequestBasedServiceLevelIndicator {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.ServiceLevelIndicatorMetric {
+    static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.RequestBasedServiceLevelIndicator {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ApplicationSignalsClientTypes.ServiceLevelIndicatorMetric()
+        var value = ApplicationSignalsClientTypes.RequestBasedServiceLevelIndicator()
+        value.requestBasedSliMetric = try reader["RequestBasedSliMetric"].readIfPresent(with: ApplicationSignalsClientTypes.RequestBasedServiceLevelIndicatorMetric.read(from:))
+        value.metricThreshold = try reader["MetricThreshold"].readIfPresent()
+        value.comparisonOperator = try reader["ComparisonOperator"].readIfPresent()
+        return value
+    }
+}
+
+extension ApplicationSignalsClientTypes.RequestBasedServiceLevelIndicatorConfig {
+
+    static func write(value: ApplicationSignalsClientTypes.RequestBasedServiceLevelIndicatorConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ComparisonOperator"].write(value.comparisonOperator)
+        try writer["MetricThreshold"].write(value.metricThreshold)
+        try writer["RequestBasedSliMetricConfig"].write(value.requestBasedSliMetricConfig, with: ApplicationSignalsClientTypes.RequestBasedServiceLevelIndicatorMetricConfig.write(value:to:))
+    }
+}
+
+extension ApplicationSignalsClientTypes.RequestBasedServiceLevelIndicatorMetric {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.RequestBasedServiceLevelIndicatorMetric {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApplicationSignalsClientTypes.RequestBasedServiceLevelIndicatorMetric()
         value.keyAttributes = try reader["KeyAttributes"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.operationName = try reader["OperationName"].readIfPresent()
         value.metricType = try reader["MetricType"].readIfPresent()
-        value.metricDataQueries = try reader["MetricDataQueries"].readListIfPresent(memberReadingClosure: ApplicationSignalsClientTypes.MetricDataQuery.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.totalRequestCountMetric = try reader["TotalRequestCountMetric"].readListIfPresent(memberReadingClosure: ApplicationSignalsClientTypes.MetricDataQuery.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.monitoredRequestCountMetric = try reader["MonitoredRequestCountMetric"].readIfPresent(with: ApplicationSignalsClientTypes.MonitoredRequestCountMetricDataQueries.read(from:))
+        value.dependencyConfig = try reader["DependencyConfig"].readIfPresent(with: ApplicationSignalsClientTypes.DependencyConfig.read(from:))
+        value.metricSource = try reader["MetricSource"].readIfPresent(with: ApplicationSignalsClientTypes.MetricSource.read(from:))
+        value.compositeSliConfig = try reader["CompositeSliConfig"].readIfPresent(with: ApplicationSignalsClientTypes.CompositeSliConfig.read(from:))
         return value
     }
 }
 
-extension ApplicationSignalsClientTypes.ServiceLevelObjectiveBudgetReportError {
+extension ApplicationSignalsClientTypes.RequestBasedServiceLevelIndicatorMetricConfig {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.ServiceLevelObjectiveBudgetReportError {
+    static func write(value: ApplicationSignalsClientTypes.RequestBasedServiceLevelIndicatorMetricConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CompositeSliConfig"].write(value.compositeSliConfig, with: ApplicationSignalsClientTypes.CompositeSliConfig.write(value:to:))
+        try writer["DependencyConfig"].write(value.dependencyConfig, with: ApplicationSignalsClientTypes.DependencyConfig.write(value:to:))
+        try writer["KeyAttributes"].writeMap(value.keyAttributes, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["MetricName"].write(value.metricName)
+        try writer["MetricSource"].write(value.metricSource, with: ApplicationSignalsClientTypes.MetricSource.write(value:to:))
+        try writer["MetricType"].write(value.metricType)
+        try writer["MonitoredRequestCountMetric"].write(value.monitoredRequestCountMetric, with: ApplicationSignalsClientTypes.MonitoredRequestCountMetricDataQueries.write(value:to:))
+        try writer["OperationName"].write(value.operationName)
+        try writer["TotalRequestCountMetric"].writeList(value.totalRequestCountMetric, memberWritingClosure: ApplicationSignalsClientTypes.MetricDataQuery.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension ApplicationSignalsClientTypes.RollingInterval {
+
+    static func write(value: ApplicationSignalsClientTypes.RollingInterval?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Duration"].write(value.duration)
+        try writer["DurationUnit"].write(value.durationUnit)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.RollingInterval {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ApplicationSignalsClientTypes.ServiceLevelObjectiveBudgetReportError()
-        value.name = try reader["Name"].readIfPresent() ?? ""
-        value.arn = try reader["Arn"].readIfPresent() ?? ""
-        value.errorCode = try reader["ErrorCode"].readIfPresent() ?? ""
-        value.errorMessage = try reader["ErrorMessage"].readIfPresent() ?? ""
+        var value = ApplicationSignalsClientTypes.RollingInterval()
+        value.durationUnit = try reader["DurationUnit"].readIfPresent() ?? .sdkUnknown("")
+        value.duration = try reader["Duration"].readIfPresent() ?? 0
         return value
     }
 }
 
-extension ApplicationSignalsClientTypes.ServiceLevelObjective {
+extension ApplicationSignalsClientTypes.SelectionConfig {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.ServiceLevelObjective {
+    static func write(value: ApplicationSignalsClientTypes.SelectionConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Pattern"].write(value.pattern)
+        try writer["Type"].write(value.type)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.SelectionConfig {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ApplicationSignalsClientTypes.ServiceLevelObjective()
-        value.arn = try reader["Arn"].readIfPresent() ?? ""
-        value.name = try reader["Name"].readIfPresent() ?? ""
-        value.description = try reader["Description"].readIfPresent()
-        value.createdTime = try reader["CreatedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.lastUpdatedTime = try reader["LastUpdatedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.sli = try reader["Sli"].readIfPresent(with: ApplicationSignalsClientTypes.ServiceLevelIndicator.read(from:))
-        value.requestBasedSli = try reader["RequestBasedSli"].readIfPresent(with: ApplicationSignalsClientTypes.RequestBasedServiceLevelIndicator.read(from:))
-        value.evaluationType = try reader["EvaluationType"].readIfPresent()
-        value.goal = try reader["Goal"].readIfPresent(with: ApplicationSignalsClientTypes.Goal.read(from:))
+        var value = ApplicationSignalsClientTypes.SelectionConfig()
+        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
+        value.pattern = try reader["Pattern"].readIfPresent()
         return value
     }
 }
@@ -3255,21 +7229,9 @@ extension ApplicationSignalsClientTypes.Service {
         var value = ApplicationSignalsClientTypes.Service()
         value.keyAttributes = try reader["KeyAttributes"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
         value.attributeMaps = try reader["AttributeMaps"].readListIfPresent(memberReadingClosure: SmithyReadWrite.mapReadingClosure(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
+        value.serviceGroups = try reader["ServiceGroups"].readListIfPresent(memberReadingClosure: ApplicationSignalsClientTypes.ServiceGroup.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.metricReferences = try reader["MetricReferences"].readListIfPresent(memberReadingClosure: ApplicationSignalsClientTypes.MetricReference.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         value.logGroupReferences = try reader["LogGroupReferences"].readListIfPresent(memberReadingClosure: SmithyReadWrite.mapReadingClosure(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension ApplicationSignalsClientTypes.MetricReference {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.MetricReference {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ApplicationSignalsClientTypes.MetricReference()
-        value.namespace = try reader["Namespace"].readIfPresent() ?? ""
-        value.metricType = try reader["MetricType"].readIfPresent() ?? ""
-        value.dimensions = try reader["Dimensions"].readListIfPresent(memberReadingClosure: ApplicationSignalsClientTypes.Dimension.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.metricName = try reader["MetricName"].readIfPresent() ?? ""
         return value
     }
 }
@@ -3300,6 +7262,149 @@ extension ApplicationSignalsClientTypes.ServiceDependent {
     }
 }
 
+extension ApplicationSignalsClientTypes.ServiceEntity {
+
+    static func write(value: ApplicationSignalsClientTypes.ServiceEntity?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AwsAccountId"].write(value.awsAccountId)
+        try writer["Environment"].write(value.environment)
+        try writer["Name"].write(value.name)
+        try writer["Type"].write(value.type)
+    }
+}
+
+extension ApplicationSignalsClientTypes.ServiceGroup {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.ServiceGroup {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApplicationSignalsClientTypes.ServiceGroup()
+        value.groupName = try reader["GroupName"].readIfPresent() ?? ""
+        value.groupValue = try reader["GroupValue"].readIfPresent() ?? ""
+        value.groupSource = try reader["GroupSource"].readIfPresent() ?? ""
+        value.groupIdentifier = try reader["GroupIdentifier"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension ApplicationSignalsClientTypes.ServiceLevelIndicator {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.ServiceLevelIndicator {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApplicationSignalsClientTypes.ServiceLevelIndicator()
+        value.sliMetric = try reader["SliMetric"].readIfPresent(with: ApplicationSignalsClientTypes.ServiceLevelIndicatorMetric.read(from:))
+        value.metricThreshold = try reader["MetricThreshold"].readIfPresent() ?? 0.0
+        value.comparisonOperator = try reader["ComparisonOperator"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension ApplicationSignalsClientTypes.ServiceLevelIndicatorConfig {
+
+    static func write(value: ApplicationSignalsClientTypes.ServiceLevelIndicatorConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ComparisonOperator"].write(value.comparisonOperator)
+        try writer["MetricThreshold"].write(value.metricThreshold)
+        try writer["SliMetricConfig"].write(value.sliMetricConfig, with: ApplicationSignalsClientTypes.ServiceLevelIndicatorMetricConfig.write(value:to:))
+    }
+}
+
+extension ApplicationSignalsClientTypes.ServiceLevelIndicatorMetric {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.ServiceLevelIndicatorMetric {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApplicationSignalsClientTypes.ServiceLevelIndicatorMetric()
+        value.keyAttributes = try reader["KeyAttributes"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.operationName = try reader["OperationName"].readIfPresent()
+        value.metricType = try reader["MetricType"].readIfPresent()
+        value.metricDataQueries = try reader["MetricDataQueries"].readListIfPresent(memberReadingClosure: ApplicationSignalsClientTypes.MetricDataQuery.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.dependencyConfig = try reader["DependencyConfig"].readIfPresent(with: ApplicationSignalsClientTypes.DependencyConfig.read(from:))
+        value.metricSource = try reader["MetricSource"].readIfPresent(with: ApplicationSignalsClientTypes.MetricSource.read(from:))
+        value.compositeSliConfig = try reader["CompositeSliConfig"].readIfPresent(with: ApplicationSignalsClientTypes.CompositeSliConfig.read(from:))
+        return value
+    }
+}
+
+extension ApplicationSignalsClientTypes.ServiceLevelIndicatorMetricConfig {
+
+    static func write(value: ApplicationSignalsClientTypes.ServiceLevelIndicatorMetricConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CompositeSliConfig"].write(value.compositeSliConfig, with: ApplicationSignalsClientTypes.CompositeSliConfig.write(value:to:))
+        try writer["DependencyConfig"].write(value.dependencyConfig, with: ApplicationSignalsClientTypes.DependencyConfig.write(value:to:))
+        try writer["KeyAttributes"].writeMap(value.keyAttributes, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["MetricDataQueries"].writeList(value.metricDataQueries, memberWritingClosure: ApplicationSignalsClientTypes.MetricDataQuery.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["MetricName"].write(value.metricName)
+        try writer["MetricSource"].write(value.metricSource, with: ApplicationSignalsClientTypes.MetricSource.write(value:to:))
+        try writer["MetricType"].write(value.metricType)
+        try writer["OperationName"].write(value.operationName)
+        try writer["PeriodSeconds"].write(value.periodSeconds)
+        try writer["Statistic"].write(value.statistic)
+    }
+}
+
+extension ApplicationSignalsClientTypes.ServiceLevelObjective {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.ServiceLevelObjective {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApplicationSignalsClientTypes.ServiceLevelObjective()
+        value.arn = try reader["Arn"].readIfPresent() ?? ""
+        value.name = try reader["Name"].readIfPresent() ?? ""
+        value.description = try reader["Description"].readIfPresent()
+        value.createdTime = try reader["CreatedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.lastUpdatedTime = try reader["LastUpdatedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.sli = try reader["Sli"].readIfPresent(with: ApplicationSignalsClientTypes.ServiceLevelIndicator.read(from:))
+        value.requestBasedSli = try reader["RequestBasedSli"].readIfPresent(with: ApplicationSignalsClientTypes.RequestBasedServiceLevelIndicator.read(from:))
+        value.evaluationType = try reader["EvaluationType"].readIfPresent()
+        value.goal = try reader["Goal"].readIfPresent(with: ApplicationSignalsClientTypes.Goal.read(from:))
+        value.burnRateConfigurations = try reader["BurnRateConfigurations"].readListIfPresent(memberReadingClosure: ApplicationSignalsClientTypes.BurnRateConfiguration.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.metricSourceType = try reader["MetricSourceType"].readIfPresent()
+        value.autoInvestigationEnabled = try reader["AutoInvestigationEnabled"].readIfPresent()
+        return value
+    }
+}
+
+extension ApplicationSignalsClientTypes.ServiceLevelObjectiveBudgetReport {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.ServiceLevelObjectiveBudgetReport {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApplicationSignalsClientTypes.ServiceLevelObjectiveBudgetReport()
+        value.arn = try reader["Arn"].readIfPresent() ?? ""
+        value.name = try reader["Name"].readIfPresent() ?? ""
+        value.evaluationType = try reader["EvaluationType"].readIfPresent()
+        value.budgetStatus = try reader["BudgetStatus"].readIfPresent() ?? .sdkUnknown("")
+        value.attainment = try reader["Attainment"].readIfPresent()
+        value.totalBudgetSeconds = try reader["TotalBudgetSeconds"].readIfPresent()
+        value.budgetSecondsRemaining = try reader["BudgetSecondsRemaining"].readIfPresent()
+        value.totalBudgetRequests = try reader["TotalBudgetRequests"].readIfPresent()
+        value.budgetRequestsRemaining = try reader["BudgetRequestsRemaining"].readIfPresent()
+        value.sli = try reader["Sli"].readIfPresent(with: ApplicationSignalsClientTypes.ServiceLevelIndicator.read(from:))
+        value.requestBasedSli = try reader["RequestBasedSli"].readIfPresent(with: ApplicationSignalsClientTypes.RequestBasedServiceLevelIndicator.read(from:))
+        value.goal = try reader["Goal"].readIfPresent(with: ApplicationSignalsClientTypes.Goal.read(from:))
+        return value
+    }
+}
+
+extension ApplicationSignalsClientTypes.ServiceLevelObjectiveBudgetReportError {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.ServiceLevelObjectiveBudgetReportError {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApplicationSignalsClientTypes.ServiceLevelObjectiveBudgetReportError()
+        value.name = try reader["Name"].readIfPresent() ?? ""
+        value.arn = try reader["Arn"].readIfPresent() ?? ""
+        value.errorCode = try reader["ErrorCode"].readIfPresent() ?? ""
+        value.errorMessage = try reader["ErrorMessage"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension ApplicationSignalsClientTypes.ServiceLevelObjectiveEntity {
+
+    static func write(value: ApplicationSignalsClientTypes.ServiceLevelObjectiveEntity?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["SloArn"].write(value.sloArn)
+        try writer["SloName"].write(value.sloName)
+    }
+}
+
 extension ApplicationSignalsClientTypes.ServiceLevelObjectiveSummary {
 
     static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.ServiceLevelObjectiveSummary {
@@ -3309,7 +7414,12 @@ extension ApplicationSignalsClientTypes.ServiceLevelObjectiveSummary {
         value.name = try reader["Name"].readIfPresent() ?? ""
         value.keyAttributes = try reader["KeyAttributes"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         value.operationName = try reader["OperationName"].readIfPresent()
+        value.dependencyConfig = try reader["DependencyConfig"].readIfPresent(with: ApplicationSignalsClientTypes.DependencyConfig.read(from:))
         value.createdTime = try reader["CreatedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.evaluationType = try reader["EvaluationType"].readIfPresent()
+        value.metricSourceType = try reader["MetricSourceType"].readIfPresent()
+        value.metricSource = try reader["MetricSource"].readIfPresent(with: ApplicationSignalsClientTypes.MetricSource.read(from:))
+        value.compositeSliConfig = try reader["CompositeSliConfig"].readIfPresent(with: ApplicationSignalsClientTypes.CompositeSliConfig.read(from:))
         return value
     }
 }
@@ -3325,6 +7435,28 @@ extension ApplicationSignalsClientTypes.ServiceOperation {
     }
 }
 
+extension ApplicationSignalsClientTypes.ServiceOperationEntity {
+
+    static func write(value: ApplicationSignalsClientTypes.ServiceOperationEntity?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["MetricType"].write(value.metricType)
+        try writer["Operation"].write(value.operation)
+        try writer["Service"].write(value.service, with: ApplicationSignalsClientTypes.ServiceEntity.write(value:to:))
+    }
+}
+
+extension ApplicationSignalsClientTypes.ServiceState {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.ServiceState {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApplicationSignalsClientTypes.ServiceState()
+        value.attributeFilters = try reader["AttributeFilters"].readListIfPresent(memberReadingClosure: ApplicationSignalsClientTypes.AttributeFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.service = try reader["Service"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
+        value.latestChangeEvents = try reader["LatestChangeEvents"].readListIfPresent(memberReadingClosure: ApplicationSignalsClientTypes.ChangeEvent.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
 extension ApplicationSignalsClientTypes.ServiceSummary {
 
     static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.ServiceSummary {
@@ -3333,6 +7465,7 @@ extension ApplicationSignalsClientTypes.ServiceSummary {
         value.keyAttributes = try reader["KeyAttributes"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
         value.attributeMaps = try reader["AttributeMaps"].readListIfPresent(memberReadingClosure: SmithyReadWrite.mapReadingClosure(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
         value.metricReferences = try reader["MetricReferences"].readListIfPresent(memberReadingClosure: ApplicationSignalsClientTypes.MetricReference.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.serviceGroups = try reader["ServiceGroups"].readListIfPresent(memberReadingClosure: ApplicationSignalsClientTypes.ServiceGroup.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -3354,48 +7487,35 @@ extension ApplicationSignalsClientTypes.Tag {
     }
 }
 
-extension ApplicationSignalsClientTypes.ServiceLevelIndicatorConfig {
+extension ApplicationSignalsClientTypes.UnprocessedStatusEvent {
 
-    static func write(value: ApplicationSignalsClientTypes.ServiceLevelIndicatorConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ComparisonOperator"].write(value.comparisonOperator)
-        try writer["MetricThreshold"].write(value.metricThreshold)
-        try writer["SliMetricConfig"].write(value.sliMetricConfig, with: ApplicationSignalsClientTypes.ServiceLevelIndicatorMetricConfig.write(value:to:))
+    static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.UnprocessedStatusEvent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApplicationSignalsClientTypes.UnprocessedStatusEvent()
+        value.instrumentationType = try reader["InstrumentationType"].readIfPresent() ?? .sdkUnknown("")
+        value.signalType = try reader["SignalType"].readIfPresent() ?? .sdkUnknown("")
+        value.locationHash = try reader["LocationHash"].readIfPresent() ?? ""
+        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
+        value.time = try reader["Time"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.failedReason = try reader["FailedReason"].readIfPresent() ?? .sdkUnknown("")
+        return value
     }
 }
 
-extension ApplicationSignalsClientTypes.ServiceLevelIndicatorMetricConfig {
+extension ApplicationSignalsClientTypes.Window {
 
-    static func write(value: ApplicationSignalsClientTypes.ServiceLevelIndicatorMetricConfig?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: ApplicationSignalsClientTypes.Window?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["KeyAttributes"].writeMap(value.keyAttributes, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["MetricDataQueries"].writeList(value.metricDataQueries, memberWritingClosure: ApplicationSignalsClientTypes.MetricDataQuery.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["MetricType"].write(value.metricType)
-        try writer["OperationName"].write(value.operationName)
-        try writer["PeriodSeconds"].write(value.periodSeconds)
-        try writer["Statistic"].write(value.statistic)
+        try writer["Duration"].write(value.duration)
+        try writer["DurationUnit"].write(value.durationUnit)
     }
-}
 
-extension ApplicationSignalsClientTypes.RequestBasedServiceLevelIndicatorConfig {
-
-    static func write(value: ApplicationSignalsClientTypes.RequestBasedServiceLevelIndicatorConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ComparisonOperator"].write(value.comparisonOperator)
-        try writer["MetricThreshold"].write(value.metricThreshold)
-        try writer["RequestBasedSliMetricConfig"].write(value.requestBasedSliMetricConfig, with: ApplicationSignalsClientTypes.RequestBasedServiceLevelIndicatorMetricConfig.write(value:to:))
-    }
-}
-
-extension ApplicationSignalsClientTypes.RequestBasedServiceLevelIndicatorMetricConfig {
-
-    static func write(value: ApplicationSignalsClientTypes.RequestBasedServiceLevelIndicatorMetricConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["KeyAttributes"].writeMap(value.keyAttributes, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["MetricType"].write(value.metricType)
-        try writer["MonitoredRequestCountMetric"].write(value.monitoredRequestCountMetric, with: ApplicationSignalsClientTypes.MonitoredRequestCountMetricDataQueries.write(value:to:))
-        try writer["OperationName"].write(value.operationName)
-        try writer["TotalRequestCountMetric"].writeList(value.totalRequestCountMetric, memberWritingClosure: ApplicationSignalsClientTypes.MetricDataQuery.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    static func read(from reader: SmithyJSON.Reader) throws -> ApplicationSignalsClientTypes.Window {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ApplicationSignalsClientTypes.Window()
+        value.durationUnit = try reader["DurationUnit"].readIfPresent() ?? .sdkUnknown("")
+        value.duration = try reader["Duration"].readIfPresent() ?? 0
+        return value
     }
 }
 

@@ -22,8 +22,8 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.AWSQueryError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.AWSQueryError
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.ReadingClosureBox
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.WritingClosureBox
 
@@ -89,9 +89,9 @@ public struct VerifyEmailAddressOutput: Swift.Sendable {
 }
 
 /// Indicates that email sending is disabled for your entire Amazon SES account. You can enable or disable email sending for your Amazon SES account using [UpdateAccountSendingEnabled].
-public struct AccountSendingPausedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccountSendingPausedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -100,14 +100,13 @@ public struct AccountSendingPausedException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -126,8 +125,7 @@ extension SESClientTypes {
         public init(
             headerName: Swift.String? = nil,
             headerValue: Swift.String? = nil
-        )
-        {
+        ) {
             self.headerName = headerName
             self.headerValue = headerValue
         }
@@ -135,9 +133,9 @@ extension SESClientTypes {
 }
 
 /// Indicates that a resource could not be created because of a naming conflict.
-public struct AlreadyExistsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AlreadyExistsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         /// Indicates that a resource could not be created because the resource name already exists.
         public internal(set) var name: Swift.String? = nil
@@ -148,15 +146,14 @@ public struct AlreadyExistsException: ClientRuntime.ModeledError, AWSClientRunti
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.name = name
     }
@@ -204,8 +201,7 @@ extension SESClientTypes {
         public init(
             charset: Swift.String? = nil,
             data: Swift.String? = nil
-        )
-        {
+        ) {
             self.charset = charset
             self.data = data
         }
@@ -224,8 +220,7 @@ extension SESClientTypes {
         public init(
             html: SESClientTypes.Content? = nil,
             text: SESClientTypes.Content? = nil
-        )
-        {
+        ) {
             self.html = html
             self.text = text
         }
@@ -256,8 +251,7 @@ extension SESClientTypes {
             smtpReplyCode: Swift.String? = nil,
             statusCode: Swift.String? = nil,
             topicArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.message = message
             self.sender = sender
             self.smtpReplyCode = smtpReplyCode
@@ -360,8 +354,7 @@ extension SESClientTypes {
         public init(
             name: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.name = name
             self.value = value
         }
@@ -397,8 +390,7 @@ extension SESClientTypes {
             lastAttemptDate: Foundation.Date? = nil,
             remoteMta: Swift.String? = nil,
             status: Swift.String? = nil
-        )
-        {
+        ) {
             self.action = action
             self.diagnosticCode = diagnosticCode
             self.extensionFields = extensionFields
@@ -429,8 +421,7 @@ extension SESClientTypes {
             recipient: Swift.String? = nil,
             recipientArn: Swift.String? = nil,
             recipientDsnFields: SESClientTypes.RecipientDsnFields? = nil
-        )
-        {
+        ) {
             self.bounceType = bounceType
             self.recipient = recipient
             self.recipientArn = recipientArn
@@ -454,8 +445,7 @@ extension SESClientTypes {
             bccAddresses: [Swift.String]? = nil,
             ccAddresses: [Swift.String]? = nil,
             toAddresses: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.bccAddresses = bccAddresses
             self.ccAddresses = ccAddresses
             self.toAddresses = toAddresses
@@ -485,8 +475,7 @@ extension SESClientTypes {
         public init(
             name: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.name = name
             self.value = value
         }
@@ -509,8 +498,7 @@ extension SESClientTypes {
             destination: SESClientTypes.Destination? = nil,
             replacementTags: [SESClientTypes.MessageTag]? = nil,
             replacementTemplateData: Swift.String? = nil
-        )
-        {
+        ) {
             self.destination = destination
             self.replacementTags = replacementTags
             self.replacementTemplateData = replacementTemplateData
@@ -626,8 +614,7 @@ extension SESClientTypes {
             error: Swift.String? = nil,
             messageId: Swift.String? = nil,
             status: SESClientTypes.BulkEmailStatus? = nil
-        )
-        {
+        ) {
             self.error = error
             self.messageId = messageId
             self.status = status
@@ -636,9 +623,9 @@ extension SESClientTypes {
 }
 
 /// Indicates that the delete operation could not be completed.
-public struct CannotDeleteException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct CannotDeleteException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         /// Indicates that a resource could not be deleted because no resource with the specified name exists.
         public internal(set) var name: Swift.String? = nil
@@ -649,24 +636,23 @@ public struct CannotDeleteException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.name = name
     }
 }
 
 /// Indicates that a resource could not be created because of service limits. For a list of Amazon SES limits, see the [Amazon SES Developer Guide](https://docs.aws.amazon.com/ses/latest/DeveloperGuide/limits.html).
-public struct LimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct LimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -675,22 +661,21 @@ public struct LimitExceededException: ClientRuntime.ModeledError, AWSClientRunti
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// Indicates that the provided receipt rule set does not exist.
-public struct RuleSetDoesNotExistException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct RuleSetDoesNotExistException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         /// Indicates that the named receipt rule set does not exist.
         public internal(set) var name: Swift.String? = nil
@@ -701,15 +686,14 @@ public struct RuleSetDoesNotExistException: ClientRuntime.ModeledError, AWSClien
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.name = name
     }
@@ -733,8 +717,7 @@ public struct CloneReceiptRuleSetInput: Swift.Sendable {
     public init(
         originalRuleSetName: Swift.String? = nil,
         ruleSetName: Swift.String? = nil
-    )
-    {
+    ) {
         self.originalRuleSetName = originalRuleSetName
         self.ruleSetName = ruleSetName
     }
@@ -804,8 +787,7 @@ extension SESClientTypes {
             defaultDimensionValue: Swift.String? = nil,
             dimensionName: Swift.String? = nil,
             dimensionValueSource: SESClientTypes.DimensionValueSource? = nil
-        )
-        {
+        ) {
             self.defaultDimensionValue = defaultDimensionValue
             self.dimensionName = dimensionName
             self.dimensionValueSource = dimensionValueSource
@@ -823,8 +805,7 @@ extension SESClientTypes {
 
         public init(
             dimensionConfigurations: [SESClientTypes.CloudWatchDimensionConfiguration]? = nil
-        )
-        {
+        ) {
             self.dimensionConfigurations = dimensionConfigurations
         }
     }
@@ -844,17 +825,16 @@ extension SESClientTypes {
 
         public init(
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.name = name
         }
     }
 }
 
 /// Indicates that the configuration set could not be created because of a naming conflict.
-public struct ConfigurationSetAlreadyExistsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConfigurationSetAlreadyExistsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// Indicates that the configuration set does not exist.
         public internal(set) var configurationSetName: Swift.String? = nil
         public internal(set) var message: Swift.String? = nil
@@ -865,15 +845,14 @@ public struct ConfigurationSetAlreadyExistsException: ClientRuntime.ModeledError
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         configurationSetName: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.configurationSetName = configurationSetName
         self.properties.message = message
     }
@@ -915,9 +894,9 @@ extension SESClientTypes {
 }
 
 /// Indicates that the configuration set does not exist.
-public struct ConfigurationSetDoesNotExistException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConfigurationSetDoesNotExistException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// Indicates that the configuration set does not exist.
         public internal(set) var configurationSetName: Swift.String? = nil
         public internal(set) var message: Swift.String? = nil
@@ -928,24 +907,23 @@ public struct ConfigurationSetDoesNotExistException: ClientRuntime.ModeledError,
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         configurationSetName: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.configurationSetName = configurationSetName
         self.properties.message = message
     }
 }
 
 /// Indicates that email sending is disabled for the configuration set. You can enable or disable email sending for a configuration set using [UpdateConfigurationSetSendingEnabled].
-public struct ConfigurationSetSendingPausedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConfigurationSetSendingPausedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The name of the configuration set for which email sending is disabled.
         public internal(set) var configurationSetName: Swift.String? = nil
         public internal(set) var message: Swift.String? = nil
@@ -956,24 +934,44 @@ public struct ConfigurationSetSendingPausedException: ClientRuntime.ModeledError
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         configurationSetName: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.configurationSetName = configurationSetName
         self.properties.message = message
     }
 }
 
-/// Indicates that the configuration set is invalid. See the error message for details.
-public struct InvalidConfigurationSetException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+extension SESClientTypes {
 
-    public struct Properties {
+    /// When included in a receipt rule, this action parses the received message and starts an email contact in Amazon Connect on your behalf. When you receive emails, the maximum email size (including headers) is 40 MB. Additionally, emails may only have up to 10 attachments. Emails larger than 40 MB or with more than 10 attachments will be bounced. We recommend that you configure this action via Amazon Connect.
+    public struct ConnectAction: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the IAM role to be used by Amazon Simple Email Service while starting email contacts to the Amazon Connect instance. This role should have permission to invoke connect:StartEmailContact for the given Amazon Connect instance.
+        /// This member is required.
+        public var iamRoleARN: Swift.String?
+        /// The Amazon Resource Name (ARN) for the Amazon Connect instance that Amazon SES integrates with for starting email contacts. For more information about Amazon Connect instances, see the [Amazon Connect Administrator Guide](https://docs.aws.amazon.com/connect/latest/adminguide/amazon-connect-instances.html)
+        /// This member is required.
+        public var instanceARN: Swift.String?
+
+        public init(
+            iamRoleARN: Swift.String? = nil,
+            instanceARN: Swift.String? = nil
+        ) {
+            self.iamRoleARN = iamRoleARN
+            self.instanceARN = instanceARN
+        }
+    }
+}
+
+/// Indicates that the configuration set is invalid. See the error message for details.
+public struct InvalidConfigurationSetException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -982,14 +980,13 @@ public struct InvalidConfigurationSetException: ClientRuntime.ModeledError, AWSC
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -1002,8 +999,7 @@ public struct CreateConfigurationSetInput: Swift.Sendable {
 
     public init(
         configurationSet: SESClientTypes.ConfigurationSet? = nil
-    )
-    {
+    ) {
         self.configurationSet = configurationSet
     }
 }
@@ -1015,9 +1011,9 @@ public struct CreateConfigurationSetOutput: Swift.Sendable {
 }
 
 /// Indicates that the event destination could not be created because of a naming conflict.
-public struct EventDestinationAlreadyExistsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct EventDestinationAlreadyExistsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// Indicates that the configuration set does not exist.
         public internal(set) var configurationSetName: Swift.String? = nil
         /// Indicates that the event destination does not exist.
@@ -1030,16 +1026,15 @@ public struct EventDestinationAlreadyExistsException: ClientRuntime.ModeledError
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         configurationSetName: Swift.String? = nil,
         eventDestinationName: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.configurationSetName = configurationSetName
         self.properties.eventDestinationName = eventDestinationName
         self.properties.message = message
@@ -1047,9 +1042,9 @@ public struct EventDestinationAlreadyExistsException: ClientRuntime.ModeledError
 }
 
 /// Indicates that the Amazon CloudWatch destination is invalid. See the error message for details.
-public struct InvalidCloudWatchDestinationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidCloudWatchDestinationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// Indicates that the configuration set does not exist.
         public internal(set) var configurationSetName: Swift.String? = nil
         /// Indicates that the event destination does not exist.
@@ -1062,16 +1057,15 @@ public struct InvalidCloudWatchDestinationException: ClientRuntime.ModeledError,
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         configurationSetName: Swift.String? = nil,
         eventDestinationName: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.configurationSetName = configurationSetName
         self.properties.eventDestinationName = eventDestinationName
         self.properties.message = message
@@ -1079,9 +1073,9 @@ public struct InvalidCloudWatchDestinationException: ClientRuntime.ModeledError,
 }
 
 /// Indicates that the Amazon Kinesis Firehose destination is invalid. See the error message for details.
-public struct InvalidFirehoseDestinationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidFirehoseDestinationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// Indicates that the configuration set does not exist.
         public internal(set) var configurationSetName: Swift.String? = nil
         /// Indicates that the event destination does not exist.
@@ -1094,16 +1088,15 @@ public struct InvalidFirehoseDestinationException: ClientRuntime.ModeledError, A
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         configurationSetName: Swift.String? = nil,
         eventDestinationName: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.configurationSetName = configurationSetName
         self.properties.eventDestinationName = eventDestinationName
         self.properties.message = message
@@ -1111,9 +1104,9 @@ public struct InvalidFirehoseDestinationException: ClientRuntime.ModeledError, A
 }
 
 /// Indicates that the Amazon Simple Notification Service (Amazon SNS) destination is invalid. See the error message for details.
-public struct InvalidSNSDestinationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidSNSDestinationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// Indicates that the configuration set does not exist.
         public internal(set) var configurationSetName: Swift.String? = nil
         /// Indicates that the event destination does not exist.
@@ -1126,16 +1119,15 @@ public struct InvalidSNSDestinationException: ClientRuntime.ModeledError, AWSCli
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         configurationSetName: Swift.String? = nil,
         eventDestinationName: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.configurationSetName = configurationSetName
         self.properties.eventDestinationName = eventDestinationName
         self.properties.message = message
@@ -1156,8 +1148,7 @@ extension SESClientTypes {
         public init(
             deliveryStreamARN: Swift.String? = nil,
             iamRoleARN: Swift.String? = nil
-        )
-        {
+        ) {
             self.deliveryStreamARN = deliveryStreamARN
             self.iamRoleARN = iamRoleARN
         }
@@ -1221,8 +1212,7 @@ extension SESClientTypes {
 
         public init(
             topicARN: Swift.String? = nil
-        )
-        {
+        ) {
             self.topicARN = topicARN
         }
     }
@@ -1274,8 +1264,7 @@ extension SESClientTypes {
             matchingEventTypes: [SESClientTypes.EventType]? = nil,
             name: Swift.String? = nil,
             snsDestination: SESClientTypes.SNSDestination? = nil
-        )
-        {
+        ) {
             self.cloudWatchDestination = cloudWatchDestination
             self.enabled = enabled
             self.kinesisFirehoseDestination = kinesisFirehoseDestination
@@ -1298,8 +1287,7 @@ public struct CreateConfigurationSetEventDestinationInput: Swift.Sendable {
     public init(
         configurationSetName: Swift.String? = nil,
         eventDestination: SESClientTypes.EventDestination? = nil
-    )
-    {
+    ) {
         self.configurationSetName = configurationSetName
         self.eventDestination = eventDestination
     }
@@ -1316,9 +1304,9 @@ public struct CreateConfigurationSetEventDestinationOutput: Swift.Sendable {
 /// * When the tracking domain you specified is not verified in Amazon SES.
 ///
 /// * When the tracking domain you specified is not a valid domain or subdomain.
-public struct InvalidTrackingOptionsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidTrackingOptionsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1327,22 +1315,21 @@ public struct InvalidTrackingOptionsException: ClientRuntime.ModeledError, AWSCl
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// Indicates that the configuration set you specified already contains a TrackingOptions object.
-public struct TrackingOptionsAlreadyExistsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TrackingOptionsAlreadyExistsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// Indicates that a TrackingOptions object already exists in the specified configuration set.
         public internal(set) var configurationSetName: Swift.String? = nil
         public internal(set) var message: Swift.String? = nil
@@ -1353,15 +1340,14 @@ public struct TrackingOptionsAlreadyExistsException: ClientRuntime.ModeledError,
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         configurationSetName: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.configurationSetName = configurationSetName
         self.properties.message = message
     }
@@ -1376,8 +1362,7 @@ extension SESClientTypes {
 
         public init(
             customRedirectDomain: Swift.String? = nil
-        )
-        {
+        ) {
             self.customRedirectDomain = customRedirectDomain
         }
     }
@@ -1395,8 +1380,7 @@ public struct CreateConfigurationSetTrackingOptionsInput: Swift.Sendable {
     public init(
         configurationSetName: Swift.String? = nil,
         trackingOptions: SESClientTypes.TrackingOptions? = nil
-    )
-    {
+    ) {
         self.configurationSetName = configurationSetName
         self.trackingOptions = trackingOptions
     }
@@ -1409,9 +1393,9 @@ public struct CreateConfigurationSetTrackingOptionsOutput: Swift.Sendable {
 }
 
 /// Indicates that custom verification email template provided content is invalid.
-public struct CustomVerificationEmailInvalidContentException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct CustomVerificationEmailInvalidContentException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1420,22 +1404,21 @@ public struct CustomVerificationEmailInvalidContentException: ClientRuntime.Mode
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// Indicates that a custom verification email template with the name you specified already exists.
-public struct CustomVerificationEmailTemplateAlreadyExistsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct CustomVerificationEmailTemplateAlreadyExistsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// Indicates that the provided custom verification email template with the specified template name already exists.
         public internal(set) var customVerificationEmailTemplateName: Swift.String? = nil
         public internal(set) var message: Swift.String? = nil
@@ -1446,24 +1429,23 @@ public struct CustomVerificationEmailTemplateAlreadyExistsException: ClientRunti
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         customVerificationEmailTemplateName: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.customVerificationEmailTemplateName = customVerificationEmailTemplateName
         self.properties.message = message
     }
 }
 
 /// Indicates that the sender address specified for a custom verification email is not verified, and is therefore not eligible to send the custom verification email.
-public struct FromEmailAddressNotVerifiedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct FromEmailAddressNotVerifiedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// Indicates that the from email address associated with the custom verification email template is not verified.
         public internal(set) var fromEmailAddress: Swift.String? = nil
         public internal(set) var message: Swift.String? = nil
@@ -1474,15 +1456,14 @@ public struct FromEmailAddressNotVerifiedException: ClientRuntime.ModeledError, 
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         fromEmailAddress: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.fromEmailAddress = fromEmailAddress
         self.properties.message = message
     }
@@ -1516,8 +1497,7 @@ public struct CreateCustomVerificationEmailTemplateInput: Swift.Sendable {
         templateContent: Swift.String? = nil,
         templateName: Swift.String? = nil,
         templateSubject: Swift.String? = nil
-    )
-    {
+    ) {
         self.failureRedirectionURL = failureRedirectionURL
         self.fromEmailAddress = fromEmailAddress
         self.successRedirectionURL = successRedirectionURL
@@ -1570,8 +1550,7 @@ extension SESClientTypes {
         public init(
             cidr: Swift.String? = nil,
             policy: SESClientTypes.ReceiptFilterPolicy? = nil
-        )
-        {
+        ) {
             self.cidr = cidr
             self.policy = policy
         }
@@ -1598,8 +1577,7 @@ extension SESClientTypes {
         public init(
             ipFilter: SESClientTypes.ReceiptIpFilter? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.ipFilter = ipFilter
             self.name = name
         }
@@ -1614,8 +1592,7 @@ public struct CreateReceiptFilterInput: Swift.Sendable {
 
     public init(
         filter: SESClientTypes.ReceiptFilter? = nil
-    )
-    {
+    ) {
         self.filter = filter
     }
 }
@@ -1627,9 +1604,9 @@ public struct CreateReceiptFilterOutput: Swift.Sendable {
 }
 
 /// Indicates that the provided Amazon Web Services Lambda function is invalid, or that Amazon SES could not execute the provided function, possibly due to permissions issues. For information about giving permissions, see the [Amazon SES Developer Guide](https://docs.aws.amazon.com/ses/latest/DeveloperGuide/receiving-email-permissions.html).
-public struct InvalidLambdaFunctionException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidLambdaFunctionException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// Indicates that the ARN of the function was not found.
         public internal(set) var functionArn: Swift.String? = nil
         public internal(set) var message: Swift.String? = nil
@@ -1640,24 +1617,23 @@ public struct InvalidLambdaFunctionException: ClientRuntime.ModeledError, AWSCli
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         functionArn: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.functionArn = functionArn
         self.properties.message = message
     }
 }
 
 /// Indicates that the provided Amazon S3 bucket or Amazon Web Services KMS encryption key is invalid, or that Amazon SES could not publish to the bucket, possibly due to permissions issues. For information about giving permissions, see the [Amazon SES Developer Guide](https://docs.aws.amazon.com/ses/latest/DeveloperGuide/receiving-email-permissions.html).
-public struct InvalidS3ConfigurationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidS3ConfigurationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// Indicated that the S3 Bucket was not found.
         public internal(set) var bucket: Swift.String? = nil
         public internal(set) var message: Swift.String? = nil
@@ -1668,24 +1644,23 @@ public struct InvalidS3ConfigurationException: ClientRuntime.ModeledError, AWSCl
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         bucket: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.bucket = bucket
         self.properties.message = message
     }
 }
 
 /// Indicates that the provided Amazon SNS topic is invalid, or that Amazon SES could not publish to the topic, possibly due to permissions issues. For information about giving permissions, see the [Amazon SES Developer Guide](https://docs.aws.amazon.com/ses/latest/DeveloperGuide/receiving-email-permissions.html).
-public struct InvalidSnsTopicException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidSnsTopicException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         /// Indicates that the topic does not exist.
         public internal(set) var topic: Swift.String? = nil
@@ -1696,24 +1671,23 @@ public struct InvalidSnsTopicException: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         topic: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.topic = topic
     }
 }
 
 /// Indicates that the provided receipt rule does not exist.
-public struct RuleDoesNotExistException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct RuleDoesNotExistException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         /// Indicates that the named receipt rule does not exist.
         public internal(set) var name: Swift.String? = nil
@@ -1724,15 +1698,14 @@ public struct RuleDoesNotExistException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.name = name
     }
@@ -1783,8 +1756,7 @@ extension SESClientTypes {
             functionArn: Swift.String? = nil,
             invocationType: SESClientTypes.InvocationType? = nil,
             topicArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.functionArn = functionArn
             self.invocationType = invocationType
             self.topicArn = topicArn
@@ -1810,14 +1782,14 @@ extension SESClientTypes {
         ///
         /// If an IAM role ARN is provided, the role (and only the role) is used to access all the given resources (Amazon S3 bucket, Amazon Web Services KMS customer managed key and Amazon SNS topic). Therefore, setting up individual resource access permissions is not required.
         public var iamRoleArn: Swift.String?
-        /// The customer managed key that Amazon SES should use to encrypt your emails before saving them to the Amazon S3 bucket. You can use the default managed key or a custom managed key that you created in Amazon Web Services KMS as follows:
+        /// The customer managed key that Amazon SES should use to encrypt your emails before saving them to the Amazon S3 bucket. You can use the Amazon Web Services managed key or a customer managed key that you created in Amazon Web Services KMS as follows:
         ///
-        /// * To use the default managed key, provide an ARN in the form of arn:aws:kms:REGION:ACCOUNT-ID-WITHOUT-HYPHENS:alias/aws/ses. For example, if your Amazon Web Services account ID is 123456789012 and you want to use the default managed key in the US West (Oregon) Region, the ARN of the default master key would be arn:aws:kms:us-west-2:123456789012:alias/aws/ses. If you use the default managed key, you don't need to perform any extra steps to give Amazon SES permission to use the key.
+        /// * To use the Amazon Web Services managed key, provide an ARN in the form of arn:aws:kms:REGION:ACCOUNT-ID-WITHOUT-HYPHENS:alias/aws/ses. For example, if your Amazon Web Services account ID is 123456789012 and you want to use the Amazon Web Services managed key in the US West (Oregon) Region, the ARN of the Amazon Web Services managed key would be arn:aws:kms:us-west-2:123456789012:alias/aws/ses. If you use the Amazon Web Services managed key, you don't need to perform any extra steps to give Amazon SES permission to use the key.
         ///
-        /// * To use a custom managed key that you created in Amazon Web Services KMS, provide the ARN of the managed key and ensure that you add a statement to your key's policy to give Amazon SES permission to use it. For more information about giving permissions, see the [Amazon SES Developer Guide](https://docs.aws.amazon.com/ses/latest/dg/receiving-email-permissions.html).
+        /// * To use a customer managed key that you created in Amazon Web Services KMS, provide the ARN of the customer managed key and ensure that you add a statement to your key's policy to give Amazon SES permission to use it. For more information about giving permissions, see the [Amazon SES Developer Guide](https://docs.aws.amazon.com/ses/latest/dg/receiving-email-permissions.html).
         ///
         ///
-        /// For more information about key policies, see the [Amazon Web Services KMS Developer Guide](https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html). If you do not specify a managed key, Amazon SES does not encrypt your emails. Your mail is encrypted by Amazon SES using the Amazon S3 encryption client before the mail is submitted to Amazon S3 for storage. It is not encrypted using Amazon S3 server-side encryption. This means that you must use the Amazon S3 encryption client to decrypt the email after retrieving it from Amazon S3, as the service has no access to use your Amazon Web Services KMS keys for decryption. This encryption client is currently available with the [Amazon Web Services SDK for Java](http://aws.amazon.com/sdk-for-java/) and [Amazon Web Services SDK for Ruby](http://aws.amazon.com/sdk-for-ruby/) only. For more information about client-side encryption using Amazon Web Services KMS managed keys, see the [Amazon S3 Developer Guide](https://docs.aws.amazon.com/AmazonS3/latest/dev/UsingClientSideEncryption.html).
+        /// For more information about key policies, see the [Amazon Web Services KMS Developer Guide](https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html). If you do not specify an Amazon Web Services KMS key, Amazon SES does not encrypt your emails. Your mail is encrypted by Amazon SES using the Amazon S3 encryption client before the mail is submitted to Amazon S3 for storage. It is not encrypted using Amazon S3 server-side encryption. This means that you must use the Amazon S3 encryption client to decrypt the email after retrieving it from Amazon S3, as the service has no access to use your Amazon Web Services KMS keys for decryption. This encryption client is currently available with the [Amazon Web Services SDK for Java](http://aws.amazon.com/sdk-for-java/) and [Amazon Web Services SDK for Ruby](http://aws.amazon.com/sdk-for-ruby/) only. For more information about client-side encryption using Amazon Web Services KMS managed keys, see the [Amazon S3 Developer Guide](https://docs.aws.amazon.com/AmazonS3/latest/dev/UsingClientSideEncryption.html).
         public var kmsKeyArn: Swift.String?
         /// The key prefix of the Amazon S3 bucket. The key prefix is similar to a directory name that enables you to store similar data under the same directory in a bucket.
         public var objectKeyPrefix: Swift.String?
@@ -1830,8 +1802,7 @@ extension SESClientTypes {
             kmsKeyArn: Swift.String? = nil,
             objectKeyPrefix: Swift.String? = nil,
             topicArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.bucketName = bucketName
             self.iamRoleArn = iamRoleArn
             self.kmsKeyArn = kmsKeyArn
@@ -1883,8 +1854,7 @@ extension SESClientTypes {
         public init(
             encoding: SESClientTypes.SNSActionEncoding? = nil,
             topicArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.encoding = encoding
             self.topicArn = topicArn
         }
@@ -1930,8 +1900,7 @@ extension SESClientTypes {
         public init(
             scope: SESClientTypes.StopScope? = nil,
             topicArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.scope = scope
             self.topicArn = topicArn
         }
@@ -1951,8 +1920,7 @@ extension SESClientTypes {
         public init(
             organizationArn: Swift.String? = nil,
             topicArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.organizationArn = organizationArn
             self.topicArn = topicArn
         }
@@ -1967,6 +1935,8 @@ extension SESClientTypes {
         public var addHeaderAction: SESClientTypes.AddHeaderAction?
         /// Rejects the received email by returning a bounce response to the sender and, optionally, publishes a notification to Amazon Simple Notification Service (Amazon SNS).
         public var bounceAction: SESClientTypes.BounceAction?
+        /// Parses the received message and starts an email contact in Amazon Connect on your behalf.
+        public var connectAction: SESClientTypes.ConnectAction?
         /// Calls an Amazon Web Services Lambda function, and optionally, publishes a notification to Amazon SNS.
         public var lambdaAction: SESClientTypes.LambdaAction?
         /// Saves the received message to an Amazon Simple Storage Service (Amazon S3) bucket and, optionally, publishes a notification to Amazon SNS.
@@ -1981,15 +1951,16 @@ extension SESClientTypes {
         public init(
             addHeaderAction: SESClientTypes.AddHeaderAction? = nil,
             bounceAction: SESClientTypes.BounceAction? = nil,
+            connectAction: SESClientTypes.ConnectAction? = nil,
             lambdaAction: SESClientTypes.LambdaAction? = nil,
             s3Action: SESClientTypes.S3Action? = nil,
             snsAction: SESClientTypes.SNSAction? = nil,
             stopAction: SESClientTypes.StopAction? = nil,
             workmailAction: SESClientTypes.WorkmailAction? = nil
-        )
-        {
+        ) {
             self.addHeaderAction = addHeaderAction
             self.bounceAction = bounceAction
+            self.connectAction = connectAction
             self.lambdaAction = lambdaAction
             self.s3Action = s3Action
             self.snsAction = snsAction
@@ -2059,8 +2030,7 @@ extension SESClientTypes {
             recipients: [Swift.String]? = nil,
             scanEnabled: Swift.Bool = false,
             tlsPolicy: SESClientTypes.TlsPolicy? = nil
-        )
-        {
+        ) {
             self.actions = actions
             self.enabled = enabled
             self.name = name
@@ -2086,8 +2056,7 @@ public struct CreateReceiptRuleInput: Swift.Sendable {
         after: Swift.String? = nil,
         rule: SESClientTypes.ReceiptRule? = nil,
         ruleSetName: Swift.String? = nil
-    )
-    {
+    ) {
         self.after = after
         self.rule = rule
         self.ruleSetName = ruleSetName
@@ -2114,8 +2083,7 @@ public struct CreateReceiptRuleSetInput: Swift.Sendable {
 
     public init(
         ruleSetName: Swift.String? = nil
-    )
-    {
+    ) {
         self.ruleSetName = ruleSetName
     }
 }
@@ -2127,9 +2095,9 @@ public struct CreateReceiptRuleSetOutput: Swift.Sendable {
 }
 
 /// Indicates that the template that you specified could not be rendered. This issue may occur when a template refers to a partial that does not exist.
-public struct InvalidTemplateException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidTemplateException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         public internal(set) var templateName: Swift.String? = nil
     }
@@ -2139,15 +2107,14 @@ public struct InvalidTemplateException: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         templateName: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.templateName = templateName
     }
@@ -2172,8 +2139,7 @@ extension SESClientTypes {
             subjectPart: Swift.String? = nil,
             templateName: Swift.String? = nil,
             textPart: Swift.String? = nil
-        )
-        {
+        ) {
             self.htmlPart = htmlPart
             self.subjectPart = subjectPart
             self.templateName = templateName
@@ -2190,8 +2156,7 @@ public struct CreateTemplateInput: Swift.Sendable {
 
     public init(
         template: SESClientTypes.Template? = nil
-    )
-    {
+    ) {
         self.template = template
     }
 }
@@ -2257,8 +2222,7 @@ extension SESClientTypes {
             successRedirectionURL: Swift.String? = nil,
             templateName: Swift.String? = nil,
             templateSubject: Swift.String? = nil
-        )
-        {
+        ) {
             self.failureRedirectionURL = failureRedirectionURL
             self.fromEmailAddress = fromEmailAddress
             self.successRedirectionURL = successRedirectionURL
@@ -2269,9 +2233,9 @@ extension SESClientTypes {
 }
 
 /// Indicates that a custom verification email template with the name you specified does not exist.
-public struct CustomVerificationEmailTemplateDoesNotExistException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct CustomVerificationEmailTemplateDoesNotExistException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// Indicates that the provided custom verification email template does not exist.
         public internal(set) var customVerificationEmailTemplateName: Swift.String? = nil
         public internal(set) var message: Swift.String? = nil
@@ -2282,15 +2246,14 @@ public struct CustomVerificationEmailTemplateDoesNotExistException: ClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         customVerificationEmailTemplateName: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.customVerificationEmailTemplateName = customVerificationEmailTemplateName
         self.properties.message = message
     }
@@ -2304,8 +2267,7 @@ public struct DeleteConfigurationSetInput: Swift.Sendable {
 
     public init(
         configurationSetName: Swift.String? = nil
-    )
-    {
+    ) {
         self.configurationSetName = configurationSetName
     }
 }
@@ -2317,9 +2279,9 @@ public struct DeleteConfigurationSetOutput: Swift.Sendable {
 }
 
 /// Indicates that the event destination does not exist.
-public struct EventDestinationDoesNotExistException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct EventDestinationDoesNotExistException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// Indicates that the configuration set does not exist.
         public internal(set) var configurationSetName: Swift.String? = nil
         /// Indicates that the event destination does not exist.
@@ -2332,16 +2294,15 @@ public struct EventDestinationDoesNotExistException: ClientRuntime.ModeledError,
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         configurationSetName: Swift.String? = nil,
         eventDestinationName: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.configurationSetName = configurationSetName
         self.properties.eventDestinationName = eventDestinationName
         self.properties.message = message
@@ -2360,8 +2321,7 @@ public struct DeleteConfigurationSetEventDestinationInput: Swift.Sendable {
     public init(
         configurationSetName: Swift.String? = nil,
         eventDestinationName: Swift.String? = nil
-    )
-    {
+    ) {
         self.configurationSetName = configurationSetName
         self.eventDestinationName = eventDestinationName
     }
@@ -2374,9 +2334,9 @@ public struct DeleteConfigurationSetEventDestinationOutput: Swift.Sendable {
 }
 
 /// Indicates that the TrackingOptions object you specified does not exist.
-public struct TrackingOptionsDoesNotExistException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TrackingOptionsDoesNotExistException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// Indicates that a TrackingOptions object does not exist in the specified configuration set.
         public internal(set) var configurationSetName: Swift.String? = nil
         public internal(set) var message: Swift.String? = nil
@@ -2387,15 +2347,14 @@ public struct TrackingOptionsDoesNotExistException: ClientRuntime.ModeledError, 
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         configurationSetName: Swift.String? = nil,
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.configurationSetName = configurationSetName
         self.properties.message = message
     }
@@ -2409,8 +2368,7 @@ public struct DeleteConfigurationSetTrackingOptionsInput: Swift.Sendable {
 
     public init(
         configurationSetName: Swift.String? = nil
-    )
-    {
+    ) {
         self.configurationSetName = configurationSetName
     }
 }
@@ -2429,8 +2387,7 @@ public struct DeleteCustomVerificationEmailTemplateInput: Swift.Sendable {
 
     public init(
         templateName: Swift.String? = nil
-    )
-    {
+    ) {
         self.templateName = templateName
     }
 }
@@ -2443,8 +2400,7 @@ public struct DeleteIdentityInput: Swift.Sendable {
 
     public init(
         identity: Swift.String? = nil
-    )
-    {
+    ) {
         self.identity = identity
     }
 }
@@ -2467,8 +2423,7 @@ public struct DeleteIdentityPolicyInput: Swift.Sendable {
     public init(
         identity: Swift.String? = nil,
         policyName: Swift.String? = nil
-    )
-    {
+    ) {
         self.identity = identity
         self.policyName = policyName
     }
@@ -2488,8 +2443,7 @@ public struct DeleteReceiptFilterInput: Swift.Sendable {
 
     public init(
         filterName: Swift.String? = nil
-    )
-    {
+    ) {
         self.filterName = filterName
     }
 }
@@ -2512,8 +2466,7 @@ public struct DeleteReceiptRuleInput: Swift.Sendable {
     public init(
         ruleName: Swift.String? = nil,
         ruleSetName: Swift.String? = nil
-    )
-    {
+    ) {
         self.ruleName = ruleName
         self.ruleSetName = ruleSetName
     }
@@ -2533,8 +2486,7 @@ public struct DeleteReceiptRuleSetInput: Swift.Sendable {
 
     public init(
         ruleSetName: Swift.String? = nil
-    )
-    {
+    ) {
         self.ruleSetName = ruleSetName
     }
 }
@@ -2553,8 +2505,7 @@ public struct DeleteTemplateInput: Swift.Sendable {
 
     public init(
         templateName: Swift.String? = nil
-    )
-    {
+    ) {
         self.templateName = templateName
     }
 }
@@ -2572,8 +2523,7 @@ public struct DeleteVerifiedEmailAddressInput: Swift.Sendable {
 
     public init(
         emailAddress: Swift.String? = nil
-    )
-    {
+    ) {
         self.emailAddress = emailAddress
     }
 }
@@ -2587,8 +2537,7 @@ extension SESClientTypes {
 
         public init(
             tlsPolicy: SESClientTypes.TlsPolicy? = nil
-        )
-        {
+        ) {
             self.tlsPolicy = tlsPolicy
         }
     }
@@ -2618,8 +2567,7 @@ extension SESClientTypes {
         public init(
             createdTimestamp: Foundation.Date? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.createdTimestamp = createdTimestamp
             self.name = name
         }
@@ -2636,8 +2584,7 @@ public struct DescribeActiveReceiptRuleSetOutput: Swift.Sendable {
     public init(
         metadata: SESClientTypes.ReceiptRuleSetMetadata? = nil,
         rules: [SESClientTypes.ReceiptRule]? = nil
-    )
-    {
+    ) {
         self.metadata = metadata
         self.rules = rules
     }
@@ -2654,8 +2601,7 @@ public struct DescribeConfigurationSetInput: Swift.Sendable {
     public init(
         configurationSetAttributeNames: [SESClientTypes.ConfigurationSetAttribute]? = nil,
         configurationSetName: Swift.String? = nil
-    )
-    {
+    ) {
         self.configurationSetAttributeNames = configurationSetAttributeNames
         self.configurationSetName = configurationSetName
     }
@@ -2676,8 +2622,7 @@ extension SESClientTypes {
             lastFreshStart: Foundation.Date? = nil,
             reputationMetricsEnabled: Swift.Bool = false,
             sendingEnabled: Swift.Bool = false
-        )
-        {
+        ) {
             self.lastFreshStart = lastFreshStart
             self.reputationMetricsEnabled = reputationMetricsEnabled
             self.sendingEnabled = sendingEnabled
@@ -2704,8 +2649,7 @@ public struct DescribeConfigurationSetOutput: Swift.Sendable {
         eventDestinations: [SESClientTypes.EventDestination]? = nil,
         reputationOptions: SESClientTypes.ReputationOptions? = nil,
         trackingOptions: SESClientTypes.TrackingOptions? = nil
-    )
-    {
+    ) {
         self.configurationSet = configurationSet
         self.deliveryOptions = deliveryOptions
         self.eventDestinations = eventDestinations
@@ -2726,8 +2670,7 @@ public struct DescribeReceiptRuleInput: Swift.Sendable {
     public init(
         ruleName: Swift.String? = nil,
         ruleSetName: Swift.String? = nil
-    )
-    {
+    ) {
         self.ruleName = ruleName
         self.ruleSetName = ruleSetName
     }
@@ -2740,8 +2683,7 @@ public struct DescribeReceiptRuleOutput: Swift.Sendable {
 
     public init(
         rule: SESClientTypes.ReceiptRule? = nil
-    )
-    {
+    ) {
         self.rule = rule
     }
 }
@@ -2754,8 +2696,7 @@ public struct DescribeReceiptRuleSetInput: Swift.Sendable {
 
     public init(
         ruleSetName: Swift.String? = nil
-    )
-    {
+    ) {
         self.ruleSetName = ruleSetName
     }
 }
@@ -2770,8 +2711,7 @@ public struct DescribeReceiptRuleSetOutput: Swift.Sendable {
     public init(
         metadata: SESClientTypes.ReceiptRuleSetMetadata? = nil,
         rules: [SESClientTypes.ReceiptRule]? = nil
-    )
-    {
+    ) {
         self.metadata = metadata
         self.rules = rules
     }
@@ -2832,8 +2772,7 @@ extension SESClientTypes {
             dkimEnabled: Swift.Bool = false,
             dkimTokens: [Swift.String]? = nil,
             dkimVerificationStatus: SESClientTypes.VerificationStatus? = nil
-        )
-        {
+        ) {
             self.dkimEnabled = dkimEnabled
             self.dkimTokens = dkimTokens
             self.dkimVerificationStatus = dkimVerificationStatus
@@ -2848,8 +2787,7 @@ public struct GetAccountSendingEnabledOutput: Swift.Sendable {
 
     public init(
         enabled: Swift.Bool = false
-    )
-    {
+    ) {
         self.enabled = enabled
     }
 }
@@ -2862,8 +2800,7 @@ public struct GetCustomVerificationEmailTemplateInput: Swift.Sendable {
 
     public init(
         templateName: Swift.String? = nil
-    )
-    {
+    ) {
         self.templateName = templateName
     }
 }
@@ -2890,8 +2827,7 @@ public struct GetCustomVerificationEmailTemplateOutput: Swift.Sendable {
         templateContent: Swift.String? = nil,
         templateName: Swift.String? = nil,
         templateSubject: Swift.String? = nil
-    )
-    {
+    ) {
         self.failureRedirectionURL = failureRedirectionURL
         self.fromEmailAddress = fromEmailAddress
         self.successRedirectionURL = successRedirectionURL
@@ -2909,8 +2845,7 @@ public struct GetIdentityDkimAttributesInput: Swift.Sendable {
 
     public init(
         identities: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.identities = identities
     }
 }
@@ -2923,8 +2858,7 @@ public struct GetIdentityDkimAttributesOutput: Swift.Sendable {
 
     public init(
         dkimAttributes: [Swift.String: SESClientTypes.IdentityDkimAttributes]? = nil
-    )
-    {
+    ) {
         self.dkimAttributes = dkimAttributes
     }
 }
@@ -2937,8 +2871,7 @@ public struct GetIdentityMailFromDomainAttributesInput: Swift.Sendable {
 
     public init(
         identities: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.identities = identities
     }
 }
@@ -2961,8 +2894,7 @@ extension SESClientTypes {
             behaviorOnMXFailure: SESClientTypes.BehaviorOnMXFailure? = nil,
             mailFromDomain: Swift.String? = nil,
             mailFromDomainStatus: SESClientTypes.CustomMailFromStatus? = nil
-        )
-        {
+        ) {
             self.behaviorOnMXFailure = behaviorOnMXFailure
             self.mailFromDomain = mailFromDomain
             self.mailFromDomainStatus = mailFromDomainStatus
@@ -2978,8 +2910,7 @@ public struct GetIdentityMailFromDomainAttributesOutput: Swift.Sendable {
 
     public init(
         mailFromDomainAttributes: [Swift.String: SESClientTypes.IdentityMailFromDomainAttributes]? = nil
-    )
-    {
+    ) {
         self.mailFromDomainAttributes = mailFromDomainAttributes
     }
 }
@@ -2992,8 +2923,7 @@ public struct GetIdentityNotificationAttributesInput: Swift.Sendable {
 
     public init(
         identities: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.identities = identities
     }
 }
@@ -3029,8 +2959,7 @@ extension SESClientTypes {
             headersInBounceNotificationsEnabled: Swift.Bool = false,
             headersInComplaintNotificationsEnabled: Swift.Bool = false,
             headersInDeliveryNotificationsEnabled: Swift.Bool = false
-        )
-        {
+        ) {
             self.bounceTopic = bounceTopic
             self.complaintTopic = complaintTopic
             self.deliveryTopic = deliveryTopic
@@ -3050,8 +2979,7 @@ public struct GetIdentityNotificationAttributesOutput: Swift.Sendable {
 
     public init(
         notificationAttributes: [Swift.String: SESClientTypes.IdentityNotificationAttributes]? = nil
-    )
-    {
+    ) {
         self.notificationAttributes = notificationAttributes
     }
 }
@@ -3068,8 +2996,7 @@ public struct GetIdentityPoliciesInput: Swift.Sendable {
     public init(
         identity: Swift.String? = nil,
         policyNames: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.identity = identity
         self.policyNames = policyNames
     }
@@ -3083,8 +3010,7 @@ public struct GetIdentityPoliciesOutput: Swift.Sendable {
 
     public init(
         policies: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.policies = policies
     }
 }
@@ -3097,8 +3023,7 @@ public struct GetIdentityVerificationAttributesInput: Swift.Sendable {
 
     public init(
         identities: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.identities = identities
     }
 }
@@ -3116,8 +3041,7 @@ extension SESClientTypes {
         public init(
             verificationStatus: SESClientTypes.VerificationStatus? = nil,
             verificationToken: Swift.String? = nil
-        )
-        {
+        ) {
             self.verificationStatus = verificationStatus
             self.verificationToken = verificationToken
         }
@@ -3132,8 +3056,7 @@ public struct GetIdentityVerificationAttributesOutput: Swift.Sendable {
 
     public init(
         verificationAttributes: [Swift.String: SESClientTypes.IdentityVerificationAttributes]? = nil
-    )
-    {
+    ) {
         self.verificationAttributes = verificationAttributes
     }
 }
@@ -3151,8 +3074,7 @@ public struct GetSendQuotaOutput: Swift.Sendable {
         max24HourSend: Swift.Double = 0.0,
         maxSendRate: Swift.Double = 0.0,
         sentLast24Hours: Swift.Double = 0.0
-    )
-    {
+    ) {
         self.max24HourSend = max24HourSend
         self.maxSendRate = maxSendRate
         self.sentLast24Hours = sentLast24Hours
@@ -3180,8 +3102,7 @@ extension SESClientTypes {
             deliveryAttempts: Swift.Int = 0,
             rejects: Swift.Int = 0,
             timestamp: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.bounces = bounces
             self.complaints = complaints
             self.deliveryAttempts = deliveryAttempts
@@ -3198,16 +3119,15 @@ public struct GetSendStatisticsOutput: Swift.Sendable {
 
     public init(
         sendDataPoints: [SESClientTypes.SendDataPoint]? = nil
-    )
-    {
+    ) {
         self.sendDataPoints = sendDataPoints
     }
 }
 
 /// Indicates that the Template object you specified does not exist in your Amazon SES account.
-public struct TemplateDoesNotExistException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TemplateDoesNotExistException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         public internal(set) var templateName: Swift.String? = nil
     }
@@ -3217,15 +3137,14 @@ public struct TemplateDoesNotExistException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         templateName: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.templateName = templateName
     }
@@ -3238,8 +3157,7 @@ public struct GetTemplateInput: Swift.Sendable {
 
     public init(
         templateName: Swift.String? = nil
-    )
-    {
+    ) {
         self.templateName = templateName
     }
 }
@@ -3250,8 +3168,7 @@ public struct GetTemplateOutput: Swift.Sendable {
 
     public init(
         template: SESClientTypes.Template? = nil
-    )
-    {
+    ) {
         self.template = template
     }
 }
@@ -3286,9 +3203,9 @@ extension SESClientTypes {
 }
 
 /// Indicates that provided delivery option is invalid.
-public struct InvalidDeliveryOptionsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidDeliveryOptionsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -3297,22 +3214,21 @@ public struct InvalidDeliveryOptionsException: ClientRuntime.ModeledError, AWSCl
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// Indicates that the provided policy is invalid. Check the error stack for more information about what caused the error.
-public struct InvalidPolicyException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidPolicyException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -3321,22 +3237,21 @@ public struct InvalidPolicyException: ClientRuntime.ModeledError, AWSClientRunti
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// Indicates that one or more of the replacement values you provided is invalid. This error may occur when the TemplateData object contains invalid JSON.
-public struct InvalidRenderingParameterException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidRenderingParameterException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         public internal(set) var templateName: Swift.String? = nil
     }
@@ -3346,15 +3261,14 @@ public struct InvalidRenderingParameterException: ClientRuntime.ModeledError, AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         templateName: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.templateName = templateName
     }
@@ -3370,8 +3284,7 @@ public struct ListConfigurationSetsInput: Swift.Sendable {
     public init(
         maxItems: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxItems = maxItems
         self.nextToken = nextToken
     }
@@ -3387,8 +3300,7 @@ public struct ListConfigurationSetsOutput: Swift.Sendable {
     public init(
         configurationSets: [SESClientTypes.ConfigurationSet]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.configurationSets = configurationSets
         self.nextToken = nextToken
     }
@@ -3404,8 +3316,7 @@ public struct ListCustomVerificationEmailTemplatesInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -3421,8 +3332,7 @@ public struct ListCustomVerificationEmailTemplatesOutput: Swift.Sendable {
     public init(
         customVerificationEmailTemplates: [SESClientTypes.CustomVerificationEmailTemplate]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.customVerificationEmailTemplates = customVerificationEmailTemplates
         self.nextToken = nextToken
     }
@@ -3441,8 +3351,7 @@ public struct ListIdentitiesInput: Swift.Sendable {
         identityType: SESClientTypes.IdentityType? = nil,
         maxItems: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.identityType = identityType
         self.maxItems = maxItems
         self.nextToken = nextToken
@@ -3460,8 +3369,7 @@ public struct ListIdentitiesOutput: Swift.Sendable {
     public init(
         identities: [Swift.String]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.identities = identities
         self.nextToken = nextToken
     }
@@ -3475,8 +3383,7 @@ public struct ListIdentityPoliciesInput: Swift.Sendable {
 
     public init(
         identity: Swift.String? = nil
-    )
-    {
+    ) {
         self.identity = identity
     }
 }
@@ -3489,8 +3396,7 @@ public struct ListIdentityPoliciesOutput: Swift.Sendable {
 
     public init(
         policyNames: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.policyNames = policyNames
     }
 }
@@ -3508,8 +3414,7 @@ public struct ListReceiptFiltersOutput: Swift.Sendable {
 
     public init(
         filters: [SESClientTypes.ReceiptFilter]? = nil
-    )
-    {
+    ) {
         self.filters = filters
     }
 }
@@ -3521,8 +3426,7 @@ public struct ListReceiptRuleSetsInput: Swift.Sendable {
 
     public init(
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
     }
 }
@@ -3537,8 +3441,7 @@ public struct ListReceiptRuleSetsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         ruleSets: [SESClientTypes.ReceiptRuleSetMetadata]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.ruleSets = ruleSets
     }
@@ -3553,8 +3456,7 @@ public struct ListTemplatesInput: Swift.Sendable {
     public init(
         maxItems: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxItems = maxItems
         self.nextToken = nextToken
     }
@@ -3572,8 +3474,7 @@ extension SESClientTypes {
         public init(
             createdTimestamp: Foundation.Date? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.createdTimestamp = createdTimestamp
             self.name = name
         }
@@ -3589,8 +3490,7 @@ public struct ListTemplatesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         templatesMetadata: [SESClientTypes.TemplateMetadata]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.templatesMetadata = templatesMetadata
     }
@@ -3603,16 +3503,15 @@ public struct ListVerifiedEmailAddressesOutput: Swift.Sendable {
 
     public init(
         verifiedEmailAddresses: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.verifiedEmailAddresses = verifiedEmailAddresses
     }
 }
 
 /// Indicates that the message could not be sent because Amazon SES could not read the MX record required to use the specified MAIL FROM domain. For information about editing the custom MAIL FROM domain settings for an identity, see the [Amazon SES Developer Guide](https://docs.aws.amazon.com/ses/latest/DeveloperGuide/mail-from-edit.html).
-public struct MailFromDomainNotVerifiedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct MailFromDomainNotVerifiedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -3621,14 +3520,13 @@ public struct MailFromDomainNotVerifiedException: ClientRuntime.ModeledError, AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -3647,8 +3545,7 @@ extension SESClientTypes {
         public init(
             body: SESClientTypes.Body? = nil,
             subject: SESClientTypes.Content? = nil
-        )
-        {
+        ) {
             self.body = body
             self.subject = subject
         }
@@ -3671,8 +3568,7 @@ extension SESClientTypes {
             arrivalDate: Foundation.Date? = nil,
             extensionFields: [SESClientTypes.ExtensionField]? = nil,
             reportingMta: Swift.String? = nil
-        )
-        {
+        ) {
             self.arrivalDate = arrivalDate
             self.extensionFields = extensionFields
             self.reportingMta = reportingMta
@@ -3681,9 +3577,9 @@ extension SESClientTypes {
 }
 
 /// Indicates that the action failed, and the message could not be sent. Check the error stack for more information about what caused the error.
-public struct MessageRejected: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct MessageRejected: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -3692,22 +3588,21 @@ public struct MessageRejected: ClientRuntime.ModeledError, AWSClientRuntime.AWSS
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// Indicates that one or more of the replacement values for the specified template was not specified. Ensure that the TemplateData object contains references to all of the replacement tags in the specified template.
-public struct MissingRenderingAttributeException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct MissingRenderingAttributeException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         public internal(set) var templateName: Swift.String? = nil
     }
@@ -3717,15 +3612,14 @@ public struct MissingRenderingAttributeException: ClientRuntime.ModeledError, AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         templateName: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.templateName = templateName
     }
@@ -3764,9 +3658,9 @@ extension SESClientTypes {
 }
 
 /// Indicates that the account has not been granted production access.
-public struct ProductionAccessNotGrantedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ProductionAccessNotGrantedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -3775,14 +3669,13 @@ public struct ProductionAccessNotGrantedException: ClientRuntime.ModeledError, A
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -3798,8 +3691,7 @@ public struct PutConfigurationSetDeliveryOptionsInput: Swift.Sendable {
     public init(
         configurationSetName: Swift.String? = nil,
         deliveryOptions: SESClientTypes.DeliveryOptions? = nil
-    )
-    {
+    ) {
         self.configurationSetName = configurationSetName
         self.deliveryOptions = deliveryOptions
     }
@@ -3827,8 +3719,7 @@ public struct PutIdentityPolicyInput: Swift.Sendable {
         identity: Swift.String? = nil,
         policy: Swift.String? = nil,
         policyName: Swift.String? = nil
-    )
-    {
+    ) {
         self.identity = identity
         self.policy = policy
         self.policyName = policyName
@@ -3851,8 +3742,7 @@ extension SESClientTypes {
 
         public init(
             data: Foundation.Data? = nil
-        )
-        {
+        ) {
             self.data = data
         }
     }
@@ -3870,8 +3760,7 @@ public struct ReorderReceiptRuleSetInput: Swift.Sendable {
     public init(
         ruleNames: [Swift.String]? = nil,
         ruleSetName: Swift.String? = nil
-    )
-    {
+    ) {
         self.ruleNames = ruleNames
         self.ruleSetName = ruleSetName
     }
@@ -3908,8 +3797,7 @@ public struct SendBounceInput: Swift.Sendable {
         explanation: Swift.String? = nil,
         messageDsn: SESClientTypes.MessageDsn? = nil,
         originalMessageId: Swift.String? = nil
-    )
-    {
+    ) {
         self.bounceSender = bounceSender
         self.bounceSenderArn = bounceSenderArn
         self.bouncedRecipientInfoList = bouncedRecipientInfoList
@@ -3926,8 +3814,7 @@ public struct SendBounceOutput: Swift.Sendable {
 
     public init(
         messageId: Swift.String? = nil
-    )
-    {
+    ) {
         self.messageId = messageId
     }
 }
@@ -3973,8 +3860,7 @@ public struct SendBulkTemplatedEmailInput: Swift.Sendable {
         sourceArn: Swift.String? = nil,
         template: Swift.String? = nil,
         templateArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.configurationSetName = configurationSetName
         self.defaultTags = defaultTags
         self.defaultTemplateData = defaultTemplateData
@@ -3996,8 +3882,7 @@ public struct SendBulkTemplatedEmailOutput: Swift.Sendable {
 
     public init(
         status: [SESClientTypes.BulkEmailDestinationStatus]? = nil
-    )
-    {
+    ) {
         self.status = status
     }
 }
@@ -4017,8 +3902,7 @@ public struct SendCustomVerificationEmailInput: Swift.Sendable {
         configurationSetName: Swift.String? = nil,
         emailAddress: Swift.String? = nil,
         templateName: Swift.String? = nil
-    )
-    {
+    ) {
         self.configurationSetName = configurationSetName
         self.emailAddress = emailAddress
         self.templateName = templateName
@@ -4032,8 +3916,7 @@ public struct SendCustomVerificationEmailOutput: Swift.Sendable {
 
     public init(
         messageId: Swift.String? = nil
-    )
-    {
+    ) {
         self.messageId = messageId
     }
 }
@@ -4072,8 +3955,7 @@ public struct SendEmailInput: Swift.Sendable {
         source: Swift.String? = nil,
         sourceArn: Swift.String? = nil,
         tags: [SESClientTypes.MessageTag]? = nil
-    )
-    {
+    ) {
         self.configurationSetName = configurationSetName
         self.destination = destination
         self.message = message
@@ -4094,8 +3976,7 @@ public struct SendEmailOutput: Swift.Sendable {
 
     public init(
         messageId: Swift.String? = nil
-    )
-    {
+    ) {
         self.messageId = messageId
     }
 }
@@ -4143,8 +4024,7 @@ public struct SendRawEmailInput: Swift.Sendable {
         source: Swift.String? = nil,
         sourceArn: Swift.String? = nil,
         tags: [SESClientTypes.MessageTag]? = nil
-    )
-    {
+    ) {
         self.configurationSetName = configurationSetName
         self.destinations = destinations
         self.fromArn = fromArn
@@ -4164,8 +4044,7 @@ public struct SendRawEmailOutput: Swift.Sendable {
 
     public init(
         messageId: Swift.String? = nil
-    )
-    {
+    ) {
         self.messageId = messageId
     }
 }
@@ -4211,8 +4090,7 @@ public struct SendTemplatedEmailInput: Swift.Sendable {
         template: Swift.String? = nil,
         templateArn: Swift.String? = nil,
         templateData: Swift.String? = nil
-    )
-    {
+    ) {
         self.configurationSetName = configurationSetName
         self.destination = destination
         self.replyToAddresses = replyToAddresses
@@ -4234,8 +4112,7 @@ public struct SendTemplatedEmailOutput: Swift.Sendable {
 
     public init(
         messageId: Swift.String? = nil
-    )
-    {
+    ) {
         self.messageId = messageId
     }
 }
@@ -4247,8 +4124,7 @@ public struct SetActiveReceiptRuleSetInput: Swift.Sendable {
 
     public init(
         ruleSetName: Swift.String? = nil
-    )
-    {
+    ) {
         self.ruleSetName = ruleSetName
     }
 }
@@ -4271,8 +4147,7 @@ public struct SetIdentityDkimEnabledInput: Swift.Sendable {
     public init(
         dkimEnabled: Swift.Bool? = false,
         identity: Swift.String? = nil
-    )
-    {
+    ) {
         self.dkimEnabled = dkimEnabled
         self.identity = identity
     }
@@ -4296,8 +4171,7 @@ public struct SetIdentityFeedbackForwardingEnabledInput: Swift.Sendable {
     public init(
         forwardingEnabled: Swift.Bool? = false,
         identity: Swift.String? = nil
-    )
-    {
+    ) {
         self.forwardingEnabled = forwardingEnabled
         self.identity = identity
     }
@@ -4325,8 +4199,7 @@ public struct SetIdentityHeadersInNotificationsEnabledInput: Swift.Sendable {
         enabled: Swift.Bool? = false,
         identity: Swift.String? = nil,
         notificationType: SESClientTypes.NotificationType? = nil
-    )
-    {
+    ) {
         self.enabled = enabled
         self.identity = identity
         self.notificationType = notificationType
@@ -4353,8 +4226,7 @@ public struct SetIdentityMailFromDomainInput: Swift.Sendable {
         behaviorOnMXFailure: SESClientTypes.BehaviorOnMXFailure? = nil,
         identity: Swift.String? = nil,
         mailFromDomain: Swift.String? = nil
-    )
-    {
+    ) {
         self.behaviorOnMXFailure = behaviorOnMXFailure
         self.identity = identity
         self.mailFromDomain = mailFromDomain
@@ -4382,8 +4254,7 @@ public struct SetIdentityNotificationTopicInput: Swift.Sendable {
         identity: Swift.String? = nil,
         notificationType: SESClientTypes.NotificationType? = nil,
         snsTopic: Swift.String? = nil
-    )
-    {
+    ) {
         self.identity = identity
         self.notificationType = notificationType
         self.snsTopic = snsTopic
@@ -4411,8 +4282,7 @@ public struct SetReceiptRulePositionInput: Swift.Sendable {
         after: Swift.String? = nil,
         ruleName: Swift.String? = nil,
         ruleSetName: Swift.String? = nil
-    )
-    {
+    ) {
         self.after = after
         self.ruleName = ruleName
         self.ruleSetName = ruleSetName
@@ -4436,8 +4306,7 @@ public struct TestRenderTemplateInput: Swift.Sendable {
     public init(
         templateData: Swift.String? = nil,
         templateName: Swift.String? = nil
-    )
-    {
+    ) {
         self.templateData = templateData
         self.templateName = templateName
     }
@@ -4449,8 +4318,7 @@ public struct TestRenderTemplateOutput: Swift.Sendable {
 
     public init(
         renderedTemplate: Swift.String? = nil
-    )
-    {
+    ) {
         self.renderedTemplate = renderedTemplate
     }
 }
@@ -4462,8 +4330,7 @@ public struct UpdateAccountSendingEnabledInput: Swift.Sendable {
 
     public init(
         enabled: Swift.Bool? = false
-    )
-    {
+    ) {
         self.enabled = enabled
     }
 }
@@ -4480,8 +4347,7 @@ public struct UpdateConfigurationSetEventDestinationInput: Swift.Sendable {
     public init(
         configurationSetName: Swift.String? = nil,
         eventDestination: SESClientTypes.EventDestination? = nil
-    )
-    {
+    ) {
         self.configurationSetName = configurationSetName
         self.eventDestination = eventDestination
     }
@@ -4505,8 +4371,7 @@ public struct UpdateConfigurationSetReputationMetricsEnabledInput: Swift.Sendabl
     public init(
         configurationSetName: Swift.String? = nil,
         enabled: Swift.Bool? = false
-    )
-    {
+    ) {
         self.configurationSetName = configurationSetName
         self.enabled = enabled
     }
@@ -4524,8 +4389,7 @@ public struct UpdateConfigurationSetSendingEnabledInput: Swift.Sendable {
     public init(
         configurationSetName: Swift.String? = nil,
         enabled: Swift.Bool? = false
-    )
-    {
+    ) {
         self.configurationSetName = configurationSetName
         self.enabled = enabled
     }
@@ -4543,8 +4407,7 @@ public struct UpdateConfigurationSetTrackingOptionsInput: Swift.Sendable {
     public init(
         configurationSetName: Swift.String? = nil,
         trackingOptions: SESClientTypes.TrackingOptions? = nil
-    )
-    {
+    ) {
         self.configurationSetName = configurationSetName
         self.trackingOptions = trackingOptions
     }
@@ -4579,8 +4442,7 @@ public struct UpdateCustomVerificationEmailTemplateInput: Swift.Sendable {
         templateContent: Swift.String? = nil,
         templateName: Swift.String? = nil,
         templateSubject: Swift.String? = nil
-    )
-    {
+    ) {
         self.failureRedirectionURL = failureRedirectionURL
         self.fromEmailAddress = fromEmailAddress
         self.successRedirectionURL = successRedirectionURL
@@ -4602,8 +4464,7 @@ public struct UpdateReceiptRuleInput: Swift.Sendable {
     public init(
         rule: SESClientTypes.ReceiptRule? = nil,
         ruleSetName: Swift.String? = nil
-    )
-    {
+    ) {
         self.rule = rule
         self.ruleSetName = ruleSetName
     }
@@ -4622,8 +4483,7 @@ public struct UpdateTemplateInput: Swift.Sendable {
 
     public init(
         template: SESClientTypes.Template? = nil
-    )
-    {
+    ) {
         self.template = template
     }
 }
@@ -4641,8 +4501,7 @@ public struct VerifyDomainDkimInput: Swift.Sendable {
 
     public init(
         domain: Swift.String? = nil
-    )
-    {
+    ) {
         self.domain = domain
     }
 }
@@ -4655,8 +4514,7 @@ public struct VerifyDomainDkimOutput: Swift.Sendable {
 
     public init(
         dkimTokens: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.dkimTokens = dkimTokens
     }
 }
@@ -4669,8 +4527,7 @@ public struct VerifyDomainIdentityInput: Swift.Sendable {
 
     public init(
         domain: Swift.String? = nil
-    )
-    {
+    ) {
         self.domain = domain
     }
 }
@@ -4683,8 +4540,7 @@ public struct VerifyDomainIdentityOutput: Swift.Sendable {
 
     public init(
         verificationToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.verificationToken = verificationToken
     }
 }
@@ -4697,8 +4553,7 @@ public struct VerifyEmailAddressInput: Swift.Sendable {
 
     public init(
         emailAddress: Swift.String? = nil
-    )
-    {
+    ) {
         self.emailAddress = emailAddress
     }
 }
@@ -4711,8 +4566,7 @@ public struct VerifyEmailIdentityInput: Swift.Sendable {
 
     public init(
         emailAddress: Swift.String? = nil
-    )
-    {
+    ) {
         self.emailAddress = emailAddress
     }
 }
@@ -6693,7 +6547,7 @@ enum CloneReceiptRuleSetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AlreadyExists": return try AlreadyExistsException.makeError(baseError: baseError)
@@ -6709,7 +6563,7 @@ enum CreateConfigurationSetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConfigurationSetAlreadyExists": return try ConfigurationSetAlreadyExistsException.makeError(baseError: baseError)
@@ -6725,7 +6579,7 @@ enum CreateConfigurationSetEventDestinationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConfigurationSetDoesNotExist": return try ConfigurationSetDoesNotExistException.makeError(baseError: baseError)
@@ -6744,7 +6598,7 @@ enum CreateConfigurationSetTrackingOptionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConfigurationSetDoesNotExist": return try ConfigurationSetDoesNotExistException.makeError(baseError: baseError)
@@ -6760,7 +6614,7 @@ enum CreateCustomVerificationEmailTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "CustomVerificationEmailInvalidContent": return try CustomVerificationEmailInvalidContentException.makeError(baseError: baseError)
@@ -6777,7 +6631,7 @@ enum CreateReceiptFilterOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AlreadyExists": return try AlreadyExistsException.makeError(baseError: baseError)
@@ -6792,7 +6646,7 @@ enum CreateReceiptRuleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AlreadyExists": return try AlreadyExistsException.makeError(baseError: baseError)
@@ -6812,7 +6666,7 @@ enum CreateReceiptRuleSetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AlreadyExists": return try AlreadyExistsException.makeError(baseError: baseError)
@@ -6827,7 +6681,7 @@ enum CreateTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AlreadyExists": return try AlreadyExistsException.makeError(baseError: baseError)
@@ -6843,7 +6697,7 @@ enum DeleteConfigurationSetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConfigurationSetDoesNotExist": return try ConfigurationSetDoesNotExistException.makeError(baseError: baseError)
@@ -6857,7 +6711,7 @@ enum DeleteConfigurationSetEventDestinationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConfigurationSetDoesNotExist": return try ConfigurationSetDoesNotExistException.makeError(baseError: baseError)
@@ -6872,7 +6726,7 @@ enum DeleteConfigurationSetTrackingOptionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConfigurationSetDoesNotExist": return try ConfigurationSetDoesNotExistException.makeError(baseError: baseError)
@@ -6887,7 +6741,7 @@ enum DeleteCustomVerificationEmailTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -6900,7 +6754,7 @@ enum DeleteIdentityOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -6913,7 +6767,7 @@ enum DeleteIdentityPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -6926,7 +6780,7 @@ enum DeleteReceiptFilterOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -6939,7 +6793,7 @@ enum DeleteReceiptRuleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "RuleSetDoesNotExist": return try RuleSetDoesNotExistException.makeError(baseError: baseError)
@@ -6953,7 +6807,7 @@ enum DeleteReceiptRuleSetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "CannotDelete": return try CannotDeleteException.makeError(baseError: baseError)
@@ -6967,7 +6821,7 @@ enum DeleteTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -6980,7 +6834,7 @@ enum DeleteVerifiedEmailAddressOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -6993,7 +6847,7 @@ enum DescribeActiveReceiptRuleSetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -7006,7 +6860,7 @@ enum DescribeConfigurationSetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConfigurationSetDoesNotExist": return try ConfigurationSetDoesNotExistException.makeError(baseError: baseError)
@@ -7020,7 +6874,7 @@ enum DescribeReceiptRuleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "RuleDoesNotExist": return try RuleDoesNotExistException.makeError(baseError: baseError)
@@ -7035,7 +6889,7 @@ enum DescribeReceiptRuleSetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "RuleSetDoesNotExist": return try RuleSetDoesNotExistException.makeError(baseError: baseError)
@@ -7049,7 +6903,7 @@ enum GetAccountSendingEnabledOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -7062,7 +6916,7 @@ enum GetCustomVerificationEmailTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "CustomVerificationEmailTemplateDoesNotExist": return try CustomVerificationEmailTemplateDoesNotExistException.makeError(baseError: baseError)
@@ -7076,7 +6930,7 @@ enum GetIdentityDkimAttributesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -7089,7 +6943,7 @@ enum GetIdentityMailFromDomainAttributesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -7102,7 +6956,7 @@ enum GetIdentityNotificationAttributesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -7115,7 +6969,7 @@ enum GetIdentityPoliciesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -7128,7 +6982,7 @@ enum GetIdentityVerificationAttributesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -7141,7 +6995,7 @@ enum GetSendQuotaOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -7154,7 +7008,7 @@ enum GetSendStatisticsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -7167,7 +7021,7 @@ enum GetTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "TemplateDoesNotExist": return try TemplateDoesNotExistException.makeError(baseError: baseError)
@@ -7181,7 +7035,7 @@ enum ListConfigurationSetsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -7194,7 +7048,7 @@ enum ListCustomVerificationEmailTemplatesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -7207,7 +7061,7 @@ enum ListIdentitiesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -7220,7 +7074,7 @@ enum ListIdentityPoliciesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -7233,7 +7087,7 @@ enum ListReceiptFiltersOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -7246,7 +7100,7 @@ enum ListReceiptRuleSetsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -7259,7 +7113,7 @@ enum ListTemplatesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -7272,7 +7126,7 @@ enum ListVerifiedEmailAddressesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -7285,7 +7139,7 @@ enum PutConfigurationSetDeliveryOptionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConfigurationSetDoesNotExist": return try ConfigurationSetDoesNotExistException.makeError(baseError: baseError)
@@ -7300,7 +7154,7 @@ enum PutIdentityPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidPolicy": return try InvalidPolicyException.makeError(baseError: baseError)
@@ -7314,7 +7168,7 @@ enum ReorderReceiptRuleSetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "RuleDoesNotExist": return try RuleDoesNotExistException.makeError(baseError: baseError)
@@ -7329,7 +7183,7 @@ enum SendBounceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "MessageRejected": return try MessageRejected.makeError(baseError: baseError)
@@ -7343,7 +7197,7 @@ enum SendBulkTemplatedEmailOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccountSendingPausedException": return try AccountSendingPausedException.makeError(baseError: baseError)
@@ -7362,7 +7216,7 @@ enum SendCustomVerificationEmailOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConfigurationSetDoesNotExist": return try ConfigurationSetDoesNotExistException.makeError(baseError: baseError)
@@ -7380,7 +7234,7 @@ enum SendEmailOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccountSendingPausedException": return try AccountSendingPausedException.makeError(baseError: baseError)
@@ -7398,7 +7252,7 @@ enum SendRawEmailOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccountSendingPausedException": return try AccountSendingPausedException.makeError(baseError: baseError)
@@ -7416,7 +7270,7 @@ enum SendTemplatedEmailOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccountSendingPausedException": return try AccountSendingPausedException.makeError(baseError: baseError)
@@ -7435,7 +7289,7 @@ enum SetActiveReceiptRuleSetOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "RuleSetDoesNotExist": return try RuleSetDoesNotExistException.makeError(baseError: baseError)
@@ -7449,7 +7303,7 @@ enum SetIdentityDkimEnabledOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -7462,7 +7316,7 @@ enum SetIdentityFeedbackForwardingEnabledOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -7475,7 +7329,7 @@ enum SetIdentityHeadersInNotificationsEnabledOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -7488,7 +7342,7 @@ enum SetIdentityMailFromDomainOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -7501,7 +7355,7 @@ enum SetIdentityNotificationTopicOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -7514,7 +7368,7 @@ enum SetReceiptRulePositionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "RuleDoesNotExist": return try RuleDoesNotExistException.makeError(baseError: baseError)
@@ -7529,7 +7383,7 @@ enum TestRenderTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidRenderingParameter": return try InvalidRenderingParameterException.makeError(baseError: baseError)
@@ -7545,7 +7399,7 @@ enum UpdateAccountSendingEnabledOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -7558,7 +7412,7 @@ enum UpdateConfigurationSetEventDestinationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConfigurationSetDoesNotExist": return try ConfigurationSetDoesNotExistException.makeError(baseError: baseError)
@@ -7576,7 +7430,7 @@ enum UpdateConfigurationSetReputationMetricsEnabledOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConfigurationSetDoesNotExist": return try ConfigurationSetDoesNotExistException.makeError(baseError: baseError)
@@ -7590,7 +7444,7 @@ enum UpdateConfigurationSetSendingEnabledOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConfigurationSetDoesNotExist": return try ConfigurationSetDoesNotExistException.makeError(baseError: baseError)
@@ -7604,7 +7458,7 @@ enum UpdateConfigurationSetTrackingOptionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConfigurationSetDoesNotExist": return try ConfigurationSetDoesNotExistException.makeError(baseError: baseError)
@@ -7620,7 +7474,7 @@ enum UpdateCustomVerificationEmailTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "CustomVerificationEmailInvalidContent": return try CustomVerificationEmailInvalidContentException.makeError(baseError: baseError)
@@ -7636,7 +7490,7 @@ enum UpdateReceiptRuleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidLambdaFunction": return try InvalidLambdaFunctionException.makeError(baseError: baseError)
@@ -7655,7 +7509,7 @@ enum UpdateTemplateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidTemplate": return try InvalidTemplateException.makeError(baseError: baseError)
@@ -7670,7 +7524,7 @@ enum VerifyDomainDkimOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -7683,7 +7537,7 @@ enum VerifyDomainIdentityOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -7696,7 +7550,7 @@ enum VerifyEmailAddressOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -7709,7 +7563,7 @@ enum VerifyEmailIdentityOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyXML.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.AWSQueryError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -7719,7 +7573,7 @@ enum VerifyEmailIdentityOutputError {
 
 extension AlreadyExistsException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> AlreadyExistsException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> AlreadyExistsException {
         let reader = baseError.errorBodyReader
         var value = AlreadyExistsException()
         value.properties.name = try reader["Name"].readIfPresent()
@@ -7731,9 +7585,22 @@ extension AlreadyExistsException {
     }
 }
 
+extension LimitExceededException {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> LimitExceededException {
+        let reader = baseError.errorBodyReader
+        var value = LimitExceededException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension RuleSetDoesNotExistException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> RuleSetDoesNotExistException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> RuleSetDoesNotExistException {
         let reader = baseError.errorBodyReader
         var value = RuleSetDoesNotExistException()
         value.properties.name = try reader["Name"].readIfPresent()
@@ -7745,35 +7612,9 @@ extension RuleSetDoesNotExistException {
     }
 }
 
-extension LimitExceededException {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> LimitExceededException {
-        let reader = baseError.errorBodyReader
-        var value = LimitExceededException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension InvalidConfigurationSetException {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InvalidConfigurationSetException {
-        let reader = baseError.errorBodyReader
-        var value = InvalidConfigurationSetException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension ConfigurationSetAlreadyExistsException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> ConfigurationSetAlreadyExistsException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> ConfigurationSetAlreadyExistsException {
         let reader = baseError.errorBodyReader
         var value = ConfigurationSetAlreadyExistsException()
         value.properties.configurationSetName = try reader["ConfigurationSetName"].readIfPresent()
@@ -7785,13 +7626,11 @@ extension ConfigurationSetAlreadyExistsException {
     }
 }
 
-extension InvalidFirehoseDestinationException {
+extension InvalidConfigurationSetException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InvalidFirehoseDestinationException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidConfigurationSetException {
         let reader = baseError.errorBodyReader
-        var value = InvalidFirehoseDestinationException()
-        value.properties.configurationSetName = try reader["ConfigurationSetName"].readIfPresent()
-        value.properties.eventDestinationName = try reader["EventDestinationName"].readIfPresent()
+        var value = InvalidConfigurationSetException()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -7800,13 +7639,12 @@ extension InvalidFirehoseDestinationException {
     }
 }
 
-extension InvalidCloudWatchDestinationException {
+extension ConfigurationSetDoesNotExistException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InvalidCloudWatchDestinationException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> ConfigurationSetDoesNotExistException {
         let reader = baseError.errorBodyReader
-        var value = InvalidCloudWatchDestinationException()
+        var value = ConfigurationSetDoesNotExistException()
         value.properties.configurationSetName = try reader["ConfigurationSetName"].readIfPresent()
-        value.properties.eventDestinationName = try reader["EventDestinationName"].readIfPresent()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -7817,7 +7655,7 @@ extension InvalidCloudWatchDestinationException {
 
 extension EventDestinationAlreadyExistsException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> EventDestinationAlreadyExistsException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> EventDestinationAlreadyExistsException {
         let reader = baseError.errorBodyReader
         var value = EventDestinationAlreadyExistsException()
         value.properties.configurationSetName = try reader["ConfigurationSetName"].readIfPresent()
@@ -7830,9 +7668,39 @@ extension EventDestinationAlreadyExistsException {
     }
 }
 
+extension InvalidCloudWatchDestinationException {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidCloudWatchDestinationException {
+        let reader = baseError.errorBodyReader
+        var value = InvalidCloudWatchDestinationException()
+        value.properties.configurationSetName = try reader["ConfigurationSetName"].readIfPresent()
+        value.properties.eventDestinationName = try reader["EventDestinationName"].readIfPresent()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension InvalidFirehoseDestinationException {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidFirehoseDestinationException {
+        let reader = baseError.errorBodyReader
+        var value = InvalidFirehoseDestinationException()
+        value.properties.configurationSetName = try reader["ConfigurationSetName"].readIfPresent()
+        value.properties.eventDestinationName = try reader["EventDestinationName"].readIfPresent()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension InvalidSNSDestinationException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InvalidSNSDestinationException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidSNSDestinationException {
         let reader = baseError.errorBodyReader
         var value = InvalidSNSDestinationException()
         value.properties.configurationSetName = try reader["ConfigurationSetName"].readIfPresent()
@@ -7845,23 +7713,9 @@ extension InvalidSNSDestinationException {
     }
 }
 
-extension ConfigurationSetDoesNotExistException {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> ConfigurationSetDoesNotExistException {
-        let reader = baseError.errorBodyReader
-        var value = ConfigurationSetDoesNotExistException()
-        value.properties.configurationSetName = try reader["ConfigurationSetName"].readIfPresent()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension InvalidTrackingOptionsException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InvalidTrackingOptionsException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidTrackingOptionsException {
         let reader = baseError.errorBodyReader
         var value = InvalidTrackingOptionsException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -7874,7 +7728,7 @@ extension InvalidTrackingOptionsException {
 
 extension TrackingOptionsAlreadyExistsException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> TrackingOptionsAlreadyExistsException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> TrackingOptionsAlreadyExistsException {
         let reader = baseError.errorBodyReader
         var value = TrackingOptionsAlreadyExistsException()
         value.properties.configurationSetName = try reader["ConfigurationSetName"].readIfPresent()
@@ -7888,7 +7742,7 @@ extension TrackingOptionsAlreadyExistsException {
 
 extension CustomVerificationEmailInvalidContentException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> CustomVerificationEmailInvalidContentException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> CustomVerificationEmailInvalidContentException {
         let reader = baseError.errorBodyReader
         var value = CustomVerificationEmailInvalidContentException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -7899,23 +7753,9 @@ extension CustomVerificationEmailInvalidContentException {
     }
 }
 
-extension FromEmailAddressNotVerifiedException {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> FromEmailAddressNotVerifiedException {
-        let reader = baseError.errorBodyReader
-        var value = FromEmailAddressNotVerifiedException()
-        value.properties.fromEmailAddress = try reader["FromEmailAddress"].readIfPresent()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension CustomVerificationEmailTemplateAlreadyExistsException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> CustomVerificationEmailTemplateAlreadyExistsException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> CustomVerificationEmailTemplateAlreadyExistsException {
         let reader = baseError.errorBodyReader
         var value = CustomVerificationEmailTemplateAlreadyExistsException()
         value.properties.customVerificationEmailTemplateName = try reader["CustomVerificationEmailTemplateName"].readIfPresent()
@@ -7927,40 +7767,12 @@ extension CustomVerificationEmailTemplateAlreadyExistsException {
     }
 }
 
-extension InvalidSnsTopicException {
+extension FromEmailAddressNotVerifiedException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InvalidSnsTopicException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> FromEmailAddressNotVerifiedException {
         let reader = baseError.errorBodyReader
-        var value = InvalidSnsTopicException()
-        value.properties.topic = try reader["Topic"].readIfPresent()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension InvalidS3ConfigurationException {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InvalidS3ConfigurationException {
-        let reader = baseError.errorBodyReader
-        var value = InvalidS3ConfigurationException()
-        value.properties.bucket = try reader["Bucket"].readIfPresent()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension RuleDoesNotExistException {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> RuleDoesNotExistException {
-        let reader = baseError.errorBodyReader
-        var value = RuleDoesNotExistException()
-        value.properties.name = try reader["Name"].readIfPresent()
+        var value = FromEmailAddressNotVerifiedException()
+        value.properties.fromEmailAddress = try reader["FromEmailAddress"].readIfPresent()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -7971,7 +7783,7 @@ extension RuleDoesNotExistException {
 
 extension InvalidLambdaFunctionException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InvalidLambdaFunctionException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidLambdaFunctionException {
         let reader = baseError.errorBodyReader
         var value = InvalidLambdaFunctionException()
         value.properties.functionArn = try reader["FunctionArn"].readIfPresent()
@@ -7983,9 +7795,51 @@ extension InvalidLambdaFunctionException {
     }
 }
 
+extension InvalidS3ConfigurationException {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidS3ConfigurationException {
+        let reader = baseError.errorBodyReader
+        var value = InvalidS3ConfigurationException()
+        value.properties.bucket = try reader["Bucket"].readIfPresent()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension InvalidSnsTopicException {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidSnsTopicException {
+        let reader = baseError.errorBodyReader
+        var value = InvalidSnsTopicException()
+        value.properties.topic = try reader["Topic"].readIfPresent()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension RuleDoesNotExistException {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> RuleDoesNotExistException {
+        let reader = baseError.errorBodyReader
+        var value = RuleDoesNotExistException()
+        value.properties.name = try reader["Name"].readIfPresent()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension InvalidTemplateException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InvalidTemplateException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidTemplateException {
         let reader = baseError.errorBodyReader
         var value = InvalidTemplateException()
         value.properties.templateName = try reader["TemplateName"].readIfPresent()
@@ -7999,7 +7853,7 @@ extension InvalidTemplateException {
 
 extension EventDestinationDoesNotExistException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> EventDestinationDoesNotExistException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> EventDestinationDoesNotExistException {
         let reader = baseError.errorBodyReader
         var value = EventDestinationDoesNotExistException()
         value.properties.configurationSetName = try reader["ConfigurationSetName"].readIfPresent()
@@ -8014,7 +7868,7 @@ extension EventDestinationDoesNotExistException {
 
 extension TrackingOptionsDoesNotExistException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> TrackingOptionsDoesNotExistException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> TrackingOptionsDoesNotExistException {
         let reader = baseError.errorBodyReader
         var value = TrackingOptionsDoesNotExistException()
         value.properties.configurationSetName = try reader["ConfigurationSetName"].readIfPresent()
@@ -8028,7 +7882,7 @@ extension TrackingOptionsDoesNotExistException {
 
 extension CannotDeleteException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> CannotDeleteException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> CannotDeleteException {
         let reader = baseError.errorBodyReader
         var value = CannotDeleteException()
         value.properties.name = try reader["Name"].readIfPresent()
@@ -8042,7 +7896,7 @@ extension CannotDeleteException {
 
 extension CustomVerificationEmailTemplateDoesNotExistException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> CustomVerificationEmailTemplateDoesNotExistException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> CustomVerificationEmailTemplateDoesNotExistException {
         let reader = baseError.errorBodyReader
         var value = CustomVerificationEmailTemplateDoesNotExistException()
         value.properties.customVerificationEmailTemplateName = try reader["CustomVerificationEmailTemplateName"].readIfPresent()
@@ -8056,7 +7910,7 @@ extension CustomVerificationEmailTemplateDoesNotExistException {
 
 extension TemplateDoesNotExistException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> TemplateDoesNotExistException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> TemplateDoesNotExistException {
         let reader = baseError.errorBodyReader
         var value = TemplateDoesNotExistException()
         value.properties.templateName = try reader["TemplateName"].readIfPresent()
@@ -8070,7 +7924,7 @@ extension TemplateDoesNotExistException {
 
 extension InvalidDeliveryOptionsException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InvalidDeliveryOptionsException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidDeliveryOptionsException {
         let reader = baseError.errorBodyReader
         var value = InvalidDeliveryOptionsException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -8083,7 +7937,7 @@ extension InvalidDeliveryOptionsException {
 
 extension InvalidPolicyException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InvalidPolicyException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidPolicyException {
         let reader = baseError.errorBodyReader
         var value = InvalidPolicyException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -8096,7 +7950,7 @@ extension InvalidPolicyException {
 
 extension MessageRejected {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> MessageRejected {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> MessageRejected {
         let reader = baseError.errorBodyReader
         var value = MessageRejected()
         value.properties.message = try reader["message"].readIfPresent()
@@ -8107,22 +7961,9 @@ extension MessageRejected {
     }
 }
 
-extension MailFromDomainNotVerifiedException {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> MailFromDomainNotVerifiedException {
-        let reader = baseError.errorBodyReader
-        var value = MailFromDomainNotVerifiedException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension AccountSendingPausedException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> AccountSendingPausedException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> AccountSendingPausedException {
         let reader = baseError.errorBodyReader
         var value = AccountSendingPausedException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -8135,7 +7976,7 @@ extension AccountSendingPausedException {
 
 extension ConfigurationSetSendingPausedException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> ConfigurationSetSendingPausedException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> ConfigurationSetSendingPausedException {
         let reader = baseError.errorBodyReader
         var value = ConfigurationSetSendingPausedException()
         value.properties.configurationSetName = try reader["ConfigurationSetName"].readIfPresent()
@@ -8147,9 +7988,22 @@ extension ConfigurationSetSendingPausedException {
     }
 }
 
+extension MailFromDomainNotVerifiedException {
+
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> MailFromDomainNotVerifiedException {
+        let reader = baseError.errorBodyReader
+        var value = MailFromDomainNotVerifiedException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ProductionAccessNotGrantedException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> ProductionAccessNotGrantedException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> ProductionAccessNotGrantedException {
         let reader = baseError.errorBodyReader
         var value = ProductionAccessNotGrantedException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -8160,23 +8014,9 @@ extension ProductionAccessNotGrantedException {
     }
 }
 
-extension MissingRenderingAttributeException {
-
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> MissingRenderingAttributeException {
-        let reader = baseError.errorBodyReader
-        var value = MissingRenderingAttributeException()
-        value.properties.templateName = try reader["TemplateName"].readIfPresent()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension InvalidRenderingParameterException {
 
-    static func makeError(baseError: AWSClientRuntime.AWSQueryError) throws -> InvalidRenderingParameterException {
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> InvalidRenderingParameterException {
         let reader = baseError.errorBodyReader
         var value = InvalidRenderingParameterException()
         value.properties.templateName = try reader["TemplateName"].readIfPresent()
@@ -8188,82 +8028,16 @@ extension InvalidRenderingParameterException {
     }
 }
 
-extension SESClientTypes.ReceiptRuleSetMetadata {
+extension MissingRenderingAttributeException {
 
-    static func read(from reader: SmithyXML.Reader) throws -> SESClientTypes.ReceiptRuleSetMetadata {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SESClientTypes.ReceiptRuleSetMetadata()
-        value.name = try reader["Name"].readIfPresent()
-        value.createdTimestamp = try reader["CreatedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        return value
-    }
-}
-
-extension SESClientTypes.ReceiptRule {
-
-    static func write(value: SESClientTypes.ReceiptRule?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["Actions"].writeList(value.actions, memberWritingClosure: SESClientTypes.ReceiptAction.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["Enabled"].write(value.enabled)
-        try writer["Name"].write(value.name)
-        try writer["Recipients"].writeList(value.recipients, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["ScanEnabled"].write(value.scanEnabled)
-        try writer["TlsPolicy"].write(value.tlsPolicy)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> SESClientTypes.ReceiptRule {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SESClientTypes.ReceiptRule()
-        value.name = try reader["Name"].readIfPresent() ?? ""
-        value.enabled = try reader["Enabled"].readIfPresent() ?? false
-        value.tlsPolicy = try reader["TlsPolicy"].readIfPresent()
-        value.recipients = try reader["Recipients"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.actions = try reader["Actions"].readListIfPresent(memberReadingClosure: SESClientTypes.ReceiptAction.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.scanEnabled = try reader["ScanEnabled"].readIfPresent() ?? false
-        return value
-    }
-}
-
-extension SESClientTypes.ReceiptAction {
-
-    static func write(value: SESClientTypes.ReceiptAction?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["AddHeaderAction"].write(value.addHeaderAction, with: SESClientTypes.AddHeaderAction.write(value:to:))
-        try writer["BounceAction"].write(value.bounceAction, with: SESClientTypes.BounceAction.write(value:to:))
-        try writer["LambdaAction"].write(value.lambdaAction, with: SESClientTypes.LambdaAction.write(value:to:))
-        try writer["S3Action"].write(value.s3Action, with: SESClientTypes.S3Action.write(value:to:))
-        try writer["SNSAction"].write(value.snsAction, with: SESClientTypes.SNSAction.write(value:to:))
-        try writer["StopAction"].write(value.stopAction, with: SESClientTypes.StopAction.write(value:to:))
-        try writer["WorkmailAction"].write(value.workmailAction, with: SESClientTypes.WorkmailAction.write(value:to:))
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> SESClientTypes.ReceiptAction {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SESClientTypes.ReceiptAction()
-        value.s3Action = try reader["S3Action"].readIfPresent(with: SESClientTypes.S3Action.read(from:))
-        value.bounceAction = try reader["BounceAction"].readIfPresent(with: SESClientTypes.BounceAction.read(from:))
-        value.workmailAction = try reader["WorkmailAction"].readIfPresent(with: SESClientTypes.WorkmailAction.read(from:))
-        value.lambdaAction = try reader["LambdaAction"].readIfPresent(with: SESClientTypes.LambdaAction.read(from:))
-        value.stopAction = try reader["StopAction"].readIfPresent(with: SESClientTypes.StopAction.read(from:))
-        value.addHeaderAction = try reader["AddHeaderAction"].readIfPresent(with: SESClientTypes.AddHeaderAction.read(from:))
-        value.snsAction = try reader["SNSAction"].readIfPresent(with: SESClientTypes.SNSAction.read(from:))
-        return value
-    }
-}
-
-extension SESClientTypes.SNSAction {
-
-    static func write(value: SESClientTypes.SNSAction?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["Encoding"].write(value.encoding)
-        try writer["TopicArn"].write(value.topicArn)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> SESClientTypes.SNSAction {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SESClientTypes.SNSAction()
-        value.topicArn = try reader["TopicArn"].readIfPresent() ?? ""
-        value.encoding = try reader["Encoding"].readIfPresent()
+    static func makeError(baseError: ClientRuntime.AWSQueryError) throws -> MissingRenderingAttributeException {
+        let reader = baseError.errorBodyReader
+        var value = MissingRenderingAttributeException()
+        value.properties.templateName = try reader["TemplateName"].readIfPresent()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
         return value
     }
 }
@@ -8285,56 +8059,12 @@ extension SESClientTypes.AddHeaderAction {
     }
 }
 
-extension SESClientTypes.StopAction {
+extension SESClientTypes.Body {
 
-    static func write(value: SESClientTypes.StopAction?, to writer: SmithyFormURL.Writer) throws {
+    static func write(value: SESClientTypes.Body?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
-        try writer["Scope"].write(value.scope)
-        try writer["TopicArn"].write(value.topicArn)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> SESClientTypes.StopAction {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SESClientTypes.StopAction()
-        value.scope = try reader["Scope"].readIfPresent() ?? .sdkUnknown("")
-        value.topicArn = try reader["TopicArn"].readIfPresent()
-        return value
-    }
-}
-
-extension SESClientTypes.LambdaAction {
-
-    static func write(value: SESClientTypes.LambdaAction?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["FunctionArn"].write(value.functionArn)
-        try writer["InvocationType"].write(value.invocationType)
-        try writer["TopicArn"].write(value.topicArn)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> SESClientTypes.LambdaAction {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SESClientTypes.LambdaAction()
-        value.topicArn = try reader["TopicArn"].readIfPresent()
-        value.functionArn = try reader["FunctionArn"].readIfPresent() ?? ""
-        value.invocationType = try reader["InvocationType"].readIfPresent()
-        return value
-    }
-}
-
-extension SESClientTypes.WorkmailAction {
-
-    static func write(value: SESClientTypes.WorkmailAction?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["OrganizationArn"].write(value.organizationArn)
-        try writer["TopicArn"].write(value.topicArn)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> SESClientTypes.WorkmailAction {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SESClientTypes.WorkmailAction()
-        value.topicArn = try reader["TopicArn"].readIfPresent()
-        value.organizationArn = try reader["OrganizationArn"].readIfPresent() ?? ""
-        return value
+        try writer["Html"].write(value.html, with: SESClientTypes.Content.write(value:to:))
+        try writer["Text"].write(value.text, with: SESClientTypes.Content.write(value:to:))
     }
 }
 
@@ -8361,80 +8091,35 @@ extension SESClientTypes.BounceAction {
     }
 }
 
-extension SESClientTypes.S3Action {
+extension SESClientTypes.BouncedRecipientInfo {
 
-    static func write(value: SESClientTypes.S3Action?, to writer: SmithyFormURL.Writer) throws {
+    static func write(value: SESClientTypes.BouncedRecipientInfo?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
-        try writer["BucketName"].write(value.bucketName)
-        try writer["IamRoleArn"].write(value.iamRoleArn)
-        try writer["KmsKeyArn"].write(value.kmsKeyArn)
-        try writer["ObjectKeyPrefix"].write(value.objectKeyPrefix)
-        try writer["TopicArn"].write(value.topicArn)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> SESClientTypes.S3Action {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SESClientTypes.S3Action()
-        value.topicArn = try reader["TopicArn"].readIfPresent()
-        value.bucketName = try reader["BucketName"].readIfPresent() ?? ""
-        value.objectKeyPrefix = try reader["ObjectKeyPrefix"].readIfPresent()
-        value.kmsKeyArn = try reader["KmsKeyArn"].readIfPresent()
-        value.iamRoleArn = try reader["IamRoleArn"].readIfPresent()
-        return value
+        try writer["BounceType"].write(value.bounceType)
+        try writer["Recipient"].write(value.recipient)
+        try writer["RecipientArn"].write(value.recipientArn)
+        try writer["RecipientDsnFields"].write(value.recipientDsnFields, with: SESClientTypes.RecipientDsnFields.write(value:to:))
     }
 }
 
-extension SESClientTypes.ConfigurationSet {
+extension SESClientTypes.BulkEmailDestination {
 
-    static func write(value: SESClientTypes.ConfigurationSet?, to writer: SmithyFormURL.Writer) throws {
+    static func write(value: SESClientTypes.BulkEmailDestination?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
-        try writer["Name"].write(value.name)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> SESClientTypes.ConfigurationSet {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SESClientTypes.ConfigurationSet()
-        value.name = try reader["Name"].readIfPresent() ?? ""
-        return value
+        try writer["Destination"].write(value.destination, with: SESClientTypes.Destination.write(value:to:))
+        try writer["ReplacementTags"].writeList(value.replacementTags, memberWritingClosure: SESClientTypes.MessageTag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["ReplacementTemplateData"].write(value.replacementTemplateData)
     }
 }
 
-extension SESClientTypes.EventDestination {
+extension SESClientTypes.BulkEmailDestinationStatus {
 
-    static func write(value: SESClientTypes.EventDestination?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["CloudWatchDestination"].write(value.cloudWatchDestination, with: SESClientTypes.CloudWatchDestination.write(value:to:))
-        try writer["Enabled"].write(value.enabled)
-        try writer["KinesisFirehoseDestination"].write(value.kinesisFirehoseDestination, with: SESClientTypes.KinesisFirehoseDestination.write(value:to:))
-        try writer["MatchingEventTypes"].writeList(value.matchingEventTypes, memberWritingClosure: SmithyReadWrite.WritingClosureBox<SESClientTypes.EventType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["Name"].write(value.name)
-        try writer["SNSDestination"].write(value.snsDestination, with: SESClientTypes.SNSDestination.write(value:to:))
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> SESClientTypes.EventDestination {
+    static func read(from reader: SmithyXML.Reader) throws -> SESClientTypes.BulkEmailDestinationStatus {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SESClientTypes.EventDestination()
-        value.name = try reader["Name"].readIfPresent() ?? ""
-        value.enabled = try reader["Enabled"].readIfPresent() ?? false
-        value.matchingEventTypes = try reader["MatchingEventTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<SESClientTypes.EventType>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        value.kinesisFirehoseDestination = try reader["KinesisFirehoseDestination"].readIfPresent(with: SESClientTypes.KinesisFirehoseDestination.read(from:))
-        value.cloudWatchDestination = try reader["CloudWatchDestination"].readIfPresent(with: SESClientTypes.CloudWatchDestination.read(from:))
-        value.snsDestination = try reader["SNSDestination"].readIfPresent(with: SESClientTypes.SNSDestination.read(from:))
-        return value
-    }
-}
-
-extension SESClientTypes.SNSDestination {
-
-    static func write(value: SESClientTypes.SNSDestination?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["TopicARN"].write(value.topicARN)
-    }
-
-    static func read(from reader: SmithyXML.Reader) throws -> SESClientTypes.SNSDestination {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SESClientTypes.SNSDestination()
-        value.topicARN = try reader["TopicARN"].readIfPresent() ?? ""
+        var value = SESClientTypes.BulkEmailDestinationStatus()
+        value.status = try reader["Status"].readIfPresent()
+        value.error = try reader["Error"].readIfPresent()
+        value.messageId = try reader["MessageId"].readIfPresent()
         return value
     }
 }
@@ -8473,34 +8158,57 @@ extension SESClientTypes.CloudWatchDimensionConfiguration {
     }
 }
 
-extension SESClientTypes.KinesisFirehoseDestination {
+extension SESClientTypes.ConfigurationSet {
 
-    static func write(value: SESClientTypes.KinesisFirehoseDestination?, to writer: SmithyFormURL.Writer) throws {
+    static func write(value: SESClientTypes.ConfigurationSet?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
-        try writer["DeliveryStreamARN"].write(value.deliveryStreamARN)
-        try writer["IAMRoleARN"].write(value.iamRoleARN)
+        try writer["Name"].write(value.name)
     }
 
-    static func read(from reader: SmithyXML.Reader) throws -> SESClientTypes.KinesisFirehoseDestination {
+    static func read(from reader: SmithyXML.Reader) throws -> SESClientTypes.ConfigurationSet {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SESClientTypes.KinesisFirehoseDestination()
-        value.iamRoleARN = try reader["IAMRoleARN"].readIfPresent() ?? ""
-        value.deliveryStreamARN = try reader["DeliveryStreamARN"].readIfPresent() ?? ""
+        var value = SESClientTypes.ConfigurationSet()
+        value.name = try reader["Name"].readIfPresent() ?? ""
         return value
     }
 }
 
-extension SESClientTypes.TrackingOptions {
+extension SESClientTypes.ConnectAction {
 
-    static func write(value: SESClientTypes.TrackingOptions?, to writer: SmithyFormURL.Writer) throws {
+    static func write(value: SESClientTypes.ConnectAction?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
-        try writer["CustomRedirectDomain"].write(value.customRedirectDomain)
+        try writer["IAMRoleARN"].write(value.iamRoleARN)
+        try writer["InstanceARN"].write(value.instanceARN)
     }
 
-    static func read(from reader: SmithyXML.Reader) throws -> SESClientTypes.TrackingOptions {
+    static func read(from reader: SmithyXML.Reader) throws -> SESClientTypes.ConnectAction {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SESClientTypes.TrackingOptions()
-        value.customRedirectDomain = try reader["CustomRedirectDomain"].readIfPresent()
+        var value = SESClientTypes.ConnectAction()
+        value.instanceARN = try reader["InstanceARN"].readIfPresent() ?? ""
+        value.iamRoleARN = try reader["IAMRoleARN"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension SESClientTypes.Content {
+
+    static func write(value: SESClientTypes.Content?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Charset"].write(value.charset)
+        try writer["Data"].write(value.data)
+    }
+}
+
+extension SESClientTypes.CustomVerificationEmailTemplate {
+
+    static func read(from reader: SmithyXML.Reader) throws -> SESClientTypes.CustomVerificationEmailTemplate {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SESClientTypes.CustomVerificationEmailTemplate()
+        value.templateName = try reader["TemplateName"].readIfPresent()
+        value.fromEmailAddress = try reader["FromEmailAddress"].readIfPresent()
+        value.templateSubject = try reader["TemplateSubject"].readIfPresent()
+        value.successRedirectionURL = try reader["SuccessRedirectionURL"].readIfPresent()
+        value.failureRedirectionURL = try reader["FailureRedirectionURL"].readIfPresent()
         return value
     }
 }
@@ -8520,15 +8228,47 @@ extension SESClientTypes.DeliveryOptions {
     }
 }
 
-extension SESClientTypes.ReputationOptions {
+extension SESClientTypes.Destination {
 
-    static func read(from reader: SmithyXML.Reader) throws -> SESClientTypes.ReputationOptions {
+    static func write(value: SESClientTypes.Destination?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["BccAddresses"].writeList(value.bccAddresses, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["CcAddresses"].writeList(value.ccAddresses, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["ToAddresses"].writeList(value.toAddresses, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension SESClientTypes.EventDestination {
+
+    static func write(value: SESClientTypes.EventDestination?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["CloudWatchDestination"].write(value.cloudWatchDestination, with: SESClientTypes.CloudWatchDestination.write(value:to:))
+        try writer["Enabled"].write(value.enabled)
+        try writer["KinesisFirehoseDestination"].write(value.kinesisFirehoseDestination, with: SESClientTypes.KinesisFirehoseDestination.write(value:to:))
+        try writer["MatchingEventTypes"].writeList(value.matchingEventTypes, memberWritingClosure: SmithyReadWrite.WritingClosureBox<SESClientTypes.EventType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Name"].write(value.name)
+        try writer["SNSDestination"].write(value.snsDestination, with: SESClientTypes.SNSDestination.write(value:to:))
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> SESClientTypes.EventDestination {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SESClientTypes.ReputationOptions()
-        value.sendingEnabled = try reader["SendingEnabled"].readIfPresent() ?? false
-        value.reputationMetricsEnabled = try reader["ReputationMetricsEnabled"].readIfPresent() ?? false
-        value.lastFreshStart = try reader["LastFreshStart"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        var value = SESClientTypes.EventDestination()
+        value.name = try reader["Name"].readIfPresent() ?? ""
+        value.enabled = try reader["Enabled"].readIfPresent() ?? false
+        value.matchingEventTypes = try reader["MatchingEventTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<SESClientTypes.EventType>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.kinesisFirehoseDestination = try reader["KinesisFirehoseDestination"].readIfPresent(with: SESClientTypes.KinesisFirehoseDestination.read(from:))
+        value.cloudWatchDestination = try reader["CloudWatchDestination"].readIfPresent(with: SESClientTypes.CloudWatchDestination.read(from:))
+        value.snsDestination = try reader["SNSDestination"].readIfPresent(with: SESClientTypes.SNSDestination.read(from:))
         return value
+    }
+}
+
+extension SESClientTypes.ExtensionField {
+
+    static func write(value: SESClientTypes.ExtensionField?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Name"].write(value.name)
+        try writer["Value"].write(value.value)
     }
 }
 
@@ -8583,51 +8323,103 @@ extension SESClientTypes.IdentityVerificationAttributes {
     }
 }
 
-extension SESClientTypes.SendDataPoint {
+extension SESClientTypes.KinesisFirehoseDestination {
 
-    static func read(from reader: SmithyXML.Reader) throws -> SESClientTypes.SendDataPoint {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SESClientTypes.SendDataPoint()
-        value.timestamp = try reader["Timestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.deliveryAttempts = try reader["DeliveryAttempts"].readIfPresent() ?? 0
-        value.bounces = try reader["Bounces"].readIfPresent() ?? 0
-        value.complaints = try reader["Complaints"].readIfPresent() ?? 0
-        value.rejects = try reader["Rejects"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension SESClientTypes.Template {
-
-    static func write(value: SESClientTypes.Template?, to writer: SmithyFormURL.Writer) throws {
+    static func write(value: SESClientTypes.KinesisFirehoseDestination?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
-        try writer["HtmlPart"].write(value.htmlPart)
-        try writer["SubjectPart"].write(value.subjectPart)
-        try writer["TemplateName"].write(value.templateName)
-        try writer["TextPart"].write(value.textPart)
+        try writer["DeliveryStreamARN"].write(value.deliveryStreamARN)
+        try writer["IAMRoleARN"].write(value.iamRoleARN)
     }
 
-    static func read(from reader: SmithyXML.Reader) throws -> SESClientTypes.Template {
+    static func read(from reader: SmithyXML.Reader) throws -> SESClientTypes.KinesisFirehoseDestination {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SESClientTypes.Template()
-        value.templateName = try reader["TemplateName"].readIfPresent() ?? ""
-        value.subjectPart = try reader["SubjectPart"].readIfPresent()
-        value.textPart = try reader["TextPart"].readIfPresent()
-        value.htmlPart = try reader["HtmlPart"].readIfPresent()
+        var value = SESClientTypes.KinesisFirehoseDestination()
+        value.iamRoleARN = try reader["IAMRoleARN"].readIfPresent() ?? ""
+        value.deliveryStreamARN = try reader["DeliveryStreamARN"].readIfPresent() ?? ""
         return value
     }
 }
 
-extension SESClientTypes.CustomVerificationEmailTemplate {
+extension SESClientTypes.LambdaAction {
 
-    static func read(from reader: SmithyXML.Reader) throws -> SESClientTypes.CustomVerificationEmailTemplate {
+    static func write(value: SESClientTypes.LambdaAction?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["FunctionArn"].write(value.functionArn)
+        try writer["InvocationType"].write(value.invocationType)
+        try writer["TopicArn"].write(value.topicArn)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> SESClientTypes.LambdaAction {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SESClientTypes.CustomVerificationEmailTemplate()
-        value.templateName = try reader["TemplateName"].readIfPresent()
-        value.fromEmailAddress = try reader["FromEmailAddress"].readIfPresent()
-        value.templateSubject = try reader["TemplateSubject"].readIfPresent()
-        value.successRedirectionURL = try reader["SuccessRedirectionURL"].readIfPresent()
-        value.failureRedirectionURL = try reader["FailureRedirectionURL"].readIfPresent()
+        var value = SESClientTypes.LambdaAction()
+        value.topicArn = try reader["TopicArn"].readIfPresent()
+        value.functionArn = try reader["FunctionArn"].readIfPresent() ?? ""
+        value.invocationType = try reader["InvocationType"].readIfPresent()
+        return value
+    }
+}
+
+extension SESClientTypes.Message {
+
+    static func write(value: SESClientTypes.Message?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Body"].write(value.body, with: SESClientTypes.Body.write(value:to:))
+        try writer["Subject"].write(value.subject, with: SESClientTypes.Content.write(value:to:))
+    }
+}
+
+extension SESClientTypes.MessageDsn {
+
+    static func write(value: SESClientTypes.MessageDsn?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["ArrivalDate"].writeTimestamp(value.arrivalDate, format: SmithyTimestamps.TimestampFormat.dateTime)
+        try writer["ExtensionFields"].writeList(value.extensionFields, memberWritingClosure: SESClientTypes.ExtensionField.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["ReportingMta"].write(value.reportingMta)
+    }
+}
+
+extension SESClientTypes.MessageTag {
+
+    static func write(value: SESClientTypes.MessageTag?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Name"].write(value.name)
+        try writer["Value"].write(value.value)
+    }
+}
+
+extension SESClientTypes.RawMessage {
+
+    static func write(value: SESClientTypes.RawMessage?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Data"].write(value.data)
+    }
+}
+
+extension SESClientTypes.ReceiptAction {
+
+    static func write(value: SESClientTypes.ReceiptAction?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["AddHeaderAction"].write(value.addHeaderAction, with: SESClientTypes.AddHeaderAction.write(value:to:))
+        try writer["BounceAction"].write(value.bounceAction, with: SESClientTypes.BounceAction.write(value:to:))
+        try writer["ConnectAction"].write(value.connectAction, with: SESClientTypes.ConnectAction.write(value:to:))
+        try writer["LambdaAction"].write(value.lambdaAction, with: SESClientTypes.LambdaAction.write(value:to:))
+        try writer["S3Action"].write(value.s3Action, with: SESClientTypes.S3Action.write(value:to:))
+        try writer["SNSAction"].write(value.snsAction, with: SESClientTypes.SNSAction.write(value:to:))
+        try writer["StopAction"].write(value.stopAction, with: SESClientTypes.StopAction.write(value:to:))
+        try writer["WorkmailAction"].write(value.workmailAction, with: SESClientTypes.WorkmailAction.write(value:to:))
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> SESClientTypes.ReceiptAction {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SESClientTypes.ReceiptAction()
+        value.s3Action = try reader["S3Action"].readIfPresent(with: SESClientTypes.S3Action.read(from:))
+        value.bounceAction = try reader["BounceAction"].readIfPresent(with: SESClientTypes.BounceAction.read(from:))
+        value.workmailAction = try reader["WorkmailAction"].readIfPresent(with: SESClientTypes.WorkmailAction.read(from:))
+        value.lambdaAction = try reader["LambdaAction"].readIfPresent(with: SESClientTypes.LambdaAction.read(from:))
+        value.stopAction = try reader["StopAction"].readIfPresent(with: SESClientTypes.StopAction.read(from:))
+        value.addHeaderAction = try reader["AddHeaderAction"].readIfPresent(with: SESClientTypes.AddHeaderAction.read(from:))
+        value.snsAction = try reader["SNSAction"].readIfPresent(with: SESClientTypes.SNSAction.read(from:))
+        value.connectAction = try reader["ConnectAction"].readIfPresent(with: SESClientTypes.ConnectAction.read(from:))
         return value
     }
 }
@@ -8666,56 +8458,39 @@ extension SESClientTypes.ReceiptIpFilter {
     }
 }
 
-extension SESClientTypes.TemplateMetadata {
+extension SESClientTypes.ReceiptRule {
 
-    static func read(from reader: SmithyXML.Reader) throws -> SESClientTypes.TemplateMetadata {
+    static func write(value: SESClientTypes.ReceiptRule?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["Actions"].writeList(value.actions, memberWritingClosure: SESClientTypes.ReceiptAction.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Enabled"].write(value.enabled)
+        try writer["Name"].write(value.name)
+        try writer["Recipients"].writeList(value.recipients, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["ScanEnabled"].write(value.scanEnabled)
+        try writer["TlsPolicy"].write(value.tlsPolicy)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> SESClientTypes.ReceiptRule {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SESClientTypes.TemplateMetadata()
+        var value = SESClientTypes.ReceiptRule()
+        value.name = try reader["Name"].readIfPresent() ?? ""
+        value.enabled = try reader["Enabled"].readIfPresent() ?? false
+        value.tlsPolicy = try reader["TlsPolicy"].readIfPresent()
+        value.recipients = try reader["Recipients"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.actions = try reader["Actions"].readListIfPresent(memberReadingClosure: SESClientTypes.ReceiptAction.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.scanEnabled = try reader["ScanEnabled"].readIfPresent() ?? false
+        return value
+    }
+}
+
+extension SESClientTypes.ReceiptRuleSetMetadata {
+
+    static func read(from reader: SmithyXML.Reader) throws -> SESClientTypes.ReceiptRuleSetMetadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SESClientTypes.ReceiptRuleSetMetadata()
         value.name = try reader["Name"].readIfPresent()
         value.createdTimestamp = try reader["CreatedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         return value
-    }
-}
-
-extension SESClientTypes.BulkEmailDestinationStatus {
-
-    static func read(from reader: SmithyXML.Reader) throws -> SESClientTypes.BulkEmailDestinationStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = SESClientTypes.BulkEmailDestinationStatus()
-        value.status = try reader["Status"].readIfPresent()
-        value.error = try reader["Error"].readIfPresent()
-        value.messageId = try reader["MessageId"].readIfPresent()
-        return value
-    }
-}
-
-extension SESClientTypes.MessageDsn {
-
-    static func write(value: SESClientTypes.MessageDsn?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["ArrivalDate"].writeTimestamp(value.arrivalDate, format: SmithyTimestamps.TimestampFormat.dateTime)
-        try writer["ExtensionFields"].writeList(value.extensionFields, memberWritingClosure: SESClientTypes.ExtensionField.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["ReportingMta"].write(value.reportingMta)
-    }
-}
-
-extension SESClientTypes.ExtensionField {
-
-    static func write(value: SESClientTypes.ExtensionField?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["Name"].write(value.name)
-        try writer["Value"].write(value.value)
-    }
-}
-
-extension SESClientTypes.BouncedRecipientInfo {
-
-    static func write(value: SESClientTypes.BouncedRecipientInfo?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["BounceType"].write(value.bounceType)
-        try writer["Recipient"].write(value.recipient)
-        try writer["RecipientArn"].write(value.recipientArn)
-        try writer["RecipientDsnFields"].write(value.recipientDsnFields, with: SESClientTypes.RecipientDsnFields.write(value:to:))
     }
 }
 
@@ -8733,67 +8508,165 @@ extension SESClientTypes.RecipientDsnFields {
     }
 }
 
-extension SESClientTypes.MessageTag {
+extension SESClientTypes.ReputationOptions {
 
-    static func write(value: SESClientTypes.MessageTag?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["Name"].write(value.name)
-        try writer["Value"].write(value.value)
+    static func read(from reader: SmithyXML.Reader) throws -> SESClientTypes.ReputationOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SESClientTypes.ReputationOptions()
+        value.sendingEnabled = try reader["SendingEnabled"].readIfPresent() ?? false
+        value.reputationMetricsEnabled = try reader["ReputationMetricsEnabled"].readIfPresent() ?? false
+        value.lastFreshStart = try reader["LastFreshStart"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
     }
 }
 
-extension SESClientTypes.BulkEmailDestination {
+extension SESClientTypes.S3Action {
 
-    static func write(value: SESClientTypes.BulkEmailDestination?, to writer: SmithyFormURL.Writer) throws {
+    static func write(value: SESClientTypes.S3Action?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
-        try writer["Destination"].write(value.destination, with: SESClientTypes.Destination.write(value:to:))
-        try writer["ReplacementTags"].writeList(value.replacementTags, memberWritingClosure: SESClientTypes.MessageTag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["ReplacementTemplateData"].write(value.replacementTemplateData)
+        try writer["BucketName"].write(value.bucketName)
+        try writer["IamRoleArn"].write(value.iamRoleArn)
+        try writer["KmsKeyArn"].write(value.kmsKeyArn)
+        try writer["ObjectKeyPrefix"].write(value.objectKeyPrefix)
+        try writer["TopicArn"].write(value.topicArn)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> SESClientTypes.S3Action {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SESClientTypes.S3Action()
+        value.topicArn = try reader["TopicArn"].readIfPresent()
+        value.bucketName = try reader["BucketName"].readIfPresent() ?? ""
+        value.objectKeyPrefix = try reader["ObjectKeyPrefix"].readIfPresent()
+        value.kmsKeyArn = try reader["KmsKeyArn"].readIfPresent()
+        value.iamRoleArn = try reader["IamRoleArn"].readIfPresent()
+        return value
     }
 }
 
-extension SESClientTypes.Destination {
+extension SESClientTypes.SendDataPoint {
 
-    static func write(value: SESClientTypes.Destination?, to writer: SmithyFormURL.Writer) throws {
-        guard let value else { return }
-        try writer["BccAddresses"].writeList(value.bccAddresses, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["CcAddresses"].writeList(value.ccAddresses, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["ToAddresses"].writeList(value.toAddresses, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    static func read(from reader: SmithyXML.Reader) throws -> SESClientTypes.SendDataPoint {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SESClientTypes.SendDataPoint()
+        value.timestamp = try reader["Timestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.deliveryAttempts = try reader["DeliveryAttempts"].readIfPresent() ?? 0
+        value.bounces = try reader["Bounces"].readIfPresent() ?? 0
+        value.complaints = try reader["Complaints"].readIfPresent() ?? 0
+        value.rejects = try reader["Rejects"].readIfPresent() ?? 0
+        return value
     }
 }
 
-extension SESClientTypes.Message {
+extension SESClientTypes.SNSAction {
 
-    static func write(value: SESClientTypes.Message?, to writer: SmithyFormURL.Writer) throws {
+    static func write(value: SESClientTypes.SNSAction?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
-        try writer["Body"].write(value.body, with: SESClientTypes.Body.write(value:to:))
-        try writer["Subject"].write(value.subject, with: SESClientTypes.Content.write(value:to:))
+        try writer["Encoding"].write(value.encoding)
+        try writer["TopicArn"].write(value.topicArn)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> SESClientTypes.SNSAction {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SESClientTypes.SNSAction()
+        value.topicArn = try reader["TopicArn"].readIfPresent() ?? ""
+        value.encoding = try reader["Encoding"].readIfPresent()
+        return value
     }
 }
 
-extension SESClientTypes.Body {
+extension SESClientTypes.SNSDestination {
 
-    static func write(value: SESClientTypes.Body?, to writer: SmithyFormURL.Writer) throws {
+    static func write(value: SESClientTypes.SNSDestination?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
-        try writer["Html"].write(value.html, with: SESClientTypes.Content.write(value:to:))
-        try writer["Text"].write(value.text, with: SESClientTypes.Content.write(value:to:))
+        try writer["TopicARN"].write(value.topicARN)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> SESClientTypes.SNSDestination {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SESClientTypes.SNSDestination()
+        value.topicARN = try reader["TopicARN"].readIfPresent() ?? ""
+        return value
     }
 }
 
-extension SESClientTypes.Content {
+extension SESClientTypes.StopAction {
 
-    static func write(value: SESClientTypes.Content?, to writer: SmithyFormURL.Writer) throws {
+    static func write(value: SESClientTypes.StopAction?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
-        try writer["Charset"].write(value.charset)
-        try writer["Data"].write(value.data)
+        try writer["Scope"].write(value.scope)
+        try writer["TopicArn"].write(value.topicArn)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> SESClientTypes.StopAction {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SESClientTypes.StopAction()
+        value.scope = try reader["Scope"].readIfPresent() ?? .sdkUnknown("")
+        value.topicArn = try reader["TopicArn"].readIfPresent()
+        return value
     }
 }
 
-extension SESClientTypes.RawMessage {
+extension SESClientTypes.Template {
 
-    static func write(value: SESClientTypes.RawMessage?, to writer: SmithyFormURL.Writer) throws {
+    static func write(value: SESClientTypes.Template?, to writer: SmithyFormURL.Writer) throws {
         guard let value else { return }
-        try writer["Data"].write(value.data)
+        try writer["HtmlPart"].write(value.htmlPart)
+        try writer["SubjectPart"].write(value.subjectPart)
+        try writer["TemplateName"].write(value.templateName)
+        try writer["TextPart"].write(value.textPart)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> SESClientTypes.Template {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SESClientTypes.Template()
+        value.templateName = try reader["TemplateName"].readIfPresent() ?? ""
+        value.subjectPart = try reader["SubjectPart"].readIfPresent()
+        value.textPart = try reader["TextPart"].readIfPresent()
+        value.htmlPart = try reader["HtmlPart"].readIfPresent()
+        return value
+    }
+}
+
+extension SESClientTypes.TemplateMetadata {
+
+    static func read(from reader: SmithyXML.Reader) throws -> SESClientTypes.TemplateMetadata {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SESClientTypes.TemplateMetadata()
+        value.name = try reader["Name"].readIfPresent()
+        value.createdTimestamp = try reader["CreatedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
+    }
+}
+
+extension SESClientTypes.TrackingOptions {
+
+    static func write(value: SESClientTypes.TrackingOptions?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["CustomRedirectDomain"].write(value.customRedirectDomain)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> SESClientTypes.TrackingOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SESClientTypes.TrackingOptions()
+        value.customRedirectDomain = try reader["CustomRedirectDomain"].readIfPresent()
+        return value
+    }
+}
+
+extension SESClientTypes.WorkmailAction {
+
+    static func write(value: SESClientTypes.WorkmailAction?, to writer: SmithyFormURL.Writer) throws {
+        guard let value else { return }
+        try writer["OrganizationArn"].write(value.organizationArn)
+        try writer["TopicArn"].write(value.topicArn)
+    }
+
+    static func read(from reader: SmithyXML.Reader) throws -> SESClientTypes.WorkmailAction {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = SESClientTypes.WorkmailAction()
+        value.topicArn = try reader["TopicArn"].readIfPresent()
+        value.organizationArn = try reader["OrganizationArn"].readIfPresent() ?? ""
+        return value
     }
 }
 

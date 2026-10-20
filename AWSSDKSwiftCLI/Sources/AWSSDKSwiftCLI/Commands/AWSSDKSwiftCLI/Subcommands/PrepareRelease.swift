@@ -12,7 +12,7 @@ import AWSCLIUtils
 // MARK: - Command
 
 struct PrepareReleaseCommand: ParsableCommand {
-    static var configuration = CommandConfiguration(
+    static let configuration = CommandConfiguration(
         commandName: "prepare-release",
         abstract: "Prepares a repository for release",
         discussion: "If there are no changes, then this does nothing as there is nothing new to release"
@@ -58,51 +58,90 @@ struct PrepareRelease {
         case awslabs = "awslabs"
         case smithyLang = "smithy-lang"
     }
-    
+
     /// The repository type to prepare the release
     /// This dictates which files are staged for commit
     let repoType: Repo
 
     /// The GitHub org that the repo belongs to
     let repoOrg: Org
-    
+
     /// The path to the package repository
     let repoPath: String
-    
+
     let sourceCodeArtifactId: String
-    
+
+    /// Zero or more announcements to go at the top of the release notes.
+    /// Announcements should be hard-coded below by developers prior to release.
+    var announcements: [String] {
+        switch repoType {
+        case .awsSdkSwift:
+            []
+        case .smithySwift:
+            []
+        }
+    }
+
     typealias DiffChecker = (_ branch: String, _ version: Version) throws -> Bool
+
     /// Returns true if the repository has changes given the current branch and the version to compare, otherwise returns false
     let diffChecker: DiffChecker
-    
+
     /// Prepares a release for the specified repository.
     /// If the repository doesn't have any changes, then this does nothing.
     func run() throws {
         try FileManager.default.changeWorkingDirectory(repoPath)
-        
-        let previousVersion = try getPreviousVersion()
-        guard try repoHasChanges(previousVersion) else {
-            /// If repo has no changes, create an empty release-manifest.json file.
-            /// Empty manifest file makes GitHubReleasePublisher be no-op.
-            /// The manifest file is required regardless of whether there should
-            /// be a release or not.
+
+        // Rename feature-service-id-smithy.json to feature-service-id.json if it exists
+        // This is needed when a build is triggered manually & merge step doesn't run
+        if FileManager.default.fileExists(atPath: "../feature-service-id-smithy.json") {
+            log("Renaming feature-service-id-smithy.json to feature-service-id.json.")
+            try FileManager.default.moveItem(atPath: "../feature-service-id-smithy.json", toPath: "../feature-service-id.json")
+            log("Renamed feature-service-id-smithy.json to feature-service-id.json.")
+        }
+
+        guard BuildRequestReader.buildRequestAndMappingExist() else {
+            // If the build request or mapping input files
+            // don't exist, create an empty release-manifest.json file.
+            log("build-request.json and/or feature-service-id.json don't exist.")
+            log("Writing empty manifest and exiting.")
             try createEmptyReleaseManifest()
-            /// Return without creating new commit or tag in local repos.
-            /// This makes GitPublisher be no-op.
+            // Return without creating new commit or tag in local repos.
+            // This makes GitPublisher be no-op.
             return
         }
+
+        let previousVersion = try getPreviousVersion()
+        guard try repoHasChanges(previousVersion) else {
+            // If repo has no changes, create an empty release-manifest.json file.
+            // Empty manifest file makes GitHubReleasePublisher be no-op.
+            // The manifest file is required regardless of whether there should
+            // be a release or not.
+            log("Repo has no changes to publish.")
+            log("Writing empty manifest and exiting.")
+            try createEmptyReleaseManifest()
+            // Return without creating new commit or tag in local repos.
+            // This makes GitPublisher be no-op.
+            return
+        }
+
         let newVersion = try createNewVersion(previousVersion)
-        
+
+        // Determine the build type.  For known types that don't require publishing,
+        // add the -nonrelease modifier to the tag
+        let buildType = try BuildRequestReader().getFeaturesFromFile().buildType
+        let modifier = [BuildType.preview, .dryRun, .pullRequest].contains(buildType) ? "-nonrelease" : ""
+
         try stageFiles()
         try commitChanges(newVersion)
-        try tagVersion(newVersion)
+        try tagVersion(version: newVersion, modifier: modifier)
         try generateReleaseManifest(
             newVersion: newVersion,
             previousVersion: previousVersion
         )
         try gitStatus()
     }
-    
+
     // MARK: - Helpers
 
     /// Creates an empty release-manifest.json file.
@@ -134,16 +173,16 @@ struct PrepareRelease {
         return newVersion
     }
 
-    /// Returns true if the `main` branch has changes since the previous release, otherwise returns false.
+    /// Returns true if `HEAD` has changes since the previous release, otherwise returns false.
     ///
     /// - Parameter previousVersion: The version of the previous release
-    /// - Returns: True if the `main` branch has changes since the previous release, otherwise returns false.
+    /// - Returns: True if `HEAD` has changes since the previous release, otherwise returns false.
     func repoHasChanges(_ previousVersion: Version) throws -> Bool {
-        let hasChanges = try diffChecker("main", previousVersion)
+        let hasChanges = try diffChecker("HEAD", previousVersion)
         if hasChanges {
-            log("Changes detected between 'main' and the previous release \(previousVersion)")
+            log("Changes detected between 'HEAD' and the previous release \(previousVersion)")
         } else {
-            log("No changes detected between 'main' and the previous release \(previousVersion)")
+            log("No changes detected between 'HEAD' and the previous release \(previousVersion)")
         }
         return hasChanges
     }
@@ -195,7 +234,10 @@ struct PrepareRelease {
                 "Package.version.next",
                 "packageDependencies.plist",
                 "Sources/Services",
-                "Sources/Core/AWSSDKForSwift/Documentation.docc/AWSSDKForSwift.md"
+                "Sources/Core/SDKForSwift/Documentation.docc/SDKForSwift.md",
+                "Sources/Core/aws-sdk-swift.AWSSDKIdentity/",
+                "Sources/Core/aws-sdk-swift.AWSSDKDynamic/Sources/AWSSDKDynamic/PackageVersion.swift",
+                "Sources/Core/aws-sdk-swift.AWSSDKDynamic/Sources/AWSSDKDynamic/Partitions.swift",
             ]
         case .smithySwift:
             files = ["Package.version", "Package.version.next"]
@@ -214,8 +256,8 @@ struct PrepareRelease {
     /// Tags the repository with the provided version
     ///
     /// - Parameter newVersion: The version to use for the tag
-    func tagVersion(_ newVersion: Version) throws {
-        try _run(Process.git.tag(newVersion, "Release \(newVersion)"))
+    func tagVersion(version: Version, modifier: String) throws {
+        try _run(Process.git.tag(version, modifier, "Release \(version)"))
     }
     
     /// Run git status
@@ -235,16 +277,17 @@ struct PrepareRelease {
         previousVersion: Version
     ) throws {
         let commits = try Process.git.listOfCommitsBetween("HEAD", "\(previousVersion)")
-        let featuresReader = FeaturesReader()
+        let buildRequestReader = BuildRequestReader()
 
         let releaseNotes = try ReleaseNotesBuilder(
             previousVersion: previousVersion,
             newVersion: newVersion,
             repoOrg: repoOrg,
             repoType: repoType,
+            announcements: announcements,
             commits: commits,
-            features: featuresReader.getFeaturesFromFile(),
-            featuresIDToServiceName: featuresReader.getFeaturesIDToServiceNameDictFromFile()
+            buildRequest: buildRequestReader.getFeaturesFromFile(),
+            featuresIDToServiceName: buildRequestReader.getFeaturesIDToServiceNameDictFromFile()
         ).build()
         
         let manifest = ReleaseManifest(

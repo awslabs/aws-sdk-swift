@@ -19,13 +19,13 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 
 /// You do not have sufficient access to perform this action.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -35,22 +35,21 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// Request processing failed due to an error or failure with the service.
-public struct InternalServiceException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServiceException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -59,22 +58,21 @@ public struct InternalServiceException: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The request is not valid.
-public struct InvalidRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -83,22 +81,21 @@ public struct InvalidRequestException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The specified resource was not found.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -107,22 +104,21 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The throttling limit has been exceeded.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -132,14 +128,13 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -161,8 +156,7 @@ public struct ListRealtimeContactAnalysisSegmentsInput: Swift.Sendable {
         instanceId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.contactId = contactId
         self.instanceId = instanceId
         self.maxResults = maxResults
@@ -172,20 +166,19 @@ public struct ListRealtimeContactAnalysisSegmentsInput: Swift.Sendable {
 
 extension ConnectContactLensClientTypes {
 
-    /// The section of the contact audio where that category rule was detected.
+    /// The section of the contact audio where a match was detected.
     public struct PointOfInterest: Swift.Sendable {
-        /// The beginning offset in milliseconds where the category rule was detected.
+        /// The beginning offset (in milliseconds) where the match was detected.
         /// This member is required.
         public var beginOffsetMillis: Swift.Int?
-        /// The ending offset in milliseconds where the category rule was detected.
+        /// The ending offset (in milliseconds) where the match was detected.
         /// This member is required.
         public var endOffsetMillis: Swift.Int?
 
         public init(
             beginOffsetMillis: Swift.Int? = nil,
             endOffsetMillis: Swift.Int? = nil
-        )
-        {
+        ) {
             self.beginOffsetMillis = beginOffsetMillis
             self.endOffsetMillis = endOffsetMillis
         }
@@ -202,8 +195,7 @@ extension ConnectContactLensClientTypes {
 
         public init(
             pointsOfInterest: [ConnectContactLensClientTypes.PointOfInterest]? = nil
-        )
-        {
+        ) {
             self.pointsOfInterest = pointsOfInterest
         }
     }
@@ -223,10 +215,111 @@ extension ConnectContactLensClientTypes {
         public init(
             matchedCategories: [Swift.String]? = nil,
             matchedDetails: [Swift.String: ConnectContactLensClientTypes.CategoryDetails]? = nil
-        )
-        {
+        ) {
             self.matchedCategories = matchedCategories
             self.matchedDetails = matchedDetails
+        }
+    }
+}
+
+extension ConnectContactLensClientTypes {
+
+    /// An individual value extracted from the conversation, including its content and the locations where it was found.
+    public struct ExtractedInformationValue: Swift.Sendable {
+        /// The text content of the extracted value.
+        /// This member is required.
+        public var content: Swift.String?
+        /// The sections in the conversation that indicate where the extracted value was found.
+        /// This member is required.
+        public var pointsOfInterest: [ConnectContactLensClientTypes.PointOfInterest]?
+
+        public init(
+            content: Swift.String? = nil,
+            pointsOfInterest: [ConnectContactLensClientTypes.PointOfInterest]? = nil
+        ) {
+            self.content = content
+            self.pointsOfInterest = pointsOfInterest
+        }
+    }
+}
+
+extension ConnectContactLensClientTypes {
+
+    public enum ExtractedInformationFailureCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case failedSafetyGuidelines
+        case insufficientConversationContent
+        case internalError
+        case maxPackageFeatureOnly
+        case quotaExceeded
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ExtractedInformationFailureCode] {
+            return [
+                .failedSafetyGuidelines,
+                .insufficientConversationContent,
+                .internalError,
+                .maxPackageFeatureOnly,
+                .quotaExceeded
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .failedSafetyGuidelines: return "FAILED_SAFETY_GUIDELINES"
+            case .insufficientConversationContent: return "INSUFFICIENT_CONVERSATION_CONTENT"
+            case .internalError: return "INTERNAL_ERROR"
+            case .maxPackageFeatureOnly: return "MAX_PACKAGE_FEATURE_ONLY"
+            case .quotaExceeded: return "QUOTA_EXCEEDED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ConnectContactLensClientTypes {
+
+    /// Segment containing information extracted from the conversation. Each segment represents the results for a single extraction definition.
+    public struct ExtractedInformation: Swift.Sendable {
+        /// The list of values extracted from the conversation for this extraction definition. This field is empty when a FailureCode is present.
+        public var extractedValues: [ConnectContactLensClientTypes.ExtractedInformationValue]?
+        /// The display label of the extraction definition that produced this result.
+        public var extractionDefinitionDisplayLabel: Swift.String?
+        /// The identifier of the extraction definition that produced this result.
+        /// This member is required.
+        public var extractionDefinitionId: Swift.String?
+        /// The name of the extraction definition that produced this result.
+        /// This member is required.
+        public var extractionDefinitionName: Swift.String?
+        /// If the information failed to be extracted, one of the following failure codes occurs:
+        ///
+        /// * QUOTA_EXCEEDED: The number of concurrent analytics jobs reached your service quota.
+        ///
+        /// * INSUFFICIENT_CONVERSATION_CONTENT: Information extraction requires a conversation with at least one turn from each participant.
+        ///
+        /// * FAILED_SAFETY_GUIDELINES: The extracted information cannot be provided because it failed to meet system safety guidelines.
+        ///
+        /// * INTERNAL_ERROR: Internal system error.
+        ///
+        /// * MAX_PACKAGE_FEATURE_ONLY: Information extraction is only available in Amazon Connect Customer instances.
+        public var failureCode: ConnectContactLensClientTypes.ExtractedInformationFailureCode?
+
+        public init(
+            extractedValues: [ConnectContactLensClientTypes.ExtractedInformationValue]? = nil,
+            extractionDefinitionDisplayLabel: Swift.String? = nil,
+            extractionDefinitionId: Swift.String? = nil,
+            extractionDefinitionName: Swift.String? = nil,
+            failureCode: ConnectContactLensClientTypes.ExtractedInformationFailureCode? = nil
+        ) {
+            self.extractedValues = extractedValues
+            self.extractionDefinitionDisplayLabel = extractionDefinitionDisplayLabel
+            self.extractionDefinitionId = extractionDefinitionId
+            self.extractionDefinitionName = extractionDefinitionName
+            self.failureCode = failureCode
         }
     }
 }
@@ -324,8 +417,7 @@ extension ConnectContactLensClientTypes {
             content: Swift.String? = nil,
             failureCode: ConnectContactLensClientTypes.PostContactSummaryFailureCode? = nil,
             status: ConnectContactLensClientTypes.PostContactSummaryStatus? = nil
-        )
-        {
+        ) {
             self.content = content
             self.failureCode = failureCode
             self.status = status
@@ -347,8 +439,7 @@ extension ConnectContactLensClientTypes {
         public init(
             beginOffsetChar: Swift.Int? = nil,
             endOffsetChar: Swift.Int? = nil
-        )
-        {
+        ) {
             self.beginOffsetChar = beginOffsetChar
             self.endOffsetChar = endOffsetChar
         }
@@ -365,8 +456,7 @@ extension ConnectContactLensClientTypes {
 
         public init(
             characterOffsets: ConnectContactLensClientTypes.CharacterOffsets? = nil
-        )
-        {
+        ) {
             self.characterOffsets = characterOffsets
         }
     }
@@ -429,7 +519,6 @@ extension ConnectContactLensClientTypes {
         /// This member is required.
         public var participantRole: Swift.String?
         /// The sentiment detected for this piece of transcript.
-        /// This member is required.
         public var sentiment: ConnectContactLensClientTypes.SentimentValue?
 
         public init(
@@ -441,8 +530,7 @@ extension ConnectContactLensClientTypes {
             participantId: Swift.String? = nil,
             participantRole: Swift.String? = nil,
             sentiment: ConnectContactLensClientTypes.SentimentValue? = nil
-        )
-        {
+        ) {
             self.beginOffsetMillis = beginOffsetMillis
             self.content = content
             self.endOffsetMillis = endOffsetMillis
@@ -461,6 +549,8 @@ extension ConnectContactLensClientTypes {
     public struct RealtimeContactAnalysisSegment: Swift.Sendable {
         /// The matched category rules.
         public var categories: ConnectContactLensClientTypes.Categories?
+        /// The extracted information from the conversation.
+        public var extractedInformation: ConnectContactLensClientTypes.ExtractedInformation?
         /// Information about the post-contact summary.
         public var postContactSummary: ConnectContactLensClientTypes.PostContactSummary?
         /// The analyzed transcript.
@@ -468,11 +558,12 @@ extension ConnectContactLensClientTypes {
 
         public init(
             categories: ConnectContactLensClientTypes.Categories? = nil,
+            extractedInformation: ConnectContactLensClientTypes.ExtractedInformation? = nil,
             postContactSummary: ConnectContactLensClientTypes.PostContactSummary? = nil,
             transcript: ConnectContactLensClientTypes.Transcript? = nil
-        )
-        {
+        ) {
             self.categories = categories
+            self.extractedInformation = extractedInformation
             self.postContactSummary = postContactSummary
             self.transcript = transcript
         }
@@ -496,8 +587,7 @@ public struct ListRealtimeContactAnalysisSegmentsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         segments: [ConnectContactLensClientTypes.RealtimeContactAnalysisSegment]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.segments = segments
     }
@@ -539,7 +629,7 @@ enum ListRealtimeContactAnalysisSegmentsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -552,9 +642,22 @@ enum ListRealtimeContactAnalysisSegmentsOutputError {
     }
 }
 
+extension AccessDeniedException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
+        let reader = baseError.errorBodyReader
+        var value = AccessDeniedException()
+        value.properties.message = try reader["Message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension InternalServiceException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServiceException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServiceException {
         let reader = baseError.errorBodyReader
         var value = InternalServiceException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -567,7 +670,7 @@ extension InternalServiceException {
 
 extension InvalidRequestException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidRequestException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidRequestException {
         let reader = baseError.errorBodyReader
         var value = InvalidRequestException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -578,35 +681,9 @@ extension InvalidRequestException {
     }
 }
 
-extension ThrottlingException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
-        let reader = baseError.errorBodyReader
-        var value = ThrottlingException()
-        value.properties.message = try reader["Message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension AccessDeniedException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
-        let reader = baseError.errorBodyReader
-        var value = AccessDeniedException()
-        value.properties.message = try reader["Message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension ResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
         var value = ResourceNotFoundException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -617,26 +694,15 @@ extension ResourceNotFoundException {
     }
 }
 
-extension ConnectContactLensClientTypes.RealtimeContactAnalysisSegment {
+extension ThrottlingException {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ConnectContactLensClientTypes.RealtimeContactAnalysisSegment {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ConnectContactLensClientTypes.RealtimeContactAnalysisSegment()
-        value.transcript = try reader["Transcript"].readIfPresent(with: ConnectContactLensClientTypes.Transcript.read(from:))
-        value.categories = try reader["Categories"].readIfPresent(with: ConnectContactLensClientTypes.Categories.read(from:))
-        value.postContactSummary = try reader["PostContactSummary"].readIfPresent(with: ConnectContactLensClientTypes.PostContactSummary.read(from:))
-        return value
-    }
-}
-
-extension ConnectContactLensClientTypes.PostContactSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ConnectContactLensClientTypes.PostContactSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ConnectContactLensClientTypes.PostContactSummary()
-        value.content = try reader["Content"].readIfPresent()
-        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
-        value.failureCode = try reader["FailureCode"].readIfPresent()
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
+        let reader = baseError.errorBodyReader
+        var value = ThrottlingException()
+        value.properties.message = try reader["Message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
         return value
     }
 }
@@ -662,6 +728,52 @@ extension ConnectContactLensClientTypes.CategoryDetails {
     }
 }
 
+extension ConnectContactLensClientTypes.CharacterOffsets {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectContactLensClientTypes.CharacterOffsets {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ConnectContactLensClientTypes.CharacterOffsets()
+        value.beginOffsetChar = try reader["BeginOffsetChar"].readIfPresent() ?? 0
+        value.endOffsetChar = try reader["EndOffsetChar"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension ConnectContactLensClientTypes.ExtractedInformation {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectContactLensClientTypes.ExtractedInformation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ConnectContactLensClientTypes.ExtractedInformation()
+        value.extractionDefinitionId = try reader["ExtractionDefinitionId"].readIfPresent() ?? ""
+        value.extractionDefinitionName = try reader["ExtractionDefinitionName"].readIfPresent() ?? ""
+        value.extractionDefinitionDisplayLabel = try reader["ExtractionDefinitionDisplayLabel"].readIfPresent()
+        value.extractedValues = try reader["ExtractedValues"].readListIfPresent(memberReadingClosure: ConnectContactLensClientTypes.ExtractedInformationValue.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.failureCode = try reader["FailureCode"].readIfPresent()
+        return value
+    }
+}
+
+extension ConnectContactLensClientTypes.ExtractedInformationValue {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectContactLensClientTypes.ExtractedInformationValue {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ConnectContactLensClientTypes.ExtractedInformationValue()
+        value.content = try reader["Content"].readIfPresent() ?? ""
+        value.pointsOfInterest = try reader["PointsOfInterest"].readListIfPresent(memberReadingClosure: ConnectContactLensClientTypes.PointOfInterest.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension ConnectContactLensClientTypes.IssueDetected {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectContactLensClientTypes.IssueDetected {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ConnectContactLensClientTypes.IssueDetected()
+        value.characterOffsets = try reader["CharacterOffsets"].readIfPresent(with: ConnectContactLensClientTypes.CharacterOffsets.read(from:))
+        return value
+    }
+}
+
 extension ConnectContactLensClientTypes.PointOfInterest {
 
     static func read(from reader: SmithyJSON.Reader) throws -> ConnectContactLensClientTypes.PointOfInterest {
@@ -669,6 +781,31 @@ extension ConnectContactLensClientTypes.PointOfInterest {
         var value = ConnectContactLensClientTypes.PointOfInterest()
         value.beginOffsetMillis = try reader["BeginOffsetMillis"].readIfPresent() ?? 0
         value.endOffsetMillis = try reader["EndOffsetMillis"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension ConnectContactLensClientTypes.PostContactSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectContactLensClientTypes.PostContactSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ConnectContactLensClientTypes.PostContactSummary()
+        value.content = try reader["Content"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
+        value.failureCode = try reader["FailureCode"].readIfPresent()
+        return value
+    }
+}
+
+extension ConnectContactLensClientTypes.RealtimeContactAnalysisSegment {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ConnectContactLensClientTypes.RealtimeContactAnalysisSegment {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ConnectContactLensClientTypes.RealtimeContactAnalysisSegment()
+        value.transcript = try reader["Transcript"].readIfPresent(with: ConnectContactLensClientTypes.Transcript.read(from:))
+        value.categories = try reader["Categories"].readIfPresent(with: ConnectContactLensClientTypes.Categories.read(from:))
+        value.postContactSummary = try reader["PostContactSummary"].readIfPresent(with: ConnectContactLensClientTypes.PostContactSummary.read(from:))
+        value.extractedInformation = try reader["ExtractedInformation"].readIfPresent(with: ConnectContactLensClientTypes.ExtractedInformation.read(from:))
         return value
     }
 }
@@ -684,29 +821,8 @@ extension ConnectContactLensClientTypes.Transcript {
         value.content = try reader["Content"].readIfPresent() ?? ""
         value.beginOffsetMillis = try reader["BeginOffsetMillis"].readIfPresent() ?? 0
         value.endOffsetMillis = try reader["EndOffsetMillis"].readIfPresent() ?? 0
-        value.sentiment = try reader["Sentiment"].readIfPresent() ?? .sdkUnknown("")
+        value.sentiment = try reader["Sentiment"].readIfPresent()
         value.issuesDetected = try reader["IssuesDetected"].readListIfPresent(memberReadingClosure: ConnectContactLensClientTypes.IssueDetected.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension ConnectContactLensClientTypes.IssueDetected {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ConnectContactLensClientTypes.IssueDetected {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ConnectContactLensClientTypes.IssueDetected()
-        value.characterOffsets = try reader["CharacterOffsets"].readIfPresent(with: ConnectContactLensClientTypes.CharacterOffsets.read(from:))
-        return value
-    }
-}
-
-extension ConnectContactLensClientTypes.CharacterOffsets {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ConnectContactLensClientTypes.CharacterOffsets {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ConnectContactLensClientTypes.CharacterOffsets()
-        value.beginOffsetChar = try reader["BeginOffsetChar"].readIfPresent() ?? 0
-        value.endOffsetChar = try reader["EndOffsetChar"].readIfPresent() ?? 0
         return value
     }
 }

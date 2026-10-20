@@ -140,6 +140,72 @@ extension PaginatorSequence where OperationStackInput == DescribeByoipCidrsInput
     }
 }
 extension EC2Client {
+    /// Paginate over `[DescribeCapacityBlockExtensionHistoryOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[DescribeCapacityBlockExtensionHistoryInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `DescribeCapacityBlockExtensionHistoryOutput`
+    public func describeCapacityBlockExtensionHistoryPaginated(input: DescribeCapacityBlockExtensionHistoryInput) -> ClientRuntime.PaginatorSequence<DescribeCapacityBlockExtensionHistoryInput, DescribeCapacityBlockExtensionHistoryOutput> {
+        return ClientRuntime.PaginatorSequence<DescribeCapacityBlockExtensionHistoryInput, DescribeCapacityBlockExtensionHistoryOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.describeCapacityBlockExtensionHistory(input:))
+    }
+}
+
+extension DescribeCapacityBlockExtensionHistoryInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> DescribeCapacityBlockExtensionHistoryInput {
+        return DescribeCapacityBlockExtensionHistoryInput(
+            capacityReservationIds: self.capacityReservationIds,
+            dryRun: self.dryRun,
+            filters: self.filters,
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == DescribeCapacityBlockExtensionHistoryInput, OperationStackOutput == DescribeCapacityBlockExtensionHistoryOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `describeCapacityBlockExtensionHistoryPaginated`
+    /// to access the nested member `[EC2ClientTypes.CapacityBlockExtension]`
+    /// - Returns: `[EC2ClientTypes.CapacityBlockExtension]`
+    public func capacityBlockExtensions() async throws -> [EC2ClientTypes.CapacityBlockExtension] {
+        return try await self.asyncCompactMap { item in item.capacityBlockExtensions }
+    }
+}
+extension EC2Client {
+    /// Paginate over `[DescribeCapacityBlockExtensionOfferingsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[DescribeCapacityBlockExtensionOfferingsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `DescribeCapacityBlockExtensionOfferingsOutput`
+    public func describeCapacityBlockExtensionOfferingsPaginated(input: DescribeCapacityBlockExtensionOfferingsInput) -> ClientRuntime.PaginatorSequence<DescribeCapacityBlockExtensionOfferingsInput, DescribeCapacityBlockExtensionOfferingsOutput> {
+        return ClientRuntime.PaginatorSequence<DescribeCapacityBlockExtensionOfferingsInput, DescribeCapacityBlockExtensionOfferingsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.describeCapacityBlockExtensionOfferings(input:))
+    }
+}
+
+extension DescribeCapacityBlockExtensionOfferingsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> DescribeCapacityBlockExtensionOfferingsInput {
+        return DescribeCapacityBlockExtensionOfferingsInput(
+            capacityBlockExtensionDurationHours: self.capacityBlockExtensionDurationHours,
+            capacityReservationId: self.capacityReservationId,
+            dryRun: self.dryRun,
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == DescribeCapacityBlockExtensionOfferingsInput, OperationStackOutput == DescribeCapacityBlockExtensionOfferingsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `describeCapacityBlockExtensionOfferingsPaginated`
+    /// to access the nested member `[EC2ClientTypes.CapacityBlockExtensionOffering]`
+    /// - Returns: `[EC2ClientTypes.CapacityBlockExtensionOffering]`
+    public func capacityBlockExtensionOfferings() async throws -> [EC2ClientTypes.CapacityBlockExtensionOffering] {
+        return try await self.asyncCompactMap { item in item.capacityBlockExtensionOfferings }
+    }
+}
+extension EC2Client {
     /// Paginate over `[DescribeCapacityBlockOfferingsOutput]` results.
     ///
     /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
@@ -156,6 +222,7 @@ extension EC2Client {
 extension DescribeCapacityBlockOfferingsInput: ClientRuntime.PaginateToken {
     public func usingPaginationToken(_ token: Swift.String) -> DescribeCapacityBlockOfferingsInput {
         return DescribeCapacityBlockOfferingsInput(
+            allAvailabilityZones: self.allAvailabilityZones,
             capacityDurationHours: self.capacityDurationHours,
             dryRun: self.dryRun,
             endDateRange: self.endDateRange,
@@ -163,7 +230,9 @@ extension DescribeCapacityBlockOfferingsInput: ClientRuntime.PaginateToken {
             instanceType: self.instanceType,
             maxResults: self.maxResults,
             nextToken: token,
-            startDateRange: self.startDateRange
+            startDateRange: self.startDateRange,
+            ultraserverCount: self.ultraserverCount,
+            ultraserverType: self.ultraserverType
         )}
 }
 
@@ -173,6 +242,105 @@ extension PaginatorSequence where OperationStackInput == DescribeCapacityBlockOf
     /// - Returns: `[EC2ClientTypes.CapacityBlockOffering]`
     public func capacityBlockOfferings() async throws -> [EC2ClientTypes.CapacityBlockOffering] {
         return try await self.asyncCompactMap { item in item.capacityBlockOfferings }
+    }
+}
+extension EC2Client {
+    /// Paginate over `[DescribeCapacityBlocksOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[DescribeCapacityBlocksInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `DescribeCapacityBlocksOutput`
+    public func describeCapacityBlocksPaginated(input: DescribeCapacityBlocksInput) -> ClientRuntime.PaginatorSequence<DescribeCapacityBlocksInput, DescribeCapacityBlocksOutput> {
+        return ClientRuntime.PaginatorSequence<DescribeCapacityBlocksInput, DescribeCapacityBlocksOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.describeCapacityBlocks(input:))
+    }
+}
+
+extension DescribeCapacityBlocksInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> DescribeCapacityBlocksInput {
+        return DescribeCapacityBlocksInput(
+            capacityBlockIds: self.capacityBlockIds,
+            dryRun: self.dryRun,
+            filters: self.filters,
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == DescribeCapacityBlocksInput, OperationStackOutput == DescribeCapacityBlocksOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `describeCapacityBlocksPaginated`
+    /// to access the nested member `[EC2ClientTypes.CapacityBlock]`
+    /// - Returns: `[EC2ClientTypes.CapacityBlock]`
+    public func capacityBlocks() async throws -> [EC2ClientTypes.CapacityBlock] {
+        return try await self.asyncCompactMap { item in item.capacityBlocks }
+    }
+}
+extension EC2Client {
+    /// Paginate over `[DescribeCapacityBlockStatusOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[DescribeCapacityBlockStatusInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `DescribeCapacityBlockStatusOutput`
+    public func describeCapacityBlockStatusPaginated(input: DescribeCapacityBlockStatusInput) -> ClientRuntime.PaginatorSequence<DescribeCapacityBlockStatusInput, DescribeCapacityBlockStatusOutput> {
+        return ClientRuntime.PaginatorSequence<DescribeCapacityBlockStatusInput, DescribeCapacityBlockStatusOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.describeCapacityBlockStatus(input:))
+    }
+}
+
+extension DescribeCapacityBlockStatusInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> DescribeCapacityBlockStatusInput {
+        return DescribeCapacityBlockStatusInput(
+            capacityBlockIds: self.capacityBlockIds,
+            dryRun: self.dryRun,
+            filters: self.filters,
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == DescribeCapacityBlockStatusInput, OperationStackOutput == DescribeCapacityBlockStatusOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `describeCapacityBlockStatusPaginated`
+    /// to access the nested member `[EC2ClientTypes.CapacityBlockStatus]`
+    /// - Returns: `[EC2ClientTypes.CapacityBlockStatus]`
+    public func capacityBlockStatuses() async throws -> [EC2ClientTypes.CapacityBlockStatus] {
+        return try await self.asyncCompactMap { item in item.capacityBlockStatuses }
+    }
+}
+extension EC2Client {
+    /// Paginate over `[DescribeCapacityManagerDataExportsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[DescribeCapacityManagerDataExportsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `DescribeCapacityManagerDataExportsOutput`
+    public func describeCapacityManagerDataExportsPaginated(input: DescribeCapacityManagerDataExportsInput) -> ClientRuntime.PaginatorSequence<DescribeCapacityManagerDataExportsInput, DescribeCapacityManagerDataExportsOutput> {
+        return ClientRuntime.PaginatorSequence<DescribeCapacityManagerDataExportsInput, DescribeCapacityManagerDataExportsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.describeCapacityManagerDataExports(input:))
+    }
+}
+
+extension DescribeCapacityManagerDataExportsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> DescribeCapacityManagerDataExportsInput {
+        return DescribeCapacityManagerDataExportsInput(
+            capacityManagerDataExportIds: self.capacityManagerDataExportIds,
+            dryRun: self.dryRun,
+            filters: self.filters,
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == DescribeCapacityManagerDataExportsInput, OperationStackOutput == DescribeCapacityManagerDataExportsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `describeCapacityManagerDataExportsPaginated`
+    /// to access the nested member `[EC2ClientTypes.CapacityManagerDataExportResponse]`
+    /// - Returns: `[EC2ClientTypes.CapacityManagerDataExportResponse]`
+    public func capacityManagerDataExports() async throws -> [EC2ClientTypes.CapacityManagerDataExportResponse] {
+        return try await self.asyncCompactMap { item in item.capacityManagerDataExports }
     }
 }
 extension EC2Client {
@@ -207,6 +375,39 @@ extension PaginatorSequence where OperationStackInput == DescribeCapacityReserva
     /// - Returns: `[EC2ClientTypes.CapacityReservationBillingRequest]`
     public func capacityReservationBillingRequests() async throws -> [EC2ClientTypes.CapacityReservationBillingRequest] {
         return try await self.asyncCompactMap { item in item.capacityReservationBillingRequests }
+    }
+}
+extension EC2Client {
+    /// Paginate over `[DescribeCapacityReservationDateChangeQuotesOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[DescribeCapacityReservationDateChangeQuotesInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `DescribeCapacityReservationDateChangeQuotesOutput`
+    public func describeCapacityReservationDateChangeQuotesPaginated(input: DescribeCapacityReservationDateChangeQuotesInput) -> ClientRuntime.PaginatorSequence<DescribeCapacityReservationDateChangeQuotesInput, DescribeCapacityReservationDateChangeQuotesOutput> {
+        return ClientRuntime.PaginatorSequence<DescribeCapacityReservationDateChangeQuotesInput, DescribeCapacityReservationDateChangeQuotesOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.describeCapacityReservationDateChangeQuotes(input:))
+    }
+}
+
+extension DescribeCapacityReservationDateChangeQuotesInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> DescribeCapacityReservationDateChangeQuotesInput {
+        return DescribeCapacityReservationDateChangeQuotesInput(
+            capacityReservationModificationQuoteIds: self.capacityReservationModificationQuoteIds,
+            dryRun: self.dryRun,
+            filters: self.filters,
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == DescribeCapacityReservationDateChangeQuotesInput, OperationStackOutput == DescribeCapacityReservationDateChangeQuotesOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `describeCapacityReservationDateChangeQuotesPaginated`
+    /// to access the nested member `[EC2ClientTypes.CapacityReservationModificationQuote]`
+    /// - Returns: `[EC2ClientTypes.CapacityReservationModificationQuote]`
+    public func capacityReservationModificationQuotes() async throws -> [EC2ClientTypes.CapacityReservationModificationQuote] {
+        return try await self.asyncCompactMap { item in item.capacityReservationModificationQuotes }
     }
 }
 extension EC2Client {
@@ -935,6 +1136,40 @@ extension PaginatorSequence where OperationStackInput == DescribeIamInstanceProf
     }
 }
 extension EC2Client {
+    /// Paginate over `[DescribeImageReferencesOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[DescribeImageReferencesInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `DescribeImageReferencesOutput`
+    public func describeImageReferencesPaginated(input: DescribeImageReferencesInput) -> ClientRuntime.PaginatorSequence<DescribeImageReferencesInput, DescribeImageReferencesOutput> {
+        return ClientRuntime.PaginatorSequence<DescribeImageReferencesInput, DescribeImageReferencesOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.describeImageReferences(input:))
+    }
+}
+
+extension DescribeImageReferencesInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> DescribeImageReferencesInput {
+        return DescribeImageReferencesInput(
+            dryRun: self.dryRun,
+            imageIds: self.imageIds,
+            includeAllResourceTypes: self.includeAllResourceTypes,
+            maxResults: self.maxResults,
+            nextToken: token,
+            resourceTypes: self.resourceTypes
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == DescribeImageReferencesInput, OperationStackOutput == DescribeImageReferencesOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `describeImageReferencesPaginated`
+    /// to access the nested member `[EC2ClientTypes.ImageReference]`
+    /// - Returns: `[EC2ClientTypes.ImageReference]`
+    public func imageReferences() async throws -> [EC2ClientTypes.ImageReference] {
+        return try await self.asyncCompactMap { item in item.imageReferences }
+    }
+}
+extension EC2Client {
     /// Paginate over `[DescribeImagesOutput]` results.
     ///
     /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
@@ -969,6 +1204,74 @@ extension PaginatorSequence where OperationStackInput == DescribeImagesInput, Op
     /// - Returns: `[EC2ClientTypes.Image]`
     public func images() async throws -> [EC2ClientTypes.Image] {
         return try await self.asyncCompactMap { item in item.images }
+    }
+}
+extension EC2Client {
+    /// Paginate over `[DescribeImageUsageReportEntriesOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[DescribeImageUsageReportEntriesInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `DescribeImageUsageReportEntriesOutput`
+    public func describeImageUsageReportEntriesPaginated(input: DescribeImageUsageReportEntriesInput) -> ClientRuntime.PaginatorSequence<DescribeImageUsageReportEntriesInput, DescribeImageUsageReportEntriesOutput> {
+        return ClientRuntime.PaginatorSequence<DescribeImageUsageReportEntriesInput, DescribeImageUsageReportEntriesOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.describeImageUsageReportEntries(input:))
+    }
+}
+
+extension DescribeImageUsageReportEntriesInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> DescribeImageUsageReportEntriesInput {
+        return DescribeImageUsageReportEntriesInput(
+            dryRun: self.dryRun,
+            filters: self.filters,
+            imageIds: self.imageIds,
+            maxResults: self.maxResults,
+            nextToken: token,
+            reportIds: self.reportIds
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == DescribeImageUsageReportEntriesInput, OperationStackOutput == DescribeImageUsageReportEntriesOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `describeImageUsageReportEntriesPaginated`
+    /// to access the nested member `[EC2ClientTypes.ImageUsageReportEntry]`
+    /// - Returns: `[EC2ClientTypes.ImageUsageReportEntry]`
+    public func imageUsageReportEntries() async throws -> [EC2ClientTypes.ImageUsageReportEntry] {
+        return try await self.asyncCompactMap { item in item.imageUsageReportEntries }
+    }
+}
+extension EC2Client {
+    /// Paginate over `[DescribeImageUsageReportsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[DescribeImageUsageReportsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `DescribeImageUsageReportsOutput`
+    public func describeImageUsageReportsPaginated(input: DescribeImageUsageReportsInput) -> ClientRuntime.PaginatorSequence<DescribeImageUsageReportsInput, DescribeImageUsageReportsOutput> {
+        return ClientRuntime.PaginatorSequence<DescribeImageUsageReportsInput, DescribeImageUsageReportsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.describeImageUsageReports(input:))
+    }
+}
+
+extension DescribeImageUsageReportsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> DescribeImageUsageReportsInput {
+        return DescribeImageUsageReportsInput(
+            dryRun: self.dryRun,
+            filters: self.filters,
+            imageIds: self.imageIds,
+            maxResults: self.maxResults,
+            nextToken: token,
+            reportIds: self.reportIds
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == DescribeImageUsageReportsInput, OperationStackOutput == DescribeImageUsageReportsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `describeImageUsageReportsPaginated`
+    /// to access the nested member `[EC2ClientTypes.ImageUsageReport]`
+    /// - Returns: `[EC2ClientTypes.ImageUsageReport]`
+    public func imageUsageReports() async throws -> [EC2ClientTypes.ImageUsageReport] {
+        return try await self.asyncCompactMap { item in item.imageUsageReports }
     }
 }
 extension EC2Client {
@@ -1188,6 +1491,7 @@ extension DescribeInstancesInput: ClientRuntime.PaginateToken {
         return DescribeInstancesInput(
             dryRun: self.dryRun,
             filters: self.filters,
+            includeManagedResources: self.includeManagedResources,
             instanceIds: self.instanceIds,
             maxResults: self.maxResults,
             nextToken: token
@@ -1222,6 +1526,7 @@ extension DescribeInstanceStatusInput: ClientRuntime.PaginateToken {
             dryRun: self.dryRun,
             filters: self.filters,
             includeAllInstances: self.includeAllInstances,
+            includeManagedResources: self.includeManagedResources,
             instanceIds: self.instanceIds,
             maxResults: self.maxResults,
             nextToken: token
@@ -1322,6 +1627,7 @@ extension DescribeInstanceTypesInput: ClientRuntime.PaginateToken {
         return DescribeInstanceTypesInput(
             dryRun: self.dryRun,
             filters: self.filters,
+            includeUnsupportedInRegion: self.includeUnsupportedInRegion,
             instanceTypes: self.instanceTypes,
             maxResults: self.maxResults,
             nextToken: token
@@ -1370,6 +1676,39 @@ extension PaginatorSequence where OperationStackInput == DescribeInternetGateway
     }
 }
 extension EC2Client {
+    /// Paginate over `[DescribeIpamPoolAllocationsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[DescribeIpamPoolAllocationsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `DescribeIpamPoolAllocationsOutput`
+    public func describeIpamPoolAllocationsPaginated(input: DescribeIpamPoolAllocationsInput) -> ClientRuntime.PaginatorSequence<DescribeIpamPoolAllocationsInput, DescribeIpamPoolAllocationsOutput> {
+        return ClientRuntime.PaginatorSequence<DescribeIpamPoolAllocationsInput, DescribeIpamPoolAllocationsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.describeIpamPoolAllocations(input:))
+    }
+}
+
+extension DescribeIpamPoolAllocationsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> DescribeIpamPoolAllocationsInput {
+        return DescribeIpamPoolAllocationsInput(
+            dryRun: self.dryRun,
+            filters: self.filters,
+            ipamPoolAllocationIds: self.ipamPoolAllocationIds,
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == DescribeIpamPoolAllocationsInput, OperationStackOutput == DescribeIpamPoolAllocationsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `describeIpamPoolAllocationsPaginated`
+    /// to access the nested member `[EC2ClientTypes.IpamPoolAllocation]`
+    /// - Returns: `[EC2ClientTypes.IpamPoolAllocation]`
+    public func ipamPoolAllocations() async throws -> [EC2ClientTypes.IpamPoolAllocation] {
+        return try await self.asyncCompactMap { item in item.ipamPoolAllocations }
+    }
+}
+extension EC2Client {
     /// Paginate over `[DescribeIpamPoolsOutput]` results.
     ///
     /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
@@ -1400,6 +1739,73 @@ extension PaginatorSequence where OperationStackInput == DescribeIpamPoolsInput,
     /// - Returns: `[EC2ClientTypes.IpamPool]`
     public func ipamPools() async throws -> [EC2ClientTypes.IpamPool] {
         return try await self.asyncCompactMap { item in item.ipamPools }
+    }
+}
+extension EC2Client {
+    /// Paginate over `[DescribeIpamPrefixListResolversOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[DescribeIpamPrefixListResolversInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `DescribeIpamPrefixListResolversOutput`
+    public func describeIpamPrefixListResolversPaginated(input: DescribeIpamPrefixListResolversInput) -> ClientRuntime.PaginatorSequence<DescribeIpamPrefixListResolversInput, DescribeIpamPrefixListResolversOutput> {
+        return ClientRuntime.PaginatorSequence<DescribeIpamPrefixListResolversInput, DescribeIpamPrefixListResolversOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.describeIpamPrefixListResolvers(input:))
+    }
+}
+
+extension DescribeIpamPrefixListResolversInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> DescribeIpamPrefixListResolversInput {
+        return DescribeIpamPrefixListResolversInput(
+            dryRun: self.dryRun,
+            filters: self.filters,
+            ipamPrefixListResolverIds: self.ipamPrefixListResolverIds,
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == DescribeIpamPrefixListResolversInput, OperationStackOutput == DescribeIpamPrefixListResolversOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `describeIpamPrefixListResolversPaginated`
+    /// to access the nested member `[EC2ClientTypes.IpamPrefixListResolver]`
+    /// - Returns: `[EC2ClientTypes.IpamPrefixListResolver]`
+    public func ipamPrefixListResolvers() async throws -> [EC2ClientTypes.IpamPrefixListResolver] {
+        return try await self.asyncCompactMap { item in item.ipamPrefixListResolvers }
+    }
+}
+extension EC2Client {
+    /// Paginate over `[DescribeIpamPrefixListResolverTargetsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[DescribeIpamPrefixListResolverTargetsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `DescribeIpamPrefixListResolverTargetsOutput`
+    public func describeIpamPrefixListResolverTargetsPaginated(input: DescribeIpamPrefixListResolverTargetsInput) -> ClientRuntime.PaginatorSequence<DescribeIpamPrefixListResolverTargetsInput, DescribeIpamPrefixListResolverTargetsOutput> {
+        return ClientRuntime.PaginatorSequence<DescribeIpamPrefixListResolverTargetsInput, DescribeIpamPrefixListResolverTargetsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.describeIpamPrefixListResolverTargets(input:))
+    }
+}
+
+extension DescribeIpamPrefixListResolverTargetsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> DescribeIpamPrefixListResolverTargetsInput {
+        return DescribeIpamPrefixListResolverTargetsInput(
+            dryRun: self.dryRun,
+            filters: self.filters,
+            ipamPrefixListResolverId: self.ipamPrefixListResolverId,
+            ipamPrefixListResolverTargetIds: self.ipamPrefixListResolverTargetIds,
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == DescribeIpamPrefixListResolverTargetsInput, OperationStackOutput == DescribeIpamPrefixListResolverTargetsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `describeIpamPrefixListResolverTargetsPaginated`
+    /// to access the nested member `[EC2ClientTypes.IpamPrefixListResolverTarget]`
+    /// - Returns: `[EC2ClientTypes.IpamPrefixListResolverTarget]`
+    public func ipamPrefixListResolverTargets() async throws -> [EC2ClientTypes.IpamPrefixListResolverTarget] {
+        return try await self.asyncCompactMap { item in item.ipamPrefixListResolverTargets }
     }
 }
 extension EC2Client {
@@ -1586,6 +1992,7 @@ extension DescribeLaunchTemplatesInput: ClientRuntime.PaginateToken {
         return DescribeLaunchTemplatesInput(
             dryRun: self.dryRun,
             filters: self.filters,
+            includeManagedResources: self.includeManagedResources,
             launchTemplateIds: self.launchTemplateIds,
             launchTemplateNames: self.launchTemplateNames,
             maxResults: self.maxResults,
@@ -1620,6 +2027,7 @@ extension DescribeLaunchTemplateVersionsInput: ClientRuntime.PaginateToken {
         return DescribeLaunchTemplateVersionsInput(
             dryRun: self.dryRun,
             filters: self.filters,
+            includeManagedResources: self.includeManagedResources,
             launchTemplateId: self.launchTemplateId,
             launchTemplateName: self.launchTemplateName,
             maxResults: self.maxResults,
@@ -1867,6 +2275,39 @@ extension PaginatorSequence where OperationStackInput == DescribeMacHostsInput, 
     /// - Returns: `[EC2ClientTypes.MacHost]`
     public func macHosts() async throws -> [EC2ClientTypes.MacHost] {
         return try await self.asyncCompactMap { item in item.macHosts }
+    }
+}
+extension EC2Client {
+    /// Paginate over `[DescribeMacModificationTasksOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[DescribeMacModificationTasksInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `DescribeMacModificationTasksOutput`
+    public func describeMacModificationTasksPaginated(input: DescribeMacModificationTasksInput) -> ClientRuntime.PaginatorSequence<DescribeMacModificationTasksInput, DescribeMacModificationTasksOutput> {
+        return ClientRuntime.PaginatorSequence<DescribeMacModificationTasksInput, DescribeMacModificationTasksOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.describeMacModificationTasks(input:))
+    }
+}
+
+extension DescribeMacModificationTasksInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> DescribeMacModificationTasksInput {
+        return DescribeMacModificationTasksInput(
+            dryRun: self.dryRun,
+            filters: self.filters,
+            macModificationTaskIds: self.macModificationTaskIds,
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == DescribeMacModificationTasksInput, OperationStackOutput == DescribeMacModificationTasksOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `describeMacModificationTasksPaginated`
+    /// to access the nested member `[EC2ClientTypes.MacModificationTask]`
+    /// - Returns: `[EC2ClientTypes.MacModificationTask]`
+    public func macModificationTasks() async throws -> [EC2ClientTypes.MacModificationTask] {
+        return try await self.asyncCompactMap { item in item.macModificationTasks }
     }
 }
 extension EC2Client {
@@ -2190,6 +2631,7 @@ extension DescribeNetworkInterfacesInput: ClientRuntime.PaginateToken {
         return DescribeNetworkInterfacesInput(
             dryRun: self.dryRun,
             filters: self.filters,
+            includeManagedResources: self.includeManagedResources,
             maxResults: self.maxResults,
             networkInterfaceIds: self.networkInterfaceIds,
             nextToken: token
@@ -2383,6 +2825,7 @@ extension DescribeReservedInstancesOfferingsInput: ClientRuntime.PaginateToken {
     public func usingPaginationToken(_ token: Swift.String) -> DescribeReservedInstancesOfferingsInput {
         return DescribeReservedInstancesOfferingsInput(
             availabilityZone: self.availabilityZone,
+            availabilityZoneId: self.availabilityZoneId,
             dryRun: self.dryRun,
             filters: self.filters,
             includeMarketplace: self.includeMarketplace,
@@ -2406,6 +2849,105 @@ extension PaginatorSequence where OperationStackInput == DescribeReservedInstanc
     /// - Returns: `[EC2ClientTypes.ReservedInstancesOffering]`
     public func reservedInstancesOfferings() async throws -> [EC2ClientTypes.ReservedInstancesOffering] {
         return try await self.asyncCompactMap { item in item.reservedInstancesOfferings }
+    }
+}
+extension EC2Client {
+    /// Paginate over `[DescribeRouteServerEndpointsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[DescribeRouteServerEndpointsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `DescribeRouteServerEndpointsOutput`
+    public func describeRouteServerEndpointsPaginated(input: DescribeRouteServerEndpointsInput) -> ClientRuntime.PaginatorSequence<DescribeRouteServerEndpointsInput, DescribeRouteServerEndpointsOutput> {
+        return ClientRuntime.PaginatorSequence<DescribeRouteServerEndpointsInput, DescribeRouteServerEndpointsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.describeRouteServerEndpoints(input:))
+    }
+}
+
+extension DescribeRouteServerEndpointsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> DescribeRouteServerEndpointsInput {
+        return DescribeRouteServerEndpointsInput(
+            dryRun: self.dryRun,
+            filters: self.filters,
+            maxResults: self.maxResults,
+            nextToken: token,
+            routeServerEndpointIds: self.routeServerEndpointIds
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == DescribeRouteServerEndpointsInput, OperationStackOutput == DescribeRouteServerEndpointsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `describeRouteServerEndpointsPaginated`
+    /// to access the nested member `[EC2ClientTypes.RouteServerEndpoint]`
+    /// - Returns: `[EC2ClientTypes.RouteServerEndpoint]`
+    public func routeServerEndpoints() async throws -> [EC2ClientTypes.RouteServerEndpoint] {
+        return try await self.asyncCompactMap { item in item.routeServerEndpoints }
+    }
+}
+extension EC2Client {
+    /// Paginate over `[DescribeRouteServerPeersOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[DescribeRouteServerPeersInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `DescribeRouteServerPeersOutput`
+    public func describeRouteServerPeersPaginated(input: DescribeRouteServerPeersInput) -> ClientRuntime.PaginatorSequence<DescribeRouteServerPeersInput, DescribeRouteServerPeersOutput> {
+        return ClientRuntime.PaginatorSequence<DescribeRouteServerPeersInput, DescribeRouteServerPeersOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.describeRouteServerPeers(input:))
+    }
+}
+
+extension DescribeRouteServerPeersInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> DescribeRouteServerPeersInput {
+        return DescribeRouteServerPeersInput(
+            dryRun: self.dryRun,
+            filters: self.filters,
+            maxResults: self.maxResults,
+            nextToken: token,
+            routeServerPeerIds: self.routeServerPeerIds
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == DescribeRouteServerPeersInput, OperationStackOutput == DescribeRouteServerPeersOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `describeRouteServerPeersPaginated`
+    /// to access the nested member `[EC2ClientTypes.RouteServerPeer]`
+    /// - Returns: `[EC2ClientTypes.RouteServerPeer]`
+    public func routeServerPeers() async throws -> [EC2ClientTypes.RouteServerPeer] {
+        return try await self.asyncCompactMap { item in item.routeServerPeers }
+    }
+}
+extension EC2Client {
+    /// Paginate over `[DescribeRouteServersOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[DescribeRouteServersInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `DescribeRouteServersOutput`
+    public func describeRouteServersPaginated(input: DescribeRouteServersInput) -> ClientRuntime.PaginatorSequence<DescribeRouteServersInput, DescribeRouteServersOutput> {
+        return ClientRuntime.PaginatorSequence<DescribeRouteServersInput, DescribeRouteServersOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.describeRouteServers(input:))
+    }
+}
+
+extension DescribeRouteServersInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> DescribeRouteServersInput {
+        return DescribeRouteServersInput(
+            dryRun: self.dryRun,
+            filters: self.filters,
+            maxResults: self.maxResults,
+            nextToken: token,
+            routeServerIds: self.routeServerIds
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == DescribeRouteServersInput, OperationStackOutput == DescribeRouteServersOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `describeRouteServersPaginated`
+    /// to access the nested member `[EC2ClientTypes.RouteServer]`
+    /// - Returns: `[EC2ClientTypes.RouteServer]`
+    public func routeServers() async throws -> [EC2ClientTypes.RouteServer] {
+        return try await self.asyncCompactMap { item in item.routeServers }
     }
 }
 extension EC2Client {
@@ -2509,6 +3051,105 @@ extension PaginatorSequence where OperationStackInput == DescribeScheduledInstan
     /// - Returns: `[EC2ClientTypes.ScheduledInstance]`
     public func scheduledInstanceSet() async throws -> [EC2ClientTypes.ScheduledInstance] {
         return try await self.asyncCompactMap { item in item.scheduledInstanceSet }
+    }
+}
+extension EC2Client {
+    /// Paginate over `[DescribeSecondaryInterfacesOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[DescribeSecondaryInterfacesInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `DescribeSecondaryInterfacesOutput`
+    public func describeSecondaryInterfacesPaginated(input: DescribeSecondaryInterfacesInput) -> ClientRuntime.PaginatorSequence<DescribeSecondaryInterfacesInput, DescribeSecondaryInterfacesOutput> {
+        return ClientRuntime.PaginatorSequence<DescribeSecondaryInterfacesInput, DescribeSecondaryInterfacesOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.describeSecondaryInterfaces(input:))
+    }
+}
+
+extension DescribeSecondaryInterfacesInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> DescribeSecondaryInterfacesInput {
+        return DescribeSecondaryInterfacesInput(
+            dryRun: self.dryRun,
+            filters: self.filters,
+            maxResults: self.maxResults,
+            nextToken: token,
+            secondaryInterfaceIds: self.secondaryInterfaceIds
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == DescribeSecondaryInterfacesInput, OperationStackOutput == DescribeSecondaryInterfacesOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `describeSecondaryInterfacesPaginated`
+    /// to access the nested member `[EC2ClientTypes.SecondaryInterface]`
+    /// - Returns: `[EC2ClientTypes.SecondaryInterface]`
+    public func secondaryInterfaces() async throws -> [EC2ClientTypes.SecondaryInterface] {
+        return try await self.asyncCompactMap { item in item.secondaryInterfaces }
+    }
+}
+extension EC2Client {
+    /// Paginate over `[DescribeSecondaryNetworksOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[DescribeSecondaryNetworksInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `DescribeSecondaryNetworksOutput`
+    public func describeSecondaryNetworksPaginated(input: DescribeSecondaryNetworksInput) -> ClientRuntime.PaginatorSequence<DescribeSecondaryNetworksInput, DescribeSecondaryNetworksOutput> {
+        return ClientRuntime.PaginatorSequence<DescribeSecondaryNetworksInput, DescribeSecondaryNetworksOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.describeSecondaryNetworks(input:))
+    }
+}
+
+extension DescribeSecondaryNetworksInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> DescribeSecondaryNetworksInput {
+        return DescribeSecondaryNetworksInput(
+            dryRun: self.dryRun,
+            filters: self.filters,
+            maxResults: self.maxResults,
+            nextToken: token,
+            secondaryNetworkIds: self.secondaryNetworkIds
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == DescribeSecondaryNetworksInput, OperationStackOutput == DescribeSecondaryNetworksOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `describeSecondaryNetworksPaginated`
+    /// to access the nested member `[EC2ClientTypes.SecondaryNetwork]`
+    /// - Returns: `[EC2ClientTypes.SecondaryNetwork]`
+    public func secondaryNetworks() async throws -> [EC2ClientTypes.SecondaryNetwork] {
+        return try await self.asyncCompactMap { item in item.secondaryNetworks }
+    }
+}
+extension EC2Client {
+    /// Paginate over `[DescribeSecondarySubnetsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[DescribeSecondarySubnetsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `DescribeSecondarySubnetsOutput`
+    public func describeSecondarySubnetsPaginated(input: DescribeSecondarySubnetsInput) -> ClientRuntime.PaginatorSequence<DescribeSecondarySubnetsInput, DescribeSecondarySubnetsOutput> {
+        return ClientRuntime.PaginatorSequence<DescribeSecondarySubnetsInput, DescribeSecondarySubnetsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.describeSecondarySubnets(input:))
+    }
+}
+
+extension DescribeSecondarySubnetsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> DescribeSecondarySubnetsInput {
+        return DescribeSecondarySubnetsInput(
+            dryRun: self.dryRun,
+            filters: self.filters,
+            maxResults: self.maxResults,
+            nextToken: token,
+            secondarySubnetIds: self.secondarySubnetIds
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == DescribeSecondarySubnetsInput, OperationStackOutput == DescribeSecondarySubnetsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `describeSecondarySubnetsPaginated`
+    /// to access the nested member `[EC2ClientTypes.SecondarySubnet]`
+    /// - Returns: `[EC2ClientTypes.SecondarySubnet]`
+    public func secondarySubnets() async throws -> [EC2ClientTypes.SecondarySubnet] {
+        return try await self.asyncCompactMap { item in item.secondarySubnets }
     }
 }
 extension EC2Client {
@@ -2760,6 +3401,7 @@ extension DescribeSpotPriceHistoryInput: ClientRuntime.PaginateToken {
     public func usingPaginationToken(_ token: Swift.String) -> DescribeSpotPriceHistoryInput {
         return DescribeSpotPriceHistoryInput(
             availabilityZone: self.availabilityZone,
+            availabilityZoneId: self.availabilityZoneId,
             dryRun: self.dryRun,
             endTime: self.endTime,
             filters: self.filters,
@@ -3558,6 +4200,7 @@ extension DescribeVolumesInput: ClientRuntime.PaginateToken {
         return DescribeVolumesInput(
             dryRun: self.dryRun,
             filters: self.filters,
+            includeManagedResources: self.includeManagedResources,
             maxResults: self.maxResults,
             nextToken: token,
             volumeIds: self.volumeIds
@@ -3591,6 +4234,7 @@ extension DescribeVolumesModificationsInput: ClientRuntime.PaginateToken {
         return DescribeVolumesModificationsInput(
             dryRun: self.dryRun,
             filters: self.filters,
+            includeManagedResources: self.includeManagedResources,
             maxResults: self.maxResults,
             nextToken: token,
             volumeIds: self.volumeIds
@@ -3624,6 +4268,7 @@ extension DescribeVolumeStatusInput: ClientRuntime.PaginateToken {
         return DescribeVolumeStatusInput(
             dryRun: self.dryRun,
             filters: self.filters,
+            includeManagedResources: self.includeManagedResources,
             maxResults: self.maxResults,
             nextToken: token,
             volumeIds: self.volumeIds
@@ -3900,6 +4545,39 @@ extension PaginatorSequence where OperationStackInput == DescribeVpcsInput, Oper
     }
 }
 extension EC2Client {
+    /// Paginate over `[DescribeVpnConcentratorsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[DescribeVpnConcentratorsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `DescribeVpnConcentratorsOutput`
+    public func describeVpnConcentratorsPaginated(input: DescribeVpnConcentratorsInput) -> ClientRuntime.PaginatorSequence<DescribeVpnConcentratorsInput, DescribeVpnConcentratorsOutput> {
+        return ClientRuntime.PaginatorSequence<DescribeVpnConcentratorsInput, DescribeVpnConcentratorsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.describeVpnConcentrators(input:))
+    }
+}
+
+extension DescribeVpnConcentratorsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> DescribeVpnConcentratorsInput {
+        return DescribeVpnConcentratorsInput(
+            dryRun: self.dryRun,
+            filters: self.filters,
+            maxResults: self.maxResults,
+            nextToken: token,
+            vpnConcentratorIds: self.vpnConcentratorIds
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == DescribeVpnConcentratorsInput, OperationStackOutput == DescribeVpnConcentratorsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `describeVpnConcentratorsPaginated`
+    /// to access the nested member `[EC2ClientTypes.VpnConcentrator]`
+    /// - Returns: `[EC2ClientTypes.VpnConcentrator]`
+    public func vpnConcentrators() async throws -> [EC2ClientTypes.VpnConcentrator] {
+        return try await self.asyncCompactMap { item in item.vpnConcentrators }
+    }
+}
+extension EC2Client {
     /// Paginate over `[GetAssociatedIpv6PoolCidrsOutput]` results.
     ///
     /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
@@ -3966,6 +4644,110 @@ extension PaginatorSequence where OperationStackInput == GetAwsNetworkPerformanc
     }
 }
 extension EC2Client {
+    /// Paginate over `[GetCapacityManagerMetricDataOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[GetCapacityManagerMetricDataInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `GetCapacityManagerMetricDataOutput`
+    public func getCapacityManagerMetricDataPaginated(input: GetCapacityManagerMetricDataInput) -> ClientRuntime.PaginatorSequence<GetCapacityManagerMetricDataInput, GetCapacityManagerMetricDataOutput> {
+        return ClientRuntime.PaginatorSequence<GetCapacityManagerMetricDataInput, GetCapacityManagerMetricDataOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.getCapacityManagerMetricData(input:))
+    }
+}
+
+extension GetCapacityManagerMetricDataInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> GetCapacityManagerMetricDataInput {
+        return GetCapacityManagerMetricDataInput(
+            dryRun: self.dryRun,
+            endTime: self.endTime,
+            filterBy: self.filterBy,
+            groupBy: self.groupBy,
+            maxResults: self.maxResults,
+            metricNames: self.metricNames,
+            nextToken: token,
+            period: self.period,
+            startTime: self.startTime
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == GetCapacityManagerMetricDataInput, OperationStackOutput == GetCapacityManagerMetricDataOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `getCapacityManagerMetricDataPaginated`
+    /// to access the nested member `[EC2ClientTypes.MetricDataResult]`
+    /// - Returns: `[EC2ClientTypes.MetricDataResult]`
+    public func metricDataResults() async throws -> [EC2ClientTypes.MetricDataResult] {
+        return try await self.asyncCompactMap { item in item.metricDataResults }
+    }
+}
+extension EC2Client {
+    /// Paginate over `[GetCapacityManagerMetricDimensionsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[GetCapacityManagerMetricDimensionsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `GetCapacityManagerMetricDimensionsOutput`
+    public func getCapacityManagerMetricDimensionsPaginated(input: GetCapacityManagerMetricDimensionsInput) -> ClientRuntime.PaginatorSequence<GetCapacityManagerMetricDimensionsInput, GetCapacityManagerMetricDimensionsOutput> {
+        return ClientRuntime.PaginatorSequence<GetCapacityManagerMetricDimensionsInput, GetCapacityManagerMetricDimensionsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.getCapacityManagerMetricDimensions(input:))
+    }
+}
+
+extension GetCapacityManagerMetricDimensionsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> GetCapacityManagerMetricDimensionsInput {
+        return GetCapacityManagerMetricDimensionsInput(
+            dryRun: self.dryRun,
+            endTime: self.endTime,
+            filterBy: self.filterBy,
+            groupBy: self.groupBy,
+            maxResults: self.maxResults,
+            metricNames: self.metricNames,
+            nextToken: token,
+            startTime: self.startTime
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == GetCapacityManagerMetricDimensionsInput, OperationStackOutput == GetCapacityManagerMetricDimensionsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `getCapacityManagerMetricDimensionsPaginated`
+    /// to access the nested member `[EC2ClientTypes.CapacityManagerDimension]`
+    /// - Returns: `[EC2ClientTypes.CapacityManagerDimension]`
+    public func metricDimensionResults() async throws -> [EC2ClientTypes.CapacityManagerDimension] {
+        return try await self.asyncCompactMap { item in item.metricDimensionResults }
+    }
+}
+extension EC2Client {
+    /// Paginate over `[GetCapacityManagerMonitoredTagKeysOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[GetCapacityManagerMonitoredTagKeysInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `GetCapacityManagerMonitoredTagKeysOutput`
+    public func getCapacityManagerMonitoredTagKeysPaginated(input: GetCapacityManagerMonitoredTagKeysInput) -> ClientRuntime.PaginatorSequence<GetCapacityManagerMonitoredTagKeysInput, GetCapacityManagerMonitoredTagKeysOutput> {
+        return ClientRuntime.PaginatorSequence<GetCapacityManagerMonitoredTagKeysInput, GetCapacityManagerMonitoredTagKeysOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.getCapacityManagerMonitoredTagKeys(input:))
+    }
+}
+
+extension GetCapacityManagerMonitoredTagKeysInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> GetCapacityManagerMonitoredTagKeysInput {
+        return GetCapacityManagerMonitoredTagKeysInput(
+            dryRun: self.dryRun,
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == GetCapacityManagerMonitoredTagKeysInput, OperationStackOutput == GetCapacityManagerMonitoredTagKeysOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `getCapacityManagerMonitoredTagKeysPaginated`
+    /// to access the nested member `[EC2ClientTypes.CapacityManagerMonitoredTagKey]`
+    /// - Returns: `[EC2ClientTypes.CapacityManagerMonitoredTagKey]`
+    public func capacityManagerTagKeys() async throws -> [EC2ClientTypes.CapacityManagerMonitoredTagKey] {
+        return try await self.asyncCompactMap { item in item.capacityManagerTagKeys }
+    }
+}
+extension EC2Client {
     /// Paginate over `[GetGroupsForCapacityReservationOutput]` results.
     ///
     /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
@@ -4015,6 +4797,7 @@ extension GetInstanceTypesFromInstanceRequirementsInput: ClientRuntime.PaginateT
     public func usingPaginationToken(_ token: Swift.String) -> GetInstanceTypesFromInstanceRequirementsInput {
         return GetInstanceTypesFromInstanceRequirementsInput(
             architectureTypes: self.architectureTypes,
+            context: self.context,
             dryRun: self.dryRun,
             instanceRequirements: self.instanceRequirements,
             maxResults: self.maxResults,
@@ -4203,6 +4986,106 @@ extension PaginatorSequence where OperationStackInput == GetIpamPoolCidrsInput, 
     }
 }
 extension EC2Client {
+    /// Paginate over `[GetIpamPrefixListResolverRulesOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[GetIpamPrefixListResolverRulesInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `GetIpamPrefixListResolverRulesOutput`
+    public func getIpamPrefixListResolverRulesPaginated(input: GetIpamPrefixListResolverRulesInput) -> ClientRuntime.PaginatorSequence<GetIpamPrefixListResolverRulesInput, GetIpamPrefixListResolverRulesOutput> {
+        return ClientRuntime.PaginatorSequence<GetIpamPrefixListResolverRulesInput, GetIpamPrefixListResolverRulesOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.getIpamPrefixListResolverRules(input:))
+    }
+}
+
+extension GetIpamPrefixListResolverRulesInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> GetIpamPrefixListResolverRulesInput {
+        return GetIpamPrefixListResolverRulesInput(
+            dryRun: self.dryRun,
+            filters: self.filters,
+            ipamPrefixListResolverId: self.ipamPrefixListResolverId,
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == GetIpamPrefixListResolverRulesInput, OperationStackOutput == GetIpamPrefixListResolverRulesOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `getIpamPrefixListResolverRulesPaginated`
+    /// to access the nested member `[EC2ClientTypes.IpamPrefixListResolverRule]`
+    /// - Returns: `[EC2ClientTypes.IpamPrefixListResolverRule]`
+    public func rules() async throws -> [EC2ClientTypes.IpamPrefixListResolverRule] {
+        return try await self.asyncCompactMap { item in item.rules }
+    }
+}
+extension EC2Client {
+    /// Paginate over `[GetIpamPrefixListResolverVersionEntriesOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[GetIpamPrefixListResolverVersionEntriesInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `GetIpamPrefixListResolverVersionEntriesOutput`
+    public func getIpamPrefixListResolverVersionEntriesPaginated(input: GetIpamPrefixListResolverVersionEntriesInput) -> ClientRuntime.PaginatorSequence<GetIpamPrefixListResolverVersionEntriesInput, GetIpamPrefixListResolverVersionEntriesOutput> {
+        return ClientRuntime.PaginatorSequence<GetIpamPrefixListResolverVersionEntriesInput, GetIpamPrefixListResolverVersionEntriesOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.getIpamPrefixListResolverVersionEntries(input:))
+    }
+}
+
+extension GetIpamPrefixListResolverVersionEntriesInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> GetIpamPrefixListResolverVersionEntriesInput {
+        return GetIpamPrefixListResolverVersionEntriesInput(
+            dryRun: self.dryRun,
+            ipamPrefixListResolverId: self.ipamPrefixListResolverId,
+            ipamPrefixListResolverVersion: self.ipamPrefixListResolverVersion,
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == GetIpamPrefixListResolverVersionEntriesInput, OperationStackOutput == GetIpamPrefixListResolverVersionEntriesOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `getIpamPrefixListResolverVersionEntriesPaginated`
+    /// to access the nested member `[EC2ClientTypes.IpamPrefixListResolverVersionEntry]`
+    /// - Returns: `[EC2ClientTypes.IpamPrefixListResolverVersionEntry]`
+    public func entries() async throws -> [EC2ClientTypes.IpamPrefixListResolverVersionEntry] {
+        return try await self.asyncCompactMap { item in item.entries }
+    }
+}
+extension EC2Client {
+    /// Paginate over `[GetIpamPrefixListResolverVersionsOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[GetIpamPrefixListResolverVersionsInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `GetIpamPrefixListResolverVersionsOutput`
+    public func getIpamPrefixListResolverVersionsPaginated(input: GetIpamPrefixListResolverVersionsInput) -> ClientRuntime.PaginatorSequence<GetIpamPrefixListResolverVersionsInput, GetIpamPrefixListResolverVersionsOutput> {
+        return ClientRuntime.PaginatorSequence<GetIpamPrefixListResolverVersionsInput, GetIpamPrefixListResolverVersionsOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.getIpamPrefixListResolverVersions(input:))
+    }
+}
+
+extension GetIpamPrefixListResolverVersionsInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> GetIpamPrefixListResolverVersionsInput {
+        return GetIpamPrefixListResolverVersionsInput(
+            dryRun: self.dryRun,
+            filters: self.filters,
+            ipamPrefixListResolverId: self.ipamPrefixListResolverId,
+            ipamPrefixListResolverVersions: self.ipamPrefixListResolverVersions,
+            maxResults: self.maxResults,
+            nextToken: token
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == GetIpamPrefixListResolverVersionsInput, OperationStackOutput == GetIpamPrefixListResolverVersionsOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `getIpamPrefixListResolverVersionsPaginated`
+    /// to access the nested member `[EC2ClientTypes.IpamPrefixListResolverVersion]`
+    /// - Returns: `[EC2ClientTypes.IpamPrefixListResolverVersion]`
+    public func ipamPrefixListResolverVersions() async throws -> [EC2ClientTypes.IpamPrefixListResolverVersion] {
+        return try await self.asyncCompactMap { item in item.ipamPrefixListResolverVersions }
+    }
+}
+extension EC2Client {
     /// Paginate over `[GetIpamResourceCidrsOutput]` results.
     ///
     /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
@@ -4388,6 +5271,7 @@ extension GetSpotPlacementScoresInput: ClientRuntime.PaginateToken {
     public func usingPaginationToken(_ token: Swift.String) -> GetSpotPlacementScoresInput {
         return GetSpotPlacementScoresInput(
             dryRun: self.dryRun,
+            includeLocalZones: self.includeLocalZones,
             instanceRequirementsWithMetadata: self.instanceRequirementsWithMetadata,
             instanceTypes: self.instanceTypes,
             maxResults: self.maxResults,
@@ -4504,6 +5388,39 @@ extension PaginatorSequence where OperationStackInput == GetTransitGatewayPolicy
     /// - Returns: `[EC2ClientTypes.TransitGatewayPolicyTableAssociation]`
     public func associations() async throws -> [EC2ClientTypes.TransitGatewayPolicyTableAssociation] {
         return try await self.asyncCompactMap { item in item.associations }
+    }
+}
+extension EC2Client {
+    /// Paginate over `[GetTransitGatewayPolicyTableEntriesOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[GetTransitGatewayPolicyTableEntriesInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `GetTransitGatewayPolicyTableEntriesOutput`
+    public func getTransitGatewayPolicyTableEntriesPaginated(input: GetTransitGatewayPolicyTableEntriesInput) -> ClientRuntime.PaginatorSequence<GetTransitGatewayPolicyTableEntriesInput, GetTransitGatewayPolicyTableEntriesOutput> {
+        return ClientRuntime.PaginatorSequence<GetTransitGatewayPolicyTableEntriesInput, GetTransitGatewayPolicyTableEntriesOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.getTransitGatewayPolicyTableEntries(input:))
+    }
+}
+
+extension GetTransitGatewayPolicyTableEntriesInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> GetTransitGatewayPolicyTableEntriesInput {
+        return GetTransitGatewayPolicyTableEntriesInput(
+            dryRun: self.dryRun,
+            filters: self.filters,
+            maxResults: self.maxResults,
+            nextToken: token,
+            transitGatewayPolicyTableId: self.transitGatewayPolicyTableId
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == GetTransitGatewayPolicyTableEntriesInput, OperationStackOutput == GetTransitGatewayPolicyTableEntriesOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `getTransitGatewayPolicyTableEntriesPaginated`
+    /// to access the nested member `[EC2ClientTypes.TransitGatewayPolicyTableEntry]`
+    /// - Returns: `[EC2ClientTypes.TransitGatewayPolicyTableEntry]`
+    public func transitGatewayPolicyTableEntries() async throws -> [EC2ClientTypes.TransitGatewayPolicyTableEntry] {
+        return try await self.asyncCompactMap { item in item.transitGatewayPolicyTableEntries }
     }
 }
 extension EC2Client {
@@ -4764,5 +5681,38 @@ extension PaginatorSequence where OperationStackInput == SearchTransitGatewayMul
     /// - Returns: `[EC2ClientTypes.TransitGatewayMulticastGroup]`
     public func multicastGroups() async throws -> [EC2ClientTypes.TransitGatewayMulticastGroup] {
         return try await self.asyncCompactMap { item in item.multicastGroups }
+    }
+}
+extension EC2Client {
+    /// Paginate over `[SearchTransitGatewayRoutesOutput]` results.
+    ///
+    /// When this operation is called, an `AsyncSequence` is created. AsyncSequences are lazy so no service
+    /// calls are made until the sequence is iterated over. This also means there is no guarantee that the request is valid
+    /// until then. If there are errors in your request, you will see the failures only after you start iterating.
+    /// - Parameters:
+    ///     - input: A `[SearchTransitGatewayRoutesInput]` to start pagination
+    /// - Returns: An `AsyncSequence` that can iterate over `SearchTransitGatewayRoutesOutput`
+    public func searchTransitGatewayRoutesPaginated(input: SearchTransitGatewayRoutesInput) -> ClientRuntime.PaginatorSequence<SearchTransitGatewayRoutesInput, SearchTransitGatewayRoutesOutput> {
+        return ClientRuntime.PaginatorSequence<SearchTransitGatewayRoutesInput, SearchTransitGatewayRoutesOutput>(input: input, inputKey: \.nextToken, outputKey: \.nextToken, paginationFunction: self.searchTransitGatewayRoutes(input:))
+    }
+}
+
+extension SearchTransitGatewayRoutesInput: ClientRuntime.PaginateToken {
+    public func usingPaginationToken(_ token: Swift.String) -> SearchTransitGatewayRoutesInput {
+        return SearchTransitGatewayRoutesInput(
+            dryRun: self.dryRun,
+            filters: self.filters,
+            maxResults: self.maxResults,
+            nextToken: token,
+            transitGatewayRouteTableId: self.transitGatewayRouteTableId
+        )}
+}
+
+extension PaginatorSequence where OperationStackInput == SearchTransitGatewayRoutesInput, OperationStackOutput == SearchTransitGatewayRoutesOutput {
+    /// This paginator transforms the `AsyncSequence` returned by `searchTransitGatewayRoutesPaginated`
+    /// to access the nested member `[EC2ClientTypes.TransitGatewayRoute]`
+    /// - Returns: `[EC2ClientTypes.TransitGatewayRoute]`
+    public func routes() async throws -> [EC2ClientTypes.TransitGatewayRoute] {
+        return try await self.asyncCompactMap { item in item.routes }
     }
 }

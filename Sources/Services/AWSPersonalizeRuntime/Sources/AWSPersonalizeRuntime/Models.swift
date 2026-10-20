@@ -21,8 +21,8 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 
 extension PersonalizeRuntimeClientTypes {
 
@@ -36,8 +36,7 @@ extension PersonalizeRuntimeClientTypes {
         public init(
             actionId: Swift.String? = nil,
             score: Swift.Double? = nil
-        )
-        {
+        ) {
             self.actionId = actionId
             self.score = score
         }
@@ -45,9 +44,9 @@ extension PersonalizeRuntimeClientTypes {
 }
 
 /// Provide a valid value for the field or parameter.
-public struct InvalidInputException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidInputException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -56,22 +55,21 @@ public struct InvalidInputException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The specified resource does not exist.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -80,14 +78,13 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -110,8 +107,7 @@ public struct GetActionRecommendationsInput: Swift.Sendable {
         filterValues: [Swift.String: Swift.String]? = nil,
         numResults: Swift.Int? = 0,
         userId: Swift.String? = nil
-    )
-    {
+    ) {
         self.campaignArn = campaignArn
         self.filterArn = filterArn
         self.filterValues = filterValues
@@ -134,8 +130,7 @@ public struct GetActionRecommendationsOutput: Swift.Sendable {
     public init(
         actionList: [PersonalizeRuntimeClientTypes.PredictedAction]? = nil,
         recommendationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.actionList = actionList
         self.recommendationId = recommendationId
     }
@@ -168,8 +163,7 @@ public struct GetPersonalizedRankingInput: Swift.Sendable {
         inputList: [Swift.String]? = nil,
         metadataColumns: [Swift.String: [Swift.String]]? = nil,
         userId: Swift.String? = nil
-    )
-    {
+    ) {
         self.campaignArn = campaignArn
         self.context = context
         self.filterArn = filterArn
@@ -212,8 +206,7 @@ extension PersonalizeRuntimeClientTypes {
             promotionName: Swift.String? = nil,
             reason: [Swift.String]? = nil,
             score: Swift.Double? = nil
-        )
-        {
+        ) {
             self.itemId = itemId
             self.metadata = metadata
             self.promotionName = promotionName
@@ -237,8 +230,7 @@ public struct GetPersonalizedRankingOutput: Swift.Sendable {
     public init(
         personalizedRanking: [PersonalizeRuntimeClientTypes.PredictedItem]? = nil,
         recommendationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.personalizedRanking = personalizedRanking
         self.recommendationId = recommendationId
     }
@@ -262,8 +254,7 @@ extension PersonalizeRuntimeClientTypes {
             filterValues: [Swift.String: Swift.String]? = nil,
             name: Swift.String? = nil,
             percentPromotedItems: Swift.Int? = nil
-        )
-        {
+        ) {
             self.filterArn = filterArn
             self.filterValues = filterValues
             self.name = name
@@ -310,8 +301,7 @@ public struct GetRecommendationsInput: Swift.Sendable {
         promotions: [PersonalizeRuntimeClientTypes.Promotion]? = nil,
         recommenderArn: Swift.String? = nil,
         userId: Swift.String? = nil
-    )
-    {
+    ) {
         self.campaignArn = campaignArn
         self.context = context
         self.filterArn = filterArn
@@ -339,8 +329,7 @@ public struct GetRecommendationsOutput: Swift.Sendable {
     public init(
         itemList: [PersonalizeRuntimeClientTypes.PredictedItem]? = nil,
         recommendationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.itemList = itemList
         self.recommendationId = recommendationId
     }
@@ -454,7 +443,7 @@ enum GetActionRecommendationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInputException": return try InvalidInputException.makeError(baseError: baseError)
@@ -469,7 +458,7 @@ enum GetPersonalizedRankingOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInputException": return try InvalidInputException.makeError(baseError: baseError)
@@ -484,7 +473,7 @@ enum GetRecommendationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInputException": return try InvalidInputException.makeError(baseError: baseError)
@@ -494,11 +483,11 @@ enum GetRecommendationsOutputError {
     }
 }
 
-extension ResourceNotFoundException {
+extension InvalidInputException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidInputException {
         let reader = baseError.errorBodyReader
-        var value = ResourceNotFoundException()
+        var value = InvalidInputException()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -507,11 +496,11 @@ extension ResourceNotFoundException {
     }
 }
 
-extension InvalidInputException {
+extension ResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidInputException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
-        var value = InvalidInputException()
+        var value = ResourceNotFoundException()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID

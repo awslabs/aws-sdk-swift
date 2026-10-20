@@ -23,10 +23,11 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.ReadingClosureBox
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.WritingClosureBox
+@_spi(SmithyTimestamps) import struct SmithyTimestamps.TimestampFormatter
 
 extension XRayClientTypes {
 
@@ -43,8 +44,7 @@ extension XRayClientTypes {
             name: Swift.String? = nil,
             names: [Swift.String]? = nil,
             type: Swift.String? = nil
-        )
-        {
+        ) {
             self.name = name
             self.names = names
             self.type = type
@@ -84,8 +84,7 @@ extension XRayClientTypes {
             name: Swift.String? = nil,
             names: [Swift.String]? = nil,
             type: Swift.String? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.name = name
             self.names = names
@@ -106,8 +105,7 @@ extension XRayClientTypes {
         public init(
             annotationValue: XRayClientTypes.AnnotationValue? = nil,
             serviceIds: [XRayClientTypes.ServiceId]? = nil
-        )
-        {
+        ) {
             self.annotationValue = annotationValue
             self.serviceIds = serviceIds
         }
@@ -123,8 +121,7 @@ extension XRayClientTypes {
 
         public init(
             serviceId: XRayClientTypes.ServiceId? = nil
-        )
-        {
+        ) {
             self.serviceId = serviceId
         }
     }
@@ -139,17 +136,16 @@ extension XRayClientTypes {
 
         public init(
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.name = name
         }
     }
 }
 
 /// The request is missing required parameters or has invalid parameters.
-public struct InvalidRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -158,22 +154,21 @@ public struct InvalidRequestException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The request exceeds the maximum number of requests per second.
-public struct ThrottledException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottledException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -182,14 +177,13 @@ public struct ThrottledException: ClientRuntime.ModeledError, AWSClientRuntime.A
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -204,8 +198,7 @@ public struct BatchGetTracesInput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         traceIds: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.traceIds = traceIds
     }
@@ -213,7 +206,7 @@ public struct BatchGetTracesInput: Swift.Sendable {
 
 extension XRayClientTypes {
 
-    /// A segment from a trace that has been ingested by the X-Ray service. The segment can be compiled from documents uploaded with [PutTraceSegments](https://docs.aws.amazon.com/xray/latest/api/API_PutTraceSegments.html), or an inferred segment for a downstream service, generated from a subsegment sent by the service that called it. For the full segment document schema, see [Amazon Web Services X-Ray Segment Documents](https://docs.aws.amazon.com/xray/latest/devguide/xray-api-segmentdocuments.html) in the Amazon Web Services X-Ray Developer Guide.
+    /// A segment from a trace that has been ingested by the X-Ray service. The segment can be compiled from documents uploaded with [PutTraceSegments](https://docs.aws.amazon.com/xray/latest/api/API_PutTraceSegments.html), or an inferred segment for a downstream service, generated from a subsegment sent by the service that called it. For the full segment document schema, see [Amazon Web Services X-Ray segment documents](https://docs.aws.amazon.com/xray/latest/devguide/aws-xray-interface-api.html#xray-api-segmentdocuments) in the Amazon Web Services X-Ray Developer Guide.
     public struct Segment: Swift.Sendable {
         /// The segment document.
         public var document: Swift.String?
@@ -223,8 +216,7 @@ extension XRayClientTypes {
         public init(
             document: Swift.String? = nil,
             id: Swift.String? = nil
-        )
-        {
+        ) {
             self.document = document
             self.id = id
         }
@@ -235,7 +227,7 @@ extension XRayClientTypes {
 
     /// A collection of segment documents with matching trace IDs.
     public struct Trace: Swift.Sendable {
-        /// The length of time in seconds between the start time of the root segment and the end time of the last segment that completed.
+        /// The length of time in seconds between the start time of the earliest segment that started and the end time of the last segment that completed.
         public var duration: Swift.Double?
         /// The unique identifier for the request that generated the trace's segments and subsegments.
         public var id: Swift.String?
@@ -249,8 +241,7 @@ extension XRayClientTypes {
             id: Swift.String? = nil,
             limitExceeded: Swift.Bool? = nil,
             segments: [XRayClientTypes.Segment]? = nil
-        )
-        {
+        ) {
             self.duration = duration
             self.id = id
             self.limitExceeded = limitExceeded
@@ -271,12 +262,54 @@ public struct BatchGetTracesOutput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         traces: [XRayClientTypes.Trace]? = nil,
         unprocessedTraceIds: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.traces = traces
         self.unprocessedTraceIds = unprocessedTraceIds
     }
+}
+
+/// The resource was not found. Verify that the name or Amazon Resource Name (ARN) of the resource is correct.
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+        public internal(set) var resourceName: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ResourceNotFoundException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil,
+        resourceName: Swift.String? = nil
+    ) {
+        self.properties.message = message
+        self.properties.resourceName = resourceName
+    }
+}
+
+public struct CancelTraceRetrievalInput: Swift.Sendable {
+    /// Retrieval token.
+    /// This member is required.
+    public var retrievalToken: Swift.String?
+
+    public init(
+        retrievalToken: Swift.String? = nil
+    ) {
+        self.retrievalToken = retrievalToken
+    }
+}
+
+public struct CancelTraceRetrievalOutput: Swift.Sendable {
+
+    public init() { }
 }
 
 extension XRayClientTypes {
@@ -291,8 +324,7 @@ extension XRayClientTypes {
         public init(
             insightsEnabled: Swift.Bool? = nil,
             notificationsEnabled: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.insightsEnabled = insightsEnabled
             self.notificationsEnabled = notificationsEnabled
         }
@@ -319,8 +351,7 @@ extension XRayClientTypes {
         public init(
             key: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.key = key
             self.value = value
         }
@@ -359,8 +390,7 @@ public struct CreateGroupInput: Swift.Sendable {
         groupName: Swift.String? = nil,
         insightsConfiguration: XRayClientTypes.InsightsConfiguration? = nil,
         tags: [XRayClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.filterExpression = filterExpression
         self.groupName = groupName
         self.insightsConfiguration = insightsConfiguration
@@ -390,8 +420,7 @@ extension XRayClientTypes {
             groupARN: Swift.String? = nil,
             groupName: Swift.String? = nil,
             insightsConfiguration: XRayClientTypes.InsightsConfiguration? = nil
-        )
-        {
+        ) {
             self.filterExpression = filterExpression
             self.groupARN = groupARN
             self.groupName = groupName
@@ -406,16 +435,15 @@ public struct CreateGroupOutput: Swift.Sendable {
 
     public init(
         group: XRayClientTypes.Group? = nil
-    )
-    {
+    ) {
         self.group = group
     }
 }
 
 /// You have reached the maximum number of sampling rules.
-public struct RuleLimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct RuleLimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -424,15 +452,35 @@ public struct RuleLimitExceededException: ClientRuntime.ModeledError, AWSClientR
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
+    }
+}
+
+extension XRayClientTypes {
+
+    /// Enable temporary sampling rate increases when you detect anomalies to improve visibility.
+    public struct SamplingRateBoost: Swift.Sendable {
+        /// Sets the time window (in minutes) in which only one sampling rate boost can be triggered. After a boost occurs, no further boosts are allowed until the next window.
+        /// This member is required.
+        public var cooldownWindowMinutes: Swift.Int
+        /// Defines max temporary sampling rate to apply when a boost is triggered. Calculated boost rate by X-Ray will be less than or equal to this max rate.
+        /// This member is required.
+        public var maxRate: Swift.Double
+
+        public init(
+            cooldownWindowMinutes: Swift.Int = 0,
+            maxRate: Swift.Double = 0.0
+        ) {
+            self.cooldownWindowMinutes = cooldownWindowMinutes
+            self.maxRate = maxRate
+        }
     }
 }
 
@@ -464,6 +512,8 @@ extension XRayClientTypes {
         public var ruleARN: Swift.String?
         /// The name of the sampling rule. Specify a rule by either name or ARN, but not both.
         public var ruleName: Swift.String?
+        /// Specifies the multiplier applied to the base sampling rate. This boost allows you to temporarily increase sampling without changing the rule's configuration.
+        public var samplingRateBoost: XRayClientTypes.SamplingRateBoost?
         /// Matches the name that the service uses to identify itself in segments.
         /// This member is required.
         public var serviceName: Swift.String?
@@ -487,12 +537,12 @@ extension XRayClientTypes {
             resourceARN: Swift.String? = nil,
             ruleARN: Swift.String? = nil,
             ruleName: Swift.String? = nil,
+            samplingRateBoost: XRayClientTypes.SamplingRateBoost? = nil,
             serviceName: Swift.String? = nil,
             serviceType: Swift.String? = nil,
             urlPath: Swift.String? = nil,
             version: Swift.Int? = nil
-        )
-        {
+        ) {
             self.attributes = attributes
             self.fixedRate = fixedRate
             self.host = host
@@ -502,6 +552,7 @@ extension XRayClientTypes {
             self.resourceARN = resourceARN
             self.ruleARN = ruleARN
             self.ruleName = ruleName
+            self.samplingRateBoost = samplingRateBoost
             self.serviceName = serviceName
             self.serviceType = serviceType
             self.urlPath = urlPath
@@ -532,8 +583,7 @@ public struct CreateSamplingRuleInput: Swift.Sendable {
     public init(
         samplingRule: XRayClientTypes.SamplingRule? = nil,
         tags: [XRayClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.samplingRule = samplingRule
         self.tags = tags
     }
@@ -554,8 +604,7 @@ extension XRayClientTypes {
             createdAt: Foundation.Date? = nil,
             modifiedAt: Foundation.Date? = nil,
             samplingRule: XRayClientTypes.SamplingRule? = nil
-        )
-        {
+        ) {
             self.createdAt = createdAt
             self.modifiedAt = modifiedAt
             self.samplingRule = samplingRule
@@ -569,8 +618,7 @@ public struct CreateSamplingRuleOutput: Swift.Sendable {
 
     public init(
         samplingRuleRecord: XRayClientTypes.SamplingRuleRecord? = nil
-    )
-    {
+    ) {
         self.samplingRuleRecord = samplingRuleRecord
     }
 }
@@ -584,8 +632,7 @@ public struct DeleteGroupInput: Swift.Sendable {
     public init(
         groupARN: Swift.String? = nil,
         groupName: Swift.String? = nil
-    )
-    {
+    ) {
         self.groupARN = groupARN
         self.groupName = groupName
     }
@@ -597,9 +644,9 @@ public struct DeleteGroupOutput: Swift.Sendable {
 }
 
 /// A policy revision id was provided which does not match the latest policy revision. This exception is also if a policy revision id of 0 is provided via PutResourcePolicy and a policy with the same name already exists.
-public struct InvalidPolicyRevisionIdException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidPolicyRevisionIdException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -608,14 +655,13 @@ public struct InvalidPolicyRevisionIdException: ClientRuntime.ModeledError, AWSC
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -630,8 +676,7 @@ public struct DeleteResourcePolicyInput: Swift.Sendable {
     public init(
         policyName: Swift.String? = nil,
         policyRevisionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.policyName = policyName
         self.policyRevisionId = policyRevisionId
     }
@@ -651,8 +696,7 @@ public struct DeleteSamplingRuleInput: Swift.Sendable {
     public init(
         ruleARN: Swift.String? = nil,
         ruleName: Swift.String? = nil
-    )
-    {
+    ) {
         self.ruleARN = ruleARN
         self.ruleName = ruleName
     }
@@ -664,8 +708,7 @@ public struct DeleteSamplingRuleOutput: Swift.Sendable {
 
     public init(
         samplingRuleRecord: XRayClientTypes.SamplingRuleRecord? = nil
-    )
-    {
+    ) {
         self.samplingRuleRecord = samplingRuleRecord
     }
 }
@@ -748,8 +791,7 @@ extension XRayClientTypes {
             keyId: Swift.String? = nil,
             status: XRayClientTypes.EncryptionStatus? = nil,
             type: XRayClientTypes.EncryptionType? = nil
-        )
-        {
+        ) {
             self.keyId = keyId
             self.status = status
             self.type = type
@@ -763,8 +805,7 @@ public struct GetEncryptionConfigOutput: Swift.Sendable {
 
     public init(
         encryptionConfig: XRayClientTypes.EncryptionConfig? = nil
-    )
-    {
+    ) {
         self.encryptionConfig = encryptionConfig
     }
 }
@@ -778,8 +819,7 @@ public struct GetGroupInput: Swift.Sendable {
     public init(
         groupARN: Swift.String? = nil,
         groupName: Swift.String? = nil
-    )
-    {
+    ) {
         self.groupARN = groupARN
         self.groupName = groupName
     }
@@ -791,8 +831,7 @@ public struct GetGroupOutput: Swift.Sendable {
 
     public init(
         group: XRayClientTypes.Group? = nil
-    )
-    {
+    ) {
         self.group = group
     }
 }
@@ -803,8 +842,7 @@ public struct GetGroupsInput: Swift.Sendable {
 
     public init(
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
     }
 }
@@ -831,8 +869,7 @@ extension XRayClientTypes {
             groupARN: Swift.String? = nil,
             groupName: Swift.String? = nil,
             insightsConfiguration: XRayClientTypes.InsightsConfiguration? = nil
-        )
-        {
+        ) {
             self.filterExpression = filterExpression
             self.groupARN = groupARN
             self.groupName = groupName
@@ -850,9 +887,87 @@ public struct GetGroupsOutput: Swift.Sendable {
     public init(
         groups: [XRayClientTypes.GroupSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.groups = groups
+        self.nextToken = nextToken
+    }
+}
+
+public struct GetIndexingRulesInput: Swift.Sendable {
+    /// Specify the pagination token returned by a previous request to retrieve the next page of indexes.
+    public var nextToken: Swift.String?
+
+    public init(
+        nextToken: Swift.String? = nil
+    ) {
+        self.nextToken = nextToken
+    }
+}
+
+extension XRayClientTypes {
+
+    /// The indexing rule configuration for probabilistic sampling.
+    public struct ProbabilisticRuleValue: Swift.Sendable {
+        /// Applied sampling percentage of traceIds.
+        public var actualSamplingPercentage: Swift.Double?
+        /// Configured sampling percentage of traceIds. Note that sampling can be subject to limits to ensure completeness of data.
+        /// This member is required.
+        public var desiredSamplingPercentage: Swift.Double?
+
+        public init(
+            actualSamplingPercentage: Swift.Double? = nil,
+            desiredSamplingPercentage: Swift.Double? = nil
+        ) {
+            self.actualSamplingPercentage = actualSamplingPercentage
+            self.desiredSamplingPercentage = desiredSamplingPercentage
+        }
+    }
+}
+
+extension XRayClientTypes {
+
+    /// The indexing rule configuration.
+    public enum IndexingRuleValue: Swift.Sendable {
+        /// Indexing rule configuration that is used to probabilistically sample traceIds.
+        case probabilistic(XRayClientTypes.ProbabilisticRuleValue)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension XRayClientTypes {
+
+    /// Rule used to determine the server-side sampling rate for spans ingested through the CloudWatchLogs destination and indexed by X-Ray.
+    public struct IndexingRule: Swift.Sendable {
+        /// Displays when the rule was last modified, in Unix time seconds.
+        public var modifiedAt: Foundation.Date?
+        /// The name of the indexing rule.
+        public var name: Swift.String?
+        /// The indexing rule.
+        public var rule: XRayClientTypes.IndexingRuleValue?
+
+        public init(
+            modifiedAt: Foundation.Date? = nil,
+            name: Swift.String? = nil,
+            rule: XRayClientTypes.IndexingRuleValue? = nil
+        ) {
+            self.modifiedAt = modifiedAt
+            self.name = name
+            self.rule = rule
+        }
+    }
+}
+
+public struct GetIndexingRulesOutput: Swift.Sendable {
+    /// Retrieves all indexing rules.
+    public var indexingRules: [XRayClientTypes.IndexingRule]?
+    /// Specify the pagination token returned by a previous request to retrieve the next page of indexes.
+    public var nextToken: Swift.String?
+
+    public init(
+        indexingRules: [XRayClientTypes.IndexingRule]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.indexingRules = indexingRules
         self.nextToken = nextToken
     }
 }
@@ -864,8 +979,7 @@ public struct GetInsightInput: Swift.Sendable {
 
     public init(
         insightId: Swift.String? = nil
-    )
-    {
+    ) {
         self.insightId = insightId
     }
 }
@@ -911,8 +1025,7 @@ extension XRayClientTypes {
             faultCount: Swift.Int? = nil,
             okCount: Swift.Int? = nil,
             totalCount: Swift.Int? = nil
-        )
-        {
+        ) {
             self.faultCount = faultCount
             self.okCount = okCount
             self.totalCount = totalCount
@@ -991,8 +1104,7 @@ extension XRayClientTypes {
             state: XRayClientTypes.InsightState? = nil,
             summary: Swift.String? = nil,
             topAnomalousServices: [XRayClientTypes.AnomalousService]? = nil
-        )
-        {
+        ) {
             self.categories = categories
             self.clientRequestImpactStatistics = clientRequestImpactStatistics
             self.endTime = endTime
@@ -1015,8 +1127,7 @@ public struct GetInsightOutput: Swift.Sendable {
 
     public init(
         insight: XRayClientTypes.Insight? = nil
-    )
-    {
+    ) {
         self.insight = insight
     }
 }
@@ -1034,8 +1145,7 @@ public struct GetInsightEventsInput: Swift.Sendable {
         insightId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.insightId = insightId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -1063,8 +1173,7 @@ extension XRayClientTypes {
             rootCauseServiceRequestImpactStatistics: XRayClientTypes.RequestImpactStatistics? = nil,
             summary: Swift.String? = nil,
             topAnomalousServices: [XRayClientTypes.AnomalousService]? = nil
-        )
-        {
+        ) {
             self.clientRequestImpactStatistics = clientRequestImpactStatistics
             self.eventTime = eventTime
             self.rootCauseServiceRequestImpactStatistics = rootCauseServiceRequestImpactStatistics
@@ -1083,8 +1192,7 @@ public struct GetInsightEventsOutput: Swift.Sendable {
     public init(
         insightEvents: [XRayClientTypes.InsightEvent]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.insightEvents = insightEvents
         self.nextToken = nextToken
     }
@@ -1108,8 +1216,7 @@ public struct GetInsightImpactGraphInput: Swift.Sendable {
         insightId: Swift.String? = nil,
         nextToken: Swift.String? = nil,
         startTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.endTime = endTime
         self.insightId = insightId
         self.nextToken = nextToken
@@ -1126,8 +1233,7 @@ extension XRayClientTypes {
 
         public init(
             referenceId: Swift.Int? = nil
-        )
-        {
+        ) {
             self.referenceId = referenceId
         }
     }
@@ -1165,8 +1271,7 @@ extension XRayClientTypes {
             names: [Swift.String]? = nil,
             referenceId: Swift.Int? = nil,
             type: Swift.String? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.edges = edges
             self.name = name
@@ -1201,8 +1306,7 @@ public struct GetInsightImpactGraphOutput: Swift.Sendable {
         serviceGraphStartTime: Foundation.Date? = nil,
         services: [XRayClientTypes.InsightImpactGraphService]? = nil,
         startTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.endTime = endTime
         self.insightId = insightId
         self.nextToken = nextToken
@@ -1239,8 +1343,7 @@ public struct GetInsightSummariesInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         startTime: Foundation.Date? = nil,
         states: [XRayClientTypes.InsightState]? = nil
-    )
-    {
+    ) {
         self.endTime = endTime
         self.groupARN = groupARN
         self.groupName = groupName
@@ -1296,8 +1399,7 @@ extension XRayClientTypes {
             state: XRayClientTypes.InsightState? = nil,
             summary: Swift.String? = nil,
             topAnomalousServices: [XRayClientTypes.AnomalousService]? = nil
-        )
-        {
+        ) {
             self.categories = categories
             self.clientRequestImpactStatistics = clientRequestImpactStatistics
             self.endTime = endTime
@@ -1324,258 +1426,89 @@ public struct GetInsightSummariesOutput: Swift.Sendable {
     public init(
         insightSummaries: [XRayClientTypes.InsightSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.insightSummaries = insightSummaries
         self.nextToken = nextToken
     }
 }
 
-public struct GetSamplingRulesInput: Swift.Sendable {
-    /// Pagination token.
+public struct GetRetrievedTracesGraphInput: Swift.Sendable {
+    /// Specify the pagination token returned by a previous request to retrieve the next page of indexes.
     public var nextToken: Swift.String?
-
-    public init(
-        nextToken: Swift.String? = nil
-    )
-    {
-        self.nextToken = nextToken
-    }
-}
-
-public struct GetSamplingRulesOutput: Swift.Sendable {
-    /// Pagination token.
-    public var nextToken: Swift.String?
-    /// Rule definitions and metadata.
-    public var samplingRuleRecords: [XRayClientTypes.SamplingRuleRecord]?
+    /// Retrieval token.
+    /// This member is required.
+    public var retrievalToken: Swift.String?
 
     public init(
         nextToken: Swift.String? = nil,
-        samplingRuleRecords: [XRayClientTypes.SamplingRuleRecord]? = nil
-    )
-    {
+        retrievalToken: Swift.String? = nil
+    ) {
         self.nextToken = nextToken
-        self.samplingRuleRecords = samplingRuleRecords
-    }
-}
-
-public struct GetSamplingStatisticSummariesInput: Swift.Sendable {
-    /// Pagination token.
-    public var nextToken: Swift.String?
-
-    public init(
-        nextToken: Swift.String? = nil
-    )
-    {
-        self.nextToken = nextToken
+        self.retrievalToken = retrievalToken
     }
 }
 
 extension XRayClientTypes {
 
-    /// Aggregated request sampling data for a sampling rule across all services for a 10-second window.
-    public struct SamplingStatisticSummary: Swift.Sendable {
-        /// The number of requests recorded with borrowed reservoir quota.
-        public var borrowCount: Swift.Int
-        /// The number of requests that matched the rule.
-        public var requestCount: Swift.Int
-        /// The name of the sampling rule.
-        public var ruleName: Swift.String?
-        /// The number of requests recorded.
-        public var sampledCount: Swift.Int
-        /// The start time of the reporting window.
-        public var timestamp: Foundation.Date?
+    public enum RetrievalStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case cancelled
+        case complete
+        case failed
+        case running
+        case scheduled
+        case timeout
+        case sdkUnknown(Swift.String)
 
-        public init(
-            borrowCount: Swift.Int = 0,
-            requestCount: Swift.Int = 0,
-            ruleName: Swift.String? = nil,
-            sampledCount: Swift.Int = 0,
-            timestamp: Foundation.Date? = nil
-        )
-        {
-            self.borrowCount = borrowCount
-            self.requestCount = requestCount
-            self.ruleName = ruleName
-            self.sampledCount = sampledCount
-            self.timestamp = timestamp
+        public static var allCases: [RetrievalStatus] {
+            return [
+                .cancelled,
+                .complete,
+                .failed,
+                .running,
+                .scheduled,
+                .timeout
+            ]
         }
-    }
-}
 
-public struct GetSamplingStatisticSummariesOutput: Swift.Sendable {
-    /// Pagination token.
-    public var nextToken: Swift.String?
-    /// Information about the number of requests instrumented for each sampling rule.
-    public var samplingStatisticSummaries: [XRayClientTypes.SamplingStatisticSummary]?
-
-    public init(
-        nextToken: Swift.String? = nil,
-        samplingStatisticSummaries: [XRayClientTypes.SamplingStatisticSummary]? = nil
-    )
-    {
-        self.nextToken = nextToken
-        self.samplingStatisticSummaries = samplingStatisticSummaries
-    }
-}
-
-extension XRayClientTypes {
-
-    /// Request sampling results for a single rule from a service. Results are for the last 10 seconds unless the service has been assigned a longer reporting interval after a previous call to [GetSamplingTargets](https://docs.aws.amazon.com/xray/latest/api/API_GetSamplingTargets.html).
-    public struct SamplingStatisticsDocument: Swift.Sendable {
-        /// The number of requests recorded with borrowed reservoir quota.
-        public var borrowCount: Swift.Int
-        /// A unique identifier for the service in hexadecimal.
-        /// This member is required.
-        public var clientID: Swift.String?
-        /// The number of requests that matched the rule.
-        /// This member is required.
-        public var requestCount: Swift.Int
-        /// The name of the sampling rule.
-        /// This member is required.
-        public var ruleName: Swift.String?
-        /// The number of requests recorded.
-        /// This member is required.
-        public var sampledCount: Swift.Int
-        /// The current time.
-        /// This member is required.
-        public var timestamp: Foundation.Date?
-
-        public init(
-            borrowCount: Swift.Int = 0,
-            clientID: Swift.String? = nil,
-            requestCount: Swift.Int = 0,
-            ruleName: Swift.String? = nil,
-            sampledCount: Swift.Int = 0,
-            timestamp: Foundation.Date? = nil
-        )
-        {
-            self.borrowCount = borrowCount
-            self.clientID = clientID
-            self.requestCount = requestCount
-            self.ruleName = ruleName
-            self.sampledCount = sampledCount
-            self.timestamp = timestamp
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
         }
-    }
-}
 
-public struct GetSamplingTargetsInput: Swift.Sendable {
-    /// Information about rules that the service is using to sample requests.
-    /// This member is required.
-    public var samplingStatisticsDocuments: [XRayClientTypes.SamplingStatisticsDocument]?
-
-    public init(
-        samplingStatisticsDocuments: [XRayClientTypes.SamplingStatisticsDocument]? = nil
-    )
-    {
-        self.samplingStatisticsDocuments = samplingStatisticsDocuments
-    }
-}
-
-extension XRayClientTypes {
-
-    /// Temporary changes to a sampling rule configuration. To meet the global sampling target for a rule, X-Ray calculates a new reservoir for each service based on the recent sampling results of all services that called [GetSamplingTargets](https://docs.aws.amazon.com/xray/latest/api/API_GetSamplingTargets.html).
-    public struct SamplingTargetDocument: Swift.Sendable {
-        /// The percentage of matching requests to instrument, after the reservoir is exhausted.
-        public var fixedRate: Swift.Double
-        /// The number of seconds for the service to wait before getting sampling targets again.
-        public var interval: Swift.Int?
-        /// The number of requests per second that X-Ray allocated for this service.
-        public var reservoirQuota: Swift.Int?
-        /// When the reservoir quota expires.
-        public var reservoirQuotaTTL: Foundation.Date?
-        /// The name of the sampling rule.
-        public var ruleName: Swift.String?
-
-        public init(
-            fixedRate: Swift.Double = 0.0,
-            interval: Swift.Int? = nil,
-            reservoirQuota: Swift.Int? = nil,
-            reservoirQuotaTTL: Foundation.Date? = nil,
-            ruleName: Swift.String? = nil
-        )
-        {
-            self.fixedRate = fixedRate
-            self.interval = interval
-            self.reservoirQuota = reservoirQuota
-            self.reservoirQuotaTTL = reservoirQuotaTTL
-            self.ruleName = ruleName
+        public var rawValue: Swift.String {
+            switch self {
+            case .cancelled: return "CANCELLED"
+            case .complete: return "COMPLETE"
+            case .failed: return "FAILED"
+            case .running: return "RUNNING"
+            case .scheduled: return "SCHEDULED"
+            case .timeout: return "TIMEOUT"
+            case let .sdkUnknown(s): return s
+            }
         }
     }
 }
 
 extension XRayClientTypes {
 
-    /// Sampling statistics from a call to [GetSamplingTargets](https://docs.aws.amazon.com/xray/latest/api/API_GetSamplingTargets.html) that X-Ray could not process.
-    public struct UnprocessedStatistics: Swift.Sendable {
-        /// The error code.
-        public var errorCode: Swift.String?
-        /// The error message.
-        public var message: Swift.String?
-        /// The name of the sampling rule.
-        public var ruleName: Swift.String?
+    /// The relation between two services.
+    public struct GraphLink: Swift.Sendable {
+        /// Destination traces of a link relationship.
+        public var destinationTraceIds: [Swift.String]?
+        /// Relationship of a trace to the corresponding service.
+        public var referenceType: Swift.String?
+        /// Source trace of a link relationship.
+        public var sourceTraceId: Swift.String?
 
         public init(
-            errorCode: Swift.String? = nil,
-            message: Swift.String? = nil,
-            ruleName: Swift.String? = nil
-        )
-        {
-            self.errorCode = errorCode
-            self.message = message
-            self.ruleName = ruleName
+            destinationTraceIds: [Swift.String]? = nil,
+            referenceType: Swift.String? = nil,
+            sourceTraceId: Swift.String? = nil
+        ) {
+            self.destinationTraceIds = destinationTraceIds
+            self.referenceType = referenceType
+            self.sourceTraceId = sourceTraceId
         }
-    }
-}
-
-public struct GetSamplingTargetsOutput: Swift.Sendable {
-    /// The last time a user changed the sampling rule configuration. If the sampling rule configuration changed since the service last retrieved it, the service should call [GetSamplingRules](https://docs.aws.amazon.com/xray/latest/api/API_GetSamplingRules.html) to get the latest version.
-    public var lastRuleModification: Foundation.Date?
-    /// Updated rules that the service should use to sample requests.
-    public var samplingTargetDocuments: [XRayClientTypes.SamplingTargetDocument]?
-    /// Information about [SamplingStatisticsDocument](https://docs.aws.amazon.com/xray/latest/api/API_SamplingStatisticsDocument.html) that X-Ray could not process.
-    public var unprocessedStatistics: [XRayClientTypes.UnprocessedStatistics]?
-
-    public init(
-        lastRuleModification: Foundation.Date? = nil,
-        samplingTargetDocuments: [XRayClientTypes.SamplingTargetDocument]? = nil,
-        unprocessedStatistics: [XRayClientTypes.UnprocessedStatistics]? = nil
-    )
-    {
-        self.lastRuleModification = lastRuleModification
-        self.samplingTargetDocuments = samplingTargetDocuments
-        self.unprocessedStatistics = unprocessedStatistics
-    }
-}
-
-public struct GetServiceGraphInput: Swift.Sendable {
-    /// The end of the timeframe for which to generate a graph.
-    /// This member is required.
-    public var endTime: Foundation.Date?
-    /// The Amazon Resource Name (ARN) of a group based on which you want to generate a graph.
-    public var groupARN: Swift.String?
-    /// The name of a group based on which you want to generate a graph.
-    public var groupName: Swift.String?
-    /// Pagination token.
-    public var nextToken: Swift.String?
-    /// The start of the time frame for which to generate a graph.
-    /// This member is required.
-    public var startTime: Foundation.Date?
-
-    public init(
-        endTime: Foundation.Date? = nil,
-        groupARN: Swift.String? = nil,
-        groupName: Swift.String? = nil,
-        nextToken: Swift.String? = nil,
-        startTime: Foundation.Date? = nil
-    )
-    {
-        self.endTime = endTime
-        self.groupARN = groupARN
-        self.groupName = groupName
-        self.nextToken = nextToken
-        self.startTime = startTime
     }
 }
 
@@ -1591,8 +1524,7 @@ extension XRayClientTypes {
         public init(
             count: Swift.Int = 0,
             value: Swift.Double = 0.0
-        )
-        {
+        ) {
             self.count = count
             self.value = value
         }
@@ -1605,7 +1537,7 @@ extension XRayClientTypes {
     public struct ErrorStatistics: Swift.Sendable {
         /// The number of requests that failed with untracked 4xx Client Error status codes.
         public var otherCount: Swift.Int?
-        /// The number of requests that failed with a 419 throttling status code.
+        /// The number of requests that failed with a 429 throttling status code.
         public var throttleCount: Swift.Int?
         /// The total number of requests that failed with a 4xx Client Error status code.
         public var totalCount: Swift.Int?
@@ -1614,8 +1546,7 @@ extension XRayClientTypes {
             otherCount: Swift.Int? = nil,
             throttleCount: Swift.Int? = nil,
             totalCount: Swift.Int? = nil
-        )
-        {
+        ) {
             self.otherCount = otherCount
             self.throttleCount = throttleCount
             self.totalCount = totalCount
@@ -1635,8 +1566,7 @@ extension XRayClientTypes {
         public init(
             otherCount: Swift.Int? = nil,
             totalCount: Swift.Int? = nil
-        )
-        {
+        ) {
             self.otherCount = otherCount
             self.totalCount = totalCount
         }
@@ -1664,8 +1594,7 @@ extension XRayClientTypes {
             okCount: Swift.Int? = nil,
             totalCount: Swift.Int? = nil,
             totalResponseTime: Swift.Double? = nil
-        )
-        {
+        ) {
             self.errorStatistics = errorStatistics
             self.faultStatistics = faultStatistics
             self.okCount = okCount
@@ -1705,8 +1634,7 @@ extension XRayClientTypes {
             responseTimeHistogram: [XRayClientTypes.HistogramEntry]? = nil,
             startTime: Foundation.Date? = nil,
             summaryStatistics: XRayClientTypes.EdgeStatistics? = nil
-        )
-        {
+        ) {
             self.aliases = aliases
             self.edgeType = edgeType
             self.endTime = endTime
@@ -1740,8 +1668,7 @@ extension XRayClientTypes {
             okCount: Swift.Int? = nil,
             totalCount: Swift.Int? = nil,
             totalResponseTime: Swift.Double? = nil
-        )
-        {
+        ) {
             self.errorStatistics = errorStatistics
             self.faultStatistics = faultStatistics
             self.okCount = okCount
@@ -1804,8 +1731,7 @@ extension XRayClientTypes {
             state: Swift.String? = nil,
             summaryStatistics: XRayClientTypes.ServiceStatistics? = nil,
             type: Swift.String? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.durationHistogram = durationHistogram
             self.edges = edges
@@ -1820,6 +1746,355 @@ extension XRayClientTypes {
             self.summaryStatistics = summaryStatistics
             self.type = type
         }
+    }
+}
+
+extension XRayClientTypes {
+
+    /// Retrieved information about an application that processed requests, users that made requests, or downstream services, resources, and applications that an application used.
+    public struct RetrievedService: Swift.Sendable {
+        /// Relation between two 2 services.
+        public var links: [XRayClientTypes.GraphLink]?
+        /// Information about an application that processed requests, users that made requests, or downstream services, resources, and applications that an application used.
+        public var service: XRayClientTypes.Service?
+
+        public init(
+            links: [XRayClientTypes.GraphLink]? = nil,
+            service: XRayClientTypes.Service? = nil
+        ) {
+            self.links = links
+            self.service = service
+        }
+    }
+}
+
+public struct GetRetrievedTracesGraphOutput: Swift.Sendable {
+    /// Specify the pagination token returned by a previous request to retrieve the next page of indexes.
+    public var nextToken: Swift.String?
+    /// Status of the retrieval.
+    public var retrievalStatus: XRayClientTypes.RetrievalStatus?
+    /// Retrieved services.
+    public var services: [XRayClientTypes.RetrievedService]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        retrievalStatus: XRayClientTypes.RetrievalStatus? = nil,
+        services: [XRayClientTypes.RetrievedService]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.retrievalStatus = retrievalStatus
+        self.services = services
+    }
+}
+
+public struct GetSamplingRulesInput: Swift.Sendable {
+    /// Pagination token.
+    public var nextToken: Swift.String?
+
+    public init(
+        nextToken: Swift.String? = nil
+    ) {
+        self.nextToken = nextToken
+    }
+}
+
+public struct GetSamplingRulesOutput: Swift.Sendable {
+    /// Pagination token.
+    public var nextToken: Swift.String?
+    /// Rule definitions and metadata.
+    public var samplingRuleRecords: [XRayClientTypes.SamplingRuleRecord]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        samplingRuleRecords: [XRayClientTypes.SamplingRuleRecord]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.samplingRuleRecords = samplingRuleRecords
+    }
+}
+
+public struct GetSamplingStatisticSummariesInput: Swift.Sendable {
+    /// Pagination token.
+    public var nextToken: Swift.String?
+
+    public init(
+        nextToken: Swift.String? = nil
+    ) {
+        self.nextToken = nextToken
+    }
+}
+
+extension XRayClientTypes {
+
+    /// Aggregated request sampling data for a sampling rule across all services for a 10-second window.
+    public struct SamplingStatisticSummary: Swift.Sendable {
+        /// The number of requests recorded with borrowed reservoir quota.
+        public var borrowCount: Swift.Int
+        /// The number of requests that matched the rule.
+        public var requestCount: Swift.Int
+        /// The name of the sampling rule.
+        public var ruleName: Swift.String?
+        /// The number of requests recorded.
+        public var sampledCount: Swift.Int
+        /// The start time of the reporting window.
+        public var timestamp: Foundation.Date?
+
+        public init(
+            borrowCount: Swift.Int = 0,
+            requestCount: Swift.Int = 0,
+            ruleName: Swift.String? = nil,
+            sampledCount: Swift.Int = 0,
+            timestamp: Foundation.Date? = nil
+        ) {
+            self.borrowCount = borrowCount
+            self.requestCount = requestCount
+            self.ruleName = ruleName
+            self.sampledCount = sampledCount
+            self.timestamp = timestamp
+        }
+    }
+}
+
+public struct GetSamplingStatisticSummariesOutput: Swift.Sendable {
+    /// Pagination token.
+    public var nextToken: Swift.String?
+    /// Information about the number of requests instrumented for each sampling rule.
+    public var samplingStatisticSummaries: [XRayClientTypes.SamplingStatisticSummary]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        samplingStatisticSummaries: [XRayClientTypes.SamplingStatisticSummary]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.samplingStatisticSummaries = samplingStatisticSummaries
+    }
+}
+
+extension XRayClientTypes {
+
+    /// Request anomaly stats for a single rule from a service. Results are for the last 10 seconds unless the service has been assigned a longer reporting interval after a previous call to [GetSamplingTargets](https://docs.aws.amazon.com/xray/latest/api/API_GetSamplingTargets.html).
+    public struct SamplingBoostStatisticsDocument: Swift.Sendable {
+        /// The number of requests with anomaly.
+        /// This member is required.
+        public var anomalyCount: Swift.Int
+        /// The name of the sampling rule.
+        /// This member is required.
+        public var ruleName: Swift.String?
+        /// The number of requests with anomaly recorded.
+        /// This member is required.
+        public var sampledAnomalyCount: Swift.Int
+        /// Matches the name that the service uses to identify itself in segments.
+        /// This member is required.
+        public var serviceName: Swift.String?
+        /// The current time.
+        /// This member is required.
+        public var timestamp: Foundation.Date?
+        /// The number of requests that associated to the rule.
+        /// This member is required.
+        public var totalCount: Swift.Int
+
+        public init(
+            anomalyCount: Swift.Int = 0,
+            ruleName: Swift.String? = nil,
+            sampledAnomalyCount: Swift.Int = 0,
+            serviceName: Swift.String? = nil,
+            timestamp: Foundation.Date? = nil,
+            totalCount: Swift.Int = 0
+        ) {
+            self.anomalyCount = anomalyCount
+            self.ruleName = ruleName
+            self.sampledAnomalyCount = sampledAnomalyCount
+            self.serviceName = serviceName
+            self.timestamp = timestamp
+            self.totalCount = totalCount
+        }
+    }
+}
+
+extension XRayClientTypes {
+
+    /// Request sampling results for a single rule from a service. Results are for the last 10 seconds unless the service has been assigned a longer reporting interval after a previous call to [GetSamplingTargets](https://docs.aws.amazon.com/xray/latest/api/API_GetSamplingTargets.html).
+    public struct SamplingStatisticsDocument: Swift.Sendable {
+        /// The number of requests recorded with borrowed reservoir quota.
+        public var borrowCount: Swift.Int
+        /// A unique identifier for the service in hexadecimal.
+        /// This member is required.
+        public var clientID: Swift.String?
+        /// The number of requests that matched the rule.
+        /// This member is required.
+        public var requestCount: Swift.Int
+        /// The name of the sampling rule.
+        /// This member is required.
+        public var ruleName: Swift.String?
+        /// The number of requests recorded.
+        /// This member is required.
+        public var sampledCount: Swift.Int
+        /// The current time.
+        /// This member is required.
+        public var timestamp: Foundation.Date?
+
+        public init(
+            borrowCount: Swift.Int = 0,
+            clientID: Swift.String? = nil,
+            requestCount: Swift.Int = 0,
+            ruleName: Swift.String? = nil,
+            sampledCount: Swift.Int = 0,
+            timestamp: Foundation.Date? = nil
+        ) {
+            self.borrowCount = borrowCount
+            self.clientID = clientID
+            self.requestCount = requestCount
+            self.ruleName = ruleName
+            self.sampledCount = sampledCount
+            self.timestamp = timestamp
+        }
+    }
+}
+
+public struct GetSamplingTargetsInput: Swift.Sendable {
+    /// Information about rules that the service is using to boost sampling rate.
+    public var samplingBoostStatisticsDocuments: [XRayClientTypes.SamplingBoostStatisticsDocument]?
+    /// Information about rules that the service is using to sample requests.
+    /// This member is required.
+    public var samplingStatisticsDocuments: [XRayClientTypes.SamplingStatisticsDocument]?
+
+    public init(
+        samplingBoostStatisticsDocuments: [XRayClientTypes.SamplingBoostStatisticsDocument]? = nil,
+        samplingStatisticsDocuments: [XRayClientTypes.SamplingStatisticsDocument]? = nil
+    ) {
+        self.samplingBoostStatisticsDocuments = samplingBoostStatisticsDocuments
+        self.samplingStatisticsDocuments = samplingStatisticsDocuments
+    }
+}
+
+extension XRayClientTypes {
+
+    /// Temporary boost sampling rate. X-Ray calculates sampling boost for each service based on the recent sampling boost stats of all services that called [GetSamplingTargets](https://docs.aws.amazon.com/xray/latest/api/API_GetSamplingTargets.html).
+    public struct SamplingBoost: Swift.Sendable {
+        /// The calculated sampling boost rate for this service
+        /// This member is required.
+        public var boostRate: Swift.Double
+        /// When the sampling boost expires.
+        /// This member is required.
+        public var boostRateTTL: Foundation.Date?
+
+        public init(
+            boostRate: Swift.Double = 0.0,
+            boostRateTTL: Foundation.Date? = nil
+        ) {
+            self.boostRate = boostRate
+            self.boostRateTTL = boostRateTTL
+        }
+    }
+}
+
+extension XRayClientTypes {
+
+    /// Temporary changes to a sampling rule configuration. To meet the global sampling target for a rule, X-Ray calculates a new reservoir for each service based on the recent sampling results of all services that called [GetSamplingTargets](https://docs.aws.amazon.com/xray/latest/api/API_GetSamplingTargets.html).
+    public struct SamplingTargetDocument: Swift.Sendable {
+        /// The percentage of matching requests to instrument, after the reservoir is exhausted.
+        public var fixedRate: Swift.Double
+        /// The number of seconds for the service to wait before getting sampling targets again.
+        public var interval: Swift.Int?
+        /// The number of requests per second that X-Ray allocated for this service.
+        public var reservoirQuota: Swift.Int?
+        /// When the reservoir quota expires.
+        public var reservoirQuotaTTL: Foundation.Date?
+        /// The name of the sampling rule.
+        public var ruleName: Swift.String?
+        /// The sampling boost that X-Ray allocated for this service.
+        public var samplingBoost: XRayClientTypes.SamplingBoost?
+
+        public init(
+            fixedRate: Swift.Double = 0.0,
+            interval: Swift.Int? = nil,
+            reservoirQuota: Swift.Int? = nil,
+            reservoirQuotaTTL: Foundation.Date? = nil,
+            ruleName: Swift.String? = nil,
+            samplingBoost: XRayClientTypes.SamplingBoost? = nil
+        ) {
+            self.fixedRate = fixedRate
+            self.interval = interval
+            self.reservoirQuota = reservoirQuota
+            self.reservoirQuotaTTL = reservoirQuotaTTL
+            self.ruleName = ruleName
+            self.samplingBoost = samplingBoost
+        }
+    }
+}
+
+extension XRayClientTypes {
+
+    /// Sampling statistics from a call to [GetSamplingTargets](https://docs.aws.amazon.com/xray/latest/api/API_GetSamplingTargets.html) that X-Ray could not process.
+    public struct UnprocessedStatistics: Swift.Sendable {
+        /// The error code.
+        public var errorCode: Swift.String?
+        /// The error message.
+        public var message: Swift.String?
+        /// The name of the sampling rule.
+        public var ruleName: Swift.String?
+
+        public init(
+            errorCode: Swift.String? = nil,
+            message: Swift.String? = nil,
+            ruleName: Swift.String? = nil
+        ) {
+            self.errorCode = errorCode
+            self.message = message
+            self.ruleName = ruleName
+        }
+    }
+}
+
+public struct GetSamplingTargetsOutput: Swift.Sendable {
+    /// The last time a user changed the sampling rule configuration. If the sampling rule configuration changed since the service last retrieved it, the service should call [GetSamplingRules](https://docs.aws.amazon.com/xray/latest/api/API_GetSamplingRules.html) to get the latest version.
+    public var lastRuleModification: Foundation.Date?
+    /// Updated rules that the service should use to sample requests.
+    public var samplingTargetDocuments: [XRayClientTypes.SamplingTargetDocument]?
+    /// Information about [SamplingBoostStatisticsDocument](https://docs.aws.amazon.com/xray/latest/api/API_SamplingBoostStatisticsDocument.html) that X-Ray could not process.
+    public var unprocessedBoostStatistics: [XRayClientTypes.UnprocessedStatistics]?
+    /// Information about [SamplingStatisticsDocument](https://docs.aws.amazon.com/xray/latest/api/API_SamplingStatisticsDocument.html) that X-Ray could not process.
+    public var unprocessedStatistics: [XRayClientTypes.UnprocessedStatistics]?
+
+    public init(
+        lastRuleModification: Foundation.Date? = nil,
+        samplingTargetDocuments: [XRayClientTypes.SamplingTargetDocument]? = nil,
+        unprocessedBoostStatistics: [XRayClientTypes.UnprocessedStatistics]? = nil,
+        unprocessedStatistics: [XRayClientTypes.UnprocessedStatistics]? = nil
+    ) {
+        self.lastRuleModification = lastRuleModification
+        self.samplingTargetDocuments = samplingTargetDocuments
+        self.unprocessedBoostStatistics = unprocessedBoostStatistics
+        self.unprocessedStatistics = unprocessedStatistics
+    }
+}
+
+public struct GetServiceGraphInput: Swift.Sendable {
+    /// The end of the timeframe for which to generate a graph.
+    /// This member is required.
+    public var endTime: Foundation.Date?
+    /// The Amazon Resource Name (ARN) of a group based on which you want to generate a graph.
+    public var groupARN: Swift.String?
+    /// The name of a group based on which you want to generate a graph.
+    public var groupName: Swift.String?
+    /// Pagination token.
+    public var nextToken: Swift.String?
+    /// The start of the time frame for which to generate a graph.
+    /// This member is required.
+    public var startTime: Foundation.Date?
+
+    public init(
+        endTime: Foundation.Date? = nil,
+        groupARN: Swift.String? = nil,
+        groupName: Swift.String? = nil,
+        nextToken: Swift.String? = nil,
+        startTime: Foundation.Date? = nil
+    ) {
+        self.endTime = endTime
+        self.groupARN = groupARN
+        self.groupName = groupName
+        self.nextToken = nextToken
+        self.startTime = startTime
     }
 }
 
@@ -1841,8 +2116,7 @@ public struct GetServiceGraphOutput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         services: [XRayClientTypes.Service]? = nil,
         startTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.containsOldGroupVersions = containsOldGroupVersions
         self.endTime = endTime
         self.nextToken = nextToken
@@ -1880,8 +2154,7 @@ public struct GetTimeSeriesServiceStatisticsInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         period: Swift.Int? = nil,
         startTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.endTime = endTime
         self.entitySelectorExpression = entitySelectorExpression
         self.forecastStatistics = forecastStatistics
@@ -1905,8 +2178,7 @@ extension XRayClientTypes {
         public init(
             faultCountHigh: Swift.Int? = nil,
             faultCountLow: Swift.Int? = nil
-        )
-        {
+        ) {
             self.faultCountHigh = faultCountHigh
             self.faultCountLow = faultCountLow
         }
@@ -1934,8 +2206,7 @@ extension XRayClientTypes {
             serviceForecastStatistics: XRayClientTypes.ForecastStatistics? = nil,
             serviceSummaryStatistics: XRayClientTypes.ServiceStatistics? = nil,
             timestamp: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.edgeSummaryStatistics = edgeSummaryStatistics
             self.responseTimeHistogram = responseTimeHistogram
             self.serviceForecastStatistics = serviceForecastStatistics
@@ -1957,8 +2228,7 @@ public struct GetTimeSeriesServiceStatisticsOutput: Swift.Sendable {
         containsOldGroupVersions: Swift.Bool = false,
         nextToken: Swift.String? = nil,
         timeSeriesServiceStatistics: [XRayClientTypes.TimeSeriesServiceStatistics]? = nil
-    )
-    {
+    ) {
         self.containsOldGroupVersions = containsOldGroupVersions
         self.nextToken = nextToken
         self.timeSeriesServiceStatistics = timeSeriesServiceStatistics
@@ -1975,8 +2245,7 @@ public struct GetTraceGraphInput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         traceIds: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.traceIds = traceIds
     }
@@ -1991,10 +2260,87 @@ public struct GetTraceGraphOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         services: [XRayClientTypes.Service]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.services = services
+    }
+}
+
+public struct GetTraceSegmentDestinationInput: Swift.Sendable {
+
+    public init() { }
+}
+
+extension XRayClientTypes {
+
+    public enum TraceSegmentDestination: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case cloudwatchlogs
+        case xray
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [TraceSegmentDestination] {
+            return [
+                .cloudwatchlogs,
+                .xray
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .cloudwatchlogs: return "CloudWatchLogs"
+            case .xray: return "XRay"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension XRayClientTypes {
+
+    public enum TraceSegmentDestinationStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case active
+        case pending
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [TraceSegmentDestinationStatus] {
+            return [
+                .active,
+                .pending
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "ACTIVE"
+            case .pending: return "PENDING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct GetTraceSegmentDestinationOutput: Swift.Sendable {
+    /// Retrieves the current destination.
+    public var destination: XRayClientTypes.TraceSegmentDestination?
+    /// Status of the retrieval.
+    public var status: XRayClientTypes.TraceSegmentDestinationStatus?
+
+    public init(
+        destination: XRayClientTypes.TraceSegmentDestination? = nil,
+        status: XRayClientTypes.TraceSegmentDestinationStatus? = nil
+    ) {
+        self.destination = destination
+        self.status = status
     }
 }
 
@@ -2039,8 +2385,7 @@ extension XRayClientTypes {
         public init(
             name: XRayClientTypes.SamplingStrategyName? = nil,
             value: Swift.Double? = nil
-        )
-        {
+        ) {
             self.name = name
             self.value = value
         }
@@ -2094,7 +2439,7 @@ public struct GetTraceSummariesInput: Swift.Sendable {
     /// The start of the time frame for which to retrieve traces.
     /// This member is required.
     public var startTime: Foundation.Date?
-    /// A parameter to indicate whether to query trace summaries by TraceId, Event (trace update time), or Service (segment end time).
+    /// Query trace summaries by TraceId (trace start time), Event (trace update time), or Service (trace segment end time).
     public var timeRangeType: XRayClientTypes.TimeRangeType?
 
     public init(
@@ -2105,8 +2450,7 @@ public struct GetTraceSummariesInput: Swift.Sendable {
         samplingStrategy: XRayClientTypes.SamplingStrategy? = nil,
         startTime: Foundation.Date? = nil,
         timeRangeType: XRayClientTypes.TimeRangeType? = nil
-    )
-    {
+    ) {
         self.endTime = endTime
         self.filterExpression = filterExpression
         self.nextToken = nextToken
@@ -2129,8 +2473,7 @@ extension XRayClientTypes {
         public init(
             message: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.message = message
             self.name = name
         }
@@ -2152,8 +2495,7 @@ extension XRayClientTypes {
             exceptions: [XRayClientTypes.RootCauseException]? = nil,
             name: Swift.String? = nil,
             remote: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.exceptions = exceptions
             self.name = name
             self.remote = remote
@@ -2185,8 +2527,7 @@ extension XRayClientTypes {
             name: Swift.String? = nil,
             names: [Swift.String]? = nil,
             type: Swift.String? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.entityPath = entityPath
             self.inferred = inferred
@@ -2209,8 +2550,7 @@ extension XRayClientTypes {
         public init(
             clientImpacting: Swift.Bool? = nil,
             services: [XRayClientTypes.ErrorRootCauseService]? = nil
-        )
-        {
+        ) {
             self.clientImpacting = clientImpacting
             self.services = services
         }
@@ -2232,8 +2572,7 @@ extension XRayClientTypes {
             exceptions: [XRayClientTypes.RootCauseException]? = nil,
             name: Swift.String? = nil,
             remote: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.exceptions = exceptions
             self.name = name
             self.remote = remote
@@ -2265,8 +2604,7 @@ extension XRayClientTypes {
             name: Swift.String? = nil,
             names: [Swift.String]? = nil,
             type: Swift.String? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.entityPath = entityPath
             self.inferred = inferred
@@ -2289,8 +2627,7 @@ extension XRayClientTypes {
         public init(
             clientImpacting: Swift.Bool? = nil,
             services: [XRayClientTypes.FaultRootCauseService]? = nil
-        )
-        {
+        ) {
             self.clientImpacting = clientImpacting
             self.services = services
         }
@@ -2318,8 +2655,7 @@ extension XRayClientTypes {
             httpStatus: Swift.Int? = nil,
             httpURL: Swift.String? = nil,
             userAgent: Swift.String? = nil
-        )
-        {
+        ) {
             self.clientIp = clientIp
             self.httpMethod = httpMethod
             self.httpStatus = httpStatus
@@ -2338,8 +2674,7 @@ extension XRayClientTypes {
 
         public init(
             id: Swift.String? = nil
-        )
-        {
+        ) {
             self.id = id
         }
     }
@@ -2354,8 +2689,7 @@ extension XRayClientTypes {
 
         public init(
             arn: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
         }
     }
@@ -2376,8 +2710,7 @@ extension XRayClientTypes {
             coverage: Swift.Double? = nil,
             name: Swift.String? = nil,
             remote: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.coverage = coverage
             self.name = name
             self.remote = remote
@@ -2409,8 +2742,7 @@ extension XRayClientTypes {
             name: Swift.String? = nil,
             names: [Swift.String]? = nil,
             type: Swift.String? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.entityPath = entityPath
             self.inferred = inferred
@@ -2433,8 +2765,7 @@ extension XRayClientTypes {
         public init(
             clientImpacting: Swift.Bool? = nil,
             services: [XRayClientTypes.ResponseTimeRootCauseService]? = nil
-        )
-        {
+        ) {
             self.clientImpacting = clientImpacting
             self.services = services
         }
@@ -2453,8 +2784,7 @@ extension XRayClientTypes {
         public init(
             serviceIds: [XRayClientTypes.ServiceId]? = nil,
             userName: Swift.String? = nil
-        )
-        {
+        ) {
             self.serviceIds = serviceIds
             self.userName = userName
         }
@@ -2469,7 +2799,7 @@ extension XRayClientTypes {
         public var annotations: [Swift.String: [XRayClientTypes.ValueWithServiceIds]]?
         /// A list of Availability Zones for any zone corresponding to the trace segments.
         public var availabilityZones: [XRayClientTypes.AvailabilityZoneDetail]?
-        /// The length of time in seconds between the start time of the root segment and the end time of the last segment that completed.
+        /// The length of time in seconds between the start time of the earliest segment that started and the end time of the last segment that completed.
         public var duration: Swift.Double?
         /// The root of a trace.
         public var entryPoint: XRayClientTypes.ServiceId?
@@ -2530,8 +2860,7 @@ extension XRayClientTypes {
             serviceIds: [XRayClientTypes.ServiceId]? = nil,
             startTime: Foundation.Date? = nil,
             users: [XRayClientTypes.TraceUser]? = nil
-        )
-        {
+        ) {
             self.annotations = annotations
             self.availabilityZones = availabilityZones
             self.duration = duration
@@ -2572,8 +2901,7 @@ public struct GetTraceSummariesOutput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         traceSummaries: [XRayClientTypes.TraceSummary]? = nil,
         tracesProcessedCount: Swift.Int? = nil
-    )
-    {
+    ) {
         self.approximateTime = approximateTime
         self.nextToken = nextToken
         self.traceSummaries = traceSummaries
@@ -2587,8 +2915,7 @@ public struct ListResourcePoliciesInput: Swift.Sendable {
 
     public init(
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
     }
 }
@@ -2611,8 +2938,7 @@ extension XRayClientTypes {
             policyDocument: Swift.String? = nil,
             policyName: Swift.String? = nil,
             policyRevisionId: Swift.String? = nil
-        )
-        {
+        ) {
             self.lastUpdatedTime = lastUpdatedTime
             self.policyDocument = policyDocument
             self.policyName = policyName
@@ -2630,37 +2956,123 @@ public struct ListResourcePoliciesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         resourcePolicies: [XRayClientTypes.ResourcePolicy]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.resourcePolicies = resourcePolicies
     }
 }
 
-/// The resource was not found. Verify that the name or Amazon Resource Name (ARN) of the resource is correct.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+extension XRayClientTypes {
 
-    public struct Properties {
-        public internal(set) var message: Swift.String? = nil
-        public internal(set) var resourceName: Swift.String? = nil
+    public enum TraceFormatType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case otel
+        case xray
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [TraceFormatType] {
+            return [
+                .otel,
+                .xray
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .otel: return "OTEL"
+            case .xray: return "XRAY"
+            case let .sdkUnknown(s): return s
+            }
+        }
     }
+}
 
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "ResourceNotFoundException" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+public struct ListRetrievedTracesInput: Swift.Sendable {
+    /// Specify the pagination token returned by a previous request to retrieve the next page of indexes.
+    public var nextToken: Swift.String?
+    /// Retrieval token.
+    /// This member is required.
+    public var retrievalToken: Swift.String?
+    /// Format of the requested traces.
+    public var traceFormat: XRayClientTypes.TraceFormatType?
 
     public init(
-        message: Swift.String? = nil,
-        resourceName: Swift.String? = nil
-    )
-    {
-        self.properties.message = message
-        self.properties.resourceName = resourceName
+        nextToken: Swift.String? = nil,
+        retrievalToken: Swift.String? = nil,
+        traceFormat: XRayClientTypes.TraceFormatType? = nil
+    ) {
+        self.nextToken = nextToken
+        self.retrievalToken = retrievalToken
+        self.traceFormat = traceFormat
+    }
+}
+
+extension XRayClientTypes {
+
+    /// A span from a trace that has been ingested by the X-Ray service. A span represents a unit of work or an operation performed by a service.
+    public struct Span: Swift.Sendable {
+        /// The span document.
+        public var document: Swift.String?
+        /// The span ID.
+        public var id: Swift.String?
+
+        public init(
+            document: Swift.String? = nil,
+            id: Swift.String? = nil
+        ) {
+            self.document = document
+            self.id = id
+        }
+    }
+}
+
+extension XRayClientTypes {
+
+    /// Retrieved collection of spans with matching trace IDs.
+    public struct RetrievedTrace: Swift.Sendable {
+        /// The length of time in seconds between the start time of the root span and the end time of the last span that completed.
+        public var duration: Swift.Double?
+        /// The unique identifier for the span.
+        public var id: Swift.String?
+        /// Spans that comprise the trace.
+        public var spans: [XRayClientTypes.Span]?
+
+        public init(
+            duration: Swift.Double? = nil,
+            id: Swift.String? = nil,
+            spans: [XRayClientTypes.Span]? = nil
+        ) {
+            self.duration = duration
+            self.id = id
+            self.spans = spans
+        }
+    }
+}
+
+public struct ListRetrievedTracesOutput: Swift.Sendable {
+    /// Specify the pagination token returned by a previous request to retrieve the next page of indexes.
+    public var nextToken: Swift.String?
+    /// Status of the retrieval.
+    public var retrievalStatus: XRayClientTypes.RetrievalStatus?
+    /// Format of the requested traces.
+    public var traceFormat: XRayClientTypes.TraceFormatType?
+    /// Full traces for the specified requests.
+    public var traces: [XRayClientTypes.RetrievedTrace]?
+
+    public init(
+        nextToken: Swift.String? = nil,
+        retrievalStatus: XRayClientTypes.RetrievalStatus? = nil,
+        traceFormat: XRayClientTypes.TraceFormatType? = nil,
+        traces: [XRayClientTypes.RetrievedTrace]? = nil
+    ) {
+        self.nextToken = nextToken
+        self.retrievalStatus = retrievalStatus
+        self.traceFormat = traceFormat
+        self.traces = traces
     }
 }
 
@@ -2674,8 +3086,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         resourceARN: Swift.String? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.resourceARN = resourceARN
     }
@@ -2690,8 +3101,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         tags: [XRayClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.tags = tags
     }
@@ -2716,8 +3126,7 @@ public struct PutEncryptionConfigInput: Swift.Sendable {
     public init(
         keyId: Swift.String? = nil,
         type: XRayClientTypes.EncryptionType? = nil
-    )
-    {
+    ) {
         self.keyId = keyId
         self.type = type
     }
@@ -2729,16 +3138,15 @@ public struct PutEncryptionConfigOutput: Swift.Sendable {
 
     public init(
         encryptionConfig: XRayClientTypes.EncryptionConfig? = nil
-    )
-    {
+    ) {
         self.encryptionConfig = encryptionConfig
     }
 }
 
 /// The provided resource policy would prevent the caller of this request from calling PutResourcePolicy in the future.
-public struct LockoutPreventionException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct LockoutPreventionException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -2747,22 +3155,21 @@ public struct LockoutPreventionException: ClientRuntime.ModeledError, AWSClientR
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// Invalid policy document provided in request.
-public struct MalformedPolicyDocumentException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct MalformedPolicyDocumentException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -2771,22 +3178,21 @@ public struct MalformedPolicyDocumentException: ClientRuntime.ModeledError, AWSC
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// Exceeded the maximum number of resource policies for a target Amazon Web Services account.
-public struct PolicyCountLimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct PolicyCountLimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -2795,22 +3201,21 @@ public struct PolicyCountLimitExceededException: ClientRuntime.ModeledError, AWS
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// Exceeded the maximum size for a resource policy.
-public struct PolicySizeLimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct PolicySizeLimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -2819,14 +3224,13 @@ public struct PolicySizeLimitExceededException: ClientRuntime.ModeledError, AWSC
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -2848,8 +3252,7 @@ public struct PutResourcePolicyInput: Swift.Sendable {
         policyDocument: Swift.String? = nil,
         policyName: Swift.String? = nil,
         policyRevisionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.bypassPolicyLockoutCheck = bypassPolicyLockoutCheck
         self.policyDocument = policyDocument
         self.policyName = policyName
@@ -2863,8 +3266,7 @@ public struct PutResourcePolicyOutput: Swift.Sendable {
 
     public init(
         resourcePolicy: XRayClientTypes.ResourcePolicy? = nil
-    )
-    {
+    ) {
         self.resourcePolicy = resourcePolicy
     }
 }
@@ -2893,8 +3295,7 @@ extension XRayClientTypes {
             otherCount: Swift.Int? = nil,
             timeoutCount: Swift.Int? = nil,
             unknownHostCount: Swift.Int? = nil
-        )
-        {
+        ) {
             self.connectionRefusedCount = connectionRefusedCount
             self.httpCode4XXCount = httpCode4XXCount
             self.httpCode5XXCount = httpCode5XXCount
@@ -2930,8 +3331,7 @@ extension XRayClientTypes {
             segmentsSentCount: Swift.Int? = nil,
             segmentsSpilloverCount: Swift.Int? = nil,
             timestamp: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.backendConnectionErrors = backendConnectionErrors
             self.segmentsReceivedCount = segmentsReceivedCount
             self.segmentsRejectedCount = segmentsRejectedCount
@@ -2958,8 +3358,7 @@ public struct PutTelemetryRecordsInput: Swift.Sendable {
         hostname: Swift.String? = nil,
         resourceARN: Swift.String? = nil,
         telemetryRecords: [XRayClientTypes.TelemetryRecord]? = nil
-    )
-    {
+    ) {
         self.ec2InstanceId = ec2InstanceId
         self.hostname = hostname
         self.resourceARN = resourceARN
@@ -2979,8 +3378,7 @@ public struct PutTraceSegmentsInput: Swift.Sendable {
 
     public init(
         traceSegmentDocuments: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.traceSegmentDocuments = traceSegmentDocuments
     }
 }
@@ -3000,8 +3398,7 @@ extension XRayClientTypes {
             errorCode: Swift.String? = nil,
             id: Swift.String? = nil,
             message: Swift.String? = nil
-        )
-        {
+        ) {
             self.errorCode = errorCode
             self.id = id
             self.message = message
@@ -3015,16 +3412,48 @@ public struct PutTraceSegmentsOutput: Swift.Sendable {
 
     public init(
         unprocessedTraceSegments: [XRayClientTypes.UnprocessedTraceSegment]? = nil
-    )
-    {
+    ) {
         self.unprocessedTraceSegments = unprocessedTraceSegments
     }
 }
 
-/// You have exceeded the maximum number of tags you can apply to this resource.
-public struct TooManyTagsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct StartTraceRetrievalInput: Swift.Sendable {
+    /// The end of the time range to retrieve traces. The range is inclusive, so the specified end time is included in the query. Specified as epoch time, the number of seconds since January 1, 1970, 00:00:00 UTC.
+    /// This member is required.
+    public var endTime: Foundation.Date?
+    /// The start of the time range to retrieve traces. The range is inclusive, so the specified start time is included in the query. Specified as epoch time, the number of seconds since January 1, 1970, 00:00:00 UTC.
+    /// This member is required.
+    public var startTime: Foundation.Date?
+    /// Specify the trace IDs of the traces to be retrieved.
+    /// This member is required.
+    public var traceIds: [Swift.String]?
 
-    public struct Properties {
+    public init(
+        endTime: Foundation.Date? = nil,
+        startTime: Foundation.Date? = nil,
+        traceIds: [Swift.String]? = nil
+    ) {
+        self.endTime = endTime
+        self.startTime = startTime
+        self.traceIds = traceIds
+    }
+}
+
+public struct StartTraceRetrievalOutput: Swift.Sendable {
+    /// Retrieval token.
+    public var retrievalToken: Swift.String?
+
+    public init(
+        retrievalToken: Swift.String? = nil
+    ) {
+        self.retrievalToken = retrievalToken
+    }
+}
+
+/// You have exceeded the maximum number of tags you can apply to this resource.
+public struct TooManyTagsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         public internal(set) var resourceName: Swift.String? = nil
     }
@@ -3034,15 +3463,14 @@ public struct TooManyTagsException: ClientRuntime.ModeledError, AWSClientRuntime
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         resourceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.resourceName = resourceName
     }
@@ -3071,8 +3499,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceARN: Swift.String? = nil,
         tags: [XRayClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.resourceARN = resourceARN
         self.tags = tags
     }
@@ -3094,8 +3521,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceARN: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceARN = resourceARN
         self.tagKeys = tagKeys
     }
@@ -3125,8 +3551,7 @@ public struct UpdateGroupInput: Swift.Sendable {
         groupARN: Swift.String? = nil,
         groupName: Swift.String? = nil,
         insightsConfiguration: XRayClientTypes.InsightsConfiguration? = nil
-    )
-    {
+    ) {
         self.filterExpression = filterExpression
         self.groupARN = groupARN
         self.groupName = groupName
@@ -3140,9 +3565,62 @@ public struct UpdateGroupOutput: Swift.Sendable {
 
     public init(
         group: XRayClientTypes.Group? = nil
-    )
-    {
+    ) {
         self.group = group
+    }
+}
+
+extension XRayClientTypes {
+
+    /// Update to the indexing rule configuration for probabilistic sampling.
+    public struct ProbabilisticRuleValueUpdate: Swift.Sendable {
+        /// Configured sampling percentage of traceIds. Note that sampling can be subject to limits to ensure completeness of data.
+        /// This member is required.
+        public var desiredSamplingPercentage: Swift.Double?
+
+        public init(
+            desiredSamplingPercentage: Swift.Double? = nil
+        ) {
+            self.desiredSamplingPercentage = desiredSamplingPercentage
+        }
+    }
+}
+
+extension XRayClientTypes {
+
+    /// Update to an indexing rule.
+    public enum IndexingRuleValueUpdate: Swift.Sendable {
+        /// Indexing rule configuration that is used to probabilistically sample traceIds.
+        case probabilistic(XRayClientTypes.ProbabilisticRuleValueUpdate)
+        case sdkUnknown(Swift.String)
+    }
+}
+
+public struct UpdateIndexingRuleInput: Swift.Sendable {
+    /// Name of the indexing rule to be updated.
+    /// This member is required.
+    public var name: Swift.String?
+    /// Rule configuration to be updated.
+    /// This member is required.
+    public var rule: XRayClientTypes.IndexingRuleValueUpdate?
+
+    public init(
+        name: Swift.String? = nil,
+        rule: XRayClientTypes.IndexingRuleValueUpdate? = nil
+    ) {
+        self.name = name
+        self.rule = rule
+    }
+}
+
+public struct UpdateIndexingRuleOutput: Swift.Sendable {
+    /// Updated indexing rule.
+    public var indexingRule: XRayClientTypes.IndexingRule?
+
+    public init(
+        indexingRule: XRayClientTypes.IndexingRule? = nil
+    ) {
+        self.indexingRule = indexingRule
     }
 }
 
@@ -3168,6 +3646,8 @@ extension XRayClientTypes {
         public var ruleARN: Swift.String?
         /// The name of the sampling rule. Specify a rule by either name or ARN, but not both.
         public var ruleName: Swift.String?
+        /// Specifies the multiplier applied to the base sampling rate. This boost allows you to temporarily increase sampling without changing the rule's configuration.
+        public var samplingRateBoost: XRayClientTypes.SamplingRateBoost?
         /// Matches the name that the service uses to identify itself in segments.
         public var serviceName: Swift.String?
         /// Matches the origin that the service uses to identify its type in segments.
@@ -3185,11 +3665,11 @@ extension XRayClientTypes {
             resourceARN: Swift.String? = nil,
             ruleARN: Swift.String? = nil,
             ruleName: Swift.String? = nil,
+            samplingRateBoost: XRayClientTypes.SamplingRateBoost? = nil,
             serviceName: Swift.String? = nil,
             serviceType: Swift.String? = nil,
             urlPath: Swift.String? = nil
-        )
-        {
+        ) {
             self.attributes = attributes
             self.fixedRate = fixedRate
             self.host = host
@@ -3199,6 +3679,7 @@ extension XRayClientTypes {
             self.resourceARN = resourceARN
             self.ruleARN = ruleARN
             self.ruleName = ruleName
+            self.samplingRateBoost = samplingRateBoost
             self.serviceName = serviceName
             self.serviceType = serviceType
             self.urlPath = urlPath
@@ -3213,8 +3694,7 @@ public struct UpdateSamplingRuleInput: Swift.Sendable {
 
     public init(
         samplingRuleUpdate: XRayClientTypes.SamplingRuleUpdate? = nil
-    )
-    {
+    ) {
         self.samplingRuleUpdate = samplingRuleUpdate
     }
 }
@@ -3225,9 +3705,53 @@ public struct UpdateSamplingRuleOutput: Swift.Sendable {
 
     public init(
         samplingRuleRecord: XRayClientTypes.SamplingRuleRecord? = nil
-    )
-    {
+    ) {
         self.samplingRuleRecord = samplingRuleRecord
+    }
+}
+
+extension XRayClientTypes {
+
+    /// Contains the settings for the CloudWatch Logs log groups that X-Ray creates for Transaction Search.
+    public struct CloudWatchLogsConfiguration: Swift.Sendable {
+        /// The ARN of an AWS Key Management Service (AWS KMS) key that you create and manage, in the same account and Region, used to encrypt the aws/spans log group. Key IDs and alias ARNs are not supported. X-Ray applies the key only when it creates aws/spans. If the account already has an aws/spans log group, X-Ray fails the request with an InvalidRequestException and does not change the log group. To enable Transaction Search with the existing log group as it is, call UpdateTraceSegmentDestination again without SpansLogGroupKmsKeyId. To set or change the key of the existing log group, use the CloudWatch Logs AssociateKmsKey operation. You need kms:DescribeKey permission on the key, and the key policy must allow CloudWatch Logs to use the key. For more information, see [Encrypt log data in CloudWatch Logs using AWS Key Management Service](https://docs.aws.amazon.com/AmazonCloudWatch/latest/logs/encrypt-log-data-kms.html).
+        public var spansLogGroupKmsKeyId: Swift.String?
+
+        public init(
+            spansLogGroupKmsKeyId: Swift.String? = nil
+        ) {
+            self.spansLogGroupKmsKeyId = spansLogGroupKmsKeyId
+        }
+    }
+}
+
+public struct UpdateTraceSegmentDestinationInput: Swift.Sendable {
+    /// Specifies settings for the CloudWatch Logs log groups that X-Ray creates for Transaction Search. Specify this only when Destination is CloudWatchLogs.
+    public var cloudWatchLogsConfiguration: XRayClientTypes.CloudWatchLogsConfiguration?
+    /// The configured destination of trace segments.
+    public var destination: XRayClientTypes.TraceSegmentDestination?
+
+    public init(
+        cloudWatchLogsConfiguration: XRayClientTypes.CloudWatchLogsConfiguration? = nil,
+        destination: XRayClientTypes.TraceSegmentDestination? = nil
+    ) {
+        self.cloudWatchLogsConfiguration = cloudWatchLogsConfiguration
+        self.destination = destination
+    }
+}
+
+public struct UpdateTraceSegmentDestinationOutput: Swift.Sendable {
+    /// The destination of the trace segments.
+    public var destination: XRayClientTypes.TraceSegmentDestination?
+    /// The status of the update.
+    public var status: XRayClientTypes.TraceSegmentDestinationStatus?
+
+    public init(
+        destination: XRayClientTypes.TraceSegmentDestination? = nil,
+        status: XRayClientTypes.TraceSegmentDestinationStatus? = nil
+    ) {
+        self.destination = destination
+        self.status = status
     }
 }
 
@@ -3235,6 +3759,13 @@ extension BatchGetTracesInput {
 
     static func urlPathProvider(_ value: BatchGetTracesInput) -> Swift.String? {
         return "/Traces"
+    }
+}
+
+extension CancelTraceRetrievalInput {
+
+    static func urlPathProvider(_ value: CancelTraceRetrievalInput) -> Swift.String? {
+        return "/CancelTraceRetrieval"
     }
 }
 
@@ -3294,6 +3825,13 @@ extension GetGroupsInput {
     }
 }
 
+extension GetIndexingRulesInput {
+
+    static func urlPathProvider(_ value: GetIndexingRulesInput) -> Swift.String? {
+        return "/GetIndexingRules"
+    }
+}
+
 extension GetInsightInput {
 
     static func urlPathProvider(_ value: GetInsightInput) -> Swift.String? {
@@ -3319,6 +3857,13 @@ extension GetInsightSummariesInput {
 
     static func urlPathProvider(_ value: GetInsightSummariesInput) -> Swift.String? {
         return "/InsightSummaries"
+    }
+}
+
+extension GetRetrievedTracesGraphInput {
+
+    static func urlPathProvider(_ value: GetRetrievedTracesGraphInput) -> Swift.String? {
+        return "/GetRetrievedTracesGraph"
     }
 }
 
@@ -3364,6 +3909,13 @@ extension GetTraceGraphInput {
     }
 }
 
+extension GetTraceSegmentDestinationInput {
+
+    static func urlPathProvider(_ value: GetTraceSegmentDestinationInput) -> Swift.String? {
+        return "/GetTraceSegmentDestination"
+    }
+}
+
 extension GetTraceSummariesInput {
 
     static func urlPathProvider(_ value: GetTraceSummariesInput) -> Swift.String? {
@@ -3375,6 +3927,13 @@ extension ListResourcePoliciesInput {
 
     static func urlPathProvider(_ value: ListResourcePoliciesInput) -> Swift.String? {
         return "/ListResourcePolicies"
+    }
+}
+
+extension ListRetrievedTracesInput {
+
+    static func urlPathProvider(_ value: ListRetrievedTracesInput) -> Swift.String? {
+        return "/ListRetrievedTraces"
     }
 }
 
@@ -3413,6 +3972,13 @@ extension PutTraceSegmentsInput {
     }
 }
 
+extension StartTraceRetrievalInput {
+
+    static func urlPathProvider(_ value: StartTraceRetrievalInput) -> Swift.String? {
+        return "/StartTraceRetrieval"
+    }
+}
+
 extension TagResourceInput {
 
     static func urlPathProvider(_ value: TagResourceInput) -> Swift.String? {
@@ -3434,10 +4000,24 @@ extension UpdateGroupInput {
     }
 }
 
+extension UpdateIndexingRuleInput {
+
+    static func urlPathProvider(_ value: UpdateIndexingRuleInput) -> Swift.String? {
+        return "/UpdateIndexingRule"
+    }
+}
+
 extension UpdateSamplingRuleInput {
 
     static func urlPathProvider(_ value: UpdateSamplingRuleInput) -> Swift.String? {
         return "/UpdateSamplingRule"
+    }
+}
+
+extension UpdateTraceSegmentDestinationInput {
+
+    static func urlPathProvider(_ value: UpdateTraceSegmentDestinationInput) -> Swift.String? {
+        return "/UpdateTraceSegmentDestination"
     }
 }
 
@@ -3447,6 +4027,14 @@ extension BatchGetTracesInput {
         guard let value else { return }
         try writer["NextToken"].write(value.nextToken)
         try writer["TraceIds"].writeList(value.traceIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension CancelTraceRetrievalInput {
+
+    static func write(value: CancelTraceRetrievalInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["RetrievalToken"].write(value.retrievalToken)
     }
 }
 
@@ -3514,6 +4102,14 @@ extension GetGroupsInput {
     }
 }
 
+extension GetIndexingRulesInput {
+
+    static func write(value: GetIndexingRulesInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["NextToken"].write(value.nextToken)
+    }
+}
+
 extension GetInsightInput {
 
     static func write(value: GetInsightInput?, to writer: SmithyJSON.Writer) throws {
@@ -3557,6 +4153,15 @@ extension GetInsightSummariesInput {
     }
 }
 
+extension GetRetrievedTracesGraphInput {
+
+    static func write(value: GetRetrievedTracesGraphInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["NextToken"].write(value.nextToken)
+        try writer["RetrievalToken"].write(value.retrievalToken)
+    }
+}
+
 extension GetSamplingRulesInput {
 
     static func write(value: GetSamplingRulesInput?, to writer: SmithyJSON.Writer) throws {
@@ -3577,6 +4182,7 @@ extension GetSamplingTargetsInput {
 
     static func write(value: GetSamplingTargetsInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["SamplingBoostStatisticsDocuments"].writeList(value.samplingBoostStatisticsDocuments, memberWritingClosure: XRayClientTypes.SamplingBoostStatisticsDocument.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["SamplingStatisticsDocuments"].writeList(value.samplingStatisticsDocuments, memberWritingClosure: XRayClientTypes.SamplingStatisticsDocument.write(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
@@ -3639,6 +4245,16 @@ extension ListResourcePoliciesInput {
     }
 }
 
+extension ListRetrievedTracesInput {
+
+    static func write(value: ListRetrievedTracesInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["NextToken"].write(value.nextToken)
+        try writer["RetrievalToken"].write(value.retrievalToken)
+        try writer["TraceFormat"].write(value.traceFormat)
+    }
+}
+
 extension ListTagsForResourceInput {
 
     static func write(value: ListTagsForResourceInput?, to writer: SmithyJSON.Writer) throws {
@@ -3687,6 +4303,16 @@ extension PutTraceSegmentsInput {
     }
 }
 
+extension StartTraceRetrievalInput {
+
+    static func write(value: StartTraceRetrievalInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["EndTime"].writeTimestamp(value.endTime, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        try writer["StartTime"].writeTimestamp(value.startTime, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        try writer["TraceIds"].writeList(value.traceIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
 extension TagResourceInput {
 
     static func write(value: TagResourceInput?, to writer: SmithyJSON.Writer) throws {
@@ -3716,11 +4342,29 @@ extension UpdateGroupInput {
     }
 }
 
+extension UpdateIndexingRuleInput {
+
+    static func write(value: UpdateIndexingRuleInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Name"].write(value.name)
+        try writer["Rule"].write(value.rule, with: XRayClientTypes.IndexingRuleValueUpdate.write(value:to:))
+    }
+}
+
 extension UpdateSamplingRuleInput {
 
     static func write(value: UpdateSamplingRuleInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["SamplingRuleUpdate"].write(value.samplingRuleUpdate, with: XRayClientTypes.SamplingRuleUpdate.write(value:to:))
+    }
+}
+
+extension UpdateTraceSegmentDestinationInput {
+
+    static func write(value: UpdateTraceSegmentDestinationInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CloudWatchLogsConfiguration"].write(value.cloudWatchLogsConfiguration, with: XRayClientTypes.CloudWatchLogsConfiguration.write(value:to:))
+        try writer["Destination"].write(value.destination)
     }
 }
 
@@ -3735,6 +4379,13 @@ extension BatchGetTracesOutput {
         value.traces = try reader["Traces"].readListIfPresent(memberReadingClosure: XRayClientTypes.Trace.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.unprocessedTraceIds = try reader["UnprocessedTraceIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         return value
+    }
+}
+
+extension CancelTraceRetrievalOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CancelTraceRetrievalOutput {
+        return CancelTraceRetrievalOutput()
     }
 }
 
@@ -3825,6 +4476,19 @@ extension GetGroupsOutput {
     }
 }
 
+extension GetIndexingRulesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetIndexingRulesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetIndexingRulesOutput()
+        value.indexingRules = try reader["IndexingRules"].readListIfPresent(memberReadingClosure: XRayClientTypes.IndexingRule.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        return value
+    }
+}
+
 extension GetInsightOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetInsightOutput {
@@ -3881,6 +4545,20 @@ extension GetInsightSummariesOutput {
     }
 }
 
+extension GetRetrievedTracesGraphOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetRetrievedTracesGraphOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetRetrievedTracesGraphOutput()
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        value.retrievalStatus = try reader["RetrievalStatus"].readIfPresent()
+        value.services = try reader["Services"].readListIfPresent(memberReadingClosure: XRayClientTypes.RetrievedService.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
 extension GetSamplingRulesOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetSamplingRulesOutput {
@@ -3916,6 +4594,7 @@ extension GetSamplingTargetsOutput {
         var value = GetSamplingTargetsOutput()
         value.lastRuleModification = try reader["LastRuleModification"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.samplingTargetDocuments = try reader["SamplingTargetDocuments"].readListIfPresent(memberReadingClosure: XRayClientTypes.SamplingTargetDocument.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.unprocessedBoostStatistics = try reader["UnprocessedBoostStatistics"].readListIfPresent(memberReadingClosure: XRayClientTypes.UnprocessedStatistics.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.unprocessedStatistics = try reader["UnprocessedStatistics"].readListIfPresent(memberReadingClosure: XRayClientTypes.UnprocessedStatistics.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
@@ -3964,6 +4643,19 @@ extension GetTraceGraphOutput {
     }
 }
 
+extension GetTraceSegmentDestinationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetTraceSegmentDestinationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetTraceSegmentDestinationOutput()
+        value.destination = try reader["Destination"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        return value
+    }
+}
+
 extension GetTraceSummariesOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetTraceSummariesOutput {
@@ -3988,6 +4680,21 @@ extension ListResourcePoliciesOutput {
         var value = ListResourcePoliciesOutput()
         value.nextToken = try reader["NextToken"].readIfPresent()
         value.resourcePolicies = try reader["ResourcePolicies"].readListIfPresent(memberReadingClosure: XRayClientTypes.ResourcePolicy.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension ListRetrievedTracesOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListRetrievedTracesOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListRetrievedTracesOutput()
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        value.retrievalStatus = try reader["RetrievalStatus"].readIfPresent()
+        value.traceFormat = try reader["TraceFormat"].readIfPresent()
+        value.traces = try reader["Traces"].readListIfPresent(memberReadingClosure: XRayClientTypes.RetrievedTrace.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -4048,6 +4755,18 @@ extension PutTraceSegmentsOutput {
     }
 }
 
+extension StartTraceRetrievalOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> StartTraceRetrievalOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = StartTraceRetrievalOutput()
+        value.retrievalToken = try reader["RetrievalToken"].readIfPresent()
+        return value
+    }
+}
+
 extension TagResourceOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> TagResourceOutput {
@@ -4074,6 +4793,18 @@ extension UpdateGroupOutput {
     }
 }
 
+extension UpdateIndexingRuleOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateIndexingRuleOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UpdateIndexingRuleOutput()
+        value.indexingRule = try reader["IndexingRule"].readIfPresent(with: XRayClientTypes.IndexingRule.read(from:))
+        return value
+    }
+}
+
 extension UpdateSamplingRuleOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateSamplingRuleOutput {
@@ -4086,15 +4817,44 @@ extension UpdateSamplingRuleOutput {
     }
 }
 
+extension UpdateTraceSegmentDestinationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateTraceSegmentDestinationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UpdateTraceSegmentDestinationOutput()
+        value.destination = try reader["Destination"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        return value
+    }
+}
+
 enum BatchGetTracesOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
+            case "ThrottledException": return try ThrottledException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CancelTraceRetrievalOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ThrottledException": return try ThrottledException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -4106,7 +4866,7 @@ enum CreateGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
@@ -4121,7 +4881,7 @@ enum CreateSamplingRuleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
@@ -4137,7 +4897,7 @@ enum DeleteGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
@@ -4152,7 +4912,7 @@ enum DeleteResourcePolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidPolicyRevisionIdException": return try InvalidPolicyRevisionIdException.makeError(baseError: baseError)
@@ -4168,7 +4928,7 @@ enum DeleteSamplingRuleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
@@ -4183,7 +4943,7 @@ enum GetEncryptionConfigOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
@@ -4198,7 +4958,7 @@ enum GetGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
@@ -4213,7 +4973,22 @@ enum GetGroupsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
+            case "ThrottledException": return try ThrottledException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetIndexingRulesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
@@ -4228,7 +5003,7 @@ enum GetInsightOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
@@ -4243,7 +5018,7 @@ enum GetInsightEventsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
@@ -4258,7 +5033,7 @@ enum GetInsightImpactGraphOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
@@ -4273,10 +5048,26 @@ enum GetInsightSummariesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
+            case "ThrottledException": return try ThrottledException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetRetrievedTracesGraphOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ThrottledException": return try ThrottledException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -4288,7 +5079,7 @@ enum GetSamplingRulesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
@@ -4303,7 +5094,7 @@ enum GetSamplingStatisticSummariesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
@@ -4318,7 +5109,7 @@ enum GetSamplingTargetsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
@@ -4333,7 +5124,7 @@ enum GetServiceGraphOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
@@ -4348,7 +5139,7 @@ enum GetTimeSeriesServiceStatisticsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
@@ -4363,7 +5154,22 @@ enum GetTraceGraphOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
+            case "ThrottledException": return try ThrottledException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetTraceSegmentDestinationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
@@ -4378,7 +5184,7 @@ enum GetTraceSummariesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
@@ -4393,10 +5199,26 @@ enum ListResourcePoliciesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
+            case "ThrottledException": return try ThrottledException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListRetrievedTracesOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ThrottledException": return try ThrottledException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -4408,7 +5230,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
@@ -4424,7 +5246,7 @@ enum PutEncryptionConfigOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
@@ -4439,7 +5261,7 @@ enum PutResourcePolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidPolicyRevisionIdException": return try InvalidPolicyRevisionIdException.makeError(baseError: baseError)
@@ -4458,7 +5280,7 @@ enum PutTelemetryRecordsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
@@ -4473,10 +5295,26 @@ enum PutTraceSegmentsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
+            case "ThrottledException": return try ThrottledException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum StartTraceRetrievalOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ThrottledException": return try ThrottledException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -4488,7 +5326,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
@@ -4505,7 +5343,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
@@ -4521,10 +5359,26 @@ enum UpdateGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
+            case "ThrottledException": return try ThrottledException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum UpdateIndexingRuleOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ThrottledException": return try ThrottledException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
@@ -4536,7 +5390,22 @@ enum UpdateSamplingRuleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
+            case "ThrottledException": return try ThrottledException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum UpdateTraceSegmentDestinationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidRequestException": return try InvalidRequestException.makeError(baseError: baseError)
@@ -4548,7 +5417,7 @@ enum UpdateSamplingRuleOutputError {
 
 extension InvalidRequestException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidRequestException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidRequestException {
         let reader = baseError.errorBodyReader
         var value = InvalidRequestException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -4561,7 +5430,7 @@ extension InvalidRequestException {
 
 extension ThrottledException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottledException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottledException {
         let reader = baseError.errorBodyReader
         var value = ThrottledException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -4572,9 +5441,23 @@ extension ThrottledException {
     }
 }
 
+extension ResourceNotFoundException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+        let reader = baseError.errorBodyReader
+        var value = ResourceNotFoundException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.properties.resourceName = try reader["ResourceName"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension RuleLimitExceededException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> RuleLimitExceededException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> RuleLimitExceededException {
         let reader = baseError.errorBodyReader
         var value = RuleLimitExceededException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -4587,7 +5470,7 @@ extension RuleLimitExceededException {
 
 extension InvalidPolicyRevisionIdException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidPolicyRevisionIdException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidPolicyRevisionIdException {
         let reader = baseError.errorBodyReader
         var value = InvalidPolicyRevisionIdException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -4598,23 +5481,9 @@ extension InvalidPolicyRevisionIdException {
     }
 }
 
-extension ResourceNotFoundException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
-        let reader = baseError.errorBodyReader
-        var value = ResourceNotFoundException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.properties.resourceName = try reader["ResourceName"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension LockoutPreventionException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> LockoutPreventionException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> LockoutPreventionException {
         let reader = baseError.errorBodyReader
         var value = LockoutPreventionException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -4625,22 +5494,9 @@ extension LockoutPreventionException {
     }
 }
 
-extension PolicySizeLimitExceededException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> PolicySizeLimitExceededException {
-        let reader = baseError.errorBodyReader
-        var value = PolicySizeLimitExceededException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension MalformedPolicyDocumentException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> MalformedPolicyDocumentException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> MalformedPolicyDocumentException {
         let reader = baseError.errorBodyReader
         var value = MalformedPolicyDocumentException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -4653,7 +5509,7 @@ extension MalformedPolicyDocumentException {
 
 extension PolicyCountLimitExceededException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> PolicyCountLimitExceededException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> PolicyCountLimitExceededException {
         let reader = baseError.errorBodyReader
         var value = PolicyCountLimitExceededException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -4664,9 +5520,22 @@ extension PolicyCountLimitExceededException {
     }
 }
 
+extension PolicySizeLimitExceededException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> PolicySizeLimitExceededException {
+        let reader = baseError.errorBodyReader
+        var value = PolicySizeLimitExceededException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension TooManyTagsException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> TooManyTagsException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> TooManyTagsException {
         let reader = baseError.errorBodyReader
         var value = TooManyTagsException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -4678,26 +5547,238 @@ extension TooManyTagsException {
     }
 }
 
-extension XRayClientTypes.Trace {
+extension XRayClientTypes.Alias {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.Trace {
+    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.Alias {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = XRayClientTypes.Trace()
-        value.id = try reader["Id"].readIfPresent()
-        value.duration = try reader["Duration"].readIfPresent()
-        value.limitExceeded = try reader["LimitExceeded"].readIfPresent()
-        value.segments = try reader["Segments"].readListIfPresent(memberReadingClosure: XRayClientTypes.Segment.read(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = XRayClientTypes.Alias()
+        value.name = try reader["Name"].readIfPresent()
+        value.names = try reader["Names"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.type = try reader["Type"].readIfPresent()
         return value
     }
 }
 
-extension XRayClientTypes.Segment {
+extension XRayClientTypes.AnnotationValue {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.Segment {
+    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.AnnotationValue {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = XRayClientTypes.Segment()
-        value.id = try reader["Id"].readIfPresent()
-        value.document = try reader["Document"].readIfPresent()
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "NumberValue":
+                return .numbervalue(try reader["NumberValue"].read())
+            case "BooleanValue":
+                return .booleanvalue(try reader["BooleanValue"].read())
+            case "StringValue":
+                return .stringvalue(try reader["StringValue"].read())
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension XRayClientTypes.AnomalousService {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.AnomalousService {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = XRayClientTypes.AnomalousService()
+        value.serviceId = try reader["ServiceId"].readIfPresent(with: XRayClientTypes.ServiceId.read(from:))
+        return value
+    }
+}
+
+extension XRayClientTypes.AvailabilityZoneDetail {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.AvailabilityZoneDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = XRayClientTypes.AvailabilityZoneDetail()
+        value.name = try reader["Name"].readIfPresent()
+        return value
+    }
+}
+
+extension XRayClientTypes.BackendConnectionErrors {
+
+    static func write(value: XRayClientTypes.BackendConnectionErrors?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ConnectionRefusedCount"].write(value.connectionRefusedCount)
+        try writer["HTTPCode4XXCount"].write(value.httpCode4XXCount)
+        try writer["HTTPCode5XXCount"].write(value.httpCode5XXCount)
+        try writer["OtherCount"].write(value.otherCount)
+        try writer["TimeoutCount"].write(value.timeoutCount)
+        try writer["UnknownHostCount"].write(value.unknownHostCount)
+    }
+}
+
+extension XRayClientTypes.CloudWatchLogsConfiguration {
+
+    static func write(value: XRayClientTypes.CloudWatchLogsConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["SpansLogGroupKmsKeyId"].write(value.spansLogGroupKmsKeyId)
+    }
+}
+
+extension XRayClientTypes.Edge {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.Edge {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = XRayClientTypes.Edge()
+        value.referenceId = try reader["ReferenceId"].readIfPresent()
+        value.startTime = try reader["StartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.endTime = try reader["EndTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.summaryStatistics = try reader["SummaryStatistics"].readIfPresent(with: XRayClientTypes.EdgeStatistics.read(from:))
+        value.responseTimeHistogram = try reader["ResponseTimeHistogram"].readListIfPresent(memberReadingClosure: XRayClientTypes.HistogramEntry.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.aliases = try reader["Aliases"].readListIfPresent(memberReadingClosure: XRayClientTypes.Alias.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.edgeType = try reader["EdgeType"].readIfPresent()
+        value.receivedEventAgeHistogram = try reader["ReceivedEventAgeHistogram"].readListIfPresent(memberReadingClosure: XRayClientTypes.HistogramEntry.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension XRayClientTypes.EdgeStatistics {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.EdgeStatistics {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = XRayClientTypes.EdgeStatistics()
+        value.okCount = try reader["OkCount"].readIfPresent()
+        value.errorStatistics = try reader["ErrorStatistics"].readIfPresent(with: XRayClientTypes.ErrorStatistics.read(from:))
+        value.faultStatistics = try reader["FaultStatistics"].readIfPresent(with: XRayClientTypes.FaultStatistics.read(from:))
+        value.totalCount = try reader["TotalCount"].readIfPresent()
+        value.totalResponseTime = try reader["TotalResponseTime"].readIfPresent()
+        return value
+    }
+}
+
+extension XRayClientTypes.EncryptionConfig {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.EncryptionConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = XRayClientTypes.EncryptionConfig()
+        value.keyId = try reader["KeyId"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        value.type = try reader["Type"].readIfPresent()
+        return value
+    }
+}
+
+extension XRayClientTypes.ErrorRootCause {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.ErrorRootCause {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = XRayClientTypes.ErrorRootCause()
+        value.services = try reader["Services"].readListIfPresent(memberReadingClosure: XRayClientTypes.ErrorRootCauseService.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.clientImpacting = try reader["ClientImpacting"].readIfPresent()
+        return value
+    }
+}
+
+extension XRayClientTypes.ErrorRootCauseEntity {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.ErrorRootCauseEntity {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = XRayClientTypes.ErrorRootCauseEntity()
+        value.name = try reader["Name"].readIfPresent()
+        value.exceptions = try reader["Exceptions"].readListIfPresent(memberReadingClosure: XRayClientTypes.RootCauseException.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.remote = try reader["Remote"].readIfPresent()
+        return value
+    }
+}
+
+extension XRayClientTypes.ErrorRootCauseService {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.ErrorRootCauseService {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = XRayClientTypes.ErrorRootCauseService()
+        value.name = try reader["Name"].readIfPresent()
+        value.names = try reader["Names"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.type = try reader["Type"].readIfPresent()
+        value.accountId = try reader["AccountId"].readIfPresent()
+        value.entityPath = try reader["EntityPath"].readListIfPresent(memberReadingClosure: XRayClientTypes.ErrorRootCauseEntity.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.inferred = try reader["Inferred"].readIfPresent()
+        return value
+    }
+}
+
+extension XRayClientTypes.ErrorStatistics {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.ErrorStatistics {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = XRayClientTypes.ErrorStatistics()
+        value.throttleCount = try reader["ThrottleCount"].readIfPresent()
+        value.otherCount = try reader["OtherCount"].readIfPresent()
+        value.totalCount = try reader["TotalCount"].readIfPresent()
+        return value
+    }
+}
+
+extension XRayClientTypes.FaultRootCause {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.FaultRootCause {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = XRayClientTypes.FaultRootCause()
+        value.services = try reader["Services"].readListIfPresent(memberReadingClosure: XRayClientTypes.FaultRootCauseService.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.clientImpacting = try reader["ClientImpacting"].readIfPresent()
+        return value
+    }
+}
+
+extension XRayClientTypes.FaultRootCauseEntity {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.FaultRootCauseEntity {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = XRayClientTypes.FaultRootCauseEntity()
+        value.name = try reader["Name"].readIfPresent()
+        value.exceptions = try reader["Exceptions"].readListIfPresent(memberReadingClosure: XRayClientTypes.RootCauseException.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.remote = try reader["Remote"].readIfPresent()
+        return value
+    }
+}
+
+extension XRayClientTypes.FaultRootCauseService {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.FaultRootCauseService {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = XRayClientTypes.FaultRootCauseService()
+        value.name = try reader["Name"].readIfPresent()
+        value.names = try reader["Names"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.type = try reader["Type"].readIfPresent()
+        value.accountId = try reader["AccountId"].readIfPresent()
+        value.entityPath = try reader["EntityPath"].readListIfPresent(memberReadingClosure: XRayClientTypes.FaultRootCauseEntity.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.inferred = try reader["Inferred"].readIfPresent()
+        return value
+    }
+}
+
+extension XRayClientTypes.FaultStatistics {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.FaultStatistics {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = XRayClientTypes.FaultStatistics()
+        value.otherCount = try reader["OtherCount"].readIfPresent()
+        value.totalCount = try reader["TotalCount"].readIfPresent()
+        return value
+    }
+}
+
+extension XRayClientTypes.ForecastStatistics {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.ForecastStatistics {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = XRayClientTypes.ForecastStatistics()
+        value.faultCountHigh = try reader["FaultCountHigh"].readIfPresent()
+        value.faultCountLow = try reader["FaultCountLow"].readIfPresent()
+        return value
+    }
+}
+
+extension XRayClientTypes.GraphLink {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.GraphLink {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = XRayClientTypes.GraphLink()
+        value.referenceType = try reader["ReferenceType"].readIfPresent()
+        value.sourceTraceId = try reader["SourceTraceId"].readIfPresent()
+        value.destinationTraceIds = try reader["DestinationTraceIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -4715,86 +5796,6 @@ extension XRayClientTypes.Group {
     }
 }
 
-extension XRayClientTypes.InsightsConfiguration {
-
-    static func write(value: XRayClientTypes.InsightsConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["InsightsEnabled"].write(value.insightsEnabled)
-        try writer["NotificationsEnabled"].write(value.notificationsEnabled)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.InsightsConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = XRayClientTypes.InsightsConfiguration()
-        value.insightsEnabled = try reader["InsightsEnabled"].readIfPresent()
-        value.notificationsEnabled = try reader["NotificationsEnabled"].readIfPresent()
-        return value
-    }
-}
-
-extension XRayClientTypes.SamplingRuleRecord {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.SamplingRuleRecord {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = XRayClientTypes.SamplingRuleRecord()
-        value.samplingRule = try reader["SamplingRule"].readIfPresent(with: XRayClientTypes.SamplingRule.read(from:))
-        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.modifiedAt = try reader["ModifiedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        return value
-    }
-}
-
-extension XRayClientTypes.SamplingRule {
-
-    static func write(value: XRayClientTypes.SamplingRule?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Attributes"].writeMap(value.attributes, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["FixedRate"].write(value.fixedRate)
-        try writer["HTTPMethod"].write(value.httpMethod)
-        try writer["Host"].write(value.host)
-        try writer["Priority"].write(value.priority)
-        try writer["ReservoirSize"].write(value.reservoirSize)
-        try writer["ResourceARN"].write(value.resourceARN)
-        try writer["RuleARN"].write(value.ruleARN)
-        try writer["RuleName"].write(value.ruleName)
-        try writer["ServiceName"].write(value.serviceName)
-        try writer["ServiceType"].write(value.serviceType)
-        try writer["URLPath"].write(value.urlPath)
-        try writer["Version"].write(value.version)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.SamplingRule {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = XRayClientTypes.SamplingRule()
-        value.ruleName = try reader["RuleName"].readIfPresent()
-        value.ruleARN = try reader["RuleARN"].readIfPresent()
-        value.resourceARN = try reader["ResourceARN"].readIfPresent() ?? ""
-        value.priority = try reader["Priority"].readIfPresent() ?? 0
-        value.fixedRate = try reader["FixedRate"].readIfPresent() ?? 0
-        value.reservoirSize = try reader["ReservoirSize"].readIfPresent() ?? 0
-        value.serviceName = try reader["ServiceName"].readIfPresent() ?? ""
-        value.serviceType = try reader["ServiceType"].readIfPresent() ?? ""
-        value.host = try reader["Host"].readIfPresent() ?? ""
-        value.httpMethod = try reader["HTTPMethod"].readIfPresent() ?? ""
-        value.urlPath = try reader["URLPath"].readIfPresent() ?? ""
-        value.version = try reader["Version"].readIfPresent() ?? 0
-        value.attributes = try reader["Attributes"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension XRayClientTypes.EncryptionConfig {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.EncryptionConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = XRayClientTypes.EncryptionConfig()
-        value.keyId = try reader["KeyId"].readIfPresent()
-        value.status = try reader["Status"].readIfPresent()
-        value.type = try reader["Type"].readIfPresent()
-        return value
-    }
-}
-
 extension XRayClientTypes.GroupSummary {
 
     static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.GroupSummary {
@@ -4805,6 +5806,70 @@ extension XRayClientTypes.GroupSummary {
         value.filterExpression = try reader["FilterExpression"].readIfPresent()
         value.insightsConfiguration = try reader["InsightsConfiguration"].readIfPresent(with: XRayClientTypes.InsightsConfiguration.read(from:))
         return value
+    }
+}
+
+extension XRayClientTypes.HistogramEntry {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.HistogramEntry {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = XRayClientTypes.HistogramEntry()
+        value.value = try reader["Value"].readIfPresent() ?? 0
+        value.count = try reader["Count"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension XRayClientTypes.Http {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.Http {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = XRayClientTypes.Http()
+        value.httpURL = try reader["HttpURL"].readIfPresent()
+        value.httpStatus = try reader["HttpStatus"].readIfPresent()
+        value.httpMethod = try reader["HttpMethod"].readIfPresent()
+        value.userAgent = try reader["UserAgent"].readIfPresent()
+        value.clientIp = try reader["ClientIp"].readIfPresent()
+        return value
+    }
+}
+
+extension XRayClientTypes.IndexingRule {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.IndexingRule {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = XRayClientTypes.IndexingRule()
+        value.name = try reader["Name"].readIfPresent()
+        value.modifiedAt = try reader["ModifiedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.rule = try reader["Rule"].readIfPresent(with: XRayClientTypes.IndexingRuleValue.read(from:))
+        return value
+    }
+}
+
+extension XRayClientTypes.IndexingRuleValue {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.IndexingRuleValue {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "Probabilistic":
+                return .probabilistic(try reader["Probabilistic"].read(with: XRayClientTypes.ProbabilisticRuleValue.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension XRayClientTypes.IndexingRuleValueUpdate {
+
+    static func write(value: XRayClientTypes.IndexingRuleValueUpdate?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .probabilistic(probabilistic):
+                try writer["Probabilistic"].write(probabilistic, with: XRayClientTypes.ProbabilisticRuleValueUpdate.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
     }
 }
 
@@ -4829,41 +5894,6 @@ extension XRayClientTypes.Insight {
     }
 }
 
-extension XRayClientTypes.AnomalousService {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.AnomalousService {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = XRayClientTypes.AnomalousService()
-        value.serviceId = try reader["ServiceId"].readIfPresent(with: XRayClientTypes.ServiceId.read(from:))
-        return value
-    }
-}
-
-extension XRayClientTypes.ServiceId {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.ServiceId {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = XRayClientTypes.ServiceId()
-        value.name = try reader["Name"].readIfPresent()
-        value.names = try reader["Names"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.accountId = try reader["AccountId"].readIfPresent()
-        value.type = try reader["Type"].readIfPresent()
-        return value
-    }
-}
-
-extension XRayClientTypes.RequestImpactStatistics {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.RequestImpactStatistics {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = XRayClientTypes.RequestImpactStatistics()
-        value.faultCount = try reader["FaultCount"].readIfPresent()
-        value.okCount = try reader["OkCount"].readIfPresent()
-        value.totalCount = try reader["TotalCount"].readIfPresent()
-        return value
-    }
-}
-
 extension XRayClientTypes.InsightEvent {
 
     static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.InsightEvent {
@@ -4874,6 +5904,16 @@ extension XRayClientTypes.InsightEvent {
         value.clientRequestImpactStatistics = try reader["ClientRequestImpactStatistics"].readIfPresent(with: XRayClientTypes.RequestImpactStatistics.read(from:))
         value.rootCauseServiceRequestImpactStatistics = try reader["RootCauseServiceRequestImpactStatistics"].readIfPresent(with: XRayClientTypes.RequestImpactStatistics.read(from:))
         value.topAnomalousServices = try reader["TopAnomalousServices"].readListIfPresent(memberReadingClosure: XRayClientTypes.AnomalousService.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension XRayClientTypes.InsightImpactGraphEdge {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.InsightImpactGraphEdge {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = XRayClientTypes.InsightImpactGraphEdge()
+        value.referenceId = try reader["ReferenceId"].readIfPresent()
         return value
     }
 }
@@ -4893,12 +5933,19 @@ extension XRayClientTypes.InsightImpactGraphService {
     }
 }
 
-extension XRayClientTypes.InsightImpactGraphEdge {
+extension XRayClientTypes.InsightsConfiguration {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.InsightImpactGraphEdge {
+    static func write(value: XRayClientTypes.InsightsConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["InsightsEnabled"].write(value.insightsEnabled)
+        try writer["NotificationsEnabled"].write(value.notificationsEnabled)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.InsightsConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = XRayClientTypes.InsightImpactGraphEdge()
-        value.referenceId = try reader["ReferenceId"].readIfPresent()
+        var value = XRayClientTypes.InsightsConfiguration()
+        value.insightsEnabled = try reader["InsightsEnabled"].readIfPresent()
+        value.notificationsEnabled = try reader["NotificationsEnabled"].readIfPresent()
         return value
     }
 }
@@ -4925,6 +5972,269 @@ extension XRayClientTypes.InsightSummary {
     }
 }
 
+extension XRayClientTypes.InstanceIdDetail {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.InstanceIdDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = XRayClientTypes.InstanceIdDetail()
+        value.id = try reader["Id"].readIfPresent()
+        return value
+    }
+}
+
+extension XRayClientTypes.ProbabilisticRuleValue {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.ProbabilisticRuleValue {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = XRayClientTypes.ProbabilisticRuleValue()
+        value.desiredSamplingPercentage = try reader["DesiredSamplingPercentage"].readIfPresent() ?? 0.0
+        value.actualSamplingPercentage = try reader["ActualSamplingPercentage"].readIfPresent()
+        return value
+    }
+}
+
+extension XRayClientTypes.ProbabilisticRuleValueUpdate {
+
+    static func write(value: XRayClientTypes.ProbabilisticRuleValueUpdate?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DesiredSamplingPercentage"].write(value.desiredSamplingPercentage)
+    }
+}
+
+extension XRayClientTypes.RequestImpactStatistics {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.RequestImpactStatistics {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = XRayClientTypes.RequestImpactStatistics()
+        value.faultCount = try reader["FaultCount"].readIfPresent()
+        value.okCount = try reader["OkCount"].readIfPresent()
+        value.totalCount = try reader["TotalCount"].readIfPresent()
+        return value
+    }
+}
+
+extension XRayClientTypes.ResourceARNDetail {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.ResourceARNDetail {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = XRayClientTypes.ResourceARNDetail()
+        value.arn = try reader["ARN"].readIfPresent()
+        return value
+    }
+}
+
+extension XRayClientTypes.ResourcePolicy {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.ResourcePolicy {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = XRayClientTypes.ResourcePolicy()
+        value.policyName = try reader["PolicyName"].readIfPresent()
+        value.policyDocument = try reader["PolicyDocument"].readIfPresent()
+        value.policyRevisionId = try reader["PolicyRevisionId"].readIfPresent()
+        value.lastUpdatedTime = try reader["LastUpdatedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension XRayClientTypes.ResponseTimeRootCause {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.ResponseTimeRootCause {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = XRayClientTypes.ResponseTimeRootCause()
+        value.services = try reader["Services"].readListIfPresent(memberReadingClosure: XRayClientTypes.ResponseTimeRootCauseService.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.clientImpacting = try reader["ClientImpacting"].readIfPresent()
+        return value
+    }
+}
+
+extension XRayClientTypes.ResponseTimeRootCauseEntity {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.ResponseTimeRootCauseEntity {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = XRayClientTypes.ResponseTimeRootCauseEntity()
+        value.name = try reader["Name"].readIfPresent()
+        value.coverage = try reader["Coverage"].readIfPresent()
+        value.remote = try reader["Remote"].readIfPresent()
+        return value
+    }
+}
+
+extension XRayClientTypes.ResponseTimeRootCauseService {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.ResponseTimeRootCauseService {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = XRayClientTypes.ResponseTimeRootCauseService()
+        value.name = try reader["Name"].readIfPresent()
+        value.names = try reader["Names"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.type = try reader["Type"].readIfPresent()
+        value.accountId = try reader["AccountId"].readIfPresent()
+        value.entityPath = try reader["EntityPath"].readListIfPresent(memberReadingClosure: XRayClientTypes.ResponseTimeRootCauseEntity.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.inferred = try reader["Inferred"].readIfPresent()
+        return value
+    }
+}
+
+extension XRayClientTypes.RetrievedService {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.RetrievedService {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = XRayClientTypes.RetrievedService()
+        value.service = try reader["Service"].readIfPresent(with: XRayClientTypes.Service.read(from:))
+        value.links = try reader["Links"].readListIfPresent(memberReadingClosure: XRayClientTypes.GraphLink.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension XRayClientTypes.RetrievedTrace {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.RetrievedTrace {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = XRayClientTypes.RetrievedTrace()
+        value.id = try reader["Id"].readIfPresent()
+        value.duration = try reader["Duration"].readIfPresent()
+        value.spans = try reader["Spans"].readListIfPresent(memberReadingClosure: XRayClientTypes.Span.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension XRayClientTypes.RootCauseException {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.RootCauseException {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = XRayClientTypes.RootCauseException()
+        value.name = try reader["Name"].readIfPresent()
+        value.message = try reader["Message"].readIfPresent()
+        return value
+    }
+}
+
+extension XRayClientTypes.SamplingBoost {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.SamplingBoost {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = XRayClientTypes.SamplingBoost()
+        value.boostRate = try reader["BoostRate"].readIfPresent() ?? 0
+        value.boostRateTTL = try reader["BoostRateTTL"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        return value
+    }
+}
+
+extension XRayClientTypes.SamplingBoostStatisticsDocument {
+
+    static func write(value: XRayClientTypes.SamplingBoostStatisticsDocument?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AnomalyCount"].write(value.anomalyCount)
+        try writer["RuleName"].write(value.ruleName)
+        try writer["SampledAnomalyCount"].write(value.sampledAnomalyCount)
+        try writer["ServiceName"].write(value.serviceName)
+        try writer["Timestamp"].writeTimestamp(value.timestamp, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        try writer["TotalCount"].write(value.totalCount)
+    }
+}
+
+extension XRayClientTypes.SamplingRateBoost {
+
+    static func write(value: XRayClientTypes.SamplingRateBoost?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CooldownWindowMinutes"].write(value.cooldownWindowMinutes)
+        try writer["MaxRate"].write(value.maxRate)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.SamplingRateBoost {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = XRayClientTypes.SamplingRateBoost()
+        value.maxRate = try reader["MaxRate"].readIfPresent() ?? 0
+        value.cooldownWindowMinutes = try reader["CooldownWindowMinutes"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension XRayClientTypes.SamplingRule {
+
+    static func write(value: XRayClientTypes.SamplingRule?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Attributes"].writeMap(value.attributes, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["FixedRate"].write(value.fixedRate)
+        try writer["HTTPMethod"].write(value.httpMethod)
+        try writer["Host"].write(value.host)
+        try writer["Priority"].write(value.priority)
+        try writer["ReservoirSize"].write(value.reservoirSize)
+        try writer["ResourceARN"].write(value.resourceARN)
+        try writer["RuleARN"].write(value.ruleARN)
+        try writer["RuleName"].write(value.ruleName)
+        try writer["SamplingRateBoost"].write(value.samplingRateBoost, with: XRayClientTypes.SamplingRateBoost.write(value:to:))
+        try writer["ServiceName"].write(value.serviceName)
+        try writer["ServiceType"].write(value.serviceType)
+        try writer["URLPath"].write(value.urlPath)
+        try writer["Version"].write(value.version)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.SamplingRule {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = XRayClientTypes.SamplingRule()
+        value.ruleName = try reader["RuleName"].readIfPresent()
+        value.ruleARN = try reader["RuleARN"].readIfPresent()
+        value.resourceARN = try reader["ResourceARN"].readIfPresent() ?? ""
+        value.priority = try reader["Priority"].readIfPresent() ?? 0
+        value.fixedRate = try reader["FixedRate"].readIfPresent() ?? 0
+        value.reservoirSize = try reader["ReservoirSize"].readIfPresent() ?? 0
+        value.serviceName = try reader["ServiceName"].readIfPresent() ?? ""
+        value.serviceType = try reader["ServiceType"].readIfPresent() ?? ""
+        value.host = try reader["Host"].readIfPresent() ?? ""
+        value.httpMethod = try reader["HTTPMethod"].readIfPresent() ?? ""
+        value.urlPath = try reader["URLPath"].readIfPresent() ?? ""
+        value.version = try reader["Version"].readIfPresent() ?? 0
+        value.attributes = try reader["Attributes"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.samplingRateBoost = try reader["SamplingRateBoost"].readIfPresent(with: XRayClientTypes.SamplingRateBoost.read(from:))
+        return value
+    }
+}
+
+extension XRayClientTypes.SamplingRuleRecord {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.SamplingRuleRecord {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = XRayClientTypes.SamplingRuleRecord()
+        value.samplingRule = try reader["SamplingRule"].readIfPresent(with: XRayClientTypes.SamplingRule.read(from:))
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.modifiedAt = try reader["ModifiedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension XRayClientTypes.SamplingRuleUpdate {
+
+    static func write(value: XRayClientTypes.SamplingRuleUpdate?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Attributes"].writeMap(value.attributes, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["FixedRate"].write(value.fixedRate)
+        try writer["HTTPMethod"].write(value.httpMethod)
+        try writer["Host"].write(value.host)
+        try writer["Priority"].write(value.priority)
+        try writer["ReservoirSize"].write(value.reservoirSize)
+        try writer["ResourceARN"].write(value.resourceARN)
+        try writer["RuleARN"].write(value.ruleARN)
+        try writer["RuleName"].write(value.ruleName)
+        try writer["SamplingRateBoost"].write(value.samplingRateBoost, with: XRayClientTypes.SamplingRateBoost.write(value:to:))
+        try writer["ServiceName"].write(value.serviceName)
+        try writer["ServiceType"].write(value.serviceType)
+        try writer["URLPath"].write(value.urlPath)
+    }
+}
+
+extension XRayClientTypes.SamplingStatisticsDocument {
+
+    static func write(value: XRayClientTypes.SamplingStatisticsDocument?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["BorrowCount"].write(value.borrowCount)
+        try writer["ClientID"].write(value.clientID)
+        try writer["RequestCount"].write(value.requestCount)
+        try writer["RuleName"].write(value.ruleName)
+        try writer["SampledCount"].write(value.sampledCount)
+        try writer["Timestamp"].writeTimestamp(value.timestamp, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+    }
+}
+
 extension XRayClientTypes.SamplingStatisticSummary {
 
     static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.SamplingStatisticSummary {
@@ -4939,6 +6249,15 @@ extension XRayClientTypes.SamplingStatisticSummary {
     }
 }
 
+extension XRayClientTypes.SamplingStrategy {
+
+    static func write(value: XRayClientTypes.SamplingStrategy?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Name"].write(value.name)
+        try writer["Value"].write(value.value)
+    }
+}
+
 extension XRayClientTypes.SamplingTargetDocument {
 
     static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.SamplingTargetDocument {
@@ -4949,18 +6268,18 @@ extension XRayClientTypes.SamplingTargetDocument {
         value.reservoirQuota = try reader["ReservoirQuota"].readIfPresent()
         value.reservoirQuotaTTL = try reader["ReservoirQuotaTTL"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.interval = try reader["Interval"].readIfPresent()
+        value.samplingBoost = try reader["SamplingBoost"].readIfPresent(with: XRayClientTypes.SamplingBoost.read(from:))
         return value
     }
 }
 
-extension XRayClientTypes.UnprocessedStatistics {
+extension XRayClientTypes.Segment {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.UnprocessedStatistics {
+    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.Segment {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = XRayClientTypes.UnprocessedStatistics()
-        value.ruleName = try reader["RuleName"].readIfPresent()
-        value.errorCode = try reader["ErrorCode"].readIfPresent()
-        value.message = try reader["Message"].readIfPresent()
+        var value = XRayClientTypes.Segment()
+        value.id = try reader["Id"].readIfPresent()
+        value.document = try reader["Document"].readIfPresent()
         return value
     }
 }
@@ -4987,13 +6306,15 @@ extension XRayClientTypes.Service {
     }
 }
 
-extension XRayClientTypes.HistogramEntry {
+extension XRayClientTypes.ServiceId {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.HistogramEntry {
+    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.ServiceId {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = XRayClientTypes.HistogramEntry()
-        value.value = try reader["Value"].readIfPresent() ?? 0
-        value.count = try reader["Count"].readIfPresent() ?? 0
+        var value = XRayClientTypes.ServiceId()
+        value.name = try reader["Name"].readIfPresent()
+        value.names = try reader["Names"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.accountId = try reader["AccountId"].readIfPresent()
+        value.type = try reader["Type"].readIfPresent()
         return value
     }
 }
@@ -5012,69 +6333,44 @@ extension XRayClientTypes.ServiceStatistics {
     }
 }
 
-extension XRayClientTypes.FaultStatistics {
+extension XRayClientTypes.Span {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.FaultStatistics {
+    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.Span {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = XRayClientTypes.FaultStatistics()
-        value.otherCount = try reader["OtherCount"].readIfPresent()
-        value.totalCount = try reader["TotalCount"].readIfPresent()
+        var value = XRayClientTypes.Span()
+        value.id = try reader["Id"].readIfPresent()
+        value.document = try reader["Document"].readIfPresent()
         return value
     }
 }
 
-extension XRayClientTypes.ErrorStatistics {
+extension XRayClientTypes.Tag {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.ErrorStatistics {
+    static func write(value: XRayClientTypes.Tag?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Key"].write(value.key)
+        try writer["Value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.Tag {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = XRayClientTypes.ErrorStatistics()
-        value.throttleCount = try reader["ThrottleCount"].readIfPresent()
-        value.otherCount = try reader["OtherCount"].readIfPresent()
-        value.totalCount = try reader["TotalCount"].readIfPresent()
+        var value = XRayClientTypes.Tag()
+        value.key = try reader["Key"].readIfPresent() ?? ""
+        value.value = try reader["Value"].readIfPresent() ?? ""
         return value
     }
 }
 
-extension XRayClientTypes.Edge {
+extension XRayClientTypes.TelemetryRecord {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.Edge {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = XRayClientTypes.Edge()
-        value.referenceId = try reader["ReferenceId"].readIfPresent()
-        value.startTime = try reader["StartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.endTime = try reader["EndTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.summaryStatistics = try reader["SummaryStatistics"].readIfPresent(with: XRayClientTypes.EdgeStatistics.read(from:))
-        value.responseTimeHistogram = try reader["ResponseTimeHistogram"].readListIfPresent(memberReadingClosure: XRayClientTypes.HistogramEntry.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.aliases = try reader["Aliases"].readListIfPresent(memberReadingClosure: XRayClientTypes.Alias.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.edgeType = try reader["EdgeType"].readIfPresent()
-        value.receivedEventAgeHistogram = try reader["ReceivedEventAgeHistogram"].readListIfPresent(memberReadingClosure: XRayClientTypes.HistogramEntry.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension XRayClientTypes.Alias {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.Alias {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = XRayClientTypes.Alias()
-        value.name = try reader["Name"].readIfPresent()
-        value.names = try reader["Names"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.type = try reader["Type"].readIfPresent()
-        return value
-    }
-}
-
-extension XRayClientTypes.EdgeStatistics {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.EdgeStatistics {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = XRayClientTypes.EdgeStatistics()
-        value.okCount = try reader["OkCount"].readIfPresent()
-        value.errorStatistics = try reader["ErrorStatistics"].readIfPresent(with: XRayClientTypes.ErrorStatistics.read(from:))
-        value.faultStatistics = try reader["FaultStatistics"].readIfPresent(with: XRayClientTypes.FaultStatistics.read(from:))
-        value.totalCount = try reader["TotalCount"].readIfPresent()
-        value.totalResponseTime = try reader["TotalResponseTime"].readIfPresent()
-        return value
+    static func write(value: XRayClientTypes.TelemetryRecord?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["BackendConnectionErrors"].write(value.backendConnectionErrors, with: XRayClientTypes.BackendConnectionErrors.write(value:to:))
+        try writer["SegmentsReceivedCount"].write(value.segmentsReceivedCount)
+        try writer["SegmentsRejectedCount"].write(value.segmentsRejectedCount)
+        try writer["SegmentsSentCount"].write(value.segmentsSentCount)
+        try writer["SegmentsSpilloverCount"].write(value.segmentsSpilloverCount)
+        try writer["Timestamp"].writeTimestamp(value.timestamp, format: SmithyTimestamps.TimestampFormat.epochSeconds)
     }
 }
 
@@ -5092,13 +6388,15 @@ extension XRayClientTypes.TimeSeriesServiceStatistics {
     }
 }
 
-extension XRayClientTypes.ForecastStatistics {
+extension XRayClientTypes.Trace {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.ForecastStatistics {
+    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.Trace {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = XRayClientTypes.ForecastStatistics()
-        value.faultCountHigh = try reader["FaultCountHigh"].readIfPresent()
-        value.faultCountLow = try reader["FaultCountLow"].readIfPresent()
+        var value = XRayClientTypes.Trace()
+        value.id = try reader["Id"].readIfPresent()
+        value.duration = try reader["Duration"].readIfPresent()
+        value.limitExceeded = try reader["LimitExceeded"].readIfPresent()
+        value.segments = try reader["Segments"].readListIfPresent(memberReadingClosure: XRayClientTypes.Segment.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -5133,161 +6431,6 @@ extension XRayClientTypes.TraceSummary {
     }
 }
 
-extension XRayClientTypes.ResponseTimeRootCause {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.ResponseTimeRootCause {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = XRayClientTypes.ResponseTimeRootCause()
-        value.services = try reader["Services"].readListIfPresent(memberReadingClosure: XRayClientTypes.ResponseTimeRootCauseService.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.clientImpacting = try reader["ClientImpacting"].readIfPresent()
-        return value
-    }
-}
-
-extension XRayClientTypes.ResponseTimeRootCauseService {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.ResponseTimeRootCauseService {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = XRayClientTypes.ResponseTimeRootCauseService()
-        value.name = try reader["Name"].readIfPresent()
-        value.names = try reader["Names"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.type = try reader["Type"].readIfPresent()
-        value.accountId = try reader["AccountId"].readIfPresent()
-        value.entityPath = try reader["EntityPath"].readListIfPresent(memberReadingClosure: XRayClientTypes.ResponseTimeRootCauseEntity.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.inferred = try reader["Inferred"].readIfPresent()
-        return value
-    }
-}
-
-extension XRayClientTypes.ResponseTimeRootCauseEntity {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.ResponseTimeRootCauseEntity {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = XRayClientTypes.ResponseTimeRootCauseEntity()
-        value.name = try reader["Name"].readIfPresent()
-        value.coverage = try reader["Coverage"].readIfPresent()
-        value.remote = try reader["Remote"].readIfPresent()
-        return value
-    }
-}
-
-extension XRayClientTypes.ErrorRootCause {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.ErrorRootCause {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = XRayClientTypes.ErrorRootCause()
-        value.services = try reader["Services"].readListIfPresent(memberReadingClosure: XRayClientTypes.ErrorRootCauseService.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.clientImpacting = try reader["ClientImpacting"].readIfPresent()
-        return value
-    }
-}
-
-extension XRayClientTypes.ErrorRootCauseService {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.ErrorRootCauseService {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = XRayClientTypes.ErrorRootCauseService()
-        value.name = try reader["Name"].readIfPresent()
-        value.names = try reader["Names"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.type = try reader["Type"].readIfPresent()
-        value.accountId = try reader["AccountId"].readIfPresent()
-        value.entityPath = try reader["EntityPath"].readListIfPresent(memberReadingClosure: XRayClientTypes.ErrorRootCauseEntity.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.inferred = try reader["Inferred"].readIfPresent()
-        return value
-    }
-}
-
-extension XRayClientTypes.ErrorRootCauseEntity {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.ErrorRootCauseEntity {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = XRayClientTypes.ErrorRootCauseEntity()
-        value.name = try reader["Name"].readIfPresent()
-        value.exceptions = try reader["Exceptions"].readListIfPresent(memberReadingClosure: XRayClientTypes.RootCauseException.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.remote = try reader["Remote"].readIfPresent()
-        return value
-    }
-}
-
-extension XRayClientTypes.RootCauseException {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.RootCauseException {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = XRayClientTypes.RootCauseException()
-        value.name = try reader["Name"].readIfPresent()
-        value.message = try reader["Message"].readIfPresent()
-        return value
-    }
-}
-
-extension XRayClientTypes.FaultRootCause {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.FaultRootCause {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = XRayClientTypes.FaultRootCause()
-        value.services = try reader["Services"].readListIfPresent(memberReadingClosure: XRayClientTypes.FaultRootCauseService.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.clientImpacting = try reader["ClientImpacting"].readIfPresent()
-        return value
-    }
-}
-
-extension XRayClientTypes.FaultRootCauseService {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.FaultRootCauseService {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = XRayClientTypes.FaultRootCauseService()
-        value.name = try reader["Name"].readIfPresent()
-        value.names = try reader["Names"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.type = try reader["Type"].readIfPresent()
-        value.accountId = try reader["AccountId"].readIfPresent()
-        value.entityPath = try reader["EntityPath"].readListIfPresent(memberReadingClosure: XRayClientTypes.FaultRootCauseEntity.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.inferred = try reader["Inferred"].readIfPresent()
-        return value
-    }
-}
-
-extension XRayClientTypes.FaultRootCauseEntity {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.FaultRootCauseEntity {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = XRayClientTypes.FaultRootCauseEntity()
-        value.name = try reader["Name"].readIfPresent()
-        value.exceptions = try reader["Exceptions"].readListIfPresent(memberReadingClosure: XRayClientTypes.RootCauseException.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.remote = try reader["Remote"].readIfPresent()
-        return value
-    }
-}
-
-extension XRayClientTypes.AvailabilityZoneDetail {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.AvailabilityZoneDetail {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = XRayClientTypes.AvailabilityZoneDetail()
-        value.name = try reader["Name"].readIfPresent()
-        return value
-    }
-}
-
-extension XRayClientTypes.InstanceIdDetail {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.InstanceIdDetail {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = XRayClientTypes.InstanceIdDetail()
-        value.id = try reader["Id"].readIfPresent()
-        return value
-    }
-}
-
-extension XRayClientTypes.ResourceARNDetail {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.ResourceARNDetail {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = XRayClientTypes.ResourceARNDetail()
-        value.arn = try reader["ARN"].readIfPresent()
-        return value
-    }
-}
-
 extension XRayClientTypes.TraceUser {
 
     static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.TraceUser {
@@ -5299,75 +6442,14 @@ extension XRayClientTypes.TraceUser {
     }
 }
 
-extension XRayClientTypes.ValueWithServiceIds {
+extension XRayClientTypes.UnprocessedStatistics {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.ValueWithServiceIds {
+    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.UnprocessedStatistics {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = XRayClientTypes.ValueWithServiceIds()
-        value.annotationValue = try reader["AnnotationValue"].readIfPresent(with: XRayClientTypes.AnnotationValue.read(from:))
-        value.serviceIds = try reader["ServiceIds"].readListIfPresent(memberReadingClosure: XRayClientTypes.ServiceId.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension XRayClientTypes.AnnotationValue {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.AnnotationValue {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
-        switch name {
-            case "NumberValue":
-                return .numbervalue(try reader["NumberValue"].read())
-            case "BooleanValue":
-                return .booleanvalue(try reader["BooleanValue"].read())
-            case "StringValue":
-                return .stringvalue(try reader["StringValue"].read())
-            default:
-                return .sdkUnknown(name ?? "")
-        }
-    }
-}
-
-extension XRayClientTypes.Http {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.Http {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = XRayClientTypes.Http()
-        value.httpURL = try reader["HttpURL"].readIfPresent()
-        value.httpStatus = try reader["HttpStatus"].readIfPresent()
-        value.httpMethod = try reader["HttpMethod"].readIfPresent()
-        value.userAgent = try reader["UserAgent"].readIfPresent()
-        value.clientIp = try reader["ClientIp"].readIfPresent()
-        return value
-    }
-}
-
-extension XRayClientTypes.ResourcePolicy {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.ResourcePolicy {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = XRayClientTypes.ResourcePolicy()
-        value.policyName = try reader["PolicyName"].readIfPresent()
-        value.policyDocument = try reader["PolicyDocument"].readIfPresent()
-        value.policyRevisionId = try reader["PolicyRevisionId"].readIfPresent()
-        value.lastUpdatedTime = try reader["LastUpdatedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        return value
-    }
-}
-
-extension XRayClientTypes.Tag {
-
-    static func write(value: XRayClientTypes.Tag?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Key"].write(value.key)
-        try writer["Value"].write(value.value)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.Tag {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = XRayClientTypes.Tag()
-        value.key = try reader["Key"].readIfPresent() ?? ""
-        value.value = try reader["Value"].readIfPresent() ?? ""
+        var value = XRayClientTypes.UnprocessedStatistics()
+        value.ruleName = try reader["RuleName"].readIfPresent()
+        value.errorCode = try reader["ErrorCode"].readIfPresent()
+        value.message = try reader["Message"].readIfPresent()
         return value
     }
 }
@@ -5384,70 +6466,14 @@ extension XRayClientTypes.UnprocessedTraceSegment {
     }
 }
 
-extension XRayClientTypes.SamplingStatisticsDocument {
+extension XRayClientTypes.ValueWithServiceIds {
 
-    static func write(value: XRayClientTypes.SamplingStatisticsDocument?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["BorrowCount"].write(value.borrowCount)
-        try writer["ClientID"].write(value.clientID)
-        try writer["RequestCount"].write(value.requestCount)
-        try writer["RuleName"].write(value.ruleName)
-        try writer["SampledCount"].write(value.sampledCount)
-        try writer["Timestamp"].writeTimestamp(value.timestamp, format: SmithyTimestamps.TimestampFormat.epochSeconds)
-    }
-}
-
-extension XRayClientTypes.SamplingStrategy {
-
-    static func write(value: XRayClientTypes.SamplingStrategy?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Name"].write(value.name)
-        try writer["Value"].write(value.value)
-    }
-}
-
-extension XRayClientTypes.TelemetryRecord {
-
-    static func write(value: XRayClientTypes.TelemetryRecord?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["BackendConnectionErrors"].write(value.backendConnectionErrors, with: XRayClientTypes.BackendConnectionErrors.write(value:to:))
-        try writer["SegmentsReceivedCount"].write(value.segmentsReceivedCount)
-        try writer["SegmentsRejectedCount"].write(value.segmentsRejectedCount)
-        try writer["SegmentsSentCount"].write(value.segmentsSentCount)
-        try writer["SegmentsSpilloverCount"].write(value.segmentsSpilloverCount)
-        try writer["Timestamp"].writeTimestamp(value.timestamp, format: SmithyTimestamps.TimestampFormat.epochSeconds)
-    }
-}
-
-extension XRayClientTypes.BackendConnectionErrors {
-
-    static func write(value: XRayClientTypes.BackendConnectionErrors?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ConnectionRefusedCount"].write(value.connectionRefusedCount)
-        try writer["HTTPCode4XXCount"].write(value.httpCode4XXCount)
-        try writer["HTTPCode5XXCount"].write(value.httpCode5XXCount)
-        try writer["OtherCount"].write(value.otherCount)
-        try writer["TimeoutCount"].write(value.timeoutCount)
-        try writer["UnknownHostCount"].write(value.unknownHostCount)
-    }
-}
-
-extension XRayClientTypes.SamplingRuleUpdate {
-
-    static func write(value: XRayClientTypes.SamplingRuleUpdate?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Attributes"].writeMap(value.attributes, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        try writer["FixedRate"].write(value.fixedRate)
-        try writer["HTTPMethod"].write(value.httpMethod)
-        try writer["Host"].write(value.host)
-        try writer["Priority"].write(value.priority)
-        try writer["ReservoirSize"].write(value.reservoirSize)
-        try writer["ResourceARN"].write(value.resourceARN)
-        try writer["RuleARN"].write(value.ruleARN)
-        try writer["RuleName"].write(value.ruleName)
-        try writer["ServiceName"].write(value.serviceName)
-        try writer["ServiceType"].write(value.serviceType)
-        try writer["URLPath"].write(value.urlPath)
+    static func read(from reader: SmithyJSON.Reader) throws -> XRayClientTypes.ValueWithServiceIds {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = XRayClientTypes.ValueWithServiceIds()
+        value.annotationValue = try reader["AnnotationValue"].readIfPresent(with: XRayClientTypes.AnnotationValue.read(from:))
+        value.serviceIds = try reader["ServiceIds"].readListIfPresent(memberReadingClosure: XRayClientTypes.ServiceId.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
     }
 }
 

@@ -1,0 +1,4 @@
+{
+    "service": "com.amazonaws.kinesisanalyticsv2#KinesisAnalytics_20180523",
+    "modelPath": "codegen/sdk-codegen/aws-models/kinesis-analytics-v2.json"
+}

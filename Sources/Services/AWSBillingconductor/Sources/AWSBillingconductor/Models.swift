@@ -21,8 +21,8 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 import struct SmithyHTTPAPI.Header
 import struct SmithyHTTPAPI.Headers
@@ -30,9 +30,9 @@ import struct SmithyHTTPAPI.Headers
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.WritingClosureBox
 
 /// You do not have sufficient access to perform this action.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -42,14 +42,13 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -72,8 +71,7 @@ extension BillingconductorClientTypes {
             accountId: Swift.String? = nil,
             accountName: Swift.String? = nil,
             billingGroupArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.accountEmail = accountEmail
             self.accountId = accountId
             self.accountName = accountName
@@ -94,16 +92,18 @@ extension BillingconductorClientTypes {
         /// Specifies if this billing group will automatically associate newly added Amazon Web Services accounts that join your consolidated billing family.
         public var autoAssociate: Swift.Bool?
         /// The account IDs that make up the billing group. Account IDs must be a part of the consolidated billing family, and not associated with another billing group.
-        /// This member is required.
         public var linkedAccountIds: [Swift.String]?
+        /// The Amazon Resource Name (ARN) that identifies the transfer relationship owned by the Bill Transfer account (caller account). When specified, the PrimaryAccountId is no longer required.
+        public var responsibilityTransferArn: Swift.String?
 
         public init(
             autoAssociate: Swift.Bool? = nil,
-            linkedAccountIds: [Swift.String]? = nil
-        )
-        {
+            linkedAccountIds: [Swift.String]? = [],
+            responsibilityTransferArn: Swift.String? = nil
+        ) {
             self.autoAssociate = autoAssociate
             self.linkedAccountIds = linkedAccountIds
+            self.responsibilityTransferArn = responsibilityTransferArn
         }
     }
 }
@@ -112,6 +112,7 @@ extension BillingconductorClientTypes {
 
     public enum ConflictExceptionReason: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case pricingPlanAttachedToBillingGroupDeleteConflict
+        case pricingPlanReferencedByPreferenceDeleteConflict
         case pricingRuleAttachedToPricingPlanDeleteConflict
         case pricingRuleInPricingPlanConflict
         case resourceNameConflict
@@ -121,6 +122,7 @@ extension BillingconductorClientTypes {
         public static var allCases: [ConflictExceptionReason] {
             return [
                 .pricingPlanAttachedToBillingGroupDeleteConflict,
+                .pricingPlanReferencedByPreferenceDeleteConflict,
                 .pricingRuleAttachedToPricingPlanDeleteConflict,
                 .pricingRuleInPricingPlanConflict,
                 .resourceNameConflict,
@@ -136,6 +138,7 @@ extension BillingconductorClientTypes {
         public var rawValue: Swift.String {
             switch self {
             case .pricingPlanAttachedToBillingGroupDeleteConflict: return "PRICING_PLAN_ATTACHED_TO_BILLING_GROUP_DELETE_CONFLICT"
+            case .pricingPlanReferencedByPreferenceDeleteConflict: return "PRICING_PLAN_REFERENCED_BY_PREFERENCE_DELETE_CONFLICT"
             case .pricingRuleAttachedToPricingPlanDeleteConflict: return "PRICING_RULE_ATTACHED_TO_PRICING_PLAN_DELETE_CONFLICT"
             case .pricingRuleInPricingPlanConflict: return "PRICING_RULE_IN_PRICING_PLAN_CONFLICT"
             case .resourceNameConflict: return "RESOURCE_NAME_CONFLICT"
@@ -147,9 +150,9 @@ extension BillingconductorClientTypes {
 }
 
 /// You can cause an inconsistent state by updating or deleting a resource.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// Reason for the inconsistent state.
@@ -167,17 +170,16 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         reason: BillingconductorClientTypes.ConflictExceptionReason? = nil,
         resourceId: Swift.String? = nil,
         resourceType: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.reason = reason
         self.properties.resourceId = resourceId
@@ -186,9 +188,9 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
 }
 
 /// An unexpected error occurred while processing a request.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// Number of seconds you can retry after the call.
@@ -200,24 +202,23 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         retryAfterSeconds: Swift.Int = 0
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.retryAfterSeconds = retryAfterSeconds
     }
 }
 
 /// The request references a resource that doesn't exist.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// Resource identifier that was not found.
@@ -233,16 +234,15 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         resourceId: Swift.String? = nil,
         resourceType: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.resourceId = resourceId
         self.properties.resourceType = resourceType
@@ -250,9 +250,9 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
 }
 
 /// The request would cause a service limit to exceed.
-public struct ServiceLimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceLimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The unique code identifier of the service limit that is being exceeded.
         /// This member is required.
         public internal(set) var limitCode: Swift.String? = nil
@@ -272,9 +272,9 @@ public struct ServiceLimitExceededException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         limitCode: Swift.String? = nil,
@@ -282,8 +282,7 @@ public struct ServiceLimitExceededException: ClientRuntime.ModeledError, AWSClie
         resourceId: Swift.String? = nil,
         resourceType: Swift.String? = nil,
         serviceCode: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.limitCode = limitCode
         self.properties.message = message
         self.properties.resourceId = resourceId
@@ -293,9 +292,9 @@ public struct ServiceLimitExceededException: ClientRuntime.ModeledError, AWSClie
 }
 
 /// The request was denied due to request throttling.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
         /// Number of seconds you can safely retry after the call.
@@ -307,15 +306,14 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         retryAfterSeconds: Swift.Int = 0
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.retryAfterSeconds = retryAfterSeconds
     }
@@ -335,8 +333,7 @@ extension BillingconductorClientTypes {
         public init(
             message: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.message = message
             self.name = name
         }
@@ -348,6 +345,7 @@ extension BillingconductorClientTypes {
     public enum ValidationExceptionReason: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case accountsAlreadyAssociated
         case accountsNotAssociated
+        case billingGroupAlreadyExistInCurrentBillingPeriod
         case cannotDeleteAutoAssociateBillingGroup
         case cannotParse
         case customLineItemAssociationExists
@@ -357,15 +355,19 @@ extension BillingconductorClientTypes {
         case illegalAccounts
         case illegalAccountId
         case illegalBillingEntity
+        case illegalBillingGroupPricingPlan
+        case illegalBillingGroupType
         case illegalBillingPeriod
         case illegalBillingPeriodRange
         case illegalChargeDetails
         case illegalChildAssociateResource
+        case illegalComputationRule
         case illegalCustomlineitem
         case illegalCustomlineitemModification
         case illegalCustomlineitemUpdate
         case illegalEndedBillinggroup
         case illegalExpression
+        case illegalLineItemFilter
         case illegalModifierPercentage
         case illegalOperation
         case illegalPrimaryAccount
@@ -390,6 +392,7 @@ extension BillingconductorClientTypes {
         case mismatchedPricingplanArn
         case mismatchedPricingruleArn
         case missingBillinggroup
+        case missingCostcategory
         case missingCustomlineitem
         case missingLinkedAccountIds
         case missingPricingplan
@@ -412,6 +415,7 @@ extension BillingconductorClientTypes {
             return [
                 .accountsAlreadyAssociated,
                 .accountsNotAssociated,
+                .billingGroupAlreadyExistInCurrentBillingPeriod,
                 .cannotDeleteAutoAssociateBillingGroup,
                 .cannotParse,
                 .customLineItemAssociationExists,
@@ -421,15 +425,19 @@ extension BillingconductorClientTypes {
                 .illegalAccounts,
                 .illegalAccountId,
                 .illegalBillingEntity,
+                .illegalBillingGroupPricingPlan,
+                .illegalBillingGroupType,
                 .illegalBillingPeriod,
                 .illegalBillingPeriodRange,
                 .illegalChargeDetails,
                 .illegalChildAssociateResource,
+                .illegalComputationRule,
                 .illegalCustomlineitem,
                 .illegalCustomlineitemModification,
                 .illegalCustomlineitemUpdate,
                 .illegalEndedBillinggroup,
                 .illegalExpression,
+                .illegalLineItemFilter,
                 .illegalModifierPercentage,
                 .illegalOperation,
                 .illegalPrimaryAccount,
@@ -454,6 +462,7 @@ extension BillingconductorClientTypes {
                 .mismatchedPricingplanArn,
                 .mismatchedPricingruleArn,
                 .missingBillinggroup,
+                .missingCostcategory,
                 .missingCustomlineitem,
                 .missingLinkedAccountIds,
                 .missingPricingplan,
@@ -482,6 +491,7 @@ extension BillingconductorClientTypes {
             switch self {
             case .accountsAlreadyAssociated: return "ACCOUNTS_ALREADY_ASSOCIATED"
             case .accountsNotAssociated: return "ACCOUNTS_NOT_ASSOCIATED"
+            case .billingGroupAlreadyExistInCurrentBillingPeriod: return "BILLING_GROUP_ALREADY_EXIST_IN_CURRENT_BILLING_PERIOD"
             case .cannotDeleteAutoAssociateBillingGroup: return "CANNOT_DELETE_AUTO_ASSOCIATE_BILLING_GROUP"
             case .cannotParse: return "CANNOT_PARSE"
             case .customLineItemAssociationExists: return "CUSTOM_LINE_ITEM_ASSOCIATION_EXISTS"
@@ -491,15 +501,19 @@ extension BillingconductorClientTypes {
             case .illegalAccounts: return "ILLEGAL_ACCOUNTS"
             case .illegalAccountId: return "ILLEGAL_ACCOUNT_ID"
             case .illegalBillingEntity: return "ILLEGAL_BILLING_ENTITY"
+            case .illegalBillingGroupPricingPlan: return "ILLEGAL_BILLING_GROUP_PRICING_PLAN"
+            case .illegalBillingGroupType: return "ILLEGAL_BILLING_GROUP_TYPE"
             case .illegalBillingPeriod: return "ILLEGAL_BILLING_PERIOD"
             case .illegalBillingPeriodRange: return "ILLEGAL_BILLING_PERIOD_RANGE"
             case .illegalChargeDetails: return "ILLEGAL_CHARGE_DETAILS"
             case .illegalChildAssociateResource: return "ILLEGAL_CHILD_ASSOCIATE_RESOURCE"
+            case .illegalComputationRule: return "ILLEGAL_COMPUTATION_RULE"
             case .illegalCustomlineitem: return "ILLEGAL_CUSTOMLINEITEM"
             case .illegalCustomlineitemModification: return "ILLEGAL_CUSTOMLINEITEM_MODIFICATION"
             case .illegalCustomlineitemUpdate: return "ILLEGAL_CUSTOMLINEITEM_UPDATE"
             case .illegalEndedBillinggroup: return "ILLEGAL_ENDED_BILLINGGROUP"
             case .illegalExpression: return "ILLEGAL_EXPRESSION"
+            case .illegalLineItemFilter: return "ILLEGAL_LINE_ITEM_FILTER"
             case .illegalModifierPercentage: return "ILLEGAL_MODIFIER_PERCENTAGE"
             case .illegalOperation: return "ILLEGAL_OPERATION"
             case .illegalPrimaryAccount: return "ILLEGAL_PRIMARY_ACCOUNT"
@@ -524,6 +538,7 @@ extension BillingconductorClientTypes {
             case .mismatchedPricingplanArn: return "MISMATCHED_PRICINGPLAN_ARN"
             case .mismatchedPricingruleArn: return "MISMATCHED_PRICINGRULE_ARN"
             case .missingBillinggroup: return "MISSING_BILLINGGROUP"
+            case .missingCostcategory: return "MISSING_COSTCATEGORY"
             case .missingCustomlineitem: return "MISSING_CUSTOMLINEITEM"
             case .missingLinkedAccountIds: return "MISSING_LINKED_ACCOUNT_IDS"
             case .missingPricingplan: return "MISSING_PRICINGPLAN"
@@ -546,10 +561,10 @@ extension BillingconductorClientTypes {
     }
 }
 
-/// The input doesn't match with the constraints specified by Amazon Web Services.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+/// The input doesn't match with the constraints specified by Amazon Web Services services.
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The fields that caused the error, if applicable.
         public internal(set) var fields: [BillingconductorClientTypes.ValidationExceptionField]? = nil
         /// This member is required.
@@ -563,16 +578,15 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         fields: [BillingconductorClientTypes.ValidationExceptionField]? = nil,
         message: Swift.String? = nil,
         reason: BillingconductorClientTypes.ValidationExceptionReason? = nil
-    )
-    {
+    ) {
         self.properties.fields = fields
         self.properties.message = message
         self.properties.reason = reason
@@ -590,8 +604,7 @@ public struct AssociateAccountsInput: Swift.Sendable {
     public init(
         accountIds: [Swift.String]? = nil,
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountIds = accountIds
         self.arn = arn
     }
@@ -603,8 +616,7 @@ public struct AssociateAccountsOutput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
@@ -620,8 +632,7 @@ public struct AssociatePricingRulesInput: Swift.Sendable {
     public init(
         arn: Swift.String? = nil,
         pricingRuleArns: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.pricingRuleArns = pricingRuleArns
     }
@@ -633,8 +644,7 @@ public struct AssociatePricingRulesOutput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
@@ -689,8 +699,7 @@ extension BillingconductorClientTypes {
         public init(
             message: Swift.String? = nil,
             reason: BillingconductorClientTypes.AssociateResourceErrorReason? = nil
-        )
-        {
+        ) {
             self.message = message
             self.reason = reason
         }
@@ -709,8 +718,7 @@ extension BillingconductorClientTypes {
         public init(
             arn: Swift.String? = nil,
             error: BillingconductorClientTypes.AssociateResourceError? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.error = error
         }
@@ -729,10 +737,29 @@ extension BillingconductorClientTypes {
         public init(
             key: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.key = key
             self.value = value
+        }
+    }
+}
+
+extension BillingconductorClientTypes {
+
+    /// The auto billing group creation preference for a billing transfer. When the preference is enabled, Billing Conductor automatically creates an indirect billing transfer billing group, with the specified pricing plan, for each account that transfers its bill to the bill source account of the billing transfer.
+    public struct AutoTransferBillingGroupCreationPreference: Swift.Sendable {
+        /// Specifies whether Billing Conductor automatically creates billing groups for the billing transfer. The preference is disabled by default.
+        /// This member is required.
+        public var enabled: Swift.Bool?
+        /// The Amazon Resource Name (ARN) of the pricing plan to apply to the automatically created billing groups. This value is required when Enabled is true, and must be omitted when Enabled is false.
+        public var pricingPlanArn: Swift.String?
+
+        public init(
+            enabled: Swift.Bool? = nil,
+            pricingPlanArn: Swift.String? = nil
+        ) {
+            self.enabled = enabled
+            self.pricingPlanArn = pricingPlanArn
         }
     }
 }
@@ -747,8 +774,7 @@ extension BillingconductorClientTypes {
 
         public init(
             pricingPlanArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.pricingPlanArn = pricingPlanArn
         }
     }
@@ -758,7 +784,7 @@ public struct CreateBillingGroupInput: Swift.Sendable {
     /// The set of accounts that will be under the billing group. The set of accounts resemble the linked accounts in a consolidated billing family.
     /// This member is required.
     public var accountGrouping: BillingconductorClientTypes.AccountGrouping?
-    /// The token that is needed to support idempotency. Idempotency isn't currently supported, but will be implemented in a future update.
+    /// A unique, case-sensitive identifier that you specify to ensure idempotency of the request. Idempotency ensures that an API request completes no more than one time. With an idempotent request, if the original request completes successfully, any subsequent retries complete successfully without performing any further actions.
     public var clientToken: Swift.String?
     /// The preferences and settings that will be used to compute the Amazon Web Services charges for a billing group.
     /// This member is required.
@@ -781,8 +807,7 @@ public struct CreateBillingGroupInput: Swift.Sendable {
         name: Swift.String? = nil,
         primaryAccountId: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.accountGrouping = accountGrouping
         self.clientToken = clientToken
         self.computationPreference = computationPreference
@@ -804,8 +829,7 @@ public struct CreateBillingGroupOutput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
@@ -817,8 +841,7 @@ public struct DeleteBillingGroupInput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
@@ -829,8 +852,7 @@ public struct DeleteBillingGroupOutput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
@@ -846,8 +868,7 @@ public struct DisassociateAccountsInput: Swift.Sendable {
     public init(
         accountIds: [Swift.String]? = nil,
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountIds = accountIds
         self.arn = arn
     }
@@ -859,9 +880,84 @@ public struct DisassociateAccountsOutput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
+    }
+}
+
+extension BillingconductorClientTypes {
+
+    public enum BillingGroupType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case standard
+        case transferBilling
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [BillingGroupType] {
+            return [
+                .standard,
+                .transferBilling
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .standard: return "STANDARD"
+            case .transferBilling: return "TRANSFER_BILLING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BillingconductorClientTypes {
+
+    public enum SearchOption: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case startsWith
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SearchOption] {
+            return [
+                .startsWith
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .startsWith: return "STARTS_WITH"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BillingconductorClientTypes {
+
+    /// A structure that defines string search parameters.
+    public struct StringSearch: Swift.Sendable {
+        /// The search option to be applied when performing the string search.
+        /// This member is required.
+        public var searchOption: BillingconductorClientTypes.SearchOption?
+        /// The value to search for within the specified string field.
+        /// This member is required.
+        public var searchValue: Swift.String?
+
+        public init(
+            searchOption: BillingconductorClientTypes.SearchOption? = nil,
+            searchValue: Swift.String? = nil
+        ) {
+            self.searchOption = searchOption
+            self.searchValue = searchValue
+        }
     }
 }
 
@@ -869,12 +965,14 @@ extension BillingconductorClientTypes {
 
     public enum BillingGroupStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case active
+        case pending
         case primaryAccountMissing
         case sdkUnknown(Swift.String)
 
         public static var allCases: [BillingGroupStatus] {
             return [
                 .active,
+                .pending,
                 .primaryAccountMissing
             ]
         }
@@ -887,6 +985,7 @@ extension BillingconductorClientTypes {
         public var rawValue: Swift.String {
             switch self {
             case .active: return "ACTIVE"
+            case .pending: return "PENDING"
             case .primaryAccountMissing: return "PRIMARY_ACCOUNT_MISSING"
             case let .sdkUnknown(s): return s
             }
@@ -902,21 +1001,36 @@ extension BillingconductorClientTypes {
         public var arns: [Swift.String]?
         /// Specifies if this billing group will automatically associate newly added Amazon Web Services accounts that join your consolidated billing family.
         public var autoAssociate: Swift.Bool?
+        /// Filter billing groups by their type.
+        public var billingGroupTypes: [BillingconductorClientTypes.BillingGroupType]?
+        /// Filter billing groups by their names.
+        public var names: [BillingconductorClientTypes.StringSearch]?
         /// The pricing plan Amazon Resource Names (ARNs) to retrieve information.
         public var pricingPlan: Swift.String?
+        /// A list of primary account IDs to filter the billing groups.
+        public var primaryAccountIds: [Swift.String]?
+        /// Filter billing groups by their responsibility transfer ARNs.
+        public var responsibilityTransferArns: [Swift.String]?
         /// A list of billing groups to retrieve their current status for a specific time range
         public var statuses: [BillingconductorClientTypes.BillingGroupStatus]?
 
         public init(
             arns: [Swift.String]? = nil,
             autoAssociate: Swift.Bool? = nil,
+            billingGroupTypes: [BillingconductorClientTypes.BillingGroupType]? = nil,
+            names: [BillingconductorClientTypes.StringSearch]? = nil,
             pricingPlan: Swift.String? = nil,
+            primaryAccountIds: [Swift.String]? = nil,
+            responsibilityTransferArns: [Swift.String]? = nil,
             statuses: [BillingconductorClientTypes.BillingGroupStatus]? = nil
-        )
-        {
+        ) {
             self.arns = arns
             self.autoAssociate = autoAssociate
+            self.billingGroupTypes = billingGroupTypes
+            self.names = names
             self.pricingPlan = pricingPlan
+            self.primaryAccountIds = primaryAccountIds
+            self.responsibilityTransferArns = responsibilityTransferArns
             self.statuses = statuses
         }
     }
@@ -937,8 +1051,7 @@ public struct ListBillingGroupsInput: Swift.Sendable {
         filters: BillingconductorClientTypes.ListBillingGroupsFilter? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.billingPeriod = billingPeriod
         self.filters = filters
         self.maxResults = maxResults
@@ -952,12 +1065,15 @@ extension BillingconductorClientTypes {
     public struct ListBillingGroupAccountGrouping: Swift.Sendable {
         /// Specifies if this billing group will automatically associate newly added Amazon Web Services accounts that join your consolidated billing family.
         public var autoAssociate: Swift.Bool?
+        /// The Amazon Resource Name (ARN) that identifies the transfer relationship for the billing group.
+        public var responsibilityTransferArn: Swift.String?
 
         public init(
-            autoAssociate: Swift.Bool? = nil
-        )
-        {
+            autoAssociate: Swift.Bool? = nil,
+            responsibilityTransferArn: Swift.String? = nil
+        ) {
             self.autoAssociate = autoAssociate
+            self.responsibilityTransferArn = responsibilityTransferArn
         }
     }
 }
@@ -970,6 +1086,8 @@ extension BillingconductorClientTypes {
         public var accountGrouping: BillingconductorClientTypes.ListBillingGroupAccountGrouping?
         /// The Amazon Resource Number (ARN) that can be used to uniquely identify the billing group.
         public var arn: Swift.String?
+        /// The type of billing group.
+        public var billingGroupType: BillingconductorClientTypes.BillingGroupType?
         /// The preferences and settings that will be used to compute the Amazon Web Services charges for a billing group.
         public var computationPreference: BillingconductorClientTypes.ComputationPreference?
         /// The time when the billing group was created.
@@ -992,6 +1110,7 @@ extension BillingconductorClientTypes {
         public init(
             accountGrouping: BillingconductorClientTypes.ListBillingGroupAccountGrouping? = nil,
             arn: Swift.String? = nil,
+            billingGroupType: BillingconductorClientTypes.BillingGroupType? = nil,
             computationPreference: BillingconductorClientTypes.ComputationPreference? = nil,
             creationTime: Swift.Int = 0,
             description: Swift.String? = nil,
@@ -1001,10 +1120,10 @@ extension BillingconductorClientTypes {
             size: Swift.Int = 0,
             status: BillingconductorClientTypes.BillingGroupStatus? = nil,
             statusReason: Swift.String? = nil
-        )
-        {
+        ) {
             self.accountGrouping = accountGrouping
             self.arn = arn
+            self.billingGroupType = billingGroupType
             self.computationPreference = computationPreference
             self.creationTime = creationTime
             self.description = description
@@ -1020,7 +1139,7 @@ extension BillingconductorClientTypes {
 
 extension BillingconductorClientTypes.BillingGroupListElement: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "BillingGroupListElement(accountGrouping: \(Swift.String(describing: accountGrouping)), arn: \(Swift.String(describing: arn)), computationPreference: \(Swift.String(describing: computationPreference)), creationTime: \(Swift.String(describing: creationTime)), lastModifiedTime: \(Swift.String(describing: lastModifiedTime)), primaryAccountId: \(Swift.String(describing: primaryAccountId)), size: \(Swift.String(describing: size)), status: \(Swift.String(describing: status)), statusReason: \(Swift.String(describing: statusReason)), description: \"CONTENT_REDACTED\", name: \"CONTENT_REDACTED\")"}
+        "BillingGroupListElement(accountGrouping: \(Swift.String(describing: accountGrouping)), arn: \(Swift.String(describing: arn)), billingGroupType: \(Swift.String(describing: billingGroupType)), computationPreference: \(Swift.String(describing: computationPreference)), creationTime: \(Swift.String(describing: creationTime)), lastModifiedTime: \(Swift.String(describing: lastModifiedTime)), primaryAccountId: \(Swift.String(describing: primaryAccountId)), size: \(Swift.String(describing: size)), status: \(Swift.String(describing: status)), statusReason: \(Swift.String(describing: statusReason)), description: \"CONTENT_REDACTED\", name: \"CONTENT_REDACTED\")"}
 }
 
 public struct ListBillingGroupsOutput: Swift.Sendable {
@@ -1032,8 +1151,7 @@ public struct ListBillingGroupsOutput: Swift.Sendable {
     public init(
         billingGroups: [BillingconductorClientTypes.BillingGroupListElement]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.billingGroups = billingGroups
         self.nextToken = nextToken
     }
@@ -1045,12 +1163,15 @@ extension BillingconductorClientTypes {
     public struct UpdateBillingGroupAccountGrouping: Swift.Sendable {
         /// Specifies if this billing group will automatically associate newly added Amazon Web Services accounts that join your consolidated billing family.
         public var autoAssociate: Swift.Bool?
+        /// The Amazon Resource Name (ARN) that identifies the transfer relationship. Note: Modifications to the ResponsibilityTransferArn are not permitted for existing billing groups.
+        public var responsibilityTransferArn: Swift.String?
 
         public init(
-            autoAssociate: Swift.Bool? = nil
-        )
-        {
+            autoAssociate: Swift.Bool? = nil,
+            responsibilityTransferArn: Swift.String? = nil
+        ) {
             self.autoAssociate = autoAssociate
+            self.responsibilityTransferArn = responsibilityTransferArn
         }
     }
 }
@@ -1077,8 +1198,7 @@ public struct UpdateBillingGroupInput: Swift.Sendable {
         description: Swift.String? = nil,
         name: Swift.String? = nil,
         status: BillingconductorClientTypes.BillingGroupStatus? = nil
-    )
-    {
+    ) {
         self.accountGrouping = accountGrouping
         self.arn = arn
         self.computationPreference = computationPreference
@@ -1126,8 +1246,7 @@ public struct UpdateBillingGroupOutput: Swift.Sendable {
         size: Swift.Int = 0,
         status: BillingconductorClientTypes.BillingGroupStatus? = nil,
         statusReason: Swift.String? = nil
-    )
-    {
+    ) {
         self.accountGrouping = accountGrouping
         self.arn = arn
         self.description = description
@@ -1159,8 +1278,7 @@ extension BillingconductorClientTypes {
         public init(
             exclusiveEndBillingPeriod: Swift.String? = nil,
             inclusiveStartBillingPeriod: Swift.String? = nil
-        )
-        {
+        ) {
             self.exclusiveEndBillingPeriod = exclusiveEndBillingPeriod
             self.inclusiveStartBillingPeriod = inclusiveStartBillingPeriod
         }
@@ -1181,8 +1299,7 @@ public struct BatchAssociateResourcesToCustomLineItemInput: Swift.Sendable {
         billingPeriodRange: BillingconductorClientTypes.CustomLineItemBillingPeriodRange? = nil,
         resourceArns: [Swift.String]? = nil,
         targetArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.billingPeriodRange = billingPeriodRange
         self.resourceArns = resourceArns
         self.targetArn = targetArn
@@ -1198,8 +1315,7 @@ public struct BatchAssociateResourcesToCustomLineItemOutput: Swift.Sendable {
     public init(
         failedAssociatedResources: [BillingconductorClientTypes.AssociateResourceResponseElement]? = nil,
         successfullyAssociatedResources: [BillingconductorClientTypes.AssociateResourceResponseElement]? = nil
-    )
-    {
+    ) {
         self.failedAssociatedResources = failedAssociatedResources
         self.successfullyAssociatedResources = successfullyAssociatedResources
     }
@@ -1219,8 +1335,7 @@ public struct BatchDisassociateResourcesFromCustomLineItemInput: Swift.Sendable 
         billingPeriodRange: BillingconductorClientTypes.CustomLineItemBillingPeriodRange? = nil,
         resourceArns: [Swift.String]? = nil,
         targetArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.billingPeriodRange = billingPeriodRange
         self.resourceArns = resourceArns
         self.targetArn = targetArn
@@ -1239,8 +1354,7 @@ extension BillingconductorClientTypes {
         public init(
             arn: Swift.String? = nil,
             error: BillingconductorClientTypes.AssociateResourceError? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.error = error
         }
@@ -1256,8 +1370,7 @@ public struct BatchDisassociateResourcesFromCustomLineItemOutput: Swift.Sendable
     public init(
         failedDisassociatedResources: [BillingconductorClientTypes.DisassociateResourceResponseElement]? = nil,
         successfullyDisassociatedResources: [BillingconductorClientTypes.DisassociateResourceResponseElement]? = nil
-    )
-    {
+    ) {
         self.failedDisassociatedResources = failedDisassociatedResources
         self.successfullyDisassociatedResources = successfullyDisassociatedResources
     }
@@ -1273,8 +1386,7 @@ extension BillingconductorClientTypes {
 
         public init(
             chargeValue: Swift.Double? = nil
-        )
-        {
+        ) {
             self.chargeValue = chargeValue
         }
     }
@@ -1284,11 +1396,13 @@ extension BillingconductorClientTypes {
 
     public enum LineItemFilterAttributeName: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case lineItemType
+        case service
         case sdkUnknown(Swift.String)
 
         public static var allCases: [LineItemFilterAttributeName] {
             return [
-                .lineItemType
+                .lineItemType,
+                .service
             ]
         }
 
@@ -1300,6 +1414,7 @@ extension BillingconductorClientTypes {
         public var rawValue: Swift.String {
             switch self {
             case .lineItemType: return "LINE_ITEM_TYPE"
+            case .service: return "SERVICE"
             case let .sdkUnknown(s): return s
             }
         }
@@ -1309,11 +1424,13 @@ extension BillingconductorClientTypes {
 extension BillingconductorClientTypes {
 
     public enum MatchOption: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case equal
         case notEqual
         case sdkUnknown(Swift.String)
 
         public static var allCases: [MatchOption] {
             return [
+                .equal,
                 .notEqual
             ]
         }
@@ -1325,6 +1442,7 @@ extension BillingconductorClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .equal: return "EQUAL"
             case .notEqual: return "NOT_EQUAL"
             case let .sdkUnknown(s): return s
             }
@@ -1360,25 +1478,27 @@ extension BillingconductorClientTypes {
 
 extension BillingconductorClientTypes {
 
-    /// A representation of the line item filter for your custom line item. You can use line item filters to include or exclude specific resource values from the billing group's total cost. For example, if you create a custom line item and you want to filter out a value, such as Savings Plan discounts, you can update LineItemFilter to exclude it.
+    /// A representation of the line item filter for your custom line item. You can use line item filters to include or exclude specific resource values from the billing group's total cost. For example, if you create a custom line item and you want to filter out a value, such as Savings Plans discounts, you can update LineItemFilter to exclude it.
     public struct LineItemFilter: Swift.Sendable {
         /// The attribute of the line item filter. This specifies what attribute that you can filter on.
         /// This member is required.
         public var attribute: BillingconductorClientTypes.LineItemFilterAttributeName?
+        /// The values of the line item filter. This specifies the values to filter on.
+        public var attributeValues: [Swift.String]?
         /// The match criteria of the line item filter. This parameter specifies whether not to include the resource value from the billing group total cost.
         /// This member is required.
         public var matchOption: BillingconductorClientTypes.MatchOption?
-        /// The values of the line item filter. This specifies the values to filter on. Currently, you can only exclude Savings Plan discounts.
-        /// This member is required.
+        /// The values of the line item filter. This specifies the values to filter on. Currently, you can only exclude Savings Plans discounts.
         public var values: [BillingconductorClientTypes.LineItemFilterValue]?
 
         public init(
             attribute: BillingconductorClientTypes.LineItemFilterAttributeName? = nil,
+            attributeValues: [Swift.String]? = nil,
             matchOption: BillingconductorClientTypes.MatchOption? = nil,
-            values: [BillingconductorClientTypes.LineItemFilterValue]? = nil
-        )
-        {
+            values: [BillingconductorClientTypes.LineItemFilterValue]? = []
+        ) {
             self.attribute = attribute
+            self.attributeValues = attributeValues
             self.matchOption = matchOption
             self.values = values
         }
@@ -1398,8 +1518,7 @@ extension BillingconductorClientTypes {
         public init(
             associatedValues: [Swift.String]? = nil,
             percentageValue: Swift.Double? = nil
-        )
-        {
+        ) {
             self.associatedValues = associatedValues
             self.percentageValue = percentageValue
         }
@@ -1454,12 +1573,57 @@ extension BillingconductorClientTypes {
             lineItemFilters: [BillingconductorClientTypes.LineItemFilter]? = nil,
             percentage: BillingconductorClientTypes.CustomLineItemPercentageChargeDetails? = nil,
             type: BillingconductorClientTypes.CustomLineItemType? = nil
-        )
-        {
+        ) {
             self.flat = flat
             self.lineItemFilters = lineItemFilters
             self.percentage = percentage
             self.type = type
+        }
+    }
+}
+
+extension BillingconductorClientTypes {
+
+    /// The display settings of the custom line item
+    public enum ComputationRuleEnum: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case consolidated
+        case itemized
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ComputationRuleEnum] {
+            return [
+                .consolidated,
+                .itemized
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .consolidated: return "CONSOLIDATED"
+            case .itemized: return "ITEMIZED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension BillingconductorClientTypes {
+
+    /// An object that defines how custom line item charges are presented in the bill, containing specifications for service presentation.
+    public struct PresentationObject: Swift.Sendable {
+        /// The service under which the custom line item charges will be presented. Must be a string between 1 and 128 characters matching the pattern "^[a-zA-Z0-9]+$".
+        /// This member is required.
+        public var service: Swift.String?
+
+        public init(
+            service: Swift.String? = nil
+        ) {
+            self.service = service
         }
     }
 }
@@ -1475,14 +1639,18 @@ public struct CreateCustomLineItemInput: Swift.Sendable {
     /// A CustomLineItemChargeDetails that describes the charge details for a custom line item.
     /// This member is required.
     public var chargeDetails: BillingconductorClientTypes.CustomLineItemChargeDetails?
-    /// The token that is needed to support idempotency. Idempotency isn't currently supported, but will be implemented in a future update.
+    /// A unique, case-sensitive identifier that you specify to ensure idempotency of the request. Idempotency ensures that an API request completes no more than one time. With an idempotent request, if the original request completes successfully, any subsequent retries complete successfully without performing any further actions.
     public var clientToken: Swift.String?
+    /// Specifies how the custom line item charges are computed.
+    public var computationRule: BillingconductorClientTypes.ComputationRuleEnum?
     /// The description of the custom line item. This is shown on the Bills page in association with the charge value.
     /// This member is required.
     public var description: Swift.String?
     /// The name of the custom line item.
     /// This member is required.
     public var name: Swift.String?
+    /// Details controlling how the custom line item charges are presented in the bill. Contains specifications for which service the charges will be shown under.
+    public var presentationDetails: BillingconductorClientTypes.PresentationObject?
     /// A map that contains tag keys and tag values that are attached to a custom line item.
     public var tags: [Swift.String: Swift.String]?
 
@@ -1492,25 +1660,28 @@ public struct CreateCustomLineItemInput: Swift.Sendable {
         billingPeriodRange: BillingconductorClientTypes.CustomLineItemBillingPeriodRange? = nil,
         chargeDetails: BillingconductorClientTypes.CustomLineItemChargeDetails? = nil,
         clientToken: Swift.String? = nil,
+        computationRule: BillingconductorClientTypes.ComputationRuleEnum? = nil,
         description: Swift.String? = nil,
         name: Swift.String? = nil,
+        presentationDetails: BillingconductorClientTypes.PresentationObject? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.accountId = accountId
         self.billingGroupArn = billingGroupArn
         self.billingPeriodRange = billingPeriodRange
         self.chargeDetails = chargeDetails
         self.clientToken = clientToken
+        self.computationRule = computationRule
         self.description = description
         self.name = name
+        self.presentationDetails = presentationDetails
         self.tags = tags
     }
 }
 
 extension CreateCustomLineItemInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "CreateCustomLineItemInput(accountId: \(Swift.String(describing: accountId)), billingGroupArn: \(Swift.String(describing: billingGroupArn)), billingPeriodRange: \(Swift.String(describing: billingPeriodRange)), chargeDetails: \(Swift.String(describing: chargeDetails)), clientToken: \(Swift.String(describing: clientToken)), tags: \(Swift.String(describing: tags)), description: \"CONTENT_REDACTED\", name: \"CONTENT_REDACTED\")"}
+        "CreateCustomLineItemInput(accountId: \(Swift.String(describing: accountId)), billingGroupArn: \(Swift.String(describing: billingGroupArn)), billingPeriodRange: \(Swift.String(describing: billingPeriodRange)), chargeDetails: \(Swift.String(describing: chargeDetails)), clientToken: \(Swift.String(describing: clientToken)), computationRule: \(Swift.String(describing: computationRule)), presentationDetails: \(Swift.String(describing: presentationDetails)), tags: \(Swift.String(describing: tags)), description: \"CONTENT_REDACTED\", name: \"CONTENT_REDACTED\")"}
 }
 
 public struct CreateCustomLineItemOutput: Swift.Sendable {
@@ -1519,8 +1690,7 @@ public struct CreateCustomLineItemOutput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
@@ -1535,8 +1705,7 @@ public struct DeleteCustomLineItemInput: Swift.Sendable {
     public init(
         arn: Swift.String? = nil,
         billingPeriodRange: BillingconductorClientTypes.CustomLineItemBillingPeriodRange? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.billingPeriodRange = billingPeriodRange
     }
@@ -1548,8 +1717,7 @@ public struct DeleteCustomLineItemOutput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
@@ -1572,8 +1740,7 @@ extension BillingconductorClientTypes {
             arns: [Swift.String]? = nil,
             billingGroups: [Swift.String]? = nil,
             names: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.accountIds = accountIds
             self.arns = arns
             self.billingGroups = billingGroups
@@ -1602,8 +1769,7 @@ public struct ListCustomLineItemsInput: Swift.Sendable {
         filters: BillingconductorClientTypes.ListCustomLineItemsFilter? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.billingPeriod = billingPeriod
         self.filters = filters
         self.maxResults = maxResults
@@ -1621,8 +1787,7 @@ extension BillingconductorClientTypes {
 
         public init(
             chargeValue: Swift.Double? = nil
-        )
-        {
+        ) {
             self.chargeValue = chargeValue
         }
     }
@@ -1638,8 +1803,7 @@ extension BillingconductorClientTypes {
 
         public init(
             percentageValue: Swift.Double? = nil
-        )
-        {
+        ) {
             self.percentageValue = percentageValue
         }
     }
@@ -1664,8 +1828,7 @@ extension BillingconductorClientTypes {
             lineItemFilters: [BillingconductorClientTypes.LineItemFilter]? = nil,
             percentage: BillingconductorClientTypes.ListCustomLineItemPercentageChargeDetails? = nil,
             type: BillingconductorClientTypes.CustomLineItemType? = nil
-        )
-        {
+        ) {
             self.flat = flat
             self.lineItemFilters = lineItemFilters
             self.percentage = percentage
@@ -1717,6 +1880,8 @@ extension BillingconductorClientTypes {
         public var billingGroupArn: Swift.String?
         /// A ListCustomLineItemChargeDetails that describes the charge details of a custom line item.
         public var chargeDetails: BillingconductorClientTypes.ListCustomLineItemChargeDetails?
+        /// The computation rule that determines how the custom line item charges are computed and reflected in the bill.
+        public var computationRule: BillingconductorClientTypes.ComputationRuleEnum?
         /// The time created.
         public var creationTime: Swift.Int
         /// The custom line item's charge value currency. Only one of the valid values can be used.
@@ -1727,6 +1892,8 @@ extension BillingconductorClientTypes {
         public var lastModifiedTime: Swift.Int
         /// The custom line item's name.
         public var name: Swift.String?
+        /// Configuration details specifying how the custom line item charges are presented, including which service the charges are shown under.
+        public var presentationDetails: BillingconductorClientTypes.PresentationObject?
         /// The product code that's associated with the custom line item.
         public var productCode: Swift.String?
 
@@ -1736,24 +1903,27 @@ extension BillingconductorClientTypes {
             associationSize: Swift.Int = 0,
             billingGroupArn: Swift.String? = nil,
             chargeDetails: BillingconductorClientTypes.ListCustomLineItemChargeDetails? = nil,
+            computationRule: BillingconductorClientTypes.ComputationRuleEnum? = nil,
             creationTime: Swift.Int = 0,
             currencyCode: BillingconductorClientTypes.CurrencyCode? = nil,
             description: Swift.String? = nil,
             lastModifiedTime: Swift.Int = 0,
             name: Swift.String? = nil,
+            presentationDetails: BillingconductorClientTypes.PresentationObject? = nil,
             productCode: Swift.String? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.arn = arn
             self.associationSize = associationSize
             self.billingGroupArn = billingGroupArn
             self.chargeDetails = chargeDetails
+            self.computationRule = computationRule
             self.creationTime = creationTime
             self.currencyCode = currencyCode
             self.description = description
             self.lastModifiedTime = lastModifiedTime
             self.name = name
+            self.presentationDetails = presentationDetails
             self.productCode = productCode
         }
     }
@@ -1761,7 +1931,7 @@ extension BillingconductorClientTypes {
 
 extension BillingconductorClientTypes.CustomLineItemListElement: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "CustomLineItemListElement(accountId: \(Swift.String(describing: accountId)), arn: \(Swift.String(describing: arn)), associationSize: \(Swift.String(describing: associationSize)), billingGroupArn: \(Swift.String(describing: billingGroupArn)), chargeDetails: \(Swift.String(describing: chargeDetails)), creationTime: \(Swift.String(describing: creationTime)), currencyCode: \(Swift.String(describing: currencyCode)), lastModifiedTime: \(Swift.String(describing: lastModifiedTime)), productCode: \(Swift.String(describing: productCode)), description: \"CONTENT_REDACTED\", name: \"CONTENT_REDACTED\")"}
+        "CustomLineItemListElement(accountId: \(Swift.String(describing: accountId)), arn: \(Swift.String(describing: arn)), associationSize: \(Swift.String(describing: associationSize)), billingGroupArn: \(Swift.String(describing: billingGroupArn)), chargeDetails: \(Swift.String(describing: chargeDetails)), computationRule: \(Swift.String(describing: computationRule)), creationTime: \(Swift.String(describing: creationTime)), currencyCode: \(Swift.String(describing: currencyCode)), lastModifiedTime: \(Swift.String(describing: lastModifiedTime)), presentationDetails: \(Swift.String(describing: presentationDetails)), productCode: \(Swift.String(describing: productCode)), description: \"CONTENT_REDACTED\", name: \"CONTENT_REDACTED\")"}
 }
 
 public struct ListCustomLineItemsOutput: Swift.Sendable {
@@ -1773,8 +1943,7 @@ public struct ListCustomLineItemsOutput: Swift.Sendable {
     public init(
         customLineItems: [BillingconductorClientTypes.CustomLineItemListElement]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.customLineItems = customLineItems
         self.nextToken = nextToken
     }
@@ -1792,8 +1961,7 @@ extension BillingconductorClientTypes {
         public init(
             endBillingPeriod: Swift.String? = nil,
             startBillingPeriod: Swift.String? = nil
-        )
-        {
+        ) {
             self.endBillingPeriod = endBillingPeriod
             self.startBillingPeriod = startBillingPeriod
         }
@@ -1809,8 +1977,7 @@ extension BillingconductorClientTypes {
 
         public init(
             billingPeriodRange: BillingconductorClientTypes.ListCustomLineItemVersionsBillingPeriodRangeFilter? = nil
-        )
-        {
+        ) {
             self.billingPeriodRange = billingPeriodRange
         }
     }
@@ -1832,8 +1999,7 @@ public struct ListCustomLineItemVersionsInput: Swift.Sendable {
         filters: BillingconductorClientTypes.ListCustomLineItemVersionsFilter? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.filters = filters
         self.maxResults = maxResults
@@ -1855,6 +2021,8 @@ extension BillingconductorClientTypes {
         public var billingGroupArn: Swift.String?
         /// A representation of the charge details of a custom line item.
         public var chargeDetails: BillingconductorClientTypes.ListCustomLineItemChargeDetails?
+        /// The computation rule for a specific version of a custom line item, determining how charges are computed and reflected in the bill.
+        public var computationRule: BillingconductorClientTypes.ComputationRuleEnum?
         /// The time when the custom line item version was created.
         public var creationTime: Swift.Int
         /// The charge value currency of the custom line item.
@@ -1867,6 +2035,8 @@ extension BillingconductorClientTypes {
         public var lastModifiedTime: Swift.Int
         /// The name of the custom line item.
         public var name: Swift.String?
+        /// Presentation configuration for a specific version of a custom line item, specifying how charges are displayed in the bill.
+        public var presentationDetails: BillingconductorClientTypes.PresentationObject?
         /// The product code that’s associated with the custom line item.
         public var productCode: Swift.String?
         /// The start billing period of the custom line item version.
@@ -1880,28 +2050,31 @@ extension BillingconductorClientTypes {
             associationSize: Swift.Int = 0,
             billingGroupArn: Swift.String? = nil,
             chargeDetails: BillingconductorClientTypes.ListCustomLineItemChargeDetails? = nil,
+            computationRule: BillingconductorClientTypes.ComputationRuleEnum? = nil,
             creationTime: Swift.Int = 0,
             currencyCode: BillingconductorClientTypes.CurrencyCode? = nil,
             description: Swift.String? = nil,
             endBillingPeriod: Swift.String? = nil,
             lastModifiedTime: Swift.Int = 0,
             name: Swift.String? = nil,
+            presentationDetails: BillingconductorClientTypes.PresentationObject? = nil,
             productCode: Swift.String? = nil,
             startBillingPeriod: Swift.String? = nil,
             startTime: Swift.Int = 0
-        )
-        {
+        ) {
             self.accountId = accountId
             self.arn = arn
             self.associationSize = associationSize
             self.billingGroupArn = billingGroupArn
             self.chargeDetails = chargeDetails
+            self.computationRule = computationRule
             self.creationTime = creationTime
             self.currencyCode = currencyCode
             self.description = description
             self.endBillingPeriod = endBillingPeriod
             self.lastModifiedTime = lastModifiedTime
             self.name = name
+            self.presentationDetails = presentationDetails
             self.productCode = productCode
             self.startBillingPeriod = startBillingPeriod
             self.startTime = startTime
@@ -1911,7 +2084,7 @@ extension BillingconductorClientTypes {
 
 extension BillingconductorClientTypes.CustomLineItemVersionListElement: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "CustomLineItemVersionListElement(accountId: \(Swift.String(describing: accountId)), arn: \(Swift.String(describing: arn)), associationSize: \(Swift.String(describing: associationSize)), billingGroupArn: \(Swift.String(describing: billingGroupArn)), chargeDetails: \(Swift.String(describing: chargeDetails)), creationTime: \(Swift.String(describing: creationTime)), currencyCode: \(Swift.String(describing: currencyCode)), endBillingPeriod: \(Swift.String(describing: endBillingPeriod)), lastModifiedTime: \(Swift.String(describing: lastModifiedTime)), productCode: \(Swift.String(describing: productCode)), startBillingPeriod: \(Swift.String(describing: startBillingPeriod)), startTime: \(Swift.String(describing: startTime)), description: \"CONTENT_REDACTED\", name: \"CONTENT_REDACTED\")"}
+        "CustomLineItemVersionListElement(accountId: \(Swift.String(describing: accountId)), arn: \(Swift.String(describing: arn)), associationSize: \(Swift.String(describing: associationSize)), billingGroupArn: \(Swift.String(describing: billingGroupArn)), chargeDetails: \(Swift.String(describing: chargeDetails)), computationRule: \(Swift.String(describing: computationRule)), creationTime: \(Swift.String(describing: creationTime)), currencyCode: \(Swift.String(describing: currencyCode)), endBillingPeriod: \(Swift.String(describing: endBillingPeriod)), lastModifiedTime: \(Swift.String(describing: lastModifiedTime)), presentationDetails: \(Swift.String(describing: presentationDetails)), productCode: \(Swift.String(describing: productCode)), startBillingPeriod: \(Swift.String(describing: startBillingPeriod)), startTime: \(Swift.String(describing: startTime)), description: \"CONTENT_REDACTED\", name: \"CONTENT_REDACTED\")"}
 }
 
 public struct ListCustomLineItemVersionsOutput: Swift.Sendable {
@@ -1923,8 +2096,7 @@ public struct ListCustomLineItemVersionsOutput: Swift.Sendable {
     public init(
         customLineItemVersions: [BillingconductorClientTypes.CustomLineItemVersionListElement]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.customLineItemVersions = customLineItemVersions
         self.nextToken = nextToken
     }
@@ -1968,8 +2140,7 @@ extension BillingconductorClientTypes {
 
         public init(
             relationship: BillingconductorClientTypes.CustomLineItemRelationship? = nil
-        )
-        {
+        ) {
             self.relationship = relationship
         }
     }
@@ -1994,8 +2165,7 @@ public struct ListResourcesAssociatedToCustomLineItemInput: Swift.Sendable {
         filters: BillingconductorClientTypes.ListResourcesAssociatedToCustomLineItemFilter? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.billingPeriod = billingPeriod
         self.filters = filters
@@ -2019,8 +2189,7 @@ extension BillingconductorClientTypes {
             arn: Swift.String? = nil,
             endBillingPeriod: Swift.String? = nil,
             relationship: BillingconductorClientTypes.CustomLineItemRelationship? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.endBillingPeriod = endBillingPeriod
             self.relationship = relationship
@@ -2040,8 +2209,7 @@ public struct ListResourcesAssociatedToCustomLineItemOutput: Swift.Sendable {
         arn: Swift.String? = nil,
         associatedResources: [BillingconductorClientTypes.ListResourcesAssociatedToCustomLineItemResponseElement]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.associatedResources = associatedResources
         self.nextToken = nextToken
@@ -2058,8 +2226,7 @@ extension BillingconductorClientTypes {
 
         public init(
             chargeValue: Swift.Double? = nil
-        )
-        {
+        ) {
             self.chargeValue = chargeValue
         }
     }
@@ -2075,8 +2242,7 @@ extension BillingconductorClientTypes {
 
         public init(
             percentageValue: Swift.Double? = nil
-        )
-        {
+        ) {
             self.percentageValue = percentageValue
         }
     }
@@ -2097,8 +2263,7 @@ extension BillingconductorClientTypes {
             flat: BillingconductorClientTypes.UpdateCustomLineItemFlatChargeDetails? = nil,
             lineItemFilters: [BillingconductorClientTypes.LineItemFilter]? = nil,
             percentage: BillingconductorClientTypes.UpdateCustomLineItemPercentageChargeDetails? = nil
-        )
-        {
+        ) {
             self.flat = flat
             self.lineItemFilters = lineItemFilters
             self.percentage = percentage
@@ -2125,8 +2290,7 @@ public struct UpdateCustomLineItemInput: Swift.Sendable {
         chargeDetails: BillingconductorClientTypes.UpdateCustomLineItemChargeDetails? = nil,
         description: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.billingPeriodRange = billingPeriodRange
         self.chargeDetails = chargeDetails
@@ -2164,8 +2328,7 @@ public struct UpdateCustomLineItemOutput: Swift.Sendable {
         description: Swift.String? = nil,
         lastModifiedTime: Swift.Int = 0,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.associationSize = associationSize
         self.billingGroupArn = billingGroupArn
@@ -2195,8 +2358,7 @@ extension BillingconductorClientTypes {
         public init(
             exclusiveEndBillingPeriod: Swift.String? = nil,
             inclusiveStartBillingPeriod: Swift.String? = nil
-        )
-        {
+        ) {
             self.exclusiveEndBillingPeriod = exclusiveEndBillingPeriod
             self.inclusiveStartBillingPeriod = inclusiveStartBillingPeriod
         }
@@ -2238,7 +2400,7 @@ public struct GetBillingGroupCostReportInput: Swift.Sendable {
     public var arn: Swift.String?
     /// A time range for which the margin summary is effective. You can specify up to 12 months.
     public var billingPeriodRange: BillingconductorClientTypes.BillingPeriodRange?
-    /// A list of strings that specify the attributes that are used to break down costs in the margin summary reports for the billing group. For example, you can view your costs by the Amazon Web Service name or the billing period.
+    /// A list of strings that specify the attributes that are used to break down costs in the margin summary reports for the billing group. For example, you can view your costs by the Amazon Web Services service name or the billing period.
     public var groupBy: [BillingconductorClientTypes.GroupByAttributeName]?
     /// The maximum number of margin summary reports to retrieve.
     public var maxResults: Swift.Int?
@@ -2251,8 +2413,7 @@ public struct GetBillingGroupCostReportInput: Swift.Sendable {
         groupBy: [BillingconductorClientTypes.GroupByAttributeName]? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.billingPeriodRange = billingPeriodRange
         self.groupBy = groupBy
@@ -2288,8 +2449,7 @@ extension BillingconductorClientTypes {
             margin: Swift.String? = nil,
             marginPercentage: Swift.String? = nil,
             proformaCost: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.attributes = attributes
             self.awsCost = awsCost
@@ -2310,10 +2470,42 @@ public struct GetBillingGroupCostReportOutput: Swift.Sendable {
     public init(
         billingGroupCostReportResults: [BillingconductorClientTypes.BillingGroupCostReportResultElement]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.billingGroupCostReportResults = billingGroupCostReportResults
         self.nextToken = nextToken
+    }
+}
+
+public struct GetBillingTransferPreferenceInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the billing transfer whose preference you want to retrieve.
+    /// This member is required.
+    public var responsibilityTransferArn: Swift.String?
+
+    public init(
+        responsibilityTransferArn: Swift.String? = nil
+    ) {
+        self.responsibilityTransferArn = responsibilityTransferArn
+    }
+}
+
+public struct GetBillingTransferPreferenceOutput: Swift.Sendable {
+    /// The auto billing group creation preference for the billing transfer.
+    /// This member is required.
+    public var autoBillingTransferBillingGroupCreation: BillingconductorClientTypes.AutoTransferBillingGroupCreationPreference?
+    /// The most recent time when the preference was modified. This value is empty if the preference has never been set for the billing transfer.
+    public var lastModifiedTime: Swift.Int?
+    /// The Amazon Resource Name (ARN) of the billing transfer that the preference applies to.
+    /// This member is required.
+    public var responsibilityTransferArn: Swift.String?
+
+    public init(
+        autoBillingTransferBillingGroupCreation: BillingconductorClientTypes.AutoTransferBillingGroupCreationPreference? = nil,
+        lastModifiedTime: Swift.Int? = nil,
+        responsibilityTransferArn: Swift.String? = nil
+    ) {
+        self.autoBillingTransferBillingGroupCreation = autoBillingTransferBillingGroupCreation
+        self.lastModifiedTime = lastModifiedTime
+        self.responsibilityTransferArn = responsibilityTransferArn
     }
 }
 
@@ -2332,8 +2524,7 @@ extension BillingconductorClientTypes {
             accountId: Swift.String? = nil,
             accountIds: [Swift.String]? = nil,
             association: Swift.String? = nil
-        )
-        {
+        ) {
             self.accountId = accountId
             self.accountIds = accountIds
             self.association = association
@@ -2353,8 +2544,7 @@ public struct ListAccountAssociationsInput: Swift.Sendable {
         billingPeriod: Swift.String? = nil,
         filters: BillingconductorClientTypes.ListAccountAssociationsFilter? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.billingPeriod = billingPeriod
         self.filters = filters
         self.nextToken = nextToken
@@ -2370,8 +2560,7 @@ public struct ListAccountAssociationsOutput: Swift.Sendable {
     public init(
         linkedAccounts: [BillingconductorClientTypes.AccountAssociationsListElement]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.linkedAccounts = linkedAccounts
         self.nextToken = nextToken
     }
@@ -2386,8 +2575,7 @@ extension BillingconductorClientTypes {
 
         public init(
             billingGroupArns: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.billingGroupArns = billingGroupArns
         }
     }
@@ -2408,8 +2596,7 @@ public struct ListBillingGroupCostReportsInput: Swift.Sendable {
         filters: BillingconductorClientTypes.ListBillingGroupCostReportsFilter? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.billingPeriod = billingPeriod
         self.filters = filters
         self.maxResults = maxResults
@@ -2441,8 +2628,7 @@ extension BillingconductorClientTypes {
             margin: Swift.String? = nil,
             marginPercentage: Swift.String? = nil,
             proformaCost: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.awsCost = awsCost
             self.currency = currency
@@ -2462,8 +2648,7 @@ public struct ListBillingGroupCostReportsOutput: Swift.Sendable {
     public init(
         billingGroupCostReports: [BillingconductorClientTypes.BillingGroupCostReportElement]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.billingGroupCostReports = billingGroupCostReports
         self.nextToken = nextToken
     }
@@ -2476,8 +2661,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -2488,14 +2672,13 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
 
 public struct CreatePricingPlanInput: Swift.Sendable {
-    /// The token that is needed to support idempotency. Idempotency isn't currently supported, but will be implemented in a future update.
+    /// A unique, case-sensitive identifier that you specify to ensure idempotency of the request. Idempotency ensures that an API request completes no more than one time. With an idempotent request, if the original request completes successfully, any subsequent retries complete successfully without performing any further actions.
     public var clientToken: Swift.String?
     /// The description of the pricing plan.
     public var description: Swift.String?
@@ -2513,8 +2696,7 @@ public struct CreatePricingPlanInput: Swift.Sendable {
         name: Swift.String? = nil,
         pricingRuleArns: [Swift.String]? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.description = description
         self.name = name
@@ -2534,8 +2716,7 @@ public struct CreatePricingPlanOutput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
@@ -2547,8 +2728,7 @@ public struct DeletePricingPlanInput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
@@ -2559,8 +2739,7 @@ public struct DeletePricingPlanOutput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
@@ -2576,8 +2755,7 @@ public struct DisassociatePricingRulesInput: Swift.Sendable {
     public init(
         arn: Swift.String? = nil,
         pricingRuleArns: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.pricingRuleArns = pricingRuleArns
     }
@@ -2589,8 +2767,7 @@ public struct DisassociatePricingRulesOutput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
@@ -2604,8 +2781,7 @@ extension BillingconductorClientTypes {
 
         public init(
             arns: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.arns = arns
         }
     }
@@ -2626,8 +2802,7 @@ public struct ListPricingPlansInput: Swift.Sendable {
         filters: BillingconductorClientTypes.ListPricingPlansFilter? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.billingPeriod = billingPeriod
         self.filters = filters
         self.maxResults = maxResults
@@ -2659,8 +2834,7 @@ extension BillingconductorClientTypes {
             lastModifiedTime: Swift.Int = 0,
             name: Swift.String? = nil,
             size: Swift.Int = 0
-        )
-        {
+        ) {
             self.arn = arn
             self.creationTime = creationTime
             self.description = description
@@ -2688,8 +2862,7 @@ public struct ListPricingPlansOutput: Swift.Sendable {
         billingPeriod: Swift.String? = nil,
         nextToken: Swift.String? = nil,
         pricingPlans: [BillingconductorClientTypes.PricingPlanListElement]? = nil
-    )
-    {
+    ) {
         self.billingPeriod = billingPeriod
         self.nextToken = nextToken
         self.pricingPlans = pricingPlans
@@ -2712,8 +2885,7 @@ public struct ListPricingPlansAssociatedWithPricingRuleInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         pricingRuleArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.billingPeriod = billingPeriod
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -2736,8 +2908,7 @@ public struct ListPricingPlansAssociatedWithPricingRuleOutput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         pricingPlanArns: [Swift.String]? = nil,
         pricingRuleArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.billingPeriod = billingPeriod
         self.nextToken = nextToken
         self.pricingPlanArns = pricingPlanArns
@@ -2758,8 +2929,7 @@ public struct UpdatePricingPlanInput: Swift.Sendable {
         arn: Swift.String? = nil,
         description: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.description = description
         self.name = name
@@ -2789,8 +2959,7 @@ public struct UpdatePricingPlanOutput: Swift.Sendable {
         lastModifiedTime: Swift.Int = 0,
         name: Swift.String? = nil,
         size: Swift.Int = 0
-    )
-    {
+    ) {
         self.arn = arn
         self.description = description
         self.lastModifiedTime = lastModifiedTime
@@ -2841,6 +3010,31 @@ extension BillingconductorClientTypes {
 
 extension BillingconductorClientTypes {
 
+    /// A custom tier for the pricing rule. Each custom tier applies a rate to the usage that falls within the tier's range.
+    public struct CustomTier: Swift.Sendable {
+        /// The inclusive start of the usage range that this tier applies to.
+        /// This member is required.
+        public var beginRangeInclusive: Swift.Double?
+        /// The exclusive end of the usage range that this tier applies to. If you don't specify a value, this tier applies to all usage that is greater than or equal to BeginRangeInclusive.
+        public var endRangeExclusive: Swift.Double?
+        /// The rate that's applied to the usage that falls within this tier.
+        /// This member is required.
+        public var rateValue: Swift.Double?
+
+        public init(
+            beginRangeInclusive: Swift.Double? = nil,
+            endRangeExclusive: Swift.Double? = nil,
+            rateValue: Swift.Double? = nil
+        ) {
+            self.beginRangeInclusive = beginRangeInclusive
+            self.endRangeExclusive = endRangeExclusive
+            self.rateValue = rateValue
+        }
+    }
+}
+
+extension BillingconductorClientTypes {
+
     /// The possible Amazon Web Services Free Tier configurations.
     public struct CreateFreeTierConfig: Swift.Sendable {
         /// Activate or deactivate Amazon Web Services Free Tier.
@@ -2849,8 +3043,7 @@ extension BillingconductorClientTypes {
 
         public init(
             activated: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.activated = activated
         }
     }
@@ -2860,14 +3053,16 @@ extension BillingconductorClientTypes {
 
     /// The set of tiering configurations for the pricing rule.
     public struct CreateTieringInput: Swift.Sendable {
+        /// The set of custom tiers for the pricing rule.
+        public var customTiers: [BillingconductorClientTypes.CustomTier]?
         /// The possible Amazon Web Services Free Tier configurations.
-        /// This member is required.
         public var freeTier: BillingconductorClientTypes.CreateFreeTierConfig?
 
         public init(
+            customTiers: [BillingconductorClientTypes.CustomTier]? = nil,
             freeTier: BillingconductorClientTypes.CreateFreeTierConfig? = nil
-        )
-        {
+        ) {
+            self.customTiers = customTiers
             self.freeTier = freeTier
         }
     }
@@ -2908,11 +3103,11 @@ extension BillingconductorClientTypes {
 public struct CreatePricingRuleInput: Swift.Sendable {
     /// The seller of services provided by Amazon Web Services, their affiliates, or third-party providers selling services via Amazon Web Services Marketplace.
     public var billingEntity: Swift.String?
-    /// The token that's needed to support idempotency. Idempotency isn't currently supported, but will be implemented in a future update.
+    /// A unique, case-sensitive identifier that you specify to ensure idempotency of the request. Idempotency ensures that an API request completes no more than one time. With an idempotent request, if the original request completes successfully, any subsequent retries complete successfully without performing any further actions.
     public var clientToken: Swift.String?
     /// The pricing rule description.
     public var description: Swift.String?
-    /// A percentage modifier that's applied on the public pricing rates.
+    /// A percentage modifier that's applied on the public pricing rates. Your entry will be rounded to the nearest 2 decimal places.
     public var modifierPercentage: Swift.Double?
     /// The pricing rule name. The names must be unique to each pricing rule.
     /// This member is required.
@@ -2947,8 +3142,7 @@ public struct CreatePricingRuleInput: Swift.Sendable {
         tiering: BillingconductorClientTypes.CreateTieringInput? = nil,
         type: BillingconductorClientTypes.PricingRuleType? = nil,
         usageType: Swift.String? = nil
-    )
-    {
+    ) {
         self.billingEntity = billingEntity
         self.clientToken = clientToken
         self.description = description
@@ -2975,8 +3169,7 @@ public struct CreatePricingRuleOutput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
@@ -2988,8 +3181,7 @@ public struct DeletePricingRuleInput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
@@ -3000,8 +3192,7 @@ public struct DeletePricingRuleOutput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
@@ -3015,8 +3206,7 @@ extension BillingconductorClientTypes {
 
         public init(
             arns: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.arns = arns
         }
     }
@@ -3037,8 +3227,7 @@ public struct ListPricingRulesInput: Swift.Sendable {
         filters: BillingconductorClientTypes.ListPricingRulesFilter? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.billingPeriod = billingPeriod
         self.filters = filters
         self.maxResults = maxResults
@@ -3056,8 +3245,7 @@ extension BillingconductorClientTypes {
 
         public init(
             activated: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.activated = activated
         }
     }
@@ -3067,14 +3255,16 @@ extension BillingconductorClientTypes {
 
     /// The set of tiering configurations for the pricing rule.
     public struct Tiering: Swift.Sendable {
+        /// The set of custom tiers for the pricing rule.
+        public var customTiers: [BillingconductorClientTypes.CustomTier]?
         /// The possible Amazon Web Services Free Tier configurations.
-        /// This member is required.
         public var freeTier: BillingconductorClientTypes.FreeTierConfig?
 
         public init(
+            customTiers: [BillingconductorClientTypes.CustomTier]? = nil,
             freeTier: BillingconductorClientTypes.FreeTierConfig? = nil
-        )
-        {
+        ) {
+            self.customTiers = customTiers
             self.freeTier = freeTier
         }
     }
@@ -3128,8 +3318,7 @@ extension BillingconductorClientTypes {
             tiering: BillingconductorClientTypes.Tiering? = nil,
             type: BillingconductorClientTypes.PricingRuleType? = nil,
             usageType: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.associatedPricingPlanCount = associatedPricingPlanCount
             self.billingEntity = billingEntity
@@ -3165,8 +3354,7 @@ public struct ListPricingRulesOutput: Swift.Sendable {
         billingPeriod: Swift.String? = nil,
         nextToken: Swift.String? = nil,
         pricingRules: [BillingconductorClientTypes.PricingRuleListElement]? = nil
-    )
-    {
+    ) {
         self.billingPeriod = billingPeriod
         self.nextToken = nextToken
         self.pricingRules = pricingRules
@@ -3189,8 +3377,7 @@ public struct ListPricingRulesAssociatedToPricingPlanInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         pricingPlanArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.billingPeriod = billingPeriod
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -3213,8 +3400,7 @@ public struct ListPricingRulesAssociatedToPricingPlanOutput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         pricingPlanArn: Swift.String? = nil,
         pricingRuleArns: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.billingPeriod = billingPeriod
         self.nextToken = nextToken
         self.pricingPlanArn = pricingPlanArn
@@ -3232,8 +3418,7 @@ extension BillingconductorClientTypes {
 
         public init(
             activated: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.activated = activated
         }
     }
@@ -3243,14 +3428,16 @@ extension BillingconductorClientTypes {
 
     /// The set of tiering configurations for the pricing rule.
     public struct UpdateTieringInput: Swift.Sendable {
+        /// The set of custom tiers for the pricing rule.
+        public var customTiers: [BillingconductorClientTypes.CustomTier]?
         /// The possible Amazon Web Services Free Tier configurations.
-        /// This member is required.
         public var freeTier: BillingconductorClientTypes.UpdateFreeTierConfig?
 
         public init(
+            customTiers: [BillingconductorClientTypes.CustomTier]? = nil,
             freeTier: BillingconductorClientTypes.UpdateFreeTierConfig? = nil
-        )
-        {
+        ) {
+            self.customTiers = customTiers
             self.freeTier = freeTier
         }
     }
@@ -3262,7 +3449,7 @@ public struct UpdatePricingRuleInput: Swift.Sendable {
     public var arn: Swift.String?
     /// The new description for the pricing rule.
     public var description: Swift.String?
-    /// The new modifier to show pricing plan rates as a percentage.
+    /// The new modifier to show pricing plan rates as a percentage. Your entry will be rounded to the nearest 2 decimal places.
     public var modifierPercentage: Swift.Double?
     /// The new name of the pricing rule. The name must be unique to each pricing rule.
     public var name: Swift.String?
@@ -3278,8 +3465,7 @@ public struct UpdatePricingRuleInput: Swift.Sendable {
         name: Swift.String? = nil,
         tiering: BillingconductorClientTypes.UpdateTieringInput? = nil,
         type: BillingconductorClientTypes.PricingRuleType? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.description = description
         self.modifierPercentage = modifierPercentage
@@ -3336,8 +3522,7 @@ public struct UpdatePricingRuleOutput: Swift.Sendable {
         tiering: BillingconductorClientTypes.UpdateTieringInput? = nil,
         type: BillingconductorClientTypes.PricingRuleType? = nil,
         usageType: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.associatedPricingPlanCount = associatedPricingPlanCount
         self.billingEntity = billingEntity
@@ -3370,8 +3555,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -3393,8 +3577,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -3403,6 +3586,49 @@ public struct UntagResourceInput: Swift.Sendable {
 public struct UntagResourceOutput: Swift.Sendable {
 
     public init() { }
+}
+
+public struct UpdateBillingTransferPreferenceInput: Swift.Sendable {
+    /// The auto billing group creation preference to set for the billing transfer.
+    /// This member is required.
+    public var autoBillingTransferBillingGroupCreation: BillingconductorClientTypes.AutoTransferBillingGroupCreationPreference?
+    /// A unique, case-sensitive identifier that you specify to ensure idempotency of the request. Idempotency ensures that an API request completes no more than one time. With an idempotent request, if the original request completes successfully, any subsequent retries complete successfully without performing any further actions.
+    public var clientToken: Swift.String?
+    /// The Amazon Resource Name (ARN) of the billing transfer whose preference you want to set.
+    /// This member is required.
+    public var responsibilityTransferArn: Swift.String?
+
+    public init(
+        autoBillingTransferBillingGroupCreation: BillingconductorClientTypes.AutoTransferBillingGroupCreationPreference? = nil,
+        clientToken: Swift.String? = nil,
+        responsibilityTransferArn: Swift.String? = nil
+    ) {
+        self.autoBillingTransferBillingGroupCreation = autoBillingTransferBillingGroupCreation
+        self.clientToken = clientToken
+        self.responsibilityTransferArn = responsibilityTransferArn
+    }
+}
+
+public struct UpdateBillingTransferPreferenceOutput: Swift.Sendable {
+    /// The updated auto billing group creation preference for the billing transfer.
+    /// This member is required.
+    public var autoBillingTransferBillingGroupCreation: BillingconductorClientTypes.AutoTransferBillingGroupCreationPreference?
+    /// The most recent time when the preference was modified.
+    /// This member is required.
+    public var lastModifiedTime: Swift.Int
+    /// The Amazon Resource Name (ARN) of the billing transfer that the preference applies to.
+    /// This member is required.
+    public var responsibilityTransferArn: Swift.String?
+
+    public init(
+        autoBillingTransferBillingGroupCreation: BillingconductorClientTypes.AutoTransferBillingGroupCreationPreference? = nil,
+        lastModifiedTime: Swift.Int = 0,
+        responsibilityTransferArn: Swift.String? = nil
+    ) {
+        self.autoBillingTransferBillingGroupCreation = autoBillingTransferBillingGroupCreation
+        self.lastModifiedTime = lastModifiedTime
+        self.responsibilityTransferArn = responsibilityTransferArn
+    }
 }
 
 extension AssociateAccountsInput {
@@ -3554,6 +3780,13 @@ extension GetBillingGroupCostReportInput {
     }
 }
 
+extension GetBillingTransferPreferenceInput {
+
+    static func urlPathProvider(_ value: GetBillingTransferPreferenceInput) -> Swift.String? {
+        return "/get-billing-transfer-preference"
+    }
+}
+
 extension ListAccountAssociationsInput {
 
     static func urlPathProvider(_ value: ListAccountAssociationsInput) -> Swift.String? {
@@ -3677,6 +3910,24 @@ extension UpdateBillingGroupInput {
     }
 }
 
+extension UpdateBillingTransferPreferenceInput {
+
+    static func urlPathProvider(_ value: UpdateBillingTransferPreferenceInput) -> Swift.String? {
+        return "/update-billing-transfer-preference"
+    }
+}
+
+extension UpdateBillingTransferPreferenceInput {
+
+    static func headerProvider(_ value: UpdateBillingTransferPreferenceInput) -> SmithyHTTPAPI.Headers {
+        var items = SmithyHTTPAPI.Headers()
+        if let clientToken = value.clientToken {
+            items.add(SmithyHTTPAPI.Header(name: "X-Amzn-Client-Token", value: Swift.String(clientToken)))
+        }
+        return items
+    }
+}
+
 extension UpdateCustomLineItemInput {
 
     static func urlPathProvider(_ value: UpdateCustomLineItemInput) -> Swift.String? {
@@ -3757,8 +4008,10 @@ extension CreateCustomLineItemInput {
         try writer["BillingGroupArn"].write(value.billingGroupArn)
         try writer["BillingPeriodRange"].write(value.billingPeriodRange, with: BillingconductorClientTypes.CustomLineItemBillingPeriodRange.write(value:to:))
         try writer["ChargeDetails"].write(value.chargeDetails, with: BillingconductorClientTypes.CustomLineItemChargeDetails.write(value:to:))
+        try writer["ComputationRule"].write(value.computationRule)
         try writer["Description"].write(value.description)
         try writer["Name"].write(value.name)
+        try writer["PresentationDetails"].write(value.presentationDetails, with: BillingconductorClientTypes.PresentationObject.write(value:to:))
         try writer["Tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
     }
 }
@@ -3852,6 +4105,14 @@ extension GetBillingGroupCostReportInput {
         try writer["GroupBy"].writeList(value.groupBy, memberWritingClosure: SmithyReadWrite.WritingClosureBox<BillingconductorClientTypes.GroupByAttributeName>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["MaxResults"].write(value.maxResults)
         try writer["NextToken"].write(value.nextToken)
+    }
+}
+
+extension GetBillingTransferPreferenceInput {
+
+    static func write(value: GetBillingTransferPreferenceInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ResponsibilityTransferArn"].write(value.responsibilityTransferArn)
     }
 }
 
@@ -3983,6 +4244,15 @@ extension UpdateBillingGroupInput {
         try writer["Description"].write(value.description)
         try writer["Name"].write(value.name)
         try writer["Status"].write(value.status)
+    }
+}
+
+extension UpdateBillingTransferPreferenceInput {
+
+    static func write(value: UpdateBillingTransferPreferenceInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AutoBillingTransferBillingGroupCreation"].write(value.autoBillingTransferBillingGroupCreation, with: BillingconductorClientTypes.AutoTransferBillingGroupCreationPreference.write(value:to:))
+        try writer["ResponsibilityTransferArn"].write(value.responsibilityTransferArn)
     }
 }
 
@@ -4204,6 +4474,20 @@ extension GetBillingGroupCostReportOutput {
     }
 }
 
+extension GetBillingTransferPreferenceOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetBillingTransferPreferenceOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetBillingTransferPreferenceOutput()
+        value.autoBillingTransferBillingGroupCreation = try reader["AutoBillingTransferBillingGroupCreation"].readIfPresent(with: BillingconductorClientTypes.AutoTransferBillingGroupCreationPreference.read(from:))
+        value.lastModifiedTime = try reader["LastModifiedTime"].readIfPresent()
+        value.responsibilityTransferArn = try reader["ResponsibilityTransferArn"].readIfPresent() ?? ""
+        return value
+    }
+}
+
 extension ListAccountAssociationsOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListAccountAssociationsOutput {
@@ -4388,6 +4672,20 @@ extension UpdateBillingGroupOutput {
     }
 }
 
+extension UpdateBillingTransferPreferenceOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateBillingTransferPreferenceOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UpdateBillingTransferPreferenceOutput()
+        value.autoBillingTransferBillingGroupCreation = try reader["AutoBillingTransferBillingGroupCreation"].readIfPresent(with: BillingconductorClientTypes.AutoTransferBillingGroupCreationPreference.read(from:))
+        value.lastModifiedTime = try reader["LastModifiedTime"].readIfPresent() ?? 0
+        value.responsibilityTransferArn = try reader["ResponsibilityTransferArn"].readIfPresent() ?? ""
+        return value
+    }
+}
+
 extension UpdateCustomLineItemOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateCustomLineItemOutput {
@@ -4451,7 +4749,7 @@ enum AssociateAccountsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4471,7 +4769,7 @@ enum AssociatePricingRulesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4491,7 +4789,7 @@ enum BatchAssociateResourcesToCustomLineItemOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4511,7 +4809,7 @@ enum BatchDisassociateResourcesFromCustomLineItemOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4530,7 +4828,7 @@ enum CreateBillingGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4549,7 +4847,7 @@ enum CreateCustomLineItemOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4568,7 +4866,7 @@ enum CreatePricingPlanOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4588,7 +4886,7 @@ enum CreatePricingRuleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4607,7 +4905,7 @@ enum DeleteBillingGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4624,7 +4922,7 @@ enum DeleteCustomLineItemOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4642,7 +4940,7 @@ enum DeletePricingPlanOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4660,7 +4958,7 @@ enum DeletePricingRuleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4678,7 +4976,7 @@ enum DisassociateAccountsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4697,7 +4995,7 @@ enum DisassociatePricingRulesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4716,7 +5014,25 @@ enum GetBillingGroupCostReportOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetBillingTransferPreferenceOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4734,7 +5050,7 @@ enum ListAccountAssociationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4752,7 +5068,7 @@ enum ListBillingGroupCostReportsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4770,7 +5086,7 @@ enum ListBillingGroupsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4788,7 +5104,7 @@ enum ListCustomLineItemsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4806,7 +5122,7 @@ enum ListCustomLineItemVersionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4823,7 +5139,7 @@ enum ListPricingPlansOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4840,7 +5156,7 @@ enum ListPricingPlansAssociatedWithPricingRuleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4858,7 +5174,7 @@ enum ListPricingRulesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4875,7 +5191,7 @@ enum ListPricingRulesAssociatedToPricingPlanOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4893,7 +5209,7 @@ enum ListResourcesAssociatedToCustomLineItemOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4911,7 +5227,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4929,7 +5245,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4947,7 +5263,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4965,7 +5281,26 @@ enum UpdateBillingGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
+            case "ValidationException": return try ValidationException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum UpdateBillingTransferPreferenceOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4984,10 +5319,11 @@ enum UpdateCustomLineItemOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ThrottlingException": return try ThrottlingException.makeError(baseError: baseError)
@@ -5002,7 +5338,7 @@ enum UpdatePricingPlanOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5021,7 +5357,7 @@ enum UpdatePricingRuleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -5035,14 +5371,12 @@ enum UpdatePricingRuleOutputError {
     }
 }
 
-extension ResourceNotFoundException {
+extension AccessDeniedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
         let reader = baseError.errorBodyReader
-        var value = ResourceNotFoundException()
+        var value = AccessDeniedException()
         value.properties.message = try reader["Message"].readIfPresent() ?? ""
-        value.properties.resourceId = try reader["ResourceId"].readIfPresent() ?? ""
-        value.properties.resourceType = try reader["ResourceType"].readIfPresent() ?? ""
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
@@ -5052,7 +5386,7 @@ extension ResourceNotFoundException {
 
 extension ConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
         let reader = baseError.errorBodyReader
         var value = ConflictException()
         value.properties.message = try reader["Message"].readIfPresent() ?? ""
@@ -5066,24 +5400,9 @@ extension ConflictException {
     }
 }
 
-extension ValidationException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
-        let reader = baseError.errorBodyReader
-        var value = ValidationException()
-        value.properties.fields = try reader["Fields"].readListIfPresent(memberReadingClosure: BillingconductorClientTypes.ValidationExceptionField.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.properties.message = try reader["Message"].readIfPresent() ?? ""
-        value.properties.reason = try reader["Reason"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension InternalServerException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
         let reader = baseError.errorBodyReader
         let httpResponse = baseError.httpResponse
         var value = InternalServerException()
@@ -5098,9 +5417,24 @@ extension InternalServerException {
     }
 }
 
+extension ResourceNotFoundException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+        let reader = baseError.errorBodyReader
+        var value = ResourceNotFoundException()
+        value.properties.message = try reader["Message"].readIfPresent() ?? ""
+        value.properties.resourceId = try reader["ResourceId"].readIfPresent() ?? ""
+        value.properties.resourceType = try reader["ResourceType"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ServiceLimitExceededException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceLimitExceededException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceLimitExceededException {
         let reader = baseError.errorBodyReader
         var value = ServiceLimitExceededException()
         value.properties.limitCode = try reader["LimitCode"].readIfPresent() ?? ""
@@ -5117,7 +5451,7 @@ extension ServiceLimitExceededException {
 
 extension ThrottlingException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
         let reader = baseError.errorBodyReader
         let httpResponse = baseError.httpResponse
         var value = ThrottlingException()
@@ -5132,15 +5466,51 @@ extension ThrottlingException {
     }
 }
 
-extension AccessDeniedException {
+extension ValidationException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
         let reader = baseError.errorBodyReader
-        var value = AccessDeniedException()
+        var value = ValidationException()
+        value.properties.fields = try reader["Fields"].readListIfPresent(memberReadingClosure: BillingconductorClientTypes.ValidationExceptionField.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.properties.message = try reader["Message"].readIfPresent() ?? ""
+        value.properties.reason = try reader["Reason"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
+        return value
+    }
+}
+
+extension BillingconductorClientTypes.AccountAssociationsListElement {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BillingconductorClientTypes.AccountAssociationsListElement {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BillingconductorClientTypes.AccountAssociationsListElement()
+        value.accountId = try reader["AccountId"].readIfPresent()
+        value.billingGroupArn = try reader["BillingGroupArn"].readIfPresent()
+        value.accountName = try reader["AccountName"].readIfPresent()
+        value.accountEmail = try reader["AccountEmail"].readIfPresent()
+        return value
+    }
+}
+
+extension BillingconductorClientTypes.AccountGrouping {
+
+    static func write(value: BillingconductorClientTypes.AccountGrouping?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AutoAssociate"].write(value.autoAssociate)
+        try writer["LinkedAccountIds"].writeList(value.linkedAccountIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["ResponsibilityTransferArn"].write(value.responsibilityTransferArn)
+    }
+}
+
+extension BillingconductorClientTypes.AssociateResourceError {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BillingconductorClientTypes.AssociateResourceError {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BillingconductorClientTypes.AssociateResourceError()
+        value.message = try reader["Message"].readIfPresent()
+        value.reason = try reader["Reason"].readIfPresent()
         return value
     }
 }
@@ -5156,24 +5526,45 @@ extension BillingconductorClientTypes.AssociateResourceResponseElement {
     }
 }
 
-extension BillingconductorClientTypes.AssociateResourceError {
+extension BillingconductorClientTypes.Attribute {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> BillingconductorClientTypes.AssociateResourceError {
+    static func read(from reader: SmithyJSON.Reader) throws -> BillingconductorClientTypes.Attribute {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BillingconductorClientTypes.AssociateResourceError()
-        value.message = try reader["Message"].readIfPresent()
-        value.reason = try reader["Reason"].readIfPresent()
+        var value = BillingconductorClientTypes.Attribute()
+        value.key = try reader["Key"].readIfPresent()
+        value.value = try reader["Value"].readIfPresent()
         return value
     }
 }
 
-extension BillingconductorClientTypes.DisassociateResourceResponseElement {
+extension BillingconductorClientTypes.AutoTransferBillingGroupCreationPreference {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> BillingconductorClientTypes.DisassociateResourceResponseElement {
+    static func write(value: BillingconductorClientTypes.AutoTransferBillingGroupCreationPreference?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Enabled"].write(value.enabled)
+        try writer["PricingPlanArn"].write(value.pricingPlanArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BillingconductorClientTypes.AutoTransferBillingGroupCreationPreference {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BillingconductorClientTypes.DisassociateResourceResponseElement()
+        var value = BillingconductorClientTypes.AutoTransferBillingGroupCreationPreference()
+        value.enabled = try reader["Enabled"].readIfPresent() ?? false
+        value.pricingPlanArn = try reader["PricingPlanArn"].readIfPresent()
+        return value
+    }
+}
+
+extension BillingconductorClientTypes.BillingGroupCostReportElement {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BillingconductorClientTypes.BillingGroupCostReportElement {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BillingconductorClientTypes.BillingGroupCostReportElement()
         value.arn = try reader["Arn"].readIfPresent()
-        value.error = try reader["Error"].readIfPresent(with: BillingconductorClientTypes.AssociateResourceError.read(from:))
+        value.awsCost = try reader["AWSCost"].readIfPresent()
+        value.proformaCost = try reader["ProformaCost"].readIfPresent()
+        value.margin = try reader["Margin"].readIfPresent()
+        value.marginPercentage = try reader["MarginPercentage"].readIfPresent()
+        value.currency = try reader["Currency"].readIfPresent()
         return value
     }
 }
@@ -5194,45 +5585,6 @@ extension BillingconductorClientTypes.BillingGroupCostReportResultElement {
     }
 }
 
-extension BillingconductorClientTypes.Attribute {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BillingconductorClientTypes.Attribute {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BillingconductorClientTypes.Attribute()
-        value.key = try reader["Key"].readIfPresent()
-        value.value = try reader["Value"].readIfPresent()
-        return value
-    }
-}
-
-extension BillingconductorClientTypes.AccountAssociationsListElement {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BillingconductorClientTypes.AccountAssociationsListElement {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BillingconductorClientTypes.AccountAssociationsListElement()
-        value.accountId = try reader["AccountId"].readIfPresent()
-        value.billingGroupArn = try reader["BillingGroupArn"].readIfPresent()
-        value.accountName = try reader["AccountName"].readIfPresent()
-        value.accountEmail = try reader["AccountEmail"].readIfPresent()
-        return value
-    }
-}
-
-extension BillingconductorClientTypes.BillingGroupCostReportElement {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BillingconductorClientTypes.BillingGroupCostReportElement {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BillingconductorClientTypes.BillingGroupCostReportElement()
-        value.arn = try reader["Arn"].readIfPresent()
-        value.awsCost = try reader["AWSCost"].readIfPresent()
-        value.proformaCost = try reader["ProformaCost"].readIfPresent()
-        value.margin = try reader["Margin"].readIfPresent()
-        value.marginPercentage = try reader["MarginPercentage"].readIfPresent()
-        value.currency = try reader["Currency"].readIfPresent()
-        return value
-    }
-}
-
 extension BillingconductorClientTypes.BillingGroupListElement {
 
     static func read(from reader: SmithyJSON.Reader) throws -> BillingconductorClientTypes.BillingGroupListElement {
@@ -5249,17 +5601,17 @@ extension BillingconductorClientTypes.BillingGroupListElement {
         value.status = try reader["Status"].readIfPresent()
         value.statusReason = try reader["StatusReason"].readIfPresent()
         value.accountGrouping = try reader["AccountGrouping"].readIfPresent(with: BillingconductorClientTypes.ListBillingGroupAccountGrouping.read(from:))
+        value.billingGroupType = try reader["BillingGroupType"].readIfPresent()
         return value
     }
 }
 
-extension BillingconductorClientTypes.ListBillingGroupAccountGrouping {
+extension BillingconductorClientTypes.BillingPeriodRange {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> BillingconductorClientTypes.ListBillingGroupAccountGrouping {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BillingconductorClientTypes.ListBillingGroupAccountGrouping()
-        value.autoAssociate = try reader["AutoAssociate"].readIfPresent()
-        return value
+    static func write(value: BillingconductorClientTypes.BillingPeriodRange?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ExclusiveEndBillingPeriod"].write(value.exclusiveEndBillingPeriod)
+        try writer["InclusiveStartBillingPeriod"].write(value.inclusiveStartBillingPeriod)
     }
 }
 
@@ -5275,6 +5627,51 @@ extension BillingconductorClientTypes.ComputationPreference {
         var value = BillingconductorClientTypes.ComputationPreference()
         value.pricingPlanArn = try reader["PricingPlanArn"].readIfPresent() ?? ""
         return value
+    }
+}
+
+extension BillingconductorClientTypes.CreateFreeTierConfig {
+
+    static func write(value: BillingconductorClientTypes.CreateFreeTierConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Activated"].write(value.activated)
+    }
+}
+
+extension BillingconductorClientTypes.CreateTieringInput {
+
+    static func write(value: BillingconductorClientTypes.CreateTieringInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CustomTiers"].writeList(value.customTiers, memberWritingClosure: BillingconductorClientTypes.CustomTier.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["FreeTier"].write(value.freeTier, with: BillingconductorClientTypes.CreateFreeTierConfig.write(value:to:))
+    }
+}
+
+extension BillingconductorClientTypes.CustomLineItemBillingPeriodRange {
+
+    static func write(value: BillingconductorClientTypes.CustomLineItemBillingPeriodRange?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ExclusiveEndBillingPeriod"].write(value.exclusiveEndBillingPeriod)
+        try writer["InclusiveStartBillingPeriod"].write(value.inclusiveStartBillingPeriod)
+    }
+}
+
+extension BillingconductorClientTypes.CustomLineItemChargeDetails {
+
+    static func write(value: BillingconductorClientTypes.CustomLineItemChargeDetails?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Flat"].write(value.flat, with: BillingconductorClientTypes.CustomLineItemFlatChargeDetails.write(value:to:))
+        try writer["LineItemFilters"].writeList(value.lineItemFilters, memberWritingClosure: BillingconductorClientTypes.LineItemFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Percentage"].write(value.percentage, with: BillingconductorClientTypes.CustomLineItemPercentageChargeDetails.write(value:to:))
+        try writer["Type"].write(value.type)
+    }
+}
+
+extension BillingconductorClientTypes.CustomLineItemFlatChargeDetails {
+
+    static func write(value: BillingconductorClientTypes.CustomLineItemFlatChargeDetails?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ChargeValue"].write(value.chargeValue)
     }
 }
 
@@ -5294,59 +5691,18 @@ extension BillingconductorClientTypes.CustomLineItemListElement {
         value.lastModifiedTime = try reader["LastModifiedTime"].readIfPresent() ?? 0
         value.associationSize = try reader["AssociationSize"].readIfPresent() ?? 0
         value.accountId = try reader["AccountId"].readIfPresent()
+        value.computationRule = try reader["ComputationRule"].readIfPresent()
+        value.presentationDetails = try reader["PresentationDetails"].readIfPresent(with: BillingconductorClientTypes.PresentationObject.read(from:))
         return value
     }
 }
 
-extension BillingconductorClientTypes.ListCustomLineItemChargeDetails {
+extension BillingconductorClientTypes.CustomLineItemPercentageChargeDetails {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> BillingconductorClientTypes.ListCustomLineItemChargeDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BillingconductorClientTypes.ListCustomLineItemChargeDetails()
-        value.flat = try reader["Flat"].readIfPresent(with: BillingconductorClientTypes.ListCustomLineItemFlatChargeDetails.read(from:))
-        value.percentage = try reader["Percentage"].readIfPresent(with: BillingconductorClientTypes.ListCustomLineItemPercentageChargeDetails.read(from:))
-        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
-        value.lineItemFilters = try reader["LineItemFilters"].readListIfPresent(memberReadingClosure: BillingconductorClientTypes.LineItemFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension BillingconductorClientTypes.LineItemFilter {
-
-    static func write(value: BillingconductorClientTypes.LineItemFilter?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: BillingconductorClientTypes.CustomLineItemPercentageChargeDetails?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["Attribute"].write(value.attribute)
-        try writer["MatchOption"].write(value.matchOption)
-        try writer["Values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosureBox<BillingconductorClientTypes.LineItemFilterValue>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BillingconductorClientTypes.LineItemFilter {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BillingconductorClientTypes.LineItemFilter()
-        value.attribute = try reader["Attribute"].readIfPresent() ?? .sdkUnknown("")
-        value.matchOption = try reader["MatchOption"].readIfPresent() ?? .sdkUnknown("")
-        value.values = try reader["Values"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<BillingconductorClientTypes.LineItemFilterValue>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        return value
-    }
-}
-
-extension BillingconductorClientTypes.ListCustomLineItemPercentageChargeDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BillingconductorClientTypes.ListCustomLineItemPercentageChargeDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BillingconductorClientTypes.ListCustomLineItemPercentageChargeDetails()
-        value.percentageValue = try reader["PercentageValue"].readIfPresent() ?? 0.0
-        return value
-    }
-}
-
-extension BillingconductorClientTypes.ListCustomLineItemFlatChargeDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BillingconductorClientTypes.ListCustomLineItemFlatChargeDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BillingconductorClientTypes.ListCustomLineItemFlatChargeDetails()
-        value.chargeValue = try reader["ChargeValue"].readIfPresent() ?? 0.0
-        return value
+        try writer["AssociatedValues"].writeList(value.associatedValues, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["PercentageValue"].write(value.percentageValue)
     }
 }
 
@@ -5369,6 +5725,225 @@ extension BillingconductorClientTypes.CustomLineItemVersionListElement {
         value.arn = try reader["Arn"].readIfPresent()
         value.startTime = try reader["StartTime"].readIfPresent() ?? 0
         value.accountId = try reader["AccountId"].readIfPresent()
+        value.computationRule = try reader["ComputationRule"].readIfPresent()
+        value.presentationDetails = try reader["PresentationDetails"].readIfPresent(with: BillingconductorClientTypes.PresentationObject.read(from:))
+        return value
+    }
+}
+
+extension BillingconductorClientTypes.CustomTier {
+
+    static func write(value: BillingconductorClientTypes.CustomTier?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["BeginRangeInclusive"].write(value.beginRangeInclusive)
+        try writer["EndRangeExclusive"].write(value.endRangeExclusive)
+        try writer["RateValue"].write(value.rateValue)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BillingconductorClientTypes.CustomTier {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BillingconductorClientTypes.CustomTier()
+        value.beginRangeInclusive = try reader["BeginRangeInclusive"].readIfPresent() ?? 0.0
+        value.endRangeExclusive = try reader["EndRangeExclusive"].readIfPresent()
+        value.rateValue = try reader["RateValue"].readIfPresent() ?? 0.0
+        return value
+    }
+}
+
+extension BillingconductorClientTypes.DisassociateResourceResponseElement {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BillingconductorClientTypes.DisassociateResourceResponseElement {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BillingconductorClientTypes.DisassociateResourceResponseElement()
+        value.arn = try reader["Arn"].readIfPresent()
+        value.error = try reader["Error"].readIfPresent(with: BillingconductorClientTypes.AssociateResourceError.read(from:))
+        return value
+    }
+}
+
+extension BillingconductorClientTypes.FreeTierConfig {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BillingconductorClientTypes.FreeTierConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BillingconductorClientTypes.FreeTierConfig()
+        value.activated = try reader["Activated"].readIfPresent() ?? false
+        return value
+    }
+}
+
+extension BillingconductorClientTypes.LineItemFilter {
+
+    static func write(value: BillingconductorClientTypes.LineItemFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Attribute"].write(value.attribute)
+        try writer["AttributeValues"].writeList(value.attributeValues, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["MatchOption"].write(value.matchOption)
+        try writer["Values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosureBox<BillingconductorClientTypes.LineItemFilterValue>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BillingconductorClientTypes.LineItemFilter {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BillingconductorClientTypes.LineItemFilter()
+        value.attribute = try reader["Attribute"].readIfPresent() ?? .sdkUnknown("")
+        value.matchOption = try reader["MatchOption"].readIfPresent() ?? .sdkUnknown("")
+        value.values = try reader["Values"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<BillingconductorClientTypes.LineItemFilterValue>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.attributeValues = try reader["AttributeValues"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension BillingconductorClientTypes.ListAccountAssociationsFilter {
+
+    static func write(value: BillingconductorClientTypes.ListAccountAssociationsFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AccountId"].write(value.accountId)
+        try writer["AccountIds"].writeList(value.accountIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Association"].write(value.association)
+    }
+}
+
+extension BillingconductorClientTypes.ListBillingGroupAccountGrouping {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BillingconductorClientTypes.ListBillingGroupAccountGrouping {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BillingconductorClientTypes.ListBillingGroupAccountGrouping()
+        value.autoAssociate = try reader["AutoAssociate"].readIfPresent()
+        value.responsibilityTransferArn = try reader["ResponsibilityTransferArn"].readIfPresent()
+        return value
+    }
+}
+
+extension BillingconductorClientTypes.ListBillingGroupCostReportsFilter {
+
+    static func write(value: BillingconductorClientTypes.ListBillingGroupCostReportsFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["BillingGroupArns"].writeList(value.billingGroupArns, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension BillingconductorClientTypes.ListBillingGroupsFilter {
+
+    static func write(value: BillingconductorClientTypes.ListBillingGroupsFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Arns"].writeList(value.arns, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["AutoAssociate"].write(value.autoAssociate)
+        try writer["BillingGroupTypes"].writeList(value.billingGroupTypes, memberWritingClosure: SmithyReadWrite.WritingClosureBox<BillingconductorClientTypes.BillingGroupType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Names"].writeList(value.names, memberWritingClosure: BillingconductorClientTypes.StringSearch.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["PricingPlan"].write(value.pricingPlan)
+        try writer["PrimaryAccountIds"].writeList(value.primaryAccountIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["ResponsibilityTransferArns"].writeList(value.responsibilityTransferArns, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Statuses"].writeList(value.statuses, memberWritingClosure: SmithyReadWrite.WritingClosureBox<BillingconductorClientTypes.BillingGroupStatus>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension BillingconductorClientTypes.ListCustomLineItemChargeDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BillingconductorClientTypes.ListCustomLineItemChargeDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BillingconductorClientTypes.ListCustomLineItemChargeDetails()
+        value.flat = try reader["Flat"].readIfPresent(with: BillingconductorClientTypes.ListCustomLineItemFlatChargeDetails.read(from:))
+        value.percentage = try reader["Percentage"].readIfPresent(with: BillingconductorClientTypes.ListCustomLineItemPercentageChargeDetails.read(from:))
+        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
+        value.lineItemFilters = try reader["LineItemFilters"].readListIfPresent(memberReadingClosure: BillingconductorClientTypes.LineItemFilter.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension BillingconductorClientTypes.ListCustomLineItemFlatChargeDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BillingconductorClientTypes.ListCustomLineItemFlatChargeDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BillingconductorClientTypes.ListCustomLineItemFlatChargeDetails()
+        value.chargeValue = try reader["ChargeValue"].readIfPresent() ?? 0.0
+        return value
+    }
+}
+
+extension BillingconductorClientTypes.ListCustomLineItemPercentageChargeDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BillingconductorClientTypes.ListCustomLineItemPercentageChargeDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BillingconductorClientTypes.ListCustomLineItemPercentageChargeDetails()
+        value.percentageValue = try reader["PercentageValue"].readIfPresent() ?? 0.0
+        return value
+    }
+}
+
+extension BillingconductorClientTypes.ListCustomLineItemsFilter {
+
+    static func write(value: BillingconductorClientTypes.ListCustomLineItemsFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AccountIds"].writeList(value.accountIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Arns"].writeList(value.arns, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["BillingGroups"].writeList(value.billingGroups, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Names"].writeList(value.names, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension BillingconductorClientTypes.ListCustomLineItemVersionsBillingPeriodRangeFilter {
+
+    static func write(value: BillingconductorClientTypes.ListCustomLineItemVersionsBillingPeriodRangeFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["EndBillingPeriod"].write(value.endBillingPeriod)
+        try writer["StartBillingPeriod"].write(value.startBillingPeriod)
+    }
+}
+
+extension BillingconductorClientTypes.ListCustomLineItemVersionsFilter {
+
+    static func write(value: BillingconductorClientTypes.ListCustomLineItemVersionsFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["BillingPeriodRange"].write(value.billingPeriodRange, with: BillingconductorClientTypes.ListCustomLineItemVersionsBillingPeriodRangeFilter.write(value:to:))
+    }
+}
+
+extension BillingconductorClientTypes.ListPricingPlansFilter {
+
+    static func write(value: BillingconductorClientTypes.ListPricingPlansFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Arns"].writeList(value.arns, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension BillingconductorClientTypes.ListPricingRulesFilter {
+
+    static func write(value: BillingconductorClientTypes.ListPricingRulesFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Arns"].writeList(value.arns, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension BillingconductorClientTypes.ListResourcesAssociatedToCustomLineItemFilter {
+
+    static func write(value: BillingconductorClientTypes.ListResourcesAssociatedToCustomLineItemFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Relationship"].write(value.relationship)
+    }
+}
+
+extension BillingconductorClientTypes.ListResourcesAssociatedToCustomLineItemResponseElement {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BillingconductorClientTypes.ListResourcesAssociatedToCustomLineItemResponseElement {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BillingconductorClientTypes.ListResourcesAssociatedToCustomLineItemResponseElement()
+        value.arn = try reader["Arn"].readIfPresent()
+        value.relationship = try reader["Relationship"].readIfPresent()
+        value.endBillingPeriod = try reader["EndBillingPeriod"].readIfPresent()
+        return value
+    }
+}
+
+extension BillingconductorClientTypes.PresentationObject {
+
+    static func write(value: BillingconductorClientTypes.PresentationObject?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Service"].write(value.service)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BillingconductorClientTypes.PresentationObject {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BillingconductorClientTypes.PresentationObject()
+        value.service = try reader["Service"].readIfPresent() ?? ""
         return value
     }
 }
@@ -5411,34 +5986,22 @@ extension BillingconductorClientTypes.PricingRuleListElement {
     }
 }
 
+extension BillingconductorClientTypes.StringSearch {
+
+    static func write(value: BillingconductorClientTypes.StringSearch?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["SearchOption"].write(value.searchOption)
+        try writer["SearchValue"].write(value.searchValue)
+    }
+}
+
 extension BillingconductorClientTypes.Tiering {
 
     static func read(from reader: SmithyJSON.Reader) throws -> BillingconductorClientTypes.Tiering {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         var value = BillingconductorClientTypes.Tiering()
         value.freeTier = try reader["FreeTier"].readIfPresent(with: BillingconductorClientTypes.FreeTierConfig.read(from:))
-        return value
-    }
-}
-
-extension BillingconductorClientTypes.FreeTierConfig {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BillingconductorClientTypes.FreeTierConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BillingconductorClientTypes.FreeTierConfig()
-        value.activated = try reader["Activated"].readIfPresent() ?? false
-        return value
-    }
-}
-
-extension BillingconductorClientTypes.ListResourcesAssociatedToCustomLineItemResponseElement {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> BillingconductorClientTypes.ListResourcesAssociatedToCustomLineItemResponseElement {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BillingconductorClientTypes.ListResourcesAssociatedToCustomLineItemResponseElement()
-        value.arn = try reader["Arn"].readIfPresent()
-        value.relationship = try reader["Relationship"].readIfPresent()
-        value.endBillingPeriod = try reader["EndBillingPeriod"].readIfPresent()
+        value.customTiers = try reader["CustomTiers"].readListIfPresent(memberReadingClosure: BillingconductorClientTypes.CustomTier.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -5448,28 +6011,41 @@ extension BillingconductorClientTypes.UpdateBillingGroupAccountGrouping {
     static func write(value: BillingconductorClientTypes.UpdateBillingGroupAccountGrouping?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["AutoAssociate"].write(value.autoAssociate)
+        try writer["ResponsibilityTransferArn"].write(value.responsibilityTransferArn)
     }
 
     static func read(from reader: SmithyJSON.Reader) throws -> BillingconductorClientTypes.UpdateBillingGroupAccountGrouping {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         var value = BillingconductorClientTypes.UpdateBillingGroupAccountGrouping()
         value.autoAssociate = try reader["AutoAssociate"].readIfPresent()
+        value.responsibilityTransferArn = try reader["ResponsibilityTransferArn"].readIfPresent()
         return value
     }
 }
 
-extension BillingconductorClientTypes.UpdateTieringInput {
+extension BillingconductorClientTypes.UpdateCustomLineItemChargeDetails {
 
-    static func write(value: BillingconductorClientTypes.UpdateTieringInput?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: BillingconductorClientTypes.UpdateCustomLineItemChargeDetails?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["FreeTier"].write(value.freeTier, with: BillingconductorClientTypes.UpdateFreeTierConfig.write(value:to:))
+        try writer["Flat"].write(value.flat, with: BillingconductorClientTypes.UpdateCustomLineItemFlatChargeDetails.write(value:to:))
+        try writer["LineItemFilters"].writeList(value.lineItemFilters, memberWritingClosure: BillingconductorClientTypes.LineItemFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Percentage"].write(value.percentage, with: BillingconductorClientTypes.UpdateCustomLineItemPercentageChargeDetails.write(value:to:))
     }
+}
 
-    static func read(from reader: SmithyJSON.Reader) throws -> BillingconductorClientTypes.UpdateTieringInput {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = BillingconductorClientTypes.UpdateTieringInput()
-        value.freeTier = try reader["FreeTier"].readIfPresent(with: BillingconductorClientTypes.UpdateFreeTierConfig.read(from:))
-        return value
+extension BillingconductorClientTypes.UpdateCustomLineItemFlatChargeDetails {
+
+    static func write(value: BillingconductorClientTypes.UpdateCustomLineItemFlatChargeDetails?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ChargeValue"].write(value.chargeValue)
+    }
+}
+
+extension BillingconductorClientTypes.UpdateCustomLineItemPercentageChargeDetails {
+
+    static func write(value: BillingconductorClientTypes.UpdateCustomLineItemPercentageChargeDetails?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["PercentageValue"].write(value.percentageValue)
     }
 }
 
@@ -5488,6 +6064,23 @@ extension BillingconductorClientTypes.UpdateFreeTierConfig {
     }
 }
 
+extension BillingconductorClientTypes.UpdateTieringInput {
+
+    static func write(value: BillingconductorClientTypes.UpdateTieringInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CustomTiers"].writeList(value.customTiers, memberWritingClosure: BillingconductorClientTypes.CustomTier.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["FreeTier"].write(value.freeTier, with: BillingconductorClientTypes.UpdateFreeTierConfig.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> BillingconductorClientTypes.UpdateTieringInput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = BillingconductorClientTypes.UpdateTieringInput()
+        value.freeTier = try reader["FreeTier"].readIfPresent(with: BillingconductorClientTypes.UpdateFreeTierConfig.read(from:))
+        value.customTiers = try reader["CustomTiers"].readListIfPresent(memberReadingClosure: BillingconductorClientTypes.CustomTier.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
 extension BillingconductorClientTypes.ValidationExceptionField {
 
     static func read(from reader: SmithyJSON.Reader) throws -> BillingconductorClientTypes.ValidationExceptionField {
@@ -5496,184 +6089,6 @@ extension BillingconductorClientTypes.ValidationExceptionField {
         value.name = try reader["Name"].readIfPresent() ?? ""
         value.message = try reader["Message"].readIfPresent() ?? ""
         return value
-    }
-}
-
-extension BillingconductorClientTypes.CustomLineItemBillingPeriodRange {
-
-    static func write(value: BillingconductorClientTypes.CustomLineItemBillingPeriodRange?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ExclusiveEndBillingPeriod"].write(value.exclusiveEndBillingPeriod)
-        try writer["InclusiveStartBillingPeriod"].write(value.inclusiveStartBillingPeriod)
-    }
-}
-
-extension BillingconductorClientTypes.AccountGrouping {
-
-    static func write(value: BillingconductorClientTypes.AccountGrouping?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AutoAssociate"].write(value.autoAssociate)
-        try writer["LinkedAccountIds"].writeList(value.linkedAccountIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension BillingconductorClientTypes.CustomLineItemChargeDetails {
-
-    static func write(value: BillingconductorClientTypes.CustomLineItemChargeDetails?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Flat"].write(value.flat, with: BillingconductorClientTypes.CustomLineItemFlatChargeDetails.write(value:to:))
-        try writer["LineItemFilters"].writeList(value.lineItemFilters, memberWritingClosure: BillingconductorClientTypes.LineItemFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["Percentage"].write(value.percentage, with: BillingconductorClientTypes.CustomLineItemPercentageChargeDetails.write(value:to:))
-        try writer["Type"].write(value.type)
-    }
-}
-
-extension BillingconductorClientTypes.CustomLineItemPercentageChargeDetails {
-
-    static func write(value: BillingconductorClientTypes.CustomLineItemPercentageChargeDetails?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AssociatedValues"].writeList(value.associatedValues, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["PercentageValue"].write(value.percentageValue)
-    }
-}
-
-extension BillingconductorClientTypes.CustomLineItemFlatChargeDetails {
-
-    static func write(value: BillingconductorClientTypes.CustomLineItemFlatChargeDetails?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ChargeValue"].write(value.chargeValue)
-    }
-}
-
-extension BillingconductorClientTypes.CreateTieringInput {
-
-    static func write(value: BillingconductorClientTypes.CreateTieringInput?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["FreeTier"].write(value.freeTier, with: BillingconductorClientTypes.CreateFreeTierConfig.write(value:to:))
-    }
-}
-
-extension BillingconductorClientTypes.CreateFreeTierConfig {
-
-    static func write(value: BillingconductorClientTypes.CreateFreeTierConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Activated"].write(value.activated)
-    }
-}
-
-extension BillingconductorClientTypes.BillingPeriodRange {
-
-    static func write(value: BillingconductorClientTypes.BillingPeriodRange?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ExclusiveEndBillingPeriod"].write(value.exclusiveEndBillingPeriod)
-        try writer["InclusiveStartBillingPeriod"].write(value.inclusiveStartBillingPeriod)
-    }
-}
-
-extension BillingconductorClientTypes.ListAccountAssociationsFilter {
-
-    static func write(value: BillingconductorClientTypes.ListAccountAssociationsFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AccountId"].write(value.accountId)
-        try writer["AccountIds"].writeList(value.accountIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["Association"].write(value.association)
-    }
-}
-
-extension BillingconductorClientTypes.ListBillingGroupCostReportsFilter {
-
-    static func write(value: BillingconductorClientTypes.ListBillingGroupCostReportsFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["BillingGroupArns"].writeList(value.billingGroupArns, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension BillingconductorClientTypes.ListBillingGroupsFilter {
-
-    static func write(value: BillingconductorClientTypes.ListBillingGroupsFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Arns"].writeList(value.arns, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["AutoAssociate"].write(value.autoAssociate)
-        try writer["PricingPlan"].write(value.pricingPlan)
-        try writer["Statuses"].writeList(value.statuses, memberWritingClosure: SmithyReadWrite.WritingClosureBox<BillingconductorClientTypes.BillingGroupStatus>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension BillingconductorClientTypes.ListCustomLineItemsFilter {
-
-    static func write(value: BillingconductorClientTypes.ListCustomLineItemsFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AccountIds"].writeList(value.accountIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["Arns"].writeList(value.arns, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["BillingGroups"].writeList(value.billingGroups, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["Names"].writeList(value.names, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension BillingconductorClientTypes.ListCustomLineItemVersionsFilter {
-
-    static func write(value: BillingconductorClientTypes.ListCustomLineItemVersionsFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["BillingPeriodRange"].write(value.billingPeriodRange, with: BillingconductorClientTypes.ListCustomLineItemVersionsBillingPeriodRangeFilter.write(value:to:))
-    }
-}
-
-extension BillingconductorClientTypes.ListCustomLineItemVersionsBillingPeriodRangeFilter {
-
-    static func write(value: BillingconductorClientTypes.ListCustomLineItemVersionsBillingPeriodRangeFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["EndBillingPeriod"].write(value.endBillingPeriod)
-        try writer["StartBillingPeriod"].write(value.startBillingPeriod)
-    }
-}
-
-extension BillingconductorClientTypes.ListPricingPlansFilter {
-
-    static func write(value: BillingconductorClientTypes.ListPricingPlansFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Arns"].writeList(value.arns, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension BillingconductorClientTypes.ListPricingRulesFilter {
-
-    static func write(value: BillingconductorClientTypes.ListPricingRulesFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Arns"].writeList(value.arns, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension BillingconductorClientTypes.ListResourcesAssociatedToCustomLineItemFilter {
-
-    static func write(value: BillingconductorClientTypes.ListResourcesAssociatedToCustomLineItemFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Relationship"].write(value.relationship)
-    }
-}
-
-extension BillingconductorClientTypes.UpdateCustomLineItemChargeDetails {
-
-    static func write(value: BillingconductorClientTypes.UpdateCustomLineItemChargeDetails?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Flat"].write(value.flat, with: BillingconductorClientTypes.UpdateCustomLineItemFlatChargeDetails.write(value:to:))
-        try writer["LineItemFilters"].writeList(value.lineItemFilters, memberWritingClosure: BillingconductorClientTypes.LineItemFilter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["Percentage"].write(value.percentage, with: BillingconductorClientTypes.UpdateCustomLineItemPercentageChargeDetails.write(value:to:))
-    }
-}
-
-extension BillingconductorClientTypes.UpdateCustomLineItemPercentageChargeDetails {
-
-    static func write(value: BillingconductorClientTypes.UpdateCustomLineItemPercentageChargeDetails?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["PercentageValue"].write(value.percentageValue)
-    }
-}
-
-extension BillingconductorClientTypes.UpdateCustomLineItemFlatChargeDetails {
-
-    static func write(value: BillingconductorClientTypes.UpdateCustomLineItemFlatChargeDetails?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ChargeValue"].write(value.chargeValue)
     }
 }
 

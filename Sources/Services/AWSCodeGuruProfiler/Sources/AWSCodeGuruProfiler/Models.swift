@@ -24,8 +24,8 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 import struct SmithyHTTPAPI.Header
 import struct SmithyHTTPAPI.Headers
@@ -61,9 +61,9 @@ extension CodeGuruProfilerClientTypes {
 }
 
 /// The requested operation would cause a conflict with the current state of a service resource associated with the request. Resolve the conflict before retrying this request.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -73,22 +73,21 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The server encountered an internal error and is unable to complete the request.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -98,22 +97,21 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The resource specified in the request does not exist.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -123,22 +121,21 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// You have exceeded your service quota. To perform the requested action, remove some of the relevant resources, or use [Service Quotas](https://docs.aws.amazon.com/servicequotas/latest/userguide/intro.html) to request a service quota increase.
-public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -148,22 +145,21 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The request was denied due to request throttling.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -173,22 +169,21 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { true }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The parameter is not valid.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -198,14 +193,13 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -254,8 +248,7 @@ extension CodeGuruProfilerClientTypes {
             eventPublishers: [CodeGuruProfilerClientTypes.EventPublisher]? = nil,
             id: Swift.String? = nil,
             uri: Swift.String? = nil
-        )
-        {
+        ) {
             self.eventPublishers = eventPublishers
             self.id = id
             self.uri = uri
@@ -275,8 +268,7 @@ public struct AddNotificationChannelsInput: Swift.Sendable {
     public init(
         channels: [CodeGuruProfilerClientTypes.Channel]? = nil,
         profilingGroupName: Swift.String? = nil
-    )
-    {
+    ) {
         self.channels = channels
         self.profilingGroupName = profilingGroupName
     }
@@ -291,8 +283,7 @@ extension CodeGuruProfilerClientTypes {
 
         public init(
             channels: [CodeGuruProfilerClientTypes.Channel]? = nil
-        )
-        {
+        ) {
             self.channels = channels
         }
     }
@@ -305,8 +296,7 @@ public struct AddNotificationChannelsOutput: Swift.Sendable {
 
     public init(
         notificationConfiguration: CodeGuruProfilerClientTypes.NotificationConfiguration? = nil
-    )
-    {
+    ) {
         self.notificationConfiguration = notificationConfiguration
     }
 }
@@ -381,8 +371,7 @@ extension CodeGuruProfilerClientTypes {
             agentParameters: [Swift.String: Swift.String]? = nil,
             periodInSeconds: Swift.Int? = nil,
             shouldProfile: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.agentParameters = agentParameters
             self.periodInSeconds = periodInSeconds
             self.shouldProfile = shouldProfile
@@ -400,8 +389,7 @@ extension CodeGuruProfilerClientTypes {
 
         public init(
             profilingEnabled: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.profilingEnabled = profilingEnabled
         }
     }
@@ -460,8 +448,7 @@ extension CodeGuruProfilerClientTypes {
         public init(
             period: CodeGuruProfilerClientTypes.AggregationPeriod? = nil,
             start: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.period = period
             self.start = start
         }
@@ -509,8 +496,7 @@ extension CodeGuruProfilerClientTypes {
 
         public init(
             type: CodeGuruProfilerClientTypes.FeedbackType? = nil
-        )
-        {
+        ) {
             self.type = type
         }
     }
@@ -536,8 +522,7 @@ extension CodeGuruProfilerClientTypes {
             id: Swift.String? = nil,
             startTime: Foundation.Date? = nil,
             userFeedback: CodeGuruProfilerClientTypes.UserFeedback? = nil
-        )
-        {
+        ) {
             self.endTime = endTime
             self.id = id
             self.startTime = startTime
@@ -591,8 +576,7 @@ extension CodeGuruProfilerClientTypes {
             frameName: Swift.String? = nil,
             threadStates: [Swift.String]? = nil,
             type: CodeGuruProfilerClientTypes.MetricType? = nil
-        )
-        {
+        ) {
             self.frameName = frameName
             self.threadStates = threadStates
             self.type = type
@@ -618,8 +602,7 @@ extension CodeGuruProfilerClientTypes {
             instances: [CodeGuruProfilerClientTypes.AnomalyInstance]? = nil,
             metric: CodeGuruProfilerClientTypes.Metric? = nil,
             reason: Swift.String? = nil
-        )
-        {
+        ) {
             self.instances = instances
             self.metric = metric
             self.reason = reason
@@ -645,8 +628,7 @@ extension CodeGuruProfilerClientTypes {
             frameName: Swift.String? = nil,
             threadStates: [Swift.String]? = nil,
             type: CodeGuruProfilerClientTypes.MetricType? = nil
-        )
-        {
+        ) {
             self.frameName = frameName
             self.threadStates = threadStates
             self.type = type
@@ -683,8 +665,7 @@ public struct BatchGetFrameMetricDataInput: Swift.Sendable {
         profilingGroupName: Swift.String? = nil,
         startTime: Foundation.Date? = nil,
         targetResolution: CodeGuruProfilerClientTypes.AggregationPeriod? = nil
-    )
-    {
+    ) {
         self.endTime = endTime
         self.frameMetrics = frameMetrics
         self.period = period
@@ -704,8 +685,7 @@ extension CodeGuruProfilerClientTypes {
 
         public init(
             value: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.value = value
         }
     }
@@ -725,8 +705,7 @@ extension CodeGuruProfilerClientTypes {
         public init(
             frameMetric: CodeGuruProfilerClientTypes.FrameMetric? = nil,
             values: [Swift.Double]? = nil
-        )
-        {
+        ) {
             self.frameMetric = frameMetric
             self.values = values
         }
@@ -767,8 +746,7 @@ public struct BatchGetFrameMetricDataOutput: Swift.Sendable {
         resolution: CodeGuruProfilerClientTypes.AggregationPeriod? = nil,
         startTime: Foundation.Date? = nil,
         unprocessedEndTimes: [Swift.String: [CodeGuruProfilerClientTypes.TimestampStructure]]? = nil
-    )
-    {
+    ) {
         self.endTime = endTime
         self.endTimes = endTimes
         self.frameMetricData = frameMetricData
@@ -791,8 +769,7 @@ public struct GetFindingsReportAccountSummaryInput: Swift.Sendable {
         dailyReportsOnly: Swift.Bool? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.dailyReportsOnly = dailyReportsOnly
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -820,8 +797,7 @@ extension CodeGuruProfilerClientTypes {
             profileStartTime: Foundation.Date? = nil,
             profilingGroupName: Swift.String? = nil,
             totalNumberOfFindings: Swift.Int? = nil
-        )
-        {
+        ) {
             self.id = id
             self.profileEndTime = profileEndTime
             self.profileStartTime = profileStartTime
@@ -842,8 +818,7 @@ public struct GetFindingsReportAccountSummaryOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         reportSummaries: [CodeGuruProfilerClientTypes.FindingsReportSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.reportSummaries = reportSummaries
     }
@@ -856,8 +831,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -868,8 +842,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -965,8 +938,7 @@ public struct ConfigureAgentInput: Swift.Sendable {
         fleetInstanceId: Swift.String? = nil,
         metadata: [Swift.String: Swift.String]? = nil,
         profilingGroupName: Swift.String? = nil
-    )
-    {
+    ) {
         self.fleetInstanceId = fleetInstanceId
         self.metadata = metadata
         self.profilingGroupName = profilingGroupName
@@ -981,8 +953,7 @@ public struct ConfigureAgentOutput: Swift.Sendable {
 
     public init(
         configuration: CodeGuruProfilerClientTypes.AgentConfiguration? = nil
-    )
-    {
+    ) {
         self.configuration = configuration
     }
 }
@@ -1039,8 +1010,7 @@ public struct CreateProfilingGroupInput: Swift.Sendable {
         computePlatform: CodeGuruProfilerClientTypes.ComputePlatform? = nil,
         profilingGroupName: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.agentOrchestrationConfig = agentOrchestrationConfig
         self.clientToken = clientToken
         self.computePlatform = computePlatform
@@ -1064,8 +1034,7 @@ extension CodeGuruProfilerClientTypes {
             latestAgentOrchestratedAt: Foundation.Date? = nil,
             latestAgentProfileReportedAt: Foundation.Date? = nil,
             latestAggregatedProfile: CodeGuruProfilerClientTypes.AggregatedProfileTime? = nil
-        )
-        {
+        ) {
             self.latestAgentOrchestratedAt = latestAgentOrchestratedAt
             self.latestAgentProfileReportedAt = latestAgentProfileReportedAt
             self.latestAggregatedProfile = latestAggregatedProfile
@@ -1103,8 +1072,7 @@ extension CodeGuruProfilerClientTypes {
             profilingStatus: CodeGuruProfilerClientTypes.ProfilingStatus? = nil,
             tags: [Swift.String: Swift.String]? = nil,
             updatedAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.agentOrchestrationConfig = agentOrchestrationConfig
             self.arn = arn
             self.computePlatform = computePlatform
@@ -1125,8 +1093,7 @@ public struct CreateProfilingGroupOutput: Swift.Sendable {
 
     public init(
         profilingGroup: CodeGuruProfilerClientTypes.ProfilingGroupDescription? = nil
-    )
-    {
+    ) {
         self.profilingGroup = profilingGroup
     }
 }
@@ -1139,8 +1106,7 @@ public struct DeleteProfilingGroupInput: Swift.Sendable {
 
     public init(
         profilingGroupName: Swift.String? = nil
-    )
-    {
+    ) {
         self.profilingGroupName = profilingGroupName
     }
 }
@@ -1159,8 +1125,7 @@ public struct DescribeProfilingGroupInput: Swift.Sendable {
 
     public init(
         profilingGroupName: Swift.String? = nil
-    )
-    {
+    ) {
         self.profilingGroupName = profilingGroupName
     }
 }
@@ -1173,8 +1138,7 @@ public struct DescribeProfilingGroupOutput: Swift.Sendable {
 
     public init(
         profilingGroup: CodeGuruProfilerClientTypes.ProfilingGroupDescription? = nil
-    )
-    {
+    ) {
         self.profilingGroup = profilingGroup
     }
 }
@@ -1187,8 +1151,7 @@ public struct GetNotificationConfigurationInput: Swift.Sendable {
 
     public init(
         profilingGroupName: Swift.String? = nil
-    )
-    {
+    ) {
         self.profilingGroupName = profilingGroupName
     }
 }
@@ -1201,8 +1164,7 @@ public struct GetNotificationConfigurationOutput: Swift.Sendable {
 
     public init(
         notificationConfiguration: CodeGuruProfilerClientTypes.NotificationConfiguration? = nil
-    )
-    {
+    ) {
         self.notificationConfiguration = notificationConfiguration
     }
 }
@@ -1215,8 +1177,7 @@ public struct GetPolicyInput: Swift.Sendable {
 
     public init(
         profilingGroupName: Swift.String? = nil
-    )
-    {
+    ) {
         self.profilingGroupName = profilingGroupName
     }
 }
@@ -1233,8 +1194,7 @@ public struct GetPolicyOutput: Swift.Sendable {
     public init(
         policy: Swift.String? = nil,
         revisionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.policy = policy
         self.revisionId = revisionId
     }
@@ -1267,8 +1227,7 @@ public struct GetProfileInput: Swift.Sendable {
         period: Swift.String? = nil,
         profilingGroupName: Swift.String? = nil,
         startTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.accept = accept
         self.endTime = endTime
         self.maxDepth = maxDepth
@@ -1293,8 +1252,7 @@ public struct GetProfileOutput: Swift.Sendable {
         contentEncoding: Swift.String? = nil,
         contentType: Swift.String? = nil,
         profile: Foundation.Data? = nil
-    )
-    {
+    ) {
         self.contentEncoding = contentEncoding
         self.contentType = contentType
         self.profile = profile
@@ -1342,8 +1300,7 @@ public struct GetRecommendationsInput: Swift.Sendable {
         locale: Swift.String? = nil,
         profilingGroupName: Swift.String? = nil,
         startTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.endTime = endTime
         self.locale = locale
         self.profilingGroupName = profilingGroupName
@@ -1378,8 +1335,7 @@ extension CodeGuruProfilerClientTypes {
             resolutionSteps: Swift.String? = nil,
             targetFrames: [[Swift.String]]? = nil,
             thresholdPercent: Swift.Double = 0.0
-        )
-        {
+        ) {
             self.countersToAggregate = countersToAggregate
             self.description = description
             self.id = id
@@ -1406,8 +1362,7 @@ extension CodeGuruProfilerClientTypes {
             frameAddress: Swift.String? = nil,
             targetFramesIndex: Swift.Int? = nil,
             thresholdBreachValue: Swift.Double? = nil
-        )
-        {
+        ) {
             self.frameAddress = frameAddress
             self.targetFramesIndex = targetFramesIndex
             self.thresholdBreachValue = thresholdBreachValue
@@ -1445,8 +1400,7 @@ extension CodeGuruProfilerClientTypes {
             pattern: CodeGuruProfilerClientTypes.Pattern? = nil,
             startTime: Foundation.Date? = nil,
             topMatches: [CodeGuruProfilerClientTypes.Match]? = nil
-        )
-        {
+        ) {
             self.allMatchesCount = allMatchesCount
             self.allMatchesSum = allMatchesSum
             self.endTime = endTime
@@ -1481,8 +1435,7 @@ public struct GetRecommendationsOutput: Swift.Sendable {
         profileStartTime: Foundation.Date? = nil,
         profilingGroupName: Swift.String? = nil,
         recommendations: [CodeGuruProfilerClientTypes.Recommendation]? = nil
-    )
-    {
+    ) {
         self.anomalies = anomalies
         self.profileEndTime = profileEndTime
         self.profileStartTime = profileStartTime
@@ -1516,8 +1469,7 @@ public struct ListFindingsReportsInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         profilingGroupName: Swift.String? = nil,
         startTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.dailyReportsOnly = dailyReportsOnly
         self.endTime = endTime
         self.maxResults = maxResults
@@ -1538,8 +1490,7 @@ public struct ListFindingsReportsOutput: Swift.Sendable {
     public init(
         findingsReportSummaries: [CodeGuruProfilerClientTypes.FindingsReportSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.findingsReportSummaries = findingsReportSummaries
         self.nextToken = nextToken
     }
@@ -1611,8 +1562,7 @@ public struct ListProfileTimesInput: Swift.Sendable {
         period: CodeGuruProfilerClientTypes.AggregationPeriod? = nil,
         profilingGroupName: Swift.String? = nil,
         startTime: Foundation.Date? = nil
-    )
-    {
+    ) {
         self.endTime = endTime
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -1632,8 +1582,7 @@ extension CodeGuruProfilerClientTypes {
 
         public init(
             start: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.start = start
         }
     }
@@ -1650,8 +1599,7 @@ public struct ListProfileTimesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         profileTimes: [CodeGuruProfilerClientTypes.ProfileTime]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.profileTimes = profileTimes
     }
@@ -1670,8 +1618,7 @@ public struct ListProfilingGroupsInput: Swift.Sendable {
         includeDescription: Swift.Bool? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.includeDescription = includeDescription
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -1692,8 +1639,7 @@ public struct ListProfilingGroupsOutput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         profilingGroupNames: [Swift.String]? = nil,
         profilingGroups: [CodeGuruProfilerClientTypes.ProfilingGroupDescription]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.profilingGroupNames = profilingGroupNames
         self.profilingGroups = profilingGroups
@@ -1723,8 +1669,7 @@ public struct PostAgentProfileInput: Swift.Sendable {
         contentType: Swift.String? = nil,
         profileToken: Swift.String? = nil,
         profilingGroupName: Swift.String? = nil
-    )
-    {
+    ) {
         self.agentProfile = agentProfile
         self.contentType = contentType
         self.profileToken = profileToken
@@ -1757,8 +1702,7 @@ public struct PutPermissionInput: Swift.Sendable {
         principals: [Swift.String]? = nil,
         profilingGroupName: Swift.String? = nil,
         revisionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.actionGroup = actionGroup
         self.principals = principals
         self.profilingGroupName = profilingGroupName
@@ -1778,8 +1722,7 @@ public struct PutPermissionOutput: Swift.Sendable {
     public init(
         policy: Swift.String? = nil,
         revisionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.policy = policy
         self.revisionId = revisionId
     }
@@ -1797,8 +1740,7 @@ public struct RemoveNotificationChannelInput: Swift.Sendable {
     public init(
         channelId: Swift.String? = nil,
         profilingGroupName: Swift.String? = nil
-    )
-    {
+    ) {
         self.channelId = channelId
         self.profilingGroupName = profilingGroupName
     }
@@ -1811,8 +1753,7 @@ public struct RemoveNotificationChannelOutput: Swift.Sendable {
 
     public init(
         notificationConfiguration: CodeGuruProfilerClientTypes.NotificationConfiguration? = nil
-    )
-    {
+    ) {
         self.notificationConfiguration = notificationConfiguration
     }
 }
@@ -1833,8 +1774,7 @@ public struct RemovePermissionInput: Swift.Sendable {
         actionGroup: CodeGuruProfilerClientTypes.ActionGroup? = nil,
         profilingGroupName: Swift.String? = nil,
         revisionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.actionGroup = actionGroup
         self.profilingGroupName = profilingGroupName
         self.revisionId = revisionId
@@ -1853,8 +1793,7 @@ public struct RemovePermissionOutput: Swift.Sendable {
     public init(
         policy: Swift.String? = nil,
         revisionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.policy = policy
         self.revisionId = revisionId
     }
@@ -1879,8 +1818,7 @@ public struct SubmitFeedbackInput: Swift.Sendable {
         comment: Swift.String? = nil,
         profilingGroupName: Swift.String? = nil,
         type: CodeGuruProfilerClientTypes.FeedbackType? = nil
-    )
-    {
+    ) {
         self.anomalyInstanceId = anomalyInstanceId
         self.comment = comment
         self.profilingGroupName = profilingGroupName
@@ -1906,8 +1844,7 @@ public struct UpdateProfilingGroupInput: Swift.Sendable {
     public init(
         agentOrchestrationConfig: CodeGuruProfilerClientTypes.AgentOrchestrationConfig? = nil,
         profilingGroupName: Swift.String? = nil
-    )
-    {
+    ) {
         self.agentOrchestrationConfig = agentOrchestrationConfig
         self.profilingGroupName = profilingGroupName
     }
@@ -1921,8 +1858,7 @@ public struct UpdateProfilingGroupOutput: Swift.Sendable {
 
     public init(
         profilingGroup: CodeGuruProfilerClientTypes.ProfilingGroupDescription? = nil
-    )
-    {
+    ) {
         self.profilingGroup = profilingGroup
     }
 }
@@ -1938,8 +1874,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -1961,8 +1896,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -2827,7 +2761,7 @@ enum AddNotificationChannelsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -2846,7 +2780,7 @@ enum BatchGetFrameMetricDataOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2863,7 +2797,7 @@ enum ConfigureAgentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2880,7 +2814,7 @@ enum CreateProfilingGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -2898,7 +2832,7 @@ enum DeleteProfilingGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -2916,7 +2850,7 @@ enum DescribeProfilingGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2933,7 +2867,7 @@ enum GetFindingsReportAccountSummaryOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2949,7 +2883,7 @@ enum GetNotificationConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2966,7 +2900,7 @@ enum GetPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2982,7 +2916,7 @@ enum GetProfileOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -2999,7 +2933,7 @@ enum GetRecommendationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -3016,7 +2950,7 @@ enum ListFindingsReportsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -3033,7 +2967,7 @@ enum ListProfileTimesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -3050,7 +2984,7 @@ enum ListProfilingGroupsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -3065,7 +2999,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -3081,7 +3015,7 @@ enum PostAgentProfileOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -3098,7 +3032,7 @@ enum PutPermissionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -3116,7 +3050,7 @@ enum RemoveNotificationChannelOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -3133,7 +3067,7 @@ enum RemovePermissionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -3151,7 +3085,7 @@ enum SubmitFeedbackOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -3168,7 +3102,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -3184,7 +3118,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -3200,7 +3134,7 @@ enum UpdateProfilingGroupOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ConflictException": return try ConflictException.makeError(baseError: baseError)
@@ -3213,35 +3147,9 @@ enum UpdateProfilingGroupOutputError {
     }
 }
 
-extension ServiceQuotaExceededException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
-        let reader = baseError.errorBodyReader
-        var value = ServiceQuotaExceededException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension InternalServerException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
-        let reader = baseError.errorBodyReader
-        var value = InternalServerException()
-        value.properties.message = try reader["message"].readIfPresent() ?? ""
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension ConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
         let reader = baseError.errorBodyReader
         var value = ConflictException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -3252,11 +3160,11 @@ extension ConflictException {
     }
 }
 
-extension ValidationException {
+extension InternalServerException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
         let reader = baseError.errorBodyReader
-        var value = ValidationException()
+        var value = InternalServerException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -3267,7 +3175,7 @@ extension ValidationException {
 
 extension ResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
         var value = ResourceNotFoundException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -3278,9 +3186,22 @@ extension ResourceNotFoundException {
     }
 }
 
+extension ServiceQuotaExceededException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
+        let reader = baseError.errorBodyReader
+        var value = ServiceQuotaExceededException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ThrottlingException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
         let reader = baseError.errorBodyReader
         var value = ThrottlingException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -3291,12 +3212,78 @@ extension ThrottlingException {
     }
 }
 
-extension CodeGuruProfilerClientTypes.NotificationConfiguration {
+extension ValidationException {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> CodeGuruProfilerClientTypes.NotificationConfiguration {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
+        let reader = baseError.errorBodyReader
+        var value = ValidationException()
+        value.properties.message = try reader["message"].readIfPresent() ?? ""
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension CodeGuruProfilerClientTypes.AgentConfiguration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CodeGuruProfilerClientTypes.AgentConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CodeGuruProfilerClientTypes.NotificationConfiguration()
-        value.channels = try reader["channels"].readListIfPresent(memberReadingClosure: CodeGuruProfilerClientTypes.Channel.read(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = CodeGuruProfilerClientTypes.AgentConfiguration()
+        value.shouldProfile = try reader["shouldProfile"].readIfPresent() ?? false
+        value.periodInSeconds = try reader["periodInSeconds"].readIfPresent() ?? 0
+        value.agentParameters = try reader["agentParameters"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension CodeGuruProfilerClientTypes.AgentOrchestrationConfig {
+
+    static func write(value: CodeGuruProfilerClientTypes.AgentOrchestrationConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["profilingEnabled"].write(value.profilingEnabled)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CodeGuruProfilerClientTypes.AgentOrchestrationConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CodeGuruProfilerClientTypes.AgentOrchestrationConfig()
+        value.profilingEnabled = try reader["profilingEnabled"].readIfPresent() ?? false
+        return value
+    }
+}
+
+extension CodeGuruProfilerClientTypes.AggregatedProfileTime {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CodeGuruProfilerClientTypes.AggregatedProfileTime {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CodeGuruProfilerClientTypes.AggregatedProfileTime()
+        value.start = try reader["start"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.period = try reader["period"].readIfPresent()
+        return value
+    }
+}
+
+extension CodeGuruProfilerClientTypes.Anomaly {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CodeGuruProfilerClientTypes.Anomaly {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CodeGuruProfilerClientTypes.Anomaly()
+        value.metric = try reader["metric"].readIfPresent(with: CodeGuruProfilerClientTypes.Metric.read(from:))
+        value.reason = try reader["reason"].readIfPresent() ?? ""
+        value.instances = try reader["instances"].readListIfPresent(memberReadingClosure: CodeGuruProfilerClientTypes.AnomalyInstance.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension CodeGuruProfilerClientTypes.AnomalyInstance {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CodeGuruProfilerClientTypes.AnomalyInstance {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CodeGuruProfilerClientTypes.AnomalyInstance()
+        value.id = try reader["id"].readIfPresent() ?? ""
+        value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.endTime = try reader["endTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.userFeedback = try reader["userFeedback"].readIfPresent(with: CodeGuruProfilerClientTypes.UserFeedback.read(from:))
         return value
     }
 }
@@ -3320,23 +3307,16 @@ extension CodeGuruProfilerClientTypes.Channel {
     }
 }
 
-extension CodeGuruProfilerClientTypes.TimestampStructure {
+extension CodeGuruProfilerClientTypes.FindingsReportSummary {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> CodeGuruProfilerClientTypes.TimestampStructure {
+    static func read(from reader: SmithyJSON.Reader) throws -> CodeGuruProfilerClientTypes.FindingsReportSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CodeGuruProfilerClientTypes.TimestampStructure()
-        value.value = try reader["value"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        return value
-    }
-}
-
-extension CodeGuruProfilerClientTypes.FrameMetricDatum {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CodeGuruProfilerClientTypes.FrameMetricDatum {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CodeGuruProfilerClientTypes.FrameMetricDatum()
-        value.frameMetric = try reader["frameMetric"].readIfPresent(with: CodeGuruProfilerClientTypes.FrameMetric.read(from:))
-        value.values = try reader["values"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        var value = CodeGuruProfilerClientTypes.FindingsReportSummary()
+        value.id = try reader["id"].readIfPresent()
+        value.profilingGroupName = try reader["profilingGroupName"].readIfPresent()
+        value.profileStartTime = try reader["profileStartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.profileEndTime = try reader["profileEndTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.totalNumberOfFindings = try reader["totalNumberOfFindings"].readIfPresent()
         return value
     }
 }
@@ -3360,14 +3340,73 @@ extension CodeGuruProfilerClientTypes.FrameMetric {
     }
 }
 
-extension CodeGuruProfilerClientTypes.AgentConfiguration {
+extension CodeGuruProfilerClientTypes.FrameMetricDatum {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> CodeGuruProfilerClientTypes.AgentConfiguration {
+    static func read(from reader: SmithyJSON.Reader) throws -> CodeGuruProfilerClientTypes.FrameMetricDatum {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CodeGuruProfilerClientTypes.AgentConfiguration()
-        value.shouldProfile = try reader["shouldProfile"].readIfPresent() ?? false
-        value.periodInSeconds = try reader["periodInSeconds"].readIfPresent() ?? 0
-        value.agentParameters = try reader["agentParameters"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        var value = CodeGuruProfilerClientTypes.FrameMetricDatum()
+        value.frameMetric = try reader["frameMetric"].readIfPresent(with: CodeGuruProfilerClientTypes.FrameMetric.read(from:))
+        value.values = try reader["values"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension CodeGuruProfilerClientTypes.Match {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CodeGuruProfilerClientTypes.Match {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CodeGuruProfilerClientTypes.Match()
+        value.targetFramesIndex = try reader["targetFramesIndex"].readIfPresent()
+        value.frameAddress = try reader["frameAddress"].readIfPresent()
+        value.thresholdBreachValue = try reader["thresholdBreachValue"].readIfPresent()
+        return value
+    }
+}
+
+extension CodeGuruProfilerClientTypes.Metric {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CodeGuruProfilerClientTypes.Metric {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CodeGuruProfilerClientTypes.Metric()
+        value.frameName = try reader["frameName"].readIfPresent() ?? ""
+        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
+        value.threadStates = try reader["threadStates"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension CodeGuruProfilerClientTypes.NotificationConfiguration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CodeGuruProfilerClientTypes.NotificationConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CodeGuruProfilerClientTypes.NotificationConfiguration()
+        value.channels = try reader["channels"].readListIfPresent(memberReadingClosure: CodeGuruProfilerClientTypes.Channel.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension CodeGuruProfilerClientTypes.Pattern {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CodeGuruProfilerClientTypes.Pattern {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CodeGuruProfilerClientTypes.Pattern()
+        value.id = try reader["id"].readIfPresent()
+        value.name = try reader["name"].readIfPresent()
+        value.description = try reader["description"].readIfPresent()
+        value.resolutionSteps = try reader["resolutionSteps"].readIfPresent()
+        value.targetFrames = try reader["targetFrames"].readListIfPresent(memberReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
+        value.thresholdPercent = try reader["thresholdPercent"].readIfPresent() ?? 0
+        value.countersToAggregate = try reader["countersToAggregate"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension CodeGuruProfilerClientTypes.ProfileTime {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> CodeGuruProfilerClientTypes.ProfileTime {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = CodeGuruProfilerClientTypes.ProfileTime()
+        value.start = try reader["start"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         return value
     }
 }
@@ -3401,46 +3440,6 @@ extension CodeGuruProfilerClientTypes.ProfilingStatus {
     }
 }
 
-extension CodeGuruProfilerClientTypes.AggregatedProfileTime {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CodeGuruProfilerClientTypes.AggregatedProfileTime {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CodeGuruProfilerClientTypes.AggregatedProfileTime()
-        value.start = try reader["start"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.period = try reader["period"].readIfPresent()
-        return value
-    }
-}
-
-extension CodeGuruProfilerClientTypes.AgentOrchestrationConfig {
-
-    static func write(value: CodeGuruProfilerClientTypes.AgentOrchestrationConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["profilingEnabled"].write(value.profilingEnabled)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CodeGuruProfilerClientTypes.AgentOrchestrationConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CodeGuruProfilerClientTypes.AgentOrchestrationConfig()
-        value.profilingEnabled = try reader["profilingEnabled"].readIfPresent() ?? false
-        return value
-    }
-}
-
-extension CodeGuruProfilerClientTypes.FindingsReportSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CodeGuruProfilerClientTypes.FindingsReportSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CodeGuruProfilerClientTypes.FindingsReportSummary()
-        value.id = try reader["id"].readIfPresent()
-        value.profilingGroupName = try reader["profilingGroupName"].readIfPresent()
-        value.profileStartTime = try reader["profileStartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.profileEndTime = try reader["profileEndTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.totalNumberOfFindings = try reader["totalNumberOfFindings"].readIfPresent()
-        return value
-    }
-}
-
 extension CodeGuruProfilerClientTypes.Recommendation {
 
     static func read(from reader: SmithyJSON.Reader) throws -> CodeGuruProfilerClientTypes.Recommendation {
@@ -3456,55 +3455,12 @@ extension CodeGuruProfilerClientTypes.Recommendation {
     }
 }
 
-extension CodeGuruProfilerClientTypes.Match {
+extension CodeGuruProfilerClientTypes.TimestampStructure {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> CodeGuruProfilerClientTypes.Match {
+    static func read(from reader: SmithyJSON.Reader) throws -> CodeGuruProfilerClientTypes.TimestampStructure {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CodeGuruProfilerClientTypes.Match()
-        value.targetFramesIndex = try reader["targetFramesIndex"].readIfPresent()
-        value.frameAddress = try reader["frameAddress"].readIfPresent()
-        value.thresholdBreachValue = try reader["thresholdBreachValue"].readIfPresent()
-        return value
-    }
-}
-
-extension CodeGuruProfilerClientTypes.Pattern {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CodeGuruProfilerClientTypes.Pattern {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CodeGuruProfilerClientTypes.Pattern()
-        value.id = try reader["id"].readIfPresent()
-        value.name = try reader["name"].readIfPresent()
-        value.description = try reader["description"].readIfPresent()
-        value.resolutionSteps = try reader["resolutionSteps"].readIfPresent()
-        value.targetFrames = try reader["targetFrames"].readListIfPresent(memberReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false), memberNodeInfo: "member", isFlattened: false)
-        value.thresholdPercent = try reader["thresholdPercent"].readIfPresent() ?? 0
-        value.countersToAggregate = try reader["countersToAggregate"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension CodeGuruProfilerClientTypes.Anomaly {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CodeGuruProfilerClientTypes.Anomaly {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CodeGuruProfilerClientTypes.Anomaly()
-        value.metric = try reader["metric"].readIfPresent(with: CodeGuruProfilerClientTypes.Metric.read(from:))
-        value.reason = try reader["reason"].readIfPresent() ?? ""
-        value.instances = try reader["instances"].readListIfPresent(memberReadingClosure: CodeGuruProfilerClientTypes.AnomalyInstance.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        return value
-    }
-}
-
-extension CodeGuruProfilerClientTypes.AnomalyInstance {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CodeGuruProfilerClientTypes.AnomalyInstance {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CodeGuruProfilerClientTypes.AnomalyInstance()
-        value.id = try reader["id"].readIfPresent() ?? ""
-        value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.endTime = try reader["endTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.userFeedback = try reader["userFeedback"].readIfPresent(with: CodeGuruProfilerClientTypes.UserFeedback.read(from:))
+        var value = CodeGuruProfilerClientTypes.TimestampStructure()
+        value.value = try reader["value"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
         return value
     }
 }
@@ -3515,28 +3471,6 @@ extension CodeGuruProfilerClientTypes.UserFeedback {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         var value = CodeGuruProfilerClientTypes.UserFeedback()
         value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
-        return value
-    }
-}
-
-extension CodeGuruProfilerClientTypes.Metric {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CodeGuruProfilerClientTypes.Metric {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CodeGuruProfilerClientTypes.Metric()
-        value.frameName = try reader["frameName"].readIfPresent() ?? ""
-        value.type = try reader["type"].readIfPresent() ?? .sdkUnknown("")
-        value.threadStates = try reader["threadStates"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        return value
-    }
-}
-
-extension CodeGuruProfilerClientTypes.ProfileTime {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> CodeGuruProfilerClientTypes.ProfileTime {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = CodeGuruProfilerClientTypes.ProfileTime()
-        value.start = try reader["start"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         return value
     }
 }

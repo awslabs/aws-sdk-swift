@@ -22,16 +22,16 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.ReadingClosureBox
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.WritingClosureBox
 
 /// The user does not have permission to perform the action. Check the AWS Identity and Access Management (IAM) policy associated with this user.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -41,14 +41,13 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -197,8 +196,7 @@ extension MigrationHubStrategyClientTypes {
             ipAddress: Swift.String? = nil,
             source: Swift.String? = nil,
             vmId: Swift.String? = nil
-        )
-        {
+        ) {
             self.hostname = hostname
             self.ipAddress = ipAddress
             self.source = source
@@ -335,8 +333,7 @@ extension MigrationHubStrategyClientTypes {
         public init(
             s3Bucket: Swift.String? = nil,
             s3key: Swift.String? = nil
-        )
-        {
+        ) {
             self.s3Bucket = s3Bucket
             self.s3key = s3key
         }
@@ -393,8 +390,7 @@ extension MigrationHubStrategyClientTypes {
             antiPatternReportS3Object: MigrationHubStrategyClientTypes.S3Object? = nil,
             antipatternReportStatus: MigrationHubStrategyClientTypes.AntipatternReportStatus? = nil,
             antipatternReportStatusMessage: Swift.String? = nil
-        )
-        {
+        ) {
             self.analyzerName = analyzerName
             self.antiPatternReportS3Object = antiPatternReportS3Object
             self.antipatternReportStatus = antipatternReportStatus
@@ -447,8 +443,7 @@ extension MigrationHubStrategyClientTypes {
         public init(
             count: Swift.Int? = nil,
             severity: MigrationHubStrategyClientTypes.Severity? = nil
-        )
-        {
+        ) {
             self.count = count
             self.severity = severity
         }
@@ -638,8 +633,7 @@ extension MigrationHubStrategyClientTypes {
 
         public init(
             appUnitErrorCategory: MigrationHubStrategyClientTypes.AppUnitErrorCategory? = nil
-        )
-        {
+        ) {
             self.appUnitErrorCategory = appUnitErrorCategory
         }
     }
@@ -654,8 +648,7 @@ extension MigrationHubStrategyClientTypes {
 
         public init(
             secretName: Swift.String? = nil
-        )
-        {
+        ) {
             self.secretName = secretName
         }
     }
@@ -867,8 +860,7 @@ extension MigrationHubStrategyClientTypes {
             description: Swift.String? = nil,
             name: MigrationHubStrategyClientTypes.TransformationToolName? = nil,
             tranformationToolInstallationLink: Swift.String? = nil
-        )
-        {
+        ) {
             self.description = description
             self.name = name
             self.tranformationToolInstallationLink = tranformationToolInstallationLink
@@ -891,8 +883,7 @@ extension MigrationHubStrategyClientTypes {
             strategy: MigrationHubStrategyClientTypes.Strategy? = nil,
             targetDestination: MigrationHubStrategyClientTypes.TargetDestination? = nil,
             transformationTool: MigrationHubStrategyClientTypes.TransformationTool? = nil
-        )
-        {
+        ) {
             self.strategy = strategy
             self.targetDestination = targetDestination
             self.transformationTool = transformationTool
@@ -950,8 +941,7 @@ extension MigrationHubStrategyClientTypes {
             analysisType: MigrationHubStrategyClientTypes.AnalysisType? = nil,
             antipatternReportResultList: [MigrationHubStrategyClientTypes.AntipatternReportResult]? = nil,
             statusMessage: Swift.String? = nil
-        )
-        {
+        ) {
             self.analysisStatus = analysisStatus
             self.analysisType = analysisType
             self.antipatternReportResultList = antipatternReportResultList
@@ -978,8 +968,7 @@ extension MigrationHubStrategyClientTypes {
             projectName: Swift.String? = nil,
             repository: Swift.String? = nil,
             versionControlType: Swift.String? = nil
-        )
-        {
+        ) {
             self.branch = branch
             self.projectName = projectName
             self.repository = repository
@@ -1063,8 +1052,7 @@ extension MigrationHubStrategyClientTypes {
             runtimeStatusMessage: Swift.String? = nil,
             sourceCodeRepositories: [MigrationHubStrategyClientTypes.SourceCodeRepository]? = nil,
             statusMessage: Swift.String? = nil
-        )
-        {
+        ) {
             self.analysisStatus = analysisStatus
             self.antipatternReportS3Object = antipatternReportS3Object
             self.antipatternReportStatus = antipatternReportStatus
@@ -1104,8 +1092,7 @@ extension MigrationHubStrategyClientTypes {
         public init(
             count: Swift.Int? = nil,
             srcCodeOrDbAnalysisStatus: MigrationHubStrategyClientTypes.SrcCodeOrDbAnalysisStatus? = nil
-        )
-        {
+        ) {
             self.count = count
             self.srcCodeOrDbAnalysisStatus = srcCodeOrDbAnalysisStatus
         }
@@ -1162,8 +1149,7 @@ extension MigrationHubStrategyClientTypes {
             isPreferred: Swift.Bool? = nil,
             recommendation: MigrationHubStrategyClientTypes.RecommendationSet? = nil,
             status: MigrationHubStrategyClientTypes.StrategyRecommendation? = nil
-        )
-        {
+        ) {
             self.isPreferred = isPreferred
             self.recommendation = recommendation
             self.status = status
@@ -1183,8 +1169,7 @@ extension MigrationHubStrategyClientTypes {
         public init(
             appType: MigrationHubStrategyClientTypes.AppType? = nil,
             count: Swift.Int? = nil
-        )
-        {
+        ) {
             self.appType = appType
             self.count = count
         }
@@ -1265,8 +1250,7 @@ extension MigrationHubStrategyClientTypes {
 
         public init(
             targetDestination: [MigrationHubStrategyClientTypes.AwsManagedTargetDestination]? = nil
-        )
-        {
+        ) {
             self.targetDestination = targetDestination
         }
     }
@@ -1323,8 +1307,7 @@ extension MigrationHubStrategyClientTypes {
 
         public init(
             targetDestination: [MigrationHubStrategyClientTypes.NoPreferenceTargetDestination]? = nil
-        )
-        {
+        ) {
             self.targetDestination = targetDestination
         }
     }
@@ -1375,8 +1358,7 @@ extension MigrationHubStrategyClientTypes {
 
         public init(
             targetDestination: [MigrationHubStrategyClientTypes.SelfManageTargetDestination]? = nil
-        )
-        {
+        ) {
             self.targetDestination = targetDestination
         }
     }
@@ -1405,8 +1387,7 @@ extension MigrationHubStrategyClientTypes {
 
         public init(
             managementPreference: MigrationHubStrategyClientTypes.ManagementPreference? = nil
-        )
-        {
+        ) {
             self.managementPreference = managementPreference
         }
     }
@@ -1491,8 +1472,7 @@ extension MigrationHubStrategyClientTypes {
         public init(
             count: Swift.Int? = nil,
             strategy: MigrationHubStrategyClientTypes.Strategy? = nil
-        )
-        {
+        ) {
             self.count = count
             self.strategy = strategy
         }
@@ -1555,8 +1535,7 @@ extension MigrationHubStrategyClientTypes {
         public init(
             count: Swift.Int? = nil,
             runTimeAssessmentStatus: MigrationHubStrategyClientTypes.RunTimeAssessmentStatus? = nil
-        )
-        {
+        ) {
             self.count = count
             self.runTimeAssessmentStatus = runTimeAssessmentStatus
         }
@@ -1613,8 +1592,7 @@ extension MigrationHubStrategyClientTypes {
         public init(
             count: Swift.Int? = nil,
             serverOsType: MigrationHubStrategyClientTypes.ServerOsType? = nil
-        )
-        {
+        ) {
             self.count = count
             self.serverOsType = serverOsType
         }
@@ -1660,8 +1638,7 @@ extension MigrationHubStrategyClientTypes {
             listServerStatusSummary: [MigrationHubStrategyClientTypes.ServerStatusSummary]? = nil,
             listServerStrategySummary: [MigrationHubStrategyClientTypes.StrategySummary]? = nil,
             listServerSummary: [MigrationHubStrategyClientTypes.ServerSummary]? = nil
-        )
-        {
+        ) {
             self.antipatternReportS3Object = antipatternReportS3Object
             self.antipatternReportStatus = antipatternReportStatus
             self.antipatternReportStatusMessage = antipatternReportStatusMessage
@@ -1730,8 +1707,7 @@ extension MigrationHubStrategyClientTypes {
             condition: MigrationHubStrategyClientTypes.Condition? = nil,
             name: Swift.String? = nil,
             values: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.condition = condition
             self.name = name
             self.values = values
@@ -1751,8 +1727,7 @@ extension MigrationHubStrategyClientTypes {
         public init(
             id: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.id = id
             self.name = name
         }
@@ -1792,9 +1767,9 @@ extension MigrationHubStrategyClientTypes {
 }
 
 /// The server experienced an internal error. Try again.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1803,22 +1778,21 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The specified ID in the request is not found.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1827,22 +1801,21 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The request was denied due to request throttling.
-public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1851,14 +1824,13 @@ public struct ThrottlingException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -1870,8 +1842,7 @@ public struct GetApplicationComponentDetailsInput: Swift.Sendable {
 
     public init(
         applicationComponentId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationComponentId = applicationComponentId
     }
 }
@@ -1891,8 +1862,7 @@ public struct GetApplicationComponentDetailsOutput: Swift.Sendable {
         associatedApplications: [MigrationHubStrategyClientTypes.AssociatedApplication]? = nil,
         associatedServerIds: [Swift.String]? = nil,
         moreApplicationResource: Swift.Bool? = nil
-    )
-    {
+    ) {
         self.applicationComponentDetail = applicationComponentDetail
         self.associatedApplications = associatedApplications
         self.associatedServerIds = associatedServerIds
@@ -1907,8 +1877,7 @@ public struct GetApplicationComponentStrategiesInput: Swift.Sendable {
 
     public init(
         applicationComponentId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationComponentId = applicationComponentId
     }
 }
@@ -1919,8 +1888,7 @@ public struct GetApplicationComponentStrategiesOutput: Swift.Sendable {
 
     public init(
         applicationComponentStrategies: [MigrationHubStrategyClientTypes.ApplicationComponentStrategy]? = nil
-    )
-    {
+    ) {
         self.applicationComponentStrategies = applicationComponentStrategies
     }
 }
@@ -1932,8 +1900,7 @@ public struct GetAssessmentInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -1968,8 +1935,7 @@ extension MigrationHubStrategyClientTypes {
             status: MigrationHubStrategyClientTypes.AssessmentStatus? = nil,
             statusMessage: Swift.String? = nil,
             success: Swift.Int? = nil
-        )
-        {
+        ) {
             self.completionTime = completionTime
             self.failed = failed
             self.inProgress = inProgress
@@ -1994,8 +1960,7 @@ public struct GetAssessmentOutput: Swift.Sendable {
         assessmentTargets: [MigrationHubStrategyClientTypes.AssessmentTarget]? = nil,
         dataCollectionDetails: MigrationHubStrategyClientTypes.DataCollectionDetails? = nil,
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.assessmentTargets = assessmentTargets
         self.dataCollectionDetails = dataCollectionDetails
         self.id = id
@@ -2003,9 +1968,9 @@ public struct GetAssessmentOutput: Swift.Sendable {
 }
 
 /// The request body isn't valid.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -2014,14 +1979,13 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -2033,8 +1997,7 @@ public struct GetImportFileTaskInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -2122,8 +2085,7 @@ public struct GetImportFileTaskOutput: Swift.Sendable {
         status: MigrationHubStrategyClientTypes.ImportFileTaskStatus? = nil,
         statusReportS3Bucket: Swift.String? = nil,
         statusReportS3Key: Swift.String? = nil
-    )
-    {
+    ) {
         self.completionTime = completionTime
         self.id = id
         self.importName = importName
@@ -2139,9 +2101,9 @@ public struct GetImportFileTaskOutput: Swift.Sendable {
 }
 
 /// Dependency encountered an error.
-public struct DependencyException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct DependencyException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -2150,14 +2112,13 @@ public struct DependencyException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -2173,8 +2134,7 @@ public struct GetLatestAssessmentIdOutput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -2279,8 +2239,7 @@ extension MigrationHubStrategyClientTypes {
 
         public init(
             targetDatabaseEngine: [MigrationHubStrategyClientTypes.HeterogeneousTargetDatabaseEngine]? = nil
-        )
-        {
+        ) {
             self.targetDatabaseEngine = targetDatabaseEngine
         }
     }
@@ -2321,8 +2280,7 @@ extension MigrationHubStrategyClientTypes {
 
         public init(
             targetDatabaseEngine: [MigrationHubStrategyClientTypes.HomogeneousTargetDatabaseEngine]? = nil
-        )
-        {
+        ) {
             self.targetDatabaseEngine = targetDatabaseEngine
         }
     }
@@ -2391,8 +2349,7 @@ extension MigrationHubStrategyClientTypes {
 
         public init(
             targetDatabaseEngine: [MigrationHubStrategyClientTypes.TargetDatabaseEngine]? = nil
-        )
-        {
+        ) {
             self.targetDatabaseEngine = targetDatabaseEngine
         }
     }
@@ -2424,8 +2381,7 @@ extension MigrationHubStrategyClientTypes {
         public init(
             databaseManagementPreference: MigrationHubStrategyClientTypes.DatabaseManagementPreference? = nil,
             databaseMigrationPreference: MigrationHubStrategyClientTypes.DatabaseMigrationPreference? = nil
-        )
-        {
+        ) {
             self.databaseManagementPreference = databaseManagementPreference
             self.databaseMigrationPreference = databaseMigrationPreference
         }
@@ -2450,8 +2406,7 @@ extension MigrationHubStrategyClientTypes {
             modernizeInfrastructureWithCloudNativeTechnologies: Swift.Int? = nil,
             reduceOperationalOverheadWithManagedServices: Swift.Int? = nil,
             speedOfMigration: Swift.Int? = nil
-        )
-        {
+        ) {
             self.licenseCostReduction = licenseCostReduction
             self.modernizeInfrastructureWithCloudNativeTechnologies = modernizeInfrastructureWithCloudNativeTechnologies
             self.reduceOperationalOverheadWithManagedServices = reduceOperationalOverheadWithManagedServices
@@ -2469,8 +2424,7 @@ extension MigrationHubStrategyClientTypes {
 
         public init(
             businessGoals: MigrationHubStrategyClientTypes.BusinessGoals? = nil
-        )
-        {
+        ) {
             self.businessGoals = businessGoals
         }
     }
@@ -2491,8 +2445,7 @@ public struct GetPortfolioPreferencesOutput: Swift.Sendable {
         applicationPreferences: MigrationHubStrategyClientTypes.ApplicationPreferences? = nil,
         databasePreferences: MigrationHubStrategyClientTypes.DatabasePreferences? = nil,
         prioritizeBusinessGoals: MigrationHubStrategyClientTypes.PrioritizeBusinessGoals? = nil
-    )
-    {
+    ) {
         self.applicationMode = applicationMode
         self.applicationPreferences = applicationPreferences
         self.databasePreferences = databasePreferences
@@ -2511,8 +2464,7 @@ public struct GetPortfolioSummaryOutput: Swift.Sendable {
 
     public init(
         assessmentSummary: MigrationHubStrategyClientTypes.AssessmentSummary? = nil
-    )
-    {
+    ) {
         self.assessmentSummary = assessmentSummary
     }
 }
@@ -2524,8 +2476,7 @@ public struct GetRecommendationReportDetailsInput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -2586,8 +2537,7 @@ extension MigrationHubStrategyClientTypes {
             startTime: Foundation.Date? = nil,
             status: MigrationHubStrategyClientTypes.RecommendationReportStatus? = nil,
             statusMessage: Swift.String? = nil
-        )
-        {
+        ) {
             self.completionTime = completionTime
             self.s3Bucket = s3Bucket
             self.s3Keys = s3Keys
@@ -2607,8 +2557,7 @@ public struct GetRecommendationReportDetailsOutput: Swift.Sendable {
     public init(
         id: Swift.String? = nil,
         recommendationReportDetails: MigrationHubStrategyClientTypes.RecommendationReportDetails? = nil
-    )
-    {
+    ) {
         self.id = id
         self.recommendationReportDetails = recommendationReportDetails
     }
@@ -2627,8 +2576,7 @@ public struct GetServerDetailsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         serverId: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.serverId = serverId
@@ -2682,8 +2630,7 @@ extension MigrationHubStrategyClientTypes {
 
         public init(
             serverErrorCategory: MigrationHubStrategyClientTypes.ServerErrorCategory? = nil
-        )
-        {
+        ) {
             self.serverErrorCategory = serverErrorCategory
         }
     }
@@ -2711,8 +2658,7 @@ extension MigrationHubStrategyClientTypes {
             ipAddress: Swift.String? = nil,
             macAddress: Swift.String? = nil,
             netMask: Swift.String? = nil
-        )
-        {
+        ) {
             self.interfaceName = interfaceName
             self.ipAddress = ipAddress
             self.macAddress = macAddress
@@ -2762,8 +2708,7 @@ extension MigrationHubStrategyClientTypes {
         public init(
             type: MigrationHubStrategyClientTypes.OSType? = nil,
             version: Swift.String? = nil
-        )
-        {
+        ) {
             self.type = type
             self.version = version
         }
@@ -2788,8 +2733,7 @@ extension MigrationHubStrategyClientTypes {
             fileSystemType: Swift.String? = nil,
             networkInfoList: [MigrationHubStrategyClientTypes.NetworkInfo]? = nil,
             osInfo: MigrationHubStrategyClientTypes.OSInfo? = nil
-        )
-        {
+        ) {
             self.cpuArchitecture = cpuArchitecture
             self.fileSystemType = fileSystemType
             self.networkInfoList = networkInfoList
@@ -2846,8 +2790,7 @@ extension MigrationHubStrategyClientTypes {
             serverType: Swift.String? = nil,
             statusMessage: Swift.String? = nil,
             systemInfo: MigrationHubStrategyClientTypes.SystemInfo? = nil
-        )
-        {
+        ) {
             self.antipatternReportS3Object = antipatternReportS3Object
             self.antipatternReportStatus = antipatternReportStatus
             self.antipatternReportStatusMessage = antipatternReportStatusMessage
@@ -2878,8 +2821,7 @@ public struct GetServerDetailsOutput: Swift.Sendable {
         associatedApplications: [MigrationHubStrategyClientTypes.AssociatedApplication]? = nil,
         nextToken: Swift.String? = nil,
         serverDetail: MigrationHubStrategyClientTypes.ServerDetail? = nil
-    )
-    {
+    ) {
         self.associatedApplications = associatedApplications
         self.nextToken = nextToken
         self.serverDetail = serverDetail
@@ -2893,8 +2835,7 @@ public struct GetServerStrategiesInput: Swift.Sendable {
 
     public init(
         serverId: Swift.String? = nil
-    )
-    {
+    ) {
         self.serverId = serverId
     }
 }
@@ -2917,8 +2858,7 @@ extension MigrationHubStrategyClientTypes {
             numberOfApplicationComponents: Swift.Int? = nil,
             recommendation: MigrationHubStrategyClientTypes.RecommendationSet? = nil,
             status: MigrationHubStrategyClientTypes.StrategyRecommendation? = nil
-        )
-        {
+        ) {
             self.isPreferred = isPreferred
             self.numberOfApplicationComponents = numberOfApplicationComponents
             self.recommendation = recommendation
@@ -2933,8 +2873,7 @@ public struct GetServerStrategiesOutput: Swift.Sendable {
 
     public init(
         serverStrategies: [MigrationHubStrategyClientTypes.ServerStrategy]? = nil
-    )
-    {
+    ) {
         self.serverStrategies = serverStrategies
     }
 }
@@ -2981,8 +2920,7 @@ public struct ListAnalyzableServersInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         sort: MigrationHubStrategyClientTypes.SortOrder? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.sort = sort
@@ -2999,17 +2937,16 @@ public struct ListAnalyzableServersOutput: Swift.Sendable {
     public init(
         analyzableServers: [MigrationHubStrategyClientTypes.AnalyzableServerSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.analyzableServers = analyzableServers
         self.nextToken = nextToken
     }
 }
 
 /// Exception to indicate that the service-linked role (SLR) is locked.
-public struct ServiceLinkedRoleLockClientException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceLinkedRoleLockClientException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -3018,14 +2955,13 @@ public struct ServiceLinkedRoleLockClientException: ClientRuntime.ModeledError, 
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -3071,8 +3007,7 @@ extension MigrationHubStrategyClientTypes {
         public init(
             name: MigrationHubStrategyClientTypes.GroupName? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.name = name
             self.value = value
         }
@@ -3100,8 +3035,7 @@ public struct ListApplicationComponentsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         sort: MigrationHubStrategyClientTypes.SortOrder? = nil
-    )
-    {
+    ) {
         self.applicationComponentCriteria = applicationComponentCriteria
         self.filterValue = filterValue
         self.groupIdFilter = groupIdFilter
@@ -3120,8 +3054,7 @@ public struct ListApplicationComponentsOutput: Swift.Sendable {
     public init(
         applicationComponentInfos: [MigrationHubStrategyClientTypes.ApplicationComponentDetail]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationComponentInfos = applicationComponentInfos
         self.nextToken = nextToken
     }
@@ -3136,8 +3069,7 @@ public struct ListCollectorsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -3187,8 +3119,7 @@ extension MigrationHubStrategyClientTypes {
             authType: MigrationHubStrategyClientTypes.AuthType? = nil,
             ipAddressConfigurationTimeStamp: Swift.String? = nil,
             osType: MigrationHubStrategyClientTypes.OSType? = nil
-        )
-        {
+        ) {
             self.authType = authType
             self.ipAddressConfigurationTimeStamp = ipAddressConfigurationTimeStamp
             self.osType = osType
@@ -3234,8 +3165,7 @@ extension MigrationHubStrategyClientTypes {
         public init(
             pipelineConfigurationTimeStamp: Swift.String? = nil,
             pipelineType: MigrationHubStrategyClientTypes.PipelineType? = nil
-        )
-        {
+        ) {
             self.pipelineConfigurationTimeStamp = pipelineConfigurationTimeStamp
             self.pipelineType = pipelineType
         }
@@ -3251,8 +3181,7 @@ extension MigrationHubStrategyClientTypes {
 
         public init(
             remoteSourceCodeAnalysisServerConfigurationTimestamp: Swift.String? = nil
-        )
-        {
+        ) {
             self.remoteSourceCodeAnalysisServerConfigurationTimestamp = remoteSourceCodeAnalysisServerConfigurationTimestamp
         }
     }
@@ -3270,8 +3199,7 @@ extension MigrationHubStrategyClientTypes {
         public init(
             osType: MigrationHubStrategyClientTypes.OSType? = nil,
             vcenterConfigurationTimeStamp: Swift.String? = nil
-        )
-        {
+        ) {
             self.osType = osType
             self.vcenterConfigurationTimeStamp = vcenterConfigurationTimeStamp
         }
@@ -3322,8 +3250,7 @@ extension MigrationHubStrategyClientTypes {
         public init(
             versionControlConfigurationTimeStamp: Swift.String? = nil,
             versionControlType: MigrationHubStrategyClientTypes.VersionControlType? = nil
-        )
-        {
+        ) {
             self.versionControlConfigurationTimeStamp = versionControlConfigurationTimeStamp
             self.versionControlType = versionControlType
         }
@@ -3351,8 +3278,7 @@ extension MigrationHubStrategyClientTypes {
             remoteSourceCodeAnalysisServerInfo: MigrationHubStrategyClientTypes.RemoteSourceCodeAnalysisServerInfo? = nil,
             vcenterBasedRemoteInfoList: [MigrationHubStrategyClientTypes.VcenterBasedRemoteInfo]? = nil,
             versionControlInfoList: [MigrationHubStrategyClientTypes.VersionControlInfo]? = nil
-        )
-        {
+        ) {
             self.ipAddressBasedRemoteInfoList = ipAddressBasedRemoteInfoList
             self.pipelineInfoList = pipelineInfoList
             self.remoteSourceCodeAnalysisServerInfo = remoteSourceCodeAnalysisServerInfo
@@ -3392,8 +3318,7 @@ extension MigrationHubStrategyClientTypes {
             ipAddress: Swift.String? = nil,
             lastActivityTimeStamp: Swift.String? = nil,
             registeredTimeStamp: Swift.String? = nil
-        )
-        {
+        ) {
             self.collectorHealth = collectorHealth
             self.collectorId = collectorId
             self.collectorVersion = collectorVersion
@@ -3415,8 +3340,7 @@ public struct ListCollectorsOutput: Swift.Sendable {
     public init(
         collectors: [MigrationHubStrategyClientTypes.Collector]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.collectors = collectors
         self.nextToken = nextToken
     }
@@ -3431,8 +3355,7 @@ public struct ListImportFileTaskInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -3477,8 +3400,7 @@ extension MigrationHubStrategyClientTypes {
             status: MigrationHubStrategyClientTypes.ImportFileTaskStatus? = nil,
             statusReportS3Bucket: Swift.String? = nil,
             statusReportS3Key: Swift.String? = nil
-        )
-        {
+        ) {
             self.completionTime = completionTime
             self.id = id
             self.importName = importName
@@ -3503,8 +3425,7 @@ public struct ListImportFileTaskOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         taskInfos: [MigrationHubStrategyClientTypes.ImportFileTaskInformation]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.taskInfos = taskInfos
     }
@@ -3575,8 +3496,7 @@ public struct ListServersInput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         serverCriteria: MigrationHubStrategyClientTypes.ServerCriteria? = nil,
         sort: MigrationHubStrategyClientTypes.SortOrder? = nil
-    )
-    {
+    ) {
         self.filterValue = filterValue
         self.groupIdFilter = groupIdFilter
         self.maxResults = maxResults
@@ -3595,17 +3515,16 @@ public struct ListServersOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         serverInfos: [MigrationHubStrategyClientTypes.ServerDetail]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.serverInfos = serverInfos
     }
 }
 
 /// Exception to indicate that there is an ongoing task when a new task is created. Return when once the existing tasks are complete.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -3615,14 +3534,13 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -3642,8 +3560,7 @@ public struct PutPortfolioPreferencesInput: Swift.Sendable {
         applicationPreferences: MigrationHubStrategyClientTypes.ApplicationPreferences? = nil,
         databasePreferences: MigrationHubStrategyClientTypes.DatabasePreferences? = nil,
         prioritizeBusinessGoals: MigrationHubStrategyClientTypes.PrioritizeBusinessGoals? = nil
-    )
-    {
+    ) {
         self.applicationMode = applicationMode
         self.applicationPreferences = applicationPreferences
         self.databasePreferences = databasePreferences
@@ -3657,9 +3574,9 @@ public struct PutPortfolioPreferencesOutput: Swift.Sendable {
 }
 
 /// The AWS account has reached its quota of imports. Contact AWS Support to increase the quota for this account.
-public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// This member is required.
         public internal(set) var message: Swift.String? = nil
     }
@@ -3669,14 +3586,13 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -3696,8 +3612,7 @@ public struct StartAssessmentInput: Swift.Sendable {
         assessmentTargets: [MigrationHubStrategyClientTypes.AssessmentTarget]? = nil,
         s3bucketForAnalysisData: Swift.String? = nil,
         s3bucketForReportData: Swift.String? = nil
-    )
-    {
+    ) {
         self.assessmentDataSourceType = assessmentDataSourceType
         self.assessmentTargets = assessmentTargets
         self.s3bucketForAnalysisData = s3bucketForAnalysisData
@@ -3711,8 +3626,7 @@ public struct StartAssessmentOutput: Swift.Sendable {
 
     public init(
         assessmentId: Swift.String? = nil
-    )
-    {
+    ) {
         self.assessmentId = assessmentId
     }
 }
@@ -3776,8 +3690,7 @@ public struct StartImportFileTaskInput: Swift.Sendable {
         s3Bucket: Swift.String? = nil,
         s3bucketForReportData: Swift.String? = nil,
         s3key: Swift.String? = nil
-    )
-    {
+    ) {
         self.dataSourceType = dataSourceType
         self.groupId = groupId
         self.name = name
@@ -3793,8 +3706,7 @@ public struct StartImportFileTaskOutput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -3837,8 +3749,7 @@ public struct StartRecommendationReportGenerationInput: Swift.Sendable {
     public init(
         groupIdFilter: [MigrationHubStrategyClientTypes.Group]? = nil,
         outputFormat: MigrationHubStrategyClientTypes.OutputFormat? = nil
-    )
-    {
+    ) {
         self.groupIdFilter = groupIdFilter
         self.outputFormat = outputFormat
     }
@@ -3850,8 +3761,7 @@ public struct StartRecommendationReportGenerationOutput: Swift.Sendable {
 
     public init(
         id: Swift.String? = nil
-    )
-    {
+    ) {
         self.id = id
     }
 }
@@ -3863,8 +3773,7 @@ public struct StopAssessmentInput: Swift.Sendable {
 
     public init(
         assessmentId: Swift.String? = nil
-    )
-    {
+    ) {
         self.assessmentId = assessmentId
     }
 }
@@ -3924,8 +3833,7 @@ extension MigrationHubStrategyClientTypes {
             projectName: Swift.String? = nil,
             sourceVersion: Swift.String? = nil,
             versionControl: MigrationHubStrategyClientTypes.VersionControl? = nil
-        )
-        {
+        ) {
             self.location = location
             self.projectName = projectName
             self.sourceVersion = sourceVersion
@@ -3952,8 +3860,7 @@ extension MigrationHubStrategyClientTypes {
             strategy: MigrationHubStrategyClientTypes.Strategy? = nil,
             targetDestination: MigrationHubStrategyClientTypes.TargetDestination? = nil,
             toolName: MigrationHubStrategyClientTypes.TransformationToolName? = nil
-        )
-        {
+        ) {
             self.isPreferred = isPreferred
             self.strategy = strategy
             self.targetDestination = targetDestination
@@ -3987,8 +3894,7 @@ public struct UpdateApplicationComponentConfigInput: Swift.Sendable {
         secretsManagerKey: Swift.String? = nil,
         sourceCodeList: [MigrationHubStrategyClientTypes.SourceCode]? = nil,
         strategyOption: MigrationHubStrategyClientTypes.StrategyOption? = nil
-    )
-    {
+    ) {
         self.appType = appType
         self.applicationComponentId = applicationComponentId
         self.configureOnly = configureOnly
@@ -4019,8 +3925,7 @@ public struct UpdateServerConfigInput: Swift.Sendable {
     public init(
         serverId: Swift.String? = nil,
         strategyOption: MigrationHubStrategyClientTypes.StrategyOption? = nil
-    )
-    {
+    ) {
         self.serverId = serverId
         self.strategyOption = strategyOption
     }
@@ -4640,7 +4545,7 @@ enum GetApplicationComponentDetailsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -4656,7 +4561,7 @@ enum GetApplicationComponentStrategiesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -4672,7 +4577,7 @@ enum GetAssessmentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4689,7 +4594,7 @@ enum GetImportFileTaskOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4707,7 +4612,7 @@ enum GetLatestAssessmentIdOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4724,7 +4629,7 @@ enum GetPortfolioPreferencesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4741,7 +4646,7 @@ enum GetPortfolioSummaryOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4757,7 +4662,7 @@ enum GetRecommendationReportDetailsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4775,7 +4680,7 @@ enum GetServerDetailsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4793,7 +4698,7 @@ enum GetServerStrategiesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4811,7 +4716,7 @@ enum ListAnalyzableServersOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4828,7 +4733,7 @@ enum ListApplicationComponentsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4845,7 +4750,7 @@ enum ListCollectorsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4862,7 +4767,7 @@ enum ListImportFileTaskOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4879,7 +4784,7 @@ enum ListServersOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4896,7 +4801,7 @@ enum PutPortfolioPreferencesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4914,7 +4819,7 @@ enum StartAssessmentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4931,7 +4836,7 @@ enum StartImportFileTaskOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4949,7 +4854,7 @@ enum StartRecommendationReportGenerationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4967,7 +4872,7 @@ enum StopAssessmentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -4984,7 +4889,7 @@ enum UpdateApplicationComponentConfigOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -5001,7 +4906,7 @@ enum UpdateServerConfigOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
@@ -5013,9 +4918,22 @@ enum UpdateServerConfigOutputError {
     }
 }
 
+extension InternalServerException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
+        let reader = baseError.errorBodyReader
+        var value = InternalServerException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
         var value = ResourceNotFoundException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -5028,7 +4946,7 @@ extension ResourceNotFoundException {
 
 extension ThrottlingException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ThrottlingException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ThrottlingException {
         let reader = baseError.errorBodyReader
         var value = ThrottlingException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -5039,22 +4957,9 @@ extension ThrottlingException {
     }
 }
 
-extension InternalServerException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
-        let reader = baseError.errorBodyReader
-        var value = InternalServerException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension AccessDeniedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
         let reader = baseError.errorBodyReader
         var value = AccessDeniedException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -5067,7 +4972,7 @@ extension AccessDeniedException {
 
 extension ValidationException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
         let reader = baseError.errorBodyReader
         var value = ValidationException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -5080,7 +4985,7 @@ extension ValidationException {
 
 extension DependencyException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> DependencyException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> DependencyException {
         let reader = baseError.errorBodyReader
         var value = DependencyException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -5093,7 +4998,7 @@ extension DependencyException {
 
 extension ServiceLinkedRoleLockClientException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceLinkedRoleLockClientException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceLinkedRoleLockClientException {
         let reader = baseError.errorBodyReader
         var value = ServiceLinkedRoleLockClientException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -5106,7 +5011,7 @@ extension ServiceLinkedRoleLockClientException {
 
 extension ConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
         let reader = baseError.errorBodyReader
         var value = ConflictException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
@@ -5119,13 +5024,84 @@ extension ConflictException {
 
 extension ServiceQuotaExceededException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
         let reader = baseError.errorBodyReader
         var value = ServiceQuotaExceededException()
         value.properties.message = try reader["message"].readIfPresent() ?? ""
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
+        return value
+    }
+}
+
+extension MigrationHubStrategyClientTypes.AnalysisStatusUnion {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.AnalysisStatusUnion {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "runtimeAnalysisStatus":
+                return .runtimeanalysisstatus(try reader["runtimeAnalysisStatus"].read())
+            case "srcCodeOrDbAnalysisStatus":
+                return .srccodeordbanalysisstatus(try reader["srcCodeOrDbAnalysisStatus"].read())
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension MigrationHubStrategyClientTypes.AnalyzableServerSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.AnalyzableServerSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MigrationHubStrategyClientTypes.AnalyzableServerSummary()
+        value.hostname = try reader["hostname"].readIfPresent()
+        value.ipAddress = try reader["ipAddress"].readIfPresent()
+        value.source = try reader["source"].readIfPresent()
+        value.vmId = try reader["vmId"].readIfPresent()
+        return value
+    }
+}
+
+extension MigrationHubStrategyClientTypes.AnalyzerNameUnion {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.AnalyzerNameUnion {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "binaryAnalyzerName":
+                return .binaryanalyzername(try reader["binaryAnalyzerName"].read())
+            case "runTimeAnalyzerName":
+                return .runtimeanalyzername(try reader["runTimeAnalyzerName"].read())
+            case "sourceCodeAnalyzerName":
+                return .sourcecodeanalyzername(try reader["sourceCodeAnalyzerName"].read())
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension MigrationHubStrategyClientTypes.AntipatternReportResult {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.AntipatternReportResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MigrationHubStrategyClientTypes.AntipatternReportResult()
+        value.analyzerName = try reader["analyzerName"].readIfPresent(with: MigrationHubStrategyClientTypes.AnalyzerNameUnion.read(from:))
+        value.antiPatternReportS3Object = try reader["antiPatternReportS3Object"].readIfPresent(with: MigrationHubStrategyClientTypes.S3Object.read(from:))
+        value.antipatternReportStatus = try reader["antipatternReportStatus"].readIfPresent()
+        value.antipatternReportStatusMessage = try reader["antipatternReportStatusMessage"].readIfPresent()
+        return value
+    }
+}
+
+extension MigrationHubStrategyClientTypes.AntipatternSeveritySummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.AntipatternSeveritySummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MigrationHubStrategyClientTypes.AntipatternSeveritySummary()
+        value.severity = try reader["severity"].readIfPresent()
+        value.count = try reader["count"].readIfPresent()
         return value
     }
 }
@@ -5162,152 +5138,13 @@ extension MigrationHubStrategyClientTypes.ApplicationComponentDetail {
     }
 }
 
-extension MigrationHubStrategyClientTypes.Result {
+extension MigrationHubStrategyClientTypes.ApplicationComponentStatusSummary {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.Result {
+    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.ApplicationComponentStatusSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MigrationHubStrategyClientTypes.Result()
-        value.analysisType = try reader["analysisType"].readIfPresent()
-        value.analysisStatus = try reader["analysisStatus"].readIfPresent(with: MigrationHubStrategyClientTypes.AnalysisStatusUnion.read(from:))
-        value.statusMessage = try reader["statusMessage"].readIfPresent()
-        value.antipatternReportResultList = try reader["antipatternReportResultList"].readListIfPresent(memberReadingClosure: MigrationHubStrategyClientTypes.AntipatternReportResult.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension MigrationHubStrategyClientTypes.AntipatternReportResult {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.AntipatternReportResult {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MigrationHubStrategyClientTypes.AntipatternReportResult()
-        value.analyzerName = try reader["analyzerName"].readIfPresent(with: MigrationHubStrategyClientTypes.AnalyzerNameUnion.read(from:))
-        value.antiPatternReportS3Object = try reader["antiPatternReportS3Object"].readIfPresent(with: MigrationHubStrategyClientTypes.S3Object.read(from:))
-        value.antipatternReportStatus = try reader["antipatternReportStatus"].readIfPresent()
-        value.antipatternReportStatusMessage = try reader["antipatternReportStatusMessage"].readIfPresent()
-        return value
-    }
-}
-
-extension MigrationHubStrategyClientTypes.S3Object {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.S3Object {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MigrationHubStrategyClientTypes.S3Object()
-        value.s3Bucket = try reader["s3Bucket"].readIfPresent()
-        value.s3key = try reader["s3key"].readIfPresent()
-        return value
-    }
-}
-
-extension MigrationHubStrategyClientTypes.AnalyzerNameUnion {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.AnalyzerNameUnion {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
-        switch name {
-            case "binaryAnalyzerName":
-                return .binaryanalyzername(try reader["binaryAnalyzerName"].read())
-            case "runTimeAnalyzerName":
-                return .runtimeanalyzername(try reader["runTimeAnalyzerName"].read())
-            case "sourceCodeAnalyzerName":
-                return .sourcecodeanalyzername(try reader["sourceCodeAnalyzerName"].read())
-            default:
-                return .sdkUnknown(name ?? "")
-        }
-    }
-}
-
-extension MigrationHubStrategyClientTypes.AnalysisStatusUnion {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.AnalysisStatusUnion {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
-        switch name {
-            case "runtimeAnalysisStatus":
-                return .runtimeanalysisstatus(try reader["runtimeAnalysisStatus"].read())
-            case "srcCodeOrDbAnalysisStatus":
-                return .srccodeordbanalysisstatus(try reader["srcCodeOrDbAnalysisStatus"].read())
-            default:
-                return .sdkUnknown(name ?? "")
-        }
-    }
-}
-
-extension MigrationHubStrategyClientTypes.AppUnitError {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.AppUnitError {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MigrationHubStrategyClientTypes.AppUnitError()
-        value.appUnitErrorCategory = try reader["appUnitErrorCategory"].readIfPresent()
-        return value
-    }
-}
-
-extension MigrationHubStrategyClientTypes.SourceCodeRepository {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.SourceCodeRepository {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MigrationHubStrategyClientTypes.SourceCodeRepository()
-        value.repository = try reader["repository"].readIfPresent()
-        value.branch = try reader["branch"].readIfPresent()
-        value.versionControlType = try reader["versionControlType"].readIfPresent()
-        value.projectName = try reader["projectName"].readIfPresent()
-        return value
-    }
-}
-
-extension MigrationHubStrategyClientTypes.DatabaseConfigDetail {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.DatabaseConfigDetail {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MigrationHubStrategyClientTypes.DatabaseConfigDetail()
-        value.secretName = try reader["secretName"].readIfPresent()
-        return value
-    }
-}
-
-extension MigrationHubStrategyClientTypes.AntipatternSeveritySummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.AntipatternSeveritySummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MigrationHubStrategyClientTypes.AntipatternSeveritySummary()
-        value.severity = try reader["severity"].readIfPresent()
+        var value = MigrationHubStrategyClientTypes.ApplicationComponentStatusSummary()
+        value.srcCodeOrDbAnalysisStatus = try reader["srcCodeOrDbAnalysisStatus"].readIfPresent()
         value.count = try reader["count"].readIfPresent()
-        return value
-    }
-}
-
-extension MigrationHubStrategyClientTypes.RecommendationSet {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.RecommendationSet {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MigrationHubStrategyClientTypes.RecommendationSet()
-        value.transformationTool = try reader["transformationTool"].readIfPresent(with: MigrationHubStrategyClientTypes.TransformationTool.read(from:))
-        value.targetDestination = try reader["targetDestination"].readIfPresent()
-        value.strategy = try reader["strategy"].readIfPresent()
-        return value
-    }
-}
-
-extension MigrationHubStrategyClientTypes.TransformationTool {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.TransformationTool {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MigrationHubStrategyClientTypes.TransformationTool()
-        value.name = try reader["name"].readIfPresent()
-        value.description = try reader["description"].readIfPresent()
-        value.tranformationToolInstallationLink = try reader["tranformationToolInstallationLink"].readIfPresent()
-        return value
-    }
-}
-
-extension MigrationHubStrategyClientTypes.AssociatedApplication {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.AssociatedApplication {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MigrationHubStrategyClientTypes.AssociatedApplication()
-        value.name = try reader["name"].readIfPresent()
-        value.id = try reader["id"].readIfPresent()
         return value
     }
 }
@@ -5324,19 +5161,58 @@ extension MigrationHubStrategyClientTypes.ApplicationComponentStrategy {
     }
 }
 
-extension MigrationHubStrategyClientTypes.DataCollectionDetails {
+extension MigrationHubStrategyClientTypes.ApplicationComponentSummary {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.DataCollectionDetails {
+    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.ApplicationComponentSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MigrationHubStrategyClientTypes.DataCollectionDetails()
-        value.status = try reader["status"].readIfPresent()
-        value.servers = try reader["servers"].readIfPresent()
-        value.failed = try reader["failed"].readIfPresent()
-        value.success = try reader["success"].readIfPresent()
-        value.inProgress = try reader["inProgress"].readIfPresent()
-        value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.completionTime = try reader["completionTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.statusMessage = try reader["statusMessage"].readIfPresent()
+        var value = MigrationHubStrategyClientTypes.ApplicationComponentSummary()
+        value.appType = try reader["appType"].readIfPresent()
+        value.count = try reader["count"].readIfPresent()
+        return value
+    }
+}
+
+extension MigrationHubStrategyClientTypes.ApplicationPreferences {
+
+    static func write(value: MigrationHubStrategyClientTypes.ApplicationPreferences?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["managementPreference"].write(value.managementPreference, with: MigrationHubStrategyClientTypes.ManagementPreference.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.ApplicationPreferences {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MigrationHubStrategyClientTypes.ApplicationPreferences()
+        value.managementPreference = try reader["managementPreference"].readIfPresent(with: MigrationHubStrategyClientTypes.ManagementPreference.read(from:))
+        return value
+    }
+}
+
+extension MigrationHubStrategyClientTypes.AppUnitError {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.AppUnitError {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MigrationHubStrategyClientTypes.AppUnitError()
+        value.appUnitErrorCategory = try reader["appUnitErrorCategory"].readIfPresent()
+        return value
+    }
+}
+
+extension MigrationHubStrategyClientTypes.AssessmentSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.AssessmentSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MigrationHubStrategyClientTypes.AssessmentSummary()
+        value.listServerStrategySummary = try reader["listServerStrategySummary"].readListIfPresent(memberReadingClosure: MigrationHubStrategyClientTypes.StrategySummary.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.listApplicationComponentStrategySummary = try reader["listApplicationComponentStrategySummary"].readListIfPresent(memberReadingClosure: MigrationHubStrategyClientTypes.StrategySummary.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.listAntipatternSeveritySummary = try reader["listAntipatternSeveritySummary"].readListIfPresent(memberReadingClosure: MigrationHubStrategyClientTypes.AntipatternSeveritySummary.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.listApplicationComponentSummary = try reader["listApplicationComponentSummary"].readListIfPresent(memberReadingClosure: MigrationHubStrategyClientTypes.ApplicationComponentSummary.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.listServerSummary = try reader["listServerSummary"].readListIfPresent(memberReadingClosure: MigrationHubStrategyClientTypes.ServerSummary.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.antipatternReportS3Object = try reader["antipatternReportS3Object"].readIfPresent(with: MigrationHubStrategyClientTypes.S3Object.read(from:))
+        value.antipatternReportStatus = try reader["antipatternReportStatus"].readIfPresent()
+        value.antipatternReportStatusMessage = try reader["antipatternReportStatusMessage"].readIfPresent()
+        value.lastAnalyzedTimestamp = try reader["lastAnalyzedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.listApplicationComponentStatusSummary = try reader["listApplicationComponentStatusSummary"].readListIfPresent(memberReadingClosure: MigrationHubStrategyClientTypes.ApplicationComponentStatusSummary.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.listServerStatusSummary = try reader["listServerStatusSummary"].readListIfPresent(memberReadingClosure: MigrationHubStrategyClientTypes.ServerStatusSummary.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
@@ -5360,17 +5236,28 @@ extension MigrationHubStrategyClientTypes.AssessmentTarget {
     }
 }
 
-extension MigrationHubStrategyClientTypes.PrioritizeBusinessGoals {
+extension MigrationHubStrategyClientTypes.AssociatedApplication {
 
-    static func write(value: MigrationHubStrategyClientTypes.PrioritizeBusinessGoals?, to writer: SmithyJSON.Writer) throws {
+    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.AssociatedApplication {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MigrationHubStrategyClientTypes.AssociatedApplication()
+        value.name = try reader["name"].readIfPresent()
+        value.id = try reader["id"].readIfPresent()
+        return value
+    }
+}
+
+extension MigrationHubStrategyClientTypes.AwsManagedResources {
+
+    static func write(value: MigrationHubStrategyClientTypes.AwsManagedResources?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["businessGoals"].write(value.businessGoals, with: MigrationHubStrategyClientTypes.BusinessGoals.write(value:to:))
+        try writer["targetDestination"].writeList(value.targetDestination, memberWritingClosure: SmithyReadWrite.WritingClosureBox<MigrationHubStrategyClientTypes.AwsManagedTargetDestination>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.PrioritizeBusinessGoals {
+    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.AwsManagedResources {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MigrationHubStrategyClientTypes.PrioritizeBusinessGoals()
-        value.businessGoals = try reader["businessGoals"].readIfPresent(with: MigrationHubStrategyClientTypes.BusinessGoals.read(from:))
+        var value = MigrationHubStrategyClientTypes.AwsManagedResources()
+        value.targetDestination = try reader["targetDestination"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<MigrationHubStrategyClientTypes.AwsManagedTargetDestination>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         return value
     }
 }
@@ -5396,111 +5283,43 @@ extension MigrationHubStrategyClientTypes.BusinessGoals {
     }
 }
 
-extension MigrationHubStrategyClientTypes.ApplicationPreferences {
+extension MigrationHubStrategyClientTypes.Collector {
 
-    static func write(value: MigrationHubStrategyClientTypes.ApplicationPreferences?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["managementPreference"].write(value.managementPreference, with: MigrationHubStrategyClientTypes.ManagementPreference.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.ApplicationPreferences {
+    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.Collector {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MigrationHubStrategyClientTypes.ApplicationPreferences()
-        value.managementPreference = try reader["managementPreference"].readIfPresent(with: MigrationHubStrategyClientTypes.ManagementPreference.read(from:))
+        var value = MigrationHubStrategyClientTypes.Collector()
+        value.collectorId = try reader["collectorId"].readIfPresent()
+        value.ipAddress = try reader["ipAddress"].readIfPresent()
+        value.hostName = try reader["hostName"].readIfPresent()
+        value.collectorHealth = try reader["collectorHealth"].readIfPresent()
+        value.collectorVersion = try reader["collectorVersion"].readIfPresent()
+        value.registeredTimeStamp = try reader["registeredTimeStamp"].readIfPresent()
+        value.lastActivityTimeStamp = try reader["lastActivityTimeStamp"].readIfPresent()
+        value.configurationSummary = try reader["configurationSummary"].readIfPresent(with: MigrationHubStrategyClientTypes.ConfigurationSummary.read(from:))
         return value
     }
 }
 
-extension MigrationHubStrategyClientTypes.ManagementPreference {
+extension MigrationHubStrategyClientTypes.ConfigurationSummary {
 
-    static func write(value: MigrationHubStrategyClientTypes.ManagementPreference?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        switch value {
-            case let .awsmanagedresources(awsmanagedresources):
-                try writer["awsManagedResources"].write(awsmanagedresources, with: MigrationHubStrategyClientTypes.AwsManagedResources.write(value:to:))
-            case let .nopreference(nopreference):
-                try writer["noPreference"].write(nopreference, with: MigrationHubStrategyClientTypes.NoManagementPreference.write(value:to:))
-            case let .selfmanageresources(selfmanageresources):
-                try writer["selfManageResources"].write(selfmanageresources, with: MigrationHubStrategyClientTypes.SelfManageResources.write(value:to:))
-            case let .sdkUnknown(sdkUnknown):
-                try writer["sdkUnknown"].write(sdkUnknown)
-        }
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.ManagementPreference {
+    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.ConfigurationSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
-        switch name {
-            case "awsManagedResources":
-                return .awsmanagedresources(try reader["awsManagedResources"].read(with: MigrationHubStrategyClientTypes.AwsManagedResources.read(from:)))
-            case "selfManageResources":
-                return .selfmanageresources(try reader["selfManageResources"].read(with: MigrationHubStrategyClientTypes.SelfManageResources.read(from:)))
-            case "noPreference":
-                return .nopreference(try reader["noPreference"].read(with: MigrationHubStrategyClientTypes.NoManagementPreference.read(from:)))
-            default:
-                return .sdkUnknown(name ?? "")
-        }
-    }
-}
-
-extension MigrationHubStrategyClientTypes.NoManagementPreference {
-
-    static func write(value: MigrationHubStrategyClientTypes.NoManagementPreference?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["targetDestination"].writeList(value.targetDestination, memberWritingClosure: SmithyReadWrite.WritingClosureBox<MigrationHubStrategyClientTypes.NoPreferenceTargetDestination>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.NoManagementPreference {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MigrationHubStrategyClientTypes.NoManagementPreference()
-        value.targetDestination = try reader["targetDestination"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<MigrationHubStrategyClientTypes.NoPreferenceTargetDestination>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        var value = MigrationHubStrategyClientTypes.ConfigurationSummary()
+        value.vcenterBasedRemoteInfoList = try reader["vcenterBasedRemoteInfoList"].readListIfPresent(memberReadingClosure: MigrationHubStrategyClientTypes.VcenterBasedRemoteInfo.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.ipAddressBasedRemoteInfoList = try reader["ipAddressBasedRemoteInfoList"].readListIfPresent(memberReadingClosure: MigrationHubStrategyClientTypes.IPAddressBasedRemoteInfo.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.versionControlInfoList = try reader["versionControlInfoList"].readListIfPresent(memberReadingClosure: MigrationHubStrategyClientTypes.VersionControlInfo.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.pipelineInfoList = try reader["pipelineInfoList"].readListIfPresent(memberReadingClosure: MigrationHubStrategyClientTypes.PipelineInfo.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.remoteSourceCodeAnalysisServerInfo = try reader["remoteSourceCodeAnalysisServerInfo"].readIfPresent(with: MigrationHubStrategyClientTypes.RemoteSourceCodeAnalysisServerInfo.read(from:))
         return value
     }
 }
 
-extension MigrationHubStrategyClientTypes.SelfManageResources {
+extension MigrationHubStrategyClientTypes.DatabaseConfigDetail {
 
-    static func write(value: MigrationHubStrategyClientTypes.SelfManageResources?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["targetDestination"].writeList(value.targetDestination, memberWritingClosure: SmithyReadWrite.WritingClosureBox<MigrationHubStrategyClientTypes.SelfManageTargetDestination>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.SelfManageResources {
+    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.DatabaseConfigDetail {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MigrationHubStrategyClientTypes.SelfManageResources()
-        value.targetDestination = try reader["targetDestination"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<MigrationHubStrategyClientTypes.SelfManageTargetDestination>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        return value
-    }
-}
-
-extension MigrationHubStrategyClientTypes.AwsManagedResources {
-
-    static func write(value: MigrationHubStrategyClientTypes.AwsManagedResources?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["targetDestination"].writeList(value.targetDestination, memberWritingClosure: SmithyReadWrite.WritingClosureBox<MigrationHubStrategyClientTypes.AwsManagedTargetDestination>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.AwsManagedResources {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MigrationHubStrategyClientTypes.AwsManagedResources()
-        value.targetDestination = try reader["targetDestination"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<MigrationHubStrategyClientTypes.AwsManagedTargetDestination>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        return value
-    }
-}
-
-extension MigrationHubStrategyClientTypes.DatabasePreferences {
-
-    static func write(value: MigrationHubStrategyClientTypes.DatabasePreferences?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["databaseManagementPreference"].write(value.databaseManagementPreference)
-        try writer["databaseMigrationPreference"].write(value.databaseMigrationPreference, with: MigrationHubStrategyClientTypes.DatabaseMigrationPreference.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.DatabasePreferences {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MigrationHubStrategyClientTypes.DatabasePreferences()
-        value.databaseManagementPreference = try reader["databaseManagementPreference"].readIfPresent()
-        value.databaseMigrationPreference = try reader["databaseMigrationPreference"].readIfPresent(with: MigrationHubStrategyClientTypes.DatabaseMigrationPreference.read(from:))
+        var value = MigrationHubStrategyClientTypes.DatabaseConfigDetail()
+        value.secretName = try reader["secretName"].readIfPresent()
         return value
     }
 }
@@ -5537,17 +5356,60 @@ extension MigrationHubStrategyClientTypes.DatabaseMigrationPreference {
     }
 }
 
-extension MigrationHubStrategyClientTypes.NoDatabaseMigrationPreference {
+extension MigrationHubStrategyClientTypes.DatabasePreferences {
 
-    static func write(value: MigrationHubStrategyClientTypes.NoDatabaseMigrationPreference?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: MigrationHubStrategyClientTypes.DatabasePreferences?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["targetDatabaseEngine"].writeList(value.targetDatabaseEngine, memberWritingClosure: SmithyReadWrite.WritingClosureBox<MigrationHubStrategyClientTypes.TargetDatabaseEngine>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["databaseManagementPreference"].write(value.databaseManagementPreference)
+        try writer["databaseMigrationPreference"].write(value.databaseMigrationPreference, with: MigrationHubStrategyClientTypes.DatabaseMigrationPreference.write(value:to:))
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.NoDatabaseMigrationPreference {
+    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.DatabasePreferences {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MigrationHubStrategyClientTypes.NoDatabaseMigrationPreference()
-        value.targetDatabaseEngine = try reader["targetDatabaseEngine"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<MigrationHubStrategyClientTypes.TargetDatabaseEngine>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        var value = MigrationHubStrategyClientTypes.DatabasePreferences()
+        value.databaseManagementPreference = try reader["databaseManagementPreference"].readIfPresent()
+        value.databaseMigrationPreference = try reader["databaseMigrationPreference"].readIfPresent(with: MigrationHubStrategyClientTypes.DatabaseMigrationPreference.read(from:))
+        return value
+    }
+}
+
+extension MigrationHubStrategyClientTypes.DataCollectionDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.DataCollectionDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MigrationHubStrategyClientTypes.DataCollectionDetails()
+        value.status = try reader["status"].readIfPresent()
+        value.servers = try reader["servers"].readIfPresent()
+        value.failed = try reader["failed"].readIfPresent()
+        value.success = try reader["success"].readIfPresent()
+        value.inProgress = try reader["inProgress"].readIfPresent()
+        value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.completionTime = try reader["completionTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.statusMessage = try reader["statusMessage"].readIfPresent()
+        return value
+    }
+}
+
+extension MigrationHubStrategyClientTypes.Group {
+
+    static func write(value: MigrationHubStrategyClientTypes.Group?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["name"].write(value.name)
+        try writer["value"].write(value.value)
+    }
+}
+
+extension MigrationHubStrategyClientTypes.Heterogeneous {
+
+    static func write(value: MigrationHubStrategyClientTypes.Heterogeneous?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["targetDatabaseEngine"].writeList(value.targetDatabaseEngine, memberWritingClosure: SmithyReadWrite.WritingClosureBox<MigrationHubStrategyClientTypes.HeterogeneousTargetDatabaseEngine>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.Heterogeneous {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MigrationHubStrategyClientTypes.Heterogeneous()
+        value.targetDatabaseEngine = try reader["targetDatabaseEngine"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<MigrationHubStrategyClientTypes.HeterogeneousTargetDatabaseEngine>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         return value
     }
 }
@@ -5567,92 +5429,146 @@ extension MigrationHubStrategyClientTypes.Homogeneous {
     }
 }
 
-extension MigrationHubStrategyClientTypes.Heterogeneous {
+extension MigrationHubStrategyClientTypes.ImportFileTaskInformation {
 
-    static func write(value: MigrationHubStrategyClientTypes.Heterogeneous?, to writer: SmithyJSON.Writer) throws {
+    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.ImportFileTaskInformation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MigrationHubStrategyClientTypes.ImportFileTaskInformation()
+        value.id = try reader["id"].readIfPresent()
+        value.status = try reader["status"].readIfPresent()
+        value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.inputS3Bucket = try reader["inputS3Bucket"].readIfPresent()
+        value.inputS3Key = try reader["inputS3Key"].readIfPresent()
+        value.statusReportS3Bucket = try reader["statusReportS3Bucket"].readIfPresent()
+        value.statusReportS3Key = try reader["statusReportS3Key"].readIfPresent()
+        value.completionTime = try reader["completionTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.numberOfRecordsSuccess = try reader["numberOfRecordsSuccess"].readIfPresent()
+        value.numberOfRecordsFailed = try reader["numberOfRecordsFailed"].readIfPresent()
+        value.importName = try reader["importName"].readIfPresent()
+        return value
+    }
+}
+
+extension MigrationHubStrategyClientTypes.IPAddressBasedRemoteInfo {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.IPAddressBasedRemoteInfo {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MigrationHubStrategyClientTypes.IPAddressBasedRemoteInfo()
+        value.ipAddressConfigurationTimeStamp = try reader["ipAddressConfigurationTimeStamp"].readIfPresent()
+        value.authType = try reader["authType"].readIfPresent()
+        value.osType = try reader["osType"].readIfPresent()
+        return value
+    }
+}
+
+extension MigrationHubStrategyClientTypes.ManagementPreference {
+
+    static func write(value: MigrationHubStrategyClientTypes.ManagementPreference?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["targetDatabaseEngine"].writeList(value.targetDatabaseEngine, memberWritingClosure: SmithyReadWrite.WritingClosureBox<MigrationHubStrategyClientTypes.HeterogeneousTargetDatabaseEngine>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        switch value {
+            case let .awsmanagedresources(awsmanagedresources):
+                try writer["awsManagedResources"].write(awsmanagedresources, with: MigrationHubStrategyClientTypes.AwsManagedResources.write(value:to:))
+            case let .nopreference(nopreference):
+                try writer["noPreference"].write(nopreference, with: MigrationHubStrategyClientTypes.NoManagementPreference.write(value:to:))
+            case let .selfmanageresources(selfmanageresources):
+                try writer["selfManageResources"].write(selfmanageresources, with: MigrationHubStrategyClientTypes.SelfManageResources.write(value:to:))
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.Heterogeneous {
+    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.ManagementPreference {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MigrationHubStrategyClientTypes.Heterogeneous()
-        value.targetDatabaseEngine = try reader["targetDatabaseEngine"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<MigrationHubStrategyClientTypes.HeterogeneousTargetDatabaseEngine>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "awsManagedResources":
+                return .awsmanagedresources(try reader["awsManagedResources"].read(with: MigrationHubStrategyClientTypes.AwsManagedResources.read(from:)))
+            case "selfManageResources":
+                return .selfmanageresources(try reader["selfManageResources"].read(with: MigrationHubStrategyClientTypes.SelfManageResources.read(from:)))
+            case "noPreference":
+                return .nopreference(try reader["noPreference"].read(with: MigrationHubStrategyClientTypes.NoManagementPreference.read(from:)))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension MigrationHubStrategyClientTypes.NetworkInfo {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.NetworkInfo {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MigrationHubStrategyClientTypes.NetworkInfo()
+        value.interfaceName = try reader["interfaceName"].readIfPresent() ?? ""
+        value.ipAddress = try reader["ipAddress"].readIfPresent() ?? ""
+        value.macAddress = try reader["macAddress"].readIfPresent() ?? ""
+        value.netMask = try reader["netMask"].readIfPresent() ?? ""
         return value
     }
 }
 
-extension MigrationHubStrategyClientTypes.AssessmentSummary {
+extension MigrationHubStrategyClientTypes.NoDatabaseMigrationPreference {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.AssessmentSummary {
+    static func write(value: MigrationHubStrategyClientTypes.NoDatabaseMigrationPreference?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["targetDatabaseEngine"].writeList(value.targetDatabaseEngine, memberWritingClosure: SmithyReadWrite.WritingClosureBox<MigrationHubStrategyClientTypes.TargetDatabaseEngine>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.NoDatabaseMigrationPreference {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MigrationHubStrategyClientTypes.AssessmentSummary()
-        value.listServerStrategySummary = try reader["listServerStrategySummary"].readListIfPresent(memberReadingClosure: MigrationHubStrategyClientTypes.StrategySummary.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.listApplicationComponentStrategySummary = try reader["listApplicationComponentStrategySummary"].readListIfPresent(memberReadingClosure: MigrationHubStrategyClientTypes.StrategySummary.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.listAntipatternSeveritySummary = try reader["listAntipatternSeveritySummary"].readListIfPresent(memberReadingClosure: MigrationHubStrategyClientTypes.AntipatternSeveritySummary.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.listApplicationComponentSummary = try reader["listApplicationComponentSummary"].readListIfPresent(memberReadingClosure: MigrationHubStrategyClientTypes.ApplicationComponentSummary.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.listServerSummary = try reader["listServerSummary"].readListIfPresent(memberReadingClosure: MigrationHubStrategyClientTypes.ServerSummary.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.antipatternReportS3Object = try reader["antipatternReportS3Object"].readIfPresent(with: MigrationHubStrategyClientTypes.S3Object.read(from:))
-        value.antipatternReportStatus = try reader["antipatternReportStatus"].readIfPresent()
-        value.antipatternReportStatusMessage = try reader["antipatternReportStatusMessage"].readIfPresent()
-        value.lastAnalyzedTimestamp = try reader["lastAnalyzedTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.listApplicationComponentStatusSummary = try reader["listApplicationComponentStatusSummary"].readListIfPresent(memberReadingClosure: MigrationHubStrategyClientTypes.ApplicationComponentStatusSummary.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.listServerStatusSummary = try reader["listServerStatusSummary"].readListIfPresent(memberReadingClosure: MigrationHubStrategyClientTypes.ServerStatusSummary.read(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = MigrationHubStrategyClientTypes.NoDatabaseMigrationPreference()
+        value.targetDatabaseEngine = try reader["targetDatabaseEngine"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<MigrationHubStrategyClientTypes.TargetDatabaseEngine>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         return value
     }
 }
 
-extension MigrationHubStrategyClientTypes.ServerStatusSummary {
+extension MigrationHubStrategyClientTypes.NoManagementPreference {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.ServerStatusSummary {
+    static func write(value: MigrationHubStrategyClientTypes.NoManagementPreference?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["targetDestination"].writeList(value.targetDestination, memberWritingClosure: SmithyReadWrite.WritingClosureBox<MigrationHubStrategyClientTypes.NoPreferenceTargetDestination>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.NoManagementPreference {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MigrationHubStrategyClientTypes.ServerStatusSummary()
-        value.runTimeAssessmentStatus = try reader["runTimeAssessmentStatus"].readIfPresent()
-        value.count = try reader["count"].readIfPresent()
+        var value = MigrationHubStrategyClientTypes.NoManagementPreference()
+        value.targetDestination = try reader["targetDestination"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<MigrationHubStrategyClientTypes.NoPreferenceTargetDestination>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         return value
     }
 }
 
-extension MigrationHubStrategyClientTypes.ApplicationComponentStatusSummary {
+extension MigrationHubStrategyClientTypes.OSInfo {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.ApplicationComponentStatusSummary {
+    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.OSInfo {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MigrationHubStrategyClientTypes.ApplicationComponentStatusSummary()
-        value.srcCodeOrDbAnalysisStatus = try reader["srcCodeOrDbAnalysisStatus"].readIfPresent()
-        value.count = try reader["count"].readIfPresent()
+        var value = MigrationHubStrategyClientTypes.OSInfo()
+        value.type = try reader["type"].readIfPresent()
+        value.version = try reader["version"].readIfPresent()
         return value
     }
 }
 
-extension MigrationHubStrategyClientTypes.ServerSummary {
+extension MigrationHubStrategyClientTypes.PipelineInfo {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.ServerSummary {
+    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.PipelineInfo {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MigrationHubStrategyClientTypes.ServerSummary()
-        value.serverOsType = try reader["ServerOsType"].readIfPresent()
-        value.count = try reader["count"].readIfPresent()
+        var value = MigrationHubStrategyClientTypes.PipelineInfo()
+        value.pipelineType = try reader["pipelineType"].readIfPresent()
+        value.pipelineConfigurationTimeStamp = try reader["pipelineConfigurationTimeStamp"].readIfPresent()
         return value
     }
 }
 
-extension MigrationHubStrategyClientTypes.ApplicationComponentSummary {
+extension MigrationHubStrategyClientTypes.PrioritizeBusinessGoals {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.ApplicationComponentSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MigrationHubStrategyClientTypes.ApplicationComponentSummary()
-        value.appType = try reader["appType"].readIfPresent()
-        value.count = try reader["count"].readIfPresent()
-        return value
+    static func write(value: MigrationHubStrategyClientTypes.PrioritizeBusinessGoals?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["businessGoals"].write(value.businessGoals, with: MigrationHubStrategyClientTypes.BusinessGoals.write(value:to:))
     }
-}
 
-extension MigrationHubStrategyClientTypes.StrategySummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.StrategySummary {
+    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.PrioritizeBusinessGoals {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MigrationHubStrategyClientTypes.StrategySummary()
-        value.strategy = try reader["strategy"].readIfPresent()
-        value.count = try reader["count"].readIfPresent()
+        var value = MigrationHubStrategyClientTypes.PrioritizeBusinessGoals()
+        value.businessGoals = try reader["businessGoals"].readIfPresent(with: MigrationHubStrategyClientTypes.BusinessGoals.read(from:))
         return value
     }
 }
@@ -5668,6 +5584,67 @@ extension MigrationHubStrategyClientTypes.RecommendationReportDetails {
         value.completionTime = try reader["completionTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.s3Bucket = try reader["s3Bucket"].readIfPresent()
         value.s3Keys = try reader["s3Keys"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension MigrationHubStrategyClientTypes.RecommendationSet {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.RecommendationSet {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MigrationHubStrategyClientTypes.RecommendationSet()
+        value.transformationTool = try reader["transformationTool"].readIfPresent(with: MigrationHubStrategyClientTypes.TransformationTool.read(from:))
+        value.targetDestination = try reader["targetDestination"].readIfPresent()
+        value.strategy = try reader["strategy"].readIfPresent()
+        return value
+    }
+}
+
+extension MigrationHubStrategyClientTypes.RemoteSourceCodeAnalysisServerInfo {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.RemoteSourceCodeAnalysisServerInfo {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MigrationHubStrategyClientTypes.RemoteSourceCodeAnalysisServerInfo()
+        value.remoteSourceCodeAnalysisServerConfigurationTimestamp = try reader["remoteSourceCodeAnalysisServerConfigurationTimestamp"].readIfPresent()
+        return value
+    }
+}
+
+extension MigrationHubStrategyClientTypes.Result {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.Result {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MigrationHubStrategyClientTypes.Result()
+        value.analysisType = try reader["analysisType"].readIfPresent()
+        value.analysisStatus = try reader["analysisStatus"].readIfPresent(with: MigrationHubStrategyClientTypes.AnalysisStatusUnion.read(from:))
+        value.statusMessage = try reader["statusMessage"].readIfPresent()
+        value.antipatternReportResultList = try reader["antipatternReportResultList"].readListIfPresent(memberReadingClosure: MigrationHubStrategyClientTypes.AntipatternReportResult.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension MigrationHubStrategyClientTypes.S3Object {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.S3Object {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MigrationHubStrategyClientTypes.S3Object()
+        value.s3Bucket = try reader["s3Bucket"].readIfPresent()
+        value.s3key = try reader["s3key"].readIfPresent()
+        return value
+    }
+}
+
+extension MigrationHubStrategyClientTypes.SelfManageResources {
+
+    static func write(value: MigrationHubStrategyClientTypes.SelfManageResources?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["targetDestination"].writeList(value.targetDestination, memberWritingClosure: SmithyReadWrite.WritingClosureBox<MigrationHubStrategyClientTypes.SelfManageTargetDestination>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.SelfManageResources {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MigrationHubStrategyClientTypes.SelfManageResources()
+        value.targetDestination = try reader["targetDestination"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<MigrationHubStrategyClientTypes.SelfManageTargetDestination>().read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         return value
     }
 }
@@ -5705,39 +5682,13 @@ extension MigrationHubStrategyClientTypes.ServerError {
     }
 }
 
-extension MigrationHubStrategyClientTypes.SystemInfo {
+extension MigrationHubStrategyClientTypes.ServerStatusSummary {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.SystemInfo {
+    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.ServerStatusSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MigrationHubStrategyClientTypes.SystemInfo()
-        value.osInfo = try reader["osInfo"].readIfPresent(with: MigrationHubStrategyClientTypes.OSInfo.read(from:))
-        value.fileSystemType = try reader["fileSystemType"].readIfPresent()
-        value.networkInfoList = try reader["networkInfoList"].readListIfPresent(memberReadingClosure: MigrationHubStrategyClientTypes.NetworkInfo.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.cpuArchitecture = try reader["cpuArchitecture"].readIfPresent()
-        return value
-    }
-}
-
-extension MigrationHubStrategyClientTypes.NetworkInfo {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.NetworkInfo {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MigrationHubStrategyClientTypes.NetworkInfo()
-        value.interfaceName = try reader["interfaceName"].readIfPresent() ?? ""
-        value.ipAddress = try reader["ipAddress"].readIfPresent() ?? ""
-        value.macAddress = try reader["macAddress"].readIfPresent() ?? ""
-        value.netMask = try reader["netMask"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension MigrationHubStrategyClientTypes.OSInfo {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.OSInfo {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MigrationHubStrategyClientTypes.OSInfo()
-        value.type = try reader["type"].readIfPresent()
-        value.version = try reader["version"].readIfPresent()
+        var value = MigrationHubStrategyClientTypes.ServerStatusSummary()
+        value.runTimeAssessmentStatus = try reader["runTimeAssessmentStatus"].readIfPresent()
+        value.count = try reader["count"].readIfPresent()
         return value
     }
 }
@@ -5755,90 +5706,84 @@ extension MigrationHubStrategyClientTypes.ServerStrategy {
     }
 }
 
-extension MigrationHubStrategyClientTypes.AnalyzableServerSummary {
+extension MigrationHubStrategyClientTypes.ServerSummary {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.AnalyzableServerSummary {
+    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.ServerSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MigrationHubStrategyClientTypes.AnalyzableServerSummary()
-        value.hostname = try reader["hostname"].readIfPresent()
-        value.ipAddress = try reader["ipAddress"].readIfPresent()
-        value.source = try reader["source"].readIfPresent()
-        value.vmId = try reader["vmId"].readIfPresent()
+        var value = MigrationHubStrategyClientTypes.ServerSummary()
+        value.serverOsType = try reader["ServerOsType"].readIfPresent()
+        value.count = try reader["count"].readIfPresent()
         return value
     }
 }
 
-extension MigrationHubStrategyClientTypes.Collector {
+extension MigrationHubStrategyClientTypes.SourceCode {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.Collector {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MigrationHubStrategyClientTypes.Collector()
-        value.collectorId = try reader["collectorId"].readIfPresent()
-        value.ipAddress = try reader["ipAddress"].readIfPresent()
-        value.hostName = try reader["hostName"].readIfPresent()
-        value.collectorHealth = try reader["collectorHealth"].readIfPresent()
-        value.collectorVersion = try reader["collectorVersion"].readIfPresent()
-        value.registeredTimeStamp = try reader["registeredTimeStamp"].readIfPresent()
-        value.lastActivityTimeStamp = try reader["lastActivityTimeStamp"].readIfPresent()
-        value.configurationSummary = try reader["configurationSummary"].readIfPresent(with: MigrationHubStrategyClientTypes.ConfigurationSummary.read(from:))
-        return value
+    static func write(value: MigrationHubStrategyClientTypes.SourceCode?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["location"].write(value.location)
+        try writer["projectName"].write(value.projectName)
+        try writer["sourceVersion"].write(value.sourceVersion)
+        try writer["versionControl"].write(value.versionControl)
     }
 }
 
-extension MigrationHubStrategyClientTypes.ConfigurationSummary {
+extension MigrationHubStrategyClientTypes.SourceCodeRepository {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.ConfigurationSummary {
+    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.SourceCodeRepository {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MigrationHubStrategyClientTypes.ConfigurationSummary()
-        value.vcenterBasedRemoteInfoList = try reader["vcenterBasedRemoteInfoList"].readListIfPresent(memberReadingClosure: MigrationHubStrategyClientTypes.VcenterBasedRemoteInfo.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.ipAddressBasedRemoteInfoList = try reader["ipAddressBasedRemoteInfoList"].readListIfPresent(memberReadingClosure: MigrationHubStrategyClientTypes.IPAddressBasedRemoteInfo.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.versionControlInfoList = try reader["versionControlInfoList"].readListIfPresent(memberReadingClosure: MigrationHubStrategyClientTypes.VersionControlInfo.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.pipelineInfoList = try reader["pipelineInfoList"].readListIfPresent(memberReadingClosure: MigrationHubStrategyClientTypes.PipelineInfo.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.remoteSourceCodeAnalysisServerInfo = try reader["remoteSourceCodeAnalysisServerInfo"].readIfPresent(with: MigrationHubStrategyClientTypes.RemoteSourceCodeAnalysisServerInfo.read(from:))
-        return value
-    }
-}
-
-extension MigrationHubStrategyClientTypes.RemoteSourceCodeAnalysisServerInfo {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.RemoteSourceCodeAnalysisServerInfo {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MigrationHubStrategyClientTypes.RemoteSourceCodeAnalysisServerInfo()
-        value.remoteSourceCodeAnalysisServerConfigurationTimestamp = try reader["remoteSourceCodeAnalysisServerConfigurationTimestamp"].readIfPresent()
-        return value
-    }
-}
-
-extension MigrationHubStrategyClientTypes.PipelineInfo {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.PipelineInfo {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MigrationHubStrategyClientTypes.PipelineInfo()
-        value.pipelineType = try reader["pipelineType"].readIfPresent()
-        value.pipelineConfigurationTimeStamp = try reader["pipelineConfigurationTimeStamp"].readIfPresent()
-        return value
-    }
-}
-
-extension MigrationHubStrategyClientTypes.VersionControlInfo {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.VersionControlInfo {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MigrationHubStrategyClientTypes.VersionControlInfo()
+        var value = MigrationHubStrategyClientTypes.SourceCodeRepository()
+        value.repository = try reader["repository"].readIfPresent()
+        value.branch = try reader["branch"].readIfPresent()
         value.versionControlType = try reader["versionControlType"].readIfPresent()
-        value.versionControlConfigurationTimeStamp = try reader["versionControlConfigurationTimeStamp"].readIfPresent()
+        value.projectName = try reader["projectName"].readIfPresent()
         return value
     }
 }
 
-extension MigrationHubStrategyClientTypes.IPAddressBasedRemoteInfo {
+extension MigrationHubStrategyClientTypes.StrategyOption {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.IPAddressBasedRemoteInfo {
+    static func write(value: MigrationHubStrategyClientTypes.StrategyOption?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["isPreferred"].write(value.isPreferred)
+        try writer["strategy"].write(value.strategy)
+        try writer["targetDestination"].write(value.targetDestination)
+        try writer["toolName"].write(value.toolName)
+    }
+}
+
+extension MigrationHubStrategyClientTypes.StrategySummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.StrategySummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MigrationHubStrategyClientTypes.IPAddressBasedRemoteInfo()
-        value.ipAddressConfigurationTimeStamp = try reader["ipAddressConfigurationTimeStamp"].readIfPresent()
-        value.authType = try reader["authType"].readIfPresent()
-        value.osType = try reader["osType"].readIfPresent()
+        var value = MigrationHubStrategyClientTypes.StrategySummary()
+        value.strategy = try reader["strategy"].readIfPresent()
+        value.count = try reader["count"].readIfPresent()
+        return value
+    }
+}
+
+extension MigrationHubStrategyClientTypes.SystemInfo {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.SystemInfo {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MigrationHubStrategyClientTypes.SystemInfo()
+        value.osInfo = try reader["osInfo"].readIfPresent(with: MigrationHubStrategyClientTypes.OSInfo.read(from:))
+        value.fileSystemType = try reader["fileSystemType"].readIfPresent()
+        value.networkInfoList = try reader["networkInfoList"].readListIfPresent(memberReadingClosure: MigrationHubStrategyClientTypes.NetworkInfo.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.cpuArchitecture = try reader["cpuArchitecture"].readIfPresent()
+        return value
+    }
+}
+
+extension MigrationHubStrategyClientTypes.TransformationTool {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.TransformationTool {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = MigrationHubStrategyClientTypes.TransformationTool()
+        value.name = try reader["name"].readIfPresent()
+        value.description = try reader["description"].readIfPresent()
+        value.tranformationToolInstallationLink = try reader["tranformationToolInstallationLink"].readIfPresent()
         return value
     }
 }
@@ -5854,54 +5799,14 @@ extension MigrationHubStrategyClientTypes.VcenterBasedRemoteInfo {
     }
 }
 
-extension MigrationHubStrategyClientTypes.ImportFileTaskInformation {
+extension MigrationHubStrategyClientTypes.VersionControlInfo {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.ImportFileTaskInformation {
+    static func read(from reader: SmithyJSON.Reader) throws -> MigrationHubStrategyClientTypes.VersionControlInfo {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = MigrationHubStrategyClientTypes.ImportFileTaskInformation()
-        value.id = try reader["id"].readIfPresent()
-        value.status = try reader["status"].readIfPresent()
-        value.startTime = try reader["startTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.inputS3Bucket = try reader["inputS3Bucket"].readIfPresent()
-        value.inputS3Key = try reader["inputS3Key"].readIfPresent()
-        value.statusReportS3Bucket = try reader["statusReportS3Bucket"].readIfPresent()
-        value.statusReportS3Key = try reader["statusReportS3Key"].readIfPresent()
-        value.completionTime = try reader["completionTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.numberOfRecordsSuccess = try reader["numberOfRecordsSuccess"].readIfPresent()
-        value.numberOfRecordsFailed = try reader["numberOfRecordsFailed"].readIfPresent()
-        value.importName = try reader["importName"].readIfPresent()
+        var value = MigrationHubStrategyClientTypes.VersionControlInfo()
+        value.versionControlType = try reader["versionControlType"].readIfPresent()
+        value.versionControlConfigurationTimeStamp = try reader["versionControlConfigurationTimeStamp"].readIfPresent()
         return value
-    }
-}
-
-extension MigrationHubStrategyClientTypes.Group {
-
-    static func write(value: MigrationHubStrategyClientTypes.Group?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["name"].write(value.name)
-        try writer["value"].write(value.value)
-    }
-}
-
-extension MigrationHubStrategyClientTypes.StrategyOption {
-
-    static func write(value: MigrationHubStrategyClientTypes.StrategyOption?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["isPreferred"].write(value.isPreferred)
-        try writer["strategy"].write(value.strategy)
-        try writer["targetDestination"].write(value.targetDestination)
-        try writer["toolName"].write(value.toolName)
-    }
-}
-
-extension MigrationHubStrategyClientTypes.SourceCode {
-
-    static func write(value: MigrationHubStrategyClientTypes.SourceCode?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["location"].write(value.location)
-        try writer["projectName"].write(value.projectName)
-        try writer["sourceVersion"].write(value.sourceVersion)
-        try writer["versionControl"].write(value.versionControl)
     }
 }
 

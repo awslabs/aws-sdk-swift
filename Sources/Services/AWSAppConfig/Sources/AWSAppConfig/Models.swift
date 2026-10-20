@@ -25,8 +25,8 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 import struct SmithyHTTPAPI.Header
 import struct SmithyHTTPAPI.Headers
@@ -49,6 +49,11 @@ public struct DeleteDeploymentStrategyOutput: Swift.Sendable {
 }
 
 public struct DeleteEnvironmentOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct DeleteExperimentDefinitionOutput: Swift.Sendable {
 
     public init() { }
 }
@@ -90,13 +95,7 @@ public struct ValidateConfigurationOutput: Swift.Sendable {
 
 extension AppConfigClientTypes {
 
-    /// A parameter to configure deletion protection. If enabled, deletion protection prevents a user from deleting a configuration profile or an environment if AppConfig has called either [GetLatestConfiguration](https://docs.aws.amazon.com/appconfig/2019-10-09/APIReference/API_appconfigdata_GetLatestConfiguration.html) or for the configuration profile or from the environment during the specified interval. This setting uses the following default values:
-    ///
-    /// * Deletion protection is disabled by default.
-    ///
-    /// * The default interval specified by ProtectionPeriodInMinutes is 60.
-    ///
-    /// * DeletionProtectionCheck skips configuration profiles and environments that were created in the past hour.
+    /// A parameter to configure deletion protection. Deletion protection prevents a user from deleting a configuration profile or an environment if AppConfig has called either [GetLatestConfiguration](https://docs.aws.amazon.com/appconfig/2019-10-09/APIReference/API_appconfigdata_GetLatestConfiguration.html) or for the configuration profile or from the environment during the specified interval. The default interval specified by ProtectionPeriodInMinutes is 60. DeletionProtectionCheck skips configuration profiles and environments that were created in the past hour.
     public struct DeletionProtectionSettings: Swift.Sendable {
         /// A parameter that indicates if deletion protection is enabled or not.
         public var enabled: Swift.Bool?
@@ -104,10 +103,9 @@ extension AppConfigClientTypes {
         public var protectionPeriodInMinutes: Swift.Int?
 
         public init(
-            enabled: Swift.Bool? = false,
+            enabled: Swift.Bool? = nil,
             protectionPeriodInMinutes: Swift.Int? = nil
-        )
-        {
+        ) {
             self.enabled = enabled
             self.protectionPeriodInMinutes = protectionPeriodInMinutes
         }
@@ -116,11 +114,28 @@ extension AppConfigClientTypes {
 
 extension AppConfigClientTypes {
 
-    /// An action defines the tasks that the extension performs during the AppConfig workflow. Each action includes an action point such as ON_CREATE_HOSTED_CONFIGURATION, PRE_DEPLOYMENT, or ON_DEPLOYMENT. Each action also includes a name, a URI to an Lambda function, and an Amazon Resource Name (ARN) for an Identity and Access Management assume role. You specify the name, URI, and ARN for each action point defined in the extension. You can specify the following actions for an extension:
+    /// The configuration settings for vended metrics in your AppConfig account.
+    public struct VendedMetricsSettings: Swift.Sendable {
+        /// Specifies whether vended metrics are enabled for the account.
+        public var enabled: Swift.Bool?
+
+        public init(
+            enabled: Swift.Bool? = nil
+        ) {
+            self.enabled = enabled
+        }
+    }
+}
+
+extension AppConfigClientTypes {
+
+    /// An action defines the tasks that the extension performs during the AppConfig workflow. Each action includes an action point, as shown in the following list:
     ///
     /// * PRE_CREATE_HOSTED_CONFIGURATION_VERSION
     ///
     /// * PRE_START_DEPLOYMENT
+    ///
+    /// * AT_DEPLOYMENT_TICK
     ///
     /// * ON_DEPLOYMENT_START
     ///
@@ -131,6 +146,9 @@ extension AppConfigClientTypes {
     /// * ON_DEPLOYMENT_COMPLETE
     ///
     /// * ON_DEPLOYMENT_ROLLED_BACK
+    ///
+    ///
+    /// Each action also includes a name, a URI to an Lambda function, and an Amazon Resource Name (ARN) for an Identity and Access Management assume role. You specify the name, URI, and ARN for each action point defined in the extension.
     public struct Action: Swift.Sendable {
         /// Information about the action.
         public var description: Swift.String?
@@ -146,8 +164,7 @@ extension AppConfigClientTypes {
             name: Swift.String? = nil,
             roleArn: Swift.String? = nil,
             uri: Swift.String? = nil
-        )
-        {
+        ) {
             self.description = description
             self.name = name
             self.roleArn = roleArn
@@ -183,8 +200,7 @@ extension AppConfigClientTypes {
             invocationId: Swift.String? = nil,
             roleArn: Swift.String? = nil,
             uri: Swift.String? = nil
-        )
-        {
+        ) {
             self.actionName = actionName
             self.errorCode = errorCode
             self.errorMessage = errorMessage
@@ -199,6 +215,7 @@ extension AppConfigClientTypes {
 extension AppConfigClientTypes {
 
     public enum ActionPoint: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case atDeploymentTick
         case onDeploymentBaking
         case onDeploymentComplete
         case onDeploymentRolledBack
@@ -210,6 +227,7 @@ extension AppConfigClientTypes {
 
         public static var allCases: [ActionPoint] {
             return [
+                .atDeploymentTick,
                 .onDeploymentBaking,
                 .onDeploymentComplete,
                 .onDeploymentRolledBack,
@@ -227,6 +245,7 @@ extension AppConfigClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .atDeploymentTick: return "AT_DEPLOYMENT_TICK"
             case .onDeploymentBaking: return "ON_DEPLOYMENT_BAKING"
             case .onDeploymentComplete: return "ON_DEPLOYMENT_COMPLETE"
             case .onDeploymentRolledBack: return "ON_DEPLOYMENT_ROLLED_BACK"
@@ -261,8 +280,7 @@ extension AppConfigClientTypes {
             reason: Swift.String? = nil,
             type: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.constraint = constraint
             self.location = location
             self.reason = reason
@@ -309,9 +327,9 @@ extension AppConfigClientTypes {
 }
 
 /// The input fails to satisfy the constraints specified by an Amazon Web Services service.
-public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// Detailed information about the input that failed to satisfy the constraints specified by a call.
         public internal(set) var details: AppConfigClientTypes.BadRequestDetails? = nil
         public internal(set) var message: Swift.String? = nil
@@ -323,16 +341,15 @@ public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         details: AppConfigClientTypes.BadRequestDetails? = nil,
         message: Swift.String? = nil,
         reason: AppConfigClientTypes.BadRequestReason? = nil
-    )
-    {
+    ) {
         self.properties.details = details
         self.properties.message = message
         self.properties.reason = reason
@@ -340,9 +357,9 @@ public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.
 }
 
 /// There was an internal failure in the AppConfig service.
-public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -351,22 +368,21 @@ public struct InternalServerException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
-/// The number of one more AppConfig resources exceeds the maximum allowed. Verify that your environment doesn't exceed the following service quotas: Applications: 100 max Deployment strategies: 20 max Configuration profiles: 100 max per application Environments: 20 max per application To resolve this issue, you can delete one or more resources and try again. Or, you can request a quota increase. For more information about quotas and to request an increase, see [Service quotas for AppConfig](https://docs.aws.amazon.com/general/latest/gr/appconfig.html#limits_appconfig) in the Amazon Web Services General Reference.
-public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+/// The number of one more AppConfig resources exceeds the maximum allowed. Verify that your environment doesn't exceed the following service quotas: Applications: 100 max To resolve this issue, you can delete one or more resources and try again. Or, you can request a quota increase. For more information about quotas and to request an increase, see [Service quotas for AppConfig](https://docs.aws.amazon.com/general/latest/gr/appconfig.html#limits_appconfig) in the Amazon Web Services General Reference.
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -375,14 +391,13 @@ public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -400,8 +415,7 @@ public struct CreateApplicationInput: Swift.Sendable {
         description: Swift.String? = nil,
         name: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.description = description
         self.name = name
         self.tags = tags
@@ -420,8 +434,7 @@ public struct CreateApplicationOutput: Swift.Sendable {
         description: Swift.String? = nil,
         id: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.description = description
         self.id = id
         self.name = name
@@ -429,9 +442,9 @@ public struct CreateApplicationOutput: Swift.Sendable {
 }
 
 /// The requested resource could not be found.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         public internal(set) var resourceName: Swift.String? = nil
     }
@@ -441,15 +454,14 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         resourceName: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.resourceName = resourceName
     }
@@ -498,8 +510,7 @@ extension AppConfigClientTypes {
         public init(
             content: Swift.String? = nil,
             type: AppConfigClientTypes.ValidatorType? = nil
-        )
-        {
+        ) {
             self.content = content
             self.type = type
         }
@@ -529,7 +540,7 @@ public struct CreateConfigurationProfileInput: Swift.Sendable {
     ///
     /// * For an Secrets Manager secret, specify the URI in the following format: secretsmanager://.
     ///
-    /// * For an Amazon S3 object, specify the URI in the following format: s3:/// . Here is an example: s3://my-bucket/my-app/us-east-1/my-config.json
+    /// * For an Amazon S3 object, specify the URI in the following format: s3:/// . Here is an example: s3://amzn-s3-demo-bucket/my-app/us-east-1/my-config.json
     ///
     /// * For an SSM document, specify either the document name in the format ssm-document:// or the Amazon Resource Name (ARN).
     /// This member is required.
@@ -537,7 +548,7 @@ public struct CreateConfigurationProfileInput: Swift.Sendable {
     /// A name for the configuration profile.
     /// This member is required.
     public var name: Swift.String?
-    /// The ARN of an IAM role with permission to access the configuration at the specified LocationUri. A retrieval role ARN is not required for configurations stored in the AppConfig hosted configuration store. It is required for all other sources that store your configuration.
+    /// The ARN of an IAM role with permission to access the configuration at the specified LocationUri. A retrieval role ARN is not required for configurations stored in CodePipeline or the AppConfig hosted configuration store. It is required for all other sources that store your configuration.
     public var retrievalRoleArn: Swift.String?
     /// Metadata to assign to the configuration profile. Tags help organize and categorize your AppConfig resources. Each tag consists of a key and an optional value, both of which you define.
     public var tags: [Swift.String: Swift.String]?
@@ -557,8 +568,7 @@ public struct CreateConfigurationProfileInput: Swift.Sendable {
         tags: [Swift.String: Swift.String]? = nil,
         type: Swift.String? = nil,
         validators: [AppConfigClientTypes.Validator]? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.description = description
         self.kmsKeyIdentifier = kmsKeyIdentifier
@@ -605,8 +615,7 @@ public struct CreateConfigurationProfileOutput: Swift.Sendable {
         retrievalRoleArn: Swift.String? = nil,
         type: Swift.String? = nil,
         validators: [AppConfigClientTypes.Validator]? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.description = description
         self.id = id
@@ -679,7 +688,7 @@ extension AppConfigClientTypes {
 }
 
 public struct CreateDeploymentStrategyInput: Swift.Sendable {
-    /// Total amount of time for a deployment to last.
+    /// Total amount of time for a deployment to last. AppConfig Agent supports deploying feature flag or free-form configuration data to specific segments or individual users during a gradual rollout. Entity-based gradual deployments ensure that once a user or segment receives a configuration version, they continue to receive that same version throughout the deployment period, regardless of which compute resource serves their requests. For more information, see [Using AppConfig Agent for user-based or entity-based gradual deployments](https://docs.aws.amazon.com/appconfig/latest/userguide/appconfig-agent-how-to-use.html#appconfig-entity-based-gradual-deployments)
     /// This member is required.
     public var deploymentDurationInMinutes: Swift.Int?
     /// A description of the deployment strategy.
@@ -703,7 +712,7 @@ public struct CreateDeploymentStrategyInput: Swift.Sendable {
     public var tags: [Swift.String: Swift.String]?
 
     public init(
-        deploymentDurationInMinutes: Swift.Int? = 0,
+        deploymentDurationInMinutes: Swift.Int? = nil,
         description: Swift.String? = nil,
         finalBakeTimeInMinutes: Swift.Int? = 0,
         growthFactor: Swift.Float? = nil,
@@ -711,8 +720,7 @@ public struct CreateDeploymentStrategyInput: Swift.Sendable {
         name: Swift.String? = nil,
         replicateTo: AppConfigClientTypes.ReplicateTo? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.deploymentDurationInMinutes = deploymentDurationInMinutes
         self.description = description
         self.finalBakeTimeInMinutes = finalBakeTimeInMinutes
@@ -751,8 +759,7 @@ public struct CreateDeploymentStrategyOutput: Swift.Sendable {
         id: Swift.String? = nil,
         name: Swift.String? = nil,
         replicateTo: AppConfigClientTypes.ReplicateTo? = nil
-    )
-    {
+    ) {
         self.deploymentDurationInMinutes = deploymentDurationInMinutes
         self.description = description
         self.finalBakeTimeInMinutes = finalBakeTimeInMinutes
@@ -777,8 +784,7 @@ extension AppConfigClientTypes {
         public init(
             alarmArn: Swift.String? = nil,
             alarmRoleArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.alarmArn = alarmArn
             self.alarmRoleArn = alarmRoleArn
         }
@@ -805,8 +811,7 @@ public struct CreateEnvironmentInput: Swift.Sendable {
         monitors: [AppConfigClientTypes.Monitor]? = nil,
         name: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.description = description
         self.monitors = monitors
@@ -874,8 +879,7 @@ public struct CreateEnvironmentOutput: Swift.Sendable {
         monitors: [AppConfigClientTypes.Monitor]? = nil,
         name: Swift.String? = nil,
         state: AppConfigClientTypes.EnvironmentState? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.description = description
         self.id = id
@@ -886,9 +890,9 @@ public struct CreateEnvironmentOutput: Swift.Sendable {
 }
 
 /// The request could not be processed because of conflict in the current state of the resource.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -897,15 +901,273 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
+    }
+}
+
+extension AppConfigClientTypes {
+
+    /// A value for a feature flag attribute. Only one of the members can be set.
+    public enum AttributeValue: Swift.Sendable {
+        /// A string value for the attribute.
+        case stringvalue(Swift.String)
+        /// A numeric value for the attribute.
+        case numbervalue(Swift.Double)
+        /// A Boolean value for the attribute.
+        case booleanvalue(Swift.Bool)
+        /// An array of string values for the attribute.
+        case stringarray([Swift.String])
+        /// An array of numeric values for the attribute.
+        case numberarray([Swift.Double])
+        case sdkUnknown(Swift.String)
+    }
+}
+
+extension AppConfigClientTypes {
+
+    /// The feature flag value configuration for a treatment, including the enabled state and attribute values.
+    public struct FlagValue: Swift.Sendable {
+        /// The attribute values associated with this flag value.
+        public var attributeValues: [Swift.String: AppConfigClientTypes.AttributeValue]?
+        /// Specifies whether the feature flag is enabled for this treatment.
+        /// This member is required.
+        public var enabled: Swift.Bool
+
+        public init(
+            attributeValues: [Swift.String: AppConfigClientTypes.AttributeValue]? = nil,
+            enabled: Swift.Bool = false
+        ) {
+            self.attributeValues = attributeValues
+            self.enabled = enabled
+        }
+    }
+}
+
+extension AppConfigClientTypes {
+
+    /// Input structure for defining a treatment when creating or updating an experiment definition.
+    public struct TreatmentInput: Swift.Sendable {
+        /// A description of the treatment.
+        public var description: Swift.String?
+        /// The feature flag value to serve to users assigned to this treatment.
+        /// This member is required.
+        public var flagValue: AppConfigClientTypes.FlagValue?
+        /// The traffic allocation weight for this treatment.
+        /// This member is required.
+        public var weight: Swift.Float
+
+        public init(
+            description: Swift.String? = nil,
+            flagValue: AppConfigClientTypes.FlagValue? = nil,
+            weight: Swift.Float = 0.0
+        ) {
+            self.description = description
+            self.flagValue = flagValue
+            self.weight = weight
+        }
+    }
+}
+
+public struct CreateExperimentDefinitionInput: Swift.Sendable {
+    /// The application ID or name.
+    /// This member is required.
+    public var applicationIdentifier: Swift.String?
+    /// A description of the intended audience for the experiment.
+    public var audienceDescription: Swift.String?
+    /// A rule that defines which users are eligible to be assigned to treatments during the experiment.
+    /// This member is required.
+    public var audienceRule: Swift.String?
+    /// The configuration profile ID or name that stores the feature flag.
+    /// This member is required.
+    public var configurationProfileIdentifier: Swift.String?
+    /// The control treatment that represents the baseline experience for comparison.
+    /// This member is required.
+    public var control: AppConfigClientTypes.TreatmentInput?
+    /// The environment ID or name where the experiment will run.
+    /// This member is required.
+    public var environmentIdentifier: Swift.String?
+    /// The key of the existing feature flag to use with the experiment.
+    /// This member is required.
+    public var flagKey: Swift.String?
+    /// A description of the goal or hypothesis the experiment is designed to validate.
+    public var hypothesis: Swift.String?
+    /// Information about the conditions under which you would launch the winning treatment.
+    public var launchCriteria: Swift.String?
+    /// A name for the experiment definition.
+    /// This member is required.
+    public var name: Swift.String?
+    /// The tags to assign to the experiment definition. Tags help organize and categorize your AppConfig resources.
+    public var tags: [Swift.String: Swift.String]?
+    /// A list of treatments to evaluate during the experiment. Each treatment defines a distinct variation compared to the control.
+    /// This member is required.
+    public var treatments: [AppConfigClientTypes.TreatmentInput]?
+
+    public init(
+        applicationIdentifier: Swift.String? = nil,
+        audienceDescription: Swift.String? = nil,
+        audienceRule: Swift.String? = nil,
+        configurationProfileIdentifier: Swift.String? = nil,
+        control: AppConfigClientTypes.TreatmentInput? = nil,
+        environmentIdentifier: Swift.String? = nil,
+        flagKey: Swift.String? = nil,
+        hypothesis: Swift.String? = nil,
+        launchCriteria: Swift.String? = nil,
+        name: Swift.String? = nil,
+        tags: [Swift.String: Swift.String]? = nil,
+        treatments: [AppConfigClientTypes.TreatmentInput]? = nil
+    ) {
+        self.applicationIdentifier = applicationIdentifier
+        self.audienceDescription = audienceDescription
+        self.audienceRule = audienceRule
+        self.configurationProfileIdentifier = configurationProfileIdentifier
+        self.control = control
+        self.environmentIdentifier = environmentIdentifier
+        self.flagKey = flagKey
+        self.hypothesis = hypothesis
+        self.launchCriteria = launchCriteria
+        self.name = name
+        self.tags = tags
+        self.treatments = treatments
+    }
+}
+
+extension AppConfigClientTypes {
+
+    /// Describes a treatment in an experiment, including its traffic allocation weight and feature flag value.
+    public struct Treatment: Swift.Sendable {
+        /// A description of the treatment.
+        public var description: Swift.String?
+        /// The feature flag value served to users assigned to this treatment.
+        /// This member is required.
+        public var flagValue: AppConfigClientTypes.FlagValue?
+        /// The unique key that identifies this treatment.
+        public var key: Swift.String?
+        /// The traffic allocation weight for this treatment.
+        /// This member is required.
+        public var weight: Swift.Float
+
+        public init(
+            description: Swift.String? = nil,
+            flagValue: AppConfigClientTypes.FlagValue? = nil,
+            key: Swift.String? = nil,
+            weight: Swift.Float = 0.0
+        ) {
+            self.description = description
+            self.flagValue = flagValue
+            self.key = key
+            self.weight = weight
+        }
+    }
+}
+
+extension AppConfigClientTypes {
+
+    public enum ExperimentDefinitionStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case active
+        case archived
+        case idle
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ExperimentDefinitionStatus] {
+            return [
+                .active,
+                .archived,
+                .idle
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "ACTIVE"
+            case .archived: return "ARCHIVED"
+            case .idle: return "IDLE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+/// Describes an experiment definition, including the target audience, feature flag, treatments, and current status.
+public struct CreateExperimentDefinitionOutput: Swift.Sendable {
+    /// The application ID.
+    public var applicationId: Swift.String?
+    /// A description of the intended audience for the experiment.
+    public var audienceDescription: Swift.String?
+    /// The rule that defines which users are eligible to be assigned to treatments.
+    public var audienceRule: Swift.String?
+    /// The configuration profile ID associated with the experiment.
+    public var configurationProfileId: Swift.String?
+    /// The control treatment used as the baseline for comparison.
+    public var control: AppConfigClientTypes.Treatment?
+    /// The date and time the experiment definition was created, in ISO 8601 format.
+    public var createdAt: Foundation.Date?
+    /// The environment ID where the experiment runs.
+    public var environmentId: Swift.String?
+    /// The key of the feature flag used by the experiment.
+    public var flagKey: Swift.String?
+    /// The hypothesis that the experiment is designed to validate.
+    public var hypothesis: Swift.String?
+    /// The experiment definition ID.
+    public var id: Swift.String?
+    /// The Amazon Resource Name (ARN) of the KMS key used to encrypt experiment data.
+    public var kmsKeyIdentifier: Swift.String?
+    /// The conditions under which the winning treatment should be launched.
+    public var launchCriteria: Swift.String?
+    /// The name of the experiment definition.
+    public var name: Swift.String?
+    /// The current status of the experiment definition. Valid values: ACTIVE, IDLE, ARCHIVED.
+    public var status: AppConfigClientTypes.ExperimentDefinitionStatus?
+    /// The list of treatments defined for the experiment.
+    public var treatments: [AppConfigClientTypes.Treatment]?
+    /// The date and time the experiment definition was last updated, in ISO 8601 format.
+    public var updatedAt: Foundation.Date?
+
+    public init(
+        applicationId: Swift.String? = nil,
+        audienceDescription: Swift.String? = nil,
+        audienceRule: Swift.String? = nil,
+        configurationProfileId: Swift.String? = nil,
+        control: AppConfigClientTypes.Treatment? = nil,
+        createdAt: Foundation.Date? = nil,
+        environmentId: Swift.String? = nil,
+        flagKey: Swift.String? = nil,
+        hypothesis: Swift.String? = nil,
+        id: Swift.String? = nil,
+        kmsKeyIdentifier: Swift.String? = nil,
+        launchCriteria: Swift.String? = nil,
+        name: Swift.String? = nil,
+        status: AppConfigClientTypes.ExperimentDefinitionStatus? = nil,
+        treatments: [AppConfigClientTypes.Treatment]? = nil,
+        updatedAt: Foundation.Date? = nil
+    ) {
+        self.applicationId = applicationId
+        self.audienceDescription = audienceDescription
+        self.audienceRule = audienceRule
+        self.configurationProfileId = configurationProfileId
+        self.control = control
+        self.createdAt = createdAt
+        self.environmentId = environmentId
+        self.flagKey = flagKey
+        self.hypothesis = hypothesis
+        self.id = id
+        self.kmsKeyIdentifier = kmsKeyIdentifier
+        self.launchCriteria = launchCriteria
+        self.name = name
+        self.status = status
+        self.treatments = treatments
+        self.updatedAt = updatedAt
     }
 }
 
@@ -924,8 +1186,7 @@ extension AppConfigClientTypes {
             description: Swift.String? = nil,
             `dynamic`: Swift.Bool = false,
             `required`: Swift.Bool = false
-        )
-        {
+        ) {
             self.description = description
             self.`dynamic` = `dynamic`
             self.`required` = `required`
@@ -952,12 +1213,11 @@ public struct CreateExtensionInput: Swift.Sendable {
     public init(
         actions: [Swift.String: [AppConfigClientTypes.Action]]? = nil,
         description: Swift.String? = nil,
-        latestVersionNumber: Swift.Int? = 0,
+        latestVersionNumber: Swift.Int? = nil,
         name: Swift.String? = nil,
         parameters: [Swift.String: AppConfigClientTypes.Parameter]? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.actions = actions
         self.description = description
         self.latestVersionNumber = latestVersionNumber
@@ -991,8 +1251,7 @@ public struct CreateExtensionOutput: Swift.Sendable {
         name: Swift.String? = nil,
         parameters: [Swift.String: AppConfigClientTypes.Parameter]? = nil,
         versionNumber: Swift.Int = 0
-    )
-    {
+    ) {
         self.actions = actions
         self.arn = arn
         self.description = description
@@ -1019,12 +1278,11 @@ public struct CreateExtensionAssociationInput: Swift.Sendable {
 
     public init(
         extensionIdentifier: Swift.String? = nil,
-        extensionVersionNumber: Swift.Int? = 0,
+        extensionVersionNumber: Swift.Int? = nil,
         parameters: [Swift.String: Swift.String]? = nil,
         resourceIdentifier: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.extensionIdentifier = extensionIdentifier
         self.extensionVersionNumber = extensionVersionNumber
         self.parameters = parameters
@@ -1054,8 +1312,7 @@ public struct CreateExtensionAssociationOutput: Swift.Sendable {
         id: Swift.String? = nil,
         parameters: [Swift.String: Swift.String]? = nil,
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.extensionArn = extensionArn
         self.extensionVersionNumber = extensionVersionNumber
@@ -1092,9 +1349,9 @@ extension AppConfigClientTypes {
 }
 
 /// The configuration size is too large.
-public struct PayloadTooLargeException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct PayloadTooLargeException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var limit: Swift.Float = 0.0
         public internal(set) var measure: AppConfigClientTypes.BytesMeasure? = nil
         public internal(set) var message: Swift.String? = nil
@@ -1106,17 +1363,16 @@ public struct PayloadTooLargeException: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         limit: Swift.Float = 0.0,
         measure: AppConfigClientTypes.BytesMeasure? = nil,
         message: Swift.String? = nil,
         size: Swift.Float = 0.0
-    )
-    {
+    ) {
         self.properties.limit = limit
         self.properties.measure = measure
         self.properties.message = message
@@ -1137,7 +1393,7 @@ public struct CreateHostedConfigurationVersionInput: Swift.Sendable {
     /// A standard MIME type describing the format of the configuration content. For more information, see [Content-Type](https://www.w3.org/Protocols/rfc2616/rfc2616-sec14.html#sec14.17).
     /// This member is required.
     public var contentType: Swift.String?
-    /// A description of the configuration.
+    /// A description of the configuration. Due to HTTP limitations, this field only supports ASCII characters.
     public var description: Swift.String?
     /// An optional locking token used to prevent race conditions from overwriting configuration updates when creating a new version. To ensure your data is not overwritten when creating multiple hosted configuration versions in rapid succession, specify the version number of the latest hosted configuration version.
     public var latestVersionNumber: Swift.Int?
@@ -1150,10 +1406,9 @@ public struct CreateHostedConfigurationVersionInput: Swift.Sendable {
         content: Foundation.Data? = nil,
         contentType: Swift.String? = nil,
         description: Swift.String? = nil,
-        latestVersionNumber: Swift.Int? = 0,
+        latestVersionNumber: Swift.Int? = nil,
         versionLabel: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.configurationProfileId = configurationProfileId
         self.content = content
@@ -1196,8 +1451,7 @@ public struct CreateHostedConfigurationVersionOutput: Swift.Sendable {
         kmsKeyArn: Swift.String? = nil,
         versionLabel: Swift.String? = nil,
         versionNumber: Swift.Int = 0
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.configurationProfileId = configurationProfileId
         self.content = content
@@ -1221,8 +1475,7 @@ public struct DeleteApplicationInput: Swift.Sendable {
 
     public init(
         applicationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
     }
 }
@@ -1266,7 +1519,7 @@ public struct DeleteConfigurationProfileInput: Swift.Sendable {
     /// The ID of the configuration profile you want to delete.
     /// This member is required.
     public var configurationProfileId: Swift.String?
-    /// A parameter to configure deletion protection. If enabled, deletion protection prevents a user from deleting a configuration profile if your application has called either [GetLatestConfiguration](https://docs.aws.amazon.com/appconfig/2019-10-09/APIReference/API_appconfigdata_GetLatestConfiguration.html) or for the configuration profile during the specified interval. This parameter supports the following values:
+    /// A parameter to configure deletion protection. Deletion protection prevents a user from deleting a configuration profile if your application has called either [GetLatestConfiguration](https://docs.aws.amazon.com/appconfig/2019-10-09/APIReference/API_appconfigdata_GetLatestConfiguration.html) or for the configuration profile during the specified interval. This parameter supports the following values:
     ///
     /// * BYPASS: Instructs AppConfig to bypass the deletion protection check and delete a configuration profile even if deletion protection would have otherwise prevented it.
     ///
@@ -1279,8 +1532,7 @@ public struct DeleteConfigurationProfileInput: Swift.Sendable {
         applicationId: Swift.String? = nil,
         configurationProfileId: Swift.String? = nil,
         deletionProtectionCheck: AppConfigClientTypes.DeletionProtectionCheck? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.configurationProfileId = configurationProfileId
         self.deletionProtectionCheck = deletionProtectionCheck
@@ -1294,8 +1546,7 @@ public struct DeleteDeploymentStrategyInput: Swift.Sendable {
 
     public init(
         deploymentStrategyId: Swift.String? = nil
-    )
-    {
+    ) {
         self.deploymentStrategyId = deploymentStrategyId
     }
 }
@@ -1304,7 +1555,7 @@ public struct DeleteEnvironmentInput: Swift.Sendable {
     /// The application ID that includes the environment that you want to delete.
     /// This member is required.
     public var applicationId: Swift.String?
-    /// A parameter to configure deletion protection. If enabled, deletion protection prevents a user from deleting an environment if your application called either [GetLatestConfiguration](https://docs.aws.amazon.com/appconfig/2019-10-09/APIReference/API_appconfigdata_GetLatestConfiguration.html) or in the environment during the specified interval. This parameter supports the following values:
+    /// A parameter to configure deletion protection. Deletion protection prevents a user from deleting an environment if your application called either [GetLatestConfiguration](https://docs.aws.amazon.com/appconfig/2019-10-09/APIReference/API_appconfigdata_GetLatestConfiguration.html) or in the environment during the specified interval. This parameter supports the following values:
     ///
     /// * BYPASS: Instructs AppConfig to bypass the deletion protection check and delete a configuration profile even if deletion protection would have otherwise prevented it.
     ///
@@ -1320,11 +1571,60 @@ public struct DeleteEnvironmentInput: Swift.Sendable {
         applicationId: Swift.String? = nil,
         deletionProtectionCheck: AppConfigClientTypes.DeletionProtectionCheck? = nil,
         environmentId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.deletionProtectionCheck = deletionProtectionCheck
         self.environmentId = environmentId
+    }
+}
+
+extension AppConfigClientTypes {
+
+    public enum DeleteType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case archive
+        case destroy
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DeleteType] {
+            return [
+                .archive,
+                .destroy
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .archive: return "ARCHIVE"
+            case .destroy: return "DESTROY"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+public struct DeleteExperimentDefinitionInput: Swift.Sendable {
+    /// The application ID or name.
+    /// This member is required.
+    public var applicationIdentifier: Swift.String?
+    /// The type of deletion to perform. Valid values include archive (hide but preserve) and permanent (delete permanently).
+    public var deleteType: AppConfigClientTypes.DeleteType?
+    /// The experiment definition ID or name.
+    /// This member is required.
+    public var experimentDefinitionIdentifier: Swift.String?
+
+    public init(
+        applicationIdentifier: Swift.String? = nil,
+        deleteType: AppConfigClientTypes.DeleteType? = nil,
+        experimentDefinitionIdentifier: Swift.String? = nil
+    ) {
+        self.applicationIdentifier = applicationIdentifier
+        self.deleteType = deleteType
+        self.experimentDefinitionIdentifier = experimentDefinitionIdentifier
     }
 }
 
@@ -1337,9 +1637,8 @@ public struct DeleteExtensionInput: Swift.Sendable {
 
     public init(
         extensionIdentifier: Swift.String? = nil,
-        versionNumber: Swift.Int? = 0
-    )
-    {
+        versionNumber: Swift.Int? = nil
+    ) {
         self.extensionIdentifier = extensionIdentifier
         self.versionNumber = versionNumber
     }
@@ -1352,8 +1651,7 @@ public struct DeleteExtensionAssociationInput: Swift.Sendable {
 
     public init(
         extensionAssociationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.extensionAssociationId = extensionAssociationId
     }
 }
@@ -1372,9 +1670,8 @@ public struct DeleteHostedConfigurationVersionInput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         configurationProfileId: Swift.String? = nil,
-        versionNumber: Swift.Int? = 0
-    )
-    {
+        versionNumber: Swift.Int? = nil
+    ) {
         self.applicationId = applicationId
         self.configurationProfileId = configurationProfileId
         self.versionNumber = versionNumber
@@ -1382,14 +1679,17 @@ public struct DeleteHostedConfigurationVersionInput: Swift.Sendable {
 }
 
 public struct GetAccountSettingsOutput: Swift.Sendable {
-    /// A parameter to configure deletion protection. If enabled, deletion protection prevents a user from deleting a configuration profile or an environment if AppConfig has called either [GetLatestConfiguration](https://docs.aws.amazon.com/appconfig/2019-10-09/APIReference/API_appconfigdata_GetLatestConfiguration.html) or for the configuration profile or from the environment during the specified interval. Deletion protection is disabled by default. The default interval for ProtectionPeriodInMinutes is 60.
+    /// A parameter to configure deletion protection. Deletion protection prevents a user from deleting a configuration profile or an environment if AppConfig has called either [GetLatestConfiguration](https://docs.aws.amazon.com/appconfig/2019-10-09/APIReference/API_appconfigdata_GetLatestConfiguration.html) or for the configuration profile or from the environment during the specified interval. The default interval for ProtectionPeriodInMinutes is 60.
     public var deletionProtection: AppConfigClientTypes.DeletionProtectionSettings?
+    /// The configuration for vended metrics in the account.
+    public var vendedMetrics: AppConfigClientTypes.VendedMetricsSettings?
 
     public init(
-        deletionProtection: AppConfigClientTypes.DeletionProtectionSettings? = nil
-    )
-    {
+        deletionProtection: AppConfigClientTypes.DeletionProtectionSettings? = nil,
+        vendedMetrics: AppConfigClientTypes.VendedMetricsSettings? = nil
+    ) {
         self.deletionProtection = deletionProtection
+        self.vendedMetrics = vendedMetrics
     }
 }
 
@@ -1400,8 +1700,7 @@ public struct GetApplicationInput: Swift.Sendable {
 
     public init(
         applicationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
     }
 }
@@ -1418,8 +1717,7 @@ public struct GetApplicationOutput: Swift.Sendable {
         description: Swift.String? = nil,
         id: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.description = description
         self.id = id
         self.name = name
@@ -1448,8 +1746,7 @@ public struct GetConfigurationInput: Swift.Sendable {
         clientId: Swift.String? = nil,
         configuration: Swift.String? = nil,
         environment: Swift.String? = nil
-    )
-    {
+    ) {
         self.application = application
         self.clientConfigurationVersion = clientConfigurationVersion
         self.clientId = clientId
@@ -1470,8 +1767,7 @@ public struct GetConfigurationOutput: Swift.Sendable {
         configurationVersion: Swift.String? = nil,
         content: Foundation.Data? = nil,
         contentType: Swift.String? = nil
-    )
-    {
+    ) {
         self.configurationVersion = configurationVersion
         self.content = content
         self.contentType = contentType
@@ -1494,8 +1790,7 @@ public struct GetConfigurationProfileInput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         configurationProfileId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.configurationProfileId = configurationProfileId
     }
@@ -1535,8 +1830,7 @@ public struct GetConfigurationProfileOutput: Swift.Sendable {
         retrievalRoleArn: Swift.String? = nil,
         type: Swift.String? = nil,
         validators: [AppConfigClientTypes.Validator]? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.description = description
         self.id = id
@@ -1563,10 +1857,9 @@ public struct GetDeploymentInput: Swift.Sendable {
 
     public init(
         applicationId: Swift.String? = nil,
-        deploymentNumber: Swift.Int? = 0,
+        deploymentNumber: Swift.Int? = nil,
         environmentId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.deploymentNumber = deploymentNumber
         self.environmentId = environmentId
@@ -1591,8 +1884,7 @@ extension AppConfigClientTypes {
             extensionId: Swift.String? = nil,
             parameters: [Swift.String: Swift.String]? = nil,
             versionNumber: Swift.Int = 0
-        )
-        {
+        ) {
             self.extensionAssociationId = extensionAssociationId
             self.extensionId = extensionId
             self.parameters = parameters
@@ -1707,8 +1999,7 @@ extension AppConfigClientTypes {
             eventType: AppConfigClientTypes.DeploymentEventType? = nil,
             occurredAt: Foundation.Date? = nil,
             triggeredBy: AppConfigClientTypes.TriggeredBy? = nil
-        )
-        {
+        ) {
             self.actionInvocations = actionInvocations
             self.description = description
             self.eventType = eventType
@@ -1831,8 +2122,7 @@ public struct GetDeploymentOutput: Swift.Sendable {
         startedAt: Foundation.Date? = nil,
         state: AppConfigClientTypes.DeploymentState? = nil,
         versionLabel: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.appliedExtensions = appliedExtensions
         self.completedAt = completedAt
@@ -1865,8 +2155,7 @@ public struct GetDeploymentStrategyInput: Swift.Sendable {
 
     public init(
         deploymentStrategyId: Swift.String? = nil
-    )
-    {
+    ) {
         self.deploymentStrategyId = deploymentStrategyId
     }
 }
@@ -1898,8 +2187,7 @@ public struct GetDeploymentStrategyOutput: Swift.Sendable {
         id: Swift.String? = nil,
         name: Swift.String? = nil,
         replicateTo: AppConfigClientTypes.ReplicateTo? = nil
-    )
-    {
+    ) {
         self.deploymentDurationInMinutes = deploymentDurationInMinutes
         self.description = description
         self.finalBakeTimeInMinutes = finalBakeTimeInMinutes
@@ -1922,8 +2210,7 @@ public struct GetEnvironmentInput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         environmentId: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.environmentId = environmentId
     }
@@ -1950,14 +2237,301 @@ public struct GetEnvironmentOutput: Swift.Sendable {
         monitors: [AppConfigClientTypes.Monitor]? = nil,
         name: Swift.String? = nil,
         state: AppConfigClientTypes.EnvironmentState? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.description = description
         self.id = id
         self.monitors = monitors
         self.name = name
         self.state = state
+    }
+}
+
+public struct GetExperimentDefinitionInput: Swift.Sendable {
+    /// The application ID or name.
+    /// This member is required.
+    public var applicationIdentifier: Swift.String?
+    /// The experiment definition ID or name.
+    /// This member is required.
+    public var experimentDefinitionIdentifier: Swift.String?
+
+    public init(
+        applicationIdentifier: Swift.String? = nil,
+        experimentDefinitionIdentifier: Swift.String? = nil
+    ) {
+        self.applicationIdentifier = applicationIdentifier
+        self.experimentDefinitionIdentifier = experimentDefinitionIdentifier
+    }
+}
+
+/// Describes an experiment definition, including the target audience, feature flag, treatments, and current status.
+public struct GetExperimentDefinitionOutput: Swift.Sendable {
+    /// The application ID.
+    public var applicationId: Swift.String?
+    /// A description of the intended audience for the experiment.
+    public var audienceDescription: Swift.String?
+    /// The rule that defines which users are eligible to be assigned to treatments.
+    public var audienceRule: Swift.String?
+    /// The configuration profile ID associated with the experiment.
+    public var configurationProfileId: Swift.String?
+    /// The control treatment used as the baseline for comparison.
+    public var control: AppConfigClientTypes.Treatment?
+    /// The date and time the experiment definition was created, in ISO 8601 format.
+    public var createdAt: Foundation.Date?
+    /// The environment ID where the experiment runs.
+    public var environmentId: Swift.String?
+    /// The key of the feature flag used by the experiment.
+    public var flagKey: Swift.String?
+    /// The hypothesis that the experiment is designed to validate.
+    public var hypothesis: Swift.String?
+    /// The experiment definition ID.
+    public var id: Swift.String?
+    /// The Amazon Resource Name (ARN) of the KMS key used to encrypt experiment data.
+    public var kmsKeyIdentifier: Swift.String?
+    /// The conditions under which the winning treatment should be launched.
+    public var launchCriteria: Swift.String?
+    /// The name of the experiment definition.
+    public var name: Swift.String?
+    /// The current status of the experiment definition. Valid values: ACTIVE, IDLE, ARCHIVED.
+    public var status: AppConfigClientTypes.ExperimentDefinitionStatus?
+    /// The list of treatments defined for the experiment.
+    public var treatments: [AppConfigClientTypes.Treatment]?
+    /// The date and time the experiment definition was last updated, in ISO 8601 format.
+    public var updatedAt: Foundation.Date?
+
+    public init(
+        applicationId: Swift.String? = nil,
+        audienceDescription: Swift.String? = nil,
+        audienceRule: Swift.String? = nil,
+        configurationProfileId: Swift.String? = nil,
+        control: AppConfigClientTypes.Treatment? = nil,
+        createdAt: Foundation.Date? = nil,
+        environmentId: Swift.String? = nil,
+        flagKey: Swift.String? = nil,
+        hypothesis: Swift.String? = nil,
+        id: Swift.String? = nil,
+        kmsKeyIdentifier: Swift.String? = nil,
+        launchCriteria: Swift.String? = nil,
+        name: Swift.String? = nil,
+        status: AppConfigClientTypes.ExperimentDefinitionStatus? = nil,
+        treatments: [AppConfigClientTypes.Treatment]? = nil,
+        updatedAt: Foundation.Date? = nil
+    ) {
+        self.applicationId = applicationId
+        self.audienceDescription = audienceDescription
+        self.audienceRule = audienceRule
+        self.configurationProfileId = configurationProfileId
+        self.control = control
+        self.createdAt = createdAt
+        self.environmentId = environmentId
+        self.flagKey = flagKey
+        self.hypothesis = hypothesis
+        self.id = id
+        self.kmsKeyIdentifier = kmsKeyIdentifier
+        self.launchCriteria = launchCriteria
+        self.name = name
+        self.status = status
+        self.treatments = treatments
+        self.updatedAt = updatedAt
+    }
+}
+
+public struct GetExperimentRunInput: Swift.Sendable {
+    /// The application ID or name.
+    /// This member is required.
+    public var applicationIdentifier: Swift.String?
+    /// The experiment definition ID or name.
+    /// This member is required.
+    public var experimentDefinitionIdentifier: Swift.String?
+    /// The run number to retrieve.
+    /// This member is required.
+    public var run: Swift.Int?
+
+    public init(
+        applicationIdentifier: Swift.String? = nil,
+        experimentDefinitionIdentifier: Swift.String? = nil,
+        run: Swift.Int? = nil
+    ) {
+        self.applicationIdentifier = applicationIdentifier
+        self.experimentDefinitionIdentifier = experimentDefinitionIdentifier
+        self.run = run
+    }
+}
+
+extension AppConfigClientTypes {
+
+    /// A snapshot of the experiment definition captured at the time an experiment run was started. This preserves the configuration that was active during the run.
+    public struct ExperimentDefinitionSnapshot: Swift.Sendable {
+        /// The application ID at the time the run was started.
+        public var applicationId: Swift.String?
+        /// The audience description at the time the run was started.
+        public var audienceDescription: Swift.String?
+        /// The audience rule at the time the run was started.
+        public var audienceRule: Swift.String?
+        /// The configuration profile ID at the time the run was started.
+        public var configurationProfileId: Swift.String?
+        /// The control treatment at the time the run was started.
+        public var control: AppConfigClientTypes.Treatment?
+        /// The environment ID at the time the run was started.
+        public var environmentId: Swift.String?
+        /// The feature flag key at the time the run was started.
+        public var flagKey: Swift.String?
+        /// The hypothesis at the time the run was started.
+        public var hypothesis: Swift.String?
+        /// The experiment definition ID.
+        public var id: Swift.String?
+        /// The launch criteria at the time the run was started.
+        public var launchCriteria: Swift.String?
+        /// The name of the experiment definition at the time the run was started.
+        public var name: Swift.String?
+        /// The treatments at the time the run was started.
+        public var treatments: [AppConfigClientTypes.Treatment]?
+
+        public init(
+            applicationId: Swift.String? = nil,
+            audienceDescription: Swift.String? = nil,
+            audienceRule: Swift.String? = nil,
+            configurationProfileId: Swift.String? = nil,
+            control: AppConfigClientTypes.Treatment? = nil,
+            environmentId: Swift.String? = nil,
+            flagKey: Swift.String? = nil,
+            hypothesis: Swift.String? = nil,
+            id: Swift.String? = nil,
+            launchCriteria: Swift.String? = nil,
+            name: Swift.String? = nil,
+            treatments: [AppConfigClientTypes.Treatment]? = nil
+        ) {
+            self.applicationId = applicationId
+            self.audienceDescription = audienceDescription
+            self.audienceRule = audienceRule
+            self.configurationProfileId = configurationProfileId
+            self.control = control
+            self.environmentId = environmentId
+            self.flagKey = flagKey
+            self.hypothesis = hypothesis
+            self.id = id
+            self.launchCriteria = launchCriteria
+            self.name = name
+            self.treatments = treatments
+        }
+    }
+}
+
+extension AppConfigClientTypes {
+
+    /// The result of an experiment run, including the executive summary and launch decision rationale.
+    public struct ExperimentRunResult: Swift.Sendable {
+        /// A summary of the experiment outcome and key findings.
+        public var executiveSummary: Swift.String?
+        /// Evidence against launching the treatment.
+        public var reasonsNotToLaunch: Swift.String?
+        /// Evidence in favor of launching the winning treatment.
+        public var reasonsToLaunch: Swift.String?
+
+        public init(
+            executiveSummary: Swift.String? = nil,
+            reasonsNotToLaunch: Swift.String? = nil,
+            reasonsToLaunch: Swift.String? = nil
+        ) {
+            self.executiveSummary = executiveSummary
+            self.reasonsNotToLaunch = reasonsNotToLaunch
+            self.reasonsToLaunch = reasonsToLaunch
+        }
+    }
+}
+
+extension AppConfigClientTypes {
+
+    public enum ExperimentRunStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case done
+        case running
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ExperimentRunStatus] {
+            return [
+                .done,
+                .running
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .done: return "DONE"
+            case .running: return "RUNNING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension AppConfigClientTypes {
+
+    /// Treatment assignment overrides that assign specific entity IDs to treatments, bypassing random assignment.
+    public enum TreatmentOverrides: Swift.Sendable {
+        /// A map of entity IDs to treatment keys. Each entry assigns the specified entity to the specified treatment, bypassing random assignment.
+        case inline([Swift.String: Swift.String])
+        case sdkUnknown(Swift.String)
+    }
+}
+
+/// Describes an experiment run, including its status, exposure settings, and treatment overrides.
+public struct GetExperimentRunOutput: Swift.Sendable {
+    /// The application ID.
+    public var applicationId: Swift.String?
+    /// A description of the experiment run.
+    public var description: Swift.String?
+    /// The date and time the experiment run ended, in ISO 8601 format.
+    public var endedAt: Foundation.Date?
+    /// The experiment definition ID.
+    public var experimentDefinitionId: Swift.String?
+    /// A snapshot of the experiment definition at the time the run was started.
+    public var experimentDefinitionSnapshot: AppConfigClientTypes.ExperimentDefinitionSnapshot?
+    /// The percentage of the target audience exposed to treatments.
+    public var exposurePercentage: Swift.Float?
+    /// The result of the experiment run, including the executive summary and launch decision rationale.
+    public var result: AppConfigClientTypes.ExperimentRunResult?
+    /// The experiment run number.
+    public var run: Swift.Int
+    /// The date and time the experiment run started, in ISO 8601 format.
+    public var startedAt: Foundation.Date?
+    /// The current status of the experiment run. Valid values: RUNNING, DONE.
+    public var status: AppConfigClientTypes.ExperimentRunStatus?
+    /// Treatment assignment overrides that assign specific entity IDs to treatments.
+    public var treatmentOverrides: AppConfigClientTypes.TreatmentOverrides?
+    /// The date and time the experiment run was last updated, in ISO 8601 format.
+    public var updatedAt: Foundation.Date?
+
+    public init(
+        applicationId: Swift.String? = nil,
+        description: Swift.String? = nil,
+        endedAt: Foundation.Date? = nil,
+        experimentDefinitionId: Swift.String? = nil,
+        experimentDefinitionSnapshot: AppConfigClientTypes.ExperimentDefinitionSnapshot? = nil,
+        exposurePercentage: Swift.Float? = nil,
+        result: AppConfigClientTypes.ExperimentRunResult? = nil,
+        run: Swift.Int = 0,
+        startedAt: Foundation.Date? = nil,
+        status: AppConfigClientTypes.ExperimentRunStatus? = nil,
+        treatmentOverrides: AppConfigClientTypes.TreatmentOverrides? = nil,
+        updatedAt: Foundation.Date? = nil
+    ) {
+        self.applicationId = applicationId
+        self.description = description
+        self.endedAt = endedAt
+        self.experimentDefinitionId = experimentDefinitionId
+        self.experimentDefinitionSnapshot = experimentDefinitionSnapshot
+        self.exposurePercentage = exposurePercentage
+        self.result = result
+        self.run = run
+        self.startedAt = startedAt
+        self.status = status
+        self.treatmentOverrides = treatmentOverrides
+        self.updatedAt = updatedAt
     }
 }
 
@@ -1970,9 +2544,8 @@ public struct GetExtensionInput: Swift.Sendable {
 
     public init(
         extensionIdentifier: Swift.String? = nil,
-        versionNumber: Swift.Int? = 0
-    )
-    {
+        versionNumber: Swift.Int? = nil
+    ) {
         self.extensionIdentifier = extensionIdentifier
         self.versionNumber = versionNumber
     }
@@ -2002,8 +2575,7 @@ public struct GetExtensionOutput: Swift.Sendable {
         name: Swift.String? = nil,
         parameters: [Swift.String: AppConfigClientTypes.Parameter]? = nil,
         versionNumber: Swift.Int = 0
-    )
-    {
+    ) {
         self.actions = actions
         self.arn = arn
         self.description = description
@@ -2021,8 +2593,7 @@ public struct GetExtensionAssociationInput: Swift.Sendable {
 
     public init(
         extensionAssociationId: Swift.String? = nil
-    )
-    {
+    ) {
         self.extensionAssociationId = extensionAssociationId
     }
 }
@@ -2048,8 +2619,7 @@ public struct GetExtensionAssociationOutput: Swift.Sendable {
         id: Swift.String? = nil,
         parameters: [Swift.String: Swift.String]? = nil,
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.extensionArn = extensionArn
         self.extensionVersionNumber = extensionVersionNumber
@@ -2073,9 +2643,8 @@ public struct GetHostedConfigurationVersionInput: Swift.Sendable {
     public init(
         applicationId: Swift.String? = nil,
         configurationProfileId: Swift.String? = nil,
-        versionNumber: Swift.Int? = 0
-    )
-    {
+        versionNumber: Swift.Int? = nil
+    ) {
         self.applicationId = applicationId
         self.configurationProfileId = configurationProfileId
         self.versionNumber = versionNumber
@@ -2109,8 +2678,7 @@ public struct GetHostedConfigurationVersionOutput: Swift.Sendable {
         kmsKeyArn: Swift.String? = nil,
         versionLabel: Swift.String? = nil,
         versionNumber: Swift.Int = 0
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.configurationProfileId = configurationProfileId
         self.content = content
@@ -2136,8 +2704,7 @@ public struct ListApplicationsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -2157,8 +2724,7 @@ extension AppConfigClientTypes {
             description: Swift.String? = nil,
             id: Swift.String? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.description = description
             self.id = id
             self.name = name
@@ -2175,8 +2741,7 @@ public struct ListApplicationsOutput: Swift.Sendable {
     public init(
         items: [AppConfigClientTypes.Application]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
@@ -2198,8 +2763,7 @@ public struct ListConfigurationProfilesInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         type: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -2232,8 +2796,7 @@ extension AppConfigClientTypes {
             name: Swift.String? = nil,
             type: Swift.String? = nil,
             validatorTypes: [AppConfigClientTypes.ValidatorType]? = nil
-        )
-        {
+        ) {
             self.applicationId = applicationId
             self.id = id
             self.locationUri = locationUri
@@ -2253,8 +2816,7 @@ public struct ListConfigurationProfilesOutput: Swift.Sendable {
     public init(
         items: [AppConfigClientTypes.ConfigurationProfileSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
@@ -2277,12 +2839,40 @@ public struct ListDeploymentsInput: Swift.Sendable {
         environmentId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.environmentId = environmentId
         self.maxResults = maxResults
         self.nextToken = nextToken
+    }
+}
+
+extension AppConfigClientTypes {
+
+    public enum DeploymentType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case managed
+        case user
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DeploymentType] {
+            return [
+                .managed,
+                .user
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .managed: return "MANAGED"
+            case .user: return "USER"
+            case let .sdkUnknown(s): return s
+            }
+        }
     }
 }
 
@@ -2294,6 +2884,8 @@ extension AppConfigClientTypes {
         public var completedAt: Foundation.Date?
         /// The name of the configuration.
         public var configurationName: Swift.String?
+        /// The ID of the configuration profile that was deployed.
+        public var configurationProfileId: Swift.String?
         /// The version of the configuration.
         public var configurationVersion: Swift.String?
         /// Total amount of time the deployment lasted.
@@ -2312,12 +2904,15 @@ extension AppConfigClientTypes {
         public var startedAt: Foundation.Date?
         /// The state of the deployment.
         public var state: AppConfigClientTypes.DeploymentState?
+        /// The type of deployment.
+        public var type: AppConfigClientTypes.DeploymentType?
         /// A user-defined label for an AppConfig hosted configuration version.
         public var versionLabel: Swift.String?
 
         public init(
             completedAt: Foundation.Date? = nil,
             configurationName: Swift.String? = nil,
+            configurationProfileId: Swift.String? = nil,
             configurationVersion: Swift.String? = nil,
             deploymentDurationInMinutes: Swift.Int = 0,
             deploymentNumber: Swift.Int = 0,
@@ -2327,11 +2922,12 @@ extension AppConfigClientTypes {
             percentageComplete: Swift.Float? = nil,
             startedAt: Foundation.Date? = nil,
             state: AppConfigClientTypes.DeploymentState? = nil,
+            type: AppConfigClientTypes.DeploymentType? = nil,
             versionLabel: Swift.String? = nil
-        )
-        {
+        ) {
             self.completedAt = completedAt
             self.configurationName = configurationName
+            self.configurationProfileId = configurationProfileId
             self.configurationVersion = configurationVersion
             self.deploymentDurationInMinutes = deploymentDurationInMinutes
             self.deploymentNumber = deploymentNumber
@@ -2341,6 +2937,7 @@ extension AppConfigClientTypes {
             self.percentageComplete = percentageComplete
             self.startedAt = startedAt
             self.state = state
+            self.type = type
             self.versionLabel = versionLabel
         }
     }
@@ -2355,8 +2952,7 @@ public struct ListDeploymentsOutput: Swift.Sendable {
     public init(
         items: [AppConfigClientTypes.DeploymentSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
@@ -2371,8 +2967,7 @@ public struct ListDeploymentStrategiesInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -2407,8 +3002,7 @@ extension AppConfigClientTypes {
             id: Swift.String? = nil,
             name: Swift.String? = nil,
             replicateTo: AppConfigClientTypes.ReplicateTo? = nil
-        )
-        {
+        ) {
             self.deploymentDurationInMinutes = deploymentDurationInMinutes
             self.description = description
             self.finalBakeTimeInMinutes = finalBakeTimeInMinutes
@@ -2430,8 +3024,7 @@ public struct ListDeploymentStrategiesOutput: Swift.Sendable {
     public init(
         items: [AppConfigClientTypes.DeploymentStrategy]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
@@ -2450,8 +3043,7 @@ public struct ListEnvironmentsInput: Swift.Sendable {
         applicationId: Swift.String? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -2481,8 +3073,7 @@ extension AppConfigClientTypes {
             monitors: [AppConfigClientTypes.Monitor]? = nil,
             name: Swift.String? = nil,
             state: AppConfigClientTypes.EnvironmentState? = nil
-        )
-        {
+        ) {
             self.applicationId = applicationId
             self.description = description
             self.id = id
@@ -2502,8 +3093,309 @@ public struct ListEnvironmentsOutput: Swift.Sendable {
     public init(
         items: [AppConfigClientTypes.Environment]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
+        self.items = items
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListExperimentDefinitionsInput: Swift.Sendable {
+    /// The application ID or name to filter results.
+    public var applicationIdentifier: Swift.String?
+    /// The configuration profile ID or name to filter results.
+    public var configurationProfileIdentifier: Swift.String?
+    /// The environment ID or name to filter results.
+    public var environmentIdentifier: Swift.String?
+    /// The maximum number of items to return for this call.
+    public var maxResults: Swift.Int?
+    /// A token to start the list from a previously truncated response.
+    public var nextToken: Swift.String?
+    /// A filter for the experiment definition status.
+    public var status: AppConfigClientTypes.ExperimentDefinitionStatus?
+
+    public init(
+        applicationIdentifier: Swift.String? = nil,
+        configurationProfileIdentifier: Swift.String? = nil,
+        environmentIdentifier: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        status: AppConfigClientTypes.ExperimentDefinitionStatus? = nil
+    ) {
+        self.applicationIdentifier = applicationIdentifier
+        self.configurationProfileIdentifier = configurationProfileIdentifier
+        self.environmentIdentifier = environmentIdentifier
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.status = status
+    }
+}
+
+extension AppConfigClientTypes {
+
+    /// Summary information about an experiment definition.
+    public struct ExperimentDefinitionSummary: Swift.Sendable {
+        /// The application ID.
+        public var applicationId: Swift.String?
+        /// The configuration profile ID associated with the experiment.
+        public var configurationProfileId: Swift.String?
+        /// The date and time the experiment definition was created, in ISO 8601 format.
+        public var createdAt: Foundation.Date?
+        /// The environment ID where the experiment runs.
+        public var environmentId: Swift.String?
+        /// The key of the feature flag used by the experiment.
+        public var flagKey: Swift.String?
+        /// The hypothesis that the experiment is designed to validate.
+        public var hypothesis: Swift.String?
+        /// The experiment definition ID.
+        public var id: Swift.String?
+        /// The name of the experiment definition.
+        public var name: Swift.String?
+        /// The current status of the experiment definition.
+        public var status: AppConfigClientTypes.ExperimentDefinitionStatus?
+        /// The date and time the experiment definition was last updated, in ISO 8601 format.
+        public var updatedAt: Foundation.Date?
+
+        public init(
+            applicationId: Swift.String? = nil,
+            configurationProfileId: Swift.String? = nil,
+            createdAt: Foundation.Date? = nil,
+            environmentId: Swift.String? = nil,
+            flagKey: Swift.String? = nil,
+            hypothesis: Swift.String? = nil,
+            id: Swift.String? = nil,
+            name: Swift.String? = nil,
+            status: AppConfigClientTypes.ExperimentDefinitionStatus? = nil,
+            updatedAt: Foundation.Date? = nil
+        ) {
+            self.applicationId = applicationId
+            self.configurationProfileId = configurationProfileId
+            self.createdAt = createdAt
+            self.environmentId = environmentId
+            self.flagKey = flagKey
+            self.hypothesis = hypothesis
+            self.id = id
+            self.name = name
+            self.status = status
+            self.updatedAt = updatedAt
+        }
+    }
+}
+
+/// The response for a list experiment definitions request.
+public struct ListExperimentDefinitionsOutput: Swift.Sendable {
+    /// The list of experiment definitions.
+    public var items: [AppConfigClientTypes.ExperimentDefinitionSummary]?
+    /// A token to use for the next set of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        items: [AppConfigClientTypes.ExperimentDefinitionSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.items = items
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListExperimentRunEventsInput: Swift.Sendable {
+    /// The application ID or name.
+    /// This member is required.
+    public var applicationIdentifier: Swift.String?
+    /// The experiment definition ID or name.
+    /// This member is required.
+    public var experimentDefinitionIdentifier: Swift.String?
+    /// The maximum number of items to return.
+    public var maxResults: Swift.Int?
+    /// A token to start the list from a previously truncated response.
+    public var nextToken: Swift.String?
+    /// The run number.
+    /// This member is required.
+    public var run: Swift.Int?
+
+    public init(
+        applicationIdentifier: Swift.String? = nil,
+        experimentDefinitionIdentifier: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        run: Swift.Int? = nil
+    ) {
+        self.applicationIdentifier = applicationIdentifier
+        self.experimentDefinitionIdentifier = experimentDefinitionIdentifier
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.run = run
+    }
+}
+
+extension AppConfigClientTypes {
+
+    public enum ExperimentRunEventType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case exposureUpdated
+        case overridesUpdated
+        case runStarted
+        case runStopped
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ExperimentRunEventType] {
+            return [
+                .exposureUpdated,
+                .overridesUpdated,
+                .runStarted,
+                .runStopped
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .exposureUpdated: return "EXPOSURE_UPDATED"
+            case .overridesUpdated: return "OVERRIDES_UPDATED"
+            case .runStarted: return "RUN_STARTED"
+            case .runStopped: return "RUN_STOPPED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension AppConfigClientTypes {
+
+    /// Describes an event that occurred during an experiment run.
+    public struct ExperimentRunEvent: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the deployment associated with this event.
+        public var associatedDeployment: Swift.String?
+        /// A description of the event.
+        public var description: Swift.String?
+        /// The type of event. Valid values: RUN_STARTED, EXPOSURE_UPDATED, OVERRIDES_UPDATED, RUN_STOPPED.
+        public var eventType: AppConfigClientTypes.ExperimentRunEventType?
+        /// The exposure percentage at the time of the event.
+        public var exposurePercentage: Swift.Float?
+        /// The date and time the event occurred, in ISO 8601 format.
+        public var occurredAt: Foundation.Date?
+        /// The treatment overrides at the time of the event.
+        public var treatmentOverrides: AppConfigClientTypes.TreatmentOverrides?
+        /// The principal that triggered the event.
+        public var triggeredBy: AppConfigClientTypes.TriggeredBy?
+
+        public init(
+            associatedDeployment: Swift.String? = nil,
+            description: Swift.String? = nil,
+            eventType: AppConfigClientTypes.ExperimentRunEventType? = nil,
+            exposurePercentage: Swift.Float? = nil,
+            occurredAt: Foundation.Date? = nil,
+            treatmentOverrides: AppConfigClientTypes.TreatmentOverrides? = nil,
+            triggeredBy: AppConfigClientTypes.TriggeredBy? = nil
+        ) {
+            self.associatedDeployment = associatedDeployment
+            self.description = description
+            self.eventType = eventType
+            self.exposurePercentage = exposurePercentage
+            self.occurredAt = occurredAt
+            self.treatmentOverrides = treatmentOverrides
+            self.triggeredBy = triggeredBy
+        }
+    }
+}
+
+/// The response for a list experiment run events request.
+public struct ListExperimentRunEventsOutput: Swift.Sendable {
+    /// The list of experiment run events.
+    public var items: [AppConfigClientTypes.ExperimentRunEvent]?
+    /// A token to use for the next set of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        items: [AppConfigClientTypes.ExperimentRunEvent]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.items = items
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListExperimentRunsInput: Swift.Sendable {
+    /// The application ID or name.
+    /// This member is required.
+    public var applicationIdentifier: Swift.String?
+    /// The experiment definition ID or name.
+    /// This member is required.
+    public var experimentDefinitionIdentifier: Swift.String?
+    /// The maximum number of items to return.
+    public var maxResults: Swift.Int?
+    /// A token to start the list from a previously truncated response.
+    public var nextToken: Swift.String?
+    /// A filter for the experiment run status.
+    public var status: AppConfigClientTypes.ExperimentRunStatus?
+
+    public init(
+        applicationIdentifier: Swift.String? = nil,
+        experimentDefinitionIdentifier: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil,
+        status: AppConfigClientTypes.ExperimentRunStatus? = nil
+    ) {
+        self.applicationIdentifier = applicationIdentifier
+        self.experimentDefinitionIdentifier = experimentDefinitionIdentifier
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+        self.status = status
+    }
+}
+
+extension AppConfigClientTypes {
+
+    /// Summary information about an experiment run.
+    public struct ExperimentRunSummary: Swift.Sendable {
+        /// A description of the experiment run.
+        public var description: Swift.String?
+        /// The date and time the experiment run ended, in ISO 8601 format.
+        public var endedAt: Foundation.Date?
+        /// The experiment definition ID.
+        public var experimentDefinitionId: Swift.String?
+        /// The experiment run number.
+        public var run: Swift.Int
+        /// The date and time the experiment run started, in ISO 8601 format.
+        public var startedAt: Foundation.Date?
+        /// The current status of the experiment run.
+        public var status: AppConfigClientTypes.ExperimentRunStatus?
+        /// The date and time the experiment run was last updated, in ISO 8601 format.
+        public var updatedAt: Foundation.Date?
+
+        public init(
+            description: Swift.String? = nil,
+            endedAt: Foundation.Date? = nil,
+            experimentDefinitionId: Swift.String? = nil,
+            run: Swift.Int = 0,
+            startedAt: Foundation.Date? = nil,
+            status: AppConfigClientTypes.ExperimentRunStatus? = nil,
+            updatedAt: Foundation.Date? = nil
+        ) {
+            self.description = description
+            self.endedAt = endedAt
+            self.experimentDefinitionId = experimentDefinitionId
+            self.run = run
+            self.startedAt = startedAt
+            self.status = status
+            self.updatedAt = updatedAt
+        }
+    }
+}
+
+/// The response for a list experiment runs request.
+public struct ListExperimentRunsOutput: Swift.Sendable {
+    /// The list of experiment runs.
+    public var items: [AppConfigClientTypes.ExperimentRunSummary]?
+    /// A token to use for the next set of results.
+    public var nextToken: Swift.String?
+
+    public init(
+        items: [AppConfigClientTypes.ExperimentRunSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
@@ -2523,12 +3415,11 @@ public struct ListExtensionAssociationsInput: Swift.Sendable {
 
     public init(
         extensionIdentifier: Swift.String? = nil,
-        extensionVersionNumber: Swift.Int? = 0,
+        extensionVersionNumber: Swift.Int? = nil,
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         resourceIdentifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.extensionIdentifier = extensionIdentifier
         self.extensionVersionNumber = extensionVersionNumber
         self.maxResults = maxResults
@@ -2552,8 +3443,7 @@ extension AppConfigClientTypes {
             extensionArn: Swift.String? = nil,
             id: Swift.String? = nil,
             resourceArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.extensionArn = extensionArn
             self.id = id
             self.resourceArn = resourceArn
@@ -2570,8 +3460,7 @@ public struct ListExtensionAssociationsOutput: Swift.Sendable {
     public init(
         items: [AppConfigClientTypes.ExtensionAssociationSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
@@ -2589,8 +3478,7 @@ public struct ListExtensionsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         name: Swift.String? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.name = name
         self.nextToken = nextToken
@@ -2618,8 +3506,7 @@ extension AppConfigClientTypes {
             id: Swift.String? = nil,
             name: Swift.String? = nil,
             versionNumber: Swift.Int = 0
-        )
-        {
+        ) {
             self.arn = arn
             self.description = description
             self.id = id
@@ -2638,8 +3525,7 @@ public struct ListExtensionsOutput: Swift.Sendable {
     public init(
         items: [AppConfigClientTypes.ExtensionSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
@@ -2652,7 +3538,7 @@ public struct ListHostedConfigurationVersionsInput: Swift.Sendable {
     /// The configuration profile ID.
     /// This member is required.
     public var configurationProfileId: Swift.String?
-    /// The maximum number of items to return for this call. The call also returns a token that you can specify in a subsequent call to get the next set of results.
+    /// The maximum number of items to return for this call. If MaxResults is not provided in the call, AppConfig returns the maximum of 50. The call also returns a token that you can specify in a subsequent call to get the next set of results.
     public var maxResults: Swift.Int?
     /// A token to start the list. Use this token to get the next set of results.
     public var nextToken: Swift.String?
@@ -2665,8 +3551,7 @@ public struct ListHostedConfigurationVersionsInput: Swift.Sendable {
         maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil,
         versionLabel: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.configurationProfileId = configurationProfileId
         self.maxResults = maxResults
@@ -2702,8 +3587,7 @@ extension AppConfigClientTypes {
             kmsKeyArn: Swift.String? = nil,
             versionLabel: Swift.String? = nil,
             versionNumber: Swift.Int = 0
-        )
-        {
+        ) {
             self.applicationId = applicationId
             self.configurationProfileId = configurationProfileId
             self.contentType = contentType
@@ -2724,8 +3608,7 @@ public struct ListHostedConfigurationVersionsOutput: Swift.Sendable {
     public init(
         items: [AppConfigClientTypes.HostedConfigurationVersionSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.items = items
         self.nextToken = nextToken
     }
@@ -2738,8 +3621,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -2750,8 +3632,7 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
@@ -2778,6 +3659,8 @@ public struct StartDeploymentInput: Swift.Sendable {
     public var environmentId: Swift.String?
     /// The KMS key identifier (key ID, key alias, or key ARN). AppConfig uses this ID to encrypt the configuration data using a customer managed key.
     public var kmsKeyIdentifier: Swift.String?
+    /// The number of the latest deployment. Use this value to ensure that the deployment starts from the expected state and to prevent conflicting updates.
+    public var latestDeploymentNumber: Swift.Int?
     /// Metadata to assign to the deployment. Tags help organize and categorize your AppConfig resources. Each tag consists of a key and an optional value, both of which you define.
     public var tags: [Swift.String: Swift.String]?
 
@@ -2790,9 +3673,9 @@ public struct StartDeploymentInput: Swift.Sendable {
         dynamicExtensionParameters: [Swift.String: Swift.String]? = nil,
         environmentId: Swift.String? = nil,
         kmsKeyIdentifier: Swift.String? = nil,
+        latestDeploymentNumber: Swift.Int? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.configurationProfileId = configurationProfileId
         self.configurationVersion = configurationVersion
@@ -2801,8 +3684,14 @@ public struct StartDeploymentInput: Swift.Sendable {
         self.dynamicExtensionParameters = dynamicExtensionParameters
         self.environmentId = environmentId
         self.kmsKeyIdentifier = kmsKeyIdentifier
+        self.latestDeploymentNumber = latestDeploymentNumber
         self.tags = tags
     }
+}
+
+extension StartDeploymentInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "StartDeploymentInput(applicationId: \(Swift.String(describing: applicationId)), configurationProfileId: \(Swift.String(describing: configurationProfileId)), configurationVersion: \(Swift.String(describing: configurationVersion)), deploymentStrategyId: \(Swift.String(describing: deploymentStrategyId)), description: \(Swift.String(describing: description)), environmentId: \(Swift.String(describing: environmentId)), kmsKeyIdentifier: \(Swift.String(describing: kmsKeyIdentifier)), latestDeploymentNumber: \(Swift.String(describing: latestDeploymentNumber)), tags: \(Swift.String(describing: tags)), dynamicExtensionParameters: \"CONTENT_REDACTED\")"}
 }
 
 public struct StartDeploymentOutput: Swift.Sendable {
@@ -2874,8 +3763,7 @@ public struct StartDeploymentOutput: Swift.Sendable {
         startedAt: Foundation.Date? = nil,
         state: AppConfigClientTypes.DeploymentState? = nil,
         versionLabel: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.appliedExtensions = appliedExtensions
         self.completedAt = completedAt
@@ -2901,6 +3789,123 @@ public struct StartDeploymentOutput: Swift.Sendable {
     }
 }
 
+extension AppConfigClientTypes {
+
+    /// The deployment parameters for an experiment run, including dynamic extension parameters and tags.
+    public struct DeploymentParameters: Swift.Sendable {
+        /// A map of extension parameters for the deployment.
+        public var dynamicExtensionParameters: [Swift.String: Swift.String]?
+        /// The tags to assign to the deployment.
+        public var tags: [Swift.String: Swift.String]?
+
+        public init(
+            dynamicExtensionParameters: [Swift.String: Swift.String]? = nil,
+            tags: [Swift.String: Swift.String]? = nil
+        ) {
+            self.dynamicExtensionParameters = dynamicExtensionParameters
+            self.tags = tags
+        }
+    }
+}
+
+extension AppConfigClientTypes.DeploymentParameters: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "DeploymentParameters(tags: \(Swift.String(describing: tags)), dynamicExtensionParameters: \"CONTENT_REDACTED\")"}
+}
+
+public struct StartExperimentRunInput: Swift.Sendable {
+    /// The application ID or name.
+    /// This member is required.
+    public var applicationIdentifier: Swift.String?
+    /// The deployment parameters for the experiment run, including a KMS key identifier for encryption.
+    public var deploymentParameters: AppConfigClientTypes.DeploymentParameters?
+    /// A description of this experiment run.
+    public var description: Swift.String?
+    /// The experiment definition ID or name.
+    /// This member is required.
+    public var experimentDefinitionIdentifier: Swift.String?
+    /// The percentage of the target audience to expose to treatments. Set to 0 to validate the experiment before exposing production users.
+    public var exposurePercentage: Swift.Float?
+    /// The tags to assign to the experiment run.
+    public var tags: [Swift.String: Swift.String]?
+    /// Treatment assignment overrides that assign specific entity IDs to treatments directly, bypassing random assignment.
+    public var treatmentOverrides: AppConfigClientTypes.TreatmentOverrides?
+
+    public init(
+        applicationIdentifier: Swift.String? = nil,
+        deploymentParameters: AppConfigClientTypes.DeploymentParameters? = nil,
+        description: Swift.String? = nil,
+        experimentDefinitionIdentifier: Swift.String? = nil,
+        exposurePercentage: Swift.Float? = nil,
+        tags: [Swift.String: Swift.String]? = nil,
+        treatmentOverrides: AppConfigClientTypes.TreatmentOverrides? = nil
+    ) {
+        self.applicationIdentifier = applicationIdentifier
+        self.deploymentParameters = deploymentParameters
+        self.description = description
+        self.experimentDefinitionIdentifier = experimentDefinitionIdentifier
+        self.exposurePercentage = exposurePercentage
+        self.tags = tags
+        self.treatmentOverrides = treatmentOverrides
+    }
+}
+
+/// Describes an experiment run, including its status, exposure settings, and treatment overrides.
+public struct StartExperimentRunOutput: Swift.Sendable {
+    /// The application ID.
+    public var applicationId: Swift.String?
+    /// A description of the experiment run.
+    public var description: Swift.String?
+    /// The date and time the experiment run ended, in ISO 8601 format.
+    public var endedAt: Foundation.Date?
+    /// The experiment definition ID.
+    public var experimentDefinitionId: Swift.String?
+    /// A snapshot of the experiment definition at the time the run was started.
+    public var experimentDefinitionSnapshot: AppConfigClientTypes.ExperimentDefinitionSnapshot?
+    /// The percentage of the target audience exposed to treatments.
+    public var exposurePercentage: Swift.Float?
+    /// The result of the experiment run, including the executive summary and launch decision rationale.
+    public var result: AppConfigClientTypes.ExperimentRunResult?
+    /// The experiment run number.
+    public var run: Swift.Int
+    /// The date and time the experiment run started, in ISO 8601 format.
+    public var startedAt: Foundation.Date?
+    /// The current status of the experiment run. Valid values: RUNNING, DONE.
+    public var status: AppConfigClientTypes.ExperimentRunStatus?
+    /// Treatment assignment overrides that assign specific entity IDs to treatments.
+    public var treatmentOverrides: AppConfigClientTypes.TreatmentOverrides?
+    /// The date and time the experiment run was last updated, in ISO 8601 format.
+    public var updatedAt: Foundation.Date?
+
+    public init(
+        applicationId: Swift.String? = nil,
+        description: Swift.String? = nil,
+        endedAt: Foundation.Date? = nil,
+        experimentDefinitionId: Swift.String? = nil,
+        experimentDefinitionSnapshot: AppConfigClientTypes.ExperimentDefinitionSnapshot? = nil,
+        exposurePercentage: Swift.Float? = nil,
+        result: AppConfigClientTypes.ExperimentRunResult? = nil,
+        run: Swift.Int = 0,
+        startedAt: Foundation.Date? = nil,
+        status: AppConfigClientTypes.ExperimentRunStatus? = nil,
+        treatmentOverrides: AppConfigClientTypes.TreatmentOverrides? = nil,
+        updatedAt: Foundation.Date? = nil
+    ) {
+        self.applicationId = applicationId
+        self.description = description
+        self.endedAt = endedAt
+        self.experimentDefinitionId = experimentDefinitionId
+        self.experimentDefinitionSnapshot = experimentDefinitionSnapshot
+        self.exposurePercentage = exposurePercentage
+        self.result = result
+        self.run = run
+        self.startedAt = startedAt
+        self.status = status
+        self.treatmentOverrides = treatmentOverrides
+        self.updatedAt = updatedAt
+    }
+}
+
 public struct StopDeploymentInput: Swift.Sendable {
     /// A Boolean that enables AppConfig to rollback a COMPLETED deployment to the previous configuration version. This action moves the deployment to a status of REVERTED.
     public var allowRevert: Swift.Bool?
@@ -2915,12 +3920,11 @@ public struct StopDeploymentInput: Swift.Sendable {
     public var environmentId: Swift.String?
 
     public init(
-        allowRevert: Swift.Bool? = false,
+        allowRevert: Swift.Bool? = nil,
         applicationId: Swift.String? = nil,
-        deploymentNumber: Swift.Int? = 0,
+        deploymentNumber: Swift.Int? = nil,
         environmentId: Swift.String? = nil
-    )
-    {
+    ) {
         self.allowRevert = allowRevert
         self.applicationId = applicationId
         self.deploymentNumber = deploymentNumber
@@ -2997,8 +4001,7 @@ public struct StopDeploymentOutput: Swift.Sendable {
         startedAt: Foundation.Date? = nil,
         state: AppConfigClientTypes.DeploymentState? = nil,
         versionLabel: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.appliedExtensions = appliedExtensions
         self.completedAt = completedAt
@@ -3024,6 +4027,92 @@ public struct StopDeploymentOutput: Swift.Sendable {
     }
 }
 
+public struct StopExperimentRunInput: Swift.Sendable {
+    /// The application ID or name.
+    /// This member is required.
+    public var applicationIdentifier: Swift.String?
+    /// The deployment parameters for the stop operation.
+    public var deploymentParameters: AppConfigClientTypes.DeploymentParameters?
+    /// The experiment definition ID or name.
+    /// This member is required.
+    public var experimentDefinitionIdentifier: Swift.String?
+    /// The result of the experiment run, including an executive summary and reasons for or against launching.
+    public var result: AppConfigClientTypes.ExperimentRunResult?
+    /// The run number to stop.
+    /// This member is required.
+    public var run: Swift.Int?
+
+    public init(
+        applicationIdentifier: Swift.String? = nil,
+        deploymentParameters: AppConfigClientTypes.DeploymentParameters? = nil,
+        experimentDefinitionIdentifier: Swift.String? = nil,
+        result: AppConfigClientTypes.ExperimentRunResult? = nil,
+        run: Swift.Int? = nil
+    ) {
+        self.applicationIdentifier = applicationIdentifier
+        self.deploymentParameters = deploymentParameters
+        self.experimentDefinitionIdentifier = experimentDefinitionIdentifier
+        self.result = result
+        self.run = run
+    }
+}
+
+/// Describes an experiment run, including its status, exposure settings, and treatment overrides.
+public struct StopExperimentRunOutput: Swift.Sendable {
+    /// The application ID.
+    public var applicationId: Swift.String?
+    /// A description of the experiment run.
+    public var description: Swift.String?
+    /// The date and time the experiment run ended, in ISO 8601 format.
+    public var endedAt: Foundation.Date?
+    /// The experiment definition ID.
+    public var experimentDefinitionId: Swift.String?
+    /// A snapshot of the experiment definition at the time the run was started.
+    public var experimentDefinitionSnapshot: AppConfigClientTypes.ExperimentDefinitionSnapshot?
+    /// The percentage of the target audience exposed to treatments.
+    public var exposurePercentage: Swift.Float?
+    /// The result of the experiment run, including the executive summary and launch decision rationale.
+    public var result: AppConfigClientTypes.ExperimentRunResult?
+    /// The experiment run number.
+    public var run: Swift.Int
+    /// The date and time the experiment run started, in ISO 8601 format.
+    public var startedAt: Foundation.Date?
+    /// The current status of the experiment run. Valid values: RUNNING, DONE.
+    public var status: AppConfigClientTypes.ExperimentRunStatus?
+    /// Treatment assignment overrides that assign specific entity IDs to treatments.
+    public var treatmentOverrides: AppConfigClientTypes.TreatmentOverrides?
+    /// The date and time the experiment run was last updated, in ISO 8601 format.
+    public var updatedAt: Foundation.Date?
+
+    public init(
+        applicationId: Swift.String? = nil,
+        description: Swift.String? = nil,
+        endedAt: Foundation.Date? = nil,
+        experimentDefinitionId: Swift.String? = nil,
+        experimentDefinitionSnapshot: AppConfigClientTypes.ExperimentDefinitionSnapshot? = nil,
+        exposurePercentage: Swift.Float? = nil,
+        result: AppConfigClientTypes.ExperimentRunResult? = nil,
+        run: Swift.Int = 0,
+        startedAt: Foundation.Date? = nil,
+        status: AppConfigClientTypes.ExperimentRunStatus? = nil,
+        treatmentOverrides: AppConfigClientTypes.TreatmentOverrides? = nil,
+        updatedAt: Foundation.Date? = nil
+    ) {
+        self.applicationId = applicationId
+        self.description = description
+        self.endedAt = endedAt
+        self.experimentDefinitionId = experimentDefinitionId
+        self.experimentDefinitionSnapshot = experimentDefinitionSnapshot
+        self.exposurePercentage = exposurePercentage
+        self.result = result
+        self.run = run
+        self.startedAt = startedAt
+        self.status = status
+        self.treatmentOverrides = treatmentOverrides
+        self.updatedAt = updatedAt
+    }
+}
+
 public struct TagResourceInput: Swift.Sendable {
     /// The ARN of the resource for which to retrieve tags.
     /// This member is required.
@@ -3035,8 +4124,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -3053,34 +4141,39 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
 }
 
 public struct UpdateAccountSettingsInput: Swift.Sendable {
-    /// A parameter to configure deletion protection. If enabled, deletion protection prevents a user from deleting a configuration profile or an environment if AppConfig has called either [GetLatestConfiguration](https://docs.aws.amazon.com/appconfig/2019-10-09/APIReference/API_appconfigdata_GetLatestConfiguration.html) or for the configuration profile or from the environment during the specified interval. Deletion protection is disabled by default. The default interval for ProtectionPeriodInMinutes is 60.
+    /// A parameter to configure deletion protection. Deletion protection prevents a user from deleting a configuration profile or an environment if AppConfig has called either [GetLatestConfiguration](https://docs.aws.amazon.com/appconfig/2019-10-09/APIReference/API_appconfigdata_GetLatestConfiguration.html) or for the configuration profile or from the environment during the specified interval. The default interval for ProtectionPeriodInMinutes is 60.
     public var deletionProtection: AppConfigClientTypes.DeletionProtectionSettings?
+    /// The configuration for vended metrics in the account.
+    public var vendedMetrics: AppConfigClientTypes.VendedMetricsSettings?
 
     public init(
-        deletionProtection: AppConfigClientTypes.DeletionProtectionSettings? = nil
-    )
-    {
+        deletionProtection: AppConfigClientTypes.DeletionProtectionSettings? = nil,
+        vendedMetrics: AppConfigClientTypes.VendedMetricsSettings? = nil
+    ) {
         self.deletionProtection = deletionProtection
+        self.vendedMetrics = vendedMetrics
     }
 }
 
 public struct UpdateAccountSettingsOutput: Swift.Sendable {
-    /// A parameter to configure deletion protection. If enabled, deletion protection prevents a user from deleting a configuration profile or an environment if AppConfig has called either [GetLatestConfiguration](https://docs.aws.amazon.com/appconfig/2019-10-09/APIReference/API_appconfigdata_GetLatestConfiguration.html) or for the configuration profile or from the environment during the specified interval. Deletion protection is disabled by default. The default interval for ProtectionPeriodInMinutes is 60.
+    /// A parameter to configure deletion protection. Deletion protection prevents a user from deleting a configuration profile or an environment if AppConfig has called either [GetLatestConfiguration](https://docs.aws.amazon.com/appconfig/2019-10-09/APIReference/API_appconfigdata_GetLatestConfiguration.html) or for the configuration profile or from the environment during the specified interval. The default interval for ProtectionPeriodInMinutes is 60.
     public var deletionProtection: AppConfigClientTypes.DeletionProtectionSettings?
+    /// The configuration for vended metrics in the account.
+    public var vendedMetrics: AppConfigClientTypes.VendedMetricsSettings?
 
     public init(
-        deletionProtection: AppConfigClientTypes.DeletionProtectionSettings? = nil
-    )
-    {
+        deletionProtection: AppConfigClientTypes.DeletionProtectionSettings? = nil,
+        vendedMetrics: AppConfigClientTypes.VendedMetricsSettings? = nil
+    ) {
         self.deletionProtection = deletionProtection
+        self.vendedMetrics = vendedMetrics
     }
 }
 
@@ -3097,8 +4190,7 @@ public struct UpdateApplicationInput: Swift.Sendable {
         applicationId: Swift.String? = nil,
         description: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.description = description
         self.name = name
@@ -3117,8 +4209,7 @@ public struct UpdateApplicationOutput: Swift.Sendable {
         description: Swift.String? = nil,
         id: Swift.String? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.description = description
         self.id = id
         self.name = name
@@ -3138,7 +4229,7 @@ public struct UpdateConfigurationProfileInput: Swift.Sendable {
     public var kmsKeyIdentifier: Swift.String?
     /// The name of the configuration profile.
     public var name: Swift.String?
-    /// The ARN of an IAM role with permission to access the configuration at the specified LocationUri.
+    /// The ARN of an IAM role with permission to access the configuration at the specified LocationUri. A retrieval role ARN is not required for configurations stored in CodePipeline or the AppConfig hosted configuration store. It is required for all other sources that store your configuration.
     public var retrievalRoleArn: Swift.String?
     /// A list of methods for validating the configuration.
     public var validators: [AppConfigClientTypes.Validator]?
@@ -3151,8 +4242,7 @@ public struct UpdateConfigurationProfileInput: Swift.Sendable {
         name: Swift.String? = nil,
         retrievalRoleArn: Swift.String? = nil,
         validators: [AppConfigClientTypes.Validator]? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.configurationProfileId = configurationProfileId
         self.description = description
@@ -3197,8 +4287,7 @@ public struct UpdateConfigurationProfileOutput: Swift.Sendable {
         retrievalRoleArn: Swift.String? = nil,
         type: Swift.String? = nil,
         validators: [AppConfigClientTypes.Validator]? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.description = description
         self.id = id
@@ -3231,14 +4320,13 @@ public struct UpdateDeploymentStrategyInput: Swift.Sendable {
     public var growthType: AppConfigClientTypes.GrowthType?
 
     public init(
-        deploymentDurationInMinutes: Swift.Int? = 0,
+        deploymentDurationInMinutes: Swift.Int? = nil,
         deploymentStrategyId: Swift.String? = nil,
         description: Swift.String? = nil,
-        finalBakeTimeInMinutes: Swift.Int? = 0,
+        finalBakeTimeInMinutes: Swift.Int? = nil,
         growthFactor: Swift.Float? = nil,
         growthType: AppConfigClientTypes.GrowthType? = nil
-    )
-    {
+    ) {
         self.deploymentDurationInMinutes = deploymentDurationInMinutes
         self.deploymentStrategyId = deploymentStrategyId
         self.description = description
@@ -3275,8 +4363,7 @@ public struct UpdateDeploymentStrategyOutput: Swift.Sendable {
         id: Swift.String? = nil,
         name: Swift.String? = nil,
         replicateTo: AppConfigClientTypes.ReplicateTo? = nil
-    )
-    {
+    ) {
         self.deploymentDurationInMinutes = deploymentDurationInMinutes
         self.description = description
         self.finalBakeTimeInMinutes = finalBakeTimeInMinutes
@@ -3308,8 +4395,7 @@ public struct UpdateEnvironmentInput: Swift.Sendable {
         environmentId: Swift.String? = nil,
         monitors: [AppConfigClientTypes.Monitor]? = nil,
         name: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.description = description
         self.environmentId = environmentId
@@ -3339,14 +4425,220 @@ public struct UpdateEnvironmentOutput: Swift.Sendable {
         monitors: [AppConfigClientTypes.Monitor]? = nil,
         name: Swift.String? = nil,
         state: AppConfigClientTypes.EnvironmentState? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.description = description
         self.id = id
         self.monitors = monitors
         self.name = name
         self.state = state
+    }
+}
+
+public struct UpdateExperimentDefinitionInput: Swift.Sendable {
+    /// The application ID or name.
+    /// This member is required.
+    public var applicationIdentifier: Swift.String?
+    /// An updated audience description.
+    public var audienceDescription: Swift.String?
+    /// An updated audience rule.
+    public var audienceRule: Swift.String?
+    /// An updated control treatment.
+    public var control: AppConfigClientTypes.TreatmentInput?
+    /// The experiment definition ID or name.
+    /// This member is required.
+    public var experimentDefinitionIdentifier: Swift.String?
+    /// An updated hypothesis.
+    public var hypothesis: Swift.String?
+    /// Updated launch criteria.
+    public var launchCriteria: Swift.String?
+    /// The updated list of treatments to evaluate during the experiment. Each treatment defines a distinct variation compared to the control.
+    public var treatments: [AppConfigClientTypes.TreatmentInput]?
+
+    public init(
+        applicationIdentifier: Swift.String? = nil,
+        audienceDescription: Swift.String? = nil,
+        audienceRule: Swift.String? = nil,
+        control: AppConfigClientTypes.TreatmentInput? = nil,
+        experimentDefinitionIdentifier: Swift.String? = nil,
+        hypothesis: Swift.String? = nil,
+        launchCriteria: Swift.String? = nil,
+        treatments: [AppConfigClientTypes.TreatmentInput]? = nil
+    ) {
+        self.applicationIdentifier = applicationIdentifier
+        self.audienceDescription = audienceDescription
+        self.audienceRule = audienceRule
+        self.control = control
+        self.experimentDefinitionIdentifier = experimentDefinitionIdentifier
+        self.hypothesis = hypothesis
+        self.launchCriteria = launchCriteria
+        self.treatments = treatments
+    }
+}
+
+/// Describes an experiment definition, including the target audience, feature flag, treatments, and current status.
+public struct UpdateExperimentDefinitionOutput: Swift.Sendable {
+    /// The application ID.
+    public var applicationId: Swift.String?
+    /// A description of the intended audience for the experiment.
+    public var audienceDescription: Swift.String?
+    /// The rule that defines which users are eligible to be assigned to treatments.
+    public var audienceRule: Swift.String?
+    /// The configuration profile ID associated with the experiment.
+    public var configurationProfileId: Swift.String?
+    /// The control treatment used as the baseline for comparison.
+    public var control: AppConfigClientTypes.Treatment?
+    /// The date and time the experiment definition was created, in ISO 8601 format.
+    public var createdAt: Foundation.Date?
+    /// The environment ID where the experiment runs.
+    public var environmentId: Swift.String?
+    /// The key of the feature flag used by the experiment.
+    public var flagKey: Swift.String?
+    /// The hypothesis that the experiment is designed to validate.
+    public var hypothesis: Swift.String?
+    /// The experiment definition ID.
+    public var id: Swift.String?
+    /// The Amazon Resource Name (ARN) of the KMS key used to encrypt experiment data.
+    public var kmsKeyIdentifier: Swift.String?
+    /// The conditions under which the winning treatment should be launched.
+    public var launchCriteria: Swift.String?
+    /// The name of the experiment definition.
+    public var name: Swift.String?
+    /// The current status of the experiment definition. Valid values: ACTIVE, IDLE, ARCHIVED.
+    public var status: AppConfigClientTypes.ExperimentDefinitionStatus?
+    /// The list of treatments defined for the experiment.
+    public var treatments: [AppConfigClientTypes.Treatment]?
+    /// The date and time the experiment definition was last updated, in ISO 8601 format.
+    public var updatedAt: Foundation.Date?
+
+    public init(
+        applicationId: Swift.String? = nil,
+        audienceDescription: Swift.String? = nil,
+        audienceRule: Swift.String? = nil,
+        configurationProfileId: Swift.String? = nil,
+        control: AppConfigClientTypes.Treatment? = nil,
+        createdAt: Foundation.Date? = nil,
+        environmentId: Swift.String? = nil,
+        flagKey: Swift.String? = nil,
+        hypothesis: Swift.String? = nil,
+        id: Swift.String? = nil,
+        kmsKeyIdentifier: Swift.String? = nil,
+        launchCriteria: Swift.String? = nil,
+        name: Swift.String? = nil,
+        status: AppConfigClientTypes.ExperimentDefinitionStatus? = nil,
+        treatments: [AppConfigClientTypes.Treatment]? = nil,
+        updatedAt: Foundation.Date? = nil
+    ) {
+        self.applicationId = applicationId
+        self.audienceDescription = audienceDescription
+        self.audienceRule = audienceRule
+        self.configurationProfileId = configurationProfileId
+        self.control = control
+        self.createdAt = createdAt
+        self.environmentId = environmentId
+        self.flagKey = flagKey
+        self.hypothesis = hypothesis
+        self.id = id
+        self.kmsKeyIdentifier = kmsKeyIdentifier
+        self.launchCriteria = launchCriteria
+        self.name = name
+        self.status = status
+        self.treatments = treatments
+        self.updatedAt = updatedAt
+    }
+}
+
+public struct UpdateExperimentRunInput: Swift.Sendable {
+    /// The application ID or name.
+    /// This member is required.
+    public var applicationIdentifier: Swift.String?
+    /// The updated deployment parameters for the experiment run.
+    public var deploymentParameters: AppConfigClientTypes.DeploymentParameters?
+    /// An updated description for the experiment run.
+    public var description: Swift.String?
+    /// The experiment definition ID or name.
+    /// This member is required.
+    public var experimentDefinitionIdentifier: Swift.String?
+    /// The new exposure percentage. This value can only be increased from the current setting.
+    public var exposurePercentage: Swift.Float?
+    /// The run number to update.
+    /// This member is required.
+    public var run: Swift.Int?
+    /// The updated treatment assignment overrides that assign specific entity IDs to treatments, bypassing random assignment.
+    public var treatmentOverrides: AppConfigClientTypes.TreatmentOverrides?
+
+    public init(
+        applicationIdentifier: Swift.String? = nil,
+        deploymentParameters: AppConfigClientTypes.DeploymentParameters? = nil,
+        description: Swift.String? = nil,
+        experimentDefinitionIdentifier: Swift.String? = nil,
+        exposurePercentage: Swift.Float? = nil,
+        run: Swift.Int? = nil,
+        treatmentOverrides: AppConfigClientTypes.TreatmentOverrides? = nil
+    ) {
+        self.applicationIdentifier = applicationIdentifier
+        self.deploymentParameters = deploymentParameters
+        self.description = description
+        self.experimentDefinitionIdentifier = experimentDefinitionIdentifier
+        self.exposurePercentage = exposurePercentage
+        self.run = run
+        self.treatmentOverrides = treatmentOverrides
+    }
+}
+
+/// Describes an experiment run, including its status, exposure settings, and treatment overrides.
+public struct UpdateExperimentRunOutput: Swift.Sendable {
+    /// The application ID.
+    public var applicationId: Swift.String?
+    /// A description of the experiment run.
+    public var description: Swift.String?
+    /// The date and time the experiment run ended, in ISO 8601 format.
+    public var endedAt: Foundation.Date?
+    /// The experiment definition ID.
+    public var experimentDefinitionId: Swift.String?
+    /// A snapshot of the experiment definition at the time the run was started.
+    public var experimentDefinitionSnapshot: AppConfigClientTypes.ExperimentDefinitionSnapshot?
+    /// The percentage of the target audience exposed to treatments.
+    public var exposurePercentage: Swift.Float?
+    /// The result of the experiment run, including the executive summary and launch decision rationale.
+    public var result: AppConfigClientTypes.ExperimentRunResult?
+    /// The experiment run number.
+    public var run: Swift.Int
+    /// The date and time the experiment run started, in ISO 8601 format.
+    public var startedAt: Foundation.Date?
+    /// The current status of the experiment run. Valid values: RUNNING, DONE.
+    public var status: AppConfigClientTypes.ExperimentRunStatus?
+    /// Treatment assignment overrides that assign specific entity IDs to treatments.
+    public var treatmentOverrides: AppConfigClientTypes.TreatmentOverrides?
+    /// The date and time the experiment run was last updated, in ISO 8601 format.
+    public var updatedAt: Foundation.Date?
+
+    public init(
+        applicationId: Swift.String? = nil,
+        description: Swift.String? = nil,
+        endedAt: Foundation.Date? = nil,
+        experimentDefinitionId: Swift.String? = nil,
+        experimentDefinitionSnapshot: AppConfigClientTypes.ExperimentDefinitionSnapshot? = nil,
+        exposurePercentage: Swift.Float? = nil,
+        result: AppConfigClientTypes.ExperimentRunResult? = nil,
+        run: Swift.Int = 0,
+        startedAt: Foundation.Date? = nil,
+        status: AppConfigClientTypes.ExperimentRunStatus? = nil,
+        treatmentOverrides: AppConfigClientTypes.TreatmentOverrides? = nil,
+        updatedAt: Foundation.Date? = nil
+    ) {
+        self.applicationId = applicationId
+        self.description = description
+        self.endedAt = endedAt
+        self.experimentDefinitionId = experimentDefinitionId
+        self.experimentDefinitionSnapshot = experimentDefinitionSnapshot
+        self.exposurePercentage = exposurePercentage
+        self.result = result
+        self.run = run
+        self.startedAt = startedAt
+        self.status = status
+        self.treatmentOverrides = treatmentOverrides
+        self.updatedAt = updatedAt
     }
 }
 
@@ -3368,9 +4660,8 @@ public struct UpdateExtensionInput: Swift.Sendable {
         description: Swift.String? = nil,
         extensionIdentifier: Swift.String? = nil,
         parameters: [Swift.String: AppConfigClientTypes.Parameter]? = nil,
-        versionNumber: Swift.Int? = 0
-    )
-    {
+        versionNumber: Swift.Int? = nil
+    ) {
         self.actions = actions
         self.description = description
         self.extensionIdentifier = extensionIdentifier
@@ -3403,8 +4694,7 @@ public struct UpdateExtensionOutput: Swift.Sendable {
         name: Swift.String? = nil,
         parameters: [Swift.String: AppConfigClientTypes.Parameter]? = nil,
         versionNumber: Swift.Int = 0
-    )
-    {
+    ) {
         self.actions = actions
         self.arn = arn
         self.description = description
@@ -3425,8 +4715,7 @@ public struct UpdateExtensionAssociationInput: Swift.Sendable {
     public init(
         extensionAssociationId: Swift.String? = nil,
         parameters: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.extensionAssociationId = extensionAssociationId
         self.parameters = parameters
     }
@@ -3453,8 +4742,7 @@ public struct UpdateExtensionAssociationOutput: Swift.Sendable {
         id: Swift.String? = nil,
         parameters: [Swift.String: Swift.String]? = nil,
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.extensionArn = extensionArn
         self.extensionVersionNumber = extensionVersionNumber
@@ -3479,8 +4767,7 @@ public struct ValidateConfigurationInput: Swift.Sendable {
         applicationId: Swift.String? = nil,
         configurationProfileId: Swift.String? = nil,
         configurationVersion: Swift.String? = nil
-    )
-    {
+    ) {
         self.applicationId = applicationId
         self.configurationProfileId = configurationProfileId
         self.configurationVersion = configurationVersion
@@ -3518,6 +4805,16 @@ extension CreateEnvironmentInput {
             return nil
         }
         return "/applications/\(applicationId.urlPercentEncoding())/environments"
+    }
+}
+
+extension CreateExperimentDefinitionInput {
+
+    static func urlPathProvider(_ value: CreateExperimentDefinitionInput) -> Swift.String? {
+        guard let applicationIdentifier = value.applicationIdentifier else {
+            return nil
+        }
+        return "/applications/\(applicationIdentifier.urlPercentEncoding())/experimentdefinitions"
     }
 }
 
@@ -3642,6 +4939,31 @@ extension DeleteEnvironmentInput {
         var items = SmithyHTTPAPI.Headers()
         if let deletionProtectionCheck = value.deletionProtectionCheck {
             items.add(SmithyHTTPAPI.Header(name: "x-amzn-deletion-protection-check", value: Swift.String(deletionProtectionCheck.rawValue)))
+        }
+        return items
+    }
+}
+
+extension DeleteExperimentDefinitionInput {
+
+    static func urlPathProvider(_ value: DeleteExperimentDefinitionInput) -> Swift.String? {
+        guard let applicationIdentifier = value.applicationIdentifier else {
+            return nil
+        }
+        guard let experimentDefinitionIdentifier = value.experimentDefinitionIdentifier else {
+            return nil
+        }
+        return "/applications/\(applicationIdentifier.urlPercentEncoding())/experimentdefinitions/\(experimentDefinitionIdentifier.urlPercentEncoding())"
+    }
+}
+
+extension DeleteExperimentDefinitionInput {
+
+    static func queryItemProvider(_ value: DeleteExperimentDefinitionInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let deleteType = value.deleteType {
+            let deleteTypeQueryItem = Smithy.URIQueryItem(name: "delete_type".urlPercentEncoding(), value: Swift.String(deleteType.rawValue).urlPercentEncoding())
+            items.append(deleteTypeQueryItem)
         }
         return items
     }
@@ -3795,6 +5117,35 @@ extension GetEnvironmentInput {
             return nil
         }
         return "/applications/\(applicationId.urlPercentEncoding())/environments/\(environmentId.urlPercentEncoding())"
+    }
+}
+
+extension GetExperimentDefinitionInput {
+
+    static func urlPathProvider(_ value: GetExperimentDefinitionInput) -> Swift.String? {
+        guard let applicationIdentifier = value.applicationIdentifier else {
+            return nil
+        }
+        guard let experimentDefinitionIdentifier = value.experimentDefinitionIdentifier else {
+            return nil
+        }
+        return "/applications/\(applicationIdentifier.urlPercentEncoding())/experimentdefinitions/\(experimentDefinitionIdentifier.urlPercentEncoding())"
+    }
+}
+
+extension GetExperimentRunInput {
+
+    static func urlPathProvider(_ value: GetExperimentRunInput) -> Swift.String? {
+        guard let applicationIdentifier = value.applicationIdentifier else {
+            return nil
+        }
+        guard let experimentDefinitionIdentifier = value.experimentDefinitionIdentifier else {
+            return nil
+        }
+        guard let run = value.run else {
+            return nil
+        }
+        return "/applications/\(applicationIdentifier.urlPercentEncoding())/experimentdefinitions/\(experimentDefinitionIdentifier.urlPercentEncoding())/experimentruns/\(run)"
     }
 }
 
@@ -3977,6 +5328,110 @@ extension ListEnvironmentsInput {
     }
 }
 
+extension ListExperimentDefinitionsInput {
+
+    static func urlPathProvider(_ value: ListExperimentDefinitionsInput) -> Swift.String? {
+        return "/experimentdefinitions"
+    }
+}
+
+extension ListExperimentDefinitionsInput {
+
+    static func queryItemProvider(_ value: ListExperimentDefinitionsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let configurationProfileIdentifier = value.configurationProfileIdentifier {
+            let configurationProfileIdentifierQueryItem = Smithy.URIQueryItem(name: "configuration_profile_identifier".urlPercentEncoding(), value: Swift.String(configurationProfileIdentifier).urlPercentEncoding())
+            items.append(configurationProfileIdentifierQueryItem)
+        }
+        if let status = value.status {
+            let statusQueryItem = Smithy.URIQueryItem(name: "status".urlPercentEncoding(), value: Swift.String(status.rawValue).urlPercentEncoding())
+            items.append(statusQueryItem)
+        }
+        if let environmentIdentifier = value.environmentIdentifier {
+            let environmentIdentifierQueryItem = Smithy.URIQueryItem(name: "environment_identifier".urlPercentEncoding(), value: Swift.String(environmentIdentifier).urlPercentEncoding())
+            items.append(environmentIdentifierQueryItem)
+        }
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "next_token".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "max_results".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        if let applicationIdentifier = value.applicationIdentifier {
+            let applicationIdentifierQueryItem = Smithy.URIQueryItem(name: "application_identifier".urlPercentEncoding(), value: Swift.String(applicationIdentifier).urlPercentEncoding())
+            items.append(applicationIdentifierQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListExperimentRunEventsInput {
+
+    static func urlPathProvider(_ value: ListExperimentRunEventsInput) -> Swift.String? {
+        guard let applicationIdentifier = value.applicationIdentifier else {
+            return nil
+        }
+        guard let experimentDefinitionIdentifier = value.experimentDefinitionIdentifier else {
+            return nil
+        }
+        guard let run = value.run else {
+            return nil
+        }
+        return "/applications/\(applicationIdentifier.urlPercentEncoding())/experimentdefinitions/\(experimentDefinitionIdentifier.urlPercentEncoding())/experimentruns/\(run)/events"
+    }
+}
+
+extension ListExperimentRunEventsInput {
+
+    static func queryItemProvider(_ value: ListExperimentRunEventsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "next_token".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "max_results".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListExperimentRunsInput {
+
+    static func urlPathProvider(_ value: ListExperimentRunsInput) -> Swift.String? {
+        guard let applicationIdentifier = value.applicationIdentifier else {
+            return nil
+        }
+        guard let experimentDefinitionIdentifier = value.experimentDefinitionIdentifier else {
+            return nil
+        }
+        return "/applications/\(applicationIdentifier.urlPercentEncoding())/experimentdefinitions/\(experimentDefinitionIdentifier.urlPercentEncoding())/experimentruns"
+    }
+}
+
+extension ListExperimentRunsInput {
+
+    static func queryItemProvider(_ value: ListExperimentRunsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let status = value.status {
+            let statusQueryItem = Smithy.URIQueryItem(name: "status".urlPercentEncoding(), value: Swift.String(status.rawValue).urlPercentEncoding())
+            items.append(statusQueryItem)
+        }
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "next_token".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "max_results".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
+    }
+}
+
 extension ListExtensionAssociationsInput {
 
     static func urlPathProvider(_ value: ListExtensionAssociationsInput) -> Swift.String? {
@@ -4095,6 +5550,19 @@ extension StartDeploymentInput {
     }
 }
 
+extension StartExperimentRunInput {
+
+    static func urlPathProvider(_ value: StartExperimentRunInput) -> Swift.String? {
+        guard let applicationIdentifier = value.applicationIdentifier else {
+            return nil
+        }
+        guard let experimentDefinitionIdentifier = value.experimentDefinitionIdentifier else {
+            return nil
+        }
+        return "/applications/\(applicationIdentifier.urlPercentEncoding())/experimentdefinitions/\(experimentDefinitionIdentifier.urlPercentEncoding())/experimentruns"
+    }
+}
+
 extension StopDeploymentInput {
 
     static func urlPathProvider(_ value: StopDeploymentInput) -> Swift.String? {
@@ -4119,6 +5587,22 @@ extension StopDeploymentInput {
             items.add(SmithyHTTPAPI.Header(name: "Allow-Revert", value: Swift.String(allowRevert)))
         }
         return items
+    }
+}
+
+extension StopExperimentRunInput {
+
+    static func urlPathProvider(_ value: StopExperimentRunInput) -> Swift.String? {
+        guard let applicationIdentifier = value.applicationIdentifier else {
+            return nil
+        }
+        guard let experimentDefinitionIdentifier = value.experimentDefinitionIdentifier else {
+            return nil
+        }
+        guard let run = value.run else {
+            return nil
+        }
+        return "/applications/\(applicationIdentifier.urlPercentEncoding())/experimentdefinitions/\(experimentDefinitionIdentifier.urlPercentEncoding())/experimentruns/\(run)/stop"
     }
 }
 
@@ -4208,6 +5692,35 @@ extension UpdateEnvironmentInput {
             return nil
         }
         return "/applications/\(applicationId.urlPercentEncoding())/environments/\(environmentId.urlPercentEncoding())"
+    }
+}
+
+extension UpdateExperimentDefinitionInput {
+
+    static func urlPathProvider(_ value: UpdateExperimentDefinitionInput) -> Swift.String? {
+        guard let applicationIdentifier = value.applicationIdentifier else {
+            return nil
+        }
+        guard let experimentDefinitionIdentifier = value.experimentDefinitionIdentifier else {
+            return nil
+        }
+        return "/applications/\(applicationIdentifier.urlPercentEncoding())/experimentdefinitions/\(experimentDefinitionIdentifier.urlPercentEncoding())"
+    }
+}
+
+extension UpdateExperimentRunInput {
+
+    static func urlPathProvider(_ value: UpdateExperimentRunInput) -> Swift.String? {
+        guard let applicationIdentifier = value.applicationIdentifier else {
+            return nil
+        }
+        guard let experimentDefinitionIdentifier = value.experimentDefinitionIdentifier else {
+            return nil
+        }
+        guard let run = value.run else {
+            return nil
+        }
+        return "/applications/\(applicationIdentifier.urlPercentEncoding())/experimentdefinitions/\(experimentDefinitionIdentifier.urlPercentEncoding())/experimentruns/\(run)/update"
     }
 }
 
@@ -4309,6 +5822,24 @@ extension CreateEnvironmentInput {
     }
 }
 
+extension CreateExperimentDefinitionInput {
+
+    static func write(value: CreateExperimentDefinitionInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AudienceDescription"].write(value.audienceDescription)
+        try writer["AudienceRule"].write(value.audienceRule)
+        try writer["ConfigurationProfileIdentifier"].write(value.configurationProfileIdentifier)
+        try writer["Control"].write(value.control, with: AppConfigClientTypes.TreatmentInput.write(value:to:))
+        try writer["EnvironmentIdentifier"].write(value.environmentIdentifier)
+        try writer["FlagKey"].write(value.flagKey)
+        try writer["Hypothesis"].write(value.hypothesis)
+        try writer["LaunchCriteria"].write(value.launchCriteria)
+        try writer["Name"].write(value.name)
+        try writer["Tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["Treatments"].writeList(value.treatments, memberWritingClosure: AppConfigClientTypes.TreatmentInput.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
 extension CreateExtensionInput {
 
     static func write(value: CreateExtensionInput?, to writer: SmithyJSON.Writer) throws {
@@ -4351,7 +5882,29 @@ extension StartDeploymentInput {
         try writer["Description"].write(value.description)
         try writer["DynamicExtensionParameters"].writeMap(value.dynamicExtensionParameters, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["KmsKeyIdentifier"].write(value.kmsKeyIdentifier)
+        try writer["LatestDeploymentNumber"].write(value.latestDeploymentNumber)
         try writer["Tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension StartExperimentRunInput {
+
+    static func write(value: StartExperimentRunInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DeploymentParameters"].write(value.deploymentParameters, with: AppConfigClientTypes.DeploymentParameters.write(value:to:))
+        try writer["Description"].write(value.description)
+        try writer["ExposurePercentage"].write(value.exposurePercentage)
+        try writer["Tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["TreatmentOverrides"].write(value.treatmentOverrides, with: AppConfigClientTypes.TreatmentOverrides.write(value:to:))
+    }
+}
+
+extension StopExperimentRunInput {
+
+    static func write(value: StopExperimentRunInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DeploymentParameters"].write(value.deploymentParameters, with: AppConfigClientTypes.DeploymentParameters.write(value:to:))
+        try writer["Result"].write(value.result, with: AppConfigClientTypes.ExperimentRunResult.write(value:to:))
     }
 }
 
@@ -4368,6 +5921,7 @@ extension UpdateAccountSettingsInput {
     static func write(value: UpdateAccountSettingsInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["DeletionProtection"].write(value.deletionProtection, with: AppConfigClientTypes.DeletionProtectionSettings.write(value:to:))
+        try writer["VendedMetrics"].write(value.vendedMetrics, with: AppConfigClientTypes.VendedMetricsSettings.write(value:to:))
     }
 }
 
@@ -4411,6 +5965,30 @@ extension UpdateEnvironmentInput {
         try writer["Description"].write(value.description)
         try writer["Monitors"].writeList(value.monitors, memberWritingClosure: AppConfigClientTypes.Monitor.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["Name"].write(value.name)
+    }
+}
+
+extension UpdateExperimentDefinitionInput {
+
+    static func write(value: UpdateExperimentDefinitionInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AudienceDescription"].write(value.audienceDescription)
+        try writer["AudienceRule"].write(value.audienceRule)
+        try writer["Control"].write(value.control, with: AppConfigClientTypes.TreatmentInput.write(value:to:))
+        try writer["Hypothesis"].write(value.hypothesis)
+        try writer["LaunchCriteria"].write(value.launchCriteria)
+        try writer["Treatments"].writeList(value.treatments, memberWritingClosure: AppConfigClientTypes.TreatmentInput.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension UpdateExperimentRunInput {
+
+    static func write(value: UpdateExperimentRunInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DeploymentParameters"].write(value.deploymentParameters, with: AppConfigClientTypes.DeploymentParameters.write(value:to:))
+        try writer["Description"].write(value.description)
+        try writer["ExposurePercentage"].write(value.exposurePercentage)
+        try writer["TreatmentOverrides"].write(value.treatmentOverrides, with: AppConfigClientTypes.TreatmentOverrides.write(value:to:))
     }
 }
 
@@ -4500,6 +6078,33 @@ extension CreateEnvironmentOutput {
         value.monitors = try reader["Monitors"].readListIfPresent(memberReadingClosure: AppConfigClientTypes.Monitor.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.name = try reader["Name"].readIfPresent()
         value.state = try reader["State"].readIfPresent()
+        return value
+    }
+}
+
+extension CreateExperimentDefinitionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateExperimentDefinitionOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateExperimentDefinitionOutput()
+        value.applicationId = try reader["ApplicationId"].readIfPresent()
+        value.audienceDescription = try reader["AudienceDescription"].readIfPresent()
+        value.audienceRule = try reader["AudienceRule"].readIfPresent()
+        value.configurationProfileId = try reader["ConfigurationProfileId"].readIfPresent()
+        value.control = try reader["Control"].readIfPresent(with: AppConfigClientTypes.Treatment.read(from:))
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.environmentId = try reader["EnvironmentId"].readIfPresent()
+        value.flagKey = try reader["FlagKey"].readIfPresent()
+        value.hypothesis = try reader["Hypothesis"].readIfPresent()
+        value.id = try reader["Id"].readIfPresent()
+        value.kmsKeyIdentifier = try reader["KmsKeyIdentifier"].readIfPresent()
+        value.launchCriteria = try reader["LaunchCriteria"].readIfPresent()
+        value.name = try reader["Name"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        value.treatments = try reader["Treatments"].readListIfPresent(memberReadingClosure: AppConfigClientTypes.Treatment.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.updatedAt = try reader["UpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         return value
     }
 }
@@ -4604,6 +6209,13 @@ extension DeleteEnvironmentOutput {
     }
 }
 
+extension DeleteExperimentDefinitionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteExperimentDefinitionOutput {
+        return DeleteExperimentDefinitionOutput()
+    }
+}
+
 extension DeleteExtensionOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteExtensionOutput {
@@ -4633,6 +6245,7 @@ extension GetAccountSettingsOutput {
         let reader = responseReader
         var value = GetAccountSettingsOutput()
         value.deletionProtection = try reader["DeletionProtection"].readIfPresent(with: AppConfigClientTypes.DeletionProtectionSettings.read(from:))
+        value.vendedMetrics = try reader["VendedMetrics"].readIfPresent(with: AppConfigClientTypes.VendedMetricsSettings.read(from:))
         return value
     }
 }
@@ -4759,6 +6372,56 @@ extension GetEnvironmentOutput {
         value.monitors = try reader["Monitors"].readListIfPresent(memberReadingClosure: AppConfigClientTypes.Monitor.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.name = try reader["Name"].readIfPresent()
         value.state = try reader["State"].readIfPresent()
+        return value
+    }
+}
+
+extension GetExperimentDefinitionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetExperimentDefinitionOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetExperimentDefinitionOutput()
+        value.applicationId = try reader["ApplicationId"].readIfPresent()
+        value.audienceDescription = try reader["AudienceDescription"].readIfPresent()
+        value.audienceRule = try reader["AudienceRule"].readIfPresent()
+        value.configurationProfileId = try reader["ConfigurationProfileId"].readIfPresent()
+        value.control = try reader["Control"].readIfPresent(with: AppConfigClientTypes.Treatment.read(from:))
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.environmentId = try reader["EnvironmentId"].readIfPresent()
+        value.flagKey = try reader["FlagKey"].readIfPresent()
+        value.hypothesis = try reader["Hypothesis"].readIfPresent()
+        value.id = try reader["Id"].readIfPresent()
+        value.kmsKeyIdentifier = try reader["KmsKeyIdentifier"].readIfPresent()
+        value.launchCriteria = try reader["LaunchCriteria"].readIfPresent()
+        value.name = try reader["Name"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        value.treatments = try reader["Treatments"].readListIfPresent(memberReadingClosure: AppConfigClientTypes.Treatment.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.updatedAt = try reader["UpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
+    }
+}
+
+extension GetExperimentRunOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetExperimentRunOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetExperimentRunOutput()
+        value.applicationId = try reader["ApplicationId"].readIfPresent()
+        value.description = try reader["Description"].readIfPresent()
+        value.endedAt = try reader["EndedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.experimentDefinitionId = try reader["ExperimentDefinitionId"].readIfPresent()
+        value.experimentDefinitionSnapshot = try reader["ExperimentDefinitionSnapshot"].readIfPresent(with: AppConfigClientTypes.ExperimentDefinitionSnapshot.read(from:))
+        value.exposurePercentage = try reader["ExposurePercentage"].readIfPresent()
+        value.result = try reader["Result"].readIfPresent(with: AppConfigClientTypes.ExperimentRunResult.read(from:))
+        value.run = try reader["Run"].readIfPresent() ?? 0
+        value.startedAt = try reader["StartedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.status = try reader["Status"].readIfPresent()
+        value.treatmentOverrides = try reader["TreatmentOverrides"].readIfPresent(with: AppConfigClientTypes.TreatmentOverrides.read(from:))
+        value.updatedAt = try reader["UpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         return value
     }
 }
@@ -4900,6 +6563,45 @@ extension ListEnvironmentsOutput {
     }
 }
 
+extension ListExperimentDefinitionsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListExperimentDefinitionsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListExperimentDefinitionsOutput()
+        value.items = try reader["Items"].readListIfPresent(memberReadingClosure: AppConfigClientTypes.ExperimentDefinitionSummary.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ListExperimentRunEventsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListExperimentRunEventsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListExperimentRunEventsOutput()
+        value.items = try reader["Items"].readListIfPresent(memberReadingClosure: AppConfigClientTypes.ExperimentRunEvent.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        return value
+    }
+}
+
+extension ListExperimentRunsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListExperimentRunsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListExperimentRunsOutput()
+        value.items = try reader["Items"].readListIfPresent(memberReadingClosure: AppConfigClientTypes.ExperimentRunSummary.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextToken = try reader["NextToken"].readIfPresent()
+        return value
+    }
+}
+
 extension ListExtensionAssociationsOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListExtensionAssociationsOutput {
@@ -4984,6 +6686,29 @@ extension StartDeploymentOutput {
     }
 }
 
+extension StartExperimentRunOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> StartExperimentRunOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = StartExperimentRunOutput()
+        value.applicationId = try reader["ApplicationId"].readIfPresent()
+        value.description = try reader["Description"].readIfPresent()
+        value.endedAt = try reader["EndedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.experimentDefinitionId = try reader["ExperimentDefinitionId"].readIfPresent()
+        value.experimentDefinitionSnapshot = try reader["ExperimentDefinitionSnapshot"].readIfPresent(with: AppConfigClientTypes.ExperimentDefinitionSnapshot.read(from:))
+        value.exposurePercentage = try reader["ExposurePercentage"].readIfPresent()
+        value.result = try reader["Result"].readIfPresent(with: AppConfigClientTypes.ExperimentRunResult.read(from:))
+        value.run = try reader["Run"].readIfPresent() ?? 0
+        value.startedAt = try reader["StartedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.status = try reader["Status"].readIfPresent()
+        value.treatmentOverrides = try reader["TreatmentOverrides"].readIfPresent(with: AppConfigClientTypes.TreatmentOverrides.read(from:))
+        value.updatedAt = try reader["UpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
+    }
+}
+
 extension StopDeploymentOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> StopDeploymentOutput {
@@ -5017,6 +6742,29 @@ extension StopDeploymentOutput {
     }
 }
 
+extension StopExperimentRunOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> StopExperimentRunOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = StopExperimentRunOutput()
+        value.applicationId = try reader["ApplicationId"].readIfPresent()
+        value.description = try reader["Description"].readIfPresent()
+        value.endedAt = try reader["EndedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.experimentDefinitionId = try reader["ExperimentDefinitionId"].readIfPresent()
+        value.experimentDefinitionSnapshot = try reader["ExperimentDefinitionSnapshot"].readIfPresent(with: AppConfigClientTypes.ExperimentDefinitionSnapshot.read(from:))
+        value.exposurePercentage = try reader["ExposurePercentage"].readIfPresent()
+        value.result = try reader["Result"].readIfPresent(with: AppConfigClientTypes.ExperimentRunResult.read(from:))
+        value.run = try reader["Run"].readIfPresent() ?? 0
+        value.startedAt = try reader["StartedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.status = try reader["Status"].readIfPresent()
+        value.treatmentOverrides = try reader["TreatmentOverrides"].readIfPresent(with: AppConfigClientTypes.TreatmentOverrides.read(from:))
+        value.updatedAt = try reader["UpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
+    }
+}
+
 extension TagResourceOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> TagResourceOutput {
@@ -5039,6 +6787,7 @@ extension UpdateAccountSettingsOutput {
         let reader = responseReader
         var value = UpdateAccountSettingsOutput()
         value.deletionProtection = try reader["DeletionProtection"].readIfPresent(with: AppConfigClientTypes.DeletionProtectionSettings.read(from:))
+        value.vendedMetrics = try reader["VendedMetrics"].readIfPresent(with: AppConfigClientTypes.VendedMetricsSettings.read(from:))
         return value
     }
 }
@@ -5114,6 +6863,56 @@ extension UpdateEnvironmentOutput {
     }
 }
 
+extension UpdateExperimentDefinitionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateExperimentDefinitionOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UpdateExperimentDefinitionOutput()
+        value.applicationId = try reader["ApplicationId"].readIfPresent()
+        value.audienceDescription = try reader["AudienceDescription"].readIfPresent()
+        value.audienceRule = try reader["AudienceRule"].readIfPresent()
+        value.configurationProfileId = try reader["ConfigurationProfileId"].readIfPresent()
+        value.control = try reader["Control"].readIfPresent(with: AppConfigClientTypes.Treatment.read(from:))
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.environmentId = try reader["EnvironmentId"].readIfPresent()
+        value.flagKey = try reader["FlagKey"].readIfPresent()
+        value.hypothesis = try reader["Hypothesis"].readIfPresent()
+        value.id = try reader["Id"].readIfPresent()
+        value.kmsKeyIdentifier = try reader["KmsKeyIdentifier"].readIfPresent()
+        value.launchCriteria = try reader["LaunchCriteria"].readIfPresent()
+        value.name = try reader["Name"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        value.treatments = try reader["Treatments"].readListIfPresent(memberReadingClosure: AppConfigClientTypes.Treatment.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.updatedAt = try reader["UpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
+    }
+}
+
+extension UpdateExperimentRunOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateExperimentRunOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UpdateExperimentRunOutput()
+        value.applicationId = try reader["ApplicationId"].readIfPresent()
+        value.description = try reader["Description"].readIfPresent()
+        value.endedAt = try reader["EndedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.experimentDefinitionId = try reader["ExperimentDefinitionId"].readIfPresent()
+        value.experimentDefinitionSnapshot = try reader["ExperimentDefinitionSnapshot"].readIfPresent(with: AppConfigClientTypes.ExperimentDefinitionSnapshot.read(from:))
+        value.exposurePercentage = try reader["ExposurePercentage"].readIfPresent()
+        value.result = try reader["Result"].readIfPresent(with: AppConfigClientTypes.ExperimentRunResult.read(from:))
+        value.run = try reader["Run"].readIfPresent() ?? 0
+        value.startedAt = try reader["StartedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.status = try reader["Status"].readIfPresent()
+        value.treatmentOverrides = try reader["TreatmentOverrides"].readIfPresent(with: AppConfigClientTypes.TreatmentOverrides.read(from:))
+        value.updatedAt = try reader["UpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
+    }
+}
+
 extension UpdateExtensionOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateExtensionOutput {
@@ -5161,7 +6960,7 @@ enum CreateApplicationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -5177,7 +6976,7 @@ enum CreateConfigurationProfileOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -5194,7 +6993,7 @@ enum CreateDeploymentStrategyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -5210,10 +7009,28 @@ enum CreateEnvironmentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateExperimentDefinitionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
@@ -5227,7 +7044,7 @@ enum CreateExtensionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -5244,7 +7061,7 @@ enum CreateExtensionAssociationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -5261,7 +7078,7 @@ enum CreateHostedConfigurationVersionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -5280,7 +7097,7 @@ enum DeleteApplicationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -5296,7 +7113,7 @@ enum DeleteConfigurationProfileOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -5313,7 +7130,7 @@ enum DeleteDeploymentStrategyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -5329,7 +7146,24 @@ enum DeleteEnvironmentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteExperimentDefinitionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -5346,7 +7180,7 @@ enum DeleteExtensionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -5362,7 +7196,7 @@ enum DeleteExtensionAssociationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -5378,7 +7212,7 @@ enum DeleteHostedConfigurationVersionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -5394,7 +7228,7 @@ enum GetAccountSettingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -5409,7 +7243,7 @@ enum GetApplicationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -5425,7 +7259,7 @@ enum GetConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -5441,7 +7275,7 @@ enum GetConfigurationProfileOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -5457,7 +7291,7 @@ enum GetDeploymentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -5473,7 +7307,7 @@ enum GetDeploymentStrategyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -5489,7 +7323,39 @@ enum GetEnvironmentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetExperimentDefinitionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetExperimentRunOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -5505,7 +7371,7 @@ enum GetExtensionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -5521,7 +7387,7 @@ enum GetExtensionAssociationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -5537,7 +7403,7 @@ enum GetHostedConfigurationVersionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -5553,7 +7419,7 @@ enum ListApplicationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -5568,7 +7434,7 @@ enum ListConfigurationProfilesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -5584,7 +7450,7 @@ enum ListDeploymentsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -5600,7 +7466,7 @@ enum ListDeploymentStrategiesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -5615,7 +7481,55 @@ enum ListEnvironmentsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListExperimentDefinitionsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListExperimentRunEventsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListExperimentRunsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -5631,7 +7545,7 @@ enum ListExtensionAssociationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -5646,7 +7560,7 @@ enum ListExtensionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -5661,7 +7575,7 @@ enum ListHostedConfigurationVersionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -5677,7 +7591,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -5693,7 +7607,24 @@ enum StartDeploymentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum StartExperimentRunOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -5710,10 +7641,27 @@ enum StopDeploymentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum StopExperimentRunOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -5726,7 +7674,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -5742,7 +7690,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -5758,7 +7706,7 @@ enum UpdateAccountSettingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -5773,7 +7721,7 @@ enum UpdateApplicationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -5789,7 +7737,7 @@ enum UpdateConfigurationProfileOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -5805,7 +7753,7 @@ enum UpdateDeploymentStrategyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -5821,10 +7769,44 @@ enum UpdateEnvironmentOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum UpdateExperimentDefinitionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
+            case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum UpdateExperimentRunOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "ConflictException": return try ConflictException.makeError(baseError: baseError)
             case "InternalServerException": return try InternalServerException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -5837,7 +7819,7 @@ enum UpdateExtensionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -5854,7 +7836,7 @@ enum UpdateExtensionAssociationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -5870,7 +7852,7 @@ enum ValidateConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -5881,22 +7863,9 @@ enum ValidateConfigurationOutputError {
     }
 }
 
-extension ServiceQuotaExceededException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
-        let reader = baseError.errorBodyReader
-        var value = ServiceQuotaExceededException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension BadRequestException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> BadRequestException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> BadRequestException {
         let reader = baseError.errorBodyReader
         var value = BadRequestException()
         value.properties.details = try reader["Details"].readIfPresent(with: AppConfigClientTypes.BadRequestDetails.read(from:))
@@ -5911,7 +7880,7 @@ extension BadRequestException {
 
 extension InternalServerException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerException {
         let reader = baseError.errorBodyReader
         var value = InternalServerException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -5922,9 +7891,22 @@ extension InternalServerException {
     }
 }
 
+extension ServiceQuotaExceededException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
+        let reader = baseError.errorBodyReader
+        var value = ServiceQuotaExceededException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
         var value = ResourceNotFoundException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -5938,7 +7920,7 @@ extension ResourceNotFoundException {
 
 extension ConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
         let reader = baseError.errorBodyReader
         var value = ConflictException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -5951,7 +7933,7 @@ extension ConflictException {
 
 extension PayloadTooLargeException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> PayloadTooLargeException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> PayloadTooLargeException {
         let reader = baseError.errorBodyReader
         var value = PayloadTooLargeException()
         value.properties.limit = try reader["Limit"].readIfPresent() ?? 0
@@ -5961,40 +7943,6 @@ extension PayloadTooLargeException {
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
-        return value
-    }
-}
-
-extension AppConfigClientTypes.Validator {
-
-    static func write(value: AppConfigClientTypes.Validator?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Content"].write(value.content)
-        try writer["Type"].write(value.type)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppConfigClientTypes.Validator {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppConfigClientTypes.Validator()
-        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
-        value.content = try reader["Content"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension AppConfigClientTypes.Monitor {
-
-    static func write(value: AppConfigClientTypes.Monitor?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AlarmArn"].write(value.alarmArn)
-        try writer["AlarmRoleArn"].write(value.alarmRoleArn)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppConfigClientTypes.Monitor {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppConfigClientTypes.Monitor()
-        value.alarmArn = try reader["AlarmArn"].readIfPresent() ?? ""
-        value.alarmRoleArn = try reader["AlarmRoleArn"].readIfPresent()
         return value
     }
 }
@@ -6020,21 +7968,112 @@ extension AppConfigClientTypes.Action {
     }
 }
 
-extension AppConfigClientTypes.Parameter {
+extension AppConfigClientTypes.ActionInvocation {
 
-    static func write(value: AppConfigClientTypes.Parameter?, to writer: SmithyJSON.Writer) throws {
+    static func read(from reader: SmithyJSON.Reader) throws -> AppConfigClientTypes.ActionInvocation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppConfigClientTypes.ActionInvocation()
+        value.extensionIdentifier = try reader["ExtensionIdentifier"].readIfPresent()
+        value.actionName = try reader["ActionName"].readIfPresent()
+        value.uri = try reader["Uri"].readIfPresent()
+        value.roleArn = try reader["RoleArn"].readIfPresent()
+        value.errorMessage = try reader["ErrorMessage"].readIfPresent()
+        value.errorCode = try reader["ErrorCode"].readIfPresent()
+        value.invocationId = try reader["InvocationId"].readIfPresent()
+        return value
+    }
+}
+
+extension AppConfigClientTypes.Application {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppConfigClientTypes.Application {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppConfigClientTypes.Application()
+        value.id = try reader["Id"].readIfPresent()
+        value.name = try reader["Name"].readIfPresent()
+        value.description = try reader["Description"].readIfPresent()
+        return value
+    }
+}
+
+extension AppConfigClientTypes.AppliedExtension {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppConfigClientTypes.AppliedExtension {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppConfigClientTypes.AppliedExtension()
+        value.extensionId = try reader["ExtensionId"].readIfPresent()
+        value.extensionAssociationId = try reader["ExtensionAssociationId"].readIfPresent()
+        value.versionNumber = try reader["VersionNumber"].readIfPresent() ?? 0
+        value.parameters = try reader["Parameters"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension AppConfigClientTypes.AttributeValue {
+
+    static func write(value: AppConfigClientTypes.AttributeValue?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["Description"].write(value.description)
-        try writer["Dynamic"].write(value.`dynamic`)
-        try writer["Required"].write(value.`required`)
+        switch value {
+            case let .booleanvalue(booleanvalue):
+                try writer["BooleanValue"].write(booleanvalue)
+            case let .numberarray(numberarray):
+                try writer["NumberArray"].writeList(numberarray, memberWritingClosure: SmithyReadWrite.WritingClosures.writeDouble(value:to:), memberNodeInfo: "member", isFlattened: false)
+            case let .numbervalue(numbervalue):
+                try writer["NumberValue"].write(numbervalue)
+            case let .stringarray(stringarray):
+                try writer["StringArray"].writeList(stringarray, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+            case let .stringvalue(stringvalue):
+                try writer["StringValue"].write(stringvalue)
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> AppConfigClientTypes.Parameter {
+    static func read(from reader: SmithyJSON.Reader) throws -> AppConfigClientTypes.AttributeValue {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppConfigClientTypes.Parameter()
-        value.description = try reader["Description"].readIfPresent()
-        value.`required` = try reader["Required"].readIfPresent() ?? false
-        value.`dynamic` = try reader["Dynamic"].readIfPresent() ?? false
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "StringValue":
+                return .stringvalue(try reader["StringValue"].read())
+            case "NumberValue":
+                return .numbervalue(try reader["NumberValue"].read())
+            case "BooleanValue":
+                return .booleanvalue(try reader["BooleanValue"].read())
+            case "StringArray":
+                return .stringarray(try reader["StringArray"].readList(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false))
+            case "NumberArray":
+                return .numberarray(try reader["NumberArray"].readList(memberReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), memberNodeInfo: "member", isFlattened: false))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension AppConfigClientTypes.BadRequestDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppConfigClientTypes.BadRequestDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "InvalidConfiguration":
+                return .invalidconfiguration(try reader["InvalidConfiguration"].readList(memberReadingClosure: AppConfigClientTypes.InvalidConfigurationDetail.read(from:), memberNodeInfo: "member", isFlattened: false))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension AppConfigClientTypes.ConfigurationProfileSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppConfigClientTypes.ConfigurationProfileSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppConfigClientTypes.ConfigurationProfileSummary()
+        value.applicationId = try reader["ApplicationId"].readIfPresent()
+        value.id = try reader["Id"].readIfPresent()
+        value.name = try reader["Name"].readIfPresent()
+        value.locationUri = try reader["LocationUri"].readIfPresent()
+        value.validatorTypes = try reader["ValidatorTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<AppConfigClientTypes.ValidatorType>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.type = try reader["Type"].readIfPresent()
         return value
     }
 }
@@ -6070,80 +8109,12 @@ extension AppConfigClientTypes.DeploymentEvent {
     }
 }
 
-extension AppConfigClientTypes.ActionInvocation {
+extension AppConfigClientTypes.DeploymentParameters {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> AppConfigClientTypes.ActionInvocation {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppConfigClientTypes.ActionInvocation()
-        value.extensionIdentifier = try reader["ExtensionIdentifier"].readIfPresent()
-        value.actionName = try reader["ActionName"].readIfPresent()
-        value.uri = try reader["Uri"].readIfPresent()
-        value.roleArn = try reader["RoleArn"].readIfPresent()
-        value.errorMessage = try reader["ErrorMessage"].readIfPresent()
-        value.errorCode = try reader["ErrorCode"].readIfPresent()
-        value.invocationId = try reader["InvocationId"].readIfPresent()
-        return value
-    }
-}
-
-extension AppConfigClientTypes.AppliedExtension {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppConfigClientTypes.AppliedExtension {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppConfigClientTypes.AppliedExtension()
-        value.extensionId = try reader["ExtensionId"].readIfPresent()
-        value.extensionAssociationId = try reader["ExtensionAssociationId"].readIfPresent()
-        value.versionNumber = try reader["VersionNumber"].readIfPresent() ?? 0
-        value.parameters = try reader["Parameters"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension AppConfigClientTypes.Application {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppConfigClientTypes.Application {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppConfigClientTypes.Application()
-        value.id = try reader["Id"].readIfPresent()
-        value.name = try reader["Name"].readIfPresent()
-        value.description = try reader["Description"].readIfPresent()
-        return value
-    }
-}
-
-extension AppConfigClientTypes.ConfigurationProfileSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppConfigClientTypes.ConfigurationProfileSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppConfigClientTypes.ConfigurationProfileSummary()
-        value.applicationId = try reader["ApplicationId"].readIfPresent()
-        value.id = try reader["Id"].readIfPresent()
-        value.name = try reader["Name"].readIfPresent()
-        value.locationUri = try reader["LocationUri"].readIfPresent()
-        value.validatorTypes = try reader["ValidatorTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<AppConfigClientTypes.ValidatorType>().read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.type = try reader["Type"].readIfPresent()
-        return value
-    }
-}
-
-extension AppConfigClientTypes.DeploymentSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppConfigClientTypes.DeploymentSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = AppConfigClientTypes.DeploymentSummary()
-        value.deploymentNumber = try reader["DeploymentNumber"].readIfPresent() ?? 0
-        value.configurationName = try reader["ConfigurationName"].readIfPresent()
-        value.configurationVersion = try reader["ConfigurationVersion"].readIfPresent()
-        value.deploymentDurationInMinutes = try reader["DeploymentDurationInMinutes"].readIfPresent() ?? 0
-        value.growthType = try reader["GrowthType"].readIfPresent()
-        value.growthFactor = try reader["GrowthFactor"].readIfPresent()
-        value.finalBakeTimeInMinutes = try reader["FinalBakeTimeInMinutes"].readIfPresent() ?? 0
-        value.state = try reader["State"].readIfPresent()
-        value.percentageComplete = try reader["PercentageComplete"].readIfPresent()
-        value.startedAt = try reader["StartedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.completedAt = try reader["CompletedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.versionLabel = try reader["VersionLabel"].readIfPresent()
-        return value
+    static func write(value: AppConfigClientTypes.DeploymentParameters?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DynamicExtensionParameters"].writeMap(value.dynamicExtensionParameters, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["Tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
     }
 }
 
@@ -6164,6 +8135,29 @@ extension AppConfigClientTypes.DeploymentStrategy {
     }
 }
 
+extension AppConfigClientTypes.DeploymentSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppConfigClientTypes.DeploymentSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppConfigClientTypes.DeploymentSummary()
+        value.deploymentNumber = try reader["DeploymentNumber"].readIfPresent() ?? 0
+        value.configurationProfileId = try reader["ConfigurationProfileId"].readIfPresent()
+        value.configurationName = try reader["ConfigurationName"].readIfPresent()
+        value.configurationVersion = try reader["ConfigurationVersion"].readIfPresent()
+        value.deploymentDurationInMinutes = try reader["DeploymentDurationInMinutes"].readIfPresent() ?? 0
+        value.growthType = try reader["GrowthType"].readIfPresent()
+        value.growthFactor = try reader["GrowthFactor"].readIfPresent()
+        value.finalBakeTimeInMinutes = try reader["FinalBakeTimeInMinutes"].readIfPresent() ?? 0
+        value.state = try reader["State"].readIfPresent()
+        value.percentageComplete = try reader["PercentageComplete"].readIfPresent()
+        value.startedAt = try reader["StartedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.completedAt = try reader["CompletedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.versionLabel = try reader["VersionLabel"].readIfPresent()
+        value.type = try reader["Type"].readIfPresent()
+        return value
+    }
+}
+
 extension AppConfigClientTypes.Environment {
 
     static func read(from reader: SmithyJSON.Reader) throws -> AppConfigClientTypes.Environment {
@@ -6175,6 +8169,97 @@ extension AppConfigClientTypes.Environment {
         value.description = try reader["Description"].readIfPresent()
         value.state = try reader["State"].readIfPresent()
         value.monitors = try reader["Monitors"].readListIfPresent(memberReadingClosure: AppConfigClientTypes.Monitor.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension AppConfigClientTypes.ExperimentDefinitionSnapshot {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppConfigClientTypes.ExperimentDefinitionSnapshot {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppConfigClientTypes.ExperimentDefinitionSnapshot()
+        value.applicationId = try reader["ApplicationId"].readIfPresent()
+        value.id = try reader["Id"].readIfPresent()
+        value.name = try reader["Name"].readIfPresent()
+        value.hypothesis = try reader["Hypothesis"].readIfPresent()
+        value.configurationProfileId = try reader["ConfigurationProfileId"].readIfPresent()
+        value.environmentId = try reader["EnvironmentId"].readIfPresent()
+        value.flagKey = try reader["FlagKey"].readIfPresent()
+        value.audienceRule = try reader["AudienceRule"].readIfPresent()
+        value.audienceDescription = try reader["AudienceDescription"].readIfPresent()
+        value.launchCriteria = try reader["LaunchCriteria"].readIfPresent()
+        value.treatments = try reader["Treatments"].readListIfPresent(memberReadingClosure: AppConfigClientTypes.Treatment.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.control = try reader["Control"].readIfPresent(with: AppConfigClientTypes.Treatment.read(from:))
+        return value
+    }
+}
+
+extension AppConfigClientTypes.ExperimentDefinitionSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppConfigClientTypes.ExperimentDefinitionSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppConfigClientTypes.ExperimentDefinitionSummary()
+        value.applicationId = try reader["ApplicationId"].readIfPresent()
+        value.id = try reader["Id"].readIfPresent()
+        value.name = try reader["Name"].readIfPresent()
+        value.hypothesis = try reader["Hypothesis"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        value.configurationProfileId = try reader["ConfigurationProfileId"].readIfPresent()
+        value.environmentId = try reader["EnvironmentId"].readIfPresent()
+        value.flagKey = try reader["FlagKey"].readIfPresent()
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.updatedAt = try reader["UpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        return value
+    }
+}
+
+extension AppConfigClientTypes.ExperimentRunEvent {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppConfigClientTypes.ExperimentRunEvent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppConfigClientTypes.ExperimentRunEvent()
+        value.description = try reader["Description"].readIfPresent()
+        value.associatedDeployment = try reader["AssociatedDeployment"].readIfPresent()
+        value.eventType = try reader["EventType"].readIfPresent()
+        value.occurredAt = try reader["OccurredAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.triggeredBy = try reader["TriggeredBy"].readIfPresent()
+        value.exposurePercentage = try reader["ExposurePercentage"].readIfPresent()
+        value.treatmentOverrides = try reader["TreatmentOverrides"].readIfPresent(with: AppConfigClientTypes.TreatmentOverrides.read(from:))
+        return value
+    }
+}
+
+extension AppConfigClientTypes.ExperimentRunResult {
+
+    static func write(value: AppConfigClientTypes.ExperimentRunResult?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ExecutiveSummary"].write(value.executiveSummary)
+        try writer["ReasonsNotToLaunch"].write(value.reasonsNotToLaunch)
+        try writer["ReasonsToLaunch"].write(value.reasonsToLaunch)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppConfigClientTypes.ExperimentRunResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppConfigClientTypes.ExperimentRunResult()
+        value.executiveSummary = try reader["ExecutiveSummary"].readIfPresent()
+        value.reasonsToLaunch = try reader["ReasonsToLaunch"].readIfPresent()
+        value.reasonsNotToLaunch = try reader["ReasonsNotToLaunch"].readIfPresent()
+        return value
+    }
+}
+
+extension AppConfigClientTypes.ExperimentRunSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppConfigClientTypes.ExperimentRunSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppConfigClientTypes.ExperimentRunSummary()
+        value.experimentDefinitionId = try reader["ExperimentDefinitionId"].readIfPresent()
+        value.run = try reader["Run"].readIfPresent() ?? 0
+        value.description = try reader["Description"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        value.startedAt = try reader["StartedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.updatedAt = try reader["UpdatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.endedAt = try reader["EndedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         return value
     }
 }
@@ -6205,6 +8290,23 @@ extension AppConfigClientTypes.ExtensionSummary {
     }
 }
 
+extension AppConfigClientTypes.FlagValue {
+
+    static func write(value: AppConfigClientTypes.FlagValue?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AttributeValues"].writeMap(value.attributeValues, valueWritingClosure: AppConfigClientTypes.AttributeValue.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["Enabled"].write(value.enabled)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppConfigClientTypes.FlagValue {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppConfigClientTypes.FlagValue()
+        value.enabled = try reader["Enabled"].readIfPresent() ?? false
+        value.attributeValues = try reader["AttributeValues"].readMapIfPresent(valueReadingClosure: AppConfigClientTypes.AttributeValue.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
 extension AppConfigClientTypes.HostedConfigurationVersionSummary {
 
     static func read(from reader: SmithyJSON.Reader) throws -> AppConfigClientTypes.HostedConfigurationVersionSummary {
@@ -6221,20 +8323,6 @@ extension AppConfigClientTypes.HostedConfigurationVersionSummary {
     }
 }
 
-extension AppConfigClientTypes.BadRequestDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> AppConfigClientTypes.BadRequestDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
-        switch name {
-            case "InvalidConfiguration":
-                return .invalidconfiguration(try reader["InvalidConfiguration"].readList(memberReadingClosure: AppConfigClientTypes.InvalidConfigurationDetail.read(from:), memberNodeInfo: "member", isFlattened: false))
-            default:
-                return .sdkUnknown(name ?? "")
-        }
-    }
-}
-
 extension AppConfigClientTypes.InvalidConfigurationDetail {
 
     static func read(from reader: SmithyJSON.Reader) throws -> AppConfigClientTypes.InvalidConfigurationDetail {
@@ -6245,6 +8333,121 @@ extension AppConfigClientTypes.InvalidConfigurationDetail {
         value.reason = try reader["Reason"].readIfPresent()
         value.type = try reader["Type"].readIfPresent()
         value.value = try reader["Value"].readIfPresent()
+        return value
+    }
+}
+
+extension AppConfigClientTypes.Monitor {
+
+    static func write(value: AppConfigClientTypes.Monitor?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AlarmArn"].write(value.alarmArn)
+        try writer["AlarmRoleArn"].write(value.alarmRoleArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppConfigClientTypes.Monitor {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppConfigClientTypes.Monitor()
+        value.alarmArn = try reader["AlarmArn"].readIfPresent() ?? ""
+        value.alarmRoleArn = try reader["AlarmRoleArn"].readIfPresent()
+        return value
+    }
+}
+
+extension AppConfigClientTypes.Parameter {
+
+    static func write(value: AppConfigClientTypes.Parameter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Description"].write(value.description)
+        try writer["Dynamic"].write(value.`dynamic`)
+        try writer["Required"].write(value.`required`)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppConfigClientTypes.Parameter {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppConfigClientTypes.Parameter()
+        value.description = try reader["Description"].readIfPresent()
+        value.`required` = try reader["Required"].readIfPresent() ?? false
+        value.`dynamic` = try reader["Dynamic"].readIfPresent() ?? false
+        return value
+    }
+}
+
+extension AppConfigClientTypes.Treatment {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppConfigClientTypes.Treatment {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppConfigClientTypes.Treatment()
+        value.key = try reader["Key"].readIfPresent()
+        value.weight = try reader["Weight"].readIfPresent() ?? 0
+        value.description = try reader["Description"].readIfPresent()
+        value.flagValue = try reader["FlagValue"].readIfPresent(with: AppConfigClientTypes.FlagValue.read(from:))
+        return value
+    }
+}
+
+extension AppConfigClientTypes.TreatmentInput {
+
+    static func write(value: AppConfigClientTypes.TreatmentInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Description"].write(value.description)
+        try writer["FlagValue"].write(value.flagValue, with: AppConfigClientTypes.FlagValue.write(value:to:))
+        try writer["Weight"].write(value.weight)
+    }
+}
+
+extension AppConfigClientTypes.TreatmentOverrides {
+
+    static func write(value: AppConfigClientTypes.TreatmentOverrides?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        switch value {
+            case let .inline(inline):
+                try writer["Inline"].writeMap(inline, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+            case let .sdkUnknown(sdkUnknown):
+                try writer["sdkUnknown"].write(sdkUnknown)
+        }
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppConfigClientTypes.TreatmentOverrides {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        let name = reader.children.filter { $0.hasContent && $0.nodeInfo.name != "__type" }.first?.nodeInfo.name
+        switch name {
+            case "Inline":
+                return .inline(try reader["Inline"].readMap(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false))
+            default:
+                return .sdkUnknown(name ?? "")
+        }
+    }
+}
+
+extension AppConfigClientTypes.Validator {
+
+    static func write(value: AppConfigClientTypes.Validator?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Content"].write(value.content)
+        try writer["Type"].write(value.type)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppConfigClientTypes.Validator {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppConfigClientTypes.Validator()
+        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
+        value.content = try reader["Content"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension AppConfigClientTypes.VendedMetricsSettings {
+
+    static func write(value: AppConfigClientTypes.VendedMetricsSettings?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Enabled"].write(value.enabled)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> AppConfigClientTypes.VendedMetricsSettings {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = AppConfigClientTypes.VendedMetricsSettings()
+        value.enabled = try reader["Enabled"].readIfPresent()
         return value
     }
 }

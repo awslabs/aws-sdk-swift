@@ -20,8 +20,8 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 
 
 public struct PutActionInteractionsOutput: Swift.Sendable {
@@ -62,8 +62,7 @@ extension PersonalizeEventsClientTypes {
         public init(
             actionId: Swift.String? = nil,
             properties: Swift.String? = nil
-        )
-        {
+        ) {
             self.actionId = actionId
             self.properties = properties
         }
@@ -124,8 +123,7 @@ extension PersonalizeEventsClientTypes {
             sessionId: Swift.String? = nil,
             timestamp: Foundation.Date? = nil,
             userId: Swift.String? = nil
-        )
-        {
+        ) {
             self.actionId = actionId
             self.eventId = eventId
             self.eventType = eventType
@@ -145,9 +143,9 @@ extension PersonalizeEventsClientTypes.ActionInteraction: Swift.CustomDebugStrin
 }
 
 /// Provide a valid value for the field or parameter.
-public struct InvalidInputException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidInputException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -156,22 +154,21 @@ public struct InvalidInputException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The specified resource is in use.
-public struct ResourceInUseException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceInUseException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -180,22 +177,21 @@ public struct ResourceInUseException: ClientRuntime.ModeledError, AWSClientRunti
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// Could not find the specified resource.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -204,14 +200,13 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -227,8 +222,7 @@ public struct PutActionInteractionsInput: Swift.Sendable {
     public init(
         actionInteractions: [PersonalizeEventsClientTypes.ActionInteraction]? = nil,
         trackingId: Swift.String? = nil
-    )
-    {
+    ) {
         self.actionInteractions = actionInteractions
         self.trackingId = trackingId
     }
@@ -245,8 +239,7 @@ public struct PutActionsInput: Swift.Sendable {
     public init(
         actions: [PersonalizeEventsClientTypes.Action]? = nil,
         datasetArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.actions = actions
         self.datasetArn = datasetArn
     }
@@ -262,8 +255,7 @@ extension PersonalizeEventsClientTypes {
 
         public init(
             eventAttributionSource: Swift.String? = nil
-        )
-        {
+        ) {
             self.eventAttributionSource = eventAttributionSource
         }
     }
@@ -316,8 +308,7 @@ extension PersonalizeEventsClientTypes {
             properties: Swift.String? = nil,
             recommendationId: Swift.String? = nil,
             sentAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.eventId = eventId
             self.eventType = eventType
             self.eventValue = eventValue
@@ -355,8 +346,7 @@ public struct PutEventsInput: Swift.Sendable {
         sessionId: Swift.String? = nil,
         trackingId: Swift.String? = nil,
         userId: Swift.String? = nil
-    )
-    {
+    ) {
         self.eventList = eventList
         self.sessionId = sessionId
         self.trackingId = trackingId
@@ -382,8 +372,7 @@ extension PersonalizeEventsClientTypes {
         public init(
             itemId: Swift.String? = nil,
             properties: Swift.String? = nil
-        )
-        {
+        ) {
             self.itemId = itemId
             self.properties = properties
         }
@@ -406,8 +395,7 @@ public struct PutItemsInput: Swift.Sendable {
     public init(
         datasetArn: Swift.String? = nil,
         items: [PersonalizeEventsClientTypes.Item]? = nil
-    )
-    {
+    ) {
         self.datasetArn = datasetArn
         self.items = items
     }
@@ -426,8 +414,7 @@ extension PersonalizeEventsClientTypes {
         public init(
             properties: Swift.String? = nil,
             userId: Swift.String? = nil
-        )
-        {
+        ) {
             self.properties = properties
             self.userId = userId
         }
@@ -450,8 +437,7 @@ public struct PutUsersInput: Swift.Sendable {
     public init(
         datasetArn: Swift.String? = nil,
         users: [PersonalizeEventsClientTypes.User]? = nil
-    )
-    {
+    ) {
         self.datasetArn = datasetArn
         self.users = users
     }
@@ -579,7 +565,7 @@ enum PutActionInteractionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInputException": return try InvalidInputException.makeError(baseError: baseError)
@@ -595,7 +581,7 @@ enum PutActionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInputException": return try InvalidInputException.makeError(baseError: baseError)
@@ -611,7 +597,7 @@ enum PutEventsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInputException": return try InvalidInputException.makeError(baseError: baseError)
@@ -625,7 +611,7 @@ enum PutItemsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInputException": return try InvalidInputException.makeError(baseError: baseError)
@@ -641,7 +627,7 @@ enum PutUsersOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidInputException": return try InvalidInputException.makeError(baseError: baseError)
@@ -652,22 +638,9 @@ enum PutUsersOutputError {
     }
 }
 
-extension ResourceInUseException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceInUseException {
-        let reader = baseError.errorBodyReader
-        var value = ResourceInUseException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension InvalidInputException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidInputException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidInputException {
         let reader = baseError.errorBodyReader
         var value = InvalidInputException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -678,9 +651,22 @@ extension InvalidInputException {
     }
 }
 
+extension ResourceInUseException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceInUseException {
+        let reader = baseError.errorBodyReader
+        var value = ResourceInUseException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
         var value = ResourceNotFoundException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -688,6 +674,15 @@ extension ResourceNotFoundException {
         value.requestID = baseError.requestID
         value.message = baseError.message
         return value
+    }
+}
+
+extension PersonalizeEventsClientTypes.Action {
+
+    static func write(value: PersonalizeEventsClientTypes.Action?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["actionId"].write(value.actionId)
+        try writer["properties"].write(value.properties)
     }
 }
 
@@ -707,15 +702,6 @@ extension PersonalizeEventsClientTypes.ActionInteraction {
     }
 }
 
-extension PersonalizeEventsClientTypes.Action {
-
-    static func write(value: PersonalizeEventsClientTypes.Action?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["actionId"].write(value.actionId)
-        try writer["properties"].write(value.properties)
-    }
-}
-
 extension PersonalizeEventsClientTypes.Event {
 
     static func write(value: PersonalizeEventsClientTypes.Event?, to writer: SmithyJSON.Writer) throws {
@@ -732,20 +718,20 @@ extension PersonalizeEventsClientTypes.Event {
     }
 }
 
-extension PersonalizeEventsClientTypes.MetricAttribution {
-
-    static func write(value: PersonalizeEventsClientTypes.MetricAttribution?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["eventAttributionSource"].write(value.eventAttributionSource)
-    }
-}
-
 extension PersonalizeEventsClientTypes.Item {
 
     static func write(value: PersonalizeEventsClientTypes.Item?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["itemId"].write(value.itemId)
         try writer["properties"].write(value.properties)
+    }
+}
+
+extension PersonalizeEventsClientTypes.MetricAttribution {
+
+    static func write(value: PersonalizeEventsClientTypes.MetricAttribution?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["eventAttributionSource"].write(value.eventAttributionSource)
     }
 }
 

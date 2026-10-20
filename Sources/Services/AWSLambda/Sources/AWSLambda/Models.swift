@@ -9,7 +9,7 @@
 
 @_spi(SmithyReadWrite) import ClientRuntime
 import Foundation
-import class SmithyEventStreams.DefaultMessageDecoder
+@_spi(SmithyEventStreams) import class SmithyEventStreams.DefaultMessageDecoder
 import class SmithyHTTPAPI.HTTPResponse
 @_spi(SmithyReadWrite) import class SmithyJSON.Reader
 @_spi(SmithyReadWrite) import class SmithyJSON.Writer
@@ -28,15 +28,16 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
-import struct SmithyEventStreams.DefaultMessageDecoderStream
+@_spi(SmithyEventStreams) import struct SmithyEventStreams.DefaultMessageDecoderStream
 import struct SmithyEventStreamsAPI.Message
 import struct SmithyHTTPAPI.Header
 import struct SmithyHTTPAPI.Headers
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.ReadingClosureBox
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.WritingClosureBox
+@_spi(SmithyTimestamps) import struct SmithyTimestamps.TimestampFormatter
 import typealias SmithyEventStreamsAPI.UnmarshalClosure
 
 
@@ -60,11 +61,6 @@ public struct DeleteFunctionEventInvokeConfigOutput: Swift.Sendable {
     public init() { }
 }
 
-public struct DeleteFunctionOutput: Swift.Sendable {
-
-    public init() { }
-}
-
 public struct DeleteFunctionUrlConfigOutput: Swift.Sendable {
 
     public init() { }
@@ -76,6 +72,11 @@ public struct DeleteLayerVersionOutput: Swift.Sendable {
 }
 
 public struct DeleteProvisionedConcurrencyConfigOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct DeleteResourcePolicyOutput: Swift.Sendable {
 
     public init() { }
 }
@@ -121,8 +122,7 @@ extension LambdaClientTypes {
             concurrentExecutions: Swift.Int = 0,
             totalCodeSize: Swift.Int = 0,
             unreservedConcurrentExecutions: Swift.Int? = nil
-        )
-        {
+        ) {
             self.codeSizeUnzipped = codeSizeUnzipped
             self.codeSizeZipped = codeSizeZipped
             self.concurrentExecutions = concurrentExecutions
@@ -144,8 +144,7 @@ extension LambdaClientTypes {
         public init(
             functionCount: Swift.Int = 0,
             totalCodeSize: Swift.Int = 0
-        )
-        {
+        ) {
             self.functionCount = functionCount
             self.totalCodeSize = totalCodeSize
         }
@@ -153,9 +152,9 @@ extension LambdaClientTypes {
 }
 
 /// One of the parameters in the request is not valid.
-public struct InvalidParameterValueException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidParameterValueException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The exception message.
         public internal(set) var message: Swift.String? = nil
         /// The exception type.
@@ -167,24 +166,23 @@ public struct InvalidParameterValueException: ClientRuntime.ModeledError, AWSCli
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         type: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.type = type
     }
 }
 
 /// The permissions policy for the resource is too large. For more information, see [Lambda quotas](https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html).
-public struct PolicyLengthExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct PolicyLengthExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         public internal(set) var type: Swift.String? = nil
     }
@@ -194,15 +192,14 @@ public struct PolicyLengthExceededException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         type: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.type = type
     }
@@ -213,9 +210,9 @@ public struct PolicyLengthExceededException: ClientRuntime.ModeledError, AWSClie
 /// * For AddPermission and RemovePermission API operations: Call GetPolicy to retrieve the latest RevisionId for your resource.
 ///
 /// * For all other API operations: Call GetFunction or GetAlias to retrieve the latest RevisionId for your resource.
-public struct PreconditionFailedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct PreconditionFailedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The exception message.
         public internal(set) var message: Swift.String? = nil
         /// The exception type.
@@ -227,24 +224,23 @@ public struct PreconditionFailedException: ClientRuntime.ModeledError, AWSClient
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         type: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.type = type
     }
 }
 
 /// The resource already exists, or another operation is in progress.
-public struct ResourceConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The exception message.
         public internal(set) var message: Swift.String? = nil
         /// The exception type.
@@ -256,24 +252,23 @@ public struct ResourceConflictException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         type: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.type = type
     }
 }
 
 /// The resource specified in the request does not exist.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         public internal(set) var type: Swift.String? = nil
     }
@@ -283,24 +278,23 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         type: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.type = type
     }
 }
 
 /// The Lambda service encountered an internal error.
-public struct ServiceException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         public internal(set) var type: Swift.String? = nil
     }
@@ -310,15 +304,14 @@ public struct ServiceException: ClientRuntime.ModeledError, AWSClientRuntime.AWS
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         type: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.type = type
     }
@@ -366,9 +359,9 @@ extension LambdaClientTypes {
 }
 
 /// The request throughput limit was exceeded. For more information, see [Lambda quotas](https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html#api-requests).
-public struct TooManyRequestsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TooManyRequestsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         public internal(set) var reason: LambdaClientTypes.ThrottleReason? = nil
         /// The number of seconds the caller should wait before retrying.
@@ -381,17 +374,16 @@ public struct TooManyRequestsException: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         reason: LambdaClientTypes.ThrottleReason? = nil,
         retryAfterSeconds: Swift.String? = nil,
         type: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.reason = reason
         self.properties.retryAfterSeconds = retryAfterSeconds
@@ -427,9 +419,8 @@ public struct AddLayerVersionPermissionInput: Swift.Sendable {
         principal: Swift.String? = nil,
         revisionId: Swift.String? = nil,
         statementId: Swift.String? = nil,
-        versionNumber: Swift.Int? = 0
-    )
-    {
+        versionNumber: Swift.Int? = nil
+    ) {
         self.action = action
         self.layerName = layerName
         self.organizationId = organizationId
@@ -449,10 +440,37 @@ public struct AddLayerVersionPermissionOutput: Swift.Sendable {
     public init(
         revisionId: Swift.String? = nil,
         statement: Swift.String? = nil
-    )
-    {
+    ) {
         self.revisionId = revisionId
         self.statement = statement
+    }
+}
+
+/// The resource-based policy you tried to add to the Lambda resource would grant public access to it, which isn't allowed.
+public struct PublicPolicyException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// The exception message.
+        public internal(set) var message: Swift.String? = nil
+        /// The exception type.
+        public internal(set) var type: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "PublicPolicyException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil,
+        type: Swift.String? = nil
+    ) {
+        self.properties.message = message
+        self.properties.type = type
     }
 }
 
@@ -503,8 +521,10 @@ public struct AddPermissionInput: Swift.Sendable {
     /// You can append a version number or alias to any of the formats. The length constraint applies only to the full ARN. If you specify only the function name, it is limited to 64 characters in length.
     /// This member is required.
     public var functionName: Swift.String?
-    /// The type of authentication that your function URL uses. Set to AWS_IAM if you want to restrict access to authenticated users only. Set to NONE if you want to bypass IAM authentication to create a public endpoint. For more information, see [Security and auth model for Lambda function URLs](https://docs.aws.amazon.com/lambda/latest/dg/urls-auth.html).
+    /// The type of authentication that your function URL uses. Set to AWS_IAM if you want to restrict access to authenticated users only. Set to NONE if you want to bypass IAM authentication to create a public endpoint. For more information, see [Control access to Lambda function URLs](https://docs.aws.amazon.com/lambda/latest/dg/urls-auth.html).
     public var functionUrlAuthType: LambdaClientTypes.FunctionUrlAuthType?
+    /// Indicates whether the permission applies when the function is invoked through a function URL.
+    public var invokedViaFunctionUrl: Swift.Bool?
     /// The Amazon Web Services service, Amazon Web Services account, IAM user, or IAM role that invokes the function. If you specify a service, use SourceArn or SourceAccount to limit who can invoke the function through that service.
     /// This member is required.
     public var principal: Swift.String?
@@ -527,6 +547,7 @@ public struct AddPermissionInput: Swift.Sendable {
         eventSourceToken: Swift.String? = nil,
         functionName: Swift.String? = nil,
         functionUrlAuthType: LambdaClientTypes.FunctionUrlAuthType? = nil,
+        invokedViaFunctionUrl: Swift.Bool? = nil,
         principal: Swift.String? = nil,
         principalOrgID: Swift.String? = nil,
         qualifier: Swift.String? = nil,
@@ -534,12 +555,12 @@ public struct AddPermissionInput: Swift.Sendable {
         sourceAccount: Swift.String? = nil,
         sourceArn: Swift.String? = nil,
         statementId: Swift.String? = nil
-    )
-    {
+    ) {
         self.action = action
         self.eventSourceToken = eventSourceToken
         self.functionName = functionName
         self.functionUrlAuthType = functionUrlAuthType
+        self.invokedViaFunctionUrl = invokedViaFunctionUrl
         self.principal = principal
         self.principalOrgID = principalOrgID
         self.qualifier = qualifier
@@ -556,8 +577,7 @@ public struct AddPermissionOutput: Swift.Sendable {
 
     public init(
         statement: Swift.String? = nil
-    )
-    {
+    ) {
         self.statement = statement
     }
 }
@@ -571,8 +591,7 @@ extension LambdaClientTypes {
 
         public init(
             additionalVersionWeights: [Swift.String: Swift.Double]? = nil
-        )
-        {
+        ) {
             self.additionalVersionWeights = additionalVersionWeights
         }
     }
@@ -602,8 +621,7 @@ extension LambdaClientTypes {
             name: Swift.String? = nil,
             revisionId: Swift.String? = nil,
             routingConfig: LambdaClientTypes.AliasRoutingConfiguration? = nil
-        )
-        {
+        ) {
             self.aliasArn = aliasArn
             self.description = description
             self.functionVersion = functionVersion
@@ -611,6 +629,34 @@ extension LambdaClientTypes {
             self.revisionId = revisionId
             self.routingConfig = routingConfig
         }
+    }
+}
+
+/// Lambda couldn't create the alias because your Amazon Web Services account has exceeded the maximum number of aliases allowed per Lambda function. For more information, see [Lambda quotas](https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html).
+public struct AliasLimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// The exception message.
+        public internal(set) var message: Swift.String? = nil
+        /// The exception type.
+        public internal(set) var type: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "AliasLimitExceededException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil,
+        type: Swift.String? = nil
+    ) {
+        self.properties.message = message
+        self.properties.type = type
     }
 }
 
@@ -624,9 +670,178 @@ extension LambdaClientTypes {
 
         public init(
             signingProfileVersionArns: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.signingProfileVersionArns = signingProfileVersionArns
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    public enum KafkaSchemaRegistryAuthType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case basicAuth
+        case clientCertificateTlsAuth
+        case oauthbearerAuth
+        case serverRootCaCertificate
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [KafkaSchemaRegistryAuthType] {
+            return [
+                .basicAuth,
+                .clientCertificateTlsAuth,
+                .oauthbearerAuth,
+                .serverRootCaCertificate
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .basicAuth: return "BASIC_AUTH"
+            case .clientCertificateTlsAuth: return "CLIENT_CERTIFICATE_TLS_AUTH"
+            case .oauthbearerAuth: return "OAUTHBEARER_AUTH"
+            case .serverRootCaCertificate: return "SERVER_ROOT_CA_CERTIFICATE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// Specific access configuration settings that tell Lambda how to authenticate with your schema registry. If you're working with an Glue schema registry, don't provide authentication details in this object. Instead, ensure that your execution role has the required permissions for Lambda to access your cluster. If you're working with a Confluent schema registry, choose the authentication method in the Type field, and provide the Secrets Manager secret ARN in the URI field.
+    public struct KafkaSchemaRegistryAccessConfig: Swift.Sendable {
+        /// The type of authentication Lambda uses to access your schema registry.
+        ///
+        /// * BASIC_AUTH – The Secrets Manager ARN of your secret key used for basic authentication with your Confluent schema registry.
+        ///
+        /// * CLIENT_CERTIFICATE_TLS_AUTH – The Secrets Manager ARN of your secret key containing the certificate chain (X.509 PEM), private key (PKCS#8 PEM), and private key password (optional) used for mutual TLS authentication with your Confluent schema registry.
+        ///
+        /// * SERVER_ROOT_CA_CERTIFICATE – The Secrets Manager ARN of your secret key containing the root CA certificate (X.509 PEM) used for TLS encryption with your Confluent schema registry.
+        ///
+        /// * OAUTHBEARER_AUTH – The Secrets Manager ARN of your secret key containing the OAuth 2.0 credentials that Lambda uses to acquire an access token for your Confluent schema registry. For the contents of the secret, see [Configuring the OAuth secret](https://docs.aws.amazon.com/lambda/latest/dg/kafka-cluster-auth.html#smaa-auth-oauth-secret).
+        public var type: LambdaClientTypes.KafkaSchemaRegistryAuthType?
+        /// The URI of the secret (Secrets Manager secret ARN) to authenticate with your schema registry.
+        public var uri: Swift.String?
+
+        public init(
+            type: LambdaClientTypes.KafkaSchemaRegistryAuthType? = nil,
+            uri: Swift.String? = nil
+        ) {
+            self.type = type
+            self.uri = uri
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    public enum SchemaRegistryEventRecordFormat: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case json
+        case source
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SchemaRegistryEventRecordFormat] {
+            return [
+                .json,
+                .source
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .json: return "JSON"
+            case .source: return "SOURCE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    public enum KafkaSchemaValidationAttribute: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case key
+        case value
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [KafkaSchemaValidationAttribute] {
+            return [
+                .key,
+                .value
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .key: return "KEY"
+            case .value: return "VALUE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// Specific schema validation configuration settings that tell Lambda the message attributes you want to validate and filter using your schema registry.
+    public struct KafkaSchemaValidationConfig: Swift.Sendable {
+        /// The attributes you want your schema registry to validate and filter for. If you selected JSON as the EventRecordFormat, Lambda also deserializes the selected message attributes.
+        public var attribute: LambdaClientTypes.KafkaSchemaValidationAttribute?
+
+        public init(
+            attribute: LambdaClientTypes.KafkaSchemaValidationAttribute? = nil
+        ) {
+            self.attribute = attribute
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// Specific configuration settings for a Kafka schema registry.
+    public struct KafkaSchemaRegistryConfig: Swift.Sendable {
+        /// An array of access configuration objects that tell Lambda how to authenticate with your schema registry.
+        public var accessConfigs: [LambdaClientTypes.KafkaSchemaRegistryAccessConfig]?
+        /// The record format that Lambda delivers to your function after schema validation.
+        ///
+        /// * Choose JSON to have Lambda deliver the record to your function as a standard JSON object.
+        ///
+        /// * Choose SOURCE to have Lambda deliver the record to your function in its original source format. Lambda removes all schema metadata, such as the schema ID, before sending the record to your function.
+        public var eventRecordFormat: LambdaClientTypes.SchemaRegistryEventRecordFormat?
+        /// The URI for your schema registry. The correct URI format depends on the type of schema registry you're using.
+        ///
+        /// * For Glue schema registries, use the ARN of the registry.
+        ///
+        /// * For Confluent schema registries, use the URL of the registry.
+        public var schemaRegistryURI: Swift.String?
+        /// An array of schema validation configuration objects, which tell Lambda the message attributes you want to validate and filter using your schema registry.
+        public var schemaValidationConfigs: [LambdaClientTypes.KafkaSchemaValidationConfig]?
+
+        public init(
+            accessConfigs: [LambdaClientTypes.KafkaSchemaRegistryAccessConfig]? = nil,
+            eventRecordFormat: LambdaClientTypes.SchemaRegistryEventRecordFormat? = nil,
+            schemaRegistryURI: Swift.String? = nil,
+            schemaValidationConfigs: [LambdaClientTypes.KafkaSchemaValidationConfig]? = nil
+        ) {
+            self.accessConfigs = accessConfigs
+            self.eventRecordFormat = eventRecordFormat
+            self.schemaRegistryURI = schemaRegistryURI
+            self.schemaValidationConfigs = schemaValidationConfigs
         }
     }
 }
@@ -637,12 +852,15 @@ extension LambdaClientTypes {
     public struct AmazonManagedKafkaEventSourceConfig: Swift.Sendable {
         /// The identifier for the Kafka consumer group to join. The consumer group ID must be unique among all your Kafka event sources. After creating a Kafka event source mapping with the consumer group ID specified, you cannot update this value. For more information, see [Customizable consumer group ID](https://docs.aws.amazon.com/lambda/latest/dg/with-msk.html#services-msk-consumer-group-id).
         public var consumerGroupId: Swift.String?
+        /// Specific configuration settings for a Kafka schema registry.
+        public var schemaRegistryConfig: LambdaClientTypes.KafkaSchemaRegistryConfig?
 
         public init(
-            consumerGroupId: Swift.String? = nil
-        )
-        {
+            consumerGroupId: Swift.String? = nil,
+            schemaRegistryConfig: LambdaClientTypes.KafkaSchemaRegistryConfig? = nil
+        ) {
             self.consumerGroupId = consumerGroupId
+            self.schemaRegistryConfig = schemaRegistryConfig
         }
     }
 }
@@ -717,76 +935,681 @@ extension LambdaClientTypes {
     }
 }
 
-public struct CreateAliasInput: Swift.Sendable {
-    /// A description of the alias.
-    public var description: Swift.String?
-    /// The name or ARN of the Lambda function. Name formats
-    ///
-    /// * Function name - MyFunction.
-    ///
-    /// * Function ARN - arn:aws:lambda:us-west-2:123456789012:function:MyFunction.
-    ///
-    /// * Partial ARN - 123456789012:function:MyFunction.
-    ///
-    ///
-    /// The length constraint applies only to the full ARN. If you specify only the function name, it is limited to 64 characters in length.
-    /// This member is required.
-    public var functionName: Swift.String?
-    /// The function version that the alias invokes.
-    /// This member is required.
-    public var functionVersion: Swift.String?
-    /// The name of the alias.
-    /// This member is required.
-    public var name: Swift.String?
-    /// The [routing configuration](https://docs.aws.amazon.com/lambda/latest/dg/configuration-aliases.html#configuring-alias-routing) of the alias.
-    public var routingConfig: LambdaClientTypes.AliasRoutingConfiguration?
+/// The maximum number of capacity providers for your account has been exceeded. For more information, see [Lambda quotas](https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html)
+public struct CapacityProviderLimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+        /// The exception type.
+        public internal(set) var type: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "CapacityProviderLimitExceededException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
-        description: Swift.String? = nil,
-        functionName: Swift.String? = nil,
-        functionVersion: Swift.String? = nil,
-        name: Swift.String? = nil,
-        routingConfig: LambdaClientTypes.AliasRoutingConfiguration? = nil
-    )
-    {
-        self.description = description
-        self.functionName = functionName
-        self.functionVersion = functionVersion
-        self.name = name
-        self.routingConfig = routingConfig
+        message: Swift.String? = nil,
+        type: Swift.String? = nil
+    ) {
+        self.properties.message = message
+        self.properties.type = type
     }
 }
 
-/// Provides configuration information about a Lambda function [alias](https://docs.aws.amazon.com/lambda/latest/dg/configuration-aliases.html).
-public struct CreateAliasOutput: Swift.Sendable {
-    /// The Amazon Resource Name (ARN) of the alias.
-    public var aliasArn: Swift.String?
-    /// A description of the alias.
-    public var description: Swift.String?
-    /// The function version that the alias invokes.
-    public var functionVersion: Swift.String?
-    /// The name of the alias.
-    public var name: Swift.String?
-    /// A unique identifier that changes when you update the alias.
-    public var revisionId: Swift.String?
-    /// The [routing configuration](https://docs.aws.amazon.com/lambda/latest/dg/lambda-traffic-shifting-using-aliases.html) of the alias.
-    public var routingConfig: LambdaClientTypes.AliasRoutingConfiguration?
+extension LambdaClientTypes {
+
+    public enum CapacityProviderScalingMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case auto
+        case manual
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [CapacityProviderScalingMode] {
+            return [
+                .auto,
+                .manual
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .auto: return "Auto"
+            case .manual: return "Manual"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    public enum CapacityProviderPredefinedMetricType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case lambdacapacityprovideraveragecpuutilization
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [CapacityProviderPredefinedMetricType] {
+            return [
+                .lambdacapacityprovideraveragecpuutilization
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .lambdacapacityprovideraveragecpuutilization: return "LambdaCapacityProviderAverageCPUUtilization"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// A scaling policy for the capacity provider that automatically adjusts capacity to maintain a target value for a specific metric.
+    public struct TargetTrackingScalingPolicy: Swift.Sendable {
+        /// The predefined metric type to track for scaling decisions.
+        /// This member is required.
+        public var predefinedMetricType: LambdaClientTypes.CapacityProviderPredefinedMetricType?
+        /// The target value for the metric that the scaling policy attempts to maintain through scaling actions.
+        /// This member is required.
+        public var targetValue: Swift.Double?
+
+        public init(
+            predefinedMetricType: LambdaClientTypes.CapacityProviderPredefinedMetricType? = nil,
+            targetValue: Swift.Double? = nil
+        ) {
+            self.predefinedMetricType = predefinedMetricType
+            self.targetValue = targetValue
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// Configuration that defines how the capacity provider scales compute instances based on demand and policies.
+    public struct CapacityProviderScalingConfig: Swift.Sendable {
+        /// The maximum number of vCPUs that the capacity provider can provision across all compute instances.
+        public var maxVCpuCount: Swift.Int?
+        /// The scaling mode that determines how the capacity provider responds to changes in demand.
+        public var scalingMode: LambdaClientTypes.CapacityProviderScalingMode?
+        /// A list of scaling policies that define how the capacity provider scales compute instances based on metrics and thresholds.
+        public var scalingPolicies: [LambdaClientTypes.TargetTrackingScalingPolicy]?
+
+        public init(
+            maxVCpuCount: Swift.Int? = nil,
+            scalingMode: LambdaClientTypes.CapacityProviderScalingMode? = nil,
+            scalingPolicies: [LambdaClientTypes.TargetTrackingScalingPolicy]? = nil
+        ) {
+            self.maxVCpuCount = maxVCpuCount
+            self.scalingMode = scalingMode
+            self.scalingPolicies = scalingPolicies
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// Specifications that define the characteristics and constraints for compute instances used by the capacity provider.
+    public struct InstanceRequirements: Swift.Sendable {
+        /// A list of EC2 instance types that the capacity provider is allowed to use. If not specified, all compatible instance types are allowed.
+        public var allowedInstanceTypes: [Swift.String]?
+        /// A list of supported CPU architectures for compute instances. Valid values include x86_64 and arm64.
+        public var architectures: [LambdaClientTypes.Architecture]?
+        /// A list of EC2 instance types that the capacity provider should not use, even if they meet other requirements.
+        public var excludedInstanceTypes: [Swift.String]?
+
+        public init(
+            allowedInstanceTypes: [Swift.String]? = nil,
+            architectures: [LambdaClientTypes.Architecture]? = nil,
+            excludedInstanceTypes: [Swift.String]? = nil
+        ) {
+            self.allowedInstanceTypes = allowedInstanceTypes
+            self.architectures = architectures
+            self.excludedInstanceTypes = excludedInstanceTypes
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// Configuration that specifies the permissions required for the capacity provider to manage compute resources.
+    public struct CapacityProviderPermissionsConfig: Swift.Sendable {
+        /// The ARN of the IAM role that the capacity provider uses to manage compute instances and other Amazon Web Services resources.
+        /// This member is required.
+        public var capacityProviderOperatorRoleArn: Swift.String?
+
+        public init(
+            capacityProviderOperatorRoleArn: Swift.String? = nil
+        ) {
+            self.capacityProviderOperatorRoleArn = capacityProviderOperatorRoleArn
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    public enum PropagateTagsMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// Tags specified in ExplicitTags are applied to managed resources at launch.
+        case explicit
+        /// Tag propagation is disabled. No tags are applied to managed resources.
+        case `none`
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PropagateTagsMode] {
+            return [
+                .explicit,
+                .none
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .explicit: return "Explicit"
+            case .none: return "None"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// Configuration for tag propagation to managed resources launched by the capacity provider.
+    public struct PropagateTags: Swift.Sendable {
+        /// A list of tags to apply to managed resources when Mode is set to Explicit. You can specify up to 40 tags.
+        public var explicitTags: [Swift.String: Swift.String]?
+        /// The tag propagation mode. Set to Explicit to propagate the tags specified in ExplicitTags to managed resources. Set to None to disable tag propagation.
+        public var mode: LambdaClientTypes.PropagateTagsMode?
+
+        public init(
+            explicitTags: [Swift.String: Swift.String]? = nil,
+            mode: LambdaClientTypes.PropagateTagsMode? = nil
+        ) {
+            self.explicitTags = explicitTags
+            self.mode = mode
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    public enum SystemLogLevel: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case debug
+        case info
+        case warn
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [SystemLogLevel] {
+            return [
+                .debug,
+                .info,
+                .warn
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .debug: return "DEBUG"
+            case .info: return "INFO"
+            case .warn: return "WARN"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// The capacity provider's Amazon CloudWatch Logs configuration settings.
+    public struct CapacityProviderLoggingConfig: Swift.Sendable {
+        /// The name of the Amazon CloudWatch log group the capacity provider sends logs to. By default, Lambda capacity providers send logs to a default log group named /aws/lambda/capacity-provider/<capacity provider name>. To use a different log group, enter an existing log group or enter a new log group name.
+        public var logGroup: Swift.String?
+        /// Set this property to filter the system logs for your capacity provider that Lambda sends to CloudWatch. Lambda only sends system logs at the selected level of detail and lower, where DEBUG is the highest level and WARN is the lowest.
+        public var systemLogLevel: LambdaClientTypes.SystemLogLevel?
+
+        public init(
+            logGroup: Swift.String? = nil,
+            systemLogLevel: LambdaClientTypes.SystemLogLevel? = nil
+        ) {
+            self.logGroup = logGroup
+            self.systemLogLevel = systemLogLevel
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// Configuration that specifies the telemetry collection for the capacity provider.
+    public struct CapacityProviderTelemetryConfig: Swift.Sendable {
+        /// The capacity provider's Amazon CloudWatch Logs configuration settings.
+        public var loggingConfig: LambdaClientTypes.CapacityProviderLoggingConfig?
+
+        public init(
+            loggingConfig: LambdaClientTypes.CapacityProviderLoggingConfig? = nil
+        ) {
+            self.loggingConfig = loggingConfig
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// VPC configuration that specifies the network settings for compute instances managed by the capacity provider.
+    public struct CapacityProviderVpcConfig: Swift.Sendable {
+        /// A list of security group IDs that control network access for compute instances managed by the capacity provider.
+        /// This member is required.
+        public var securityGroupIds: [Swift.String]?
+        /// A list of subnet IDs where the capacity provider launches compute instances.
+        /// This member is required.
+        public var subnetIds: [Swift.String]?
+
+        public init(
+            securityGroupIds: [Swift.String]? = nil,
+            subnetIds: [Swift.String]? = nil
+        ) {
+            self.securityGroupIds = securityGroupIds
+            self.subnetIds = subnetIds
+        }
+    }
+}
+
+public struct CreateCapacityProviderInput: Swift.Sendable {
+    /// The name of the capacity provider.
+    /// This member is required.
+    public var capacityProviderName: Swift.String?
+    /// The scaling configuration that defines how the capacity provider scales compute instances, including maximum vCPU count and scaling policies.
+    public var capacityProviderScalingConfig: LambdaClientTypes.CapacityProviderScalingConfig?
+    /// The instance requirements that specify the compute instance characteristics, including architectures and allowed or excluded instance types.
+    public var instanceRequirements: LambdaClientTypes.InstanceRequirements?
+    /// The ARN of the KMS key used to encrypt data associated with the capacity provider.
+    public var kmsKeyArn: Swift.String?
+    /// The permissions configuration that specifies the IAM role ARN used by the capacity provider to manage compute resources.
+    /// This member is required.
+    public var permissionsConfig: LambdaClientTypes.CapacityProviderPermissionsConfig?
+    /// The tag propagation configuration for the capacity provider. Specifies tags to apply to managed resources at launch.
+    public var propagateTags: LambdaClientTypes.PropagateTags?
+    /// A list of tags to associate with the capacity provider.
+    public var tags: [Swift.String: Swift.String]?
+    /// The telemetry configuration for the capacity provider. Specifies logging settings for managed resources.
+    public var telemetryConfig: LambdaClientTypes.CapacityProviderTelemetryConfig?
+    /// The VPC configuration for the capacity provider, including subnet IDs and security group IDs where compute instances will be launched.
+    /// This member is required.
+    public var vpcConfig: LambdaClientTypes.CapacityProviderVpcConfig?
 
     public init(
-        aliasArn: Swift.String? = nil,
-        description: Swift.String? = nil,
-        functionVersion: Swift.String? = nil,
-        name: Swift.String? = nil,
-        revisionId: Swift.String? = nil,
-        routingConfig: LambdaClientTypes.AliasRoutingConfiguration? = nil
-    )
-    {
-        self.aliasArn = aliasArn
-        self.description = description
-        self.functionVersion = functionVersion
-        self.name = name
-        self.revisionId = revisionId
-        self.routingConfig = routingConfig
+        capacityProviderName: Swift.String? = nil,
+        capacityProviderScalingConfig: LambdaClientTypes.CapacityProviderScalingConfig? = nil,
+        instanceRequirements: LambdaClientTypes.InstanceRequirements? = nil,
+        kmsKeyArn: Swift.String? = nil,
+        permissionsConfig: LambdaClientTypes.CapacityProviderPermissionsConfig? = nil,
+        propagateTags: LambdaClientTypes.PropagateTags? = nil,
+        tags: [Swift.String: Swift.String]? = nil,
+        telemetryConfig: LambdaClientTypes.CapacityProviderTelemetryConfig? = nil,
+        vpcConfig: LambdaClientTypes.CapacityProviderVpcConfig? = nil
+    ) {
+        self.capacityProviderName = capacityProviderName
+        self.capacityProviderScalingConfig = capacityProviderScalingConfig
+        self.instanceRequirements = instanceRequirements
+        self.kmsKeyArn = kmsKeyArn
+        self.permissionsConfig = permissionsConfig
+        self.propagateTags = propagateTags
+        self.tags = tags
+        self.telemetryConfig = telemetryConfig
+        self.vpcConfig = vpcConfig
+    }
+}
+
+extension LambdaClientTypes {
+
+    public enum CapacityProviderState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case active
+        case deleting
+        case failed
+        case pending
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [CapacityProviderState] {
+            return [
+                .active,
+                .deleting,
+                .failed,
+                .pending
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "Active"
+            case .deleting: return "Deleting"
+            case .failed: return "Failed"
+            case .pending: return "Pending"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// A capacity provider manages compute resources for Lambda functions.
+    public struct CapacityProvider: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the capacity provider.
+        /// This member is required.
+        public var capacityProviderArn: Swift.String?
+        /// The scaling configuration for the capacity provider.
+        public var capacityProviderScalingConfig: LambdaClientTypes.CapacityProviderScalingConfig?
+        /// The instance requirements for compute resources managed by the capacity provider.
+        public var instanceRequirements: LambdaClientTypes.InstanceRequirements?
+        /// The ARN of the KMS key used to encrypt the capacity provider's resources.
+        public var kmsKeyArn: Swift.String?
+        /// The date and time when the capacity provider was last modified.
+        public var lastModified: Swift.String?
+        /// The permissions configuration for the capacity provider.
+        /// This member is required.
+        public var permissionsConfig: LambdaClientTypes.CapacityProviderPermissionsConfig?
+        /// Configuration for tag propagation to managed resources launched by the capacity provider.
+        public var propagateTags: LambdaClientTypes.PropagateTags?
+        /// The current state of the capacity provider.
+        /// This member is required.
+        public var state: LambdaClientTypes.CapacityProviderState?
+        /// The telemetry configuration for the capacity provider, including logging settings.
+        public var telemetryConfig: LambdaClientTypes.CapacityProviderTelemetryConfig?
+        /// The VPC configuration for the capacity provider.
+        /// This member is required.
+        public var vpcConfig: LambdaClientTypes.CapacityProviderVpcConfig?
+
+        public init(
+            capacityProviderArn: Swift.String? = nil,
+            capacityProviderScalingConfig: LambdaClientTypes.CapacityProviderScalingConfig? = nil,
+            instanceRequirements: LambdaClientTypes.InstanceRequirements? = nil,
+            kmsKeyArn: Swift.String? = nil,
+            lastModified: Swift.String? = nil,
+            permissionsConfig: LambdaClientTypes.CapacityProviderPermissionsConfig? = nil,
+            propagateTags: LambdaClientTypes.PropagateTags? = nil,
+            state: LambdaClientTypes.CapacityProviderState? = nil,
+            telemetryConfig: LambdaClientTypes.CapacityProviderTelemetryConfig? = nil,
+            vpcConfig: LambdaClientTypes.CapacityProviderVpcConfig? = nil
+        ) {
+            self.capacityProviderArn = capacityProviderArn
+            self.capacityProviderScalingConfig = capacityProviderScalingConfig
+            self.instanceRequirements = instanceRequirements
+            self.kmsKeyArn = kmsKeyArn
+            self.lastModified = lastModified
+            self.permissionsConfig = permissionsConfig
+            self.propagateTags = propagateTags
+            self.state = state
+            self.telemetryConfig = telemetryConfig
+            self.vpcConfig = vpcConfig
+        }
+    }
+}
+
+public struct CreateCapacityProviderOutput: Swift.Sendable {
+    /// Information about the capacity provider that was created.
+    /// This member is required.
+    public var capacityProvider: LambdaClientTypes.CapacityProvider?
+
+    public init(
+        capacityProvider: LambdaClientTypes.CapacityProvider? = nil
+    ) {
+        self.capacityProvider = capacityProvider
+    }
+}
+
+public struct DeleteCapacityProviderInput: Swift.Sendable {
+    /// The name of the capacity provider to delete.
+    /// This member is required.
+    public var capacityProviderName: Swift.String?
+
+    public init(
+        capacityProviderName: Swift.String? = nil
+    ) {
+        self.capacityProviderName = capacityProviderName
+    }
+}
+
+public struct DeleteCapacityProviderOutput: Swift.Sendable {
+    /// Information about the deleted capacity provider.
+    /// This member is required.
+    public var capacityProvider: LambdaClientTypes.CapacityProvider?
+
+    public init(
+        capacityProvider: LambdaClientTypes.CapacityProvider? = nil
+    ) {
+        self.capacityProvider = capacityProvider
+    }
+}
+
+public struct GetCapacityProviderInput: Swift.Sendable {
+    /// The name of the capacity provider to retrieve.
+    /// This member is required.
+    public var capacityProviderName: Swift.String?
+
+    public init(
+        capacityProviderName: Swift.String? = nil
+    ) {
+        self.capacityProviderName = capacityProviderName
+    }
+}
+
+public struct GetCapacityProviderOutput: Swift.Sendable {
+    /// Information about the capacity provider, including its configuration and current state.
+    /// This member is required.
+    public var capacityProvider: LambdaClientTypes.CapacityProvider?
+
+    public init(
+        capacityProvider: LambdaClientTypes.CapacityProvider? = nil
+    ) {
+        self.capacityProvider = capacityProvider
+    }
+}
+
+public struct ListCapacityProvidersInput: Swift.Sendable {
+    /// Specify the pagination token that's returned by a previous request to retrieve the next page of results.
+    public var marker: Swift.String?
+    /// The maximum number of capacity providers to return.
+    public var maxItems: Swift.Int?
+    /// Filter capacity providers by their current state.
+    public var state: LambdaClientTypes.CapacityProviderState?
+
+    public init(
+        marker: Swift.String? = nil,
+        maxItems: Swift.Int? = nil,
+        state: LambdaClientTypes.CapacityProviderState? = nil
+    ) {
+        self.marker = marker
+        self.maxItems = maxItems
+        self.state = state
+    }
+}
+
+public struct ListCapacityProvidersOutput: Swift.Sendable {
+    /// A list of capacity providers in your account.
+    /// This member is required.
+    public var capacityProviders: [LambdaClientTypes.CapacityProvider]?
+    /// The pagination token that's included if more results are available.
+    public var nextMarker: Swift.String?
+
+    public init(
+        capacityProviders: [LambdaClientTypes.CapacityProvider]? = nil,
+        nextMarker: Swift.String? = nil
+    ) {
+        self.capacityProviders = capacityProviders
+        self.nextMarker = nextMarker
+    }
+}
+
+public struct ListFunctionVersionsByCapacityProviderInput: Swift.Sendable {
+    /// The name of the capacity provider to list function versions for.
+    /// This member is required.
+    public var capacityProviderName: Swift.String?
+    /// Specify the pagination token that's returned by a previous request to retrieve the next page of results.
+    public var marker: Swift.String?
+    /// The maximum number of function versions to return in the response.
+    public var maxItems: Swift.Int?
+
+    public init(
+        capacityProviderName: Swift.String? = nil,
+        marker: Swift.String? = nil,
+        maxItems: Swift.Int? = nil
+    ) {
+        self.capacityProviderName = capacityProviderName
+        self.marker = marker
+        self.maxItems = maxItems
+    }
+}
+
+extension LambdaClientTypes {
+
+    public enum State: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case active
+        case activenoninvocable
+        case deactivated
+        case deactivating
+        case deleting
+        case failed
+        case inactive
+        case pending
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [State] {
+            return [
+                .active,
+                .activenoninvocable,
+                .deactivated,
+                .deactivating,
+                .deleting,
+                .failed,
+                .inactive,
+                .pending
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "Active"
+            case .activenoninvocable: return "ActiveNonInvocable"
+            case .deactivated: return "Deactivated"
+            case .deactivating: return "Deactivating"
+            case .deleting: return "Deleting"
+            case .failed: return "Failed"
+            case .inactive: return "Inactive"
+            case .pending: return "Pending"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// Information about a function version that uses a specific capacity provider, including its ARN and current state.
+    public struct FunctionVersionsByCapacityProviderListItem: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the function version.
+        /// This member is required.
+        public var functionArn: Swift.String?
+        /// The current state of the function version.
+        /// This member is required.
+        public var state: LambdaClientTypes.State?
+
+        public init(
+            functionArn: Swift.String? = nil,
+            state: LambdaClientTypes.State? = nil
+        ) {
+            self.functionArn = functionArn
+            self.state = state
+        }
+    }
+}
+
+public struct ListFunctionVersionsByCapacityProviderOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the capacity provider.
+    /// This member is required.
+    public var capacityProviderArn: Swift.String?
+    /// A list of function versions that use the specified capacity provider.
+    /// This member is required.
+    public var functionVersions: [LambdaClientTypes.FunctionVersionsByCapacityProviderListItem]?
+    /// The pagination token that's included if more results are available.
+    public var nextMarker: Swift.String?
+
+    public init(
+        capacityProviderArn: Swift.String? = nil,
+        functionVersions: [LambdaClientTypes.FunctionVersionsByCapacityProviderListItem]? = nil,
+        nextMarker: Swift.String? = nil
+    ) {
+        self.capacityProviderArn = capacityProviderArn
+        self.functionVersions = functionVersions
+        self.nextMarker = nextMarker
+    }
+}
+
+public struct UpdateCapacityProviderInput: Swift.Sendable {
+    /// The name of the capacity provider to update.
+    /// This member is required.
+    public var capacityProviderName: Swift.String?
+    /// The updated scaling configuration for the capacity provider.
+    public var capacityProviderScalingConfig: LambdaClientTypes.CapacityProviderScalingConfig?
+    /// Configuration for tag propagation to managed resources launched by the capacity provider.
+    public var propagateTags: LambdaClientTypes.PropagateTags?
+    /// The updated telemetry configuration for the capacity provider.
+    public var telemetryConfig: LambdaClientTypes.CapacityProviderTelemetryConfig?
+
+    public init(
+        capacityProviderName: Swift.String? = nil,
+        capacityProviderScalingConfig: LambdaClientTypes.CapacityProviderScalingConfig? = nil,
+        propagateTags: LambdaClientTypes.PropagateTags? = nil,
+        telemetryConfig: LambdaClientTypes.CapacityProviderTelemetryConfig? = nil
+    ) {
+        self.capacityProviderName = capacityProviderName
+        self.capacityProviderScalingConfig = capacityProviderScalingConfig
+        self.propagateTags = propagateTags
+        self.telemetryConfig = telemetryConfig
+    }
+}
+
+public struct UpdateCapacityProviderOutput: Swift.Sendable {
+    /// Information about the updated capacity provider.
+    /// This member is required.
+    public var capacityProvider: LambdaClientTypes.CapacityProvider?
+
+    public init(
+        capacityProvider: LambdaClientTypes.CapacityProvider? = nil
+    ) {
+        self.capacityProvider = capacityProvider
     }
 }
 
@@ -823,13 +1646,12 @@ extension LambdaClientTypes {
 
     /// Code signing configuration [policies](https://docs.aws.amazon.com/lambda/latest/dg/configuration-codesigning.html#config-codesigning-policies) specify the validation failure action for signature mismatch or expiry.
     public struct CodeSigningPolicies: Swift.Sendable {
-        /// Code signing configuration policy for deployment validation failure. If you set the policy to Enforce, Lambda blocks the deployment request if signature validation checks fail. If you set the policy to Warn, Lambda allows the deployment and creates a CloudWatch log. Default value: Warn
+        /// Code signing configuration policy for deployment validation failure. If you set the policy to Enforce, Lambda blocks the deployment request if signature validation checks fail. If you set the policy to Warn, Lambda allows the deployment and issues a new Amazon CloudWatch metric (SignatureValidationErrors) and also stores the warning in the CloudTrail log. Default value: Warn
         public var untrustedArtifactOnDeployment: LambdaClientTypes.CodeSigningPolicy?
 
         public init(
             untrustedArtifactOnDeployment: LambdaClientTypes.CodeSigningPolicy? = nil
-        )
-        {
+        ) {
             self.untrustedArtifactOnDeployment = untrustedArtifactOnDeployment
         }
     }
@@ -851,8 +1673,7 @@ public struct CreateCodeSigningConfigInput: Swift.Sendable {
         codeSigningPolicies: LambdaClientTypes.CodeSigningPolicies? = nil,
         description: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.allowedPublishers = allowedPublishers
         self.codeSigningPolicies = codeSigningPolicies
         self.description = description
@@ -889,8 +1710,7 @@ extension LambdaClientTypes {
             codeSigningPolicies: LambdaClientTypes.CodeSigningPolicies? = nil,
             description: Swift.String? = nil,
             lastModified: Swift.String? = nil
-        )
-        {
+        ) {
             self.allowedPublishers = allowedPublishers
             self.codeSigningConfigArn = codeSigningConfigArn
             self.codeSigningConfigId = codeSigningConfigId
@@ -908,23 +1728,1958 @@ public struct CreateCodeSigningConfigOutput: Swift.Sendable {
 
     public init(
         codeSigningConfig: LambdaClientTypes.CodeSigningConfig? = nil
-    )
-    {
+    ) {
         self.codeSigningConfig = codeSigningConfig
     }
 }
 
+public struct DeleteCodeSigningConfigInput: Swift.Sendable {
+    /// The The Amazon Resource Name (ARN) of the code signing configuration.
+    /// This member is required.
+    public var codeSigningConfigArn: Swift.String?
+
+    public init(
+        codeSigningConfigArn: Swift.String? = nil
+    ) {
+        self.codeSigningConfigArn = codeSigningConfigArn
+    }
+}
+
+public struct DeleteCodeSigningConfigOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct GetCodeSigningConfigInput: Swift.Sendable {
+    /// The The Amazon Resource Name (ARN) of the code signing configuration.
+    /// This member is required.
+    public var codeSigningConfigArn: Swift.String?
+
+    public init(
+        codeSigningConfigArn: Swift.String? = nil
+    ) {
+        self.codeSigningConfigArn = codeSigningConfigArn
+    }
+}
+
+public struct GetCodeSigningConfigOutput: Swift.Sendable {
+    /// The code signing configuration
+    /// This member is required.
+    public var codeSigningConfig: LambdaClientTypes.CodeSigningConfig?
+
+    public init(
+        codeSigningConfig: LambdaClientTypes.CodeSigningConfig? = nil
+    ) {
+        self.codeSigningConfig = codeSigningConfig
+    }
+}
+
+public struct ListCodeSigningConfigsInput: Swift.Sendable {
+    /// Specify the pagination token that's returned by a previous request to retrieve the next page of results.
+    public var marker: Swift.String?
+    /// Maximum number of items to return.
+    public var maxItems: Swift.Int?
+
+    public init(
+        marker: Swift.String? = nil,
+        maxItems: Swift.Int? = nil
+    ) {
+        self.marker = marker
+        self.maxItems = maxItems
+    }
+}
+
+public struct ListCodeSigningConfigsOutput: Swift.Sendable {
+    /// The code signing configurations
+    public var codeSigningConfigs: [LambdaClientTypes.CodeSigningConfig]?
+    /// The pagination token that's included if more results are available.
+    public var nextMarker: Swift.String?
+
+    public init(
+        codeSigningConfigs: [LambdaClientTypes.CodeSigningConfig]? = nil,
+        nextMarker: Swift.String? = nil
+    ) {
+        self.codeSigningConfigs = codeSigningConfigs
+        self.nextMarker = nextMarker
+    }
+}
+
+public struct ListFunctionsByCodeSigningConfigInput: Swift.Sendable {
+    /// The The Amazon Resource Name (ARN) of the code signing configuration.
+    /// This member is required.
+    public var codeSigningConfigArn: Swift.String?
+    /// Specify the pagination token that's returned by a previous request to retrieve the next page of results.
+    public var marker: Swift.String?
+    /// Maximum number of items to return.
+    public var maxItems: Swift.Int?
+
+    public init(
+        codeSigningConfigArn: Swift.String? = nil,
+        marker: Swift.String? = nil,
+        maxItems: Swift.Int? = nil
+    ) {
+        self.codeSigningConfigArn = codeSigningConfigArn
+        self.marker = marker
+        self.maxItems = maxItems
+    }
+}
+
+public struct ListFunctionsByCodeSigningConfigOutput: Swift.Sendable {
+    /// The function ARNs.
+    public var functionArns: [Swift.String]?
+    /// The pagination token that's included if more results are available.
+    public var nextMarker: Swift.String?
+
+    public init(
+        functionArns: [Swift.String]? = nil,
+        nextMarker: Swift.String? = nil
+    ) {
+        self.functionArns = functionArns
+        self.nextMarker = nextMarker
+    }
+}
+
+public struct UpdateCodeSigningConfigInput: Swift.Sendable {
+    /// Signing profiles for this code signing configuration.
+    public var allowedPublishers: LambdaClientTypes.AllowedPublishers?
+    /// The The Amazon Resource Name (ARN) of the code signing configuration.
+    /// This member is required.
+    public var codeSigningConfigArn: Swift.String?
+    /// The code signing policy.
+    public var codeSigningPolicies: LambdaClientTypes.CodeSigningPolicies?
+    /// Descriptive name for this code signing configuration.
+    public var description: Swift.String?
+
+    public init(
+        allowedPublishers: LambdaClientTypes.AllowedPublishers? = nil,
+        codeSigningConfigArn: Swift.String? = nil,
+        codeSigningPolicies: LambdaClientTypes.CodeSigningPolicies? = nil,
+        description: Swift.String? = nil
+    ) {
+        self.allowedPublishers = allowedPublishers
+        self.codeSigningConfigArn = codeSigningConfigArn
+        self.codeSigningPolicies = codeSigningPolicies
+        self.description = description
+    }
+}
+
+public struct UpdateCodeSigningConfigOutput: Swift.Sendable {
+    /// The code signing configuration
+    /// This member is required.
+    public var codeSigningConfig: LambdaClientTypes.CodeSigningConfig?
+
+    public init(
+        codeSigningConfig: LambdaClientTypes.CodeSigningConfig? = nil
+    ) {
+        self.codeSigningConfig = codeSigningConfig
+    }
+}
+
+public struct DeleteFunctionInput: Swift.Sendable {
+    /// The name or ARN of the Lambda function or version. Name formats
+    ///
+    /// * Function name – my-function (name-only), my-function:1 (with version).
+    ///
+    /// * Function ARN – arn:aws:lambda:us-west-2:123456789012:function:my-function.
+    ///
+    /// * Partial ARN – 123456789012:function:my-function.
+    ///
+    ///
+    /// You can append a version number or alias to any of the formats. The length constraint applies only to the full ARN. If you specify only the function name, it is limited to 64 characters in length.
+    /// This member is required.
+    public var functionName: Swift.String?
+    /// Specify a version to delete. You can't delete a version that an alias references.
+    public var qualifier: Swift.String?
+
+    public init(
+        functionName: Swift.String? = nil,
+        qualifier: Swift.String? = nil
+    ) {
+        self.functionName = functionName
+        self.qualifier = qualifier
+    }
+}
+
+public struct DeleteFunctionOutput: Swift.Sendable {
+    /// The HTTP status code returned by the operation.
+    public var statusCode: Swift.Int
+
+    public init(
+        statusCode: Swift.Int = 0
+    ) {
+        self.statusCode = statusCode
+    }
+}
+
+public struct DeleteFunctionEventInvokeConfigInput: Swift.Sendable {
+    /// The name or ARN of the Lambda function, version, or alias. Name formats
+    ///
+    /// * Function name - my-function (name-only), my-function:v1 (with alias).
+    ///
+    /// * Function ARN - arn:aws:lambda:us-west-2:123456789012:function:my-function.
+    ///
+    /// * Partial ARN - 123456789012:function:my-function.
+    ///
+    ///
+    /// You can append a version number or alias to any of the formats. The length constraint applies only to the full ARN. If you specify only the function name, it is limited to 64 characters in length.
+    /// This member is required.
+    public var functionName: Swift.String?
+    /// A version number or alias name.
+    public var qualifier: Swift.String?
+
+    public init(
+        functionName: Swift.String? = nil,
+        qualifier: Swift.String? = nil
+    ) {
+        self.functionName = functionName
+        self.qualifier = qualifier
+    }
+}
+
+public struct DeleteResourcePolicyInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the Lambda resource you want to delete the policy from. You can use a qualified or an unqualified ARN. The value must be a complete ARN, and the operation does not accept wildcard characters.
+    /// This member is required.
+    public var resourceArn: Swift.String?
+    /// The revision ID that the existing policy must match for the deletion to proceed. If the revision ID doesn't match, the operation fails with a PreconditionFailedException error. To retrieve the current revision ID, use the [GetResourcePolicy] operation.
+    public var revisionId: Swift.String?
+
+    public init(
+        resourceArn: Swift.String? = nil,
+        revisionId: Swift.String? = nil
+    ) {
+        self.resourceArn = resourceArn
+        self.revisionId = revisionId
+    }
+}
+
+/// Lambda couldn't decrypt the environment variables because KMS access was denied. Check the Lambda function's KMS permissions.
+public struct KMSAccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+        public internal(set) var type: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "KMSAccessDeniedException" }
+    public static var fault: ClientRuntime.ErrorFault { .server }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil,
+        type: Swift.String? = nil
+    ) {
+        self.properties.message = message
+        self.properties.type = type
+    }
+}
+
+/// Lambda couldn't decrypt the environment variables because the KMS key used is disabled. Check the Lambda function's KMS key settings.
+public struct KMSDisabledException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+        public internal(set) var type: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "KMSDisabledException" }
+    public static var fault: ClientRuntime.ErrorFault { .server }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil,
+        type: Swift.String? = nil
+    ) {
+        self.properties.message = message
+        self.properties.type = type
+    }
+}
+
+/// Lambda couldn't decrypt the environment variables because the state of the KMS key used is not valid for Decrypt. Check the function's KMS key settings.
+public struct KMSInvalidStateException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+        public internal(set) var type: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "KMSInvalidStateException" }
+    public static var fault: ClientRuntime.ErrorFault { .server }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil,
+        type: Swift.String? = nil
+    ) {
+        self.properties.message = message
+        self.properties.type = type
+    }
+}
+
+/// Lambda couldn't decrypt the environment variables because the KMS key was not found. Check the function's KMS key settings.
+public struct KMSNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+        public internal(set) var type: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "KMSNotFoundException" }
+    public static var fault: ClientRuntime.ErrorFault { .server }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil,
+        type: Swift.String? = nil
+    ) {
+        self.properties.message = message
+        self.properties.type = type
+    }
+}
+
 extension LambdaClientTypes {
 
-    /// A destination for events that failed processing.
+    public enum OperationAction: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case cancel
+        case fail
+        case retry
+        case start
+        case succeed
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [OperationAction] {
+            return [
+                .cancel,
+                .fail,
+                .retry,
+                .start,
+                .succeed
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .cancel: return "CANCEL"
+            case .fail: return "FAIL"
+            case .retry: return "RETRY"
+            case .start: return "START"
+            case .succeed: return "SUCCEED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// Configuration options for callback operations in durable executions, including timeout settings and retry behavior.
+    public struct CallbackOptions: Swift.Sendable {
+        /// The heartbeat timeout for the callback operation, in seconds. If not specified or set to 0, heartbeat timeout is disabled.
+        public var heartbeatTimeoutSeconds: Swift.Int
+        /// The timeout for the callback operation in seconds. If not specified or set to 0, the callback has no timeout.
+        public var timeoutSeconds: Swift.Int
+
+        public init(
+            heartbeatTimeoutSeconds: Swift.Int = 0,
+            timeoutSeconds: Swift.Int = 0
+        ) {
+            self.heartbeatTimeoutSeconds = heartbeatTimeoutSeconds
+            self.timeoutSeconds = timeoutSeconds
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// Configuration options for chained function invocations in durable executions, including retry settings and timeout configuration.
+    public struct ChainedInvokeOptions: Swift.Sendable {
+        /// The name or ARN of the Lambda function to invoke.
+        /// This member is required.
+        public var functionName: Swift.String?
+        /// The tenant identifier for the chained invocation.
+        public var tenantId: Swift.String?
+        /// The optional X-Ray trace header to use when starting the chained invocation. If you omit this value, the child invocation inherits the parent durable execution's trace header. Specify this value on the START update for the chained invocation operation. For more information about the header format, see [Tracing header](https://docs.aws.amazon.com/xray/latest/devguide/xray-concepts.html#xray-concepts-tracingheader) in the X-Ray Developer Guide.
+        public var xAmznTraceId: Swift.String?
+
+        public init(
+            functionName: Swift.String? = nil,
+            tenantId: Swift.String? = nil,
+            xAmznTraceId: Swift.String? = nil
+        ) {
+            self.functionName = functionName
+            self.tenantId = tenantId
+            self.xAmznTraceId = xAmznTraceId
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// Configuration options for a durable execution context.
+    public struct ContextOptions: Swift.Sendable {
+        /// Whether the state data of children of the completed context should be included in the invoke payload and GetDurableExecutionState response.
+        public var replayChildren: Swift.Bool?
+
+        public init(
+            replayChildren: Swift.Bool? = nil
+        ) {
+            self.replayChildren = replayChildren
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// An object that contains error information.
+    public struct ErrorObject: Swift.Sendable {
+        /// Machine-readable error data.
+        public var errorData: Swift.String?
+        /// A human-readable error message.
+        public var errorMessage: Swift.String?
+        /// The error type.
+        public var errorType: Swift.String?
+        /// Stack trace information for the error.
+        public var stackTrace: [Swift.String]?
+
+        public init(
+            errorData: Swift.String? = nil,
+            errorMessage: Swift.String? = nil,
+            errorType: Swift.String? = nil,
+            stackTrace: [Swift.String]? = nil
+        ) {
+            self.errorData = errorData
+            self.errorMessage = errorMessage
+            self.errorType = errorType
+            self.stackTrace = stackTrace
+        }
+    }
+}
+
+extension LambdaClientTypes.ErrorObject: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "ErrorObject(errorData: \"CONTENT_REDACTED\", errorMessage: \"CONTENT_REDACTED\", errorType: \"CONTENT_REDACTED\", stackTrace: \"CONTENT_REDACTED\")"}
+}
+
+extension LambdaClientTypes {
+
+    /// Configuration options for a step operation.
+    public struct StepOptions: Swift.Sendable {
+        /// The delay in seconds before the next retry attempt.
+        public var nextAttemptDelaySeconds: Swift.Int?
+
+        public init(
+            nextAttemptDelaySeconds: Swift.Int? = nil
+        ) {
+            self.nextAttemptDelaySeconds = nextAttemptDelaySeconds
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    public enum OperationType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case callback
+        case chainedInvoke
+        case context
+        case execution
+        case step
+        case wait
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [OperationType] {
+            return [
+                .callback,
+                .chainedInvoke,
+                .context,
+                .execution,
+                .step,
+                .wait
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .callback: return "CALLBACK"
+            case .chainedInvoke: return "CHAINED_INVOKE"
+            case .context: return "CONTEXT"
+            case .execution: return "EXECUTION"
+            case .step: return "STEP"
+            case .wait: return "WAIT"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// Specifies how long to pause the durable execution.
+    public struct WaitOptions: Swift.Sendable {
+        /// The duration to wait, in seconds.
+        public var waitSeconds: Swift.Int?
+
+        public init(
+            waitSeconds: Swift.Int? = nil
+        ) {
+            self.waitSeconds = waitSeconds
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// An update to be applied to an operation during checkpointing.
+    public struct OperationUpdate: Swift.Sendable {
+        /// The action to take on the operation.
+        /// This member is required.
+        public var action: LambdaClientTypes.OperationAction?
+        /// Configuration options for callback operations in durable executions, including timeout settings and retry behavior.
+        public var callbackOptions: LambdaClientTypes.CallbackOptions?
+        /// Configuration options for chained function invocations in durable executions, including retry settings and timeout configuration.
+        public var chainedInvokeOptions: LambdaClientTypes.ChainedInvokeOptions?
+        /// Options for context operations.
+        public var contextOptions: LambdaClientTypes.ContextOptions?
+        /// The error information for failed operations.
+        public var error: LambdaClientTypes.ErrorObject?
+        /// The unique identifier for this operation.
+        /// This member is required.
+        public var id: Swift.String?
+        /// The customer-provided name for this operation.
+        public var name: Swift.String?
+        /// The unique identifier of the parent operation, if this operation is running within a child context.
+        public var parentId: Swift.String?
+        /// The payload for successful operations. The maximum payload size is 6 MB for synchronous EXECUTION operations (RequestResponse invocationType), 1 MB for asynchronous EXECUTION (Event invocationType) and CHAINED_INVOKE operations, and 256 KB for CONTEXT, STEP, WAIT, and CALLBACK operations.
+        public var payload: Swift.String?
+        /// Options for step operations.
+        public var stepOptions: LambdaClientTypes.StepOptions?
+        /// The subtype of the operation, providing additional categorization.
+        public var subType: Swift.String?
+        /// The type of operation to update.
+        /// This member is required.
+        public var type: LambdaClientTypes.OperationType?
+        /// Options for wait operations.
+        public var waitOptions: LambdaClientTypes.WaitOptions?
+
+        public init(
+            action: LambdaClientTypes.OperationAction? = nil,
+            callbackOptions: LambdaClientTypes.CallbackOptions? = nil,
+            chainedInvokeOptions: LambdaClientTypes.ChainedInvokeOptions? = nil,
+            contextOptions: LambdaClientTypes.ContextOptions? = nil,
+            error: LambdaClientTypes.ErrorObject? = nil,
+            id: Swift.String? = nil,
+            name: Swift.String? = nil,
+            parentId: Swift.String? = nil,
+            payload: Swift.String? = nil,
+            stepOptions: LambdaClientTypes.StepOptions? = nil,
+            subType: Swift.String? = nil,
+            type: LambdaClientTypes.OperationType? = nil,
+            waitOptions: LambdaClientTypes.WaitOptions? = nil
+        ) {
+            self.action = action
+            self.callbackOptions = callbackOptions
+            self.chainedInvokeOptions = chainedInvokeOptions
+            self.contextOptions = contextOptions
+            self.error = error
+            self.id = id
+            self.name = name
+            self.parentId = parentId
+            self.payload = payload
+            self.stepOptions = stepOptions
+            self.subType = subType
+            self.type = type
+            self.waitOptions = waitOptions
+        }
+    }
+}
+
+extension LambdaClientTypes.OperationUpdate: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "OperationUpdate(action: \(Swift.String(describing: action)), callbackOptions: \(Swift.String(describing: callbackOptions)), chainedInvokeOptions: \(Swift.String(describing: chainedInvokeOptions)), contextOptions: \(Swift.String(describing: contextOptions)), error: \(Swift.String(describing: error)), id: \(Swift.String(describing: id)), name: \(Swift.String(describing: name)), parentId: \(Swift.String(describing: parentId)), stepOptions: \(Swift.String(describing: stepOptions)), subType: \(Swift.String(describing: subType)), type: \(Swift.String(describing: type)), waitOptions: \(Swift.String(describing: waitOptions)), payload: \"CONTENT_REDACTED\")"}
+}
+
+public struct CheckpointDurableExecutionInput: Swift.Sendable {
+    /// A unique token that identifies the current checkpoint state. This token is provided by the Lambda runtime and must be used to ensure checkpoints are applied in the correct order. Each checkpoint operation consumes this token and returns a new one.
+    /// This member is required.
+    public var checkpointToken: Swift.String?
+    /// An optional idempotency token to ensure that duplicate checkpoint requests are handled correctly. If provided, Lambda uses this token to detect and handle duplicate requests within a 15-minute window.
+    public var clientToken: Swift.String?
+    /// The Amazon Resource Name (ARN) of the durable execution.
+    /// This member is required.
+    public var durableExecutionArn: Swift.String?
+    /// An array of state updates to apply during this checkpoint. Each update represents a change to the execution state, such as completing a step, starting a callback, or scheduling a timer. Updates are applied atomically as part of the checkpoint operation.
+    public var updates: [LambdaClientTypes.OperationUpdate]?
+
+    public init(
+        checkpointToken: Swift.String? = nil,
+        clientToken: Swift.String? = nil,
+        durableExecutionArn: Swift.String? = nil,
+        updates: [LambdaClientTypes.OperationUpdate]? = nil
+    ) {
+        self.checkpointToken = checkpointToken
+        self.clientToken = clientToken
+        self.durableExecutionArn = durableExecutionArn
+        self.updates = updates
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// Contains details about a callback operation in a durable execution, including the callback token and timeout configuration.
+    public struct CallbackDetails: Swift.Sendable {
+        /// The callback ID. Callback IDs are generated by the DurableContext when a durable function calls ctx.waitForCallback.
+        public var callbackId: Swift.String?
+        /// An error object that contains details about the failure.
+        public var error: LambdaClientTypes.ErrorObject?
+        /// The response payload from the callback operation as a string.
+        public var result: Swift.String?
+
+        public init(
+            callbackId: Swift.String? = nil,
+            error: LambdaClientTypes.ErrorObject? = nil,
+            result: Swift.String? = nil
+        ) {
+            self.callbackId = callbackId
+            self.error = error
+            self.result = result
+        }
+    }
+}
+
+extension LambdaClientTypes.CallbackDetails: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "CallbackDetails(callbackId: \(Swift.String(describing: callbackId)), error: \(Swift.String(describing: error)), result: \"CONTENT_REDACTED\")"}
+}
+
+extension LambdaClientTypes {
+
+    /// Contains details about a chained function invocation in a durable execution, including the target function and invocation parameters.
+    public struct ChainedInvokeDetails: Swift.Sendable {
+        /// Details about the chained invocation failure.
+        public var error: LambdaClientTypes.ErrorObject?
+        /// The response payload from the chained invocation.
+        public var result: Swift.String?
+
+        public init(
+            error: LambdaClientTypes.ErrorObject? = nil,
+            result: Swift.String? = nil
+        ) {
+            self.error = error
+            self.result = result
+        }
+    }
+}
+
+extension LambdaClientTypes.ChainedInvokeDetails: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "ChainedInvokeDetails(error: \(Swift.String(describing: error)), result: \"CONTENT_REDACTED\")"}
+}
+
+extension LambdaClientTypes {
+
+    /// Details about a durable execution context.
+    public struct ContextDetails: Swift.Sendable {
+        /// Details about the context failure.
+        public var error: LambdaClientTypes.ErrorObject?
+        /// Whether the state data of child operations of this completed context should be included in the invoke payload and GetDurableExecutionState response.
+        public var replayChildren: Swift.Bool?
+        /// The response payload from the context.
+        public var result: Swift.String?
+
+        public init(
+            error: LambdaClientTypes.ErrorObject? = nil,
+            replayChildren: Swift.Bool? = nil,
+            result: Swift.String? = nil
+        ) {
+            self.error = error
+            self.replayChildren = replayChildren
+            self.result = result
+        }
+    }
+}
+
+extension LambdaClientTypes.ContextDetails: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "ContextDetails(error: \(Swift.String(describing: error)), replayChildren: \(Swift.String(describing: replayChildren)), result: \"CONTENT_REDACTED\")"}
+}
+
+extension LambdaClientTypes {
+
+    /// Details about a [durable execution](https://docs.aws.amazon.com/lambda/latest/dg/durable-functions.html).
+    public struct ExecutionDetails: Swift.Sendable {
+        /// The original input payload provided for the durable execution.
+        public var inputPayload: Swift.String?
+
+        public init(
+            inputPayload: Swift.String? = nil
+        ) {
+            self.inputPayload = inputPayload
+        }
+    }
+}
+
+extension LambdaClientTypes.ExecutionDetails: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "ExecutionDetails(inputPayload: \"CONTENT_REDACTED\")"}
+}
+
+extension LambdaClientTypes {
+
+    public enum OperationStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case cancelled
+        case failed
+        case pending
+        case ready
+        case started
+        case stopped
+        case succeeded
+        case timedOut
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [OperationStatus] {
+            return [
+                .cancelled,
+                .failed,
+                .pending,
+                .ready,
+                .started,
+                .stopped,
+                .succeeded,
+                .timedOut
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .cancelled: return "CANCELLED"
+            case .failed: return "FAILED"
+            case .pending: return "PENDING"
+            case .ready: return "READY"
+            case .started: return "STARTED"
+            case .stopped: return "STOPPED"
+            case .succeeded: return "SUCCEEDED"
+            case .timedOut: return "TIMED_OUT"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// Details about a step operation.
+    public struct StepDetails: Swift.Sendable {
+        /// The current attempt number for this step.
+        public var attempt: Swift.Int
+        /// Details about the step failure.
+        public var error: LambdaClientTypes.ErrorObject?
+        /// The date and time when the next attempt is scheduled, in [ISO-8601 format](https://www.w3.org/TR/NOTE-datetime) (YYYY-MM-DDThh:mm:ss.sTZD). Only populated when the step is in a pending state.
+        public var nextAttemptTimestamp: Foundation.Date?
+        /// The JSON response payload from the step operation.
+        public var result: Swift.String?
+
+        public init(
+            attempt: Swift.Int = 0,
+            error: LambdaClientTypes.ErrorObject? = nil,
+            nextAttemptTimestamp: Foundation.Date? = nil,
+            result: Swift.String? = nil
+        ) {
+            self.attempt = attempt
+            self.error = error
+            self.nextAttemptTimestamp = nextAttemptTimestamp
+            self.result = result
+        }
+    }
+}
+
+extension LambdaClientTypes.StepDetails: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "StepDetails(attempt: \(Swift.String(describing: attempt)), error: \(Swift.String(describing: error)), nextAttemptTimestamp: \(Swift.String(describing: nextAttemptTimestamp)), result: \"CONTENT_REDACTED\")"}
+}
+
+extension LambdaClientTypes {
+
+    /// Details about a wait operation.
+    public struct WaitDetails: Swift.Sendable {
+        /// The date and time when the wait operation is scheduled to complete, in [ISO-8601 format](https://www.w3.org/TR/NOTE-datetime) (YYYY-MM-DDThh:mm:ss.sTZD).
+        public var scheduledEndTimestamp: Foundation.Date?
+
+        public init(
+            scheduledEndTimestamp: Foundation.Date? = nil
+        ) {
+            self.scheduledEndTimestamp = scheduledEndTimestamp
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// Information about an operation within a durable execution.
+    public struct Operation: Swift.Sendable {
+        /// Contains details about a callback operation in a durable execution, including the callback token and timeout configuration.
+        public var callbackDetails: LambdaClientTypes.CallbackDetails?
+        /// Contains details about a chained function invocation in a durable execution, including the target function and invocation parameters.
+        public var chainedInvokeDetails: LambdaClientTypes.ChainedInvokeDetails?
+        /// Details about the context, if this operation represents a context.
+        public var contextDetails: LambdaClientTypes.ContextDetails?
+        /// The date and time when the operation ended, in [ISO-8601 format](https://www.w3.org/TR/NOTE-datetime) (YYYY-MM-DDThh:mm:ss.sTZD).
+        public var endTimestamp: Foundation.Date?
+        /// Details about the execution, if this operation represents an execution.
+        public var executionDetails: LambdaClientTypes.ExecutionDetails?
+        /// The unique identifier for this operation.
+        /// This member is required.
+        public var id: Swift.String?
+        /// The customer-provided name for this operation.
+        public var name: Swift.String?
+        /// The unique identifier of the parent operation, if this operation is running within a child context.
+        public var parentId: Swift.String?
+        /// The date and time when the operation started, in [ISO-8601 format](https://www.w3.org/TR/NOTE-datetime) (YYYY-MM-DDThh:mm:ss.sTZD).
+        /// This member is required.
+        public var startTimestamp: Foundation.Date?
+        /// The current status of the operation.
+        /// This member is required.
+        public var status: LambdaClientTypes.OperationStatus?
+        /// Details about the step, if this operation represents a step.
+        public var stepDetails: LambdaClientTypes.StepDetails?
+        /// The subtype of the operation, providing additional categorization.
+        public var subType: Swift.String?
+        /// The type of operation.
+        /// This member is required.
+        public var type: LambdaClientTypes.OperationType?
+        /// Details about the wait operation, if this operation represents a wait.
+        public var waitDetails: LambdaClientTypes.WaitDetails?
+
+        public init(
+            callbackDetails: LambdaClientTypes.CallbackDetails? = nil,
+            chainedInvokeDetails: LambdaClientTypes.ChainedInvokeDetails? = nil,
+            contextDetails: LambdaClientTypes.ContextDetails? = nil,
+            endTimestamp: Foundation.Date? = nil,
+            executionDetails: LambdaClientTypes.ExecutionDetails? = nil,
+            id: Swift.String? = nil,
+            name: Swift.String? = nil,
+            parentId: Swift.String? = nil,
+            startTimestamp: Foundation.Date? = nil,
+            status: LambdaClientTypes.OperationStatus? = nil,
+            stepDetails: LambdaClientTypes.StepDetails? = nil,
+            subType: Swift.String? = nil,
+            type: LambdaClientTypes.OperationType? = nil,
+            waitDetails: LambdaClientTypes.WaitDetails? = nil
+        ) {
+            self.callbackDetails = callbackDetails
+            self.chainedInvokeDetails = chainedInvokeDetails
+            self.contextDetails = contextDetails
+            self.endTimestamp = endTimestamp
+            self.executionDetails = executionDetails
+            self.id = id
+            self.name = name
+            self.parentId = parentId
+            self.startTimestamp = startTimestamp
+            self.status = status
+            self.stepDetails = stepDetails
+            self.subType = subType
+            self.type = type
+            self.waitDetails = waitDetails
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// Contains operations that have been updated since the last checkpoint, such as completed asynchronous work like timers or callbacks.
+    public struct CheckpointUpdatedExecutionState: Swift.Sendable {
+        /// Indicates that more results are available. Use this value in a subsequent call to retrieve the next page of results.
+        public var nextMarker: Swift.String?
+        /// A list of operations that have been updated since the last checkpoint.
+        public var operations: [LambdaClientTypes.Operation]?
+
+        public init(
+            nextMarker: Swift.String? = nil,
+            operations: [LambdaClientTypes.Operation]? = nil
+        ) {
+            self.nextMarker = nextMarker
+            self.operations = operations
+        }
+    }
+}
+
+/// The response from the CheckpointDurableExecution operation.
+public struct CheckpointDurableExecutionOutput: Swift.Sendable {
+    /// A new checkpoint token to use for the next checkpoint operation. This token replaces the one provided in the request and must be used for subsequent checkpoints to maintain proper ordering.
+    public var checkpointToken: Swift.String?
+    /// Updated execution state information that includes any changes that occurred since the last checkpoint, such as completed callbacks or expired timers. This allows the SDK to update its internal state during replay.
+    /// This member is required.
+    public var newExecutionState: LambdaClientTypes.CheckpointUpdatedExecutionState?
+
+    public init(
+        checkpointToken: Swift.String? = nil,
+        newExecutionState: LambdaClientTypes.CheckpointUpdatedExecutionState? = nil
+    ) {
+        self.checkpointToken = checkpointToken
+        self.newExecutionState = newExecutionState
+    }
+}
+
+public struct GetDurableExecutionInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the durable execution.
+    /// This member is required.
+    public var durableExecutionArn: Swift.String?
+    /// Specifies whether to include execution data such as input payload, result, and error information in the response. Set to false for a more compact response that includes only execution metadata. The default value is set to true.
+    public var includeExecutionData: Swift.Bool?
+
+    public init(
+        durableExecutionArn: Swift.String? = nil,
+        includeExecutionData: Swift.Bool? = nil
+    ) {
+        self.durableExecutionArn = durableExecutionArn
+        self.includeExecutionData = includeExecutionData
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// Configuration settings for [durable functions](https://docs.aws.amazon.com/lambda/latest/dg/durable-functions.html), including execution timeout, retention period for execution history, and an optional ARN of the Key Management Service (KMS) customer managed key that is used to encrypt your durable execution's payload data, including input, output, and error payloads.
+    public struct DurableConfig: Swift.Sendable {
+        /// The maximum time (in seconds) that a durable execution can run before timing out. This timeout applies to the entire durable execution, not individual function invocations.
+        public var executionTimeout: Swift.Int?
+        /// The ARN of the Key Management Service (KMS) customer managed key that is used to encrypt your durable execution's payload data, including input, output, and error payloads.
+        public var kmsKeyArn: Swift.String?
+        /// The number of days to retain execution history after a durable execution completes. After this period, execution history is no longer available through the GetDurableExecutionHistory API.
+        public var retentionPeriodInDays: Swift.Int?
+
+        public init(
+            executionTimeout: Swift.Int? = nil,
+            kmsKeyArn: Swift.String? = nil,
+            retentionPeriodInDays: Swift.Int? = nil
+        ) {
+            self.executionTimeout = executionTimeout
+            self.kmsKeyArn = kmsKeyArn
+            self.retentionPeriodInDays = retentionPeriodInDays
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    public enum ExecutionStatus: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case failed
+        case running
+        case stopped
+        case succeeded
+        case timedOut
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ExecutionStatus] {
+            return [
+                .failed,
+                .running,
+                .stopped,
+                .succeeded,
+                .timedOut
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .failed: return "FAILED"
+            case .running: return "RUNNING"
+            case .stopped: return "STOPPED"
+            case .succeeded: return "SUCCEEDED"
+            case .timedOut: return "TIMED_OUT"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// Contains trace headers for the Lambda durable execution.
+    public struct TraceHeader: Swift.Sendable {
+        /// The X-Ray trace header associated with the durable execution.
+        public var xAmznTraceId: Swift.String?
+
+        public init(
+            xAmznTraceId: Swift.String? = nil
+        ) {
+            self.xAmznTraceId = xAmznTraceId
+        }
+    }
+}
+
+/// The response from the GetDurableExecution operation, containing detailed information about the durable execution.
+public struct GetDurableExecutionOutput: Swift.Sendable {
+    /// Configuration settings for the durable execution, including execution timeout, retention period for execution history, and an optional ARN of the Key Management Service (KMS) customer managed key that is used to encrypt your durable execution's payload data, including input, output, and error payloads.
+    public var durableConfig: LambdaClientTypes.DurableConfig?
+    /// The Amazon Resource Name (ARN) of the durable execution.
+    /// This member is required.
+    public var durableExecutionArn: Swift.String?
+    /// The name of the durable execution. This is either the name you provided when invoking the function, or a system-generated unique identifier if no name was provided.
+    /// This member is required.
+    public var durableExecutionName: Swift.String?
+    /// The date and time when the durable execution ended, in Unix timestamp format. This field is only present if the execution has completed (status is SUCCEEDED, FAILED, TIMED_OUT, or STOPPED).
+    public var endTimestamp: Foundation.Date?
+    /// Error information if the durable execution failed. This field is only present when the execution status is FAILED, TIMED_OUT, or STOPPED. The combined size of all error fields is limited to 256 KB.
+    public var error: LambdaClientTypes.ErrorObject?
+    /// Indicates whether execution data is included in this response. Returns false when IncludeExecutionData is set to false in the request.
+    public var executionDataIncluded: Swift.Bool?
+    /// The Amazon Resource Name (ARN) of the Lambda function that was invoked to start this durable execution.
+    /// This member is required.
+    public var functionArn: Swift.String?
+    /// The JSON input payload that was provided when the durable execution was started. For asynchronous invocations, this is limited to 256 KB. For synchronous invocations, this can be up to 6 MB.
+    public var inputPayload: Swift.String?
+    /// The JSON result returned by the durable execution if it completed successfully. This field is only present when the execution status is SUCCEEDED. The result is limited to 256 KB.
+    public var result: Swift.String?
+    /// The date and time when the durable execution started, in Unix timestamp format.
+    /// This member is required.
+    public var startTimestamp: Foundation.Date?
+    /// The current status of the durable execution. Valid values are RUNNING, SUCCEEDED, FAILED, TIMED_OUT, and STOPPED.
+    /// This member is required.
+    public var status: LambdaClientTypes.ExecutionStatus?
+    /// The trace headers associated with the durable execution.
+    public var traceHeader: LambdaClientTypes.TraceHeader?
+    /// The version of the Lambda function that was invoked for this durable execution. This ensures that all replays during the execution use the same function version.
+    public var version: Swift.String?
+
+    public init(
+        durableConfig: LambdaClientTypes.DurableConfig? = nil,
+        durableExecutionArn: Swift.String? = nil,
+        durableExecutionName: Swift.String? = nil,
+        endTimestamp: Foundation.Date? = nil,
+        error: LambdaClientTypes.ErrorObject? = nil,
+        executionDataIncluded: Swift.Bool? = nil,
+        functionArn: Swift.String? = nil,
+        inputPayload: Swift.String? = nil,
+        result: Swift.String? = nil,
+        startTimestamp: Foundation.Date? = nil,
+        status: LambdaClientTypes.ExecutionStatus? = nil,
+        traceHeader: LambdaClientTypes.TraceHeader? = nil,
+        version: Swift.String? = nil
+    ) {
+        self.durableConfig = durableConfig
+        self.durableExecutionArn = durableExecutionArn
+        self.durableExecutionName = durableExecutionName
+        self.endTimestamp = endTimestamp
+        self.error = error
+        self.executionDataIncluded = executionDataIncluded
+        self.functionArn = functionArn
+        self.inputPayload = inputPayload
+        self.result = result
+        self.startTimestamp = startTimestamp
+        self.status = status
+        self.traceHeader = traceHeader
+        self.version = version
+    }
+}
+
+extension GetDurableExecutionOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "GetDurableExecutionOutput(durableConfig: \(Swift.String(describing: durableConfig)), durableExecutionArn: \(Swift.String(describing: durableExecutionArn)), durableExecutionName: \(Swift.String(describing: durableExecutionName)), endTimestamp: \(Swift.String(describing: endTimestamp)), error: \(Swift.String(describing: error)), executionDataIncluded: \(Swift.String(describing: executionDataIncluded)), functionArn: \(Swift.String(describing: functionArn)), startTimestamp: \(Swift.String(describing: startTimestamp)), status: \(Swift.String(describing: status)), traceHeader: \(Swift.String(describing: traceHeader)), version: \(Swift.String(describing: version)), inputPayload: \"CONTENT_REDACTED\", result: \"CONTENT_REDACTED\")"}
+}
+
+public struct GetDurableExecutionHistoryInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the durable execution.
+    /// This member is required.
+    public var durableExecutionArn: Swift.String?
+    /// Specifies whether to include execution data such as step results and callback payloads in the history events. Set to true to include data, or false to exclude it for a more compact response. The default is true.
+    public var includeExecutionData: Swift.Bool?
+    /// If NextMarker was returned from a previous request, use this value to retrieve the next page of results. Each pagination token expires after 24 hours.
+    public var marker: Swift.String?
+    /// The maximum number of history events to return per call. You can use Marker to retrieve additional pages of results. The default is 100 and the maximum allowed is 1000. A value of 0 uses the default.
+    public var maxItems: Swift.Int?
+    /// When set to true, returns the history events in reverse chronological order (newest first). By default, events are returned in chronological order (oldest first).
+    public var reverseOrder: Swift.Bool?
+
+    public init(
+        durableExecutionArn: Swift.String? = nil,
+        includeExecutionData: Swift.Bool? = nil,
+        marker: Swift.String? = nil,
+        maxItems: Swift.Int? = 0,
+        reverseOrder: Swift.Bool? = nil
+    ) {
+        self.durableExecutionArn = durableExecutionArn
+        self.includeExecutionData = includeExecutionData
+        self.marker = marker
+        self.maxItems = maxItems
+        self.reverseOrder = reverseOrder
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// Error information for an event.
+    public struct EventError: Swift.Sendable {
+        /// The error payload.
+        public var payload: LambdaClientTypes.ErrorObject?
+        /// Indicates if the error payload was truncated due to size limits.
+        public var truncated: Swift.Bool?
+
+        public init(
+            payload: LambdaClientTypes.ErrorObject? = nil,
+            truncated: Swift.Bool? = nil
+        ) {
+            self.payload = payload
+            self.truncated = truncated
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// Contains details about a failed callback operation, including error information and the reason for failure.
+    public struct CallbackFailedDetails: Swift.Sendable {
+        /// An error object that contains details about the failure.
+        /// This member is required.
+        public var error: LambdaClientTypes.EventError?
+
+        public init(
+            error: LambdaClientTypes.EventError? = nil
+        ) {
+            self.error = error
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// Contains details about a callback operation that has started, including timing information and callback metadata.
+    public struct CallbackStartedDetails: Swift.Sendable {
+        /// The callback ID. Callback IDs are generated by the DurableContext when a durable function calls ctx.waitForCallback.
+        /// This member is required.
+        public var callbackId: Swift.String?
+        /// The heartbeat timeout value, in seconds.
+        public var heartbeatTimeout: Swift.Int?
+        /// The timeout value, in seconds.
+        public var timeout: Swift.Int?
+
+        public init(
+            callbackId: Swift.String? = nil,
+            heartbeatTimeout: Swift.Int? = nil,
+            timeout: Swift.Int? = nil
+        ) {
+            self.callbackId = callbackId
+            self.heartbeatTimeout = heartbeatTimeout
+            self.timeout = timeout
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// Result information for an event.
+    public struct EventResult: Swift.Sendable {
+        /// The result payload.
+        public var payload: Swift.String?
+        /// Indicates if the error payload was truncated due to size limits.
+        public var truncated: Swift.Bool?
+
+        public init(
+            payload: Swift.String? = nil,
+            truncated: Swift.Bool? = nil
+        ) {
+            self.payload = payload
+            self.truncated = truncated
+        }
+    }
+}
+
+extension LambdaClientTypes.EventResult: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "EventResult(truncated: \(Swift.String(describing: truncated)), payload: \"CONTENT_REDACTED\")"}
+}
+
+extension LambdaClientTypes {
+
+    /// Contains details about a successfully completed callback operation, including the result data and completion timestamp.
+    public struct CallbackSucceededDetails: Swift.Sendable {
+        /// The response payload from the successful operation.
+        /// This member is required.
+        public var result: LambdaClientTypes.EventResult?
+
+        public init(
+            result: LambdaClientTypes.EventResult? = nil
+        ) {
+            self.result = result
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// Contains details about a callback operation that timed out, including timeout duration and any partial results.
+    public struct CallbackTimedOutDetails: Swift.Sendable {
+        /// Details about the callback timeout.
+        /// This member is required.
+        public var error: LambdaClientTypes.EventError?
+
+        public init(
+            error: LambdaClientTypes.EventError? = nil
+        ) {
+            self.error = error
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// Contains details about a failed chained function invocation, including error information and failure reason.
+    public struct ChainedInvokeFailedDetails: Swift.Sendable {
+        /// Details about the chained invocation failure.
+        /// This member is required.
+        public var error: LambdaClientTypes.EventError?
+
+        public init(
+            error: LambdaClientTypes.EventError? = nil
+        ) {
+            self.error = error
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// Input information for an event.
+    public struct EventInput: Swift.Sendable {
+        /// The input payload.
+        public var payload: Swift.String?
+        /// Indicates if the error payload was truncated due to size limits.
+        public var truncated: Swift.Bool?
+
+        public init(
+            payload: Swift.String? = nil,
+            truncated: Swift.Bool? = nil
+        ) {
+            self.payload = payload
+            self.truncated = truncated
+        }
+    }
+}
+
+extension LambdaClientTypes.EventInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "EventInput(truncated: \(Swift.String(describing: truncated)), payload: \"CONTENT_REDACTED\")"}
+}
+
+extension LambdaClientTypes {
+
+    /// Contains details about a chained function invocation that has started execution, including start time and execution context.
+    public struct ChainedInvokeStartedDetails: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) that identifies the durable execution.
+        public var durableExecutionArn: Swift.String?
+        /// The version of the function that was executed.
+        public var executedVersion: Swift.String?
+        /// The name or ARN of the Lambda function being invoked.
+        /// This member is required.
+        public var functionName: Swift.String?
+        /// The JSON input payload provided to the chained invocation.
+        public var input: LambdaClientTypes.EventInput?
+        /// The tenant identifier for the chained invocation.
+        public var tenantId: Swift.String?
+
+        public init(
+            durableExecutionArn: Swift.String? = nil,
+            executedVersion: Swift.String? = nil,
+            functionName: Swift.String? = nil,
+            input: LambdaClientTypes.EventInput? = nil,
+            tenantId: Swift.String? = nil
+        ) {
+            self.durableExecutionArn = durableExecutionArn
+            self.executedVersion = executedVersion
+            self.functionName = functionName
+            self.input = input
+            self.tenantId = tenantId
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// Details about a chained invocation that was stopped.
+    public struct ChainedInvokeStoppedDetails: Swift.Sendable {
+        /// Details about why the chained invocation stopped.
+        /// This member is required.
+        public var error: LambdaClientTypes.EventError?
+
+        public init(
+            error: LambdaClientTypes.EventError? = nil
+        ) {
+            self.error = error
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// Details about a chained invocation that succeeded.
+    public struct ChainedInvokeSucceededDetails: Swift.Sendable {
+        /// The response payload from the successful operation.
+        /// This member is required.
+        public var result: LambdaClientTypes.EventResult?
+
+        public init(
+            result: LambdaClientTypes.EventResult? = nil
+        ) {
+            self.result = result
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// Details about a chained invocation that timed out.
+    public struct ChainedInvokeTimedOutDetails: Swift.Sendable {
+        /// Details about the chained invocation timeout.
+        /// This member is required.
+        public var error: LambdaClientTypes.EventError?
+
+        public init(
+            error: LambdaClientTypes.EventError? = nil
+        ) {
+            self.error = error
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// Details about a context that failed.
+    public struct ContextFailedDetails: Swift.Sendable {
+        /// Details about the context failure.
+        /// This member is required.
+        public var error: LambdaClientTypes.EventError?
+
+        public init(
+            error: LambdaClientTypes.EventError? = nil
+        ) {
+            self.error = error
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// Details about a context that has started.
+    public struct ContextStartedDetails: Swift.Sendable {
+
+        public init() { }
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// Details about a context that succeeded.
+    public struct ContextSucceededDetails: Swift.Sendable {
+        /// The JSON response payload from the successful context.
+        /// This member is required.
+        public var result: LambdaClientTypes.EventResult?
+
+        public init(
+            result: LambdaClientTypes.EventResult? = nil
+        ) {
+            self.result = result
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    public enum EventType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case callbackfailed
+        case callbackstarted
+        case callbacksucceeded
+        case callbacktimedout
+        case chainedinvokefailed
+        case chainedinvokestarted
+        case chainedinvokestopped
+        case chainedinvokesucceeded
+        case chainedinvoketimedout
+        case contextfailed
+        case contextstarted
+        case contextsucceeded
+        case executionfailed
+        case executionstarted
+        case executionstopped
+        case executionsucceeded
+        case executiontimedout
+        case invocationcompleted
+        case stepfailed
+        case stepstarted
+        case stepsucceeded
+        case waitcancelled
+        case waitstarted
+        case waitsucceeded
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [EventType] {
+            return [
+                .callbackfailed,
+                .callbackstarted,
+                .callbacksucceeded,
+                .callbacktimedout,
+                .chainedinvokefailed,
+                .chainedinvokestarted,
+                .chainedinvokestopped,
+                .chainedinvokesucceeded,
+                .chainedinvoketimedout,
+                .contextfailed,
+                .contextstarted,
+                .contextsucceeded,
+                .executionfailed,
+                .executionstarted,
+                .executionstopped,
+                .executionsucceeded,
+                .executiontimedout,
+                .invocationcompleted,
+                .stepfailed,
+                .stepstarted,
+                .stepsucceeded,
+                .waitcancelled,
+                .waitstarted,
+                .waitsucceeded
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .callbackfailed: return "CallbackFailed"
+            case .callbackstarted: return "CallbackStarted"
+            case .callbacksucceeded: return "CallbackSucceeded"
+            case .callbacktimedout: return "CallbackTimedOut"
+            case .chainedinvokefailed: return "ChainedInvokeFailed"
+            case .chainedinvokestarted: return "ChainedInvokeStarted"
+            case .chainedinvokestopped: return "ChainedInvokeStopped"
+            case .chainedinvokesucceeded: return "ChainedInvokeSucceeded"
+            case .chainedinvoketimedout: return "ChainedInvokeTimedOut"
+            case .contextfailed: return "ContextFailed"
+            case .contextstarted: return "ContextStarted"
+            case .contextsucceeded: return "ContextSucceeded"
+            case .executionfailed: return "ExecutionFailed"
+            case .executionstarted: return "ExecutionStarted"
+            case .executionstopped: return "ExecutionStopped"
+            case .executionsucceeded: return "ExecutionSucceeded"
+            case .executiontimedout: return "ExecutionTimedOut"
+            case .invocationcompleted: return "InvocationCompleted"
+            case .stepfailed: return "StepFailed"
+            case .stepstarted: return "StepStarted"
+            case .stepsucceeded: return "StepSucceeded"
+            case .waitcancelled: return "WaitCancelled"
+            case .waitstarted: return "WaitStarted"
+            case .waitsucceeded: return "WaitSucceeded"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// Details about a failed [durable execution](https://docs.aws.amazon.com/lambda/latest/dg/durable-functions.html).
+    public struct ExecutionFailedDetails: Swift.Sendable {
+        /// Details about the execution failure.
+        /// This member is required.
+        public var error: LambdaClientTypes.EventError?
+
+        public init(
+            error: LambdaClientTypes.EventError? = nil
+        ) {
+            self.error = error
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// Details about a durable execution that started.
+    public struct ExecutionStartedDetails: Swift.Sendable {
+        /// The maximum amount of time that the durable execution is allowed to run, in seconds.
+        /// This member is required.
+        public var executionTimeout: Swift.Int?
+        /// The input payload provided for the durable execution.
+        /// This member is required.
+        public var input: LambdaClientTypes.EventInput?
+
+        public init(
+            executionTimeout: Swift.Int? = nil,
+            input: LambdaClientTypes.EventInput? = nil
+        ) {
+            self.executionTimeout = executionTimeout
+            self.input = input
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// Details about a [durable execution](https://docs.aws.amazon.com/lambda/latest/dg/durable-functions.html) that stopped.
+    public struct ExecutionStoppedDetails: Swift.Sendable {
+        /// Details about why the execution stopped.
+        /// This member is required.
+        public var error: LambdaClientTypes.EventError?
+
+        public init(
+            error: LambdaClientTypes.EventError? = nil
+        ) {
+            self.error = error
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// Details about a [durable execution](https://docs.aws.amazon.com/lambda/latest/dg/durable-functions.html) that succeeded.
+    public struct ExecutionSucceededDetails: Swift.Sendable {
+        /// The response payload from the successful operation.
+        /// This member is required.
+        public var result: LambdaClientTypes.EventResult?
+
+        public init(
+            result: LambdaClientTypes.EventResult? = nil
+        ) {
+            self.result = result
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// Details about a [durable execution](https://docs.aws.amazon.com/lambda/latest/dg/durable-functions.html) that timed out.
+    public struct ExecutionTimedOutDetails: Swift.Sendable {
+        /// Details about the execution timeout.
+        public var error: LambdaClientTypes.EventError?
+
+        public init(
+            error: LambdaClientTypes.EventError? = nil
+        ) {
+            self.error = error
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// Details about a function invocation that completed.
+    public struct InvocationCompletedDetails: Swift.Sendable {
+        /// The date and time when the invocation ended, in [ISO-8601 format](https://www.w3.org/TR/NOTE-datetime) (YYYY-MM-DDThh:mm:ss.sTZD).
+        /// This member is required.
+        public var endTimestamp: Foundation.Date?
+        /// Details about the invocation failure.
+        public var error: LambdaClientTypes.EventError?
+        /// The request ID for the invocation.
+        /// This member is required.
+        public var requestId: Swift.String?
+        /// The date and time when the invocation started, in [ISO-8601 format](https://www.w3.org/TR/NOTE-datetime) (YYYY-MM-DDThh:mm:ss.sTZD).
+        /// This member is required.
+        public var startTimestamp: Foundation.Date?
+
+        public init(
+            endTimestamp: Foundation.Date? = nil,
+            error: LambdaClientTypes.EventError? = nil,
+            requestId: Swift.String? = nil,
+            startTimestamp: Foundation.Date? = nil
+        ) {
+            self.endTimestamp = endTimestamp
+            self.error = error
+            self.requestId = requestId
+            self.startTimestamp = startTimestamp
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// Information about retry attempts for an operation.
+    public struct RetryDetails: Swift.Sendable {
+        /// The current attempt number for this operation.
+        public var currentAttempt: Swift.Int
+        /// The delay before the next retry attempt, in seconds.
+        public var nextAttemptDelaySeconds: Swift.Int?
+
+        public init(
+            currentAttempt: Swift.Int = 0,
+            nextAttemptDelaySeconds: Swift.Int? = nil
+        ) {
+            self.currentAttempt = currentAttempt
+            self.nextAttemptDelaySeconds = nextAttemptDelaySeconds
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// Details about a step that failed.
+    public struct StepFailedDetails: Swift.Sendable {
+        /// Details about the step failure.
+        /// This member is required.
+        public var error: LambdaClientTypes.EventError?
+        /// Information about retry attempts for this step operation.
+        /// This member is required.
+        public var retryDetails: LambdaClientTypes.RetryDetails?
+
+        public init(
+            error: LambdaClientTypes.EventError? = nil,
+            retryDetails: LambdaClientTypes.RetryDetails? = nil
+        ) {
+            self.error = error
+            self.retryDetails = retryDetails
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// Details about a step that has started.
+    public struct StepStartedDetails: Swift.Sendable {
+
+        public init() { }
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// Details about a step that succeeded.
+    public struct StepSucceededDetails: Swift.Sendable {
+        /// The response payload from the successful operation.
+        /// This member is required.
+        public var result: LambdaClientTypes.EventResult?
+        /// Information about retry attempts for this step operation.
+        /// This member is required.
+        public var retryDetails: LambdaClientTypes.RetryDetails?
+
+        public init(
+            result: LambdaClientTypes.EventResult? = nil,
+            retryDetails: LambdaClientTypes.RetryDetails? = nil
+        ) {
+            self.result = result
+            self.retryDetails = retryDetails
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// Details about a wait operation that was cancelled.
+    public struct WaitCancelledDetails: Swift.Sendable {
+        /// Details about why the wait operation was cancelled.
+        public var error: LambdaClientTypes.EventError?
+
+        public init(
+            error: LambdaClientTypes.EventError? = nil
+        ) {
+            self.error = error
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// Details about a wait operation that has started.
+    public struct WaitStartedDetails: Swift.Sendable {
+        /// The duration to wait, in seconds.
+        /// This member is required.
+        public var duration: Swift.Int?
+        /// The date and time when the wait operation is scheduled to complete, in [ISO-8601 format](https://www.w3.org/TR/NOTE-datetime) (YYYY-MM-DDThh:mm:ss.sTZD).
+        /// This member is required.
+        public var scheduledEndTimestamp: Foundation.Date?
+
+        public init(
+            duration: Swift.Int? = nil,
+            scheduledEndTimestamp: Foundation.Date? = nil
+        ) {
+            self.duration = duration
+            self.scheduledEndTimestamp = scheduledEndTimestamp
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// Details about a wait operation that succeeded.
+    public struct WaitSucceededDetails: Swift.Sendable {
+        /// The wait duration, in seconds.
+        public var duration: Swift.Int?
+
+        public init(
+            duration: Swift.Int? = nil
+        ) {
+            self.duration = duration
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// An event that occurred during the execution of a durable function.
+    public struct Event: Swift.Sendable {
+        /// Contains details about a failed callback operation, including error information and the reason for failure.
+        public var callbackFailedDetails: LambdaClientTypes.CallbackFailedDetails?
+        /// Contains details about a callback operation that has started, including timing information and callback metadata.
+        public var callbackStartedDetails: LambdaClientTypes.CallbackStartedDetails?
+        /// Contains details about a successfully completed callback operation, including the result data and completion timestamp.
+        public var callbackSucceededDetails: LambdaClientTypes.CallbackSucceededDetails?
+        /// Contains details about a callback operation that timed out, including timeout duration and any partial results.
+        public var callbackTimedOutDetails: LambdaClientTypes.CallbackTimedOutDetails?
+        /// Contains details about a failed chained function invocation, including error information and failure reason.
+        public var chainedInvokeFailedDetails: LambdaClientTypes.ChainedInvokeFailedDetails?
+        /// Contains details about a chained function invocation that has started execution, including start time and execution context.
+        public var chainedInvokeStartedDetails: LambdaClientTypes.ChainedInvokeStartedDetails?
+        /// Details about a chained invocation that was stopped.
+        public var chainedInvokeStoppedDetails: LambdaClientTypes.ChainedInvokeStoppedDetails?
+        /// Details about a chained invocation that succeeded.
+        public var chainedInvokeSucceededDetails: LambdaClientTypes.ChainedInvokeSucceededDetails?
+        /// Details about a chained invocation that timed out.
+        public var chainedInvokeTimedOutDetails: LambdaClientTypes.ChainedInvokeTimedOutDetails?
+        /// Details about a context that failed.
+        public var contextFailedDetails: LambdaClientTypes.ContextFailedDetails?
+        /// Details about a context that started.
+        public var contextStartedDetails: LambdaClientTypes.ContextStartedDetails?
+        /// Details about a context that succeeded.
+        public var contextSucceededDetails: LambdaClientTypes.ContextSucceededDetails?
+        /// The unique identifier for this event. Event IDs increment sequentially.
+        public var eventId: Swift.Int?
+        /// The date and time when this event occurred, in [ISO-8601 format](https://www.w3.org/TR/NOTE-datetime) (YYYY-MM-DDThh:mm:ss.sTZD).
+        public var eventTimestamp: Foundation.Date?
+        /// The type of event that occurred.
+        public var eventType: LambdaClientTypes.EventType?
+        /// Details about an execution that failed.
+        public var executionFailedDetails: LambdaClientTypes.ExecutionFailedDetails?
+        /// Details about an execution that started.
+        public var executionStartedDetails: LambdaClientTypes.ExecutionStartedDetails?
+        /// Details about an execution that was stopped.
+        public var executionStoppedDetails: LambdaClientTypes.ExecutionStoppedDetails?
+        /// Details about an execution that succeeded.
+        public var executionSucceededDetails: LambdaClientTypes.ExecutionSucceededDetails?
+        /// Details about an execution that timed out.
+        public var executionTimedOutDetails: LambdaClientTypes.ExecutionTimedOutDetails?
+        /// The unique identifier for this operation.
+        public var id: Swift.String?
+        /// Details about a function invocation that completed.
+        public var invocationCompletedDetails: LambdaClientTypes.InvocationCompletedDetails?
+        /// The customer-provided name for this operation.
+        public var name: Swift.String?
+        /// The unique identifier of the parent operation, if this operation is running within a child context.
+        public var parentId: Swift.String?
+        /// Details about a step that failed.
+        public var stepFailedDetails: LambdaClientTypes.StepFailedDetails?
+        /// Details about a step that started.
+        public var stepStartedDetails: LambdaClientTypes.StepStartedDetails?
+        /// Details about a step that succeeded.
+        public var stepSucceededDetails: LambdaClientTypes.StepSucceededDetails?
+        /// The subtype of the event, providing additional categorization.
+        public var subType: Swift.String?
+        /// Details about a wait operation that was cancelled.
+        public var waitCancelledDetails: LambdaClientTypes.WaitCancelledDetails?
+        /// Details about a wait operation that started.
+        public var waitStartedDetails: LambdaClientTypes.WaitStartedDetails?
+        /// Details about a wait operation that succeeded.
+        public var waitSucceededDetails: LambdaClientTypes.WaitSucceededDetails?
+
+        public init(
+            callbackFailedDetails: LambdaClientTypes.CallbackFailedDetails? = nil,
+            callbackStartedDetails: LambdaClientTypes.CallbackStartedDetails? = nil,
+            callbackSucceededDetails: LambdaClientTypes.CallbackSucceededDetails? = nil,
+            callbackTimedOutDetails: LambdaClientTypes.CallbackTimedOutDetails? = nil,
+            chainedInvokeFailedDetails: LambdaClientTypes.ChainedInvokeFailedDetails? = nil,
+            chainedInvokeStartedDetails: LambdaClientTypes.ChainedInvokeStartedDetails? = nil,
+            chainedInvokeStoppedDetails: LambdaClientTypes.ChainedInvokeStoppedDetails? = nil,
+            chainedInvokeSucceededDetails: LambdaClientTypes.ChainedInvokeSucceededDetails? = nil,
+            chainedInvokeTimedOutDetails: LambdaClientTypes.ChainedInvokeTimedOutDetails? = nil,
+            contextFailedDetails: LambdaClientTypes.ContextFailedDetails? = nil,
+            contextStartedDetails: LambdaClientTypes.ContextStartedDetails? = nil,
+            contextSucceededDetails: LambdaClientTypes.ContextSucceededDetails? = nil,
+            eventId: Swift.Int? = 1,
+            eventTimestamp: Foundation.Date? = nil,
+            eventType: LambdaClientTypes.EventType? = nil,
+            executionFailedDetails: LambdaClientTypes.ExecutionFailedDetails? = nil,
+            executionStartedDetails: LambdaClientTypes.ExecutionStartedDetails? = nil,
+            executionStoppedDetails: LambdaClientTypes.ExecutionStoppedDetails? = nil,
+            executionSucceededDetails: LambdaClientTypes.ExecutionSucceededDetails? = nil,
+            executionTimedOutDetails: LambdaClientTypes.ExecutionTimedOutDetails? = nil,
+            id: Swift.String? = nil,
+            invocationCompletedDetails: LambdaClientTypes.InvocationCompletedDetails? = nil,
+            name: Swift.String? = nil,
+            parentId: Swift.String? = nil,
+            stepFailedDetails: LambdaClientTypes.StepFailedDetails? = nil,
+            stepStartedDetails: LambdaClientTypes.StepStartedDetails? = nil,
+            stepSucceededDetails: LambdaClientTypes.StepSucceededDetails? = nil,
+            subType: Swift.String? = nil,
+            waitCancelledDetails: LambdaClientTypes.WaitCancelledDetails? = nil,
+            waitStartedDetails: LambdaClientTypes.WaitStartedDetails? = nil,
+            waitSucceededDetails: LambdaClientTypes.WaitSucceededDetails? = nil
+        ) {
+            self.callbackFailedDetails = callbackFailedDetails
+            self.callbackStartedDetails = callbackStartedDetails
+            self.callbackSucceededDetails = callbackSucceededDetails
+            self.callbackTimedOutDetails = callbackTimedOutDetails
+            self.chainedInvokeFailedDetails = chainedInvokeFailedDetails
+            self.chainedInvokeStartedDetails = chainedInvokeStartedDetails
+            self.chainedInvokeStoppedDetails = chainedInvokeStoppedDetails
+            self.chainedInvokeSucceededDetails = chainedInvokeSucceededDetails
+            self.chainedInvokeTimedOutDetails = chainedInvokeTimedOutDetails
+            self.contextFailedDetails = contextFailedDetails
+            self.contextStartedDetails = contextStartedDetails
+            self.contextSucceededDetails = contextSucceededDetails
+            self.eventId = eventId
+            self.eventTimestamp = eventTimestamp
+            self.eventType = eventType
+            self.executionFailedDetails = executionFailedDetails
+            self.executionStartedDetails = executionStartedDetails
+            self.executionStoppedDetails = executionStoppedDetails
+            self.executionSucceededDetails = executionSucceededDetails
+            self.executionTimedOutDetails = executionTimedOutDetails
+            self.id = id
+            self.invocationCompletedDetails = invocationCompletedDetails
+            self.name = name
+            self.parentId = parentId
+            self.stepFailedDetails = stepFailedDetails
+            self.stepStartedDetails = stepStartedDetails
+            self.stepSucceededDetails = stepSucceededDetails
+            self.subType = subType
+            self.waitCancelledDetails = waitCancelledDetails
+            self.waitStartedDetails = waitStartedDetails
+            self.waitSucceededDetails = waitSucceededDetails
+        }
+    }
+}
+
+/// The response from the GetDurableExecutionHistory operation, containing the execution history and events.
+public struct GetDurableExecutionHistoryOutput: Swift.Sendable {
+    /// An array of execution history events, ordered chronologically unless ReverseOrder is set to true. Each event represents a significant occurrence during the execution, such as step completion or callback resolution.
+    /// This member is required.
+    public var events: [LambdaClientTypes.Event]?
+    /// If present, indicates that more history events are available. Use this value as the Marker parameter in a subsequent request to retrieve the next page of results.
+    public var nextMarker: Swift.String?
+
+    public init(
+        events: [LambdaClientTypes.Event]? = nil,
+        nextMarker: Swift.String? = nil
+    ) {
+        self.events = events
+        self.nextMarker = nextMarker
+    }
+}
+
+public struct GetDurableExecutionStateInput: Swift.Sendable {
+    /// A checkpoint token that identifies the current state of the execution. This token is provided by the Lambda runtime and ensures that state retrieval is consistent with the current execution context.
+    /// This member is required.
+    public var checkpointToken: Swift.String?
+    /// The Amazon Resource Name (ARN) of the durable execution.
+    /// This member is required.
+    public var durableExecutionArn: Swift.String?
+    /// If NextMarker was returned from a previous request, use this value to retrieve the next page of operations. Each pagination token expires after 24 hours.
+    public var marker: Swift.String?
+    /// The maximum number of operations to return per call. You can use Marker to retrieve additional pages of results. The default is 100 and the maximum allowed is 1000. A value of 0 uses the default.
+    public var maxItems: Swift.Int?
+
+    public init(
+        checkpointToken: Swift.String? = nil,
+        durableExecutionArn: Swift.String? = nil,
+        marker: Swift.String? = nil,
+        maxItems: Swift.Int? = 0
+    ) {
+        self.checkpointToken = checkpointToken
+        self.durableExecutionArn = durableExecutionArn
+        self.marker = marker
+        self.maxItems = maxItems
+    }
+}
+
+/// The response from the GetDurableExecutionState operation, containing the current execution state for replay.
+public struct GetDurableExecutionStateOutput: Swift.Sendable {
+    /// If present, indicates that more operations are available. Use this value as the Marker parameter in a subsequent request to retrieve the next page of results.
+    public var nextMarker: Swift.String?
+    /// An array of operations that represent the current state of the durable execution. Operations are ordered by their start sequence number in ascending order and include information needed for replay processing.
+    /// This member is required.
+    public var operations: [LambdaClientTypes.Operation]?
+
+    public init(
+        nextMarker: Swift.String? = nil,
+        operations: [LambdaClientTypes.Operation]? = nil
+    ) {
+        self.nextMarker = nextMarker
+        self.operations = operations
+    }
+}
+
+public struct StopDurableExecutionInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the durable execution.
+    /// This member is required.
+    public var durableExecutionArn: Swift.String?
+    /// Optional error details explaining why the execution is being stopped.
+    public var error: LambdaClientTypes.ErrorObject?
+
+    public init(
+        durableExecutionArn: Swift.String? = nil,
+        error: LambdaClientTypes.ErrorObject? = nil
+    ) {
+        self.durableExecutionArn = durableExecutionArn
+        self.error = error
+    }
+}
+
+public struct StopDurableExecutionOutput: Swift.Sendable {
+    /// The timestamp when the execution was stopped (ISO 8601 format).
+    /// This member is required.
+    public var stopTimestamp: Foundation.Date?
+
+    public init(
+        stopTimestamp: Foundation.Date? = nil
+    ) {
+        self.stopTimestamp = stopTimestamp
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// A destination for events that failed processing. For more information, see [Adding a destination](https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-retain-records.html#invocation-async-destinations).
     public struct OnFailure: Swift.Sendable {
-        /// The Amazon Resource Name (ARN) of the destination resource. To retain records of [asynchronous invocations](https://docs.aws.amazon.com/lambda/latest/dg/invocation-async.html#invocation-async-destinations), you can configure an Amazon SNS topic, Amazon SQS queue, Lambda function, or Amazon EventBridge event bus as the destination. To retain records of failed invocations from [Kinesis and DynamoDB event sources](https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventsourcemapping.html#event-source-mapping-destinations), you can configure an Amazon SNS topic or Amazon SQS queue as the destination. To retain records of failed invocations from [self-managed Kafka](https://docs.aws.amazon.com/lambda/latest/dg/with-kafka.html#services-smaa-onfailure-destination) or [Amazon MSK](https://docs.aws.amazon.com/lambda/latest/dg/with-msk.html#services-msk-onfailure-destination), you can configure an Amazon SNS topic, Amazon SQS queue, or Amazon S3 bucket as the destination.
+        /// The Amazon Resource Name (ARN) of the destination resource. To retain records of failed invocations from [Kinesis](https://docs.aws.amazon.com/lambda/latest/dg/with-kinesis.html), [DynamoDB](https://docs.aws.amazon.com/lambda/latest/dg/with-ddb.html), [self-managed Apache Kafka](https://docs.aws.amazon.com/lambda/latest/dg/kafka-on-failure.html), or [Amazon MSK](https://docs.aws.amazon.com/lambda/latest/dg/kafka-on-failure.html), you can configure an Amazon SNS topic, Amazon SQS queue, Amazon S3 bucket, or Kafka topic as the destination. Amazon SNS destinations have a message size limit of 256 KB. If the combined size of the function request and response payload exceeds the limit, Lambda will drop the payload when sending OnFailure event to the destination. For details on this behavior, refer to [Retaining records of asynchronous invocations](https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-retain-records.html). To retain records of failed invocations from [Kinesis](https://docs.aws.amazon.com/lambda/latest/dg/with-kinesis.html), [DynamoDB](https://docs.aws.amazon.com/lambda/latest/dg/with-ddb.html), [self-managed Kafka](https://docs.aws.amazon.com/lambda/latest/dg/with-kafka.html#services-smaa-onfailure-destination) or [Amazon MSK](https://docs.aws.amazon.com/lambda/latest/dg/with-msk.html#services-msk-onfailure-destination), you can configure an Amazon SNS topic, Amazon SQS queue, or Amazon S3 bucket as the destination.
         public var destination: Swift.String?
 
         public init(
             destination: Swift.String? = nil
-        )
-        {
+        ) {
             self.destination = destination
         }
     }
@@ -932,15 +3687,14 @@ extension LambdaClientTypes {
 
 extension LambdaClientTypes {
 
-    /// A destination for events that were processed successfully.
+    /// A destination for events that were processed successfully. To retain records of successful [asynchronous invocations](https://docs.aws.amazon.com/lambda/latest/dg/invocation-async.html#invocation-async-destinations), you can configure an Amazon SNS topic, Amazon SQS queue, Lambda function, or Amazon EventBridge event bus as the destination. OnSuccess is not supported in CreateEventSourceMapping or UpdateEventSourceMapping requests.
     public struct OnSuccess: Swift.Sendable {
-        /// The Amazon Resource Name (ARN) of the destination resource.
+        /// The Amazon Resource Name (ARN) of the destination resource. Amazon SNS destinations have a message size limit of 256 KB. If the combined size of the function request and response payload exceeds the limit, Lambda will drop the payload when sending OnFailure event to the destination. For details on this behavior, refer to [Retaining records of asynchronous invocations](https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-retain-records.html).
         public var destination: Swift.String?
 
         public init(
             destination: Swift.String? = nil
-        )
-        {
+        ) {
             self.destination = destination
         }
     }
@@ -948,18 +3702,17 @@ extension LambdaClientTypes {
 
 extension LambdaClientTypes {
 
-    /// A configuration object that specifies the destination of an event after Lambda processes it.
+    /// A configuration object that specifies the destination of an event after Lambda processes it. For more information, see [Adding a destination](https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-retain-records.html#invocation-async-destinations).
     public struct DestinationConfig: Swift.Sendable {
         /// The destination configuration for failed invocations.
         public var onFailure: LambdaClientTypes.OnFailure?
-        /// The destination configuration for successful invocations.
+        /// The destination configuration for successful invocations. Not supported in CreateEventSourceMapping or UpdateEventSourceMapping.
         public var onSuccess: LambdaClientTypes.OnSuccess?
 
         public init(
             onFailure: LambdaClientTypes.OnFailure? = nil,
             onSuccess: LambdaClientTypes.OnSuccess? = nil
-        )
-        {
+        ) {
             self.onFailure = onFailure
             self.onSuccess = onSuccess
         }
@@ -1010,8 +3763,7 @@ extension LambdaClientTypes {
             collectionName: Swift.String? = nil,
             databaseName: Swift.String? = nil,
             fullDocument: LambdaClientTypes.FullDocument? = nil
-        )
-        {
+        ) {
             self.collectionName = collectionName
             self.databaseName = databaseName
             self.fullDocument = fullDocument
@@ -1028,8 +3780,7 @@ extension LambdaClientTypes {
 
         public init(
             pattern: Swift.String? = nil
-        )
-        {
+        ) {
             self.pattern = pattern
         }
     }
@@ -1044,8 +3795,7 @@ extension LambdaClientTypes {
 
         public init(
             filters: [LambdaClientTypes.Filter]? = nil
-        )
-        {
+        ) {
             self.filters = filters
         }
     }
@@ -1079,6 +3829,132 @@ extension LambdaClientTypes {
 
 extension LambdaClientTypes {
 
+    public enum EventSourceMappingSystemLogLevel: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case debug
+        case info
+        case warn
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [EventSourceMappingSystemLogLevel] {
+            return [
+                .debug,
+                .info,
+                .warn
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .debug: return "DEBUG"
+            case .info: return "INFO"
+            case .warn: return "WARN"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// (Amazon MSK, and self-managed Apache Kafka only) The logging configuration for your event source. Use this configuration object to define the level of logs for your event source mapping.
+    public struct EventSourceMappingLoggingConfig: Swift.Sendable {
+        /// The log level you want your event source mapping to use. Lambda event poller only sends system logs at the selected level of detail and lower, where DEBUG is the highest level and WARN is the lowest. For more information about these metrics, see [ Event source mapping logging](https://docs.aws.amazon.com/lambda/latest/dg/esm-logging.html).
+        public var systemLogLevel: LambdaClientTypes.EventSourceMappingSystemLogLevel?
+
+        public init(
+            systemLogLevel: LambdaClientTypes.EventSourceMappingSystemLogLevel? = nil
+        ) {
+            self.systemLogLevel = systemLogLevel
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    public enum EventSourceMappingMetric: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case errorcount
+        case eventcount
+        case kafkametrics
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [EventSourceMappingMetric] {
+            return [
+                .errorcount,
+                .eventcount,
+                .kafkametrics
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .errorcount: return "ErrorCount"
+            case .eventcount: return "EventCount"
+            case .kafkametrics: return "KafkaMetrics"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// The metrics configuration for your event source. Use this configuration object to define which metrics you want your event source mapping to produce.
+    public struct EventSourceMappingMetricsConfig: Swift.Sendable {
+        /// The metrics you want your event source mapping to produce, including EventCount, ErrorCount, KafkaMetrics.
+        ///
+        /// * EventCount to receive metrics related to the number of events processed by your event source mapping.
+        ///
+        /// * ErrorCount (Amazon MSK and self-managed Apache Kafka) to receive metrics related to the number of errors in your event source mapping processing.
+        ///
+        /// * KafkaMetrics (Amazon MSK and self-managed Apache Kafka) to receive metrics related to the Kafka consumers from your event source mapping.
+        ///
+        ///
+        /// For more information about these metrics, see [ Event source mapping metrics](https://docs.aws.amazon.com/lambda/latest/dg/monitoring-metrics-types.html#event-source-mapping-metrics).
+        public var metrics: [LambdaClientTypes.EventSourceMappingMetric]?
+
+        public init(
+            metrics: [LambdaClientTypes.EventSourceMappingMetric]? = nil
+        ) {
+            self.metrics = metrics
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// The [ provisioned mode](https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventsourcemapping.html#invocation-eventsourcemapping-provisioned-mode) configuration for the event source. Use Provisioned Mode to customize the minimum and maximum number of event pollers for your event source.
+    public struct ProvisionedPollerConfig: Swift.Sendable {
+        /// The maximum number of event pollers this event source can scale up to. For Amazon SQS event source mappings, the accepted range is between 2 and 10,000, with a default of 200. For Amazon MSK and self-managed Apache Kafka event source mappings, the accepted range is between 1 and 2,000, with a default of 200.
+        public var maximumPollers: Swift.Int?
+        /// The minimum number of event pollers this event source can scale down to. For Amazon SQS events source mappings, default is 2, and minimum 2 required. For Amazon MSK and self-managed Apache Kafka event source mappings, default is 1.
+        public var minimumPollers: Swift.Int?
+        /// (Amazon MSK and self-managed Apache Kafka) The name of the provisioned poller group. Use this option to group multiple ESMs within the event source's VPC to share Event Poller Unit (EPU) capacity. You can use this option to optimize Provisioned mode costs for your ESMs. You can group up to 100 ESMs per poller group and aggregate maximum pollers across all ESMs in a group cannot exceed 2000.
+        public var pollerGroupName: Swift.String?
+
+        public init(
+            maximumPollers: Swift.Int? = nil,
+            minimumPollers: Swift.Int? = nil,
+            pollerGroupName: Swift.String? = nil
+        ) {
+            self.maximumPollers = maximumPollers
+            self.minimumPollers = minimumPollers
+            self.pollerGroupName = pollerGroupName
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
     /// (Amazon SQS only) The scaling configuration for the event source. To remove the configuration, pass an empty value.
     public struct ScalingConfig: Swift.Sendable {
         /// Limits the number of concurrent instances that the Amazon SQS event source can invoke.
@@ -1086,8 +3962,7 @@ extension LambdaClientTypes {
 
         public init(
             maximumConcurrency: Swift.Int? = nil
-        )
-        {
+        ) {
             self.maximumConcurrency = maximumConcurrency
         }
     }
@@ -1128,8 +4003,7 @@ extension LambdaClientTypes {
 
         public init(
             endpoints: [Swift.String: [Swift.String]]? = nil
-        )
-        {
+        ) {
             self.endpoints = endpoints
         }
     }
@@ -1139,14 +4013,17 @@ extension LambdaClientTypes {
 
     /// Specific configuration settings for a self-managed Apache Kafka event source.
     public struct SelfManagedKafkaEventSourceConfig: Swift.Sendable {
-        /// The identifier for the Kafka consumer group to join. The consumer group ID must be unique among all your Kafka event sources. After creating a Kafka event source mapping with the consumer group ID specified, you cannot update this value. For more information, see [Customizable consumer group ID](https://docs.aws.amazon.com/lambda/latest/dg/with-msk.html#services-msk-consumer-group-id).
+        /// The identifier for the Kafka consumer group to join. The consumer group ID must be unique among all your Kafka event sources. After creating a Kafka event source mapping with the consumer group ID specified, you cannot update this value. For more information, see [Customizable consumer group ID](https://docs.aws.amazon.com/lambda/latest/dg/with-kafka-process.html#services-smaa-topic-add).
         public var consumerGroupId: Swift.String?
+        /// Specific configuration settings for a Kafka schema registry.
+        public var schemaRegistryConfig: LambdaClientTypes.KafkaSchemaRegistryConfig?
 
         public init(
-            consumerGroupId: Swift.String? = nil
-        )
-        {
+            consumerGroupId: Swift.String? = nil,
+            schemaRegistryConfig: LambdaClientTypes.KafkaSchemaRegistryConfig? = nil
+        ) {
             self.consumerGroupId = consumerGroupId
+            self.schemaRegistryConfig = schemaRegistryConfig
         }
     }
 }
@@ -1156,6 +4033,13 @@ extension LambdaClientTypes {
     public enum SourceAccessType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case basicAuth
         case clientCertificateTlsAuth
+        case iamAuth
+        case iamOauthbearerAuth
+        case oauthbearerAudience
+        case oauthbearerAuth
+        case oauthbearerIdentityPool
+        case oauthbearerLogicalCluster
+        case oauthbearerScope
         case saslScram256Auth
         case saslScram512Auth
         case serverRootCaCertificate
@@ -1168,6 +4052,13 @@ extension LambdaClientTypes {
             return [
                 .basicAuth,
                 .clientCertificateTlsAuth,
+                .iamAuth,
+                .iamOauthbearerAuth,
+                .oauthbearerAudience,
+                .oauthbearerAuth,
+                .oauthbearerIdentityPool,
+                .oauthbearerLogicalCluster,
+                .oauthbearerScope,
                 .saslScram256Auth,
                 .saslScram512Auth,
                 .serverRootCaCertificate,
@@ -1186,6 +4077,13 @@ extension LambdaClientTypes {
             switch self {
             case .basicAuth: return "BASIC_AUTH"
             case .clientCertificateTlsAuth: return "CLIENT_CERTIFICATE_TLS_AUTH"
+            case .iamAuth: return "IAM_AUTH"
+            case .iamOauthbearerAuth: return "IAM_OAUTHBEARER_AUTH"
+            case .oauthbearerAudience: return "OAUTHBEARER_AUDIENCE"
+            case .oauthbearerAuth: return "OAUTHBEARER_AUTH"
+            case .oauthbearerIdentityPool: return "OAUTHBEARER_IDENTITY_POOL"
+            case .oauthbearerLogicalCluster: return "OAUTHBEARER_LOGICAL_CLUSTER"
+            case .oauthbearerScope: return "OAUTHBEARER_SCOPE"
             case .saslScram256Auth: return "SASL_SCRAM_256_AUTH"
             case .saslScram512Auth: return "SASL_SCRAM_512_AUTH"
             case .serverRootCaCertificate: return "SERVER_ROOT_CA_CERTIFICATE"
@@ -1221,6 +4119,20 @@ extension LambdaClientTypes {
         /// * CLIENT_CERTIFICATE_TLS_AUTH – (Amazon MSK, self-managed Apache Kafka) The Secrets Manager ARN of your secret key containing the certificate chain (X.509 PEM), private key (PKCS#8 PEM), and private key password (optional) used for mutual TLS authentication of your MSK/Apache Kafka brokers.
         ///
         /// * SERVER_ROOT_CA_CERTIFICATE – (Self-managed Apache Kafka) The Secrets Manager ARN of your secret key containing the root CA certificate (X.509 PEM) used for TLS encryption of your Apache Kafka brokers.
+        ///
+        /// * OAUTHBEARER_AUTH – (Self-managed Apache Kafka) The Secrets Manager ARN of your secret key containing the OAuth 2.0 credentials that Lambda uses for SASL/OAUTHBEARER authentication with your Apache Kafka brokers. For the contents of the secret, see [Configuring the OAuth secret](https://docs.aws.amazon.com/lambda/latest/dg/kafka-cluster-auth.html#smaa-auth-oauth-secret).
+        ///
+        /// * OAUTHBEARER_SCOPE – (Self-managed Apache Kafka) The OAuth 2.0 scope that Lambda requests when it acquires an access token. The URI field holds the scope value, not a secret ARN. This type requires OAUTHBEARER_AUTH.
+        ///
+        /// * OAUTHBEARER_AUDIENCE – (Self-managed Apache Kafka) The OAuth 2.0 audience that Lambda requests when it acquires an access token. The URI field holds the audience value, not a secret ARN. This type requires either OAUTHBEARER_AUTH or IAM_OAUTHBEARER_AUTH.
+        ///
+        /// * OAUTHBEARER_LOGICAL_CLUSTER – (Self-managed Apache Kafka) The logical cluster identifier that Lambda sends to a Confluent Cloud broker. The URI field holds the identifier, not a secret ARN. This type requires OAUTHBEARER_AUTH.
+        ///
+        /// * OAUTHBEARER_IDENTITY_POOL – (Self-managed Apache Kafka) The identity pool identifier that Lambda sends to a Confluent Cloud broker. The URI field holds the identifier, not a secret ARN. This type requires OAUTHBEARER_AUTH.
+        ///
+        /// * IAM_AUTH – (Self-managed Apache Kafka) Authenticate with Identity and Access Management (IAM). Your function's execution role signs each connection, so there is no secret to provide. Omit the URI field for this type.
+        ///
+        /// * IAM_OAUTHBEARER_AUTH – (Self-managed Apache Kafka) Authenticate with an Amazon Web Services web identity token over SASL/OAUTHBEARER. Lambda requests the token for your function's execution role, so there is no secret to provide. Omit the URI field for this type. This type requires OAUTHBEARER_AUDIENCE and does not support the other OAUTHBEARER types.
         public var type: LambdaClientTypes.SourceAccessType?
         /// The value for your chosen configuration in Type. For example: "URI": "arn:aws:secretsmanager:us-east-1:01234567890:secret:MyBrokerSecretName".
         public var uri: Swift.String?
@@ -1228,8 +4140,7 @@ extension LambdaClientTypes {
         public init(
             type: LambdaClientTypes.SourceAccessType? = nil,
             uri: Swift.String? = nil
-        )
-        {
+        ) {
             self.type = type
             self.uri = uri
         }
@@ -1287,9 +4198,9 @@ public struct CreateEventSourceMappingInput: Swift.Sendable {
     ///
     /// * DocumentDB – Default 100. Max 10,000.
     public var batchSize: Swift.Int?
-    /// (Kinesis and DynamoDB Streams only) If the function returns an error, split the batch in two and retry.
+    /// (Kinesis, DynamoDB Streams, Amazon MSK, and self-managed Apache Kafka) If the function returns an error, split the batch in two and retry.
     public var bisectBatchOnFunctionError: Swift.Bool?
-    /// (Kinesis, DynamoDB Streams, Amazon MSK, and self-managed Kafka only) A configuration object that specifies the destination of an event after Lambda processes it.
+    /// (Kinesis, DynamoDB Streams, Amazon MSK, and self-managed Apache Kafka) A configuration object that specifies the destination of an event after Lambda processes it.
     public var destinationConfig: LambdaClientTypes.DestinationConfig?
     /// Specific configuration settings for a DocumentDB event source.
     public var documentDBEventSourceConfig: LambdaClientTypes.DocumentDBEventSourceConfig?
@@ -1325,18 +4236,24 @@ public struct CreateEventSourceMappingInput: Swift.Sendable {
     /// The length constraint applies only to the full ARN. If you specify only the function name, it's limited to 64 characters in length.
     /// This member is required.
     public var functionName: Swift.String?
-    /// (Kinesis, DynamoDB Streams, and Amazon SQS) A list of current response type enums applied to the event source mapping.
+    /// (Kinesis, DynamoDB Streams, Amazon MSK, self-managed Apache Kafka, and Amazon SQS) A list of current response type enums applied to the event source mapping.
     public var functionResponseTypes: [LambdaClientTypes.FunctionResponseType]?
     /// The ARN of the Key Management Service (KMS) customer managed key that Lambda uses to encrypt your function's [filter criteria](https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventfiltering.html#filtering-basics). By default, Lambda does not encrypt your filter criteria object. Specify this property to encrypt data using your own customer managed key.
     public var kmsKeyArn: Swift.String?
+    /// (Amazon MSK, and self-managed Apache Kafka only) The logging configuration for your event source. For more information, see [Event source mapping logging](https://docs.aws.amazon.com/lambda/latest/dg/esm-logging.html).
+    public var loggingConfig: LambdaClientTypes.EventSourceMappingLoggingConfig?
     /// The maximum amount of time, in seconds, that Lambda spends gathering records before invoking the function. You can configure MaximumBatchingWindowInSeconds to any value from 0 seconds to 300 seconds in increments of seconds. For Kinesis, DynamoDB, and Amazon SQS event sources, the default batching window is 0 seconds. For Amazon MSK, Self-managed Apache Kafka, Amazon MQ, and DocumentDB event sources, the default batching window is 500 ms. Note that because you can only change MaximumBatchingWindowInSeconds in increments of seconds, you cannot revert back to the 500 ms default batching window after you have changed it. To restore the default batching window, you must create a new event source mapping. Related setting: For Kinesis, DynamoDB, and Amazon SQS event sources, when you set BatchSize to a value greater than 10, you must set MaximumBatchingWindowInSeconds to at least 1.
     public var maximumBatchingWindowInSeconds: Swift.Int?
-    /// (Kinesis and DynamoDB Streams only) Discard records older than the specified age. The default value is infinite (-1).
+    /// (Kinesis, DynamoDB Streams, Amazon MSK, and self-managed Apache Kafka) Discard records older than the specified age. The default value is infinite (-1).
     public var maximumRecordAgeInSeconds: Swift.Int?
-    /// (Kinesis and DynamoDB Streams only) Discard records after the specified number of retries. The default value is infinite (-1). When set to infinite (-1), failed records are retried until the record expires.
+    /// (Kinesis, DynamoDB Streams, Amazon MSK, and self-managed Apache Kafka) Discard records after the specified number of retries. The default value is infinite (-1). When set to infinite (-1), failed records are retried until the record expires.
     public var maximumRetryAttempts: Swift.Int?
+    /// The metrics configuration for your event source. For more information, see [Event source mapping metrics](https://docs.aws.amazon.com/lambda/latest/dg/monitoring-metrics-types.html#event-source-mapping-metrics).
+    public var metricsConfig: LambdaClientTypes.EventSourceMappingMetricsConfig?
     /// (Kinesis and DynamoDB Streams only) The number of batches to process from each shard concurrently.
     public var parallelizationFactor: Swift.Int?
+    /// (Amazon SQS, Amazon MSK, and self-managed Apache Kafka only) The provisioned mode configuration for the event source. For more information, see [provisioned mode](https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventsourcemapping.html#invocation-eventsourcemapping-provisioned-mode).
+    public var provisionedPollerConfig: LambdaClientTypes.ProvisionedPollerConfig?
     /// (MQ) The name of the Amazon MQ broker destination queue to consume.
     public var queues: [Swift.String]?
     /// (Amazon SQS only) The scaling configuration for the event source. For more information, see [Configuring maximum concurrency for Amazon SQS event sources](https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html#events-sqs-max-concurrency).
@@ -1370,10 +4287,13 @@ public struct CreateEventSourceMappingInput: Swift.Sendable {
         functionName: Swift.String? = nil,
         functionResponseTypes: [LambdaClientTypes.FunctionResponseType]? = nil,
         kmsKeyArn: Swift.String? = nil,
+        loggingConfig: LambdaClientTypes.EventSourceMappingLoggingConfig? = nil,
         maximumBatchingWindowInSeconds: Swift.Int? = nil,
         maximumRecordAgeInSeconds: Swift.Int? = nil,
         maximumRetryAttempts: Swift.Int? = nil,
+        metricsConfig: LambdaClientTypes.EventSourceMappingMetricsConfig? = nil,
         parallelizationFactor: Swift.Int? = nil,
+        provisionedPollerConfig: LambdaClientTypes.ProvisionedPollerConfig? = nil,
         queues: [Swift.String]? = nil,
         scalingConfig: LambdaClientTypes.ScalingConfig? = nil,
         selfManagedEventSource: LambdaClientTypes.SelfManagedEventSource? = nil,
@@ -1384,8 +4304,7 @@ public struct CreateEventSourceMappingInput: Swift.Sendable {
         tags: [Swift.String: Swift.String]? = nil,
         topics: [Swift.String]? = nil,
         tumblingWindowInSeconds: Swift.Int? = nil
-    )
-    {
+    ) {
         self.amazonManagedKafkaEventSourceConfig = amazonManagedKafkaEventSourceConfig
         self.batchSize = batchSize
         self.bisectBatchOnFunctionError = bisectBatchOnFunctionError
@@ -1397,10 +4316,13 @@ public struct CreateEventSourceMappingInput: Swift.Sendable {
         self.functionName = functionName
         self.functionResponseTypes = functionResponseTypes
         self.kmsKeyArn = kmsKeyArn
+        self.loggingConfig = loggingConfig
         self.maximumBatchingWindowInSeconds = maximumBatchingWindowInSeconds
         self.maximumRecordAgeInSeconds = maximumRecordAgeInSeconds
         self.maximumRetryAttempts = maximumRetryAttempts
+        self.metricsConfig = metricsConfig
         self.parallelizationFactor = parallelizationFactor
+        self.provisionedPollerConfig = provisionedPollerConfig
         self.queues = queues
         self.scalingConfig = scalingConfig
         self.selfManagedEventSource = selfManagedEventSource
@@ -1426,8 +4348,7 @@ extension LambdaClientTypes {
         public init(
             errorCode: Swift.String? = nil,
             message: Swift.String? = nil
-        )
-        {
+        ) {
             self.errorCode = errorCode
             self.message = message
         }
@@ -1440,9 +4361,9 @@ public struct CreateEventSourceMappingOutput: Swift.Sendable {
     public var amazonManagedKafkaEventSourceConfig: LambdaClientTypes.AmazonManagedKafkaEventSourceConfig?
     /// The maximum number of records in each batch that Lambda pulls from your stream or queue and sends to your function. Lambda passes all of the records in the batch to the function in a single call, up to the payload limit for synchronous invocation (6 MB). Default value: Varies by service. For Amazon SQS, the default is 10. For all other services, the default is 100. Related setting: When you set BatchSize to a value greater than 10, you must set MaximumBatchingWindowInSeconds to at least 1.
     public var batchSize: Swift.Int?
-    /// (Kinesis and DynamoDB Streams only) If the function returns an error, split the batch in two and retry. The default value is false.
+    /// (Kinesis, DynamoDB Streams, Amazon MSK, and self-managed Apache Kafka) If the function returns an error, split the batch in two and retry. The default value is false.
     public var bisectBatchOnFunctionError: Swift.Bool?
-    /// (Kinesis, DynamoDB Streams, Amazon MSK, and self-managed Apache Kafka event sources only) A configuration object that specifies the destination of an event after Lambda processes it.
+    /// (Kinesis, DynamoDB Streams, Amazon MSK, and self-managed Apache Kafka) A configuration object that specifies the destination of an event after Lambda processes it.
     public var destinationConfig: LambdaClientTypes.DestinationConfig?
     /// Specific configuration settings for a DocumentDB event source.
     public var documentDBEventSourceConfig: LambdaClientTypes.DocumentDBEventSourceConfig?
@@ -1456,22 +4377,28 @@ public struct CreateEventSourceMappingOutput: Swift.Sendable {
     public var filterCriteriaError: LambdaClientTypes.FilterCriteriaError?
     /// The ARN of the Lambda function.
     public var functionArn: Swift.String?
-    /// (Kinesis, DynamoDB Streams, and Amazon SQS) A list of current response type enums applied to the event source mapping.
+    /// (Kinesis, DynamoDB Streams, Amazon MSK, self-managed Apache Kafka, and Amazon SQS) A list of current response type enums applied to the event source mapping.
     public var functionResponseTypes: [LambdaClientTypes.FunctionResponseType]?
     /// The ARN of the Key Management Service (KMS) customer managed key that Lambda uses to encrypt your function's [filter criteria](https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventfiltering.html#filtering-basics).
     public var kmsKeyArn: Swift.String?
     /// The date that the event source mapping was last updated or that its state changed.
     public var lastModified: Foundation.Date?
-    /// The result of the last Lambda invocation of your function.
+    /// The result of the event source mapping's last processing attempt.
     public var lastProcessingResult: Swift.String?
+    /// (Amazon MSK, and self-managed Apache Kafka only) The logging configuration for your event source. For more information, see [Event source mapping logging](https://docs.aws.amazon.com/lambda/latest/dg/esm-logging.html).
+    public var loggingConfig: LambdaClientTypes.EventSourceMappingLoggingConfig?
     /// The maximum amount of time, in seconds, that Lambda spends gathering records before invoking the function. You can configure MaximumBatchingWindowInSeconds to any value from 0 seconds to 300 seconds in increments of seconds. For streams and Amazon SQS event sources, the default batching window is 0 seconds. For Amazon MSK, Self-managed Apache Kafka, Amazon MQ, and DocumentDB event sources, the default batching window is 500 ms. Note that because you can only change MaximumBatchingWindowInSeconds in increments of seconds, you cannot revert back to the 500 ms default batching window after you have changed it. To restore the default batching window, you must create a new event source mapping. Related setting: For streams and Amazon SQS event sources, when you set BatchSize to a value greater than 10, you must set MaximumBatchingWindowInSeconds to at least 1.
     public var maximumBatchingWindowInSeconds: Swift.Int?
-    /// (Kinesis and DynamoDB Streams only) Discard records older than the specified age. The default value is -1, which sets the maximum age to infinite. When the value is set to infinite, Lambda never discards old records. The minimum valid value for maximum record age is 60s. Although values less than 60 and greater than -1 fall within the parameter's absolute range, they are not allowed
+    /// (Kinesis, DynamoDB Streams, Amazon MSK, and self-managed Apache Kafka) Discard records older than the specified age. The default value is -1, which sets the maximum age to infinite. When the value is set to infinite, Lambda never discards old records. The minimum valid value for maximum record age is 60s. Although values less than 60 and greater than -1 fall within the parameter's absolute range, they are not allowed
     public var maximumRecordAgeInSeconds: Swift.Int?
-    /// (Kinesis and DynamoDB Streams only) Discard records after the specified number of retries. The default value is -1, which sets the maximum number of retries to infinite. When MaximumRetryAttempts is infinite, Lambda retries failed records until the record expires in the event source.
+    /// (Kinesis, DynamoDB Streams, Amazon MSK, and self-managed Apache Kafka) Discard records after the specified number of retries. The default value is -1, which sets the maximum number of retries to infinite. When MaximumRetryAttempts is infinite, Lambda retries failed records until the record expires in the event source.
     public var maximumRetryAttempts: Swift.Int?
+    /// The metrics configuration for your event source. For more information, see [Event source mapping metrics](https://docs.aws.amazon.com/lambda/latest/dg/monitoring-metrics-types.html#event-source-mapping-metrics).
+    public var metricsConfig: LambdaClientTypes.EventSourceMappingMetricsConfig?
     /// (Kinesis and DynamoDB Streams only) The number of batches to process concurrently from each shard. The default value is 1.
     public var parallelizationFactor: Swift.Int?
+    /// (Amazon SQS, Amazon MSK, and self-managed Apache Kafka only) The provisioned mode configuration for the event source. For more information, see [provisioned mode](https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventsourcemapping.html#invocation-eventsourcemapping-provisioned-mode).
+    public var provisionedPollerConfig: LambdaClientTypes.ProvisionedPollerConfig?
     /// (Amazon MQ) The name of the Amazon MQ broker destination queue to consume.
     public var queues: [Swift.String]?
     /// (Amazon SQS only) The scaling configuration for the event source. For more information, see [Configuring maximum concurrency for Amazon SQS event sources](https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html#events-sqs-max-concurrency).
@@ -1512,10 +4439,13 @@ public struct CreateEventSourceMappingOutput: Swift.Sendable {
         kmsKeyArn: Swift.String? = nil,
         lastModified: Foundation.Date? = nil,
         lastProcessingResult: Swift.String? = nil,
+        loggingConfig: LambdaClientTypes.EventSourceMappingLoggingConfig? = nil,
         maximumBatchingWindowInSeconds: Swift.Int? = nil,
         maximumRecordAgeInSeconds: Swift.Int? = nil,
         maximumRetryAttempts: Swift.Int? = nil,
+        metricsConfig: LambdaClientTypes.EventSourceMappingMetricsConfig? = nil,
         parallelizationFactor: Swift.Int? = nil,
+        provisionedPollerConfig: LambdaClientTypes.ProvisionedPollerConfig? = nil,
         queues: [Swift.String]? = nil,
         scalingConfig: LambdaClientTypes.ScalingConfig? = nil,
         selfManagedEventSource: LambdaClientTypes.SelfManagedEventSource? = nil,
@@ -1528,8 +4458,7 @@ public struct CreateEventSourceMappingOutput: Swift.Sendable {
         topics: [Swift.String]? = nil,
         tumblingWindowInSeconds: Swift.Int? = nil,
         uuid: Swift.String? = nil
-    )
-    {
+    ) {
         self.amazonManagedKafkaEventSourceConfig = amazonManagedKafkaEventSourceConfig
         self.batchSize = batchSize
         self.bisectBatchOnFunctionError = bisectBatchOnFunctionError
@@ -1544,10 +4473,808 @@ public struct CreateEventSourceMappingOutput: Swift.Sendable {
         self.kmsKeyArn = kmsKeyArn
         self.lastModified = lastModified
         self.lastProcessingResult = lastProcessingResult
+        self.loggingConfig = loggingConfig
         self.maximumBatchingWindowInSeconds = maximumBatchingWindowInSeconds
         self.maximumRecordAgeInSeconds = maximumRecordAgeInSeconds
         self.maximumRetryAttempts = maximumRetryAttempts
+        self.metricsConfig = metricsConfig
         self.parallelizationFactor = parallelizationFactor
+        self.provisionedPollerConfig = provisionedPollerConfig
+        self.queues = queues
+        self.scalingConfig = scalingConfig
+        self.selfManagedEventSource = selfManagedEventSource
+        self.selfManagedKafkaEventSourceConfig = selfManagedKafkaEventSourceConfig
+        self.sourceAccessConfigurations = sourceAccessConfigurations
+        self.startingPosition = startingPosition
+        self.startingPositionTimestamp = startingPositionTimestamp
+        self.state = state
+        self.stateTransitionReason = stateTransitionReason
+        self.topics = topics
+        self.tumblingWindowInSeconds = tumblingWindowInSeconds
+        self.uuid = uuid
+    }
+}
+
+/// The operation conflicts with the resource's availability. For example, you tried to update an event source mapping in the CREATING state, or you tried to delete an event source mapping currently UPDATING.
+public struct ResourceInUseException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+        public internal(set) var type: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ResourceInUseException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil,
+        type: Swift.String? = nil
+    ) {
+        self.properties.message = message
+        self.properties.type = type
+    }
+}
+
+public struct DeleteEventSourceMappingInput: Swift.Sendable {
+    /// The identifier of the event source mapping.
+    /// This member is required.
+    public var uuid: Swift.String?
+
+    public init(
+        uuid: Swift.String? = nil
+    ) {
+        self.uuid = uuid
+    }
+}
+
+/// A mapping between an Amazon Web Services resource and a Lambda function. For details, see [CreateEventSourceMapping].
+public struct DeleteEventSourceMappingOutput: Swift.Sendable {
+    /// Specific configuration settings for an Amazon Managed Streaming for Apache Kafka (Amazon MSK) event source.
+    public var amazonManagedKafkaEventSourceConfig: LambdaClientTypes.AmazonManagedKafkaEventSourceConfig?
+    /// The maximum number of records in each batch that Lambda pulls from your stream or queue and sends to your function. Lambda passes all of the records in the batch to the function in a single call, up to the payload limit for synchronous invocation (6 MB). Default value: Varies by service. For Amazon SQS, the default is 10. For all other services, the default is 100. Related setting: When you set BatchSize to a value greater than 10, you must set MaximumBatchingWindowInSeconds to at least 1.
+    public var batchSize: Swift.Int?
+    /// (Kinesis, DynamoDB Streams, Amazon MSK, and self-managed Apache Kafka) If the function returns an error, split the batch in two and retry. The default value is false.
+    public var bisectBatchOnFunctionError: Swift.Bool?
+    /// (Kinesis, DynamoDB Streams, Amazon MSK, and self-managed Apache Kafka) A configuration object that specifies the destination of an event after Lambda processes it.
+    public var destinationConfig: LambdaClientTypes.DestinationConfig?
+    /// Specific configuration settings for a DocumentDB event source.
+    public var documentDBEventSourceConfig: LambdaClientTypes.DocumentDBEventSourceConfig?
+    /// The Amazon Resource Name (ARN) of the event source.
+    public var eventSourceArn: Swift.String?
+    /// The Amazon Resource Name (ARN) of the event source mapping.
+    public var eventSourceMappingArn: Swift.String?
+    /// An object that defines the filter criteria that determine whether Lambda should process an event. For more information, see [Lambda event filtering](https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventfiltering.html). If filter criteria is encrypted, this field shows up as null in the response of ListEventSourceMapping API calls. You can view this field in plaintext in the response of GetEventSourceMapping and DeleteEventSourceMapping calls if you have kms:Decrypt permissions for the correct KMS key.
+    public var filterCriteria: LambdaClientTypes.FilterCriteria?
+    /// An object that contains details about an error related to filter criteria encryption.
+    public var filterCriteriaError: LambdaClientTypes.FilterCriteriaError?
+    /// The ARN of the Lambda function.
+    public var functionArn: Swift.String?
+    /// (Kinesis, DynamoDB Streams, Amazon MSK, self-managed Apache Kafka, and Amazon SQS) A list of current response type enums applied to the event source mapping.
+    public var functionResponseTypes: [LambdaClientTypes.FunctionResponseType]?
+    /// The ARN of the Key Management Service (KMS) customer managed key that Lambda uses to encrypt your function's [filter criteria](https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventfiltering.html#filtering-basics).
+    public var kmsKeyArn: Swift.String?
+    /// The date that the event source mapping was last updated or that its state changed.
+    public var lastModified: Foundation.Date?
+    /// The result of the event source mapping's last processing attempt.
+    public var lastProcessingResult: Swift.String?
+    /// (Amazon MSK, and self-managed Apache Kafka only) The logging configuration for your event source. For more information, see [Event source mapping logging](https://docs.aws.amazon.com/lambda/latest/dg/esm-logging.html).
+    public var loggingConfig: LambdaClientTypes.EventSourceMappingLoggingConfig?
+    /// The maximum amount of time, in seconds, that Lambda spends gathering records before invoking the function. You can configure MaximumBatchingWindowInSeconds to any value from 0 seconds to 300 seconds in increments of seconds. For streams and Amazon SQS event sources, the default batching window is 0 seconds. For Amazon MSK, Self-managed Apache Kafka, Amazon MQ, and DocumentDB event sources, the default batching window is 500 ms. Note that because you can only change MaximumBatchingWindowInSeconds in increments of seconds, you cannot revert back to the 500 ms default batching window after you have changed it. To restore the default batching window, you must create a new event source mapping. Related setting: For streams and Amazon SQS event sources, when you set BatchSize to a value greater than 10, you must set MaximumBatchingWindowInSeconds to at least 1.
+    public var maximumBatchingWindowInSeconds: Swift.Int?
+    /// (Kinesis, DynamoDB Streams, Amazon MSK, and self-managed Apache Kafka) Discard records older than the specified age. The default value is -1, which sets the maximum age to infinite. When the value is set to infinite, Lambda never discards old records. The minimum valid value for maximum record age is 60s. Although values less than 60 and greater than -1 fall within the parameter's absolute range, they are not allowed
+    public var maximumRecordAgeInSeconds: Swift.Int?
+    /// (Kinesis, DynamoDB Streams, Amazon MSK, and self-managed Apache Kafka) Discard records after the specified number of retries. The default value is -1, which sets the maximum number of retries to infinite. When MaximumRetryAttempts is infinite, Lambda retries failed records until the record expires in the event source.
+    public var maximumRetryAttempts: Swift.Int?
+    /// The metrics configuration for your event source. For more information, see [Event source mapping metrics](https://docs.aws.amazon.com/lambda/latest/dg/monitoring-metrics-types.html#event-source-mapping-metrics).
+    public var metricsConfig: LambdaClientTypes.EventSourceMappingMetricsConfig?
+    /// (Kinesis and DynamoDB Streams only) The number of batches to process concurrently from each shard. The default value is 1.
+    public var parallelizationFactor: Swift.Int?
+    /// (Amazon SQS, Amazon MSK, and self-managed Apache Kafka only) The provisioned mode configuration for the event source. For more information, see [provisioned mode](https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventsourcemapping.html#invocation-eventsourcemapping-provisioned-mode).
+    public var provisionedPollerConfig: LambdaClientTypes.ProvisionedPollerConfig?
+    /// (Amazon MQ) The name of the Amazon MQ broker destination queue to consume.
+    public var queues: [Swift.String]?
+    /// (Amazon SQS only) The scaling configuration for the event source. For more information, see [Configuring maximum concurrency for Amazon SQS event sources](https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html#events-sqs-max-concurrency).
+    public var scalingConfig: LambdaClientTypes.ScalingConfig?
+    /// The self-managed Apache Kafka cluster for your event source.
+    public var selfManagedEventSource: LambdaClientTypes.SelfManagedEventSource?
+    /// Specific configuration settings for a self-managed Apache Kafka event source.
+    public var selfManagedKafkaEventSourceConfig: LambdaClientTypes.SelfManagedKafkaEventSourceConfig?
+    /// An array of the authentication protocol, VPC components, or virtual host to secure and define your event source.
+    public var sourceAccessConfigurations: [LambdaClientTypes.SourceAccessConfiguration]?
+    /// The position in a stream from which to start reading. Required for Amazon Kinesis and Amazon DynamoDB Stream event sources. AT_TIMESTAMP is supported only for Amazon Kinesis streams, Amazon DocumentDB, Amazon MSK, and self-managed Apache Kafka.
+    public var startingPosition: LambdaClientTypes.EventSourcePosition?
+    /// With StartingPosition set to AT_TIMESTAMP, the time from which to start reading. StartingPositionTimestamp cannot be in the future.
+    public var startingPositionTimestamp: Foundation.Date?
+    /// The state of the event source mapping. It can be one of the following: Creating, Enabling, Enabled, Disabling, Disabled, Updating, or Deleting.
+    public var state: Swift.String?
+    /// Indicates whether a user or Lambda made the last change to the event source mapping.
+    public var stateTransitionReason: Swift.String?
+    /// The name of the Kafka topic.
+    public var topics: [Swift.String]?
+    /// (Kinesis and DynamoDB Streams only) The duration in seconds of a processing window for DynamoDB and Kinesis Streams event sources. A value of 0 seconds indicates no tumbling window.
+    public var tumblingWindowInSeconds: Swift.Int?
+    /// The identifier of the event source mapping.
+    public var uuid: Swift.String?
+
+    public init(
+        amazonManagedKafkaEventSourceConfig: LambdaClientTypes.AmazonManagedKafkaEventSourceConfig? = nil,
+        batchSize: Swift.Int? = nil,
+        bisectBatchOnFunctionError: Swift.Bool? = nil,
+        destinationConfig: LambdaClientTypes.DestinationConfig? = nil,
+        documentDBEventSourceConfig: LambdaClientTypes.DocumentDBEventSourceConfig? = nil,
+        eventSourceArn: Swift.String? = nil,
+        eventSourceMappingArn: Swift.String? = nil,
+        filterCriteria: LambdaClientTypes.FilterCriteria? = nil,
+        filterCriteriaError: LambdaClientTypes.FilterCriteriaError? = nil,
+        functionArn: Swift.String? = nil,
+        functionResponseTypes: [LambdaClientTypes.FunctionResponseType]? = nil,
+        kmsKeyArn: Swift.String? = nil,
+        lastModified: Foundation.Date? = nil,
+        lastProcessingResult: Swift.String? = nil,
+        loggingConfig: LambdaClientTypes.EventSourceMappingLoggingConfig? = nil,
+        maximumBatchingWindowInSeconds: Swift.Int? = nil,
+        maximumRecordAgeInSeconds: Swift.Int? = nil,
+        maximumRetryAttempts: Swift.Int? = nil,
+        metricsConfig: LambdaClientTypes.EventSourceMappingMetricsConfig? = nil,
+        parallelizationFactor: Swift.Int? = nil,
+        provisionedPollerConfig: LambdaClientTypes.ProvisionedPollerConfig? = nil,
+        queues: [Swift.String]? = nil,
+        scalingConfig: LambdaClientTypes.ScalingConfig? = nil,
+        selfManagedEventSource: LambdaClientTypes.SelfManagedEventSource? = nil,
+        selfManagedKafkaEventSourceConfig: LambdaClientTypes.SelfManagedKafkaEventSourceConfig? = nil,
+        sourceAccessConfigurations: [LambdaClientTypes.SourceAccessConfiguration]? = nil,
+        startingPosition: LambdaClientTypes.EventSourcePosition? = nil,
+        startingPositionTimestamp: Foundation.Date? = nil,
+        state: Swift.String? = nil,
+        stateTransitionReason: Swift.String? = nil,
+        topics: [Swift.String]? = nil,
+        tumblingWindowInSeconds: Swift.Int? = nil,
+        uuid: Swift.String? = nil
+    ) {
+        self.amazonManagedKafkaEventSourceConfig = amazonManagedKafkaEventSourceConfig
+        self.batchSize = batchSize
+        self.bisectBatchOnFunctionError = bisectBatchOnFunctionError
+        self.destinationConfig = destinationConfig
+        self.documentDBEventSourceConfig = documentDBEventSourceConfig
+        self.eventSourceArn = eventSourceArn
+        self.eventSourceMappingArn = eventSourceMappingArn
+        self.filterCriteria = filterCriteria
+        self.filterCriteriaError = filterCriteriaError
+        self.functionArn = functionArn
+        self.functionResponseTypes = functionResponseTypes
+        self.kmsKeyArn = kmsKeyArn
+        self.lastModified = lastModified
+        self.lastProcessingResult = lastProcessingResult
+        self.loggingConfig = loggingConfig
+        self.maximumBatchingWindowInSeconds = maximumBatchingWindowInSeconds
+        self.maximumRecordAgeInSeconds = maximumRecordAgeInSeconds
+        self.maximumRetryAttempts = maximumRetryAttempts
+        self.metricsConfig = metricsConfig
+        self.parallelizationFactor = parallelizationFactor
+        self.provisionedPollerConfig = provisionedPollerConfig
+        self.queues = queues
+        self.scalingConfig = scalingConfig
+        self.selfManagedEventSource = selfManagedEventSource
+        self.selfManagedKafkaEventSourceConfig = selfManagedKafkaEventSourceConfig
+        self.sourceAccessConfigurations = sourceAccessConfigurations
+        self.startingPosition = startingPosition
+        self.startingPositionTimestamp = startingPositionTimestamp
+        self.state = state
+        self.stateTransitionReason = stateTransitionReason
+        self.topics = topics
+        self.tumblingWindowInSeconds = tumblingWindowInSeconds
+        self.uuid = uuid
+    }
+}
+
+public struct GetEventSourceMappingInput: Swift.Sendable {
+    /// The identifier of the event source mapping.
+    /// This member is required.
+    public var uuid: Swift.String?
+
+    public init(
+        uuid: Swift.String? = nil
+    ) {
+        self.uuid = uuid
+    }
+}
+
+/// A mapping between an Amazon Web Services resource and a Lambda function. For details, see [CreateEventSourceMapping].
+public struct GetEventSourceMappingOutput: Swift.Sendable {
+    /// Specific configuration settings for an Amazon Managed Streaming for Apache Kafka (Amazon MSK) event source.
+    public var amazonManagedKafkaEventSourceConfig: LambdaClientTypes.AmazonManagedKafkaEventSourceConfig?
+    /// The maximum number of records in each batch that Lambda pulls from your stream or queue and sends to your function. Lambda passes all of the records in the batch to the function in a single call, up to the payload limit for synchronous invocation (6 MB). Default value: Varies by service. For Amazon SQS, the default is 10. For all other services, the default is 100. Related setting: When you set BatchSize to a value greater than 10, you must set MaximumBatchingWindowInSeconds to at least 1.
+    public var batchSize: Swift.Int?
+    /// (Kinesis, DynamoDB Streams, Amazon MSK, and self-managed Apache Kafka) If the function returns an error, split the batch in two and retry. The default value is false.
+    public var bisectBatchOnFunctionError: Swift.Bool?
+    /// (Kinesis, DynamoDB Streams, Amazon MSK, and self-managed Apache Kafka) A configuration object that specifies the destination of an event after Lambda processes it.
+    public var destinationConfig: LambdaClientTypes.DestinationConfig?
+    /// Specific configuration settings for a DocumentDB event source.
+    public var documentDBEventSourceConfig: LambdaClientTypes.DocumentDBEventSourceConfig?
+    /// The Amazon Resource Name (ARN) of the event source.
+    public var eventSourceArn: Swift.String?
+    /// The Amazon Resource Name (ARN) of the event source mapping.
+    public var eventSourceMappingArn: Swift.String?
+    /// An object that defines the filter criteria that determine whether Lambda should process an event. For more information, see [Lambda event filtering](https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventfiltering.html). If filter criteria is encrypted, this field shows up as null in the response of ListEventSourceMapping API calls. You can view this field in plaintext in the response of GetEventSourceMapping and DeleteEventSourceMapping calls if you have kms:Decrypt permissions for the correct KMS key.
+    public var filterCriteria: LambdaClientTypes.FilterCriteria?
+    /// An object that contains details about an error related to filter criteria encryption.
+    public var filterCriteriaError: LambdaClientTypes.FilterCriteriaError?
+    /// The ARN of the Lambda function.
+    public var functionArn: Swift.String?
+    /// (Kinesis, DynamoDB Streams, Amazon MSK, self-managed Apache Kafka, and Amazon SQS) A list of current response type enums applied to the event source mapping.
+    public var functionResponseTypes: [LambdaClientTypes.FunctionResponseType]?
+    /// The ARN of the Key Management Service (KMS) customer managed key that Lambda uses to encrypt your function's [filter criteria](https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventfiltering.html#filtering-basics).
+    public var kmsKeyArn: Swift.String?
+    /// The date that the event source mapping was last updated or that its state changed.
+    public var lastModified: Foundation.Date?
+    /// The result of the event source mapping's last processing attempt.
+    public var lastProcessingResult: Swift.String?
+    /// (Amazon MSK, and self-managed Apache Kafka only) The logging configuration for your event source. For more information, see [Event source mapping logging](https://docs.aws.amazon.com/lambda/latest/dg/esm-logging.html).
+    public var loggingConfig: LambdaClientTypes.EventSourceMappingLoggingConfig?
+    /// The maximum amount of time, in seconds, that Lambda spends gathering records before invoking the function. You can configure MaximumBatchingWindowInSeconds to any value from 0 seconds to 300 seconds in increments of seconds. For streams and Amazon SQS event sources, the default batching window is 0 seconds. For Amazon MSK, Self-managed Apache Kafka, Amazon MQ, and DocumentDB event sources, the default batching window is 500 ms. Note that because you can only change MaximumBatchingWindowInSeconds in increments of seconds, you cannot revert back to the 500 ms default batching window after you have changed it. To restore the default batching window, you must create a new event source mapping. Related setting: For streams and Amazon SQS event sources, when you set BatchSize to a value greater than 10, you must set MaximumBatchingWindowInSeconds to at least 1.
+    public var maximumBatchingWindowInSeconds: Swift.Int?
+    /// (Kinesis, DynamoDB Streams, Amazon MSK, and self-managed Apache Kafka) Discard records older than the specified age. The default value is -1, which sets the maximum age to infinite. When the value is set to infinite, Lambda never discards old records. The minimum valid value for maximum record age is 60s. Although values less than 60 and greater than -1 fall within the parameter's absolute range, they are not allowed
+    public var maximumRecordAgeInSeconds: Swift.Int?
+    /// (Kinesis, DynamoDB Streams, Amazon MSK, and self-managed Apache Kafka) Discard records after the specified number of retries. The default value is -1, which sets the maximum number of retries to infinite. When MaximumRetryAttempts is infinite, Lambda retries failed records until the record expires in the event source.
+    public var maximumRetryAttempts: Swift.Int?
+    /// The metrics configuration for your event source. For more information, see [Event source mapping metrics](https://docs.aws.amazon.com/lambda/latest/dg/monitoring-metrics-types.html#event-source-mapping-metrics).
+    public var metricsConfig: LambdaClientTypes.EventSourceMappingMetricsConfig?
+    /// (Kinesis and DynamoDB Streams only) The number of batches to process concurrently from each shard. The default value is 1.
+    public var parallelizationFactor: Swift.Int?
+    /// (Amazon SQS, Amazon MSK, and self-managed Apache Kafka only) The provisioned mode configuration for the event source. For more information, see [provisioned mode](https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventsourcemapping.html#invocation-eventsourcemapping-provisioned-mode).
+    public var provisionedPollerConfig: LambdaClientTypes.ProvisionedPollerConfig?
+    /// (Amazon MQ) The name of the Amazon MQ broker destination queue to consume.
+    public var queues: [Swift.String]?
+    /// (Amazon SQS only) The scaling configuration for the event source. For more information, see [Configuring maximum concurrency for Amazon SQS event sources](https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html#events-sqs-max-concurrency).
+    public var scalingConfig: LambdaClientTypes.ScalingConfig?
+    /// The self-managed Apache Kafka cluster for your event source.
+    public var selfManagedEventSource: LambdaClientTypes.SelfManagedEventSource?
+    /// Specific configuration settings for a self-managed Apache Kafka event source.
+    public var selfManagedKafkaEventSourceConfig: LambdaClientTypes.SelfManagedKafkaEventSourceConfig?
+    /// An array of the authentication protocol, VPC components, or virtual host to secure and define your event source.
+    public var sourceAccessConfigurations: [LambdaClientTypes.SourceAccessConfiguration]?
+    /// The position in a stream from which to start reading. Required for Amazon Kinesis and Amazon DynamoDB Stream event sources. AT_TIMESTAMP is supported only for Amazon Kinesis streams, Amazon DocumentDB, Amazon MSK, and self-managed Apache Kafka.
+    public var startingPosition: LambdaClientTypes.EventSourcePosition?
+    /// With StartingPosition set to AT_TIMESTAMP, the time from which to start reading. StartingPositionTimestamp cannot be in the future.
+    public var startingPositionTimestamp: Foundation.Date?
+    /// The state of the event source mapping. It can be one of the following: Creating, Enabling, Enabled, Disabling, Disabled, Updating, or Deleting.
+    public var state: Swift.String?
+    /// Indicates whether a user or Lambda made the last change to the event source mapping.
+    public var stateTransitionReason: Swift.String?
+    /// The name of the Kafka topic.
+    public var topics: [Swift.String]?
+    /// (Kinesis and DynamoDB Streams only) The duration in seconds of a processing window for DynamoDB and Kinesis Streams event sources. A value of 0 seconds indicates no tumbling window.
+    public var tumblingWindowInSeconds: Swift.Int?
+    /// The identifier of the event source mapping.
+    public var uuid: Swift.String?
+
+    public init(
+        amazonManagedKafkaEventSourceConfig: LambdaClientTypes.AmazonManagedKafkaEventSourceConfig? = nil,
+        batchSize: Swift.Int? = nil,
+        bisectBatchOnFunctionError: Swift.Bool? = nil,
+        destinationConfig: LambdaClientTypes.DestinationConfig? = nil,
+        documentDBEventSourceConfig: LambdaClientTypes.DocumentDBEventSourceConfig? = nil,
+        eventSourceArn: Swift.String? = nil,
+        eventSourceMappingArn: Swift.String? = nil,
+        filterCriteria: LambdaClientTypes.FilterCriteria? = nil,
+        filterCriteriaError: LambdaClientTypes.FilterCriteriaError? = nil,
+        functionArn: Swift.String? = nil,
+        functionResponseTypes: [LambdaClientTypes.FunctionResponseType]? = nil,
+        kmsKeyArn: Swift.String? = nil,
+        lastModified: Foundation.Date? = nil,
+        lastProcessingResult: Swift.String? = nil,
+        loggingConfig: LambdaClientTypes.EventSourceMappingLoggingConfig? = nil,
+        maximumBatchingWindowInSeconds: Swift.Int? = nil,
+        maximumRecordAgeInSeconds: Swift.Int? = nil,
+        maximumRetryAttempts: Swift.Int? = nil,
+        metricsConfig: LambdaClientTypes.EventSourceMappingMetricsConfig? = nil,
+        parallelizationFactor: Swift.Int? = nil,
+        provisionedPollerConfig: LambdaClientTypes.ProvisionedPollerConfig? = nil,
+        queues: [Swift.String]? = nil,
+        scalingConfig: LambdaClientTypes.ScalingConfig? = nil,
+        selfManagedEventSource: LambdaClientTypes.SelfManagedEventSource? = nil,
+        selfManagedKafkaEventSourceConfig: LambdaClientTypes.SelfManagedKafkaEventSourceConfig? = nil,
+        sourceAccessConfigurations: [LambdaClientTypes.SourceAccessConfiguration]? = nil,
+        startingPosition: LambdaClientTypes.EventSourcePosition? = nil,
+        startingPositionTimestamp: Foundation.Date? = nil,
+        state: Swift.String? = nil,
+        stateTransitionReason: Swift.String? = nil,
+        topics: [Swift.String]? = nil,
+        tumblingWindowInSeconds: Swift.Int? = nil,
+        uuid: Swift.String? = nil
+    ) {
+        self.amazonManagedKafkaEventSourceConfig = amazonManagedKafkaEventSourceConfig
+        self.batchSize = batchSize
+        self.bisectBatchOnFunctionError = bisectBatchOnFunctionError
+        self.destinationConfig = destinationConfig
+        self.documentDBEventSourceConfig = documentDBEventSourceConfig
+        self.eventSourceArn = eventSourceArn
+        self.eventSourceMappingArn = eventSourceMappingArn
+        self.filterCriteria = filterCriteria
+        self.filterCriteriaError = filterCriteriaError
+        self.functionArn = functionArn
+        self.functionResponseTypes = functionResponseTypes
+        self.kmsKeyArn = kmsKeyArn
+        self.lastModified = lastModified
+        self.lastProcessingResult = lastProcessingResult
+        self.loggingConfig = loggingConfig
+        self.maximumBatchingWindowInSeconds = maximumBatchingWindowInSeconds
+        self.maximumRecordAgeInSeconds = maximumRecordAgeInSeconds
+        self.maximumRetryAttempts = maximumRetryAttempts
+        self.metricsConfig = metricsConfig
+        self.parallelizationFactor = parallelizationFactor
+        self.provisionedPollerConfig = provisionedPollerConfig
+        self.queues = queues
+        self.scalingConfig = scalingConfig
+        self.selfManagedEventSource = selfManagedEventSource
+        self.selfManagedKafkaEventSourceConfig = selfManagedKafkaEventSourceConfig
+        self.sourceAccessConfigurations = sourceAccessConfigurations
+        self.startingPosition = startingPosition
+        self.startingPositionTimestamp = startingPositionTimestamp
+        self.state = state
+        self.stateTransitionReason = stateTransitionReason
+        self.topics = topics
+        self.tumblingWindowInSeconds = tumblingWindowInSeconds
+        self.uuid = uuid
+    }
+}
+
+public struct ListEventSourceMappingsInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the event source.
+    ///
+    /// * Amazon Kinesis – The ARN of the data stream or a stream consumer.
+    ///
+    /// * Amazon DynamoDB Streams – The ARN of the stream.
+    ///
+    /// * Amazon Simple Queue Service – The ARN of the queue.
+    ///
+    /// * Amazon Managed Streaming for Apache Kafka – The ARN of the cluster or the ARN of the VPC connection (for [cross-account event source mappings](https://docs.aws.amazon.com/lambda/latest/dg/with-msk.html#msk-multi-vpc)).
+    ///
+    /// * Amazon MQ – The ARN of the broker.
+    ///
+    /// * Amazon DocumentDB – The ARN of the DocumentDB change stream.
+    public var eventSourceArn: Swift.String?
+    /// The name or ARN of the Lambda function. Name formats
+    ///
+    /// * Function name – MyFunction.
+    ///
+    /// * Function ARN – arn:aws:lambda:us-west-2:123456789012:function:MyFunction.
+    ///
+    /// * Version or Alias ARN – arn:aws:lambda:us-west-2:123456789012:function:MyFunction:PROD.
+    ///
+    /// * Partial ARN – 123456789012:function:MyFunction.
+    ///
+    ///
+    /// The length constraint applies only to the full ARN. If you specify only the function name, it's limited to 64 characters in length.
+    public var functionName: Swift.String?
+    /// A pagination token returned by a previous call.
+    public var marker: Swift.String?
+    /// The maximum number of event source mappings to return. Note that ListEventSourceMappings returns a maximum of 100 items in each response, even if you set the number higher.
+    public var maxItems: Swift.Int?
+
+    public init(
+        eventSourceArn: Swift.String? = nil,
+        functionName: Swift.String? = nil,
+        marker: Swift.String? = nil,
+        maxItems: Swift.Int? = nil
+    ) {
+        self.eventSourceArn = eventSourceArn
+        self.functionName = functionName
+        self.marker = marker
+        self.maxItems = maxItems
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// A mapping between an Amazon Web Services resource and a Lambda function. For details, see [CreateEventSourceMapping].
+    public struct EventSourceMappingConfiguration: Swift.Sendable {
+        /// Specific configuration settings for an Amazon Managed Streaming for Apache Kafka (Amazon MSK) event source.
+        public var amazonManagedKafkaEventSourceConfig: LambdaClientTypes.AmazonManagedKafkaEventSourceConfig?
+        /// The maximum number of records in each batch that Lambda pulls from your stream or queue and sends to your function. Lambda passes all of the records in the batch to the function in a single call, up to the payload limit for synchronous invocation (6 MB). Default value: Varies by service. For Amazon SQS, the default is 10. For all other services, the default is 100. Related setting: When you set BatchSize to a value greater than 10, you must set MaximumBatchingWindowInSeconds to at least 1.
+        public var batchSize: Swift.Int?
+        /// (Kinesis, DynamoDB Streams, Amazon MSK, and self-managed Apache Kafka) If the function returns an error, split the batch in two and retry. The default value is false.
+        public var bisectBatchOnFunctionError: Swift.Bool?
+        /// (Kinesis, DynamoDB Streams, Amazon MSK, and self-managed Apache Kafka) A configuration object that specifies the destination of an event after Lambda processes it.
+        public var destinationConfig: LambdaClientTypes.DestinationConfig?
+        /// Specific configuration settings for a DocumentDB event source.
+        public var documentDBEventSourceConfig: LambdaClientTypes.DocumentDBEventSourceConfig?
+        /// The Amazon Resource Name (ARN) of the event source.
+        public var eventSourceArn: Swift.String?
+        /// The Amazon Resource Name (ARN) of the event source mapping.
+        public var eventSourceMappingArn: Swift.String?
+        /// An object that defines the filter criteria that determine whether Lambda should process an event. For more information, see [Lambda event filtering](https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventfiltering.html). If filter criteria is encrypted, this field shows up as null in the response of ListEventSourceMapping API calls. You can view this field in plaintext in the response of GetEventSourceMapping and DeleteEventSourceMapping calls if you have kms:Decrypt permissions for the correct KMS key.
+        public var filterCriteria: LambdaClientTypes.FilterCriteria?
+        /// An object that contains details about an error related to filter criteria encryption.
+        public var filterCriteriaError: LambdaClientTypes.FilterCriteriaError?
+        /// The ARN of the Lambda function.
+        public var functionArn: Swift.String?
+        /// (Kinesis, DynamoDB Streams, Amazon MSK, self-managed Apache Kafka, and Amazon SQS) A list of current response type enums applied to the event source mapping.
+        public var functionResponseTypes: [LambdaClientTypes.FunctionResponseType]?
+        /// The ARN of the Key Management Service (KMS) customer managed key that Lambda uses to encrypt your function's [filter criteria](https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventfiltering.html#filtering-basics).
+        public var kmsKeyArn: Swift.String?
+        /// The date that the event source mapping was last updated or that its state changed.
+        public var lastModified: Foundation.Date?
+        /// The result of the event source mapping's last processing attempt.
+        public var lastProcessingResult: Swift.String?
+        /// (Amazon MSK, and self-managed Apache Kafka only) The logging configuration for your event source. For more information, see [Event source mapping logging](https://docs.aws.amazon.com/lambda/latest/dg/esm-logging.html).
+        public var loggingConfig: LambdaClientTypes.EventSourceMappingLoggingConfig?
+        /// The maximum amount of time, in seconds, that Lambda spends gathering records before invoking the function. You can configure MaximumBatchingWindowInSeconds to any value from 0 seconds to 300 seconds in increments of seconds. For streams and Amazon SQS event sources, the default batching window is 0 seconds. For Amazon MSK, Self-managed Apache Kafka, Amazon MQ, and DocumentDB event sources, the default batching window is 500 ms. Note that because you can only change MaximumBatchingWindowInSeconds in increments of seconds, you cannot revert back to the 500 ms default batching window after you have changed it. To restore the default batching window, you must create a new event source mapping. Related setting: For streams and Amazon SQS event sources, when you set BatchSize to a value greater than 10, you must set MaximumBatchingWindowInSeconds to at least 1.
+        public var maximumBatchingWindowInSeconds: Swift.Int?
+        /// (Kinesis, DynamoDB Streams, Amazon MSK, and self-managed Apache Kafka) Discard records older than the specified age. The default value is -1, which sets the maximum age to infinite. When the value is set to infinite, Lambda never discards old records. The minimum valid value for maximum record age is 60s. Although values less than 60 and greater than -1 fall within the parameter's absolute range, they are not allowed
+        public var maximumRecordAgeInSeconds: Swift.Int?
+        /// (Kinesis, DynamoDB Streams, Amazon MSK, and self-managed Apache Kafka) Discard records after the specified number of retries. The default value is -1, which sets the maximum number of retries to infinite. When MaximumRetryAttempts is infinite, Lambda retries failed records until the record expires in the event source.
+        public var maximumRetryAttempts: Swift.Int?
+        /// The metrics configuration for your event source. For more information, see [Event source mapping metrics](https://docs.aws.amazon.com/lambda/latest/dg/monitoring-metrics-types.html#event-source-mapping-metrics).
+        public var metricsConfig: LambdaClientTypes.EventSourceMappingMetricsConfig?
+        /// (Kinesis and DynamoDB Streams only) The number of batches to process concurrently from each shard. The default value is 1.
+        public var parallelizationFactor: Swift.Int?
+        /// (Amazon SQS, Amazon MSK, and self-managed Apache Kafka only) The provisioned mode configuration for the event source. For more information, see [provisioned mode](https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventsourcemapping.html#invocation-eventsourcemapping-provisioned-mode).
+        public var provisionedPollerConfig: LambdaClientTypes.ProvisionedPollerConfig?
+        /// (Amazon MQ) The name of the Amazon MQ broker destination queue to consume.
+        public var queues: [Swift.String]?
+        /// (Amazon SQS only) The scaling configuration for the event source. For more information, see [Configuring maximum concurrency for Amazon SQS event sources](https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html#events-sqs-max-concurrency).
+        public var scalingConfig: LambdaClientTypes.ScalingConfig?
+        /// The self-managed Apache Kafka cluster for your event source.
+        public var selfManagedEventSource: LambdaClientTypes.SelfManagedEventSource?
+        /// Specific configuration settings for a self-managed Apache Kafka event source.
+        public var selfManagedKafkaEventSourceConfig: LambdaClientTypes.SelfManagedKafkaEventSourceConfig?
+        /// An array of the authentication protocol, VPC components, or virtual host to secure and define your event source.
+        public var sourceAccessConfigurations: [LambdaClientTypes.SourceAccessConfiguration]?
+        /// The position in a stream from which to start reading. Required for Amazon Kinesis and Amazon DynamoDB Stream event sources. AT_TIMESTAMP is supported only for Amazon Kinesis streams, Amazon DocumentDB, Amazon MSK, and self-managed Apache Kafka.
+        public var startingPosition: LambdaClientTypes.EventSourcePosition?
+        /// With StartingPosition set to AT_TIMESTAMP, the time from which to start reading. StartingPositionTimestamp cannot be in the future.
+        public var startingPositionTimestamp: Foundation.Date?
+        /// The state of the event source mapping. It can be one of the following: Creating, Enabling, Enabled, Disabling, Disabled, Updating, or Deleting.
+        public var state: Swift.String?
+        /// Indicates whether a user or Lambda made the last change to the event source mapping.
+        public var stateTransitionReason: Swift.String?
+        /// The name of the Kafka topic.
+        public var topics: [Swift.String]?
+        /// (Kinesis and DynamoDB Streams only) The duration in seconds of a processing window for DynamoDB and Kinesis Streams event sources. A value of 0 seconds indicates no tumbling window.
+        public var tumblingWindowInSeconds: Swift.Int?
+        /// The identifier of the event source mapping.
+        public var uuid: Swift.String?
+
+        public init(
+            amazonManagedKafkaEventSourceConfig: LambdaClientTypes.AmazonManagedKafkaEventSourceConfig? = nil,
+            batchSize: Swift.Int? = nil,
+            bisectBatchOnFunctionError: Swift.Bool? = nil,
+            destinationConfig: LambdaClientTypes.DestinationConfig? = nil,
+            documentDBEventSourceConfig: LambdaClientTypes.DocumentDBEventSourceConfig? = nil,
+            eventSourceArn: Swift.String? = nil,
+            eventSourceMappingArn: Swift.String? = nil,
+            filterCriteria: LambdaClientTypes.FilterCriteria? = nil,
+            filterCriteriaError: LambdaClientTypes.FilterCriteriaError? = nil,
+            functionArn: Swift.String? = nil,
+            functionResponseTypes: [LambdaClientTypes.FunctionResponseType]? = nil,
+            kmsKeyArn: Swift.String? = nil,
+            lastModified: Foundation.Date? = nil,
+            lastProcessingResult: Swift.String? = nil,
+            loggingConfig: LambdaClientTypes.EventSourceMappingLoggingConfig? = nil,
+            maximumBatchingWindowInSeconds: Swift.Int? = nil,
+            maximumRecordAgeInSeconds: Swift.Int? = nil,
+            maximumRetryAttempts: Swift.Int? = nil,
+            metricsConfig: LambdaClientTypes.EventSourceMappingMetricsConfig? = nil,
+            parallelizationFactor: Swift.Int? = nil,
+            provisionedPollerConfig: LambdaClientTypes.ProvisionedPollerConfig? = nil,
+            queues: [Swift.String]? = nil,
+            scalingConfig: LambdaClientTypes.ScalingConfig? = nil,
+            selfManagedEventSource: LambdaClientTypes.SelfManagedEventSource? = nil,
+            selfManagedKafkaEventSourceConfig: LambdaClientTypes.SelfManagedKafkaEventSourceConfig? = nil,
+            sourceAccessConfigurations: [LambdaClientTypes.SourceAccessConfiguration]? = nil,
+            startingPosition: LambdaClientTypes.EventSourcePosition? = nil,
+            startingPositionTimestamp: Foundation.Date? = nil,
+            state: Swift.String? = nil,
+            stateTransitionReason: Swift.String? = nil,
+            topics: [Swift.String]? = nil,
+            tumblingWindowInSeconds: Swift.Int? = nil,
+            uuid: Swift.String? = nil
+        ) {
+            self.amazonManagedKafkaEventSourceConfig = amazonManagedKafkaEventSourceConfig
+            self.batchSize = batchSize
+            self.bisectBatchOnFunctionError = bisectBatchOnFunctionError
+            self.destinationConfig = destinationConfig
+            self.documentDBEventSourceConfig = documentDBEventSourceConfig
+            self.eventSourceArn = eventSourceArn
+            self.eventSourceMappingArn = eventSourceMappingArn
+            self.filterCriteria = filterCriteria
+            self.filterCriteriaError = filterCriteriaError
+            self.functionArn = functionArn
+            self.functionResponseTypes = functionResponseTypes
+            self.kmsKeyArn = kmsKeyArn
+            self.lastModified = lastModified
+            self.lastProcessingResult = lastProcessingResult
+            self.loggingConfig = loggingConfig
+            self.maximumBatchingWindowInSeconds = maximumBatchingWindowInSeconds
+            self.maximumRecordAgeInSeconds = maximumRecordAgeInSeconds
+            self.maximumRetryAttempts = maximumRetryAttempts
+            self.metricsConfig = metricsConfig
+            self.parallelizationFactor = parallelizationFactor
+            self.provisionedPollerConfig = provisionedPollerConfig
+            self.queues = queues
+            self.scalingConfig = scalingConfig
+            self.selfManagedEventSource = selfManagedEventSource
+            self.selfManagedKafkaEventSourceConfig = selfManagedKafkaEventSourceConfig
+            self.sourceAccessConfigurations = sourceAccessConfigurations
+            self.startingPosition = startingPosition
+            self.startingPositionTimestamp = startingPositionTimestamp
+            self.state = state
+            self.stateTransitionReason = stateTransitionReason
+            self.topics = topics
+            self.tumblingWindowInSeconds = tumblingWindowInSeconds
+            self.uuid = uuid
+        }
+    }
+}
+
+public struct ListEventSourceMappingsOutput: Swift.Sendable {
+    /// A list of event source mappings.
+    public var eventSourceMappings: [LambdaClientTypes.EventSourceMappingConfiguration]?
+    /// A pagination token that's returned when the response doesn't contain all event source mappings.
+    public var nextMarker: Swift.String?
+
+    public init(
+        eventSourceMappings: [LambdaClientTypes.EventSourceMappingConfiguration]? = nil,
+        nextMarker: Swift.String? = nil
+    ) {
+        self.eventSourceMappings = eventSourceMappings
+        self.nextMarker = nextMarker
+    }
+}
+
+public struct UpdateEventSourceMappingInput: Swift.Sendable {
+    /// Specific configuration settings for an Amazon Managed Streaming for Apache Kafka (Amazon MSK) event source.
+    public var amazonManagedKafkaEventSourceConfig: LambdaClientTypes.AmazonManagedKafkaEventSourceConfig?
+    /// The maximum number of records in each batch that Lambda pulls from your stream or queue and sends to your function. Lambda passes all of the records in the batch to the function in a single call, up to the payload limit for synchronous invocation (6 MB).
+    ///
+    /// * Amazon Kinesis – Default 100. Max 10,000.
+    ///
+    /// * Amazon DynamoDB Streams – Default 100. Max 10,000.
+    ///
+    /// * Amazon Simple Queue Service – Default 10. For standard queues the max is 10,000. For FIFO queues the max is 10.
+    ///
+    /// * Amazon Managed Streaming for Apache Kafka – Default 100. Max 10,000.
+    ///
+    /// * Self-managed Apache Kafka – Default 100. Max 10,000.
+    ///
+    /// * Amazon MQ (ActiveMQ and RabbitMQ) – Default 100. Max 10,000.
+    ///
+    /// * DocumentDB – Default 100. Max 10,000.
+    public var batchSize: Swift.Int?
+    /// (Kinesis, DynamoDB Streams, Amazon MSK, and self-managed Apache Kafka) If the function returns an error, split the batch in two and retry.
+    public var bisectBatchOnFunctionError: Swift.Bool?
+    /// (Kinesis, DynamoDB Streams, Amazon MSK, and self-managed Apache Kafka) A configuration object that specifies the destination of an event after Lambda processes it.
+    public var destinationConfig: LambdaClientTypes.DestinationConfig?
+    /// Specific configuration settings for a DocumentDB event source.
+    public var documentDBEventSourceConfig: LambdaClientTypes.DocumentDBEventSourceConfig?
+    /// When true, the event source mapping is active. When false, Lambda pauses polling and invocation. Default: True
+    public var enabled: Swift.Bool?
+    /// An object that defines the filter criteria that determine whether Lambda should process an event. For more information, see [Lambda event filtering](https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventfiltering.html).
+    public var filterCriteria: LambdaClientTypes.FilterCriteria?
+    /// The name or ARN of the Lambda function. Name formats
+    ///
+    /// * Function name – MyFunction.
+    ///
+    /// * Function ARN – arn:aws:lambda:us-west-2:123456789012:function:MyFunction.
+    ///
+    /// * Version or Alias ARN – arn:aws:lambda:us-west-2:123456789012:function:MyFunction:PROD.
+    ///
+    /// * Partial ARN – 123456789012:function:MyFunction.
+    ///
+    ///
+    /// The length constraint applies only to the full ARN. If you specify only the function name, it's limited to 64 characters in length.
+    public var functionName: Swift.String?
+    /// (Kinesis, DynamoDB Streams, Amazon MSK, self-managed Apache Kafka, and Amazon SQS) A list of current response type enums applied to the event source mapping.
+    public var functionResponseTypes: [LambdaClientTypes.FunctionResponseType]?
+    /// The ARN of the Key Management Service (KMS) customer managed key that Lambda uses to encrypt your function's [filter criteria](https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventfiltering.html#filtering-basics). By default, Lambda does not encrypt your filter criteria object. Specify this property to encrypt data using your own customer managed key.
+    public var kmsKeyArn: Swift.String?
+    /// (Amazon MSK, and self-managed Apache Kafka only) The logging configuration for your event source. Use this configuration object to define the level of logs for your event source mapping.
+    public var loggingConfig: LambdaClientTypes.EventSourceMappingLoggingConfig?
+    /// The maximum amount of time, in seconds, that Lambda spends gathering records before invoking the function. You can configure MaximumBatchingWindowInSeconds to any value from 0 seconds to 300 seconds in increments of seconds. For Kinesis, DynamoDB, and Amazon SQS event sources, the default batching window is 0 seconds. For Amazon MSK, Self-managed Apache Kafka, Amazon MQ, and DocumentDB event sources, the default batching window is 500 ms. Note that because you can only change MaximumBatchingWindowInSeconds in increments of seconds, you cannot revert back to the 500 ms default batching window after you have changed it. To restore the default batching window, you must create a new event source mapping. Related setting: For Kinesis, DynamoDB, and Amazon SQS event sources, when you set BatchSize to a value greater than 10, you must set MaximumBatchingWindowInSeconds to at least 1.
+    public var maximumBatchingWindowInSeconds: Swift.Int?
+    /// (Kinesis, DynamoDB Streams, Amazon MSK, and self-managed Apache Kafka) Discard records older than the specified age. The default value is infinite (-1).
+    public var maximumRecordAgeInSeconds: Swift.Int?
+    /// (Kinesis, DynamoDB Streams, Amazon MSK, and self-managed Apache Kafka) Discard records after the specified number of retries. The default value is infinite (-1). When set to infinite (-1), failed records are retried until the record expires.
+    public var maximumRetryAttempts: Swift.Int?
+    /// The metrics configuration for your event source. For more information, see [Event source mapping metrics](https://docs.aws.amazon.com/lambda/latest/dg/monitoring-metrics-types.html#event-source-mapping-metrics).
+    public var metricsConfig: LambdaClientTypes.EventSourceMappingMetricsConfig?
+    /// (Kinesis and DynamoDB Streams only) The number of batches to process from each shard concurrently.
+    public var parallelizationFactor: Swift.Int?
+    /// (Amazon SQS, Amazon MSK, and self-managed Apache Kafka only) The provisioned mode configuration for the event source. For more information, see [provisioned mode](https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventsourcemapping.html#invocation-eventsourcemapping-provisioned-mode).
+    public var provisionedPollerConfig: LambdaClientTypes.ProvisionedPollerConfig?
+    /// (Amazon SQS only) The scaling configuration for the event source. For more information, see [Configuring maximum concurrency for Amazon SQS event sources](https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html#events-sqs-max-concurrency).
+    public var scalingConfig: LambdaClientTypes.ScalingConfig?
+    /// Specific configuration settings for a self-managed Apache Kafka event source.
+    public var selfManagedKafkaEventSourceConfig: LambdaClientTypes.SelfManagedKafkaEventSourceConfig?
+    /// An array of authentication protocols or VPC components required to secure your event source.
+    public var sourceAccessConfigurations: [LambdaClientTypes.SourceAccessConfiguration]?
+    /// (Kinesis and DynamoDB Streams only) The duration in seconds of a processing window for DynamoDB and Kinesis Streams event sources. A value of 0 seconds indicates no tumbling window.
+    public var tumblingWindowInSeconds: Swift.Int?
+    /// The identifier of the event source mapping.
+    /// This member is required.
+    public var uuid: Swift.String?
+
+    public init(
+        amazonManagedKafkaEventSourceConfig: LambdaClientTypes.AmazonManagedKafkaEventSourceConfig? = nil,
+        batchSize: Swift.Int? = nil,
+        bisectBatchOnFunctionError: Swift.Bool? = nil,
+        destinationConfig: LambdaClientTypes.DestinationConfig? = nil,
+        documentDBEventSourceConfig: LambdaClientTypes.DocumentDBEventSourceConfig? = nil,
+        enabled: Swift.Bool? = nil,
+        filterCriteria: LambdaClientTypes.FilterCriteria? = nil,
+        functionName: Swift.String? = nil,
+        functionResponseTypes: [LambdaClientTypes.FunctionResponseType]? = nil,
+        kmsKeyArn: Swift.String? = nil,
+        loggingConfig: LambdaClientTypes.EventSourceMappingLoggingConfig? = nil,
+        maximumBatchingWindowInSeconds: Swift.Int? = nil,
+        maximumRecordAgeInSeconds: Swift.Int? = nil,
+        maximumRetryAttempts: Swift.Int? = nil,
+        metricsConfig: LambdaClientTypes.EventSourceMappingMetricsConfig? = nil,
+        parallelizationFactor: Swift.Int? = nil,
+        provisionedPollerConfig: LambdaClientTypes.ProvisionedPollerConfig? = nil,
+        scalingConfig: LambdaClientTypes.ScalingConfig? = nil,
+        selfManagedKafkaEventSourceConfig: LambdaClientTypes.SelfManagedKafkaEventSourceConfig? = nil,
+        sourceAccessConfigurations: [LambdaClientTypes.SourceAccessConfiguration]? = nil,
+        tumblingWindowInSeconds: Swift.Int? = nil,
+        uuid: Swift.String? = nil
+    ) {
+        self.amazonManagedKafkaEventSourceConfig = amazonManagedKafkaEventSourceConfig
+        self.batchSize = batchSize
+        self.bisectBatchOnFunctionError = bisectBatchOnFunctionError
+        self.destinationConfig = destinationConfig
+        self.documentDBEventSourceConfig = documentDBEventSourceConfig
+        self.enabled = enabled
+        self.filterCriteria = filterCriteria
+        self.functionName = functionName
+        self.functionResponseTypes = functionResponseTypes
+        self.kmsKeyArn = kmsKeyArn
+        self.loggingConfig = loggingConfig
+        self.maximumBatchingWindowInSeconds = maximumBatchingWindowInSeconds
+        self.maximumRecordAgeInSeconds = maximumRecordAgeInSeconds
+        self.maximumRetryAttempts = maximumRetryAttempts
+        self.metricsConfig = metricsConfig
+        self.parallelizationFactor = parallelizationFactor
+        self.provisionedPollerConfig = provisionedPollerConfig
+        self.scalingConfig = scalingConfig
+        self.selfManagedKafkaEventSourceConfig = selfManagedKafkaEventSourceConfig
+        self.sourceAccessConfigurations = sourceAccessConfigurations
+        self.tumblingWindowInSeconds = tumblingWindowInSeconds
+        self.uuid = uuid
+    }
+}
+
+/// A mapping between an Amazon Web Services resource and a Lambda function. For details, see [CreateEventSourceMapping].
+public struct UpdateEventSourceMappingOutput: Swift.Sendable {
+    /// Specific configuration settings for an Amazon Managed Streaming for Apache Kafka (Amazon MSK) event source.
+    public var amazonManagedKafkaEventSourceConfig: LambdaClientTypes.AmazonManagedKafkaEventSourceConfig?
+    /// The maximum number of records in each batch that Lambda pulls from your stream or queue and sends to your function. Lambda passes all of the records in the batch to the function in a single call, up to the payload limit for synchronous invocation (6 MB). Default value: Varies by service. For Amazon SQS, the default is 10. For all other services, the default is 100. Related setting: When you set BatchSize to a value greater than 10, you must set MaximumBatchingWindowInSeconds to at least 1.
+    public var batchSize: Swift.Int?
+    /// (Kinesis, DynamoDB Streams, Amazon MSK, and self-managed Apache Kafka) If the function returns an error, split the batch in two and retry. The default value is false.
+    public var bisectBatchOnFunctionError: Swift.Bool?
+    /// (Kinesis, DynamoDB Streams, Amazon MSK, and self-managed Apache Kafka) A configuration object that specifies the destination of an event after Lambda processes it.
+    public var destinationConfig: LambdaClientTypes.DestinationConfig?
+    /// Specific configuration settings for a DocumentDB event source.
+    public var documentDBEventSourceConfig: LambdaClientTypes.DocumentDBEventSourceConfig?
+    /// The Amazon Resource Name (ARN) of the event source.
+    public var eventSourceArn: Swift.String?
+    /// The Amazon Resource Name (ARN) of the event source mapping.
+    public var eventSourceMappingArn: Swift.String?
+    /// An object that defines the filter criteria that determine whether Lambda should process an event. For more information, see [Lambda event filtering](https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventfiltering.html). If filter criteria is encrypted, this field shows up as null in the response of ListEventSourceMapping API calls. You can view this field in plaintext in the response of GetEventSourceMapping and DeleteEventSourceMapping calls if you have kms:Decrypt permissions for the correct KMS key.
+    public var filterCriteria: LambdaClientTypes.FilterCriteria?
+    /// An object that contains details about an error related to filter criteria encryption.
+    public var filterCriteriaError: LambdaClientTypes.FilterCriteriaError?
+    /// The ARN of the Lambda function.
+    public var functionArn: Swift.String?
+    /// (Kinesis, DynamoDB Streams, Amazon MSK, self-managed Apache Kafka, and Amazon SQS) A list of current response type enums applied to the event source mapping.
+    public var functionResponseTypes: [LambdaClientTypes.FunctionResponseType]?
+    /// The ARN of the Key Management Service (KMS) customer managed key that Lambda uses to encrypt your function's [filter criteria](https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventfiltering.html#filtering-basics).
+    public var kmsKeyArn: Swift.String?
+    /// The date that the event source mapping was last updated or that its state changed.
+    public var lastModified: Foundation.Date?
+    /// The result of the event source mapping's last processing attempt.
+    public var lastProcessingResult: Swift.String?
+    /// (Amazon MSK, and self-managed Apache Kafka only) The logging configuration for your event source. For more information, see [Event source mapping logging](https://docs.aws.amazon.com/lambda/latest/dg/esm-logging.html).
+    public var loggingConfig: LambdaClientTypes.EventSourceMappingLoggingConfig?
+    /// The maximum amount of time, in seconds, that Lambda spends gathering records before invoking the function. You can configure MaximumBatchingWindowInSeconds to any value from 0 seconds to 300 seconds in increments of seconds. For streams and Amazon SQS event sources, the default batching window is 0 seconds. For Amazon MSK, Self-managed Apache Kafka, Amazon MQ, and DocumentDB event sources, the default batching window is 500 ms. Note that because you can only change MaximumBatchingWindowInSeconds in increments of seconds, you cannot revert back to the 500 ms default batching window after you have changed it. To restore the default batching window, you must create a new event source mapping. Related setting: For streams and Amazon SQS event sources, when you set BatchSize to a value greater than 10, you must set MaximumBatchingWindowInSeconds to at least 1.
+    public var maximumBatchingWindowInSeconds: Swift.Int?
+    /// (Kinesis, DynamoDB Streams, Amazon MSK, and self-managed Apache Kafka) Discard records older than the specified age. The default value is -1, which sets the maximum age to infinite. When the value is set to infinite, Lambda never discards old records. The minimum valid value for maximum record age is 60s. Although values less than 60 and greater than -1 fall within the parameter's absolute range, they are not allowed
+    public var maximumRecordAgeInSeconds: Swift.Int?
+    /// (Kinesis, DynamoDB Streams, Amazon MSK, and self-managed Apache Kafka) Discard records after the specified number of retries. The default value is -1, which sets the maximum number of retries to infinite. When MaximumRetryAttempts is infinite, Lambda retries failed records until the record expires in the event source.
+    public var maximumRetryAttempts: Swift.Int?
+    /// The metrics configuration for your event source. For more information, see [Event source mapping metrics](https://docs.aws.amazon.com/lambda/latest/dg/monitoring-metrics-types.html#event-source-mapping-metrics).
+    public var metricsConfig: LambdaClientTypes.EventSourceMappingMetricsConfig?
+    /// (Kinesis and DynamoDB Streams only) The number of batches to process concurrently from each shard. The default value is 1.
+    public var parallelizationFactor: Swift.Int?
+    /// (Amazon SQS, Amazon MSK, and self-managed Apache Kafka only) The provisioned mode configuration for the event source. For more information, see [provisioned mode](https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventsourcemapping.html#invocation-eventsourcemapping-provisioned-mode).
+    public var provisionedPollerConfig: LambdaClientTypes.ProvisionedPollerConfig?
+    /// (Amazon MQ) The name of the Amazon MQ broker destination queue to consume.
+    public var queues: [Swift.String]?
+    /// (Amazon SQS only) The scaling configuration for the event source. For more information, see [Configuring maximum concurrency for Amazon SQS event sources](https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html#events-sqs-max-concurrency).
+    public var scalingConfig: LambdaClientTypes.ScalingConfig?
+    /// The self-managed Apache Kafka cluster for your event source.
+    public var selfManagedEventSource: LambdaClientTypes.SelfManagedEventSource?
+    /// Specific configuration settings for a self-managed Apache Kafka event source.
+    public var selfManagedKafkaEventSourceConfig: LambdaClientTypes.SelfManagedKafkaEventSourceConfig?
+    /// An array of the authentication protocol, VPC components, or virtual host to secure and define your event source.
+    public var sourceAccessConfigurations: [LambdaClientTypes.SourceAccessConfiguration]?
+    /// The position in a stream from which to start reading. Required for Amazon Kinesis and Amazon DynamoDB Stream event sources. AT_TIMESTAMP is supported only for Amazon Kinesis streams, Amazon DocumentDB, Amazon MSK, and self-managed Apache Kafka.
+    public var startingPosition: LambdaClientTypes.EventSourcePosition?
+    /// With StartingPosition set to AT_TIMESTAMP, the time from which to start reading. StartingPositionTimestamp cannot be in the future.
+    public var startingPositionTimestamp: Foundation.Date?
+    /// The state of the event source mapping. It can be one of the following: Creating, Enabling, Enabled, Disabling, Disabled, Updating, or Deleting.
+    public var state: Swift.String?
+    /// Indicates whether a user or Lambda made the last change to the event source mapping.
+    public var stateTransitionReason: Swift.String?
+    /// The name of the Kafka topic.
+    public var topics: [Swift.String]?
+    /// (Kinesis and DynamoDB Streams only) The duration in seconds of a processing window for DynamoDB and Kinesis Streams event sources. A value of 0 seconds indicates no tumbling window.
+    public var tumblingWindowInSeconds: Swift.Int?
+    /// The identifier of the event source mapping.
+    public var uuid: Swift.String?
+
+    public init(
+        amazonManagedKafkaEventSourceConfig: LambdaClientTypes.AmazonManagedKafkaEventSourceConfig? = nil,
+        batchSize: Swift.Int? = nil,
+        bisectBatchOnFunctionError: Swift.Bool? = nil,
+        destinationConfig: LambdaClientTypes.DestinationConfig? = nil,
+        documentDBEventSourceConfig: LambdaClientTypes.DocumentDBEventSourceConfig? = nil,
+        eventSourceArn: Swift.String? = nil,
+        eventSourceMappingArn: Swift.String? = nil,
+        filterCriteria: LambdaClientTypes.FilterCriteria? = nil,
+        filterCriteriaError: LambdaClientTypes.FilterCriteriaError? = nil,
+        functionArn: Swift.String? = nil,
+        functionResponseTypes: [LambdaClientTypes.FunctionResponseType]? = nil,
+        kmsKeyArn: Swift.String? = nil,
+        lastModified: Foundation.Date? = nil,
+        lastProcessingResult: Swift.String? = nil,
+        loggingConfig: LambdaClientTypes.EventSourceMappingLoggingConfig? = nil,
+        maximumBatchingWindowInSeconds: Swift.Int? = nil,
+        maximumRecordAgeInSeconds: Swift.Int? = nil,
+        maximumRetryAttempts: Swift.Int? = nil,
+        metricsConfig: LambdaClientTypes.EventSourceMappingMetricsConfig? = nil,
+        parallelizationFactor: Swift.Int? = nil,
+        provisionedPollerConfig: LambdaClientTypes.ProvisionedPollerConfig? = nil,
+        queues: [Swift.String]? = nil,
+        scalingConfig: LambdaClientTypes.ScalingConfig? = nil,
+        selfManagedEventSource: LambdaClientTypes.SelfManagedEventSource? = nil,
+        selfManagedKafkaEventSourceConfig: LambdaClientTypes.SelfManagedKafkaEventSourceConfig? = nil,
+        sourceAccessConfigurations: [LambdaClientTypes.SourceAccessConfiguration]? = nil,
+        startingPosition: LambdaClientTypes.EventSourcePosition? = nil,
+        startingPositionTimestamp: Foundation.Date? = nil,
+        state: Swift.String? = nil,
+        stateTransitionReason: Swift.String? = nil,
+        topics: [Swift.String]? = nil,
+        tumblingWindowInSeconds: Swift.Int? = nil,
+        uuid: Swift.String? = nil
+    ) {
+        self.amazonManagedKafkaEventSourceConfig = amazonManagedKafkaEventSourceConfig
+        self.batchSize = batchSize
+        self.bisectBatchOnFunctionError = bisectBatchOnFunctionError
+        self.destinationConfig = destinationConfig
+        self.documentDBEventSourceConfig = documentDBEventSourceConfig
+        self.eventSourceArn = eventSourceArn
+        self.eventSourceMappingArn = eventSourceMappingArn
+        self.filterCriteria = filterCriteria
+        self.filterCriteriaError = filterCriteriaError
+        self.functionArn = functionArn
+        self.functionResponseTypes = functionResponseTypes
+        self.kmsKeyArn = kmsKeyArn
+        self.lastModified = lastModified
+        self.lastProcessingResult = lastProcessingResult
+        self.loggingConfig = loggingConfig
+        self.maximumBatchingWindowInSeconds = maximumBatchingWindowInSeconds
+        self.maximumRecordAgeInSeconds = maximumRecordAgeInSeconds
+        self.maximumRetryAttempts = maximumRetryAttempts
+        self.metricsConfig = metricsConfig
+        self.parallelizationFactor = parallelizationFactor
+        self.provisionedPollerConfig = provisionedPollerConfig
         self.queues = queues
         self.scalingConfig = scalingConfig
         self.selfManagedEventSource = selfManagedEventSource
@@ -1564,9 +5291,9 @@ public struct CreateEventSourceMappingOutput: Swift.Sendable {
 }
 
 /// The specified code signing configuration does not exist.
-public struct CodeSigningConfigNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct CodeSigningConfigNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         public internal(set) var type: Swift.String? = nil
     }
@@ -1576,24 +5303,23 @@ public struct CodeSigningConfigNotFoundException: ClientRuntime.ModeledError, AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         type: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.type = type
     }
 }
 
 /// Your Amazon Web Services account has exceeded its maximum total code size. For more information, see [Lambda quotas](https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html).
-public struct CodeStorageExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct CodeStorageExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         /// The exception type.
         public internal(set) var type: Swift.String? = nil
@@ -1604,24 +5330,23 @@ public struct CodeStorageExceededException: ClientRuntime.ModeledError, AWSClien
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         type: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.type = type
     }
 }
 
 /// The code signature failed one or more of the validation checks for signature mismatch or expiry, and the code signing policy is set to ENFORCE. Lambda blocks the deployment.
-public struct CodeVerificationFailedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct CodeVerificationFailedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         public internal(set) var type: Swift.String? = nil
     }
@@ -1631,24 +5356,50 @@ public struct CodeVerificationFailedException: ClientRuntime.ModeledError, AWSCl
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         type: Swift.String? = nil
-    )
-    {
+    ) {
+        self.properties.message = message
+        self.properties.type = type
+    }
+}
+
+/// The maximum number of function versions that can be associated with a single capacity provider has been exceeded. For more information, see [Lambda quotas](https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html).
+public struct FunctionVersionsPerCapacityProviderLimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+        /// The exception type.
+        public internal(set) var type: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "FunctionVersionsPerCapacityProviderLimitExceededException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil,
+        type: Swift.String? = nil
+    ) {
         self.properties.message = message
         self.properties.type = type
     }
 }
 
 /// The code signature failed the integrity check. If the integrity check fails, then Lambda blocks deployment, even if the code signing policy is set to WARN.
-public struct InvalidCodeSignatureException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidCodeSignatureException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         public internal(set) var type: Swift.String? = nil
     }
@@ -1658,17 +5409,88 @@ public struct InvalidCodeSignatureException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         type: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.type = type
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// Configuration for Lambda-managed instances used by the capacity provider.
+    public struct LambdaManagedInstancesCapacityProviderConfig: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the capacity provider.
+        /// This member is required.
+        public var capacityProviderArn: Swift.String?
+        /// The amount of memory in GiB allocated per vCPU for execution environments.
+        public var executionEnvironmentMemoryGiBPerVCpu: Swift.Double?
+        /// The maximum number of concurrent execution environments that can run on each compute instance.
+        public var perExecutionEnvironmentMaxConcurrency: Swift.Int?
+
+        public init(
+            capacityProviderArn: Swift.String? = nil,
+            executionEnvironmentMemoryGiBPerVCpu: Swift.Double? = nil,
+            perExecutionEnvironmentMaxConcurrency: Swift.Int? = nil
+        ) {
+            self.capacityProviderArn = capacityProviderArn
+            self.executionEnvironmentMemoryGiBPerVCpu = executionEnvironmentMemoryGiBPerVCpu
+            self.perExecutionEnvironmentMaxConcurrency = perExecutionEnvironmentMaxConcurrency
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// Configuration for the capacity provider that manages compute resources for Lambda functions.
+    public struct CapacityProviderConfig: Swift.Sendable {
+        /// Configuration for Lambda-managed instances used by the capacity provider.
+        /// This member is required.
+        public var lambdaManagedInstancesCapacityProviderConfig: LambdaClientTypes.LambdaManagedInstancesCapacityProviderConfig?
+
+        public init(
+            lambdaManagedInstancesCapacityProviderConfig: LambdaClientTypes.LambdaManagedInstancesCapacityProviderConfig? = nil
+        ) {
+            self.lambdaManagedInstancesCapacityProviderConfig = lambdaManagedInstancesCapacityProviderConfig
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// The method Lambda uses to store a function's deployment package — either by copying the package into Lambda-managed storage (COPY) or by referencing it directly from the source Amazon S3 bucket (REFERENCE).
+    public enum S3ObjectStorageMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        /// The default storage mode. Uploads a copy of your deployment package to Lambda.
+        case copy
+        /// The reference storage mode. Lambda references the deployment package from the specified Amazon S3 bucket without uploading a copy.
+        case reference
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [S3ObjectStorageMode] {
+            return [
+                .copy,
+                .reference
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .copy: return "COPY"
+            case .reference: return "REFERENCE"
+            case let .sdkUnknown(s): return s
+            }
+        }
     }
 }
 
@@ -1682,6 +5504,12 @@ extension LambdaClientTypes {
         public var s3Bucket: Swift.String?
         /// The Amazon S3 key of the deployment package.
         public var s3Key: Swift.String?
+        /// Specifies how the deployment package is stored. Valid values:
+        ///
+        /// * COPY (default) – Uploads a copy of your deployment package to Lambda.
+        ///
+        /// * REFERENCE – Lambda references the deployment package from the specified Amazon S3 bucket.
+        public var s3ObjectStorageMode: LambdaClientTypes.S3ObjectStorageMode?
         /// For versioned objects, the version of the deployment package object to use.
         public var s3ObjectVersion: Swift.String?
         /// The ARN of the Key Management Service (KMS) customer managed key that's used to encrypt your function's .zip deployment package. If you don't provide a customer managed key, Lambda uses an [Amazon Web Services owned key](https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html#aws-owned-cmk).
@@ -1693,14 +5521,15 @@ extension LambdaClientTypes {
             imageUri: Swift.String? = nil,
             s3Bucket: Swift.String? = nil,
             s3Key: Swift.String? = nil,
+            s3ObjectStorageMode: LambdaClientTypes.S3ObjectStorageMode? = nil,
             s3ObjectVersion: Swift.String? = nil,
             sourceKMSKeyArn: Swift.String? = nil,
             zipFile: Foundation.Data? = nil
-        )
-        {
+        ) {
             self.imageUri = imageUri
             self.s3Bucket = s3Bucket
             self.s3Key = s3Key
+            self.s3ObjectStorageMode = s3ObjectStorageMode
             self.s3ObjectVersion = s3ObjectVersion
             self.sourceKMSKeyArn = sourceKMSKeyArn
             self.zipFile = zipFile
@@ -1710,20 +5539,19 @@ extension LambdaClientTypes {
 
 extension LambdaClientTypes.FunctionCode: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "FunctionCode(imageUri: \(Swift.String(describing: imageUri)), s3Bucket: \(Swift.String(describing: s3Bucket)), s3Key: \(Swift.String(describing: s3Key)), s3ObjectVersion: \(Swift.String(describing: s3ObjectVersion)), sourceKMSKeyArn: \(Swift.String(describing: sourceKMSKeyArn)), zipFile: \"CONTENT_REDACTED\")"}
+        "FunctionCode(imageUri: \(Swift.String(describing: imageUri)), s3Bucket: \(Swift.String(describing: s3Bucket)), s3Key: \(Swift.String(describing: s3Key)), s3ObjectStorageMode: \(Swift.String(describing: s3ObjectStorageMode)), s3ObjectVersion: \(Swift.String(describing: s3ObjectVersion)), sourceKMSKeyArn: \(Swift.String(describing: sourceKMSKeyArn)), zipFile: \"CONTENT_REDACTED\")"}
 }
 
 extension LambdaClientTypes {
 
-    /// The [dead-letter queue](https://docs.aws.amazon.com/lambda/latest/dg/invocation-async.html#dlq) for failed asynchronous invocations.
+    /// The [dead-letter queue](https://docs.aws.amazon.com/lambda/latest/dg/invocation-async-retain-records.html#invocation-dlq) for failed asynchronous invocations.
     public struct DeadLetterConfig: Swift.Sendable {
         /// The Amazon Resource Name (ARN) of an Amazon SQS queue or Amazon SNS topic.
         public var targetArn: Swift.String?
 
         public init(
             targetArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.targetArn = targetArn
         }
     }
@@ -1738,8 +5566,7 @@ extension LambdaClientTypes {
 
         public init(
             variables: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.variables = variables
         }
     }
@@ -1760,8 +5587,7 @@ extension LambdaClientTypes {
 
         public init(
             size: Swift.Int? = nil
-        )
-        {
+        ) {
             self.size = size
         }
     }
@@ -1769,22 +5595,81 @@ extension LambdaClientTypes {
 
 extension LambdaClientTypes {
 
-    /// Details about the connection between a Lambda function and an [Amazon EFS file system](https://docs.aws.amazon.com/lambda/latest/dg/configuration-filesystem.html).
+    public enum DirectS3Read: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case auto
+        case disabled
+        case enabled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DirectS3Read] {
+            return [
+                .auto,
+                .disabled,
+                .enabled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .auto: return "AUTO"
+            case .disabled: return "DISABLED"
+            case .enabled: return "ENABLED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// Setting controls how your function accesses data from an Amazon S3 file system.
+    public struct S3FilesConfig: Swift.Sendable {
+        /// Specifies if a function reads from the file system for the lowest latency, or through Amazon S3 Files feature "direct Amazon S3 bucket reads" for the highest throughput. Valid values:
+        ///
+        /// * AUTO (default) – Direct reads are active for functions you configure with 512 MB or more of memory.
+        ///
+        /// * ENABLED – Enforces all reads are directly from the Amazon S3 bucket, regardless of available memory (less than 512 MB).
+        ///
+        /// * DISABLED – Routes all reads through the file system, regardless of memory configuration.
+        ///
+        ///
+        /// To use direct reads, you must grant the execution role the s3:GetObject and s3:GetObjectVersion permissions. If a direct read fails, Lambda automatically falls back to reading through the file system.
+        public var directS3Read: LambdaClientTypes.DirectS3Read?
+
+        public init(
+            directS3Read: LambdaClientTypes.DirectS3Read? = nil
+        ) {
+            self.directS3Read = directS3Read
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// Details about the connection between a Lambda function and an [Amazon EFS file system](https://docs.aws.amazon.com/lambda/latest/dg/configuration-filesystem.html) or an [Amazon S3 file system](https://docs.aws.amazon.com/lambda/latest/dg/configuration-filesystem.html).
     public struct FileSystemConfig: Swift.Sendable {
-        /// The Amazon Resource Name (ARN) of the Amazon EFS access point that provides access to the file system.
+        /// The Amazon Resource Name (ARN) of the Amazon EFS or Amazon S3 Files access point that provides access to the file system.
         /// This member is required.
         public var arn: Swift.String?
         /// The path where the function can access the file system, starting with /mnt/.
         /// This member is required.
         public var localMountPath: Swift.String?
+        /// The configuration for how your function accesses data on an Amazon S3 file system. Valid only when the file system access point ARN is an Amazon S3 Files access point. If you specify a different access point type (for example, Amazon Elastic File System), the operation returns an InvalidParameterException.
+        public var s3FilesConfig: LambdaClientTypes.S3FilesConfig?
 
         public init(
             arn: Swift.String? = nil,
-            localMountPath: Swift.String? = nil
-        )
-        {
+            localMountPath: Swift.String? = nil,
+            s3FilesConfig: LambdaClientTypes.S3FilesConfig? = nil
+        ) {
             self.arn = arn
             self.localMountPath = localMountPath
+            self.s3FilesConfig = s3FilesConfig
         }
     }
 }
@@ -1804,8 +5689,7 @@ extension LambdaClientTypes {
             command: [Swift.String]? = nil,
             entryPoint: [Swift.String]? = nil,
             workingDirectory: Swift.String? = nil
-        )
-        {
+        ) {
             self.command = command
             self.entryPoint = entryPoint
             self.workingDirectory = workingDirectory
@@ -1844,45 +5728,13 @@ extension LambdaClientTypes {
 
 extension LambdaClientTypes {
 
-    public enum SystemLogLevel: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case debug
-        case info
-        case warn
-        case sdkUnknown(Swift.String)
-
-        public static var allCases: [SystemLogLevel] {
-            return [
-                .debug,
-                .info,
-                .warn
-            ]
-        }
-
-        public init?(rawValue: Swift.String) {
-            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
-            self = value ?? Self.sdkUnknown(rawValue)
-        }
-
-        public var rawValue: Swift.String {
-            switch self {
-            case .debug: return "DEBUG"
-            case .info: return "INFO"
-            case .warn: return "WARN"
-            case let .sdkUnknown(s): return s
-            }
-        }
-    }
-}
-
-extension LambdaClientTypes {
-
     /// The function's Amazon CloudWatch Logs configuration settings.
     public struct LoggingConfig: Swift.Sendable {
         /// Set this property to filter the application logs for your function that Lambda sends to CloudWatch. Lambda only sends application logs at the selected level of detail and lower, where TRACE is the highest level and FATAL is the lowest.
         public var applicationLogLevel: LambdaClientTypes.ApplicationLogLevel?
         /// The format in which Lambda sends your function's application and system logs to CloudWatch. Select between plain text and structured JSON.
         public var logFormat: LambdaClientTypes.LogFormat?
-        /// The name of the Amazon CloudWatch log group the function sends logs to. By default, Lambda functions send logs to a default log group named /aws/lambda/. To use a different log group, enter an existing log group or enter a new log group name.
+        /// The name of the Amazon CloudWatch log group the function sends logs to. By default, Lambda functions send logs to a default log group named /aws/lambda/<function name>. To use a different log group, enter an existing log group or enter a new log group name.
         public var logGroup: Swift.String?
         /// Set this property to filter the system logs for your function that Lambda sends to CloudWatch. Lambda only sends system logs at the selected level of detail and lower, where DEBUG is the highest level and WARN is the lowest.
         public var systemLogLevel: LambdaClientTypes.SystemLogLevel?
@@ -1892,8 +5744,7 @@ extension LambdaClientTypes {
             logFormat: LambdaClientTypes.LogFormat? = nil,
             logGroup: Swift.String? = nil,
             systemLogLevel: LambdaClientTypes.SystemLogLevel? = nil
-        )
-        {
+        ) {
             self.applicationLogLevel = applicationLogLevel
             self.logFormat = logFormat
             self.logGroup = logGroup
@@ -1933,7 +5784,34 @@ extension LambdaClientTypes {
 
 extension LambdaClientTypes {
 
+    public enum FunctionVersionLatestPublished: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case latestPublished
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [FunctionVersionLatestPublished] {
+            return [
+                .latestPublished
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .latestPublished: return "LATEST_PUBLISHED"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
     public enum Runtime: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case dotnet10
         case dotnet6
         case dotnet8
         case dotnetcore10
@@ -1942,10 +5820,14 @@ extension LambdaClientTypes {
         case dotnetcore31
         case go1x
         case java11
+        case java11al2023
         case java17
+        case java17al2023
         case java21
+        case java25
         case java8
         case java8al2
+        case java8al2023
         case nodejs
         case nodejs10x
         case nodejs12x
@@ -1953,6 +5835,9 @@ extension LambdaClientTypes {
         case nodejs16x
         case nodejs18x
         case nodejs20x
+        case nodejs22x
+        case nodejs24x
+        case nodejs26x
         case nodejs43
         case nodejs43edge
         case nodejs610
@@ -1964,6 +5849,9 @@ extension LambdaClientTypes {
         case python310
         case python311
         case python312
+        case python313
+        case python314
+        case python315
         case python36
         case python37
         case python38
@@ -1972,10 +5860,13 @@ extension LambdaClientTypes {
         case ruby27
         case ruby32
         case ruby33
+        case ruby34
+        case ruby40
         case sdkUnknown(Swift.String)
 
         public static var allCases: [Runtime] {
             return [
+                .dotnet10,
                 .dotnet6,
                 .dotnet8,
                 .dotnetcore10,
@@ -1984,10 +5875,14 @@ extension LambdaClientTypes {
                 .dotnetcore31,
                 .go1x,
                 .java11,
+                .java11al2023,
                 .java17,
+                .java17al2023,
                 .java21,
+                .java25,
                 .java8,
                 .java8al2,
+                .java8al2023,
                 .nodejs,
                 .nodejs10x,
                 .nodejs12x,
@@ -1995,6 +5890,9 @@ extension LambdaClientTypes {
                 .nodejs16x,
                 .nodejs18x,
                 .nodejs20x,
+                .nodejs22x,
+                .nodejs24x,
+                .nodejs26x,
                 .nodejs43,
                 .nodejs43edge,
                 .nodejs610,
@@ -2006,6 +5904,9 @@ extension LambdaClientTypes {
                 .python310,
                 .python311,
                 .python312,
+                .python313,
+                .python314,
+                .python315,
                 .python36,
                 .python37,
                 .python38,
@@ -2013,7 +5914,9 @@ extension LambdaClientTypes {
                 .ruby25,
                 .ruby27,
                 .ruby32,
-                .ruby33
+                .ruby33,
+                .ruby34,
+                .ruby40
             ]
         }
 
@@ -2024,6 +5927,7 @@ extension LambdaClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .dotnet10: return "dotnet10"
             case .dotnet6: return "dotnet6"
             case .dotnet8: return "dotnet8"
             case .dotnetcore10: return "dotnetcore1.0"
@@ -2032,10 +5936,14 @@ extension LambdaClientTypes {
             case .dotnetcore31: return "dotnetcore3.1"
             case .go1x: return "go1.x"
             case .java11: return "java11"
+            case .java11al2023: return "java11.al2023"
             case .java17: return "java17"
+            case .java17al2023: return "java17.al2023"
             case .java21: return "java21"
+            case .java25: return "java25"
             case .java8: return "java8"
             case .java8al2: return "java8.al2"
+            case .java8al2023: return "java8.al2023"
             case .nodejs: return "nodejs"
             case .nodejs10x: return "nodejs10.x"
             case .nodejs12x: return "nodejs12.x"
@@ -2043,6 +5951,9 @@ extension LambdaClientTypes {
             case .nodejs16x: return "nodejs16.x"
             case .nodejs18x: return "nodejs18.x"
             case .nodejs20x: return "nodejs20.x"
+            case .nodejs22x: return "nodejs22.x"
+            case .nodejs24x: return "nodejs24.x"
+            case .nodejs26x: return "nodejs26.x"
             case .nodejs43: return "nodejs4.3"
             case .nodejs43edge: return "nodejs4.3-edge"
             case .nodejs610: return "nodejs6.10"
@@ -2054,6 +5965,9 @@ extension LambdaClientTypes {
             case .python310: return "python3.10"
             case .python311: return "python3.11"
             case .python312: return "python3.12"
+            case .python313: return "python3.13"
+            case .python314: return "python3.14"
+            case .python315: return "python3.15"
             case .python36: return "python3.6"
             case .python37: return "python3.7"
             case .python38: return "python3.8"
@@ -2062,6 +5976,8 @@ extension LambdaClientTypes {
             case .ruby27: return "ruby2.7"
             case .ruby32: return "ruby3.2"
             case .ruby33: return "ruby3.3"
+            case .ruby34: return "ruby3.4"
+            case .ruby40: return "ruby4.0"
             case let .sdkUnknown(s): return s
             }
         }
@@ -2106,9 +6022,50 @@ extension LambdaClientTypes {
 
         public init(
             applyOn: LambdaClientTypes.SnapStartApplyOn? = nil
-        )
-        {
+        ) {
             self.applyOn = applyOn
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    public enum TenantIsolationMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case perTenant
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [TenantIsolationMode] {
+            return [
+                .perTenant
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .perTenant: return "PER_TENANT"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// Specifies the tenant isolation mode configuration for a Lambda function. This allows you to configure specific tenant isolation strategies for your function invocations. Tenant isolation configuration cannot be modified after function creation.
+    public struct TenancyConfig: Swift.Sendable {
+        /// Tenant isolation mode allows for invocation to be sent to a corresponding execution environment dedicated to a specific tenant ID.
+        /// This member is required.
+        public var tenantIsolationMode: LambdaClientTypes.TenantIsolationMode?
+
+        public init(
+            tenantIsolationMode: LambdaClientTypes.TenantIsolationMode? = nil
+        ) {
+            self.tenantIsolationMode = tenantIsolationMode
         }
     }
 }
@@ -2151,8 +6108,7 @@ extension LambdaClientTypes {
 
         public init(
             mode: LambdaClientTypes.TracingMode? = nil
-        )
-        {
+        ) {
             self.mode = mode
         }
     }
@@ -2173,8 +6129,7 @@ extension LambdaClientTypes {
             ipv6AllowedForDualStack: Swift.Bool? = nil,
             securityGroupIds: [Swift.String]? = nil,
             subnetIds: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.ipv6AllowedForDualStack = ipv6AllowedForDualStack
             self.securityGroupIds = securityGroupIds
             self.subnetIds = subnetIds
@@ -2185,6 +6140,8 @@ extension LambdaClientTypes {
 public struct CreateFunctionInput: Swift.Sendable {
     /// The instruction set architecture that the function supports. Enter a string array with one of the valid values (arm64 or x86_64). The default value is x86_64.
     public var architectures: [LambdaClientTypes.Architecture]?
+    /// Configuration for the capacity provider that manages compute resources for Lambda functions.
+    public var capacityProviderConfig: LambdaClientTypes.CapacityProviderConfig?
     /// The code for the function.
     /// This member is required.
     public var code: LambdaClientTypes.FunctionCode?
@@ -2194,11 +6151,13 @@ public struct CreateFunctionInput: Swift.Sendable {
     public var deadLetterConfig: LambdaClientTypes.DeadLetterConfig?
     /// A description of the function.
     public var description: Swift.String?
+    /// Configuration settings for durable functions. Enables creating functions with durability that can remember their state and continue execution even after interruptions.
+    public var durableConfig: LambdaClientTypes.DurableConfig?
     /// Environment variables that are accessible from function code during execution.
     public var environment: LambdaClientTypes.Environment?
     /// The size of the function's /tmp directory in MB. The default value is 512, but can be any whole number between 512 and 10,240 MB. For more information, see [Configuring ephemeral storage (console)](https://docs.aws.amazon.com/lambda/latest/dg/configuration-function-common.html#configuration-ephemeral-storage).
     public var ephemeralStorage: LambdaClientTypes.EphemeralStorage?
-    /// Connection settings for an Amazon EFS file system.
+    /// Connection settings for an Amazon EFS file system or an Amazon S3 Files file system.
     public var fileSystemConfigs: [LambdaClientTypes.FileSystemConfig]?
     /// The name or ARN of the Lambda function. Name formats
     ///
@@ -2239,6 +6198,8 @@ public struct CreateFunctionInput: Swift.Sendable {
     public var packageType: LambdaClientTypes.PackageType?
     /// Set to true to publish the first version of the function during creation.
     public var publish: Swift.Bool?
+    /// Specifies where to publish the function version or configuration.
+    public var publishTo: LambdaClientTypes.FunctionVersionLatestPublished?
     /// The Amazon Resource Name (ARN) of the function's execution role.
     /// This member is required.
     public var role: Swift.String?
@@ -2248,7 +6209,9 @@ public struct CreateFunctionInput: Swift.Sendable {
     public var snapStart: LambdaClientTypes.SnapStart?
     /// A list of [tags](https://docs.aws.amazon.com/lambda/latest/dg/tagging.html) to apply to the function.
     public var tags: [Swift.String: Swift.String]?
-    /// The amount of time (in seconds) that Lambda allows a function to run before stopping it. The default is 3 seconds. The maximum allowed value is 900 seconds. For more information, see [Lambda execution environment](https://docs.aws.amazon.com/lambda/latest/dg/runtimes-context.html).
+    /// Configuration for multi-tenant applications that use Lambda functions. Defines tenant isolation settings and resource allocations. Required for functions supporting multiple tenants.
+    public var tenancyConfig: LambdaClientTypes.TenancyConfig?
+    /// The amount of time (in seconds) that Lambda allows a function to run before stopping it. The default is 3 seconds, and the maximum allowed value is 900 seconds. For functions using Lambda Managed Instances, asynchronous invocations and event source mapping invocations (except Amazon MQ and Amazon DocumentDB) support a maximum allowed value of 5,400 seconds (90 minutes). For more information, see [Lambda execution environment](https://docs.aws.amazon.com/lambda/latest/dg/runtimes-context.html).
     public var timeout: Swift.Int?
     /// Set Mode to Active to sample and trace a subset of incoming requests with [X-Ray](https://docs.aws.amazon.com/lambda/latest/dg/services-xray.html).
     public var tracingConfig: LambdaClientTypes.TracingConfig?
@@ -2257,10 +6220,12 @@ public struct CreateFunctionInput: Swift.Sendable {
 
     public init(
         architectures: [LambdaClientTypes.Architecture]? = nil,
+        capacityProviderConfig: LambdaClientTypes.CapacityProviderConfig? = nil,
         code: LambdaClientTypes.FunctionCode? = nil,
         codeSigningConfigArn: Swift.String? = nil,
         deadLetterConfig: LambdaClientTypes.DeadLetterConfig? = nil,
         description: Swift.String? = nil,
+        durableConfig: LambdaClientTypes.DurableConfig? = nil,
         environment: LambdaClientTypes.Environment? = nil,
         ephemeralStorage: LambdaClientTypes.EphemeralStorage? = nil,
         fileSystemConfigs: [LambdaClientTypes.FileSystemConfig]? = nil,
@@ -2273,20 +6238,23 @@ public struct CreateFunctionInput: Swift.Sendable {
         memorySize: Swift.Int? = nil,
         packageType: LambdaClientTypes.PackageType? = nil,
         publish: Swift.Bool? = false,
+        publishTo: LambdaClientTypes.FunctionVersionLatestPublished? = nil,
         role: Swift.String? = nil,
         runtime: LambdaClientTypes.Runtime? = nil,
         snapStart: LambdaClientTypes.SnapStart? = nil,
         tags: [Swift.String: Swift.String]? = nil,
+        tenancyConfig: LambdaClientTypes.TenancyConfig? = nil,
         timeout: Swift.Int? = nil,
         tracingConfig: LambdaClientTypes.TracingConfig? = nil,
         vpcConfig: LambdaClientTypes.VpcConfig? = nil
-    )
-    {
+    ) {
         self.architectures = architectures
+        self.capacityProviderConfig = capacityProviderConfig
         self.code = code
         self.codeSigningConfigArn = codeSigningConfigArn
         self.deadLetterConfig = deadLetterConfig
         self.description = description
+        self.durableConfig = durableConfig
         self.environment = environment
         self.ephemeralStorage = ephemeralStorage
         self.fileSystemConfigs = fileSystemConfigs
@@ -2299,10 +6267,12 @@ public struct CreateFunctionInput: Swift.Sendable {
         self.memorySize = memorySize
         self.packageType = packageType
         self.publish = publish
+        self.publishTo = publishTo
         self.role = role
         self.runtime = runtime
         self.snapStart = snapStart
         self.tags = tags
+        self.tenancyConfig = tenancyConfig
         self.timeout = timeout
         self.tracingConfig = tracingConfig
         self.vpcConfig = vpcConfig
@@ -2321,8 +6291,7 @@ extension LambdaClientTypes {
         public init(
             errorCode: Swift.String? = nil,
             message: Swift.String? = nil
-        )
-        {
+        ) {
             self.errorCode = errorCode
             self.message = message
         }
@@ -2346,8 +6315,7 @@ extension LambdaClientTypes {
         public init(
             error: LambdaClientTypes.EnvironmentError? = nil,
             variables: [Swift.String: Swift.String]? = nil
-        )
-        {
+        ) {
             self.error = error
             self.variables = variables
         }
@@ -2371,8 +6339,7 @@ extension LambdaClientTypes {
         public init(
             errorCode: Swift.String? = nil,
             message: Swift.String? = nil
-        )
-        {
+        ) {
             self.errorCode = errorCode
             self.message = message
         }
@@ -2396,8 +6363,7 @@ extension LambdaClientTypes {
         public init(
             error: LambdaClientTypes.ImageConfigError? = nil,
             imageConfig: LambdaClientTypes.ImageConfig? = nil
-        )
-        {
+        ) {
             self.error = error
             self.imageConfig = imageConfig
         }
@@ -2439,15 +6405,28 @@ extension LambdaClientTypes {
 extension LambdaClientTypes {
 
     public enum LastUpdateStatusReasonCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case capacityproviderscalinglimitexceeded
+        case dependencyerror
         case disabledkmskey
+        case disallowedbyvpcencryptioncontrol
+        case ec2requestlimitexceeded
         case efsioerror
         case efsmountconnectivityerror
         case efsmountfailure
         case efsmounttimeout
         case enilimitexceeded
         case functionerror
+        case functionerrorextensioniniterror
+        case functionerrorinitresourceexhausted
+        case functionerrorinittimeout
+        case functionerrorinvalidentrypoint
+        case functionerrorinvalidworkingdirectory
+        case functionerrorpermissiondenied
+        case functionerrorruntimeiniterror
+        case functionerrortoomanyextensions
         case imageaccessdenied
         case imagedeleted
+        case insufficientcapacity
         case insufficientrolepermissions
         case internalerror
         case invalidconfiguration
@@ -2459,20 +6438,35 @@ extension LambdaClientTypes {
         case invalidzipfileexception
         case kmskeyaccessdenied
         case kmskeynotfound
+        case servicequotaexceededexception
         case subnetoutofipaddresses
+        case vcpulimitexceeded
         case sdkUnknown(Swift.String)
 
         public static var allCases: [LastUpdateStatusReasonCode] {
             return [
+                .capacityproviderscalinglimitexceeded,
+                .dependencyerror,
                 .disabledkmskey,
+                .disallowedbyvpcencryptioncontrol,
+                .ec2requestlimitexceeded,
                 .efsioerror,
                 .efsmountconnectivityerror,
                 .efsmountfailure,
                 .efsmounttimeout,
                 .enilimitexceeded,
                 .functionerror,
+                .functionerrorextensioniniterror,
+                .functionerrorinitresourceexhausted,
+                .functionerrorinittimeout,
+                .functionerrorinvalidentrypoint,
+                .functionerrorinvalidworkingdirectory,
+                .functionerrorpermissiondenied,
+                .functionerrorruntimeiniterror,
+                .functionerrortoomanyextensions,
                 .imageaccessdenied,
                 .imagedeleted,
+                .insufficientcapacity,
                 .insufficientrolepermissions,
                 .internalerror,
                 .invalidconfiguration,
@@ -2484,7 +6478,9 @@ extension LambdaClientTypes {
                 .invalidzipfileexception,
                 .kmskeyaccessdenied,
                 .kmskeynotfound,
-                .subnetoutofipaddresses
+                .servicequotaexceededexception,
+                .subnetoutofipaddresses,
+                .vcpulimitexceeded
             ]
         }
 
@@ -2495,15 +6491,28 @@ extension LambdaClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .capacityproviderscalinglimitexceeded: return "CapacityProviderScalingLimitExceeded"
+            case .dependencyerror: return "DependencyError"
             case .disabledkmskey: return "DisabledKMSKey"
+            case .disallowedbyvpcencryptioncontrol: return "DisallowedByVpcEncryptionControl"
+            case .ec2requestlimitexceeded: return "EC2RequestLimitExceeded"
             case .efsioerror: return "EFSIOError"
             case .efsmountconnectivityerror: return "EFSMountConnectivityError"
             case .efsmountfailure: return "EFSMountFailure"
             case .efsmounttimeout: return "EFSMountTimeout"
             case .enilimitexceeded: return "EniLimitExceeded"
             case .functionerror: return "FunctionError"
+            case .functionerrorextensioniniterror: return "FunctionError.ExtensionInitError"
+            case .functionerrorinitresourceexhausted: return "FunctionError.InitResourceExhausted"
+            case .functionerrorinittimeout: return "FunctionError.InitTimeout"
+            case .functionerrorinvalidentrypoint: return "FunctionError.InvalidEntryPoint"
+            case .functionerrorinvalidworkingdirectory: return "FunctionError.InvalidWorkingDirectory"
+            case .functionerrorpermissiondenied: return "FunctionError.PermissionDenied"
+            case .functionerrorruntimeiniterror: return "FunctionError.RuntimeInitError"
+            case .functionerrortoomanyextensions: return "FunctionError.TooManyExtensions"
             case .imageaccessdenied: return "ImageAccessDenied"
             case .imagedeleted: return "ImageDeleted"
+            case .insufficientcapacity: return "InsufficientCapacity"
             case .insufficientrolepermissions: return "InsufficientRolePermissions"
             case .internalerror: return "InternalError"
             case .invalidconfiguration: return "InvalidConfiguration"
@@ -2515,7 +6524,9 @@ extension LambdaClientTypes {
             case .invalidzipfileexception: return "InvalidZipFileException"
             case .kmskeyaccessdenied: return "KMSKeyAccessDenied"
             case .kmskeynotfound: return "KMSKeyNotFound"
+            case .servicequotaexceededexception: return "ServiceQuotaExceededException"
             case .subnetoutofipaddresses: return "SubnetOutOfIPAddresses"
+            case .vcpulimitexceeded: return "VcpuLimitExceeded"
             case let .sdkUnknown(s): return s
             }
         }
@@ -2540,8 +6551,7 @@ extension LambdaClientTypes {
             codeSize: Swift.Int = 0,
             signingJobArn: Swift.String? = nil,
             signingProfileVersionArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.arn = arn
             self.codeSize = codeSize
             self.signingJobArn = signingJobArn
@@ -2562,8 +6572,7 @@ extension LambdaClientTypes {
         public init(
             errorCode: Swift.String? = nil,
             message: Swift.String? = nil
-        )
-        {
+        ) {
             self.errorCode = errorCode
             self.message = message
         }
@@ -2587,8 +6596,7 @@ extension LambdaClientTypes {
         public init(
             error: LambdaClientTypes.RuntimeVersionError? = nil,
             runtimeVersionArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.error = error
             self.runtimeVersionArn = runtimeVersionArn
         }
@@ -2636,8 +6644,7 @@ extension LambdaClientTypes {
         public init(
             applyOn: LambdaClientTypes.SnapStartApplyOn? = nil,
             optimizationStatus: LambdaClientTypes.SnapStartOptimizationStatus? = nil
-        )
-        {
+        ) {
             self.applyOn = applyOn
             self.optimizationStatus = optimizationStatus
         }
@@ -2646,53 +6653,32 @@ extension LambdaClientTypes {
 
 extension LambdaClientTypes {
 
-    public enum State: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case active
-        case failed
-        case inactive
-        case pending
-        case sdkUnknown(Swift.String)
-
-        public static var allCases: [State] {
-            return [
-                .active,
-                .failed,
-                .inactive,
-                .pending
-            ]
-        }
-
-        public init?(rawValue: Swift.String) {
-            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
-            self = value ?? Self.sdkUnknown(rawValue)
-        }
-
-        public var rawValue: Swift.String {
-            switch self {
-            case .active: return "Active"
-            case .failed: return "Failed"
-            case .inactive: return "Inactive"
-            case .pending: return "Pending"
-            case let .sdkUnknown(s): return s
-            }
-        }
-    }
-}
-
-extension LambdaClientTypes {
-
     public enum StateReasonCode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case capacityproviderscalinglimitexceeded
         case creating
+        case dependencyerror
         case disabledkmskey
+        case disallowedbyvpcencryptioncontrol
+        case drainingdurableexecutions
+        case ec2requestlimitexceeded
         case efsioerror
         case efsmountconnectivityerror
         case efsmountfailure
         case efsmounttimeout
         case enilimitexceeded
         case functionerror
+        case functionerrorextensioniniterror
+        case functionerrorinitresourceexhausted
+        case functionerrorinittimeout
+        case functionerrorinvalidentrypoint
+        case functionerrorinvalidworkingdirectory
+        case functionerrorpermissiondenied
+        case functionerrorruntimeiniterror
+        case functionerrortoomanyextensions
         case idle
         case imageaccessdenied
         case imagedeleted
+        case insufficientcapacity
         case insufficientrolepermissions
         case internalerror
         case invalidconfiguration
@@ -2705,22 +6691,38 @@ extension LambdaClientTypes {
         case kmskeyaccessdenied
         case kmskeynotfound
         case restoring
+        case servicequotaexceededexception
         case subnetoutofipaddresses
+        case vcpulimitexceeded
         case sdkUnknown(Swift.String)
 
         public static var allCases: [StateReasonCode] {
             return [
+                .capacityproviderscalinglimitexceeded,
                 .creating,
+                .dependencyerror,
                 .disabledkmskey,
+                .disallowedbyvpcencryptioncontrol,
+                .drainingdurableexecutions,
+                .ec2requestlimitexceeded,
                 .efsioerror,
                 .efsmountconnectivityerror,
                 .efsmountfailure,
                 .efsmounttimeout,
                 .enilimitexceeded,
                 .functionerror,
+                .functionerrorextensioniniterror,
+                .functionerrorinitresourceexhausted,
+                .functionerrorinittimeout,
+                .functionerrorinvalidentrypoint,
+                .functionerrorinvalidworkingdirectory,
+                .functionerrorpermissiondenied,
+                .functionerrorruntimeiniterror,
+                .functionerrortoomanyextensions,
                 .idle,
                 .imageaccessdenied,
                 .imagedeleted,
+                .insufficientcapacity,
                 .insufficientrolepermissions,
                 .internalerror,
                 .invalidconfiguration,
@@ -2733,7 +6735,9 @@ extension LambdaClientTypes {
                 .kmskeyaccessdenied,
                 .kmskeynotfound,
                 .restoring,
-                .subnetoutofipaddresses
+                .servicequotaexceededexception,
+                .subnetoutofipaddresses,
+                .vcpulimitexceeded
             ]
         }
 
@@ -2744,17 +6748,31 @@ extension LambdaClientTypes {
 
         public var rawValue: Swift.String {
             switch self {
+            case .capacityproviderscalinglimitexceeded: return "CapacityProviderScalingLimitExceeded"
             case .creating: return "Creating"
+            case .dependencyerror: return "DependencyError"
             case .disabledkmskey: return "DisabledKMSKey"
+            case .disallowedbyvpcencryptioncontrol: return "DisallowedByVpcEncryptionControl"
+            case .drainingdurableexecutions: return "DrainingDurableExecutions"
+            case .ec2requestlimitexceeded: return "EC2RequestLimitExceeded"
             case .efsioerror: return "EFSIOError"
             case .efsmountconnectivityerror: return "EFSMountConnectivityError"
             case .efsmountfailure: return "EFSMountFailure"
             case .efsmounttimeout: return "EFSMountTimeout"
             case .enilimitexceeded: return "EniLimitExceeded"
             case .functionerror: return "FunctionError"
+            case .functionerrorextensioniniterror: return "FunctionError.ExtensionInitError"
+            case .functionerrorinitresourceexhausted: return "FunctionError.InitResourceExhausted"
+            case .functionerrorinittimeout: return "FunctionError.InitTimeout"
+            case .functionerrorinvalidentrypoint: return "FunctionError.InvalidEntryPoint"
+            case .functionerrorinvalidworkingdirectory: return "FunctionError.InvalidWorkingDirectory"
+            case .functionerrorpermissiondenied: return "FunctionError.PermissionDenied"
+            case .functionerrorruntimeiniterror: return "FunctionError.RuntimeInitError"
+            case .functionerrortoomanyextensions: return "FunctionError.TooManyExtensions"
             case .idle: return "Idle"
             case .imageaccessdenied: return "ImageAccessDenied"
             case .imagedeleted: return "ImageDeleted"
+            case .insufficientcapacity: return "InsufficientCapacity"
             case .insufficientrolepermissions: return "InsufficientRolePermissions"
             case .internalerror: return "InternalError"
             case .invalidconfiguration: return "InvalidConfiguration"
@@ -2767,7 +6785,9 @@ extension LambdaClientTypes {
             case .kmskeyaccessdenied: return "KMSKeyAccessDenied"
             case .kmskeynotfound: return "KMSKeyNotFound"
             case .restoring: return "Restoring"
+            case .servicequotaexceededexception: return "ServiceQuotaExceededException"
             case .subnetoutofipaddresses: return "SubnetOutOfIPAddresses"
+            case .vcpulimitexceeded: return "VcpuLimitExceeded"
             case let .sdkUnknown(s): return s
             }
         }
@@ -2783,8 +6803,7 @@ extension LambdaClientTypes {
 
         public init(
             mode: LambdaClientTypes.TracingMode? = nil
-        )
-        {
+        ) {
             self.mode = mode
         }
     }
@@ -2808,8 +6827,7 @@ extension LambdaClientTypes {
             securityGroupIds: [Swift.String]? = nil,
             subnetIds: [Swift.String]? = nil,
             vpcId: Swift.String? = nil
-        )
-        {
+        ) {
             self.ipv6AllowedForDualStack = ipv6AllowedForDualStack
             self.securityGroupIds = securityGroupIds
             self.subnetIds = subnetIds
@@ -2822,19 +6840,25 @@ extension LambdaClientTypes {
 public struct CreateFunctionOutput: Swift.Sendable {
     /// The instruction set architecture that the function supports. Architecture is a string array with one of the valid values. The default architecture value is x86_64.
     public var architectures: [LambdaClientTypes.Architecture]?
+    /// Configuration for the capacity provider that manages compute resources for Lambda functions.
+    public var capacityProviderConfig: LambdaClientTypes.CapacityProviderConfig?
     /// The SHA256 hash of the function's deployment package.
     public var codeSha256: Swift.String?
     /// The size of the function's deployment package, in bytes.
     public var codeSize: Swift.Int
+    /// The SHA256 hash of the function configuration.
+    public var configSha256: Swift.String?
     /// The function's dead letter queue.
     public var deadLetterConfig: LambdaClientTypes.DeadLetterConfig?
     /// The function's description.
     public var description: Swift.String?
+    /// The function's durable execution configuration settings, if the function is configured for durability.
+    public var durableConfig: LambdaClientTypes.DurableConfig?
     /// The function's [environment variables](https://docs.aws.amazon.com/lambda/latest/dg/configuration-envvars.html). Omitted from CloudTrail logs.
     public var environment: LambdaClientTypes.EnvironmentResponse?
     /// The size of the function's /tmp directory in MB. The default value is 512, but can be any whole number between 512 and 10,240 MB. For more information, see [Configuring ephemeral storage (console)](https://docs.aws.amazon.com/lambda/latest/dg/configuration-function-common.html#configuration-ephemeral-storage).
     public var ephemeralStorage: LambdaClientTypes.EphemeralStorage?
-    /// Connection settings for an [Amazon EFS file system](https://docs.aws.amazon.com/lambda/latest/dg/configuration-filesystem.html).
+    /// Connection settings for an [Amazon EFS file system](https://docs.aws.amazon.com/lambda/latest/dg/configuration-filesystem.html) or an [Amazon S3 file system](https://docs.aws.amazon.com/lambda/latest/dg/configuration-filesystem.html).
     public var fileSystemConfigs: [LambdaClientTypes.FileSystemConfig]?
     /// The function's Amazon Resource Name (ARN).
     public var functionArn: Swift.String?
@@ -2895,6 +6919,8 @@ public struct CreateFunctionOutput: Swift.Sendable {
     public var stateReason: Swift.String?
     /// The reason code for the function's current state. When the code is Creating, you can't invoke or modify the function.
     public var stateReasonCode: LambdaClientTypes.StateReasonCode?
+    /// The function's tenant isolation configuration settings. Determines whether the Lambda function runs on a shared or dedicated infrastructure per unique tenant.
+    public var tenancyConfig: LambdaClientTypes.TenancyConfig?
     /// The amount of time in seconds that Lambda allows a function to run before stopping it.
     public var timeout: Swift.Int?
     /// The function's X-Ray tracing configuration.
@@ -2906,10 +6932,13 @@ public struct CreateFunctionOutput: Swift.Sendable {
 
     public init(
         architectures: [LambdaClientTypes.Architecture]? = nil,
+        capacityProviderConfig: LambdaClientTypes.CapacityProviderConfig? = nil,
         codeSha256: Swift.String? = nil,
         codeSize: Swift.Int = 0,
+        configSha256: Swift.String? = nil,
         deadLetterConfig: LambdaClientTypes.DeadLetterConfig? = nil,
         description: Swift.String? = nil,
+        durableConfig: LambdaClientTypes.DurableConfig? = nil,
         environment: LambdaClientTypes.EnvironmentResponse? = nil,
         ephemeralStorage: LambdaClientTypes.EphemeralStorage? = nil,
         fileSystemConfigs: [LambdaClientTypes.FileSystemConfig]? = nil,
@@ -2937,17 +6966,20 @@ public struct CreateFunctionOutput: Swift.Sendable {
         state: LambdaClientTypes.State? = nil,
         stateReason: Swift.String? = nil,
         stateReasonCode: LambdaClientTypes.StateReasonCode? = nil,
+        tenancyConfig: LambdaClientTypes.TenancyConfig? = nil,
         timeout: Swift.Int? = nil,
         tracingConfig: LambdaClientTypes.TracingConfigResponse? = nil,
         version: Swift.String? = nil,
         vpcConfig: LambdaClientTypes.VpcConfigResponse? = nil
-    )
-    {
+    ) {
         self.architectures = architectures
+        self.capacityProviderConfig = capacityProviderConfig
         self.codeSha256 = codeSha256
         self.codeSize = codeSize
+        self.configSha256 = configSha256
         self.deadLetterConfig = deadLetterConfig
         self.description = description
+        self.durableConfig = durableConfig
         self.environment = environment
         self.ephemeralStorage = ephemeralStorage
         self.fileSystemConfigs = fileSystemConfigs
@@ -2975,6 +7007,7 @@ public struct CreateFunctionOutput: Swift.Sendable {
         self.state = state
         self.stateReason = stateReason
         self.stateReasonCode = stateReasonCode
+        self.tenancyConfig = tenancyConfig
         self.timeout = timeout
         self.tracingConfig = tracingConfig
         self.version = version
@@ -3006,8 +7039,7 @@ extension LambdaClientTypes {
             allowOrigins: [Swift.String]? = nil,
             exposeHeaders: [Swift.String]? = nil,
             maxAge: Swift.Int? = nil
-        )
-        {
+        ) {
             self.allowCredentials = allowCredentials
             self.allowHeaders = allowHeaders
             self.allowMethods = allowMethods
@@ -3048,7 +7080,7 @@ extension LambdaClientTypes {
 }
 
 public struct CreateFunctionUrlConfigInput: Swift.Sendable {
-    /// The type of authentication that your function URL uses. Set to AWS_IAM if you want to restrict access to authenticated users only. Set to NONE if you want to bypass IAM authentication to create a public endpoint. For more information, see [Security and auth model for Lambda function URLs](https://docs.aws.amazon.com/lambda/latest/dg/urls-auth.html).
+    /// The type of authentication that your function URL uses. Set to AWS_IAM if you want to restrict access to authenticated users only. Set to NONE if you want to bypass IAM authentication to create a public endpoint. For more information, see [Control access to Lambda function URLs](https://docs.aws.amazon.com/lambda/latest/dg/urls-auth.html).
     /// This member is required.
     public var authType: LambdaClientTypes.FunctionUrlAuthType?
     /// The [cross-origin resource sharing (CORS)](https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS) settings for your function URL.
@@ -3069,7 +7101,7 @@ public struct CreateFunctionUrlConfigInput: Swift.Sendable {
     ///
     /// * BUFFERED – This is the default option. Lambda invokes your function using the Invoke API operation. Invocation results are available when the payload is complete. The maximum payload size is 6 MB.
     ///
-    /// * RESPONSE_STREAM – Your function streams payload results as they become available. Lambda invokes your function using the InvokeWithResponseStream API operation. The maximum response payload size is 20 MB, however, you can [request a quota increase](https://docs.aws.amazon.com/servicequotas/latest/userguide/request-quota-increase.html).
+    /// * RESPONSE_STREAM – Your function streams payload results as they become available. Lambda invokes your function using the InvokeWithResponseStream API operation. The maximum response payload size is 200 MB.
     public var invokeMode: LambdaClientTypes.InvokeMode?
     /// The alias name.
     public var qualifier: Swift.String?
@@ -3080,8 +7112,7 @@ public struct CreateFunctionUrlConfigInput: Swift.Sendable {
         functionName: Swift.String? = nil,
         invokeMode: LambdaClientTypes.InvokeMode? = nil,
         qualifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.authType = authType
         self.cors = cors
         self.functionName = functionName
@@ -3091,7 +7122,7 @@ public struct CreateFunctionUrlConfigInput: Swift.Sendable {
 }
 
 public struct CreateFunctionUrlConfigOutput: Swift.Sendable {
-    /// The type of authentication that your function URL uses. Set to AWS_IAM if you want to restrict access to authenticated users only. Set to NONE if you want to bypass IAM authentication to create a public endpoint. For more information, see [Security and auth model for Lambda function URLs](https://docs.aws.amazon.com/lambda/latest/dg/urls-auth.html).
+    /// The type of authentication that your function URL uses. Set to AWS_IAM if you want to restrict access to authenticated users only. Set to NONE if you want to bypass IAM authentication to create a public endpoint. For more information, see [Control access to Lambda function URLs](https://docs.aws.amazon.com/lambda/latest/dg/urls-auth.html).
     /// This member is required.
     public var authType: LambdaClientTypes.FunctionUrlAuthType?
     /// The [cross-origin resource sharing (CORS)](https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS) settings for your function URL.
@@ -3109,7 +7140,7 @@ public struct CreateFunctionUrlConfigOutput: Swift.Sendable {
     ///
     /// * BUFFERED – This is the default option. Lambda invokes your function using the Invoke API operation. Invocation results are available when the payload is complete. The maximum payload size is 6 MB.
     ///
-    /// * RESPONSE_STREAM – Your function streams payload results as they become available. Lambda invokes your function using the InvokeWithResponseStream API operation. The maximum response payload size is 20 MB, however, you can [request a quota increase](https://docs.aws.amazon.com/servicequotas/latest/userguide/request-quota-increase.html).
+    /// * RESPONSE_STREAM – Your function streams payload results as they become available. Lambda invokes your function using the InvokeWithResponseStream API operation. The maximum response payload size is 200 MB.
     public var invokeMode: LambdaClientTypes.InvokeMode?
 
     public init(
@@ -3119,254 +7150,13 @@ public struct CreateFunctionUrlConfigOutput: Swift.Sendable {
         functionArn: Swift.String? = nil,
         functionUrl: Swift.String? = nil,
         invokeMode: LambdaClientTypes.InvokeMode? = nil
-    )
-    {
+    ) {
         self.authType = authType
         self.cors = cors
         self.creationTime = creationTime
         self.functionArn = functionArn
         self.functionUrl = functionUrl
         self.invokeMode = invokeMode
-    }
-}
-
-public struct DeleteAliasInput: Swift.Sendable {
-    /// The name or ARN of the Lambda function. Name formats
-    ///
-    /// * Function name - MyFunction.
-    ///
-    /// * Function ARN - arn:aws:lambda:us-west-2:123456789012:function:MyFunction.
-    ///
-    /// * Partial ARN - 123456789012:function:MyFunction.
-    ///
-    ///
-    /// The length constraint applies only to the full ARN. If you specify only the function name, it is limited to 64 characters in length.
-    /// This member is required.
-    public var functionName: Swift.String?
-    /// The name of the alias.
-    /// This member is required.
-    public var name: Swift.String?
-
-    public init(
-        functionName: Swift.String? = nil,
-        name: Swift.String? = nil
-    )
-    {
-        self.functionName = functionName
-        self.name = name
-    }
-}
-
-public struct DeleteCodeSigningConfigInput: Swift.Sendable {
-    /// The The Amazon Resource Name (ARN) of the code signing configuration.
-    /// This member is required.
-    public var codeSigningConfigArn: Swift.String?
-
-    public init(
-        codeSigningConfigArn: Swift.String? = nil
-    )
-    {
-        self.codeSigningConfigArn = codeSigningConfigArn
-    }
-}
-
-public struct DeleteCodeSigningConfigOutput: Swift.Sendable {
-
-    public init() { }
-}
-
-/// The operation conflicts with the resource's availability. For example, you tried to update an event source mapping in the CREATING state, or you tried to delete an event source mapping currently UPDATING.
-public struct ResourceInUseException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
-
-    public struct Properties {
-        public internal(set) var message: Swift.String? = nil
-        public internal(set) var type: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "ResourceInUseException" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
-
-    public init(
-        message: Swift.String? = nil,
-        type: Swift.String? = nil
-    )
-    {
-        self.properties.message = message
-        self.properties.type = type
-    }
-}
-
-public struct DeleteEventSourceMappingInput: Swift.Sendable {
-    /// The identifier of the event source mapping.
-    /// This member is required.
-    public var uuid: Swift.String?
-
-    public init(
-        uuid: Swift.String? = nil
-    )
-    {
-        self.uuid = uuid
-    }
-}
-
-/// A mapping between an Amazon Web Services resource and a Lambda function. For details, see [CreateEventSourceMapping].
-public struct DeleteEventSourceMappingOutput: Swift.Sendable {
-    /// Specific configuration settings for an Amazon Managed Streaming for Apache Kafka (Amazon MSK) event source.
-    public var amazonManagedKafkaEventSourceConfig: LambdaClientTypes.AmazonManagedKafkaEventSourceConfig?
-    /// The maximum number of records in each batch that Lambda pulls from your stream or queue and sends to your function. Lambda passes all of the records in the batch to the function in a single call, up to the payload limit for synchronous invocation (6 MB). Default value: Varies by service. For Amazon SQS, the default is 10. For all other services, the default is 100. Related setting: When you set BatchSize to a value greater than 10, you must set MaximumBatchingWindowInSeconds to at least 1.
-    public var batchSize: Swift.Int?
-    /// (Kinesis and DynamoDB Streams only) If the function returns an error, split the batch in two and retry. The default value is false.
-    public var bisectBatchOnFunctionError: Swift.Bool?
-    /// (Kinesis, DynamoDB Streams, Amazon MSK, and self-managed Apache Kafka event sources only) A configuration object that specifies the destination of an event after Lambda processes it.
-    public var destinationConfig: LambdaClientTypes.DestinationConfig?
-    /// Specific configuration settings for a DocumentDB event source.
-    public var documentDBEventSourceConfig: LambdaClientTypes.DocumentDBEventSourceConfig?
-    /// The Amazon Resource Name (ARN) of the event source.
-    public var eventSourceArn: Swift.String?
-    /// The Amazon Resource Name (ARN) of the event source mapping.
-    public var eventSourceMappingArn: Swift.String?
-    /// An object that defines the filter criteria that determine whether Lambda should process an event. For more information, see [Lambda event filtering](https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventfiltering.html). If filter criteria is encrypted, this field shows up as null in the response of ListEventSourceMapping API calls. You can view this field in plaintext in the response of GetEventSourceMapping and DeleteEventSourceMapping calls if you have kms:Decrypt permissions for the correct KMS key.
-    public var filterCriteria: LambdaClientTypes.FilterCriteria?
-    /// An object that contains details about an error related to filter criteria encryption.
-    public var filterCriteriaError: LambdaClientTypes.FilterCriteriaError?
-    /// The ARN of the Lambda function.
-    public var functionArn: Swift.String?
-    /// (Kinesis, DynamoDB Streams, and Amazon SQS) A list of current response type enums applied to the event source mapping.
-    public var functionResponseTypes: [LambdaClientTypes.FunctionResponseType]?
-    /// The ARN of the Key Management Service (KMS) customer managed key that Lambda uses to encrypt your function's [filter criteria](https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventfiltering.html#filtering-basics).
-    public var kmsKeyArn: Swift.String?
-    /// The date that the event source mapping was last updated or that its state changed.
-    public var lastModified: Foundation.Date?
-    /// The result of the last Lambda invocation of your function.
-    public var lastProcessingResult: Swift.String?
-    /// The maximum amount of time, in seconds, that Lambda spends gathering records before invoking the function. You can configure MaximumBatchingWindowInSeconds to any value from 0 seconds to 300 seconds in increments of seconds. For streams and Amazon SQS event sources, the default batching window is 0 seconds. For Amazon MSK, Self-managed Apache Kafka, Amazon MQ, and DocumentDB event sources, the default batching window is 500 ms. Note that because you can only change MaximumBatchingWindowInSeconds in increments of seconds, you cannot revert back to the 500 ms default batching window after you have changed it. To restore the default batching window, you must create a new event source mapping. Related setting: For streams and Amazon SQS event sources, when you set BatchSize to a value greater than 10, you must set MaximumBatchingWindowInSeconds to at least 1.
-    public var maximumBatchingWindowInSeconds: Swift.Int?
-    /// (Kinesis and DynamoDB Streams only) Discard records older than the specified age. The default value is -1, which sets the maximum age to infinite. When the value is set to infinite, Lambda never discards old records. The minimum valid value for maximum record age is 60s. Although values less than 60 and greater than -1 fall within the parameter's absolute range, they are not allowed
-    public var maximumRecordAgeInSeconds: Swift.Int?
-    /// (Kinesis and DynamoDB Streams only) Discard records after the specified number of retries. The default value is -1, which sets the maximum number of retries to infinite. When MaximumRetryAttempts is infinite, Lambda retries failed records until the record expires in the event source.
-    public var maximumRetryAttempts: Swift.Int?
-    /// (Kinesis and DynamoDB Streams only) The number of batches to process concurrently from each shard. The default value is 1.
-    public var parallelizationFactor: Swift.Int?
-    /// (Amazon MQ) The name of the Amazon MQ broker destination queue to consume.
-    public var queues: [Swift.String]?
-    /// (Amazon SQS only) The scaling configuration for the event source. For more information, see [Configuring maximum concurrency for Amazon SQS event sources](https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html#events-sqs-max-concurrency).
-    public var scalingConfig: LambdaClientTypes.ScalingConfig?
-    /// The self-managed Apache Kafka cluster for your event source.
-    public var selfManagedEventSource: LambdaClientTypes.SelfManagedEventSource?
-    /// Specific configuration settings for a self-managed Apache Kafka event source.
-    public var selfManagedKafkaEventSourceConfig: LambdaClientTypes.SelfManagedKafkaEventSourceConfig?
-    /// An array of the authentication protocol, VPC components, or virtual host to secure and define your event source.
-    public var sourceAccessConfigurations: [LambdaClientTypes.SourceAccessConfiguration]?
-    /// The position in a stream from which to start reading. Required for Amazon Kinesis and Amazon DynamoDB Stream event sources. AT_TIMESTAMP is supported only for Amazon Kinesis streams, Amazon DocumentDB, Amazon MSK, and self-managed Apache Kafka.
-    public var startingPosition: LambdaClientTypes.EventSourcePosition?
-    /// With StartingPosition set to AT_TIMESTAMP, the time from which to start reading. StartingPositionTimestamp cannot be in the future.
-    public var startingPositionTimestamp: Foundation.Date?
-    /// The state of the event source mapping. It can be one of the following: Creating, Enabling, Enabled, Disabling, Disabled, Updating, or Deleting.
-    public var state: Swift.String?
-    /// Indicates whether a user or Lambda made the last change to the event source mapping.
-    public var stateTransitionReason: Swift.String?
-    /// The name of the Kafka topic.
-    public var topics: [Swift.String]?
-    /// (Kinesis and DynamoDB Streams only) The duration in seconds of a processing window for DynamoDB and Kinesis Streams event sources. A value of 0 seconds indicates no tumbling window.
-    public var tumblingWindowInSeconds: Swift.Int?
-    /// The identifier of the event source mapping.
-    public var uuid: Swift.String?
-
-    public init(
-        amazonManagedKafkaEventSourceConfig: LambdaClientTypes.AmazonManagedKafkaEventSourceConfig? = nil,
-        batchSize: Swift.Int? = nil,
-        bisectBatchOnFunctionError: Swift.Bool? = nil,
-        destinationConfig: LambdaClientTypes.DestinationConfig? = nil,
-        documentDBEventSourceConfig: LambdaClientTypes.DocumentDBEventSourceConfig? = nil,
-        eventSourceArn: Swift.String? = nil,
-        eventSourceMappingArn: Swift.String? = nil,
-        filterCriteria: LambdaClientTypes.FilterCriteria? = nil,
-        filterCriteriaError: LambdaClientTypes.FilterCriteriaError? = nil,
-        functionArn: Swift.String? = nil,
-        functionResponseTypes: [LambdaClientTypes.FunctionResponseType]? = nil,
-        kmsKeyArn: Swift.String? = nil,
-        lastModified: Foundation.Date? = nil,
-        lastProcessingResult: Swift.String? = nil,
-        maximumBatchingWindowInSeconds: Swift.Int? = nil,
-        maximumRecordAgeInSeconds: Swift.Int? = nil,
-        maximumRetryAttempts: Swift.Int? = nil,
-        parallelizationFactor: Swift.Int? = nil,
-        queues: [Swift.String]? = nil,
-        scalingConfig: LambdaClientTypes.ScalingConfig? = nil,
-        selfManagedEventSource: LambdaClientTypes.SelfManagedEventSource? = nil,
-        selfManagedKafkaEventSourceConfig: LambdaClientTypes.SelfManagedKafkaEventSourceConfig? = nil,
-        sourceAccessConfigurations: [LambdaClientTypes.SourceAccessConfiguration]? = nil,
-        startingPosition: LambdaClientTypes.EventSourcePosition? = nil,
-        startingPositionTimestamp: Foundation.Date? = nil,
-        state: Swift.String? = nil,
-        stateTransitionReason: Swift.String? = nil,
-        topics: [Swift.String]? = nil,
-        tumblingWindowInSeconds: Swift.Int? = nil,
-        uuid: Swift.String? = nil
-    )
-    {
-        self.amazonManagedKafkaEventSourceConfig = amazonManagedKafkaEventSourceConfig
-        self.batchSize = batchSize
-        self.bisectBatchOnFunctionError = bisectBatchOnFunctionError
-        self.destinationConfig = destinationConfig
-        self.documentDBEventSourceConfig = documentDBEventSourceConfig
-        self.eventSourceArn = eventSourceArn
-        self.eventSourceMappingArn = eventSourceMappingArn
-        self.filterCriteria = filterCriteria
-        self.filterCriteriaError = filterCriteriaError
-        self.functionArn = functionArn
-        self.functionResponseTypes = functionResponseTypes
-        self.kmsKeyArn = kmsKeyArn
-        self.lastModified = lastModified
-        self.lastProcessingResult = lastProcessingResult
-        self.maximumBatchingWindowInSeconds = maximumBatchingWindowInSeconds
-        self.maximumRecordAgeInSeconds = maximumRecordAgeInSeconds
-        self.maximumRetryAttempts = maximumRetryAttempts
-        self.parallelizationFactor = parallelizationFactor
-        self.queues = queues
-        self.scalingConfig = scalingConfig
-        self.selfManagedEventSource = selfManagedEventSource
-        self.selfManagedKafkaEventSourceConfig = selfManagedKafkaEventSourceConfig
-        self.sourceAccessConfigurations = sourceAccessConfigurations
-        self.startingPosition = startingPosition
-        self.startingPositionTimestamp = startingPositionTimestamp
-        self.state = state
-        self.stateTransitionReason = stateTransitionReason
-        self.topics = topics
-        self.tumblingWindowInSeconds = tumblingWindowInSeconds
-        self.uuid = uuid
-    }
-}
-
-public struct DeleteFunctionInput: Swift.Sendable {
-    /// The name or ARN of the Lambda function or version. Name formats
-    ///
-    /// * Function name – my-function (name-only), my-function:1 (with version).
-    ///
-    /// * Function ARN – arn:aws:lambda:us-west-2:123456789012:function:my-function.
-    ///
-    /// * Partial ARN – 123456789012:function:my-function.
-    ///
-    ///
-    /// You can append a version number or alias to any of the formats. The length constraint applies only to the full ARN. If you specify only the function name, it is limited to 64 characters in length.
-    /// This member is required.
-    public var functionName: Swift.String?
-    /// Specify a version to delete. You can't delete a version that an alias references.
-    public var qualifier: Swift.String?
-
-    public init(
-        functionName: Swift.String? = nil,
-        qualifier: Swift.String? = nil
-    )
-    {
-        self.functionName = functionName
-        self.qualifier = qualifier
     }
 }
 
@@ -3386,8 +7176,7 @@ public struct DeleteFunctionCodeSigningConfigInput: Swift.Sendable {
 
     public init(
         functionName: Swift.String? = nil
-    )
-    {
+    ) {
         self.functionName = functionName
     }
 }
@@ -3408,35 +7197,8 @@ public struct DeleteFunctionConcurrencyInput: Swift.Sendable {
 
     public init(
         functionName: Swift.String? = nil
-    )
-    {
+    ) {
         self.functionName = functionName
-    }
-}
-
-public struct DeleteFunctionEventInvokeConfigInput: Swift.Sendable {
-    /// The name or ARN of the Lambda function, version, or alias. Name formats
-    ///
-    /// * Function name - my-function (name-only), my-function:v1 (with alias).
-    ///
-    /// * Function ARN - arn:aws:lambda:us-west-2:123456789012:function:my-function.
-    ///
-    /// * Partial ARN - 123456789012:function:my-function.
-    ///
-    ///
-    /// You can append a version number or alias to any of the formats. The length constraint applies only to the full ARN. If you specify only the function name, it is limited to 64 characters in length.
-    /// This member is required.
-    public var functionName: Swift.String?
-    /// A version number or alias name.
-    public var qualifier: Swift.String?
-
-    public init(
-        functionName: Swift.String? = nil,
-        qualifier: Swift.String? = nil
-    )
-    {
-        self.functionName = functionName
-        self.qualifier = qualifier
     }
 }
 
@@ -3459,304 +7221,9 @@ public struct DeleteFunctionUrlConfigInput: Swift.Sendable {
     public init(
         functionName: Swift.String? = nil,
         qualifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.functionName = functionName
         self.qualifier = qualifier
-    }
-}
-
-public struct DeleteLayerVersionInput: Swift.Sendable {
-    /// The name or Amazon Resource Name (ARN) of the layer.
-    /// This member is required.
-    public var layerName: Swift.String?
-    /// The version number.
-    /// This member is required.
-    public var versionNumber: Swift.Int?
-
-    public init(
-        layerName: Swift.String? = nil,
-        versionNumber: Swift.Int? = 0
-    )
-    {
-        self.layerName = layerName
-        self.versionNumber = versionNumber
-    }
-}
-
-public struct DeleteProvisionedConcurrencyConfigInput: Swift.Sendable {
-    /// The name or ARN of the Lambda function. Name formats
-    ///
-    /// * Function name – my-function.
-    ///
-    /// * Function ARN – arn:aws:lambda:us-west-2:123456789012:function:my-function.
-    ///
-    /// * Partial ARN – 123456789012:function:my-function.
-    ///
-    ///
-    /// The length constraint applies only to the full ARN. If you specify only the function name, it is limited to 64 characters in length.
-    /// This member is required.
-    public var functionName: Swift.String?
-    /// The version number or alias name.
-    /// This member is required.
-    public var qualifier: Swift.String?
-
-    public init(
-        functionName: Swift.String? = nil,
-        qualifier: Swift.String? = nil
-    )
-    {
-        self.functionName = functionName
-        self.qualifier = qualifier
-    }
-}
-
-public struct GetAccountSettingsInput: Swift.Sendable {
-
-    public init() { }
-}
-
-public struct GetAccountSettingsOutput: Swift.Sendable {
-    /// Limits that are related to concurrency and code storage.
-    public var accountLimit: LambdaClientTypes.AccountLimit?
-    /// The number of functions and amount of storage in use.
-    public var accountUsage: LambdaClientTypes.AccountUsage?
-
-    public init(
-        accountLimit: LambdaClientTypes.AccountLimit? = nil,
-        accountUsage: LambdaClientTypes.AccountUsage? = nil
-    )
-    {
-        self.accountLimit = accountLimit
-        self.accountUsage = accountUsage
-    }
-}
-
-public struct GetAliasInput: Swift.Sendable {
-    /// The name or ARN of the Lambda function. Name formats
-    ///
-    /// * Function name - MyFunction.
-    ///
-    /// * Function ARN - arn:aws:lambda:us-west-2:123456789012:function:MyFunction.
-    ///
-    /// * Partial ARN - 123456789012:function:MyFunction.
-    ///
-    ///
-    /// The length constraint applies only to the full ARN. If you specify only the function name, it is limited to 64 characters in length.
-    /// This member is required.
-    public var functionName: Swift.String?
-    /// The name of the alias.
-    /// This member is required.
-    public var name: Swift.String?
-
-    public init(
-        functionName: Swift.String? = nil,
-        name: Swift.String? = nil
-    )
-    {
-        self.functionName = functionName
-        self.name = name
-    }
-}
-
-/// Provides configuration information about a Lambda function [alias](https://docs.aws.amazon.com/lambda/latest/dg/configuration-aliases.html).
-public struct GetAliasOutput: Swift.Sendable {
-    /// The Amazon Resource Name (ARN) of the alias.
-    public var aliasArn: Swift.String?
-    /// A description of the alias.
-    public var description: Swift.String?
-    /// The function version that the alias invokes.
-    public var functionVersion: Swift.String?
-    /// The name of the alias.
-    public var name: Swift.String?
-    /// A unique identifier that changes when you update the alias.
-    public var revisionId: Swift.String?
-    /// The [routing configuration](https://docs.aws.amazon.com/lambda/latest/dg/lambda-traffic-shifting-using-aliases.html) of the alias.
-    public var routingConfig: LambdaClientTypes.AliasRoutingConfiguration?
-
-    public init(
-        aliasArn: Swift.String? = nil,
-        description: Swift.String? = nil,
-        functionVersion: Swift.String? = nil,
-        name: Swift.String? = nil,
-        revisionId: Swift.String? = nil,
-        routingConfig: LambdaClientTypes.AliasRoutingConfiguration? = nil
-    )
-    {
-        self.aliasArn = aliasArn
-        self.description = description
-        self.functionVersion = functionVersion
-        self.name = name
-        self.revisionId = revisionId
-        self.routingConfig = routingConfig
-    }
-}
-
-public struct GetCodeSigningConfigInput: Swift.Sendable {
-    /// The The Amazon Resource Name (ARN) of the code signing configuration.
-    /// This member is required.
-    public var codeSigningConfigArn: Swift.String?
-
-    public init(
-        codeSigningConfigArn: Swift.String? = nil
-    )
-    {
-        self.codeSigningConfigArn = codeSigningConfigArn
-    }
-}
-
-public struct GetCodeSigningConfigOutput: Swift.Sendable {
-    /// The code signing configuration
-    /// This member is required.
-    public var codeSigningConfig: LambdaClientTypes.CodeSigningConfig?
-
-    public init(
-        codeSigningConfig: LambdaClientTypes.CodeSigningConfig? = nil
-    )
-    {
-        self.codeSigningConfig = codeSigningConfig
-    }
-}
-
-public struct GetEventSourceMappingInput: Swift.Sendable {
-    /// The identifier of the event source mapping.
-    /// This member is required.
-    public var uuid: Swift.String?
-
-    public init(
-        uuid: Swift.String? = nil
-    )
-    {
-        self.uuid = uuid
-    }
-}
-
-/// A mapping between an Amazon Web Services resource and a Lambda function. For details, see [CreateEventSourceMapping].
-public struct GetEventSourceMappingOutput: Swift.Sendable {
-    /// Specific configuration settings for an Amazon Managed Streaming for Apache Kafka (Amazon MSK) event source.
-    public var amazonManagedKafkaEventSourceConfig: LambdaClientTypes.AmazonManagedKafkaEventSourceConfig?
-    /// The maximum number of records in each batch that Lambda pulls from your stream or queue and sends to your function. Lambda passes all of the records in the batch to the function in a single call, up to the payload limit for synchronous invocation (6 MB). Default value: Varies by service. For Amazon SQS, the default is 10. For all other services, the default is 100. Related setting: When you set BatchSize to a value greater than 10, you must set MaximumBatchingWindowInSeconds to at least 1.
-    public var batchSize: Swift.Int?
-    /// (Kinesis and DynamoDB Streams only) If the function returns an error, split the batch in two and retry. The default value is false.
-    public var bisectBatchOnFunctionError: Swift.Bool?
-    /// (Kinesis, DynamoDB Streams, Amazon MSK, and self-managed Apache Kafka event sources only) A configuration object that specifies the destination of an event after Lambda processes it.
-    public var destinationConfig: LambdaClientTypes.DestinationConfig?
-    /// Specific configuration settings for a DocumentDB event source.
-    public var documentDBEventSourceConfig: LambdaClientTypes.DocumentDBEventSourceConfig?
-    /// The Amazon Resource Name (ARN) of the event source.
-    public var eventSourceArn: Swift.String?
-    /// The Amazon Resource Name (ARN) of the event source mapping.
-    public var eventSourceMappingArn: Swift.String?
-    /// An object that defines the filter criteria that determine whether Lambda should process an event. For more information, see [Lambda event filtering](https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventfiltering.html). If filter criteria is encrypted, this field shows up as null in the response of ListEventSourceMapping API calls. You can view this field in plaintext in the response of GetEventSourceMapping and DeleteEventSourceMapping calls if you have kms:Decrypt permissions for the correct KMS key.
-    public var filterCriteria: LambdaClientTypes.FilterCriteria?
-    /// An object that contains details about an error related to filter criteria encryption.
-    public var filterCriteriaError: LambdaClientTypes.FilterCriteriaError?
-    /// The ARN of the Lambda function.
-    public var functionArn: Swift.String?
-    /// (Kinesis, DynamoDB Streams, and Amazon SQS) A list of current response type enums applied to the event source mapping.
-    public var functionResponseTypes: [LambdaClientTypes.FunctionResponseType]?
-    /// The ARN of the Key Management Service (KMS) customer managed key that Lambda uses to encrypt your function's [filter criteria](https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventfiltering.html#filtering-basics).
-    public var kmsKeyArn: Swift.String?
-    /// The date that the event source mapping was last updated or that its state changed.
-    public var lastModified: Foundation.Date?
-    /// The result of the last Lambda invocation of your function.
-    public var lastProcessingResult: Swift.String?
-    /// The maximum amount of time, in seconds, that Lambda spends gathering records before invoking the function. You can configure MaximumBatchingWindowInSeconds to any value from 0 seconds to 300 seconds in increments of seconds. For streams and Amazon SQS event sources, the default batching window is 0 seconds. For Amazon MSK, Self-managed Apache Kafka, Amazon MQ, and DocumentDB event sources, the default batching window is 500 ms. Note that because you can only change MaximumBatchingWindowInSeconds in increments of seconds, you cannot revert back to the 500 ms default batching window after you have changed it. To restore the default batching window, you must create a new event source mapping. Related setting: For streams and Amazon SQS event sources, when you set BatchSize to a value greater than 10, you must set MaximumBatchingWindowInSeconds to at least 1.
-    public var maximumBatchingWindowInSeconds: Swift.Int?
-    /// (Kinesis and DynamoDB Streams only) Discard records older than the specified age. The default value is -1, which sets the maximum age to infinite. When the value is set to infinite, Lambda never discards old records. The minimum valid value for maximum record age is 60s. Although values less than 60 and greater than -1 fall within the parameter's absolute range, they are not allowed
-    public var maximumRecordAgeInSeconds: Swift.Int?
-    /// (Kinesis and DynamoDB Streams only) Discard records after the specified number of retries. The default value is -1, which sets the maximum number of retries to infinite. When MaximumRetryAttempts is infinite, Lambda retries failed records until the record expires in the event source.
-    public var maximumRetryAttempts: Swift.Int?
-    /// (Kinesis and DynamoDB Streams only) The number of batches to process concurrently from each shard. The default value is 1.
-    public var parallelizationFactor: Swift.Int?
-    /// (Amazon MQ) The name of the Amazon MQ broker destination queue to consume.
-    public var queues: [Swift.String]?
-    /// (Amazon SQS only) The scaling configuration for the event source. For more information, see [Configuring maximum concurrency for Amazon SQS event sources](https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html#events-sqs-max-concurrency).
-    public var scalingConfig: LambdaClientTypes.ScalingConfig?
-    /// The self-managed Apache Kafka cluster for your event source.
-    public var selfManagedEventSource: LambdaClientTypes.SelfManagedEventSource?
-    /// Specific configuration settings for a self-managed Apache Kafka event source.
-    public var selfManagedKafkaEventSourceConfig: LambdaClientTypes.SelfManagedKafkaEventSourceConfig?
-    /// An array of the authentication protocol, VPC components, or virtual host to secure and define your event source.
-    public var sourceAccessConfigurations: [LambdaClientTypes.SourceAccessConfiguration]?
-    /// The position in a stream from which to start reading. Required for Amazon Kinesis and Amazon DynamoDB Stream event sources. AT_TIMESTAMP is supported only for Amazon Kinesis streams, Amazon DocumentDB, Amazon MSK, and self-managed Apache Kafka.
-    public var startingPosition: LambdaClientTypes.EventSourcePosition?
-    /// With StartingPosition set to AT_TIMESTAMP, the time from which to start reading. StartingPositionTimestamp cannot be in the future.
-    public var startingPositionTimestamp: Foundation.Date?
-    /// The state of the event source mapping. It can be one of the following: Creating, Enabling, Enabled, Disabling, Disabled, Updating, or Deleting.
-    public var state: Swift.String?
-    /// Indicates whether a user or Lambda made the last change to the event source mapping.
-    public var stateTransitionReason: Swift.String?
-    /// The name of the Kafka topic.
-    public var topics: [Swift.String]?
-    /// (Kinesis and DynamoDB Streams only) The duration in seconds of a processing window for DynamoDB and Kinesis Streams event sources. A value of 0 seconds indicates no tumbling window.
-    public var tumblingWindowInSeconds: Swift.Int?
-    /// The identifier of the event source mapping.
-    public var uuid: Swift.String?
-
-    public init(
-        amazonManagedKafkaEventSourceConfig: LambdaClientTypes.AmazonManagedKafkaEventSourceConfig? = nil,
-        batchSize: Swift.Int? = nil,
-        bisectBatchOnFunctionError: Swift.Bool? = nil,
-        destinationConfig: LambdaClientTypes.DestinationConfig? = nil,
-        documentDBEventSourceConfig: LambdaClientTypes.DocumentDBEventSourceConfig? = nil,
-        eventSourceArn: Swift.String? = nil,
-        eventSourceMappingArn: Swift.String? = nil,
-        filterCriteria: LambdaClientTypes.FilterCriteria? = nil,
-        filterCriteriaError: LambdaClientTypes.FilterCriteriaError? = nil,
-        functionArn: Swift.String? = nil,
-        functionResponseTypes: [LambdaClientTypes.FunctionResponseType]? = nil,
-        kmsKeyArn: Swift.String? = nil,
-        lastModified: Foundation.Date? = nil,
-        lastProcessingResult: Swift.String? = nil,
-        maximumBatchingWindowInSeconds: Swift.Int? = nil,
-        maximumRecordAgeInSeconds: Swift.Int? = nil,
-        maximumRetryAttempts: Swift.Int? = nil,
-        parallelizationFactor: Swift.Int? = nil,
-        queues: [Swift.String]? = nil,
-        scalingConfig: LambdaClientTypes.ScalingConfig? = nil,
-        selfManagedEventSource: LambdaClientTypes.SelfManagedEventSource? = nil,
-        selfManagedKafkaEventSourceConfig: LambdaClientTypes.SelfManagedKafkaEventSourceConfig? = nil,
-        sourceAccessConfigurations: [LambdaClientTypes.SourceAccessConfiguration]? = nil,
-        startingPosition: LambdaClientTypes.EventSourcePosition? = nil,
-        startingPositionTimestamp: Foundation.Date? = nil,
-        state: Swift.String? = nil,
-        stateTransitionReason: Swift.String? = nil,
-        topics: [Swift.String]? = nil,
-        tumblingWindowInSeconds: Swift.Int? = nil,
-        uuid: Swift.String? = nil
-    )
-    {
-        self.amazonManagedKafkaEventSourceConfig = amazonManagedKafkaEventSourceConfig
-        self.batchSize = batchSize
-        self.bisectBatchOnFunctionError = bisectBatchOnFunctionError
-        self.destinationConfig = destinationConfig
-        self.documentDBEventSourceConfig = documentDBEventSourceConfig
-        self.eventSourceArn = eventSourceArn
-        self.eventSourceMappingArn = eventSourceMappingArn
-        self.filterCriteria = filterCriteria
-        self.filterCriteriaError = filterCriteriaError
-        self.functionArn = functionArn
-        self.functionResponseTypes = functionResponseTypes
-        self.kmsKeyArn = kmsKeyArn
-        self.lastModified = lastModified
-        self.lastProcessingResult = lastProcessingResult
-        self.maximumBatchingWindowInSeconds = maximumBatchingWindowInSeconds
-        self.maximumRecordAgeInSeconds = maximumRecordAgeInSeconds
-        self.maximumRetryAttempts = maximumRetryAttempts
-        self.parallelizationFactor = parallelizationFactor
-        self.queues = queues
-        self.scalingConfig = scalingConfig
-        self.selfManagedEventSource = selfManagedEventSource
-        self.selfManagedKafkaEventSourceConfig = selfManagedKafkaEventSourceConfig
-        self.sourceAccessConfigurations = sourceAccessConfigurations
-        self.startingPosition = startingPosition
-        self.startingPositionTimestamp = startingPositionTimestamp
-        self.state = state
-        self.stateTransitionReason = stateTransitionReason
-        self.topics = topics
-        self.tumblingWindowInSeconds = tumblingWindowInSeconds
-        self.uuid = uuid
     }
 }
 
@@ -3779,8 +7246,7 @@ public struct GetFunctionInput: Swift.Sendable {
     public init(
         functionName: Swift.String? = nil,
         qualifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.functionName = functionName
         self.qualifier = qualifier
     }
@@ -3788,8 +7254,57 @@ public struct GetFunctionInput: Swift.Sendable {
 
 extension LambdaClientTypes {
 
+    /// Contains details about an error that occurred when Lambda attempted to retrieve a function's deployment package.
+    public struct FunctionCodeLocationError: Swift.Sendable {
+        /// The error code that identifies why Lambda failed to retrieve the deployment package.
+        public var errorCode: Swift.String?
+        /// The human-readable message that describes why Lambda failed to retrieve the deployment package.
+        public var message: Swift.String?
+
+        public init(
+            errorCode: Swift.String? = nil,
+            message: Swift.String? = nil
+        ) {
+            self.errorCode = errorCode
+            self.message = message
+        }
+    }
+}
+
+extension LambdaClientTypes.FunctionCodeLocationError: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "FunctionCodeLocationError(errorCode: \(Swift.String(describing: errorCode)), message: \"CONTENT_REDACTED\")"}
+}
+
+extension LambdaClientTypes {
+
+    /// Details about the resolved Amazon S3 object that contains a function's deployment package.
+    public struct ResolvedS3Object: Swift.Sendable {
+        /// The Amazon S3 bucket that contains the deployment package.
+        public var s3Bucket: Swift.String?
+        /// The Amazon S3 key of the deployment package.
+        public var s3Key: Swift.String?
+        /// The version of the deployment package object.
+        public var s3ObjectVersion: Swift.String?
+
+        public init(
+            s3Bucket: Swift.String? = nil,
+            s3Key: Swift.String? = nil,
+            s3ObjectVersion: Swift.String? = nil
+        ) {
+            self.s3Bucket = s3Bucket
+            self.s3Key = s3Key
+            self.s3ObjectVersion = s3ObjectVersion
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
     /// Details about a function's deployment package.
     public struct FunctionCodeLocation: Swift.Sendable {
+        /// An object that contains details about an error related to function deployment package retrieval.
+        public var error: LambdaClientTypes.FunctionCodeLocationError?
         /// URI of a container image in the Amazon ECR registry.
         public var imageUri: Swift.String?
         /// A presigned URL that you can use to download the deployment package.
@@ -3798,21 +7313,26 @@ extension LambdaClientTypes {
         public var repositoryType: Swift.String?
         /// The resolved URI for the image.
         public var resolvedImageUri: Swift.String?
+        /// The resolved Amazon S3 object that contains the deployment package.
+        public var resolvedS3Object: LambdaClientTypes.ResolvedS3Object?
         /// The ARN of the Key Management Service (KMS) customer managed key that's used to encrypt your function's .zip deployment package. If you don't provide a customer managed key, Lambda uses an [Amazon Web Services owned key](https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html#aws-owned-cmk).
         public var sourceKMSKeyArn: Swift.String?
 
         public init(
+            error: LambdaClientTypes.FunctionCodeLocationError? = nil,
             imageUri: Swift.String? = nil,
             location: Swift.String? = nil,
             repositoryType: Swift.String? = nil,
             resolvedImageUri: Swift.String? = nil,
+            resolvedS3Object: LambdaClientTypes.ResolvedS3Object? = nil,
             sourceKMSKeyArn: Swift.String? = nil
-        )
-        {
+        ) {
+            self.error = error
             self.imageUri = imageUri
             self.location = location
             self.repositoryType = repositoryType
             self.resolvedImageUri = resolvedImageUri
+            self.resolvedS3Object = resolvedS3Object
             self.sourceKMSKeyArn = sourceKMSKeyArn
         }
     }
@@ -3826,8 +7346,7 @@ extension LambdaClientTypes {
 
         public init(
             reservedConcurrentExecutions: Swift.Int? = nil
-        )
-        {
+        ) {
             self.reservedConcurrentExecutions = reservedConcurrentExecutions
         }
     }
@@ -3839,19 +7358,25 @@ extension LambdaClientTypes {
     public struct FunctionConfiguration: Swift.Sendable {
         /// The instruction set architecture that the function supports. Architecture is a string array with one of the valid values. The default architecture value is x86_64.
         public var architectures: [LambdaClientTypes.Architecture]?
+        /// Configuration for the capacity provider that manages compute resources for Lambda functions.
+        public var capacityProviderConfig: LambdaClientTypes.CapacityProviderConfig?
         /// The SHA256 hash of the function's deployment package.
         public var codeSha256: Swift.String?
         /// The size of the function's deployment package, in bytes.
         public var codeSize: Swift.Int
+        /// The SHA256 hash of the function configuration.
+        public var configSha256: Swift.String?
         /// The function's dead letter queue.
         public var deadLetterConfig: LambdaClientTypes.DeadLetterConfig?
         /// The function's description.
         public var description: Swift.String?
+        /// The function's durable execution configuration settings, if the function is configured for durability.
+        public var durableConfig: LambdaClientTypes.DurableConfig?
         /// The function's [environment variables](https://docs.aws.amazon.com/lambda/latest/dg/configuration-envvars.html). Omitted from CloudTrail logs.
         public var environment: LambdaClientTypes.EnvironmentResponse?
         /// The size of the function's /tmp directory in MB. The default value is 512, but can be any whole number between 512 and 10,240 MB. For more information, see [Configuring ephemeral storage (console)](https://docs.aws.amazon.com/lambda/latest/dg/configuration-function-common.html#configuration-ephemeral-storage).
         public var ephemeralStorage: LambdaClientTypes.EphemeralStorage?
-        /// Connection settings for an [Amazon EFS file system](https://docs.aws.amazon.com/lambda/latest/dg/configuration-filesystem.html).
+        /// Connection settings for an [Amazon EFS file system](https://docs.aws.amazon.com/lambda/latest/dg/configuration-filesystem.html) or an [Amazon S3 file system](https://docs.aws.amazon.com/lambda/latest/dg/configuration-filesystem.html).
         public var fileSystemConfigs: [LambdaClientTypes.FileSystemConfig]?
         /// The function's Amazon Resource Name (ARN).
         public var functionArn: Swift.String?
@@ -3912,6 +7437,8 @@ extension LambdaClientTypes {
         public var stateReason: Swift.String?
         /// The reason code for the function's current state. When the code is Creating, you can't invoke or modify the function.
         public var stateReasonCode: LambdaClientTypes.StateReasonCode?
+        /// The function's tenant isolation configuration settings. Determines whether the Lambda function runs on a shared or dedicated infrastructure per unique tenant.
+        public var tenancyConfig: LambdaClientTypes.TenancyConfig?
         /// The amount of time in seconds that Lambda allows a function to run before stopping it.
         public var timeout: Swift.Int?
         /// The function's X-Ray tracing configuration.
@@ -3923,10 +7450,13 @@ extension LambdaClientTypes {
 
         public init(
             architectures: [LambdaClientTypes.Architecture]? = nil,
+            capacityProviderConfig: LambdaClientTypes.CapacityProviderConfig? = nil,
             codeSha256: Swift.String? = nil,
             codeSize: Swift.Int = 0,
+            configSha256: Swift.String? = nil,
             deadLetterConfig: LambdaClientTypes.DeadLetterConfig? = nil,
             description: Swift.String? = nil,
+            durableConfig: LambdaClientTypes.DurableConfig? = nil,
             environment: LambdaClientTypes.EnvironmentResponse? = nil,
             ephemeralStorage: LambdaClientTypes.EphemeralStorage? = nil,
             fileSystemConfigs: [LambdaClientTypes.FileSystemConfig]? = nil,
@@ -3954,17 +7484,20 @@ extension LambdaClientTypes {
             state: LambdaClientTypes.State? = nil,
             stateReason: Swift.String? = nil,
             stateReasonCode: LambdaClientTypes.StateReasonCode? = nil,
+            tenancyConfig: LambdaClientTypes.TenancyConfig? = nil,
             timeout: Swift.Int? = nil,
             tracingConfig: LambdaClientTypes.TracingConfigResponse? = nil,
             version: Swift.String? = nil,
             vpcConfig: LambdaClientTypes.VpcConfigResponse? = nil
-        )
-        {
+        ) {
             self.architectures = architectures
+            self.capacityProviderConfig = capacityProviderConfig
             self.codeSha256 = codeSha256
             self.codeSize = codeSize
+            self.configSha256 = configSha256
             self.deadLetterConfig = deadLetterConfig
             self.description = description
+            self.durableConfig = durableConfig
             self.environment = environment
             self.ephemeralStorage = ephemeralStorage
             self.fileSystemConfigs = fileSystemConfigs
@@ -3992,6 +7525,7 @@ extension LambdaClientTypes {
             self.state = state
             self.stateReason = stateReason
             self.stateReasonCode = stateReasonCode
+            self.tenancyConfig = tenancyConfig
             self.timeout = timeout
             self.tracingConfig = tracingConfig
             self.version = version
@@ -4014,8 +7548,7 @@ extension LambdaClientTypes {
         public init(
             errorCode: Swift.String? = nil,
             message: Swift.String? = nil
-        )
-        {
+        ) {
             self.errorCode = errorCode
             self.message = message
         }
@@ -4040,8 +7573,7 @@ public struct GetFunctionOutput: Swift.Sendable {
         configuration: LambdaClientTypes.FunctionConfiguration? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         tagsError: LambdaClientTypes.TagsError? = nil
-    )
-    {
+    ) {
         self.code = code
         self.concurrency = concurrency
         self.configuration = configuration
@@ -4066,8 +7598,7 @@ public struct GetFunctionCodeSigningConfigInput: Swift.Sendable {
 
     public init(
         functionName: Swift.String? = nil
-    )
-    {
+    ) {
         self.functionName = functionName
     }
 }
@@ -4092,8 +7623,7 @@ public struct GetFunctionCodeSigningConfigOutput: Swift.Sendable {
     public init(
         codeSigningConfigArn: Swift.String? = nil,
         functionName: Swift.String? = nil
-    )
-    {
+    ) {
         self.codeSigningConfigArn = codeSigningConfigArn
         self.functionName = functionName
     }
@@ -4115,8 +7645,7 @@ public struct GetFunctionConcurrencyInput: Swift.Sendable {
 
     public init(
         functionName: Swift.String? = nil
-    )
-    {
+    ) {
         self.functionName = functionName
     }
 }
@@ -4127,8 +7656,7 @@ public struct GetFunctionConcurrencyOutput: Swift.Sendable {
 
     public init(
         reservedConcurrentExecutions: Swift.Int? = nil
-    )
-    {
+    ) {
         self.reservedConcurrentExecutions = reservedConcurrentExecutions
     }
 }
@@ -4152,8 +7680,7 @@ public struct GetFunctionConfigurationInput: Swift.Sendable {
     public init(
         functionName: Swift.String? = nil,
         qualifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.functionName = functionName
         self.qualifier = qualifier
     }
@@ -4163,19 +7690,25 @@ public struct GetFunctionConfigurationInput: Swift.Sendable {
 public struct GetFunctionConfigurationOutput: Swift.Sendable {
     /// The instruction set architecture that the function supports. Architecture is a string array with one of the valid values. The default architecture value is x86_64.
     public var architectures: [LambdaClientTypes.Architecture]?
+    /// Configuration for the capacity provider that manages compute resources for Lambda functions.
+    public var capacityProviderConfig: LambdaClientTypes.CapacityProviderConfig?
     /// The SHA256 hash of the function's deployment package.
     public var codeSha256: Swift.String?
     /// The size of the function's deployment package, in bytes.
     public var codeSize: Swift.Int
+    /// The SHA256 hash of the function configuration.
+    public var configSha256: Swift.String?
     /// The function's dead letter queue.
     public var deadLetterConfig: LambdaClientTypes.DeadLetterConfig?
     /// The function's description.
     public var description: Swift.String?
+    /// The function's durable execution configuration settings, if the function is configured for durability.
+    public var durableConfig: LambdaClientTypes.DurableConfig?
     /// The function's [environment variables](https://docs.aws.amazon.com/lambda/latest/dg/configuration-envvars.html). Omitted from CloudTrail logs.
     public var environment: LambdaClientTypes.EnvironmentResponse?
     /// The size of the function's /tmp directory in MB. The default value is 512, but can be any whole number between 512 and 10,240 MB. For more information, see [Configuring ephemeral storage (console)](https://docs.aws.amazon.com/lambda/latest/dg/configuration-function-common.html#configuration-ephemeral-storage).
     public var ephemeralStorage: LambdaClientTypes.EphemeralStorage?
-    /// Connection settings for an [Amazon EFS file system](https://docs.aws.amazon.com/lambda/latest/dg/configuration-filesystem.html).
+    /// Connection settings for an [Amazon EFS file system](https://docs.aws.amazon.com/lambda/latest/dg/configuration-filesystem.html) or an [Amazon S3 file system](https://docs.aws.amazon.com/lambda/latest/dg/configuration-filesystem.html).
     public var fileSystemConfigs: [LambdaClientTypes.FileSystemConfig]?
     /// The function's Amazon Resource Name (ARN).
     public var functionArn: Swift.String?
@@ -4236,6 +7769,8 @@ public struct GetFunctionConfigurationOutput: Swift.Sendable {
     public var stateReason: Swift.String?
     /// The reason code for the function's current state. When the code is Creating, you can't invoke or modify the function.
     public var stateReasonCode: LambdaClientTypes.StateReasonCode?
+    /// The function's tenant isolation configuration settings. Determines whether the Lambda function runs on a shared or dedicated infrastructure per unique tenant.
+    public var tenancyConfig: LambdaClientTypes.TenancyConfig?
     /// The amount of time in seconds that Lambda allows a function to run before stopping it.
     public var timeout: Swift.Int?
     /// The function's X-Ray tracing configuration.
@@ -4247,10 +7782,13 @@ public struct GetFunctionConfigurationOutput: Swift.Sendable {
 
     public init(
         architectures: [LambdaClientTypes.Architecture]? = nil,
+        capacityProviderConfig: LambdaClientTypes.CapacityProviderConfig? = nil,
         codeSha256: Swift.String? = nil,
         codeSize: Swift.Int = 0,
+        configSha256: Swift.String? = nil,
         deadLetterConfig: LambdaClientTypes.DeadLetterConfig? = nil,
         description: Swift.String? = nil,
+        durableConfig: LambdaClientTypes.DurableConfig? = nil,
         environment: LambdaClientTypes.EnvironmentResponse? = nil,
         ephemeralStorage: LambdaClientTypes.EphemeralStorage? = nil,
         fileSystemConfigs: [LambdaClientTypes.FileSystemConfig]? = nil,
@@ -4278,17 +7816,20 @@ public struct GetFunctionConfigurationOutput: Swift.Sendable {
         state: LambdaClientTypes.State? = nil,
         stateReason: Swift.String? = nil,
         stateReasonCode: LambdaClientTypes.StateReasonCode? = nil,
+        tenancyConfig: LambdaClientTypes.TenancyConfig? = nil,
         timeout: Swift.Int? = nil,
         tracingConfig: LambdaClientTypes.TracingConfigResponse? = nil,
         version: Swift.String? = nil,
         vpcConfig: LambdaClientTypes.VpcConfigResponse? = nil
-    )
-    {
+    ) {
         self.architectures = architectures
+        self.capacityProviderConfig = capacityProviderConfig
         self.codeSha256 = codeSha256
         self.codeSize = codeSize
+        self.configSha256 = configSha256
         self.deadLetterConfig = deadLetterConfig
         self.description = description
+        self.durableConfig = durableConfig
         self.environment = environment
         self.ephemeralStorage = ephemeralStorage
         self.fileSystemConfigs = fileSystemConfigs
@@ -4316,6 +7857,7 @@ public struct GetFunctionConfigurationOutput: Swift.Sendable {
         self.state = state
         self.stateReason = stateReason
         self.stateReasonCode = stateReasonCode
+        self.tenancyConfig = tenancyConfig
         self.timeout = timeout
         self.tracingConfig = tracingConfig
         self.version = version
@@ -4323,77 +7865,14 @@ public struct GetFunctionConfigurationOutput: Swift.Sendable {
     }
 }
 
-public struct GetFunctionEventInvokeConfigInput: Swift.Sendable {
-    /// The name or ARN of the Lambda function, version, or alias. Name formats
-    ///
-    /// * Function name - my-function (name-only), my-function:v1 (with alias).
-    ///
-    /// * Function ARN - arn:aws:lambda:us-west-2:123456789012:function:my-function.
-    ///
-    /// * Partial ARN - 123456789012:function:my-function.
-    ///
-    ///
-    /// You can append a version number or alias to any of the formats. The length constraint applies only to the full ARN. If you specify only the function name, it is limited to 64 characters in length.
-    /// This member is required.
-    public var functionName: Swift.String?
-    /// A version number or alias name.
-    public var qualifier: Swift.String?
-
-    public init(
-        functionName: Swift.String? = nil,
-        qualifier: Swift.String? = nil
-    )
-    {
-        self.functionName = functionName
-        self.qualifier = qualifier
-    }
-}
-
-public struct GetFunctionEventInvokeConfigOutput: Swift.Sendable {
-    /// A destination for events after they have been sent to a function for processing. Destinations
-    ///
-    /// * Function - The Amazon Resource Name (ARN) of a Lambda function.
-    ///
-    /// * Queue - The ARN of a standard SQS queue.
-    ///
-    /// * Topic - The ARN of a standard SNS topic.
-    ///
-    /// * Event Bus - The ARN of an Amazon EventBridge event bus.
-    public var destinationConfig: LambdaClientTypes.DestinationConfig?
-    /// The Amazon Resource Name (ARN) of the function.
-    public var functionArn: Swift.String?
-    /// The date and time that the configuration was last updated.
-    public var lastModified: Foundation.Date?
-    /// The maximum age of a request that Lambda sends to a function for processing.
-    public var maximumEventAgeInSeconds: Swift.Int?
-    /// The maximum number of times to retry when the function returns an error.
-    public var maximumRetryAttempts: Swift.Int?
-
-    public init(
-        destinationConfig: LambdaClientTypes.DestinationConfig? = nil,
-        functionArn: Swift.String? = nil,
-        lastModified: Foundation.Date? = nil,
-        maximumEventAgeInSeconds: Swift.Int? = nil,
-        maximumRetryAttempts: Swift.Int? = nil
-    )
-    {
-        self.destinationConfig = destinationConfig
-        self.functionArn = functionArn
-        self.lastModified = lastModified
-        self.maximumEventAgeInSeconds = maximumEventAgeInSeconds
-        self.maximumRetryAttempts = maximumRetryAttempts
-    }
-}
-
 public struct GetFunctionRecursionConfigInput: Swift.Sendable {
-    ///
+    /// The name of the function.
     /// This member is required.
     public var functionName: Swift.String?
 
     public init(
         functionName: Swift.String? = nil
-    )
-    {
+    ) {
         self.functionName = functionName
     }
 }
@@ -4433,9 +7912,63 @@ public struct GetFunctionRecursionConfigOutput: Swift.Sendable {
 
     public init(
         recursiveLoop: LambdaClientTypes.RecursiveLoop? = nil
-    )
-    {
+    ) {
         self.recursiveLoop = recursiveLoop
+    }
+}
+
+public struct GetFunctionScalingConfigInput: Swift.Sendable {
+    /// The name or ARN of the Lambda function.
+    /// This member is required.
+    public var functionName: Swift.String?
+    /// Specify a version or alias to get the scaling configuration for a published version of the function.
+    /// This member is required.
+    public var qualifier: Swift.String?
+
+    public init(
+        functionName: Swift.String? = nil,
+        qualifier: Swift.String? = nil
+    ) {
+        self.functionName = functionName
+        self.qualifier = qualifier
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// Configuration that defines the scaling behavior for a Lambda Managed Instances function, including the minimum and maximum number of execution environments that can be provisioned.
+    public struct FunctionScalingConfig: Swift.Sendable {
+        /// The maximum number of execution environments that can be provisioned for the function.
+        public var maxExecutionEnvironments: Swift.Int?
+        /// The minimum number of execution environments to maintain for the function.
+        public var minExecutionEnvironments: Swift.Int?
+
+        public init(
+            maxExecutionEnvironments: Swift.Int? = nil,
+            minExecutionEnvironments: Swift.Int? = nil
+        ) {
+            self.maxExecutionEnvironments = maxExecutionEnvironments
+            self.minExecutionEnvironments = minExecutionEnvironments
+        }
+    }
+}
+
+public struct GetFunctionScalingConfigOutput: Swift.Sendable {
+    /// The scaling configuration that is currently applied to the function. This represents the actual scaling settings in effect.
+    public var appliedFunctionScalingConfig: LambdaClientTypes.FunctionScalingConfig?
+    /// The Amazon Resource Name (ARN) of the function.
+    public var functionArn: Swift.String?
+    /// The scaling configuration that was requested for the function.
+    public var requestedFunctionScalingConfig: LambdaClientTypes.FunctionScalingConfig?
+
+    public init(
+        appliedFunctionScalingConfig: LambdaClientTypes.FunctionScalingConfig? = nil,
+        functionArn: Swift.String? = nil,
+        requestedFunctionScalingConfig: LambdaClientTypes.FunctionScalingConfig? = nil
+    ) {
+        self.appliedFunctionScalingConfig = appliedFunctionScalingConfig
+        self.functionArn = functionArn
+        self.requestedFunctionScalingConfig = requestedFunctionScalingConfig
     }
 }
 
@@ -4458,15 +7991,14 @@ public struct GetFunctionUrlConfigInput: Swift.Sendable {
     public init(
         functionName: Swift.String? = nil,
         qualifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.functionName = functionName
         self.qualifier = qualifier
     }
 }
 
 public struct GetFunctionUrlConfigOutput: Swift.Sendable {
-    /// The type of authentication that your function URL uses. Set to AWS_IAM if you want to restrict access to authenticated users only. Set to NONE if you want to bypass IAM authentication to create a public endpoint. For more information, see [Security and auth model for Lambda function URLs](https://docs.aws.amazon.com/lambda/latest/dg/urls-auth.html).
+    /// The type of authentication that your function URL uses. Set to AWS_IAM if you want to restrict access to authenticated users only. Set to NONE if you want to bypass IAM authentication to create a public endpoint. For more information, see [Control access to Lambda function URLs](https://docs.aws.amazon.com/lambda/latest/dg/urls-auth.html).
     /// This member is required.
     public var authType: LambdaClientTypes.FunctionUrlAuthType?
     /// The [cross-origin resource sharing (CORS)](https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS) settings for your function URL.
@@ -4484,7 +8016,7 @@ public struct GetFunctionUrlConfigOutput: Swift.Sendable {
     ///
     /// * BUFFERED – This is the default option. Lambda invokes your function using the Invoke API operation. Invocation results are available when the payload is complete. The maximum payload size is 6 MB.
     ///
-    /// * RESPONSE_STREAM – Your function streams payload results as they become available. Lambda invokes your function using the InvokeWithResponseStream API operation. The maximum response payload size is 20 MB, however, you can [request a quota increase](https://docs.aws.amazon.com/servicequotas/latest/userguide/request-quota-increase.html).
+    /// * RESPONSE_STREAM – Your function streams payload results as they become available. Lambda invokes your function using the InvokeWithResponseStream API operation. The maximum response payload size is 200 MB.
     public var invokeMode: LambdaClientTypes.InvokeMode?
     /// When the function URL configuration was last updated, in [ISO-8601 format](https://www.w3.org/TR/NOTE-datetime) (YYYY-MM-DDThh:mm:ss.sTZD).
     /// This member is required.
@@ -4498,8 +8030,7 @@ public struct GetFunctionUrlConfigOutput: Swift.Sendable {
         functionUrl: Swift.String? = nil,
         invokeMode: LambdaClientTypes.InvokeMode? = nil,
         lastModifiedTime: Swift.String? = nil
-    )
-    {
+    ) {
         self.authType = authType
         self.cors = cors
         self.creationTime = creationTime
@@ -4507,191 +8038,6 @@ public struct GetFunctionUrlConfigOutput: Swift.Sendable {
         self.functionUrl = functionUrl
         self.invokeMode = invokeMode
         self.lastModifiedTime = lastModifiedTime
-    }
-}
-
-public struct GetLayerVersionInput: Swift.Sendable {
-    /// The name or Amazon Resource Name (ARN) of the layer.
-    /// This member is required.
-    public var layerName: Swift.String?
-    /// The version number.
-    /// This member is required.
-    public var versionNumber: Swift.Int?
-
-    public init(
-        layerName: Swift.String? = nil,
-        versionNumber: Swift.Int? = 0
-    )
-    {
-        self.layerName = layerName
-        self.versionNumber = versionNumber
-    }
-}
-
-extension LambdaClientTypes {
-
-    /// Details about a version of an [Lambda layer](https://docs.aws.amazon.com/lambda/latest/dg/configuration-layers.html).
-    public struct LayerVersionContentOutput: Swift.Sendable {
-        /// The SHA-256 hash of the layer archive.
-        public var codeSha256: Swift.String?
-        /// The size of the layer archive in bytes.
-        public var codeSize: Swift.Int
-        /// A link to the layer archive in Amazon S3 that is valid for 10 minutes.
-        public var location: Swift.String?
-        /// The Amazon Resource Name (ARN) of a signing job.
-        public var signingJobArn: Swift.String?
-        /// The Amazon Resource Name (ARN) for a signing profile version.
-        public var signingProfileVersionArn: Swift.String?
-
-        public init(
-            codeSha256: Swift.String? = nil,
-            codeSize: Swift.Int = 0,
-            location: Swift.String? = nil,
-            signingJobArn: Swift.String? = nil,
-            signingProfileVersionArn: Swift.String? = nil
-        )
-        {
-            self.codeSha256 = codeSha256
-            self.codeSize = codeSize
-            self.location = location
-            self.signingJobArn = signingJobArn
-            self.signingProfileVersionArn = signingProfileVersionArn
-        }
-    }
-}
-
-public struct GetLayerVersionOutput: Swift.Sendable {
-    /// A list of compatible [instruction set architectures](https://docs.aws.amazon.com/lambda/latest/dg/foundation-arch.html).
-    public var compatibleArchitectures: [LambdaClientTypes.Architecture]?
-    /// The layer's compatible runtimes. The following list includes deprecated runtimes. For more information, see [Runtime use after deprecation](https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtime-deprecation-levels). For a list of all currently supported runtimes, see [Supported runtimes](https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtimes-supported).
-    public var compatibleRuntimes: [LambdaClientTypes.Runtime]?
-    /// Details about the layer version.
-    public var content: LambdaClientTypes.LayerVersionContentOutput?
-    /// The date that the layer version was created, in [ISO-8601 format](https://www.w3.org/TR/NOTE-datetime) (YYYY-MM-DDThh:mm:ss.sTZD).
-    public var createdDate: Swift.String?
-    /// The description of the version.
-    public var description: Swift.String?
-    /// The ARN of the layer.
-    public var layerArn: Swift.String?
-    /// The ARN of the layer version.
-    public var layerVersionArn: Swift.String?
-    /// The layer's software license.
-    public var licenseInfo: Swift.String?
-    /// The version number.
-    public var version: Swift.Int
-
-    public init(
-        compatibleArchitectures: [LambdaClientTypes.Architecture]? = nil,
-        compatibleRuntimes: [LambdaClientTypes.Runtime]? = nil,
-        content: LambdaClientTypes.LayerVersionContentOutput? = nil,
-        createdDate: Swift.String? = nil,
-        description: Swift.String? = nil,
-        layerArn: Swift.String? = nil,
-        layerVersionArn: Swift.String? = nil,
-        licenseInfo: Swift.String? = nil,
-        version: Swift.Int = 0
-    )
-    {
-        self.compatibleArchitectures = compatibleArchitectures
-        self.compatibleRuntimes = compatibleRuntimes
-        self.content = content
-        self.createdDate = createdDate
-        self.description = description
-        self.layerArn = layerArn
-        self.layerVersionArn = layerVersionArn
-        self.licenseInfo = licenseInfo
-        self.version = version
-    }
-}
-
-public struct GetLayerVersionByArnInput: Swift.Sendable {
-    /// The ARN of the layer version.
-    /// This member is required.
-    public var arn: Swift.String?
-
-    public init(
-        arn: Swift.String? = nil
-    )
-    {
-        self.arn = arn
-    }
-}
-
-public struct GetLayerVersionByArnOutput: Swift.Sendable {
-    /// A list of compatible [instruction set architectures](https://docs.aws.amazon.com/lambda/latest/dg/foundation-arch.html).
-    public var compatibleArchitectures: [LambdaClientTypes.Architecture]?
-    /// The layer's compatible runtimes. The following list includes deprecated runtimes. For more information, see [Runtime use after deprecation](https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtime-deprecation-levels). For a list of all currently supported runtimes, see [Supported runtimes](https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtimes-supported).
-    public var compatibleRuntimes: [LambdaClientTypes.Runtime]?
-    /// Details about the layer version.
-    public var content: LambdaClientTypes.LayerVersionContentOutput?
-    /// The date that the layer version was created, in [ISO-8601 format](https://www.w3.org/TR/NOTE-datetime) (YYYY-MM-DDThh:mm:ss.sTZD).
-    public var createdDate: Swift.String?
-    /// The description of the version.
-    public var description: Swift.String?
-    /// The ARN of the layer.
-    public var layerArn: Swift.String?
-    /// The ARN of the layer version.
-    public var layerVersionArn: Swift.String?
-    /// The layer's software license.
-    public var licenseInfo: Swift.String?
-    /// The version number.
-    public var version: Swift.Int
-
-    public init(
-        compatibleArchitectures: [LambdaClientTypes.Architecture]? = nil,
-        compatibleRuntimes: [LambdaClientTypes.Runtime]? = nil,
-        content: LambdaClientTypes.LayerVersionContentOutput? = nil,
-        createdDate: Swift.String? = nil,
-        description: Swift.String? = nil,
-        layerArn: Swift.String? = nil,
-        layerVersionArn: Swift.String? = nil,
-        licenseInfo: Swift.String? = nil,
-        version: Swift.Int = 0
-    )
-    {
-        self.compatibleArchitectures = compatibleArchitectures
-        self.compatibleRuntimes = compatibleRuntimes
-        self.content = content
-        self.createdDate = createdDate
-        self.description = description
-        self.layerArn = layerArn
-        self.layerVersionArn = layerVersionArn
-        self.licenseInfo = licenseInfo
-        self.version = version
-    }
-}
-
-public struct GetLayerVersionPolicyInput: Swift.Sendable {
-    /// The name or Amazon Resource Name (ARN) of the layer.
-    /// This member is required.
-    public var layerName: Swift.String?
-    /// The version number.
-    /// This member is required.
-    public var versionNumber: Swift.Int?
-
-    public init(
-        layerName: Swift.String? = nil,
-        versionNumber: Swift.Int? = 0
-    )
-    {
-        self.layerName = layerName
-        self.versionNumber = versionNumber
-    }
-}
-
-public struct GetLayerVersionPolicyOutput: Swift.Sendable {
-    /// The policy document.
-    public var policy: Swift.String?
-    /// A unique identifier for the current revision of the policy.
-    public var revisionId: Swift.String?
-
-    public init(
-        policy: Swift.String? = nil,
-        revisionId: Swift.String? = nil
-    )
-    {
-        self.policy = policy
-        self.revisionId = revisionId
     }
 }
 
@@ -4714,8 +8060,7 @@ public struct GetPolicyInput: Swift.Sendable {
     public init(
         functionName: Swift.String? = nil,
         qualifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.functionName = functionName
         self.qualifier = qualifier
     }
@@ -4730,128 +8075,9 @@ public struct GetPolicyOutput: Swift.Sendable {
     public init(
         policy: Swift.String? = nil,
         revisionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.policy = policy
         self.revisionId = revisionId
-    }
-}
-
-/// The specified configuration does not exist.
-public struct ProvisionedConcurrencyConfigNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
-
-    public struct Properties {
-        public internal(set) var message: Swift.String? = nil
-        public internal(set) var type: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "ProvisionedConcurrencyConfigNotFoundException" }
-    public static var fault: ClientRuntime.ErrorFault { .client }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
-
-    public init(
-        message: Swift.String? = nil,
-        type: Swift.String? = nil
-    )
-    {
-        self.properties.message = message
-        self.properties.type = type
-    }
-}
-
-public struct GetProvisionedConcurrencyConfigInput: Swift.Sendable {
-    /// The name or ARN of the Lambda function. Name formats
-    ///
-    /// * Function name – my-function.
-    ///
-    /// * Function ARN – arn:aws:lambda:us-west-2:123456789012:function:my-function.
-    ///
-    /// * Partial ARN – 123456789012:function:my-function.
-    ///
-    ///
-    /// The length constraint applies only to the full ARN. If you specify only the function name, it is limited to 64 characters in length.
-    /// This member is required.
-    public var functionName: Swift.String?
-    /// The version number or alias name.
-    /// This member is required.
-    public var qualifier: Swift.String?
-
-    public init(
-        functionName: Swift.String? = nil,
-        qualifier: Swift.String? = nil
-    )
-    {
-        self.functionName = functionName
-        self.qualifier = qualifier
-    }
-}
-
-extension LambdaClientTypes {
-
-    public enum ProvisionedConcurrencyStatusEnum: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
-        case failed
-        case inProgress
-        case ready
-        case sdkUnknown(Swift.String)
-
-        public static var allCases: [ProvisionedConcurrencyStatusEnum] {
-            return [
-                .failed,
-                .inProgress,
-                .ready
-            ]
-        }
-
-        public init?(rawValue: Swift.String) {
-            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
-            self = value ?? Self.sdkUnknown(rawValue)
-        }
-
-        public var rawValue: Swift.String {
-            switch self {
-            case .failed: return "FAILED"
-            case .inProgress: return "IN_PROGRESS"
-            case .ready: return "READY"
-            case let .sdkUnknown(s): return s
-            }
-        }
-    }
-}
-
-public struct GetProvisionedConcurrencyConfigOutput: Swift.Sendable {
-    /// The amount of provisioned concurrency allocated. When a weighted alias is used during linear and canary deployments, this value fluctuates depending on the amount of concurrency that is provisioned for the function versions.
-    public var allocatedProvisionedConcurrentExecutions: Swift.Int?
-    /// The amount of provisioned concurrency available.
-    public var availableProvisionedConcurrentExecutions: Swift.Int?
-    /// The date and time that a user last updated the configuration, in [ISO 8601 format](https://www.iso.org/iso-8601-date-and-time-format.html).
-    public var lastModified: Swift.String?
-    /// The amount of provisioned concurrency requested.
-    public var requestedProvisionedConcurrentExecutions: Swift.Int?
-    /// The status of the allocation process.
-    public var status: LambdaClientTypes.ProvisionedConcurrencyStatusEnum?
-    /// For failed allocations, the reason that provisioned concurrency could not be allocated.
-    public var statusReason: Swift.String?
-
-    public init(
-        allocatedProvisionedConcurrentExecutions: Swift.Int? = nil,
-        availableProvisionedConcurrentExecutions: Swift.Int? = nil,
-        lastModified: Swift.String? = nil,
-        requestedProvisionedConcurrentExecutions: Swift.Int? = nil,
-        status: LambdaClientTypes.ProvisionedConcurrencyStatusEnum? = nil,
-        statusReason: Swift.String? = nil
-    )
-    {
-        self.allocatedProvisionedConcurrentExecutions = allocatedProvisionedConcurrentExecutions
-        self.availableProvisionedConcurrentExecutions = availableProvisionedConcurrentExecutions
-        self.lastModified = lastModified
-        self.requestedProvisionedConcurrentExecutions = requestedProvisionedConcurrentExecutions
-        self.status = status
-        self.statusReason = statusReason
     }
 }
 
@@ -4874,8 +8100,7 @@ public struct GetRuntimeManagementConfigInput: Swift.Sendable {
     public init(
         functionName: Swift.String? = nil,
         qualifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.functionName = functionName
         self.qualifier = qualifier
     }
@@ -4925,18 +8150,128 @@ public struct GetRuntimeManagementConfigOutput: Swift.Sendable {
         functionArn: Swift.String? = nil,
         runtimeVersionArn: Swift.String? = nil,
         updateRuntimeOn: LambdaClientTypes.UpdateRuntimeOn? = nil
-    )
-    {
+    ) {
         self.functionArn = functionArn
         self.runtimeVersionArn = runtimeVersionArn
         self.updateRuntimeOn = updateRuntimeOn
     }
 }
 
-/// Need additional permissions to configure VPC settings.
-public struct EC2AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+/// The Lambda function couldn't be invoked because its code artifact user has been deleted. Wait for Lambda to provision a new code artifact user, or update the function's code package to recreate it.
+public struct CodeArtifactUserDeletedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
+        /// The exception message.
+        public internal(set) var message: Swift.String? = nil
+        /// The exception type.
+        public internal(set) var type: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "CodeArtifactUserDeletedException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil,
+        type: Swift.String? = nil
+    ) {
+        self.properties.message = message
+        self.properties.type = type
+    }
+}
+
+/// The Lambda function couldn't be invoked because provisioning of its code artifact user failed. Update the function's code package or check the Lambda function's State and StateReasonCode for additional context.
+public struct CodeArtifactUserFailedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// The exception message.
+        public internal(set) var message: Swift.String? = nil
+        /// The exception type.
+        public internal(set) var type: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "CodeArtifactUserFailedException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil,
+        type: Swift.String? = nil
+    ) {
+        self.properties.message = message
+        self.properties.type = type
+    }
+}
+
+/// The Lambda function couldn't be invoked because its code artifact user is still being provisioned. Wait for the function's State to become Active and try the request again.
+public struct CodeArtifactUserPendingException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// The exception message.
+        public internal(set) var message: Swift.String? = nil
+        /// The exception type.
+        public internal(set) var type: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "CodeArtifactUserPendingException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil,
+        type: Swift.String? = nil
+    ) {
+        self.properties.message = message
+        self.properties.type = type
+    }
+}
+
+/// The durable execution with the specified name has already been started. Each durable execution name must be unique within the function. Use a different name or check the status of the existing execution.
+public struct DurableExecutionAlreadyStartedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+        /// The exception type.
+        public internal(set) var type: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "DurableExecutionAlreadyStartedException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil,
+        type: Swift.String? = nil
+    ) {
+        self.properties.message = message
+        self.properties.type = type
+    }
+}
+
+/// Need additional permissions to configure VPC settings.
+public struct EC2AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         public internal(set) var type: Swift.String? = nil
     }
@@ -4946,24 +8281,23 @@ public struct EC2AccessDeniedException: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         type: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.type = type
     }
 }
 
 /// Amazon EC2 throttled Lambda during Lambda function initialization using the execution role provided for the function.
-public struct EC2ThrottledException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct EC2ThrottledException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         public internal(set) var type: Swift.String? = nil
     }
@@ -4973,24 +8307,23 @@ public struct EC2ThrottledException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         type: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.type = type
     }
 }
 
 /// Lambda received an unexpected Amazon EC2 client exception while setting up for the Lambda function.
-public struct EC2UnexpectedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct EC2UnexpectedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var ec2ErrorCode: Swift.String? = nil
         public internal(set) var message: Swift.String? = nil
         public internal(set) var type: Swift.String? = nil
@@ -5001,16 +8334,15 @@ public struct EC2UnexpectedException: ClientRuntime.ModeledError, AWSClientRunti
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         ec2ErrorCode: Swift.String? = nil,
         message: Swift.String? = nil,
         type: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.ec2ErrorCode = ec2ErrorCode
         self.properties.message = message
         self.properties.type = type
@@ -5018,9 +8350,9 @@ public struct EC2UnexpectedException: ClientRuntime.ModeledError, AWSClientRunti
 }
 
 /// An error occurred when reading from or writing to a connected file system.
-public struct EFSIOException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct EFSIOException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         public internal(set) var type: Swift.String? = nil
     }
@@ -5030,24 +8362,23 @@ public struct EFSIOException: ClientRuntime.ModeledError, AWSClientRuntime.AWSSe
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         type: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.type = type
     }
 }
 
 /// The Lambda function couldn't make a network connection to the configured file system.
-public struct EFSMountConnectivityException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct EFSMountConnectivityException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         public internal(set) var type: Swift.String? = nil
     }
@@ -5057,24 +8388,23 @@ public struct EFSMountConnectivityException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         type: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.type = type
     }
 }
 
 /// The Lambda function couldn't mount the configured file system due to a permission or configuration issue.
-public struct EFSMountFailureException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct EFSMountFailureException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         public internal(set) var type: Swift.String? = nil
     }
@@ -5084,24 +8414,23 @@ public struct EFSMountFailureException: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         type: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.type = type
     }
 }
 
 /// The Lambda function made a network connection to the configured file system, but the mount operation timed out.
-public struct EFSMountTimeoutException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct EFSMountTimeoutException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         public internal(set) var type: Swift.String? = nil
     }
@@ -5111,24 +8440,23 @@ public struct EFSMountTimeoutException: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         type: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.type = type
     }
 }
 
 /// Lambda couldn't create an elastic network interface in the VPC, specified as part of Lambda function configuration, because the limit for network interfaces has been reached. For more information, see [Lambda quotas](https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html).
-public struct ENILimitReachedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ENILimitReachedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         public internal(set) var type: Swift.String? = nil
     }
@@ -5138,24 +8466,51 @@ public struct ENILimitReachedException: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         type: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.type = type
     }
 }
 
-/// The request body could not be parsed as JSON.
-public struct InvalidRequestContentException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+/// Lambda couldn't invoke the Lambda function because the elastic network interface (ENI) configured for its VPC connection isn't ready yet. Wait a few moments and try the request again. For more information about VPC configuration, see [Configuring a Lambda function to access resources in a VPC](https://docs.aws.amazon.com/lambda/latest/dg/configuration-vpc.html).
+public struct ENINotReadyException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
+        /// The exception message.
+        public internal(set) var message: Swift.String? = nil
+        /// The exception type.
+        public internal(set) var type: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ENINotReadyException" }
+    public static var fault: ClientRuntime.ErrorFault { .server }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil,
+        type: Swift.String? = nil
+    ) {
+        self.properties.message = message
+        self.properties.type = type
+    }
+}
+
+/// The request body could not be parsed as JSON, or a request header is invalid. For example, the 'x-amzn-RequestId' header is not a valid UUID string.
+public struct InvalidRequestContentException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
         /// The exception message.
         public internal(set) var message: Swift.String? = nil
         /// The exception type.
@@ -5167,24 +8522,23 @@ public struct InvalidRequestContentException: ClientRuntime.ModeledError, AWSCli
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         type: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.type = type
     }
 }
 
 /// The runtime or runtime version specified is not supported.
-public struct InvalidRuntimeException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidRuntimeException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         public internal(set) var type: Swift.String? = nil
     }
@@ -5194,24 +8548,23 @@ public struct InvalidRuntimeException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         type: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.type = type
     }
 }
 
 /// The security group ID provided in the Lambda function VPC configuration is not valid.
-public struct InvalidSecurityGroupIDException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidSecurityGroupIDException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         public internal(set) var type: Swift.String? = nil
     }
@@ -5221,24 +8574,23 @@ public struct InvalidSecurityGroupIDException: ClientRuntime.ModeledError, AWSCl
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         type: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.type = type
     }
 }
 
 /// The subnet ID provided in the Lambda function VPC configuration is not valid.
-public struct InvalidSubnetIDException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidSubnetIDException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         public internal(set) var type: Swift.String? = nil
     }
@@ -5248,24 +8600,23 @@ public struct InvalidSubnetIDException: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         type: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.type = type
     }
 }
 
 /// Lambda could not unzip the deployment package.
-public struct InvalidZipFileException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidZipFileException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         public internal(set) var type: Swift.String? = nil
     }
@@ -5275,132 +8626,78 @@ public struct InvalidZipFileException: ClientRuntime.ModeledError, AWSClientRunt
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         type: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.type = type
     }
 }
 
-/// Lambda couldn't decrypt the environment variables because KMS access was denied. Check the Lambda function's KMS permissions.
-public struct KMSAccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+/// The Lambda function doesn't support the invocation mode requested. For example, calling Invoke with InvocationType=RequestResponse on a function configured for asynchronous-only invocation, or vice versa. For more information about invocation types, see [Invoking Lambda functions](https://docs.aws.amazon.com/lambda/latest/dg/invocation-options.html).
+public struct ModeNotSupportedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
+        /// The exception message.
         public internal(set) var message: Swift.String? = nil
+        /// The exception type.
         public internal(set) var type: Swift.String? = nil
     }
 
     public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "KMSAccessDeniedException" }
-    public static var fault: ClientRuntime.ErrorFault { .server }
+    public static var typeName: Swift.String { "ModeNotSupportedException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         type: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.type = type
     }
 }
 
-/// Lambda couldn't decrypt the environment variables because the KMS key used is disabled. Check the Lambda function's KMS key settings.
-public struct KMSDisabledException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+/// The function has no published versions available.
+public struct NoPublishedVersionException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
+        /// The exception type.
         public internal(set) var type: Swift.String? = nil
     }
 
     public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "KMSDisabledException" }
-    public static var fault: ClientRuntime.ErrorFault { .server }
+    public static var typeName: Swift.String { "NoPublishedVersionException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         type: Swift.String? = nil
-    )
-    {
-        self.properties.message = message
-        self.properties.type = type
-    }
-}
-
-/// Lambda couldn't decrypt the environment variables because the state of the KMS key used is not valid for Decrypt. Check the function's KMS key settings.
-public struct KMSInvalidStateException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
-
-    public struct Properties {
-        public internal(set) var message: Swift.String? = nil
-        public internal(set) var type: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "KMSInvalidStateException" }
-    public static var fault: ClientRuntime.ErrorFault { .server }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
-
-    public init(
-        message: Swift.String? = nil,
-        type: Swift.String? = nil
-    )
-    {
-        self.properties.message = message
-        self.properties.type = type
-    }
-}
-
-/// Lambda couldn't decrypt the environment variables because the KMS key was not found. Check the function's KMS key settings.
-public struct KMSNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
-
-    public struct Properties {
-        public internal(set) var message: Swift.String? = nil
-        public internal(set) var type: Swift.String? = nil
-    }
-
-    public internal(set) var properties = Properties()
-    public static var typeName: Swift.String { "KMSNotFoundException" }
-    public static var fault: ClientRuntime.ErrorFault { .server }
-    public static var isRetryable: Swift.Bool { false }
-    public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
-
-    public init(
-        message: Swift.String? = nil,
-        type: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.type = type
     }
 }
 
 /// Lambda has detected your function being invoked in a recursive loop with other Amazon Web Services resources and stopped your function's invocation.
-public struct RecursiveInvocationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct RecursiveInvocationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The exception message.
         public internal(set) var message: Swift.String? = nil
         /// The exception type.
@@ -5412,24 +8709,23 @@ public struct RecursiveInvocationException: ClientRuntime.ModeledError, AWSClien
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         type: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.type = type
     }
 }
 
 /// The request payload exceeded the Invoke request body JSON input quota. For more information, see [Lambda quotas](https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html).
-public struct RequestTooLargeException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct RequestTooLargeException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         public internal(set) var type: Swift.String? = nil
     }
@@ -5439,24 +8735,23 @@ public struct RequestTooLargeException: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         type: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.type = type
     }
 }
 
 /// The function is inactive and its VPC connection is no longer available. Wait for the VPC connection to reestablish and try again.
-public struct ResourceNotReadyException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotReadyException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// The exception message.
         public internal(set) var message: Swift.String? = nil
         /// The exception type.
@@ -5468,24 +8763,162 @@ public struct ResourceNotReadyException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         type: Swift.String? = nil
-    )
-    {
+    ) {
+        self.properties.message = message
+        self.properties.type = type
+    }
+}
+
+/// The Lambda function couldn't make a network connection to the configured S3 Files access point.
+public struct S3FilesMountConnectivityException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// The exception message.
+        public internal(set) var message: Swift.String? = nil
+        /// The exception type.
+        public internal(set) var type: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "S3FilesMountConnectivityException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil,
+        type: Swift.String? = nil
+    ) {
+        self.properties.message = message
+        self.properties.type = type
+    }
+}
+
+/// The Lambda function couldn't mount the configured S3 Files access point due to a permission or configuration issue.
+public struct S3FilesMountFailureException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// The exception message.
+        public internal(set) var message: Swift.String? = nil
+        /// The exception type.
+        public internal(set) var type: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "S3FilesMountFailureException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil,
+        type: Swift.String? = nil
+    ) {
+        self.properties.message = message
+        self.properties.type = type
+    }
+}
+
+/// The Lambda function made a network connection to the configured S3 Files access point, but the mount operation timed out.
+public struct S3FilesMountTimeoutException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// The exception message.
+        public internal(set) var message: Swift.String? = nil
+        /// The exception type.
+        public internal(set) var type: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "S3FilesMountTimeoutException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil,
+        type: Swift.String? = nil
+    ) {
+        self.properties.message = message
+        self.properties.type = type
+    }
+}
+
+/// The request payload exceeded the maximum allowed size for serialized request entities.
+public struct SerializedRequestEntityTooLargeException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+        /// The error type.
+        public internal(set) var type: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "SerializedRequestEntityTooLargeException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil,
+        type: Swift.String? = nil
+    ) {
+        self.properties.message = message
+        self.properties.type = type
+    }
+}
+
+/// The request would exceed a service quota. For more information about Lambda service quotas, see [Lambda quotas](https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html). To request a quota increase, see [Requesting a quota increase](https://docs.aws.amazon.com/servicequotas/latest/userguide/request-quota-increase.html) in the Service Quotas User Guide.
+public struct ServiceQuotaExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// The exception message.
+        public internal(set) var message: Swift.String? = nil
+        /// The exception type.
+        public internal(set) var type: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ServiceQuotaExceededException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil,
+        type: Swift.String? = nil
+    ) {
         self.properties.message = message
         self.properties.type = type
     }
 }
 
 /// The afterRestore()[runtime hook](https://docs.aws.amazon.com/lambda/latest/dg/snapstart-runtime-hooks.html) encountered an error. For more information, check the Amazon CloudWatch logs.
-public struct SnapStartException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct SnapStartException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         public internal(set) var type: Swift.String? = nil
     }
@@ -5495,24 +8928,23 @@ public struct SnapStartException: ClientRuntime.ModeledError, AWSClientRuntime.A
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         type: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.type = type
     }
 }
 
 /// Lambda is initializing your function. You can invoke the function when the [function state](https://docs.aws.amazon.com/lambda/latest/dg/functions-states.html) becomes Active.
-public struct SnapStartNotReadyException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct SnapStartNotReadyException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         public internal(set) var type: Swift.String? = nil
     }
@@ -5522,24 +8954,51 @@ public struct SnapStartNotReadyException: ClientRuntime.ModeledError, AWSClientR
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         type: Swift.String? = nil
-    )
-    {
+    ) {
+        self.properties.message = message
+        self.properties.type = type
+    }
+}
+
+/// Lambda couldn't regenerate the SnapStart snapshot for the function. SnapStart-enabled functions periodically regenerate snapshots when their underlying runtime or dependencies change; this regeneration failed. Wait for Lambda to retry, or update the function's configuration to trigger a new snapshot. For more information, see [Lambda SnapStart](https://docs.aws.amazon.com/lambda/latest/dg/snapstart.html).
+public struct SnapStartRegenerationFailureException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        /// The exception message.
+        public internal(set) var message: Swift.String? = nil
+        /// The exception type.
+        public internal(set) var type: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "SnapStartRegenerationFailureException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil,
+        type: Swift.String? = nil
+    ) {
         self.properties.message = message
         self.properties.type = type
     }
 }
 
 /// Lambda couldn't restore the snapshot within the timeout limit.
-public struct SnapStartTimeoutException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct SnapStartTimeoutException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         public internal(set) var type: Swift.String? = nil
     }
@@ -5549,24 +9008,23 @@ public struct SnapStartTimeoutException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         type: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.type = type
     }
 }
 
 /// Lambda couldn't set up VPC access for the Lambda function because one or more configured subnets has no available IP addresses.
-public struct SubnetIPAddressLimitReachedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct SubnetIPAddressLimitReachedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         public internal(set) var type: Swift.String? = nil
     }
@@ -5576,24 +9034,23 @@ public struct SubnetIPAddressLimitReachedException: ClientRuntime.ModeledError, 
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         type: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.type = type
     }
 }
 
 /// The content type of the Invoke request body is not JSON.
-public struct UnsupportedMediaTypeException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct UnsupportedMediaTypeException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
         public internal(set) var type: Swift.String? = nil
     }
@@ -5603,15 +9060,14 @@ public struct UnsupportedMediaTypeException: ClientRuntime.ModeledError, AWSClie
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil,
         type: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
         self.properties.type = type
     }
@@ -5681,6 +9137,8 @@ extension LambdaClientTypes {
 public struct InvokeInput: Swift.Sendable {
     /// Up to 3,583 bytes of base64-encoded data about the invoking client to pass to the function in the context object. Lambda passes the ClientContext object to your function for synchronous invocations only.
     public var clientContext: Swift.String?
+    /// A unique name for the durable execution. If you invoke a durable function using a name that already exists with the same payload, Lambda returns the existing execution instead of creating a duplicate. If the payload differs, Lambda returns a DurableExecutionAlreadyStartedException error. If not specified, Lambda generates a unique identifier automatically. For more information, see [Execution names](https://docs.aws.amazon.com/lambda/latest/dg/durable-execution-idempotency.html#durable-idempotency-execution-names).
+    public var durableExecutionName: Swift.String?
     /// The name or ARN of the Lambda function, version, or alias. Name formats
     ///
     /// * Function name – my-function (name-only), my-function:v1 (with alias).
@@ -5703,35 +9161,42 @@ public struct InvokeInput: Swift.Sendable {
     public var invocationType: LambdaClientTypes.InvocationType?
     /// Set to Tail to include the execution log in the response. Applies to synchronously invoked functions only.
     public var logType: LambdaClientTypes.LogType?
-    /// The JSON that you want to provide to your Lambda function as input. You can enter the JSON directly. For example, --payload '{ "key": "value" }'. You can also specify a file path. For example, --payload file://payload.json.
+    /// The JSON that you want to provide to your Lambda function as input. The maximum payload size is 6 MB for synchronous invocations and 1 MB for asynchronous invocations. You can enter the JSON directly. For example, --payload '{ "key": "value" }'. You can also specify a file path. For example, --payload file://payload.json.
     public var payload: Foundation.Data?
     /// Specify a version or alias to invoke a published version of the function.
     public var qualifier: Swift.String?
+    /// The identifier of the tenant in a multi-tenant Lambda function.
+    public var tenantId: Swift.String?
 
     public init(
         clientContext: Swift.String? = nil,
+        durableExecutionName: Swift.String? = nil,
         functionName: Swift.String? = nil,
         invocationType: LambdaClientTypes.InvocationType? = nil,
         logType: LambdaClientTypes.LogType? = nil,
         payload: Foundation.Data? = nil,
-        qualifier: Swift.String? = nil
-    )
-    {
+        qualifier: Swift.String? = nil,
+        tenantId: Swift.String? = nil
+    ) {
         self.clientContext = clientContext
+        self.durableExecutionName = durableExecutionName
         self.functionName = functionName
         self.invocationType = invocationType
         self.logType = logType
         self.payload = payload
         self.qualifier = qualifier
+        self.tenantId = tenantId
     }
 }
 
 extension InvokeInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "InvokeInput(clientContext: \(Swift.String(describing: clientContext)), functionName: \(Swift.String(describing: functionName)), invocationType: \(Swift.String(describing: invocationType)), logType: \(Swift.String(describing: logType)), qualifier: \(Swift.String(describing: qualifier)), payload: \"CONTENT_REDACTED\")"}
+        "InvokeInput(clientContext: \(Swift.String(describing: clientContext)), durableExecutionName: \(Swift.String(describing: durableExecutionName)), functionName: \(Swift.String(describing: functionName)), invocationType: \(Swift.String(describing: invocationType)), logType: \(Swift.String(describing: logType)), qualifier: \(Swift.String(describing: qualifier)), tenantId: \(Swift.String(describing: tenantId)), payload: \"CONTENT_REDACTED\")"}
 }
 
 public struct InvokeOutput: Swift.Sendable {
+    /// The ARN of the durable execution that was started. This is returned when invoking a durable function and provides a unique identifier for tracking the execution.
+    public var durableExecutionArn: Swift.String?
     /// The version of the function that executed. When you invoke a function with an alias, this indicates which version the alias resolved to.
     public var executedVersion: Swift.String?
     /// If present, indicates that an error occurred during function execution. Details about the error are included in the response payload.
@@ -5744,13 +9209,14 @@ public struct InvokeOutput: Swift.Sendable {
     public var statusCode: Swift.Int
 
     public init(
+        durableExecutionArn: Swift.String? = nil,
         executedVersion: Swift.String? = nil,
         functionError: Swift.String? = nil,
         logResult: Swift.String? = nil,
         payload: Foundation.Data? = nil,
         statusCode: Swift.Int = 0
-    )
-    {
+    ) {
+        self.durableExecutionArn = durableExecutionArn
         self.executedVersion = executedVersion
         self.functionError = functionError
         self.logResult = logResult
@@ -5761,7 +9227,7 @@ public struct InvokeOutput: Swift.Sendable {
 
 extension InvokeOutput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "InvokeOutput(executedVersion: \(Swift.String(describing: executedVersion)), functionError: \(Swift.String(describing: functionError)), logResult: \(Swift.String(describing: logResult)), statusCode: \(Swift.String(describing: statusCode)), payload: \"CONTENT_REDACTED\")"}
+        "InvokeOutput(durableExecutionArn: \(Swift.String(describing: durableExecutionArn)), executedVersion: \(Swift.String(describing: executedVersion)), functionError: \(Swift.String(describing: functionError)), logResult: \(Swift.String(describing: logResult)), statusCode: \(Swift.String(describing: statusCode)), payload: \"CONTENT_REDACTED\")"}
 }
 
 @available(*, deprecated)
@@ -5785,8 +9251,7 @@ public struct InvokeAsyncInput: Swift.Sendable {
     public init(
         functionName: Swift.String? = nil,
         invokeArgs: Smithy.ByteStream? = nil
-    )
-    {
+    ) {
         self.functionName = functionName
         self.invokeArgs = invokeArgs
     }
@@ -5800,8 +9265,7 @@ public struct InvokeAsyncOutput: Swift.Sendable {
 
     public init(
         status: Swift.Int = 0
-    )
-    {
+    ) {
         self.status = status
     }
 }
@@ -5862,6 +9326,8 @@ public struct InvokeWithResponseStreamInput: Swift.Sendable {
     public var payload: Foundation.Data?
     /// The alias name.
     public var qualifier: Swift.String?
+    /// The identifier of the tenant in a multi-tenant Lambda function.
+    public var tenantId: Swift.String?
 
     public init(
         clientContext: Swift.String? = nil,
@@ -5869,21 +9335,22 @@ public struct InvokeWithResponseStreamInput: Swift.Sendable {
         invocationType: LambdaClientTypes.ResponseStreamingInvocationType? = nil,
         logType: LambdaClientTypes.LogType? = nil,
         payload: Foundation.Data? = nil,
-        qualifier: Swift.String? = nil
-    )
-    {
+        qualifier: Swift.String? = nil,
+        tenantId: Swift.String? = nil
+    ) {
         self.clientContext = clientContext
         self.functionName = functionName
         self.invocationType = invocationType
         self.logType = logType
         self.payload = payload
         self.qualifier = qualifier
+        self.tenantId = tenantId
     }
 }
 
 extension InvokeWithResponseStreamInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "InvokeWithResponseStreamInput(clientContext: \(Swift.String(describing: clientContext)), functionName: \(Swift.String(describing: functionName)), invocationType: \(Swift.String(describing: invocationType)), logType: \(Swift.String(describing: logType)), qualifier: \(Swift.String(describing: qualifier)), payload: \"CONTENT_REDACTED\")"}
+        "InvokeWithResponseStreamInput(clientContext: \(Swift.String(describing: clientContext)), functionName: \(Swift.String(describing: functionName)), invocationType: \(Swift.String(describing: invocationType)), logType: \(Swift.String(describing: logType)), qualifier: \(Swift.String(describing: qualifier)), tenantId: \(Swift.String(describing: tenantId)), payload: \"CONTENT_REDACTED\")"}
 }
 
 extension LambdaClientTypes {
@@ -5901,8 +9368,7 @@ extension LambdaClientTypes {
             errorCode: Swift.String? = nil,
             errorDetails: Swift.String? = nil,
             logResult: Swift.String? = nil
-        )
-        {
+        ) {
             self.errorCode = errorCode
             self.errorDetails = errorDetails
             self.logResult = logResult
@@ -5919,8 +9385,7 @@ extension LambdaClientTypes {
 
         public init(
             payload: Foundation.Data? = nil
-        )
-        {
+        ) {
             self.payload = payload
         }
     }
@@ -5958,8 +9423,7 @@ public struct InvokeWithResponseStreamOutput: Swift.Sendable {
         executedVersion: Swift.String? = nil,
         responseStreamContentType: Swift.String? = nil,
         statusCode: Swift.Int = 0
-    )
-    {
+    ) {
         self.eventStream = eventStream
         self.executedVersion = executedVersion
         self.responseStreamContentType = responseStreamContentType
@@ -5967,364 +9431,106 @@ public struct InvokeWithResponseStreamOutput: Swift.Sendable {
     }
 }
 
-public struct ListAliasesInput: Swift.Sendable {
-    /// The name or ARN of the Lambda function. Name formats
-    ///
-    /// * Function name - MyFunction.
-    ///
-    /// * Function ARN - arn:aws:lambda:us-west-2:123456789012:function:MyFunction.
-    ///
-    /// * Partial ARN - 123456789012:function:MyFunction.
-    ///
-    ///
-    /// The length constraint applies only to the full ARN. If you specify only the function name, it is limited to 64 characters in length.
+public struct ListDurableExecutionsByFunctionInput: Swift.Sendable {
+    /// Filter executions by name. Only executions with names that matches this string are returned.
+    public var durableExecutionName: Swift.String?
+    /// The name or ARN of the Lambda function. You can specify a function name, a partial ARN, or a full ARN.
     /// This member is required.
     public var functionName: Swift.String?
-    /// Specify a function version to only list aliases that invoke that version.
-    public var functionVersion: Swift.String?
-    /// Specify the pagination token that's returned by a previous request to retrieve the next page of results.
+    /// Pagination token from a previous request to continue retrieving results.
     public var marker: Swift.String?
-    /// Limit the number of aliases returned.
+    /// Maximum number of executions to return (1-1000). Default is 100.
     public var maxItems: Swift.Int?
+    /// The function version to filter executions by. If you don't specify a qualifier, this operation returns executions across all versions of the Lambda function.
+    public var qualifier: Swift.String?
+    /// Set to true to return results in chronological order (oldest first). Default is false.
+    public var reverseOrder: Swift.Bool?
+    /// Filter executions that started after this timestamp (ISO 8601 format).
+    public var startedAfter: Foundation.Date?
+    /// Filter executions that started before this timestamp (ISO 8601 format).
+    public var startedBefore: Foundation.Date?
+    /// Filter executions by status. Valid values: RUNNING, SUCCEEDED, FAILED, TIMED_OUT, STOPPED.
+    public var statuses: [LambdaClientTypes.ExecutionStatus]?
 
     public init(
-        functionName: Swift.String? = nil,
-        functionVersion: Swift.String? = nil,
-        marker: Swift.String? = nil,
-        maxItems: Swift.Int? = nil
-    )
-    {
-        self.functionName = functionName
-        self.functionVersion = functionVersion
-        self.marker = marker
-        self.maxItems = maxItems
-    }
-}
-
-public struct ListAliasesOutput: Swift.Sendable {
-    /// A list of aliases.
-    public var aliases: [LambdaClientTypes.AliasConfiguration]?
-    /// The pagination token that's included if more results are available.
-    public var nextMarker: Swift.String?
-
-    public init(
-        aliases: [LambdaClientTypes.AliasConfiguration]? = nil,
-        nextMarker: Swift.String? = nil
-    )
-    {
-        self.aliases = aliases
-        self.nextMarker = nextMarker
-    }
-}
-
-public struct ListCodeSigningConfigsInput: Swift.Sendable {
-    /// Specify the pagination token that's returned by a previous request to retrieve the next page of results.
-    public var marker: Swift.String?
-    /// Maximum number of items to return.
-    public var maxItems: Swift.Int?
-
-    public init(
-        marker: Swift.String? = nil,
-        maxItems: Swift.Int? = nil
-    )
-    {
-        self.marker = marker
-        self.maxItems = maxItems
-    }
-}
-
-public struct ListCodeSigningConfigsOutput: Swift.Sendable {
-    /// The code signing configurations
-    public var codeSigningConfigs: [LambdaClientTypes.CodeSigningConfig]?
-    /// The pagination token that's included if more results are available.
-    public var nextMarker: Swift.String?
-
-    public init(
-        codeSigningConfigs: [LambdaClientTypes.CodeSigningConfig]? = nil,
-        nextMarker: Swift.String? = nil
-    )
-    {
-        self.codeSigningConfigs = codeSigningConfigs
-        self.nextMarker = nextMarker
-    }
-}
-
-public struct ListEventSourceMappingsInput: Swift.Sendable {
-    /// The Amazon Resource Name (ARN) of the event source.
-    ///
-    /// * Amazon Kinesis – The ARN of the data stream or a stream consumer.
-    ///
-    /// * Amazon DynamoDB Streams – The ARN of the stream.
-    ///
-    /// * Amazon Simple Queue Service – The ARN of the queue.
-    ///
-    /// * Amazon Managed Streaming for Apache Kafka – The ARN of the cluster or the ARN of the VPC connection (for [cross-account event source mappings](https://docs.aws.amazon.com/lambda/latest/dg/with-msk.html#msk-multi-vpc)).
-    ///
-    /// * Amazon MQ – The ARN of the broker.
-    ///
-    /// * Amazon DocumentDB – The ARN of the DocumentDB change stream.
-    public var eventSourceArn: Swift.String?
-    /// The name or ARN of the Lambda function. Name formats
-    ///
-    /// * Function name – MyFunction.
-    ///
-    /// * Function ARN – arn:aws:lambda:us-west-2:123456789012:function:MyFunction.
-    ///
-    /// * Version or Alias ARN – arn:aws:lambda:us-west-2:123456789012:function:MyFunction:PROD.
-    ///
-    /// * Partial ARN – 123456789012:function:MyFunction.
-    ///
-    ///
-    /// The length constraint applies only to the full ARN. If you specify only the function name, it's limited to 64 characters in length.
-    public var functionName: Swift.String?
-    /// A pagination token returned by a previous call.
-    public var marker: Swift.String?
-    /// The maximum number of event source mappings to return. Note that ListEventSourceMappings returns a maximum of 100 items in each response, even if you set the number higher.
-    public var maxItems: Swift.Int?
-
-    public init(
-        eventSourceArn: Swift.String? = nil,
+        durableExecutionName: Swift.String? = nil,
         functionName: Swift.String? = nil,
         marker: Swift.String? = nil,
-        maxItems: Swift.Int? = nil
-    )
-    {
-        self.eventSourceArn = eventSourceArn
+        maxItems: Swift.Int? = 0,
+        qualifier: Swift.String? = nil,
+        reverseOrder: Swift.Bool? = nil,
+        startedAfter: Foundation.Date? = nil,
+        startedBefore: Foundation.Date? = nil,
+        statuses: [LambdaClientTypes.ExecutionStatus]? = nil
+    ) {
+        self.durableExecutionName = durableExecutionName
         self.functionName = functionName
         self.marker = marker
         self.maxItems = maxItems
+        self.qualifier = qualifier
+        self.reverseOrder = reverseOrder
+        self.startedAfter = startedAfter
+        self.startedBefore = startedBefore
+        self.statuses = statuses
     }
 }
 
 extension LambdaClientTypes {
 
-    /// A mapping between an Amazon Web Services resource and a Lambda function. For details, see [CreateEventSourceMapping].
-    public struct EventSourceMappingConfiguration: Swift.Sendable {
-        /// Specific configuration settings for an Amazon Managed Streaming for Apache Kafka (Amazon MSK) event source.
-        public var amazonManagedKafkaEventSourceConfig: LambdaClientTypes.AmazonManagedKafkaEventSourceConfig?
-        /// The maximum number of records in each batch that Lambda pulls from your stream or queue and sends to your function. Lambda passes all of the records in the batch to the function in a single call, up to the payload limit for synchronous invocation (6 MB). Default value: Varies by service. For Amazon SQS, the default is 10. For all other services, the default is 100. Related setting: When you set BatchSize to a value greater than 10, you must set MaximumBatchingWindowInSeconds to at least 1.
-        public var batchSize: Swift.Int?
-        /// (Kinesis and DynamoDB Streams only) If the function returns an error, split the batch in two and retry. The default value is false.
-        public var bisectBatchOnFunctionError: Swift.Bool?
-        /// (Kinesis, DynamoDB Streams, Amazon MSK, and self-managed Apache Kafka event sources only) A configuration object that specifies the destination of an event after Lambda processes it.
-        public var destinationConfig: LambdaClientTypes.DestinationConfig?
-        /// Specific configuration settings for a DocumentDB event source.
-        public var documentDBEventSourceConfig: LambdaClientTypes.DocumentDBEventSourceConfig?
-        /// The Amazon Resource Name (ARN) of the event source.
-        public var eventSourceArn: Swift.String?
-        /// The Amazon Resource Name (ARN) of the event source mapping.
-        public var eventSourceMappingArn: Swift.String?
-        /// An object that defines the filter criteria that determine whether Lambda should process an event. For more information, see [Lambda event filtering](https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventfiltering.html). If filter criteria is encrypted, this field shows up as null in the response of ListEventSourceMapping API calls. You can view this field in plaintext in the response of GetEventSourceMapping and DeleteEventSourceMapping calls if you have kms:Decrypt permissions for the correct KMS key.
-        public var filterCriteria: LambdaClientTypes.FilterCriteria?
-        /// An object that contains details about an error related to filter criteria encryption.
-        public var filterCriteriaError: LambdaClientTypes.FilterCriteriaError?
-        /// The ARN of the Lambda function.
+    /// Information about a [durable execution](https://docs.aws.amazon.com/lambda/latest/dg/durable-functions.html).
+    public struct Execution: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the durable execution, if this execution is a durable execution.
+        /// This member is required.
+        public var durableExecutionArn: Swift.String?
+        /// The unique name of the durable execution, if one was provided when the execution was started.
+        /// This member is required.
+        public var durableExecutionName: Swift.String?
+        /// The date and time when the durable execution ended, in [ISO-8601 format](https://www.w3.org/TR/NOTE-datetime) (YYYY-MM-DDThh:mm:ss.sTZD).
+        public var endTimestamp: Foundation.Date?
+        /// The Amazon Resource Name (ARN) of the Lambda function.
+        /// This member is required.
         public var functionArn: Swift.String?
-        /// (Kinesis, DynamoDB Streams, and Amazon SQS) A list of current response type enums applied to the event source mapping.
-        public var functionResponseTypes: [LambdaClientTypes.FunctionResponseType]?
-        /// The ARN of the Key Management Service (KMS) customer managed key that Lambda uses to encrypt your function's [filter criteria](https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventfiltering.html#filtering-basics).
+        /// The ARN of the Key Management Service (KMS) customer managed key that is used to encrypt your durable execution's payload data, including input, output, and error payloads.
         public var kmsKeyArn: Swift.String?
-        /// The date that the event source mapping was last updated or that its state changed.
-        public var lastModified: Foundation.Date?
-        /// The result of the last Lambda invocation of your function.
-        public var lastProcessingResult: Swift.String?
-        /// The maximum amount of time, in seconds, that Lambda spends gathering records before invoking the function. You can configure MaximumBatchingWindowInSeconds to any value from 0 seconds to 300 seconds in increments of seconds. For streams and Amazon SQS event sources, the default batching window is 0 seconds. For Amazon MSK, Self-managed Apache Kafka, Amazon MQ, and DocumentDB event sources, the default batching window is 500 ms. Note that because you can only change MaximumBatchingWindowInSeconds in increments of seconds, you cannot revert back to the 500 ms default batching window after you have changed it. To restore the default batching window, you must create a new event source mapping. Related setting: For streams and Amazon SQS event sources, when you set BatchSize to a value greater than 10, you must set MaximumBatchingWindowInSeconds to at least 1.
-        public var maximumBatchingWindowInSeconds: Swift.Int?
-        /// (Kinesis and DynamoDB Streams only) Discard records older than the specified age. The default value is -1, which sets the maximum age to infinite. When the value is set to infinite, Lambda never discards old records. The minimum valid value for maximum record age is 60s. Although values less than 60 and greater than -1 fall within the parameter's absolute range, they are not allowed
-        public var maximumRecordAgeInSeconds: Swift.Int?
-        /// (Kinesis and DynamoDB Streams only) Discard records after the specified number of retries. The default value is -1, which sets the maximum number of retries to infinite. When MaximumRetryAttempts is infinite, Lambda retries failed records until the record expires in the event source.
-        public var maximumRetryAttempts: Swift.Int?
-        /// (Kinesis and DynamoDB Streams only) The number of batches to process concurrently from each shard. The default value is 1.
-        public var parallelizationFactor: Swift.Int?
-        /// (Amazon MQ) The name of the Amazon MQ broker destination queue to consume.
-        public var queues: [Swift.String]?
-        /// (Amazon SQS only) The scaling configuration for the event source. For more information, see [Configuring maximum concurrency for Amazon SQS event sources](https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html#events-sqs-max-concurrency).
-        public var scalingConfig: LambdaClientTypes.ScalingConfig?
-        /// The self-managed Apache Kafka cluster for your event source.
-        public var selfManagedEventSource: LambdaClientTypes.SelfManagedEventSource?
-        /// Specific configuration settings for a self-managed Apache Kafka event source.
-        public var selfManagedKafkaEventSourceConfig: LambdaClientTypes.SelfManagedKafkaEventSourceConfig?
-        /// An array of the authentication protocol, VPC components, or virtual host to secure and define your event source.
-        public var sourceAccessConfigurations: [LambdaClientTypes.SourceAccessConfiguration]?
-        /// The position in a stream from which to start reading. Required for Amazon Kinesis and Amazon DynamoDB Stream event sources. AT_TIMESTAMP is supported only for Amazon Kinesis streams, Amazon DocumentDB, Amazon MSK, and self-managed Apache Kafka.
-        public var startingPosition: LambdaClientTypes.EventSourcePosition?
-        /// With StartingPosition set to AT_TIMESTAMP, the time from which to start reading. StartingPositionTimestamp cannot be in the future.
-        public var startingPositionTimestamp: Foundation.Date?
-        /// The state of the event source mapping. It can be one of the following: Creating, Enabling, Enabled, Disabling, Disabled, Updating, or Deleting.
-        public var state: Swift.String?
-        /// Indicates whether a user or Lambda made the last change to the event source mapping.
-        public var stateTransitionReason: Swift.String?
-        /// The name of the Kafka topic.
-        public var topics: [Swift.String]?
-        /// (Kinesis and DynamoDB Streams only) The duration in seconds of a processing window for DynamoDB and Kinesis Streams event sources. A value of 0 seconds indicates no tumbling window.
-        public var tumblingWindowInSeconds: Swift.Int?
-        /// The identifier of the event source mapping.
-        public var uuid: Swift.String?
+        /// The date and time when the durable execution started, in [ISO-8601 format](https://www.w3.org/TR/NOTE-datetime) (YYYY-MM-DDThh:mm:ss.sTZD).
+        /// This member is required.
+        public var startTimestamp: Foundation.Date?
+        /// The current status of the durable execution.
+        /// This member is required.
+        public var status: LambdaClientTypes.ExecutionStatus?
 
         public init(
-            amazonManagedKafkaEventSourceConfig: LambdaClientTypes.AmazonManagedKafkaEventSourceConfig? = nil,
-            batchSize: Swift.Int? = nil,
-            bisectBatchOnFunctionError: Swift.Bool? = nil,
-            destinationConfig: LambdaClientTypes.DestinationConfig? = nil,
-            documentDBEventSourceConfig: LambdaClientTypes.DocumentDBEventSourceConfig? = nil,
-            eventSourceArn: Swift.String? = nil,
-            eventSourceMappingArn: Swift.String? = nil,
-            filterCriteria: LambdaClientTypes.FilterCriteria? = nil,
-            filterCriteriaError: LambdaClientTypes.FilterCriteriaError? = nil,
+            durableExecutionArn: Swift.String? = nil,
+            durableExecutionName: Swift.String? = nil,
+            endTimestamp: Foundation.Date? = nil,
             functionArn: Swift.String? = nil,
-            functionResponseTypes: [LambdaClientTypes.FunctionResponseType]? = nil,
             kmsKeyArn: Swift.String? = nil,
-            lastModified: Foundation.Date? = nil,
-            lastProcessingResult: Swift.String? = nil,
-            maximumBatchingWindowInSeconds: Swift.Int? = nil,
-            maximumRecordAgeInSeconds: Swift.Int? = nil,
-            maximumRetryAttempts: Swift.Int? = nil,
-            parallelizationFactor: Swift.Int? = nil,
-            queues: [Swift.String]? = nil,
-            scalingConfig: LambdaClientTypes.ScalingConfig? = nil,
-            selfManagedEventSource: LambdaClientTypes.SelfManagedEventSource? = nil,
-            selfManagedKafkaEventSourceConfig: LambdaClientTypes.SelfManagedKafkaEventSourceConfig? = nil,
-            sourceAccessConfigurations: [LambdaClientTypes.SourceAccessConfiguration]? = nil,
-            startingPosition: LambdaClientTypes.EventSourcePosition? = nil,
-            startingPositionTimestamp: Foundation.Date? = nil,
-            state: Swift.String? = nil,
-            stateTransitionReason: Swift.String? = nil,
-            topics: [Swift.String]? = nil,
-            tumblingWindowInSeconds: Swift.Int? = nil,
-            uuid: Swift.String? = nil
-        )
-        {
-            self.amazonManagedKafkaEventSourceConfig = amazonManagedKafkaEventSourceConfig
-            self.batchSize = batchSize
-            self.bisectBatchOnFunctionError = bisectBatchOnFunctionError
-            self.destinationConfig = destinationConfig
-            self.documentDBEventSourceConfig = documentDBEventSourceConfig
-            self.eventSourceArn = eventSourceArn
-            self.eventSourceMappingArn = eventSourceMappingArn
-            self.filterCriteria = filterCriteria
-            self.filterCriteriaError = filterCriteriaError
+            startTimestamp: Foundation.Date? = nil,
+            status: LambdaClientTypes.ExecutionStatus? = nil
+        ) {
+            self.durableExecutionArn = durableExecutionArn
+            self.durableExecutionName = durableExecutionName
+            self.endTimestamp = endTimestamp
             self.functionArn = functionArn
-            self.functionResponseTypes = functionResponseTypes
             self.kmsKeyArn = kmsKeyArn
-            self.lastModified = lastModified
-            self.lastProcessingResult = lastProcessingResult
-            self.maximumBatchingWindowInSeconds = maximumBatchingWindowInSeconds
-            self.maximumRecordAgeInSeconds = maximumRecordAgeInSeconds
-            self.maximumRetryAttempts = maximumRetryAttempts
-            self.parallelizationFactor = parallelizationFactor
-            self.queues = queues
-            self.scalingConfig = scalingConfig
-            self.selfManagedEventSource = selfManagedEventSource
-            self.selfManagedKafkaEventSourceConfig = selfManagedKafkaEventSourceConfig
-            self.sourceAccessConfigurations = sourceAccessConfigurations
-            self.startingPosition = startingPosition
-            self.startingPositionTimestamp = startingPositionTimestamp
-            self.state = state
-            self.stateTransitionReason = stateTransitionReason
-            self.topics = topics
-            self.tumblingWindowInSeconds = tumblingWindowInSeconds
-            self.uuid = uuid
+            self.startTimestamp = startTimestamp
+            self.status = status
         }
     }
 }
 
-public struct ListEventSourceMappingsOutput: Swift.Sendable {
-    /// A list of event source mappings.
-    public var eventSourceMappings: [LambdaClientTypes.EventSourceMappingConfiguration]?
-    /// A pagination token that's returned when the response doesn't contain all event source mappings.
+/// The response from the ListDurableExecutionsByFunction operation, containing a list of durable executions and pagination information.
+public struct ListDurableExecutionsByFunctionOutput: Swift.Sendable {
+    /// List of durable execution summaries matching the filter criteria.
+    public var durableExecutions: [LambdaClientTypes.Execution]?
+    /// Pagination token for retrieving additional results. Present only if there are more results available.
     public var nextMarker: Swift.String?
 
     public init(
-        eventSourceMappings: [LambdaClientTypes.EventSourceMappingConfiguration]? = nil,
+        durableExecutions: [LambdaClientTypes.Execution]? = nil,
         nextMarker: Swift.String? = nil
-    )
-    {
-        self.eventSourceMappings = eventSourceMappings
-        self.nextMarker = nextMarker
-    }
-}
-
-public struct ListFunctionEventInvokeConfigsInput: Swift.Sendable {
-    /// The name or ARN of the Lambda function. Name formats
-    ///
-    /// * Function name - my-function.
-    ///
-    /// * Function ARN - arn:aws:lambda:us-west-2:123456789012:function:my-function.
-    ///
-    /// * Partial ARN - 123456789012:function:my-function.
-    ///
-    ///
-    /// The length constraint applies only to the full ARN. If you specify only the function name, it is limited to 64 characters in length.
-    /// This member is required.
-    public var functionName: Swift.String?
-    /// Specify the pagination token that's returned by a previous request to retrieve the next page of results.
-    public var marker: Swift.String?
-    /// The maximum number of configurations to return.
-    public var maxItems: Swift.Int?
-
-    public init(
-        functionName: Swift.String? = nil,
-        marker: Swift.String? = nil,
-        maxItems: Swift.Int? = nil
-    )
-    {
-        self.functionName = functionName
-        self.marker = marker
-        self.maxItems = maxItems
-    }
-}
-
-extension LambdaClientTypes {
-
-    public struct FunctionEventInvokeConfig: Swift.Sendable {
-        /// A destination for events after they have been sent to a function for processing. Destinations
-        ///
-        /// * Function - The Amazon Resource Name (ARN) of a Lambda function.
-        ///
-        /// * Queue - The ARN of a standard SQS queue.
-        ///
-        /// * Topic - The ARN of a standard SNS topic.
-        ///
-        /// * Event Bus - The ARN of an Amazon EventBridge event bus.
-        public var destinationConfig: LambdaClientTypes.DestinationConfig?
-        /// The Amazon Resource Name (ARN) of the function.
-        public var functionArn: Swift.String?
-        /// The date and time that the configuration was last updated.
-        public var lastModified: Foundation.Date?
-        /// The maximum age of a request that Lambda sends to a function for processing.
-        public var maximumEventAgeInSeconds: Swift.Int?
-        /// The maximum number of times to retry when the function returns an error.
-        public var maximumRetryAttempts: Swift.Int?
-
-        public init(
-            destinationConfig: LambdaClientTypes.DestinationConfig? = nil,
-            functionArn: Swift.String? = nil,
-            lastModified: Foundation.Date? = nil,
-            maximumEventAgeInSeconds: Swift.Int? = nil,
-            maximumRetryAttempts: Swift.Int? = nil
-        )
-        {
-            self.destinationConfig = destinationConfig
-            self.functionArn = functionArn
-            self.lastModified = lastModified
-            self.maximumEventAgeInSeconds = maximumEventAgeInSeconds
-            self.maximumRetryAttempts = maximumRetryAttempts
-        }
-    }
-}
-
-public struct ListFunctionEventInvokeConfigsOutput: Swift.Sendable {
-    /// A list of configurations.
-    public var functionEventInvokeConfigs: [LambdaClientTypes.FunctionEventInvokeConfig]?
-    /// The pagination token that's included if more results are available.
-    public var nextMarker: Swift.String?
-
-    public init(
-        functionEventInvokeConfigs: [LambdaClientTypes.FunctionEventInvokeConfig]? = nil,
-        nextMarker: Swift.String? = nil
-    )
-    {
-        self.functionEventInvokeConfigs = functionEventInvokeConfigs
+    ) {
+        self.durableExecutions = durableExecutions
         self.nextMarker = nextMarker
     }
 }
@@ -6370,8 +9576,7 @@ public struct ListFunctionsInput: Swift.Sendable {
         marker: Swift.String? = nil,
         masterRegion: Swift.String? = nil,
         maxItems: Swift.Int? = nil
-    )
-    {
+    ) {
         self.functionVersion = functionVersion
         self.marker = marker
         self.masterRegion = masterRegion
@@ -6389,46 +9594,8 @@ public struct ListFunctionsOutput: Swift.Sendable {
     public init(
         functions: [LambdaClientTypes.FunctionConfiguration]? = nil,
         nextMarker: Swift.String? = nil
-    )
-    {
+    ) {
         self.functions = functions
-        self.nextMarker = nextMarker
-    }
-}
-
-public struct ListFunctionsByCodeSigningConfigInput: Swift.Sendable {
-    /// The The Amazon Resource Name (ARN) of the code signing configuration.
-    /// This member is required.
-    public var codeSigningConfigArn: Swift.String?
-    /// Specify the pagination token that's returned by a previous request to retrieve the next page of results.
-    public var marker: Swift.String?
-    /// Maximum number of items to return.
-    public var maxItems: Swift.Int?
-
-    public init(
-        codeSigningConfigArn: Swift.String? = nil,
-        marker: Swift.String? = nil,
-        maxItems: Swift.Int? = nil
-    )
-    {
-        self.codeSigningConfigArn = codeSigningConfigArn
-        self.marker = marker
-        self.maxItems = maxItems
-    }
-}
-
-public struct ListFunctionsByCodeSigningConfigOutput: Swift.Sendable {
-    /// The function ARNs.
-    public var functionArns: [Swift.String]?
-    /// The pagination token that's included if more results are available.
-    public var nextMarker: Swift.String?
-
-    public init(
-        functionArns: [Swift.String]? = nil,
-        nextMarker: Swift.String? = nil
-    )
-    {
-        self.functionArns = functionArns
         self.nextMarker = nextMarker
     }
 }
@@ -6455,8 +9622,7 @@ public struct ListFunctionUrlConfigsInput: Swift.Sendable {
         functionName: Swift.String? = nil,
         marker: Swift.String? = nil,
         maxItems: Swift.Int? = nil
-    )
-    {
+    ) {
         self.functionName = functionName
         self.marker = marker
         self.maxItems = maxItems
@@ -6485,7 +9651,7 @@ extension LambdaClientTypes {
         ///
         /// * BUFFERED – This is the default option. Lambda invokes your function using the Invoke API operation. Invocation results are available when the payload is complete. The maximum payload size is 6 MB.
         ///
-        /// * RESPONSE_STREAM – Your function streams payload results as they become available. Lambda invokes your function using the InvokeWithResponseStream API operation. The maximum response payload size is 20 MB, however, you can [request a quota increase](https://docs.aws.amazon.com/servicequotas/latest/userguide/request-quota-increase.html).
+        /// * RESPONSE_STREAM – Your function streams payload results as they become available. Lambda invokes your function using the InvokeWithResponseStream API operation. The maximum response payload size is 200 MB.
         public var invokeMode: LambdaClientTypes.InvokeMode?
         /// When the function URL configuration was last updated, in [ISO-8601 format](https://www.w3.org/TR/NOTE-datetime) (YYYY-MM-DDThh:mm:ss.sTZD).
         /// This member is required.
@@ -6499,8 +9665,7 @@ extension LambdaClientTypes {
             functionUrl: Swift.String? = nil,
             invokeMode: LambdaClientTypes.InvokeMode? = nil,
             lastModifiedTime: Swift.String? = nil
-        )
-        {
+        ) {
             self.authType = authType
             self.cors = cors
             self.creationTime = creationTime
@@ -6522,158 +9687,8 @@ public struct ListFunctionUrlConfigsOutput: Swift.Sendable {
     public init(
         functionUrlConfigs: [LambdaClientTypes.FunctionUrlConfig]? = nil,
         nextMarker: Swift.String? = nil
-    )
-    {
+    ) {
         self.functionUrlConfigs = functionUrlConfigs
-        self.nextMarker = nextMarker
-    }
-}
-
-public struct ListLayersInput: Swift.Sendable {
-    /// The compatible [instruction set architecture](https://docs.aws.amazon.com/lambda/latest/dg/foundation-arch.html).
-    public var compatibleArchitecture: LambdaClientTypes.Architecture?
-    /// A runtime identifier. The following list includes deprecated runtimes. For more information, see [Runtime use after deprecation](https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtime-deprecation-levels). For a list of all currently supported runtimes, see [Supported runtimes](https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtimes-supported).
-    public var compatibleRuntime: LambdaClientTypes.Runtime?
-    /// A pagination token returned by a previous call.
-    public var marker: Swift.String?
-    /// The maximum number of layers to return.
-    public var maxItems: Swift.Int?
-
-    public init(
-        compatibleArchitecture: LambdaClientTypes.Architecture? = nil,
-        compatibleRuntime: LambdaClientTypes.Runtime? = nil,
-        marker: Swift.String? = nil,
-        maxItems: Swift.Int? = nil
-    )
-    {
-        self.compatibleArchitecture = compatibleArchitecture
-        self.compatibleRuntime = compatibleRuntime
-        self.marker = marker
-        self.maxItems = maxItems
-    }
-}
-
-extension LambdaClientTypes {
-
-    /// Details about a version of an [Lambda layer](https://docs.aws.amazon.com/lambda/latest/dg/configuration-layers.html).
-    public struct LayerVersionsListItem: Swift.Sendable {
-        /// A list of compatible [instruction set architectures](https://docs.aws.amazon.com/lambda/latest/dg/foundation-arch.html).
-        public var compatibleArchitectures: [LambdaClientTypes.Architecture]?
-        /// The layer's compatible runtimes. The following list includes deprecated runtimes. For more information, see [Runtime use after deprecation](https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtime-deprecation-levels). For a list of all currently supported runtimes, see [Supported runtimes](https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtimes-supported).
-        public var compatibleRuntimes: [LambdaClientTypes.Runtime]?
-        /// The date that the version was created, in ISO 8601 format. For example, 2018-11-27T15:10:45.123+0000.
-        public var createdDate: Swift.String?
-        /// The description of the version.
-        public var description: Swift.String?
-        /// The ARN of the layer version.
-        public var layerVersionArn: Swift.String?
-        /// The layer's open-source license.
-        public var licenseInfo: Swift.String?
-        /// The version number.
-        public var version: Swift.Int
-
-        public init(
-            compatibleArchitectures: [LambdaClientTypes.Architecture]? = nil,
-            compatibleRuntimes: [LambdaClientTypes.Runtime]? = nil,
-            createdDate: Swift.String? = nil,
-            description: Swift.String? = nil,
-            layerVersionArn: Swift.String? = nil,
-            licenseInfo: Swift.String? = nil,
-            version: Swift.Int = 0
-        )
-        {
-            self.compatibleArchitectures = compatibleArchitectures
-            self.compatibleRuntimes = compatibleRuntimes
-            self.createdDate = createdDate
-            self.description = description
-            self.layerVersionArn = layerVersionArn
-            self.licenseInfo = licenseInfo
-            self.version = version
-        }
-    }
-}
-
-extension LambdaClientTypes {
-
-    /// Details about an [Lambda layer](https://docs.aws.amazon.com/lambda/latest/dg/configuration-layers.html).
-    public struct LayersListItem: Swift.Sendable {
-        /// The newest version of the layer.
-        public var latestMatchingVersion: LambdaClientTypes.LayerVersionsListItem?
-        /// The Amazon Resource Name (ARN) of the function layer.
-        public var layerArn: Swift.String?
-        /// The name of the layer.
-        public var layerName: Swift.String?
-
-        public init(
-            latestMatchingVersion: LambdaClientTypes.LayerVersionsListItem? = nil,
-            layerArn: Swift.String? = nil,
-            layerName: Swift.String? = nil
-        )
-        {
-            self.latestMatchingVersion = latestMatchingVersion
-            self.layerArn = layerArn
-            self.layerName = layerName
-        }
-    }
-}
-
-public struct ListLayersOutput: Swift.Sendable {
-    /// A list of function layers.
-    public var layers: [LambdaClientTypes.LayersListItem]?
-    /// A pagination token returned when the response doesn't contain all layers.
-    public var nextMarker: Swift.String?
-
-    public init(
-        layers: [LambdaClientTypes.LayersListItem]? = nil,
-        nextMarker: Swift.String? = nil
-    )
-    {
-        self.layers = layers
-        self.nextMarker = nextMarker
-    }
-}
-
-public struct ListLayerVersionsInput: Swift.Sendable {
-    /// The compatible [instruction set architecture](https://docs.aws.amazon.com/lambda/latest/dg/foundation-arch.html).
-    public var compatibleArchitecture: LambdaClientTypes.Architecture?
-    /// A runtime identifier. The following list includes deprecated runtimes. For more information, see [Runtime use after deprecation](https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtime-deprecation-levels). For a list of all currently supported runtimes, see [Supported runtimes](https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtimes-supported).
-    public var compatibleRuntime: LambdaClientTypes.Runtime?
-    /// The name or Amazon Resource Name (ARN) of the layer.
-    /// This member is required.
-    public var layerName: Swift.String?
-    /// A pagination token returned by a previous call.
-    public var marker: Swift.String?
-    /// The maximum number of versions to return.
-    public var maxItems: Swift.Int?
-
-    public init(
-        compatibleArchitecture: LambdaClientTypes.Architecture? = nil,
-        compatibleRuntime: LambdaClientTypes.Runtime? = nil,
-        layerName: Swift.String? = nil,
-        marker: Swift.String? = nil,
-        maxItems: Swift.Int? = nil
-    )
-    {
-        self.compatibleArchitecture = compatibleArchitecture
-        self.compatibleRuntime = compatibleRuntime
-        self.layerName = layerName
-        self.marker = marker
-        self.maxItems = maxItems
-    }
-}
-
-public struct ListLayerVersionsOutput: Swift.Sendable {
-    /// A list of versions.
-    public var layerVersions: [LambdaClientTypes.LayerVersionsListItem]?
-    /// A pagination token returned when the response doesn't contain all versions.
-    public var nextMarker: Swift.String?
-
-    public init(
-        layerVersions: [LambdaClientTypes.LayerVersionsListItem]? = nil,
-        nextMarker: Swift.String? = nil
-    )
-    {
-        self.layerVersions = layerVersions
         self.nextMarker = nextMarker
     }
 }
@@ -6700,11 +9715,42 @@ public struct ListProvisionedConcurrencyConfigsInput: Swift.Sendable {
         functionName: Swift.String? = nil,
         marker: Swift.String? = nil,
         maxItems: Swift.Int? = nil
-    )
-    {
+    ) {
         self.functionName = functionName
         self.marker = marker
         self.maxItems = maxItems
+    }
+}
+
+extension LambdaClientTypes {
+
+    public enum ProvisionedConcurrencyStatusEnum: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case failed
+        case inProgress
+        case ready
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ProvisionedConcurrencyStatusEnum] {
+            return [
+                .failed,
+                .inProgress,
+                .ready
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .failed: return "FAILED"
+            case .inProgress: return "IN_PROGRESS"
+            case .ready: return "READY"
+            case let .sdkUnknown(s): return s
+            }
+        }
     }
 }
 
@@ -6735,8 +9781,7 @@ extension LambdaClientTypes {
             requestedProvisionedConcurrentExecutions: Swift.Int? = nil,
             status: LambdaClientTypes.ProvisionedConcurrencyStatusEnum? = nil,
             statusReason: Swift.String? = nil
-        )
-        {
+        ) {
             self.allocatedProvisionedConcurrentExecutions = allocatedProvisionedConcurrentExecutions
             self.availableProvisionedConcurrentExecutions = availableProvisionedConcurrentExecutions
             self.functionArn = functionArn
@@ -6757,396 +9802,9 @@ public struct ListProvisionedConcurrencyConfigsOutput: Swift.Sendable {
     public init(
         nextMarker: Swift.String? = nil,
         provisionedConcurrencyConfigs: [LambdaClientTypes.ProvisionedConcurrencyConfigListItem]? = nil
-    )
-    {
+    ) {
         self.nextMarker = nextMarker
         self.provisionedConcurrencyConfigs = provisionedConcurrencyConfigs
-    }
-}
-
-public struct ListTagsInput: Swift.Sendable {
-    /// The resource's Amazon Resource Name (ARN). Note: Lambda does not support adding tags to function aliases or versions.
-    /// This member is required.
-    public var resource: Swift.String?
-
-    public init(
-        resource: Swift.String? = nil
-    )
-    {
-        self.resource = resource
-    }
-}
-
-public struct ListTagsOutput: Swift.Sendable {
-    /// The function's tags.
-    public var tags: [Swift.String: Swift.String]?
-
-    public init(
-        tags: [Swift.String: Swift.String]? = nil
-    )
-    {
-        self.tags = tags
-    }
-}
-
-public struct ListVersionsByFunctionInput: Swift.Sendable {
-    /// The name or ARN of the Lambda function. Name formats
-    ///
-    /// * Function name - MyFunction.
-    ///
-    /// * Function ARN - arn:aws:lambda:us-west-2:123456789012:function:MyFunction.
-    ///
-    /// * Partial ARN - 123456789012:function:MyFunction.
-    ///
-    ///
-    /// The length constraint applies only to the full ARN. If you specify only the function name, it is limited to 64 characters in length.
-    /// This member is required.
-    public var functionName: Swift.String?
-    /// Specify the pagination token that's returned by a previous request to retrieve the next page of results.
-    public var marker: Swift.String?
-    /// The maximum number of versions to return. Note that ListVersionsByFunction returns a maximum of 50 items in each response, even if you set the number higher.
-    public var maxItems: Swift.Int?
-
-    public init(
-        functionName: Swift.String? = nil,
-        marker: Swift.String? = nil,
-        maxItems: Swift.Int? = nil
-    )
-    {
-        self.functionName = functionName
-        self.marker = marker
-        self.maxItems = maxItems
-    }
-}
-
-public struct ListVersionsByFunctionOutput: Swift.Sendable {
-    /// The pagination token that's included if more results are available.
-    public var nextMarker: Swift.String?
-    /// A list of Lambda function versions.
-    public var versions: [LambdaClientTypes.FunctionConfiguration]?
-
-    public init(
-        nextMarker: Swift.String? = nil,
-        versions: [LambdaClientTypes.FunctionConfiguration]? = nil
-    )
-    {
-        self.nextMarker = nextMarker
-        self.versions = versions
-    }
-}
-
-extension LambdaClientTypes {
-
-    /// A ZIP archive that contains the contents of an [Lambda layer](https://docs.aws.amazon.com/lambda/latest/dg/configuration-layers.html). You can specify either an Amazon S3 location, or upload a layer archive directly.
-    public struct LayerVersionContentInput: Swift.Sendable {
-        /// The Amazon S3 bucket of the layer archive.
-        public var s3Bucket: Swift.String?
-        /// The Amazon S3 key of the layer archive.
-        public var s3Key: Swift.String?
-        /// For versioned objects, the version of the layer archive object to use.
-        public var s3ObjectVersion: Swift.String?
-        /// The base64-encoded contents of the layer archive. Amazon Web Services SDK and Amazon Web Services CLI clients handle the encoding for you.
-        public var zipFile: Foundation.Data?
-
-        public init(
-            s3Bucket: Swift.String? = nil,
-            s3Key: Swift.String? = nil,
-            s3ObjectVersion: Swift.String? = nil,
-            zipFile: Foundation.Data? = nil
-        )
-        {
-            self.s3Bucket = s3Bucket
-            self.s3Key = s3Key
-            self.s3ObjectVersion = s3ObjectVersion
-            self.zipFile = zipFile
-        }
-    }
-}
-
-extension LambdaClientTypes.LayerVersionContentInput: Swift.CustomDebugStringConvertible {
-    public var debugDescription: Swift.String {
-        "LayerVersionContentInput(s3Bucket: \(Swift.String(describing: s3Bucket)), s3Key: \(Swift.String(describing: s3Key)), s3ObjectVersion: \(Swift.String(describing: s3ObjectVersion)), zipFile: \"CONTENT_REDACTED\")"}
-}
-
-public struct PublishLayerVersionInput: Swift.Sendable {
-    /// A list of compatible [instruction set architectures](https://docs.aws.amazon.com/lambda/latest/dg/foundation-arch.html).
-    public var compatibleArchitectures: [LambdaClientTypes.Architecture]?
-    /// A list of compatible [function runtimes](https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html). Used for filtering with [ListLayers] and [ListLayerVersions]. The following list includes deprecated runtimes. For more information, see [Runtime deprecation policy](https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtime-support-policy).
-    public var compatibleRuntimes: [LambdaClientTypes.Runtime]?
-    /// The function layer archive.
-    /// This member is required.
-    public var content: LambdaClientTypes.LayerVersionContentInput?
-    /// The description of the version.
-    public var description: Swift.String?
-    /// The name or Amazon Resource Name (ARN) of the layer.
-    /// This member is required.
-    public var layerName: Swift.String?
-    /// The layer's software license. It can be any of the following:
-    ///
-    /// * An [SPDX license identifier](https://spdx.org/licenses/). For example, MIT.
-    ///
-    /// * The URL of a license hosted on the internet. For example, https://opensource.org/licenses/MIT.
-    ///
-    /// * The full text of the license.
-    public var licenseInfo: Swift.String?
-
-    public init(
-        compatibleArchitectures: [LambdaClientTypes.Architecture]? = nil,
-        compatibleRuntimes: [LambdaClientTypes.Runtime]? = nil,
-        content: LambdaClientTypes.LayerVersionContentInput? = nil,
-        description: Swift.String? = nil,
-        layerName: Swift.String? = nil,
-        licenseInfo: Swift.String? = nil
-    )
-    {
-        self.compatibleArchitectures = compatibleArchitectures
-        self.compatibleRuntimes = compatibleRuntimes
-        self.content = content
-        self.description = description
-        self.layerName = layerName
-        self.licenseInfo = licenseInfo
-    }
-}
-
-public struct PublishLayerVersionOutput: Swift.Sendable {
-    /// A list of compatible [instruction set architectures](https://docs.aws.amazon.com/lambda/latest/dg/foundation-arch.html).
-    public var compatibleArchitectures: [LambdaClientTypes.Architecture]?
-    /// The layer's compatible runtimes. The following list includes deprecated runtimes. For more information, see [Runtime use after deprecation](https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtime-deprecation-levels). For a list of all currently supported runtimes, see [Supported runtimes](https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtimes-supported).
-    public var compatibleRuntimes: [LambdaClientTypes.Runtime]?
-    /// Details about the layer version.
-    public var content: LambdaClientTypes.LayerVersionContentOutput?
-    /// The date that the layer version was created, in [ISO-8601 format](https://www.w3.org/TR/NOTE-datetime) (YYYY-MM-DDThh:mm:ss.sTZD).
-    public var createdDate: Swift.String?
-    /// The description of the version.
-    public var description: Swift.String?
-    /// The ARN of the layer.
-    public var layerArn: Swift.String?
-    /// The ARN of the layer version.
-    public var layerVersionArn: Swift.String?
-    /// The layer's software license.
-    public var licenseInfo: Swift.String?
-    /// The version number.
-    public var version: Swift.Int
-
-    public init(
-        compatibleArchitectures: [LambdaClientTypes.Architecture]? = nil,
-        compatibleRuntimes: [LambdaClientTypes.Runtime]? = nil,
-        content: LambdaClientTypes.LayerVersionContentOutput? = nil,
-        createdDate: Swift.String? = nil,
-        description: Swift.String? = nil,
-        layerArn: Swift.String? = nil,
-        layerVersionArn: Swift.String? = nil,
-        licenseInfo: Swift.String? = nil,
-        version: Swift.Int = 0
-    )
-    {
-        self.compatibleArchitectures = compatibleArchitectures
-        self.compatibleRuntimes = compatibleRuntimes
-        self.content = content
-        self.createdDate = createdDate
-        self.description = description
-        self.layerArn = layerArn
-        self.layerVersionArn = layerVersionArn
-        self.licenseInfo = licenseInfo
-        self.version = version
-    }
-}
-
-public struct PublishVersionInput: Swift.Sendable {
-    /// Only publish a version if the hash value matches the value that's specified. Use this option to avoid publishing a version if the function code has changed since you last updated it. You can get the hash for the version that you uploaded from the output of [UpdateFunctionCode].
-    public var codeSha256: Swift.String?
-    /// A description for the version to override the description in the function configuration.
-    public var description: Swift.String?
-    /// The name or ARN of the Lambda function. Name formats
-    ///
-    /// * Function name - MyFunction.
-    ///
-    /// * Function ARN - arn:aws:lambda:us-west-2:123456789012:function:MyFunction.
-    ///
-    /// * Partial ARN - 123456789012:function:MyFunction.
-    ///
-    ///
-    /// The length constraint applies only to the full ARN. If you specify only the function name, it is limited to 64 characters in length.
-    /// This member is required.
-    public var functionName: Swift.String?
-    /// Only update the function if the revision ID matches the ID that's specified. Use this option to avoid publishing a version if the function configuration has changed since you last updated it.
-    public var revisionId: Swift.String?
-
-    public init(
-        codeSha256: Swift.String? = nil,
-        description: Swift.String? = nil,
-        functionName: Swift.String? = nil,
-        revisionId: Swift.String? = nil
-    )
-    {
-        self.codeSha256 = codeSha256
-        self.description = description
-        self.functionName = functionName
-        self.revisionId = revisionId
-    }
-}
-
-/// Details about a function's configuration.
-public struct PublishVersionOutput: Swift.Sendable {
-    /// The instruction set architecture that the function supports. Architecture is a string array with one of the valid values. The default architecture value is x86_64.
-    public var architectures: [LambdaClientTypes.Architecture]?
-    /// The SHA256 hash of the function's deployment package.
-    public var codeSha256: Swift.String?
-    /// The size of the function's deployment package, in bytes.
-    public var codeSize: Swift.Int
-    /// The function's dead letter queue.
-    public var deadLetterConfig: LambdaClientTypes.DeadLetterConfig?
-    /// The function's description.
-    public var description: Swift.String?
-    /// The function's [environment variables](https://docs.aws.amazon.com/lambda/latest/dg/configuration-envvars.html). Omitted from CloudTrail logs.
-    public var environment: LambdaClientTypes.EnvironmentResponse?
-    /// The size of the function's /tmp directory in MB. The default value is 512, but can be any whole number between 512 and 10,240 MB. For more information, see [Configuring ephemeral storage (console)](https://docs.aws.amazon.com/lambda/latest/dg/configuration-function-common.html#configuration-ephemeral-storage).
-    public var ephemeralStorage: LambdaClientTypes.EphemeralStorage?
-    /// Connection settings for an [Amazon EFS file system](https://docs.aws.amazon.com/lambda/latest/dg/configuration-filesystem.html).
-    public var fileSystemConfigs: [LambdaClientTypes.FileSystemConfig]?
-    /// The function's Amazon Resource Name (ARN).
-    public var functionArn: Swift.String?
-    /// The name of the function.
-    public var functionName: Swift.String?
-    /// The function that Lambda calls to begin running your function.
-    public var handler: Swift.String?
-    /// The function's image configuration values.
-    public var imageConfigResponse: LambdaClientTypes.ImageConfigResponse?
-    /// The ARN of the Key Management Service (KMS) customer managed key that's used to encrypt the following resources:
-    ///
-    /// * The function's [environment variables](https://docs.aws.amazon.com/lambda/latest/dg/configuration-envvars.html#configuration-envvars-encryption).
-    ///
-    /// * The function's [Lambda SnapStart](https://docs.aws.amazon.com/lambda/latest/dg/snapstart-security.html) snapshots.
-    ///
-    /// * When used with SourceKMSKeyArn, the unzipped version of the .zip deployment package that's used for function invocations. For more information, see [ Specifying a customer managed key for Lambda](https://docs.aws.amazon.com/lambda/latest/dg/encrypt-zip-package.html#enable-zip-custom-encryption).
-    ///
-    /// * The optimized version of the container image that's used for function invocations. Note that this is not the same key that's used to protect your container image in the Amazon Elastic Container Registry (Amazon ECR). For more information, see [Function lifecycle](https://docs.aws.amazon.com/lambda/latest/dg/images-create.html#images-lifecycle).
-    ///
-    ///
-    /// If you don't provide a customer managed key, Lambda uses an [Amazon Web Services owned key](https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html#aws-owned-cmk) or an [Amazon Web Services managed key](https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html#aws-managed-cmk).
-    public var kmsKeyArn: Swift.String?
-    /// The date and time that the function was last updated, in [ISO-8601 format](https://www.w3.org/TR/NOTE-datetime) (YYYY-MM-DDThh:mm:ss.sTZD).
-    public var lastModified: Swift.String?
-    /// The status of the last update that was performed on the function. This is first set to Successful after function creation completes.
-    public var lastUpdateStatus: LambdaClientTypes.LastUpdateStatus?
-    /// The reason for the last update that was performed on the function.
-    public var lastUpdateStatusReason: Swift.String?
-    /// The reason code for the last update that was performed on the function.
-    public var lastUpdateStatusReasonCode: LambdaClientTypes.LastUpdateStatusReasonCode?
-    /// The function's [layers](https://docs.aws.amazon.com/lambda/latest/dg/configuration-layers.html).
-    public var layers: [LambdaClientTypes.Layer]?
-    /// The function's Amazon CloudWatch Logs configuration settings.
-    public var loggingConfig: LambdaClientTypes.LoggingConfig?
-    /// For Lambda@Edge functions, the ARN of the main function.
-    public var masterArn: Swift.String?
-    /// The amount of memory available to the function at runtime.
-    public var memorySize: Swift.Int?
-    /// The type of deployment package. Set to Image for container image and set Zip for .zip file archive.
-    public var packageType: LambdaClientTypes.PackageType?
-    /// The latest updated revision of the function or alias.
-    public var revisionId: Swift.String?
-    /// The function's execution role.
-    public var role: Swift.String?
-    /// The identifier of the function's [ runtime](https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html). Runtime is required if the deployment package is a .zip file archive. Specifying a runtime results in an error if you're deploying a function using a container image. The following list includes deprecated runtimes. Lambda blocks creating new functions and updating existing functions shortly after each runtime is deprecated. For more information, see [Runtime use after deprecation](https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtime-deprecation-levels). For a list of all currently supported runtimes, see [Supported runtimes](https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtimes-supported).
-    public var runtime: LambdaClientTypes.Runtime?
-    /// The ARN of the runtime and any errors that occured.
-    public var runtimeVersionConfig: LambdaClientTypes.RuntimeVersionConfig?
-    /// The ARN of the signing job.
-    public var signingJobArn: Swift.String?
-    /// The ARN of the signing profile version.
-    public var signingProfileVersionArn: Swift.String?
-    /// Set ApplyOn to PublishedVersions to create a snapshot of the initialized execution environment when you publish a function version. For more information, see [Improving startup performance with Lambda SnapStart](https://docs.aws.amazon.com/lambda/latest/dg/snapstart.html).
-    public var snapStart: LambdaClientTypes.SnapStartResponse?
-    /// The current state of the function. When the state is Inactive, you can reactivate the function by invoking it.
-    public var state: LambdaClientTypes.State?
-    /// The reason for the function's current state.
-    public var stateReason: Swift.String?
-    /// The reason code for the function's current state. When the code is Creating, you can't invoke or modify the function.
-    public var stateReasonCode: LambdaClientTypes.StateReasonCode?
-    /// The amount of time in seconds that Lambda allows a function to run before stopping it.
-    public var timeout: Swift.Int?
-    /// The function's X-Ray tracing configuration.
-    public var tracingConfig: LambdaClientTypes.TracingConfigResponse?
-    /// The version of the Lambda function.
-    public var version: Swift.String?
-    /// The function's networking configuration.
-    public var vpcConfig: LambdaClientTypes.VpcConfigResponse?
-
-    public init(
-        architectures: [LambdaClientTypes.Architecture]? = nil,
-        codeSha256: Swift.String? = nil,
-        codeSize: Swift.Int = 0,
-        deadLetterConfig: LambdaClientTypes.DeadLetterConfig? = nil,
-        description: Swift.String? = nil,
-        environment: LambdaClientTypes.EnvironmentResponse? = nil,
-        ephemeralStorage: LambdaClientTypes.EphemeralStorage? = nil,
-        fileSystemConfigs: [LambdaClientTypes.FileSystemConfig]? = nil,
-        functionArn: Swift.String? = nil,
-        functionName: Swift.String? = nil,
-        handler: Swift.String? = nil,
-        imageConfigResponse: LambdaClientTypes.ImageConfigResponse? = nil,
-        kmsKeyArn: Swift.String? = nil,
-        lastModified: Swift.String? = nil,
-        lastUpdateStatus: LambdaClientTypes.LastUpdateStatus? = nil,
-        lastUpdateStatusReason: Swift.String? = nil,
-        lastUpdateStatusReasonCode: LambdaClientTypes.LastUpdateStatusReasonCode? = nil,
-        layers: [LambdaClientTypes.Layer]? = nil,
-        loggingConfig: LambdaClientTypes.LoggingConfig? = nil,
-        masterArn: Swift.String? = nil,
-        memorySize: Swift.Int? = nil,
-        packageType: LambdaClientTypes.PackageType? = nil,
-        revisionId: Swift.String? = nil,
-        role: Swift.String? = nil,
-        runtime: LambdaClientTypes.Runtime? = nil,
-        runtimeVersionConfig: LambdaClientTypes.RuntimeVersionConfig? = nil,
-        signingJobArn: Swift.String? = nil,
-        signingProfileVersionArn: Swift.String? = nil,
-        snapStart: LambdaClientTypes.SnapStartResponse? = nil,
-        state: LambdaClientTypes.State? = nil,
-        stateReason: Swift.String? = nil,
-        stateReasonCode: LambdaClientTypes.StateReasonCode? = nil,
-        timeout: Swift.Int? = nil,
-        tracingConfig: LambdaClientTypes.TracingConfigResponse? = nil,
-        version: Swift.String? = nil,
-        vpcConfig: LambdaClientTypes.VpcConfigResponse? = nil
-    )
-    {
-        self.architectures = architectures
-        self.codeSha256 = codeSha256
-        self.codeSize = codeSize
-        self.deadLetterConfig = deadLetterConfig
-        self.description = description
-        self.environment = environment
-        self.ephemeralStorage = ephemeralStorage
-        self.fileSystemConfigs = fileSystemConfigs
-        self.functionArn = functionArn
-        self.functionName = functionName
-        self.handler = handler
-        self.imageConfigResponse = imageConfigResponse
-        self.kmsKeyArn = kmsKeyArn
-        self.lastModified = lastModified
-        self.lastUpdateStatus = lastUpdateStatus
-        self.lastUpdateStatusReason = lastUpdateStatusReason
-        self.lastUpdateStatusReasonCode = lastUpdateStatusReasonCode
-        self.layers = layers
-        self.loggingConfig = loggingConfig
-        self.masterArn = masterArn
-        self.memorySize = memorySize
-        self.packageType = packageType
-        self.revisionId = revisionId
-        self.role = role
-        self.runtime = runtime
-        self.runtimeVersionConfig = runtimeVersionConfig
-        self.signingJobArn = signingJobArn
-        self.signingProfileVersionArn = signingProfileVersionArn
-        self.snapStart = snapStart
-        self.state = state
-        self.stateReason = stateReason
-        self.stateReasonCode = stateReasonCode
-        self.timeout = timeout
-        self.tracingConfig = tracingConfig
-        self.version = version
-        self.vpcConfig = vpcConfig
     }
 }
 
@@ -7170,8 +9828,7 @@ public struct PutFunctionCodeSigningConfigInput: Swift.Sendable {
     public init(
         codeSigningConfigArn: Swift.String? = nil,
         functionName: Swift.String? = nil
-    )
-    {
+    ) {
         self.codeSigningConfigArn = codeSigningConfigArn
         self.functionName = functionName
     }
@@ -7197,8 +9854,7 @@ public struct PutFunctionCodeSigningConfigOutput: Swift.Sendable {
     public init(
         codeSigningConfigArn: Swift.String? = nil,
         functionName: Swift.String? = nil
-    )
-    {
+    ) {
         self.codeSigningConfigArn = codeSigningConfigArn
         self.functionName = functionName
     }
@@ -7224,8 +9880,7 @@ public struct PutFunctionConcurrencyInput: Swift.Sendable {
     public init(
         functionName: Swift.String? = nil,
         reservedConcurrentExecutions: Swift.Int? = nil
-    )
-    {
+    ) {
         self.functionName = functionName
         self.reservedConcurrentExecutions = reservedConcurrentExecutions
     }
@@ -7237,91 +9892,8 @@ public struct PutFunctionConcurrencyOutput: Swift.Sendable {
 
     public init(
         reservedConcurrentExecutions: Swift.Int? = nil
-    )
-    {
+    ) {
         self.reservedConcurrentExecutions = reservedConcurrentExecutions
-    }
-}
-
-public struct PutFunctionEventInvokeConfigInput: Swift.Sendable {
-    /// A destination for events after they have been sent to a function for processing. Destinations
-    ///
-    /// * Function - The Amazon Resource Name (ARN) of a Lambda function.
-    ///
-    /// * Queue - The ARN of a standard SQS queue.
-    ///
-    /// * Topic - The ARN of a standard SNS topic.
-    ///
-    /// * Event Bus - The ARN of an Amazon EventBridge event bus.
-    public var destinationConfig: LambdaClientTypes.DestinationConfig?
-    /// The name or ARN of the Lambda function, version, or alias. Name formats
-    ///
-    /// * Function name - my-function (name-only), my-function:v1 (with alias).
-    ///
-    /// * Function ARN - arn:aws:lambda:us-west-2:123456789012:function:my-function.
-    ///
-    /// * Partial ARN - 123456789012:function:my-function.
-    ///
-    ///
-    /// You can append a version number or alias to any of the formats. The length constraint applies only to the full ARN. If you specify only the function name, it is limited to 64 characters in length.
-    /// This member is required.
-    public var functionName: Swift.String?
-    /// The maximum age of a request that Lambda sends to a function for processing.
-    public var maximumEventAgeInSeconds: Swift.Int?
-    /// The maximum number of times to retry when the function returns an error.
-    public var maximumRetryAttempts: Swift.Int?
-    /// A version number or alias name.
-    public var qualifier: Swift.String?
-
-    public init(
-        destinationConfig: LambdaClientTypes.DestinationConfig? = nil,
-        functionName: Swift.String? = nil,
-        maximumEventAgeInSeconds: Swift.Int? = nil,
-        maximumRetryAttempts: Swift.Int? = nil,
-        qualifier: Swift.String? = nil
-    )
-    {
-        self.destinationConfig = destinationConfig
-        self.functionName = functionName
-        self.maximumEventAgeInSeconds = maximumEventAgeInSeconds
-        self.maximumRetryAttempts = maximumRetryAttempts
-        self.qualifier = qualifier
-    }
-}
-
-public struct PutFunctionEventInvokeConfigOutput: Swift.Sendable {
-    /// A destination for events after they have been sent to a function for processing. Destinations
-    ///
-    /// * Function - The Amazon Resource Name (ARN) of a Lambda function.
-    ///
-    /// * Queue - The ARN of a standard SQS queue.
-    ///
-    /// * Topic - The ARN of a standard SNS topic.
-    ///
-    /// * Event Bus - The ARN of an Amazon EventBridge event bus.
-    public var destinationConfig: LambdaClientTypes.DestinationConfig?
-    /// The Amazon Resource Name (ARN) of the function.
-    public var functionArn: Swift.String?
-    /// The date and time that the configuration was last updated.
-    public var lastModified: Foundation.Date?
-    /// The maximum age of a request that Lambda sends to a function for processing.
-    public var maximumEventAgeInSeconds: Swift.Int?
-    /// The maximum number of times to retry when the function returns an error.
-    public var maximumRetryAttempts: Swift.Int?
-
-    public init(
-        destinationConfig: LambdaClientTypes.DestinationConfig? = nil,
-        functionArn: Swift.String? = nil,
-        lastModified: Foundation.Date? = nil,
-        maximumEventAgeInSeconds: Swift.Int? = nil,
-        maximumRetryAttempts: Swift.Int? = nil
-    )
-    {
-        self.destinationConfig = destinationConfig
-        self.functionArn = functionArn
-        self.lastModified = lastModified
-        self.maximumEventAgeInSeconds = maximumEventAgeInSeconds
-        self.maximumRetryAttempts = maximumRetryAttempts
     }
 }
 
@@ -7345,8 +9917,7 @@ public struct PutFunctionRecursionConfigInput: Swift.Sendable {
     public init(
         functionName: Swift.String? = nil,
         recursiveLoop: LambdaClientTypes.RecursiveLoop? = nil
-    )
-    {
+    ) {
         self.functionName = functionName
         self.recursiveLoop = recursiveLoop
     }
@@ -7358,73 +9929,40 @@ public struct PutFunctionRecursionConfigOutput: Swift.Sendable {
 
     public init(
         recursiveLoop: LambdaClientTypes.RecursiveLoop? = nil
-    )
-    {
+    ) {
         self.recursiveLoop = recursiveLoop
     }
 }
 
-public struct PutProvisionedConcurrencyConfigInput: Swift.Sendable {
-    /// The name or ARN of the Lambda function. Name formats
-    ///
-    /// * Function name – my-function.
-    ///
-    /// * Function ARN – arn:aws:lambda:us-west-2:123456789012:function:my-function.
-    ///
-    /// * Partial ARN – 123456789012:function:my-function.
-    ///
-    ///
-    /// The length constraint applies only to the full ARN. If you specify only the function name, it is limited to 64 characters in length.
+public struct PutFunctionScalingConfigInput: Swift.Sendable {
+    /// The name or ARN of the Lambda function.
     /// This member is required.
     public var functionName: Swift.String?
-    /// The amount of provisioned concurrency to allocate for the version or alias.
-    /// This member is required.
-    public var provisionedConcurrentExecutions: Swift.Int?
-    /// The version number or alias name.
+    /// The scaling configuration to apply to the function, including minimum and maximum execution environment limits.
+    public var functionScalingConfig: LambdaClientTypes.FunctionScalingConfig?
+    /// Specify a version or alias to set the scaling configuration for a published version of the function.
     /// This member is required.
     public var qualifier: Swift.String?
 
     public init(
         functionName: Swift.String? = nil,
-        provisionedConcurrentExecutions: Swift.Int? = nil,
+        functionScalingConfig: LambdaClientTypes.FunctionScalingConfig? = nil,
         qualifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.functionName = functionName
-        self.provisionedConcurrentExecutions = provisionedConcurrentExecutions
+        self.functionScalingConfig = functionScalingConfig
         self.qualifier = qualifier
     }
 }
 
-public struct PutProvisionedConcurrencyConfigOutput: Swift.Sendable {
-    /// The amount of provisioned concurrency allocated. When a weighted alias is used during linear and canary deployments, this value fluctuates depending on the amount of concurrency that is provisioned for the function versions.
-    public var allocatedProvisionedConcurrentExecutions: Swift.Int?
-    /// The amount of provisioned concurrency available.
-    public var availableProvisionedConcurrentExecutions: Swift.Int?
-    /// The date and time that a user last updated the configuration, in [ISO 8601 format](https://www.iso.org/iso-8601-date-and-time-format.html).
-    public var lastModified: Swift.String?
-    /// The amount of provisioned concurrency requested.
-    public var requestedProvisionedConcurrentExecutions: Swift.Int?
-    /// The status of the allocation process.
-    public var status: LambdaClientTypes.ProvisionedConcurrencyStatusEnum?
-    /// For failed allocations, the reason that provisioned concurrency could not be allocated.
-    public var statusReason: Swift.String?
+public struct PutFunctionScalingConfigOutput: Swift.Sendable {
+    /// The current state of the function after applying the scaling configuration.
+    public var functionState: LambdaClientTypes.State?
 
     public init(
-        allocatedProvisionedConcurrentExecutions: Swift.Int? = nil,
-        availableProvisionedConcurrentExecutions: Swift.Int? = nil,
-        lastModified: Swift.String? = nil,
-        requestedProvisionedConcurrentExecutions: Swift.Int? = nil,
-        status: LambdaClientTypes.ProvisionedConcurrencyStatusEnum? = nil,
-        statusReason: Swift.String? = nil
-    )
-    {
-        self.allocatedProvisionedConcurrentExecutions = allocatedProvisionedConcurrentExecutions
-        self.availableProvisionedConcurrentExecutions = availableProvisionedConcurrentExecutions
-        self.lastModified = lastModified
-        self.requestedProvisionedConcurrentExecutions = requestedProvisionedConcurrentExecutions
-        self.status = status
-        self.statusReason = statusReason
+        functionState: LambdaClientTypes.State? = nil
+    ) {
+        self.functionState = functionState
     }
 }
 
@@ -7460,8 +9998,7 @@ public struct PutRuntimeManagementConfigInput: Swift.Sendable {
         qualifier: Swift.String? = nil,
         runtimeVersionArn: Swift.String? = nil,
         updateRuntimeOn: LambdaClientTypes.UpdateRuntimeOn? = nil
-    )
-    {
+    ) {
         self.functionName = functionName
         self.qualifier = qualifier
         self.runtimeVersionArn = runtimeVersionArn
@@ -7483,454 +10020,10 @@ public struct PutRuntimeManagementConfigOutput: Swift.Sendable {
         functionArn: Swift.String? = nil,
         runtimeVersionArn: Swift.String? = nil,
         updateRuntimeOn: LambdaClientTypes.UpdateRuntimeOn? = nil
-    )
-    {
+    ) {
         self.functionArn = functionArn
         self.runtimeVersionArn = runtimeVersionArn
         self.updateRuntimeOn = updateRuntimeOn
-    }
-}
-
-public struct RemoveLayerVersionPermissionInput: Swift.Sendable {
-    /// The name or Amazon Resource Name (ARN) of the layer.
-    /// This member is required.
-    public var layerName: Swift.String?
-    /// Only update the policy if the revision ID matches the ID specified. Use this option to avoid modifying a policy that has changed since you last read it.
-    public var revisionId: Swift.String?
-    /// The identifier that was specified when the statement was added.
-    /// This member is required.
-    public var statementId: Swift.String?
-    /// The version number.
-    /// This member is required.
-    public var versionNumber: Swift.Int?
-
-    public init(
-        layerName: Swift.String? = nil,
-        revisionId: Swift.String? = nil,
-        statementId: Swift.String? = nil,
-        versionNumber: Swift.Int? = 0
-    )
-    {
-        self.layerName = layerName
-        self.revisionId = revisionId
-        self.statementId = statementId
-        self.versionNumber = versionNumber
-    }
-}
-
-public struct RemovePermissionInput: Swift.Sendable {
-    /// The name or ARN of the Lambda function, version, or alias. Name formats
-    ///
-    /// * Function name – my-function (name-only), my-function:v1 (with alias).
-    ///
-    /// * Function ARN – arn:aws:lambda:us-west-2:123456789012:function:my-function.
-    ///
-    /// * Partial ARN – 123456789012:function:my-function.
-    ///
-    ///
-    /// You can append a version number or alias to any of the formats. The length constraint applies only to the full ARN. If you specify only the function name, it is limited to 64 characters in length.
-    /// This member is required.
-    public var functionName: Swift.String?
-    /// Specify a version or alias to remove permissions from a published version of the function.
-    public var qualifier: Swift.String?
-    /// Update the policy only if the revision ID matches the ID that's specified. Use this option to avoid modifying a policy that has changed since you last read it.
-    public var revisionId: Swift.String?
-    /// Statement ID of the permission to remove.
-    /// This member is required.
-    public var statementId: Swift.String?
-
-    public init(
-        functionName: Swift.String? = nil,
-        qualifier: Swift.String? = nil,
-        revisionId: Swift.String? = nil,
-        statementId: Swift.String? = nil
-    )
-    {
-        self.functionName = functionName
-        self.qualifier = qualifier
-        self.revisionId = revisionId
-        self.statementId = statementId
-    }
-}
-
-public struct TagResourceInput: Swift.Sendable {
-    /// The resource's Amazon Resource Name (ARN).
-    /// This member is required.
-    public var resource: Swift.String?
-    /// A list of tags to apply to the resource.
-    /// This member is required.
-    public var tags: [Swift.String: Swift.String]?
-
-    public init(
-        resource: Swift.String? = nil,
-        tags: [Swift.String: Swift.String]? = nil
-    )
-    {
-        self.resource = resource
-        self.tags = tags
-    }
-}
-
-public struct UntagResourceInput: Swift.Sendable {
-    /// The resource's Amazon Resource Name (ARN).
-    /// This member is required.
-    public var resource: Swift.String?
-    /// A list of tag keys to remove from the resource.
-    /// This member is required.
-    public var tagKeys: [Swift.String]?
-
-    public init(
-        resource: Swift.String? = nil,
-        tagKeys: [Swift.String]? = nil
-    )
-    {
-        self.resource = resource
-        self.tagKeys = tagKeys
-    }
-}
-
-public struct UpdateAliasInput: Swift.Sendable {
-    /// A description of the alias.
-    public var description: Swift.String?
-    /// The name or ARN of the Lambda function. Name formats
-    ///
-    /// * Function name - MyFunction.
-    ///
-    /// * Function ARN - arn:aws:lambda:us-west-2:123456789012:function:MyFunction.
-    ///
-    /// * Partial ARN - 123456789012:function:MyFunction.
-    ///
-    ///
-    /// The length constraint applies only to the full ARN. If you specify only the function name, it is limited to 64 characters in length.
-    /// This member is required.
-    public var functionName: Swift.String?
-    /// The function version that the alias invokes.
-    public var functionVersion: Swift.String?
-    /// The name of the alias.
-    /// This member is required.
-    public var name: Swift.String?
-    /// Only update the alias if the revision ID matches the ID that's specified. Use this option to avoid modifying an alias that has changed since you last read it.
-    public var revisionId: Swift.String?
-    /// The [routing configuration](https://docs.aws.amazon.com/lambda/latest/dg/configuration-aliases.html#configuring-alias-routing) of the alias.
-    public var routingConfig: LambdaClientTypes.AliasRoutingConfiguration?
-
-    public init(
-        description: Swift.String? = nil,
-        functionName: Swift.String? = nil,
-        functionVersion: Swift.String? = nil,
-        name: Swift.String? = nil,
-        revisionId: Swift.String? = nil,
-        routingConfig: LambdaClientTypes.AliasRoutingConfiguration? = nil
-    )
-    {
-        self.description = description
-        self.functionName = functionName
-        self.functionVersion = functionVersion
-        self.name = name
-        self.revisionId = revisionId
-        self.routingConfig = routingConfig
-    }
-}
-
-/// Provides configuration information about a Lambda function [alias](https://docs.aws.amazon.com/lambda/latest/dg/configuration-aliases.html).
-public struct UpdateAliasOutput: Swift.Sendable {
-    /// The Amazon Resource Name (ARN) of the alias.
-    public var aliasArn: Swift.String?
-    /// A description of the alias.
-    public var description: Swift.String?
-    /// The function version that the alias invokes.
-    public var functionVersion: Swift.String?
-    /// The name of the alias.
-    public var name: Swift.String?
-    /// A unique identifier that changes when you update the alias.
-    public var revisionId: Swift.String?
-    /// The [routing configuration](https://docs.aws.amazon.com/lambda/latest/dg/lambda-traffic-shifting-using-aliases.html) of the alias.
-    public var routingConfig: LambdaClientTypes.AliasRoutingConfiguration?
-
-    public init(
-        aliasArn: Swift.String? = nil,
-        description: Swift.String? = nil,
-        functionVersion: Swift.String? = nil,
-        name: Swift.String? = nil,
-        revisionId: Swift.String? = nil,
-        routingConfig: LambdaClientTypes.AliasRoutingConfiguration? = nil
-    )
-    {
-        self.aliasArn = aliasArn
-        self.description = description
-        self.functionVersion = functionVersion
-        self.name = name
-        self.revisionId = revisionId
-        self.routingConfig = routingConfig
-    }
-}
-
-public struct UpdateCodeSigningConfigInput: Swift.Sendable {
-    /// Signing profiles for this code signing configuration.
-    public var allowedPublishers: LambdaClientTypes.AllowedPublishers?
-    /// The The Amazon Resource Name (ARN) of the code signing configuration.
-    /// This member is required.
-    public var codeSigningConfigArn: Swift.String?
-    /// The code signing policy.
-    public var codeSigningPolicies: LambdaClientTypes.CodeSigningPolicies?
-    /// Descriptive name for this code signing configuration.
-    public var description: Swift.String?
-
-    public init(
-        allowedPublishers: LambdaClientTypes.AllowedPublishers? = nil,
-        codeSigningConfigArn: Swift.String? = nil,
-        codeSigningPolicies: LambdaClientTypes.CodeSigningPolicies? = nil,
-        description: Swift.String? = nil
-    )
-    {
-        self.allowedPublishers = allowedPublishers
-        self.codeSigningConfigArn = codeSigningConfigArn
-        self.codeSigningPolicies = codeSigningPolicies
-        self.description = description
-    }
-}
-
-public struct UpdateCodeSigningConfigOutput: Swift.Sendable {
-    /// The code signing configuration
-    /// This member is required.
-    public var codeSigningConfig: LambdaClientTypes.CodeSigningConfig?
-
-    public init(
-        codeSigningConfig: LambdaClientTypes.CodeSigningConfig? = nil
-    )
-    {
-        self.codeSigningConfig = codeSigningConfig
-    }
-}
-
-public struct UpdateEventSourceMappingInput: Swift.Sendable {
-    /// The maximum number of records in each batch that Lambda pulls from your stream or queue and sends to your function. Lambda passes all of the records in the batch to the function in a single call, up to the payload limit for synchronous invocation (6 MB).
-    ///
-    /// * Amazon Kinesis – Default 100. Max 10,000.
-    ///
-    /// * Amazon DynamoDB Streams – Default 100. Max 10,000.
-    ///
-    /// * Amazon Simple Queue Service – Default 10. For standard queues the max is 10,000. For FIFO queues the max is 10.
-    ///
-    /// * Amazon Managed Streaming for Apache Kafka – Default 100. Max 10,000.
-    ///
-    /// * Self-managed Apache Kafka – Default 100. Max 10,000.
-    ///
-    /// * Amazon MQ (ActiveMQ and RabbitMQ) – Default 100. Max 10,000.
-    ///
-    /// * DocumentDB – Default 100. Max 10,000.
-    public var batchSize: Swift.Int?
-    /// (Kinesis and DynamoDB Streams only) If the function returns an error, split the batch in two and retry.
-    public var bisectBatchOnFunctionError: Swift.Bool?
-    /// (Kinesis, DynamoDB Streams, Amazon MSK, and self-managed Kafka only) A configuration object that specifies the destination of an event after Lambda processes it.
-    public var destinationConfig: LambdaClientTypes.DestinationConfig?
-    /// Specific configuration settings for a DocumentDB event source.
-    public var documentDBEventSourceConfig: LambdaClientTypes.DocumentDBEventSourceConfig?
-    /// When true, the event source mapping is active. When false, Lambda pauses polling and invocation. Default: True
-    public var enabled: Swift.Bool?
-    /// An object that defines the filter criteria that determine whether Lambda should process an event. For more information, see [Lambda event filtering](https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventfiltering.html).
-    public var filterCriteria: LambdaClientTypes.FilterCriteria?
-    /// The name or ARN of the Lambda function. Name formats
-    ///
-    /// * Function name – MyFunction.
-    ///
-    /// * Function ARN – arn:aws:lambda:us-west-2:123456789012:function:MyFunction.
-    ///
-    /// * Version or Alias ARN – arn:aws:lambda:us-west-2:123456789012:function:MyFunction:PROD.
-    ///
-    /// * Partial ARN – 123456789012:function:MyFunction.
-    ///
-    ///
-    /// The length constraint applies only to the full ARN. If you specify only the function name, it's limited to 64 characters in length.
-    public var functionName: Swift.String?
-    /// (Kinesis, DynamoDB Streams, and Amazon SQS) A list of current response type enums applied to the event source mapping.
-    public var functionResponseTypes: [LambdaClientTypes.FunctionResponseType]?
-    /// The ARN of the Key Management Service (KMS) customer managed key that Lambda uses to encrypt your function's [filter criteria](https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventfiltering.html#filtering-basics). By default, Lambda does not encrypt your filter criteria object. Specify this property to encrypt data using your own customer managed key.
-    public var kmsKeyArn: Swift.String?
-    /// The maximum amount of time, in seconds, that Lambda spends gathering records before invoking the function. You can configure MaximumBatchingWindowInSeconds to any value from 0 seconds to 300 seconds in increments of seconds. For Kinesis, DynamoDB, and Amazon SQS event sources, the default batching window is 0 seconds. For Amazon MSK, Self-managed Apache Kafka, Amazon MQ, and DocumentDB event sources, the default batching window is 500 ms. Note that because you can only change MaximumBatchingWindowInSeconds in increments of seconds, you cannot revert back to the 500 ms default batching window after you have changed it. To restore the default batching window, you must create a new event source mapping. Related setting: For Kinesis, DynamoDB, and Amazon SQS event sources, when you set BatchSize to a value greater than 10, you must set MaximumBatchingWindowInSeconds to at least 1.
-    public var maximumBatchingWindowInSeconds: Swift.Int?
-    /// (Kinesis and DynamoDB Streams only) Discard records older than the specified age. The default value is infinite (-1).
-    public var maximumRecordAgeInSeconds: Swift.Int?
-    /// (Kinesis and DynamoDB Streams only) Discard records after the specified number of retries. The default value is infinite (-1). When set to infinite (-1), failed records are retried until the record expires.
-    public var maximumRetryAttempts: Swift.Int?
-    /// (Kinesis and DynamoDB Streams only) The number of batches to process from each shard concurrently.
-    public var parallelizationFactor: Swift.Int?
-    /// (Amazon SQS only) The scaling configuration for the event source. For more information, see [Configuring maximum concurrency for Amazon SQS event sources](https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html#events-sqs-max-concurrency).
-    public var scalingConfig: LambdaClientTypes.ScalingConfig?
-    /// An array of authentication protocols or VPC components required to secure your event source.
-    public var sourceAccessConfigurations: [LambdaClientTypes.SourceAccessConfiguration]?
-    /// (Kinesis and DynamoDB Streams only) The duration in seconds of a processing window for DynamoDB and Kinesis Streams event sources. A value of 0 seconds indicates no tumbling window.
-    public var tumblingWindowInSeconds: Swift.Int?
-    /// The identifier of the event source mapping.
-    /// This member is required.
-    public var uuid: Swift.String?
-
-    public init(
-        batchSize: Swift.Int? = nil,
-        bisectBatchOnFunctionError: Swift.Bool? = nil,
-        destinationConfig: LambdaClientTypes.DestinationConfig? = nil,
-        documentDBEventSourceConfig: LambdaClientTypes.DocumentDBEventSourceConfig? = nil,
-        enabled: Swift.Bool? = nil,
-        filterCriteria: LambdaClientTypes.FilterCriteria? = nil,
-        functionName: Swift.String? = nil,
-        functionResponseTypes: [LambdaClientTypes.FunctionResponseType]? = nil,
-        kmsKeyArn: Swift.String? = nil,
-        maximumBatchingWindowInSeconds: Swift.Int? = nil,
-        maximumRecordAgeInSeconds: Swift.Int? = nil,
-        maximumRetryAttempts: Swift.Int? = nil,
-        parallelizationFactor: Swift.Int? = nil,
-        scalingConfig: LambdaClientTypes.ScalingConfig? = nil,
-        sourceAccessConfigurations: [LambdaClientTypes.SourceAccessConfiguration]? = nil,
-        tumblingWindowInSeconds: Swift.Int? = nil,
-        uuid: Swift.String? = nil
-    )
-    {
-        self.batchSize = batchSize
-        self.bisectBatchOnFunctionError = bisectBatchOnFunctionError
-        self.destinationConfig = destinationConfig
-        self.documentDBEventSourceConfig = documentDBEventSourceConfig
-        self.enabled = enabled
-        self.filterCriteria = filterCriteria
-        self.functionName = functionName
-        self.functionResponseTypes = functionResponseTypes
-        self.kmsKeyArn = kmsKeyArn
-        self.maximumBatchingWindowInSeconds = maximumBatchingWindowInSeconds
-        self.maximumRecordAgeInSeconds = maximumRecordAgeInSeconds
-        self.maximumRetryAttempts = maximumRetryAttempts
-        self.parallelizationFactor = parallelizationFactor
-        self.scalingConfig = scalingConfig
-        self.sourceAccessConfigurations = sourceAccessConfigurations
-        self.tumblingWindowInSeconds = tumblingWindowInSeconds
-        self.uuid = uuid
-    }
-}
-
-/// A mapping between an Amazon Web Services resource and a Lambda function. For details, see [CreateEventSourceMapping].
-public struct UpdateEventSourceMappingOutput: Swift.Sendable {
-    /// Specific configuration settings for an Amazon Managed Streaming for Apache Kafka (Amazon MSK) event source.
-    public var amazonManagedKafkaEventSourceConfig: LambdaClientTypes.AmazonManagedKafkaEventSourceConfig?
-    /// The maximum number of records in each batch that Lambda pulls from your stream or queue and sends to your function. Lambda passes all of the records in the batch to the function in a single call, up to the payload limit for synchronous invocation (6 MB). Default value: Varies by service. For Amazon SQS, the default is 10. For all other services, the default is 100. Related setting: When you set BatchSize to a value greater than 10, you must set MaximumBatchingWindowInSeconds to at least 1.
-    public var batchSize: Swift.Int?
-    /// (Kinesis and DynamoDB Streams only) If the function returns an error, split the batch in two and retry. The default value is false.
-    public var bisectBatchOnFunctionError: Swift.Bool?
-    /// (Kinesis, DynamoDB Streams, Amazon MSK, and self-managed Apache Kafka event sources only) A configuration object that specifies the destination of an event after Lambda processes it.
-    public var destinationConfig: LambdaClientTypes.DestinationConfig?
-    /// Specific configuration settings for a DocumentDB event source.
-    public var documentDBEventSourceConfig: LambdaClientTypes.DocumentDBEventSourceConfig?
-    /// The Amazon Resource Name (ARN) of the event source.
-    public var eventSourceArn: Swift.String?
-    /// The Amazon Resource Name (ARN) of the event source mapping.
-    public var eventSourceMappingArn: Swift.String?
-    /// An object that defines the filter criteria that determine whether Lambda should process an event. For more information, see [Lambda event filtering](https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventfiltering.html). If filter criteria is encrypted, this field shows up as null in the response of ListEventSourceMapping API calls. You can view this field in plaintext in the response of GetEventSourceMapping and DeleteEventSourceMapping calls if you have kms:Decrypt permissions for the correct KMS key.
-    public var filterCriteria: LambdaClientTypes.FilterCriteria?
-    /// An object that contains details about an error related to filter criteria encryption.
-    public var filterCriteriaError: LambdaClientTypes.FilterCriteriaError?
-    /// The ARN of the Lambda function.
-    public var functionArn: Swift.String?
-    /// (Kinesis, DynamoDB Streams, and Amazon SQS) A list of current response type enums applied to the event source mapping.
-    public var functionResponseTypes: [LambdaClientTypes.FunctionResponseType]?
-    /// The ARN of the Key Management Service (KMS) customer managed key that Lambda uses to encrypt your function's [filter criteria](https://docs.aws.amazon.com/lambda/latest/dg/invocation-eventfiltering.html#filtering-basics).
-    public var kmsKeyArn: Swift.String?
-    /// The date that the event source mapping was last updated or that its state changed.
-    public var lastModified: Foundation.Date?
-    /// The result of the last Lambda invocation of your function.
-    public var lastProcessingResult: Swift.String?
-    /// The maximum amount of time, in seconds, that Lambda spends gathering records before invoking the function. You can configure MaximumBatchingWindowInSeconds to any value from 0 seconds to 300 seconds in increments of seconds. For streams and Amazon SQS event sources, the default batching window is 0 seconds. For Amazon MSK, Self-managed Apache Kafka, Amazon MQ, and DocumentDB event sources, the default batching window is 500 ms. Note that because you can only change MaximumBatchingWindowInSeconds in increments of seconds, you cannot revert back to the 500 ms default batching window after you have changed it. To restore the default batching window, you must create a new event source mapping. Related setting: For streams and Amazon SQS event sources, when you set BatchSize to a value greater than 10, you must set MaximumBatchingWindowInSeconds to at least 1.
-    public var maximumBatchingWindowInSeconds: Swift.Int?
-    /// (Kinesis and DynamoDB Streams only) Discard records older than the specified age. The default value is -1, which sets the maximum age to infinite. When the value is set to infinite, Lambda never discards old records. The minimum valid value for maximum record age is 60s. Although values less than 60 and greater than -1 fall within the parameter's absolute range, they are not allowed
-    public var maximumRecordAgeInSeconds: Swift.Int?
-    /// (Kinesis and DynamoDB Streams only) Discard records after the specified number of retries. The default value is -1, which sets the maximum number of retries to infinite. When MaximumRetryAttempts is infinite, Lambda retries failed records until the record expires in the event source.
-    public var maximumRetryAttempts: Swift.Int?
-    /// (Kinesis and DynamoDB Streams only) The number of batches to process concurrently from each shard. The default value is 1.
-    public var parallelizationFactor: Swift.Int?
-    /// (Amazon MQ) The name of the Amazon MQ broker destination queue to consume.
-    public var queues: [Swift.String]?
-    /// (Amazon SQS only) The scaling configuration for the event source. For more information, see [Configuring maximum concurrency for Amazon SQS event sources](https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html#events-sqs-max-concurrency).
-    public var scalingConfig: LambdaClientTypes.ScalingConfig?
-    /// The self-managed Apache Kafka cluster for your event source.
-    public var selfManagedEventSource: LambdaClientTypes.SelfManagedEventSource?
-    /// Specific configuration settings for a self-managed Apache Kafka event source.
-    public var selfManagedKafkaEventSourceConfig: LambdaClientTypes.SelfManagedKafkaEventSourceConfig?
-    /// An array of the authentication protocol, VPC components, or virtual host to secure and define your event source.
-    public var sourceAccessConfigurations: [LambdaClientTypes.SourceAccessConfiguration]?
-    /// The position in a stream from which to start reading. Required for Amazon Kinesis and Amazon DynamoDB Stream event sources. AT_TIMESTAMP is supported only for Amazon Kinesis streams, Amazon DocumentDB, Amazon MSK, and self-managed Apache Kafka.
-    public var startingPosition: LambdaClientTypes.EventSourcePosition?
-    /// With StartingPosition set to AT_TIMESTAMP, the time from which to start reading. StartingPositionTimestamp cannot be in the future.
-    public var startingPositionTimestamp: Foundation.Date?
-    /// The state of the event source mapping. It can be one of the following: Creating, Enabling, Enabled, Disabling, Disabled, Updating, or Deleting.
-    public var state: Swift.String?
-    /// Indicates whether a user or Lambda made the last change to the event source mapping.
-    public var stateTransitionReason: Swift.String?
-    /// The name of the Kafka topic.
-    public var topics: [Swift.String]?
-    /// (Kinesis and DynamoDB Streams only) The duration in seconds of a processing window for DynamoDB and Kinesis Streams event sources. A value of 0 seconds indicates no tumbling window.
-    public var tumblingWindowInSeconds: Swift.Int?
-    /// The identifier of the event source mapping.
-    public var uuid: Swift.String?
-
-    public init(
-        amazonManagedKafkaEventSourceConfig: LambdaClientTypes.AmazonManagedKafkaEventSourceConfig? = nil,
-        batchSize: Swift.Int? = nil,
-        bisectBatchOnFunctionError: Swift.Bool? = nil,
-        destinationConfig: LambdaClientTypes.DestinationConfig? = nil,
-        documentDBEventSourceConfig: LambdaClientTypes.DocumentDBEventSourceConfig? = nil,
-        eventSourceArn: Swift.String? = nil,
-        eventSourceMappingArn: Swift.String? = nil,
-        filterCriteria: LambdaClientTypes.FilterCriteria? = nil,
-        filterCriteriaError: LambdaClientTypes.FilterCriteriaError? = nil,
-        functionArn: Swift.String? = nil,
-        functionResponseTypes: [LambdaClientTypes.FunctionResponseType]? = nil,
-        kmsKeyArn: Swift.String? = nil,
-        lastModified: Foundation.Date? = nil,
-        lastProcessingResult: Swift.String? = nil,
-        maximumBatchingWindowInSeconds: Swift.Int? = nil,
-        maximumRecordAgeInSeconds: Swift.Int? = nil,
-        maximumRetryAttempts: Swift.Int? = nil,
-        parallelizationFactor: Swift.Int? = nil,
-        queues: [Swift.String]? = nil,
-        scalingConfig: LambdaClientTypes.ScalingConfig? = nil,
-        selfManagedEventSource: LambdaClientTypes.SelfManagedEventSource? = nil,
-        selfManagedKafkaEventSourceConfig: LambdaClientTypes.SelfManagedKafkaEventSourceConfig? = nil,
-        sourceAccessConfigurations: [LambdaClientTypes.SourceAccessConfiguration]? = nil,
-        startingPosition: LambdaClientTypes.EventSourcePosition? = nil,
-        startingPositionTimestamp: Foundation.Date? = nil,
-        state: Swift.String? = nil,
-        stateTransitionReason: Swift.String? = nil,
-        topics: [Swift.String]? = nil,
-        tumblingWindowInSeconds: Swift.Int? = nil,
-        uuid: Swift.String? = nil
-    )
-    {
-        self.amazonManagedKafkaEventSourceConfig = amazonManagedKafkaEventSourceConfig
-        self.batchSize = batchSize
-        self.bisectBatchOnFunctionError = bisectBatchOnFunctionError
-        self.destinationConfig = destinationConfig
-        self.documentDBEventSourceConfig = documentDBEventSourceConfig
-        self.eventSourceArn = eventSourceArn
-        self.eventSourceMappingArn = eventSourceMappingArn
-        self.filterCriteria = filterCriteria
-        self.filterCriteriaError = filterCriteriaError
-        self.functionArn = functionArn
-        self.functionResponseTypes = functionResponseTypes
-        self.kmsKeyArn = kmsKeyArn
-        self.lastModified = lastModified
-        self.lastProcessingResult = lastProcessingResult
-        self.maximumBatchingWindowInSeconds = maximumBatchingWindowInSeconds
-        self.maximumRecordAgeInSeconds = maximumRecordAgeInSeconds
-        self.maximumRetryAttempts = maximumRetryAttempts
-        self.parallelizationFactor = parallelizationFactor
-        self.queues = queues
-        self.scalingConfig = scalingConfig
-        self.selfManagedEventSource = selfManagedEventSource
-        self.selfManagedKafkaEventSourceConfig = selfManagedKafkaEventSourceConfig
-        self.sourceAccessConfigurations = sourceAccessConfigurations
-        self.startingPosition = startingPosition
-        self.startingPositionTimestamp = startingPositionTimestamp
-        self.state = state
-        self.stateTransitionReason = stateTransitionReason
-        self.topics = topics
-        self.tumblingWindowInSeconds = tumblingWindowInSeconds
-        self.uuid = uuid
     }
 }
 
@@ -7955,12 +10048,20 @@ public struct UpdateFunctionCodeInput: Swift.Sendable {
     public var imageUri: Swift.String?
     /// Set to true to publish a new version of the function after updating the code. This has the same effect as calling [PublishVersion] separately.
     public var publish: Swift.Bool?
+    /// Specifies where to publish the function version or configuration.
+    public var publishTo: LambdaClientTypes.FunctionVersionLatestPublished?
     /// Update the function only if the revision ID matches the ID that's specified. Use this option to avoid modifying a function that has changed since you last read it.
     public var revisionId: Swift.String?
     /// An Amazon S3 bucket in the same Amazon Web Services Region as your function. The bucket can be in a different Amazon Web Services account. Use only with a function defined with a .zip file archive deployment package.
     public var s3Bucket: Swift.String?
     /// The Amazon S3 key of the deployment package. Use only with a function defined with a .zip file archive deployment package.
     public var s3Key: Swift.String?
+    /// Specifies how the deployment package is stored. Valid values:
+    ///
+    /// * COPY (default) – Uploads a copy of your deployment package to Lambda.
+    ///
+    /// * REFERENCE – Lambda references the deployment package from the specified Amazon S3 bucket.
+    public var s3ObjectStorageMode: LambdaClientTypes.S3ObjectStorageMode?
     /// For versioned objects, the version of the deployment package object to use.
     public var s3ObjectVersion: Swift.String?
     /// The ARN of the Key Management Service (KMS) customer managed key that's used to encrypt your function's .zip deployment package. If you don't provide a customer managed key, Lambda uses an Amazon Web Services managed key.
@@ -7974,22 +10075,25 @@ public struct UpdateFunctionCodeInput: Swift.Sendable {
         functionName: Swift.String? = nil,
         imageUri: Swift.String? = nil,
         publish: Swift.Bool? = false,
+        publishTo: LambdaClientTypes.FunctionVersionLatestPublished? = nil,
         revisionId: Swift.String? = nil,
         s3Bucket: Swift.String? = nil,
         s3Key: Swift.String? = nil,
+        s3ObjectStorageMode: LambdaClientTypes.S3ObjectStorageMode? = nil,
         s3ObjectVersion: Swift.String? = nil,
         sourceKMSKeyArn: Swift.String? = nil,
         zipFile: Foundation.Data? = nil
-    )
-    {
+    ) {
         self.architectures = architectures
         self.dryRun = dryRun
         self.functionName = functionName
         self.imageUri = imageUri
         self.publish = publish
+        self.publishTo = publishTo
         self.revisionId = revisionId
         self.s3Bucket = s3Bucket
         self.s3Key = s3Key
+        self.s3ObjectStorageMode = s3ObjectStorageMode
         self.s3ObjectVersion = s3ObjectVersion
         self.sourceKMSKeyArn = sourceKMSKeyArn
         self.zipFile = zipFile
@@ -7998,26 +10102,32 @@ public struct UpdateFunctionCodeInput: Swift.Sendable {
 
 extension UpdateFunctionCodeInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "UpdateFunctionCodeInput(architectures: \(Swift.String(describing: architectures)), dryRun: \(Swift.String(describing: dryRun)), functionName: \(Swift.String(describing: functionName)), imageUri: \(Swift.String(describing: imageUri)), publish: \(Swift.String(describing: publish)), revisionId: \(Swift.String(describing: revisionId)), s3Bucket: \(Swift.String(describing: s3Bucket)), s3Key: \(Swift.String(describing: s3Key)), s3ObjectVersion: \(Swift.String(describing: s3ObjectVersion)), sourceKMSKeyArn: \(Swift.String(describing: sourceKMSKeyArn)), zipFile: \"CONTENT_REDACTED\")"}
+        "UpdateFunctionCodeInput(architectures: \(Swift.String(describing: architectures)), dryRun: \(Swift.String(describing: dryRun)), functionName: \(Swift.String(describing: functionName)), imageUri: \(Swift.String(describing: imageUri)), publish: \(Swift.String(describing: publish)), publishTo: \(Swift.String(describing: publishTo)), revisionId: \(Swift.String(describing: revisionId)), s3Bucket: \(Swift.String(describing: s3Bucket)), s3Key: \(Swift.String(describing: s3Key)), s3ObjectStorageMode: \(Swift.String(describing: s3ObjectStorageMode)), s3ObjectVersion: \(Swift.String(describing: s3ObjectVersion)), sourceKMSKeyArn: \(Swift.String(describing: sourceKMSKeyArn)), zipFile: \"CONTENT_REDACTED\")"}
 }
 
 /// Details about a function's configuration.
 public struct UpdateFunctionCodeOutput: Swift.Sendable {
     /// The instruction set architecture that the function supports. Architecture is a string array with one of the valid values. The default architecture value is x86_64.
     public var architectures: [LambdaClientTypes.Architecture]?
+    /// Configuration for the capacity provider that manages compute resources for Lambda functions.
+    public var capacityProviderConfig: LambdaClientTypes.CapacityProviderConfig?
     /// The SHA256 hash of the function's deployment package.
     public var codeSha256: Swift.String?
     /// The size of the function's deployment package, in bytes.
     public var codeSize: Swift.Int
+    /// The SHA256 hash of the function configuration.
+    public var configSha256: Swift.String?
     /// The function's dead letter queue.
     public var deadLetterConfig: LambdaClientTypes.DeadLetterConfig?
     /// The function's description.
     public var description: Swift.String?
+    /// The function's durable execution configuration settings, if the function is configured for durability.
+    public var durableConfig: LambdaClientTypes.DurableConfig?
     /// The function's [environment variables](https://docs.aws.amazon.com/lambda/latest/dg/configuration-envvars.html). Omitted from CloudTrail logs.
     public var environment: LambdaClientTypes.EnvironmentResponse?
     /// The size of the function's /tmp directory in MB. The default value is 512, but can be any whole number between 512 and 10,240 MB. For more information, see [Configuring ephemeral storage (console)](https://docs.aws.amazon.com/lambda/latest/dg/configuration-function-common.html#configuration-ephemeral-storage).
     public var ephemeralStorage: LambdaClientTypes.EphemeralStorage?
-    /// Connection settings for an [Amazon EFS file system](https://docs.aws.amazon.com/lambda/latest/dg/configuration-filesystem.html).
+    /// Connection settings for an [Amazon EFS file system](https://docs.aws.amazon.com/lambda/latest/dg/configuration-filesystem.html) or an [Amazon S3 file system](https://docs.aws.amazon.com/lambda/latest/dg/configuration-filesystem.html).
     public var fileSystemConfigs: [LambdaClientTypes.FileSystemConfig]?
     /// The function's Amazon Resource Name (ARN).
     public var functionArn: Swift.String?
@@ -8078,6 +10188,8 @@ public struct UpdateFunctionCodeOutput: Swift.Sendable {
     public var stateReason: Swift.String?
     /// The reason code for the function's current state. When the code is Creating, you can't invoke or modify the function.
     public var stateReasonCode: LambdaClientTypes.StateReasonCode?
+    /// The function's tenant isolation configuration settings. Determines whether the Lambda function runs on a shared or dedicated infrastructure per unique tenant.
+    public var tenancyConfig: LambdaClientTypes.TenancyConfig?
     /// The amount of time in seconds that Lambda allows a function to run before stopping it.
     public var timeout: Swift.Int?
     /// The function's X-Ray tracing configuration.
@@ -8089,10 +10201,13 @@ public struct UpdateFunctionCodeOutput: Swift.Sendable {
 
     public init(
         architectures: [LambdaClientTypes.Architecture]? = nil,
+        capacityProviderConfig: LambdaClientTypes.CapacityProviderConfig? = nil,
         codeSha256: Swift.String? = nil,
         codeSize: Swift.Int = 0,
+        configSha256: Swift.String? = nil,
         deadLetterConfig: LambdaClientTypes.DeadLetterConfig? = nil,
         description: Swift.String? = nil,
+        durableConfig: LambdaClientTypes.DurableConfig? = nil,
         environment: LambdaClientTypes.EnvironmentResponse? = nil,
         ephemeralStorage: LambdaClientTypes.EphemeralStorage? = nil,
         fileSystemConfigs: [LambdaClientTypes.FileSystemConfig]? = nil,
@@ -8120,17 +10235,20 @@ public struct UpdateFunctionCodeOutput: Swift.Sendable {
         state: LambdaClientTypes.State? = nil,
         stateReason: Swift.String? = nil,
         stateReasonCode: LambdaClientTypes.StateReasonCode? = nil,
+        tenancyConfig: LambdaClientTypes.TenancyConfig? = nil,
         timeout: Swift.Int? = nil,
         tracingConfig: LambdaClientTypes.TracingConfigResponse? = nil,
         version: Swift.String? = nil,
         vpcConfig: LambdaClientTypes.VpcConfigResponse? = nil
-    )
-    {
+    ) {
         self.architectures = architectures
+        self.capacityProviderConfig = capacityProviderConfig
         self.codeSha256 = codeSha256
         self.codeSize = codeSize
+        self.configSha256 = configSha256
         self.deadLetterConfig = deadLetterConfig
         self.description = description
+        self.durableConfig = durableConfig
         self.environment = environment
         self.ephemeralStorage = ephemeralStorage
         self.fileSystemConfigs = fileSystemConfigs
@@ -8158,6 +10276,7 @@ public struct UpdateFunctionCodeOutput: Swift.Sendable {
         self.state = state
         self.stateReason = stateReason
         self.stateReasonCode = stateReasonCode
+        self.tenancyConfig = tenancyConfig
         self.timeout = timeout
         self.tracingConfig = tracingConfig
         self.version = version
@@ -8166,15 +10285,19 @@ public struct UpdateFunctionCodeOutput: Swift.Sendable {
 }
 
 public struct UpdateFunctionConfigurationInput: Swift.Sendable {
+    /// Configuration for the capacity provider that manages compute resources for Lambda functions.
+    public var capacityProviderConfig: LambdaClientTypes.CapacityProviderConfig?
     /// A dead-letter queue configuration that specifies the queue or topic where Lambda sends asynchronous events when they fail processing. For more information, see [Dead-letter queues](https://docs.aws.amazon.com/lambda/latest/dg/invocation-async.html#invocation-dlq).
     public var deadLetterConfig: LambdaClientTypes.DeadLetterConfig?
     /// A description of the function.
     public var description: Swift.String?
+    /// Configuration settings for [durable functions](https://docs.aws.amazon.com/lambda/latest/dg/durable-functions.html), including execution timeout, retention period for execution history, and an optional ARN of the Key Management Service (KMS) customer managed key that is used to encrypt your durable execution's payload data, including input, output, and error payloads.
+    public var durableConfig: LambdaClientTypes.DurableConfig?
     /// Environment variables that are accessible from function code during execution.
     public var environment: LambdaClientTypes.Environment?
     /// The size of the function's /tmp directory in MB. The default value is 512, but can be any whole number between 512 and 10,240 MB. For more information, see [Configuring ephemeral storage (console)](https://docs.aws.amazon.com/lambda/latest/dg/configuration-function-common.html#configuration-ephemeral-storage).
     public var ephemeralStorage: LambdaClientTypes.EphemeralStorage?
-    /// Connection settings for an Amazon EFS file system.
+    /// Connection settings for an Amazon EFS file system or an Amazon S3 Files file system.
     public var fileSystemConfigs: [LambdaClientTypes.FileSystemConfig]?
     /// The name or ARN of the Lambda function. Name formats
     ///
@@ -8219,7 +10342,7 @@ public struct UpdateFunctionConfigurationInput: Swift.Sendable {
     public var runtime: LambdaClientTypes.Runtime?
     /// The function's [SnapStart](https://docs.aws.amazon.com/lambda/latest/dg/snapstart.html) setting.
     public var snapStart: LambdaClientTypes.SnapStart?
-    /// The amount of time (in seconds) that Lambda allows a function to run before stopping it. The default is 3 seconds. The maximum allowed value is 900 seconds. For more information, see [Lambda execution environment](https://docs.aws.amazon.com/lambda/latest/dg/runtimes-context.html).
+    /// The amount of time (in seconds) that Lambda allows a function to run before stopping it. The default is 3 seconds, and the maximum allowed value is 900 seconds. For functions using Lambda Managed Instances, asynchronous invocations and event source mapping invocations (except Amazon MQ and Amazon DocumentDB) support a maximum allowed value of 5,400 seconds (90 minutes). For more information, see [Lambda execution environment](https://docs.aws.amazon.com/lambda/latest/dg/runtimes-context.html).
     public var timeout: Swift.Int?
     /// Set Mode to Active to sample and trace a subset of incoming requests with [X-Ray](https://docs.aws.amazon.com/lambda/latest/dg/services-xray.html).
     public var tracingConfig: LambdaClientTypes.TracingConfig?
@@ -8227,8 +10350,10 @@ public struct UpdateFunctionConfigurationInput: Swift.Sendable {
     public var vpcConfig: LambdaClientTypes.VpcConfig?
 
     public init(
+        capacityProviderConfig: LambdaClientTypes.CapacityProviderConfig? = nil,
         deadLetterConfig: LambdaClientTypes.DeadLetterConfig? = nil,
         description: Swift.String? = nil,
+        durableConfig: LambdaClientTypes.DurableConfig? = nil,
         environment: LambdaClientTypes.Environment? = nil,
         ephemeralStorage: LambdaClientTypes.EphemeralStorage? = nil,
         fileSystemConfigs: [LambdaClientTypes.FileSystemConfig]? = nil,
@@ -8246,10 +10371,11 @@ public struct UpdateFunctionConfigurationInput: Swift.Sendable {
         timeout: Swift.Int? = nil,
         tracingConfig: LambdaClientTypes.TracingConfig? = nil,
         vpcConfig: LambdaClientTypes.VpcConfig? = nil
-    )
-    {
+    ) {
+        self.capacityProviderConfig = capacityProviderConfig
         self.deadLetterConfig = deadLetterConfig
         self.description = description
+        self.durableConfig = durableConfig
         self.environment = environment
         self.ephemeralStorage = ephemeralStorage
         self.fileSystemConfigs = fileSystemConfigs
@@ -8274,19 +10400,25 @@ public struct UpdateFunctionConfigurationInput: Swift.Sendable {
 public struct UpdateFunctionConfigurationOutput: Swift.Sendable {
     /// The instruction set architecture that the function supports. Architecture is a string array with one of the valid values. The default architecture value is x86_64.
     public var architectures: [LambdaClientTypes.Architecture]?
+    /// Configuration for the capacity provider that manages compute resources for Lambda functions.
+    public var capacityProviderConfig: LambdaClientTypes.CapacityProviderConfig?
     /// The SHA256 hash of the function's deployment package.
     public var codeSha256: Swift.String?
     /// The size of the function's deployment package, in bytes.
     public var codeSize: Swift.Int
+    /// The SHA256 hash of the function configuration.
+    public var configSha256: Swift.String?
     /// The function's dead letter queue.
     public var deadLetterConfig: LambdaClientTypes.DeadLetterConfig?
     /// The function's description.
     public var description: Swift.String?
+    /// The function's durable execution configuration settings, if the function is configured for durability.
+    public var durableConfig: LambdaClientTypes.DurableConfig?
     /// The function's [environment variables](https://docs.aws.amazon.com/lambda/latest/dg/configuration-envvars.html). Omitted from CloudTrail logs.
     public var environment: LambdaClientTypes.EnvironmentResponse?
     /// The size of the function's /tmp directory in MB. The default value is 512, but can be any whole number between 512 and 10,240 MB. For more information, see [Configuring ephemeral storage (console)](https://docs.aws.amazon.com/lambda/latest/dg/configuration-function-common.html#configuration-ephemeral-storage).
     public var ephemeralStorage: LambdaClientTypes.EphemeralStorage?
-    /// Connection settings for an [Amazon EFS file system](https://docs.aws.amazon.com/lambda/latest/dg/configuration-filesystem.html).
+    /// Connection settings for an [Amazon EFS file system](https://docs.aws.amazon.com/lambda/latest/dg/configuration-filesystem.html) or an [Amazon S3 file system](https://docs.aws.amazon.com/lambda/latest/dg/configuration-filesystem.html).
     public var fileSystemConfigs: [LambdaClientTypes.FileSystemConfig]?
     /// The function's Amazon Resource Name (ARN).
     public var functionArn: Swift.String?
@@ -8347,6 +10479,8 @@ public struct UpdateFunctionConfigurationOutput: Swift.Sendable {
     public var stateReason: Swift.String?
     /// The reason code for the function's current state. When the code is Creating, you can't invoke or modify the function.
     public var stateReasonCode: LambdaClientTypes.StateReasonCode?
+    /// The function's tenant isolation configuration settings. Determines whether the Lambda function runs on a shared or dedicated infrastructure per unique tenant.
+    public var tenancyConfig: LambdaClientTypes.TenancyConfig?
     /// The amount of time in seconds that Lambda allows a function to run before stopping it.
     public var timeout: Swift.Int?
     /// The function's X-Ray tracing configuration.
@@ -8358,10 +10492,13 @@ public struct UpdateFunctionConfigurationOutput: Swift.Sendable {
 
     public init(
         architectures: [LambdaClientTypes.Architecture]? = nil,
+        capacityProviderConfig: LambdaClientTypes.CapacityProviderConfig? = nil,
         codeSha256: Swift.String? = nil,
         codeSize: Swift.Int = 0,
+        configSha256: Swift.String? = nil,
         deadLetterConfig: LambdaClientTypes.DeadLetterConfig? = nil,
         description: Swift.String? = nil,
+        durableConfig: LambdaClientTypes.DurableConfig? = nil,
         environment: LambdaClientTypes.EnvironmentResponse? = nil,
         ephemeralStorage: LambdaClientTypes.EphemeralStorage? = nil,
         fileSystemConfigs: [LambdaClientTypes.FileSystemConfig]? = nil,
@@ -8389,17 +10526,20 @@ public struct UpdateFunctionConfigurationOutput: Swift.Sendable {
         state: LambdaClientTypes.State? = nil,
         stateReason: Swift.String? = nil,
         stateReasonCode: LambdaClientTypes.StateReasonCode? = nil,
+        tenancyConfig: LambdaClientTypes.TenancyConfig? = nil,
         timeout: Swift.Int? = nil,
         tracingConfig: LambdaClientTypes.TracingConfigResponse? = nil,
         version: Swift.String? = nil,
         vpcConfig: LambdaClientTypes.VpcConfigResponse? = nil
-    )
-    {
+    ) {
         self.architectures = architectures
+        self.capacityProviderConfig = capacityProviderConfig
         self.codeSha256 = codeSha256
         self.codeSize = codeSize
+        self.configSha256 = configSha256
         self.deadLetterConfig = deadLetterConfig
         self.description = description
+        self.durableConfig = durableConfig
         self.environment = environment
         self.ephemeralStorage = ephemeralStorage
         self.fileSystemConfigs = fileSystemConfigs
@@ -8427,6 +10567,7 @@ public struct UpdateFunctionConfigurationOutput: Swift.Sendable {
         self.state = state
         self.stateReason = stateReason
         self.stateReasonCode = stateReasonCode
+        self.tenancyConfig = tenancyConfig
         self.timeout = timeout
         self.tracingConfig = tracingConfig
         self.version = version
@@ -8434,16 +10575,1560 @@ public struct UpdateFunctionConfigurationOutput: Swift.Sendable {
     }
 }
 
-public struct UpdateFunctionEventInvokeConfigInput: Swift.Sendable {
+public struct UpdateFunctionUrlConfigInput: Swift.Sendable {
+    /// The type of authentication that your function URL uses. Set to AWS_IAM if you want to restrict access to authenticated users only. Set to NONE if you want to bypass IAM authentication to create a public endpoint. For more information, see [Control access to Lambda function URLs](https://docs.aws.amazon.com/lambda/latest/dg/urls-auth.html).
+    public var authType: LambdaClientTypes.FunctionUrlAuthType?
+    /// The [cross-origin resource sharing (CORS)](https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS) settings for your function URL.
+    public var cors: LambdaClientTypes.Cors?
+    /// The name or ARN of the Lambda function. Name formats
+    ///
+    /// * Function name – my-function.
+    ///
+    /// * Function ARN – arn:aws:lambda:us-west-2:123456789012:function:my-function.
+    ///
+    /// * Partial ARN – 123456789012:function:my-function.
+    ///
+    ///
+    /// The length constraint applies only to the full ARN. If you specify only the function name, it is limited to 64 characters in length.
+    /// This member is required.
+    public var functionName: Swift.String?
+    /// Use one of the following options:
+    ///
+    /// * BUFFERED – This is the default option. Lambda invokes your function using the Invoke API operation. Invocation results are available when the payload is complete. The maximum payload size is 6 MB.
+    ///
+    /// * RESPONSE_STREAM – Your function streams payload results as they become available. Lambda invokes your function using the InvokeWithResponseStream API operation. The maximum response payload size is 200 MB.
+    public var invokeMode: LambdaClientTypes.InvokeMode?
+    /// The alias name.
+    public var qualifier: Swift.String?
+
+    public init(
+        authType: LambdaClientTypes.FunctionUrlAuthType? = nil,
+        cors: LambdaClientTypes.Cors? = nil,
+        functionName: Swift.String? = nil,
+        invokeMode: LambdaClientTypes.InvokeMode? = nil,
+        qualifier: Swift.String? = nil
+    ) {
+        self.authType = authType
+        self.cors = cors
+        self.functionName = functionName
+        self.invokeMode = invokeMode
+        self.qualifier = qualifier
+    }
+}
+
+public struct UpdateFunctionUrlConfigOutput: Swift.Sendable {
+    /// The type of authentication that your function URL uses. Set to AWS_IAM if you want to restrict access to authenticated users only. Set to NONE if you want to bypass IAM authentication to create a public endpoint. For more information, see [Control access to Lambda function URLs](https://docs.aws.amazon.com/lambda/latest/dg/urls-auth.html).
+    /// This member is required.
+    public var authType: LambdaClientTypes.FunctionUrlAuthType?
+    /// The [cross-origin resource sharing (CORS)](https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS) settings for your function URL.
+    public var cors: LambdaClientTypes.Cors?
+    /// When the function URL was created, in [ISO-8601 format](https://www.w3.org/TR/NOTE-datetime) (YYYY-MM-DDThh:mm:ss.sTZD).
+    /// This member is required.
+    public var creationTime: Swift.String?
+    /// The Amazon Resource Name (ARN) of your function.
+    /// This member is required.
+    public var functionArn: Swift.String?
+    /// The HTTP URL endpoint for your function.
+    /// This member is required.
+    public var functionUrl: Swift.String?
+    /// Use one of the following options:
+    ///
+    /// * BUFFERED – This is the default option. Lambda invokes your function using the Invoke API operation. Invocation results are available when the payload is complete. The maximum payload size is 6 MB.
+    ///
+    /// * RESPONSE_STREAM – Your function streams payload results as they become available. Lambda invokes your function using the InvokeWithResponseStream API operation. The maximum response payload size is 200 MB.
+    public var invokeMode: LambdaClientTypes.InvokeMode?
+    /// When the function URL configuration was last updated, in [ISO-8601 format](https://www.w3.org/TR/NOTE-datetime) (YYYY-MM-DDThh:mm:ss.sTZD).
+    /// This member is required.
+    public var lastModifiedTime: Swift.String?
+
+    public init(
+        authType: LambdaClientTypes.FunctionUrlAuthType? = nil,
+        cors: LambdaClientTypes.Cors? = nil,
+        creationTime: Swift.String? = nil,
+        functionArn: Swift.String? = nil,
+        functionUrl: Swift.String? = nil,
+        invokeMode: LambdaClientTypes.InvokeMode? = nil,
+        lastModifiedTime: Swift.String? = nil
+    ) {
+        self.authType = authType
+        self.cors = cors
+        self.creationTime = creationTime
+        self.functionArn = functionArn
+        self.functionUrl = functionUrl
+        self.invokeMode = invokeMode
+        self.lastModifiedTime = lastModifiedTime
+    }
+}
+
+public struct CreateAliasInput: Swift.Sendable {
+    /// A description of the alias.
+    public var description: Swift.String?
+    /// The name or ARN of the Lambda function. Name formats
+    ///
+    /// * Function name - MyFunction.
+    ///
+    /// * Function ARN - arn:aws:lambda:us-west-2:123456789012:function:MyFunction.
+    ///
+    /// * Partial ARN - 123456789012:function:MyFunction.
+    ///
+    ///
+    /// The length constraint applies only to the full ARN. If you specify only the function name, it is limited to 64 characters in length.
+    /// This member is required.
+    public var functionName: Swift.String?
+    /// The function version that the alias invokes.
+    /// This member is required.
+    public var functionVersion: Swift.String?
+    /// The name of the alias.
+    /// This member is required.
+    public var name: Swift.String?
+    /// The [routing configuration](https://docs.aws.amazon.com/lambda/latest/dg/configuration-aliases.html#configuring-alias-routing) of the alias.
+    public var routingConfig: LambdaClientTypes.AliasRoutingConfiguration?
+
+    public init(
+        description: Swift.String? = nil,
+        functionName: Swift.String? = nil,
+        functionVersion: Swift.String? = nil,
+        name: Swift.String? = nil,
+        routingConfig: LambdaClientTypes.AliasRoutingConfiguration? = nil
+    ) {
+        self.description = description
+        self.functionName = functionName
+        self.functionVersion = functionVersion
+        self.name = name
+        self.routingConfig = routingConfig
+    }
+}
+
+/// Provides configuration information about a Lambda function [alias](https://docs.aws.amazon.com/lambda/latest/dg/configuration-aliases.html).
+public struct CreateAliasOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the alias.
+    public var aliasArn: Swift.String?
+    /// A description of the alias.
+    public var description: Swift.String?
+    /// The function version that the alias invokes.
+    public var functionVersion: Swift.String?
+    /// The name of the alias.
+    public var name: Swift.String?
+    /// A unique identifier that changes when you update the alias.
+    public var revisionId: Swift.String?
+    /// The [routing configuration](https://docs.aws.amazon.com/lambda/latest/dg/lambda-traffic-shifting-using-aliases.html) of the alias.
+    public var routingConfig: LambdaClientTypes.AliasRoutingConfiguration?
+
+    public init(
+        aliasArn: Swift.String? = nil,
+        description: Swift.String? = nil,
+        functionVersion: Swift.String? = nil,
+        name: Swift.String? = nil,
+        revisionId: Swift.String? = nil,
+        routingConfig: LambdaClientTypes.AliasRoutingConfiguration? = nil
+    ) {
+        self.aliasArn = aliasArn
+        self.description = description
+        self.functionVersion = functionVersion
+        self.name = name
+        self.revisionId = revisionId
+        self.routingConfig = routingConfig
+    }
+}
+
+public struct DeleteAliasInput: Swift.Sendable {
+    /// The name or ARN of the Lambda function. Name formats
+    ///
+    /// * Function name - MyFunction.
+    ///
+    /// * Function ARN - arn:aws:lambda:us-west-2:123456789012:function:MyFunction.
+    ///
+    /// * Partial ARN - 123456789012:function:MyFunction.
+    ///
+    ///
+    /// The length constraint applies only to the full ARN. If you specify only the function name, it is limited to 64 characters in length.
+    /// This member is required.
+    public var functionName: Swift.String?
+    /// The name of the alias.
+    /// This member is required.
+    public var name: Swift.String?
+
+    public init(
+        functionName: Swift.String? = nil,
+        name: Swift.String? = nil
+    ) {
+        self.functionName = functionName
+        self.name = name
+    }
+}
+
+public struct GetAliasInput: Swift.Sendable {
+    /// The name or ARN of the Lambda function. Name formats
+    ///
+    /// * Function name - MyFunction.
+    ///
+    /// * Function ARN - arn:aws:lambda:us-west-2:123456789012:function:MyFunction.
+    ///
+    /// * Partial ARN - 123456789012:function:MyFunction.
+    ///
+    ///
+    /// The length constraint applies only to the full ARN. If you specify only the function name, it is limited to 64 characters in length.
+    /// This member is required.
+    public var functionName: Swift.String?
+    /// The name of the alias.
+    /// This member is required.
+    public var name: Swift.String?
+
+    public init(
+        functionName: Swift.String? = nil,
+        name: Swift.String? = nil
+    ) {
+        self.functionName = functionName
+        self.name = name
+    }
+}
+
+/// Provides configuration information about a Lambda function [alias](https://docs.aws.amazon.com/lambda/latest/dg/configuration-aliases.html).
+public struct GetAliasOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the alias.
+    public var aliasArn: Swift.String?
+    /// A description of the alias.
+    public var description: Swift.String?
+    /// The function version that the alias invokes.
+    public var functionVersion: Swift.String?
+    /// The name of the alias.
+    public var name: Swift.String?
+    /// A unique identifier that changes when you update the alias.
+    public var revisionId: Swift.String?
+    /// The [routing configuration](https://docs.aws.amazon.com/lambda/latest/dg/lambda-traffic-shifting-using-aliases.html) of the alias.
+    public var routingConfig: LambdaClientTypes.AliasRoutingConfiguration?
+
+    public init(
+        aliasArn: Swift.String? = nil,
+        description: Swift.String? = nil,
+        functionVersion: Swift.String? = nil,
+        name: Swift.String? = nil,
+        revisionId: Swift.String? = nil,
+        routingConfig: LambdaClientTypes.AliasRoutingConfiguration? = nil
+    ) {
+        self.aliasArn = aliasArn
+        self.description = description
+        self.functionVersion = functionVersion
+        self.name = name
+        self.revisionId = revisionId
+        self.routingConfig = routingConfig
+    }
+}
+
+public struct ListAliasesInput: Swift.Sendable {
+    /// The name or ARN of the Lambda function. Name formats
+    ///
+    /// * Function name - MyFunction.
+    ///
+    /// * Function ARN - arn:aws:lambda:us-west-2:123456789012:function:MyFunction.
+    ///
+    /// * Partial ARN - 123456789012:function:MyFunction.
+    ///
+    ///
+    /// The length constraint applies only to the full ARN. If you specify only the function name, it is limited to 64 characters in length.
+    /// This member is required.
+    public var functionName: Swift.String?
+    /// Specify a function version to only list aliases that invoke that version.
+    public var functionVersion: Swift.String?
+    /// Specify the pagination token that's returned by a previous request to retrieve the next page of results.
+    public var marker: Swift.String?
+    /// Limit the number of aliases returned.
+    public var maxItems: Swift.Int?
+
+    public init(
+        functionName: Swift.String? = nil,
+        functionVersion: Swift.String? = nil,
+        marker: Swift.String? = nil,
+        maxItems: Swift.Int? = nil
+    ) {
+        self.functionName = functionName
+        self.functionVersion = functionVersion
+        self.marker = marker
+        self.maxItems = maxItems
+    }
+}
+
+public struct ListAliasesOutput: Swift.Sendable {
+    /// A list of aliases.
+    public var aliases: [LambdaClientTypes.AliasConfiguration]?
+    /// The pagination token that's included if more results are available.
+    public var nextMarker: Swift.String?
+
+    public init(
+        aliases: [LambdaClientTypes.AliasConfiguration]? = nil,
+        nextMarker: Swift.String? = nil
+    ) {
+        self.aliases = aliases
+        self.nextMarker = nextMarker
+    }
+}
+
+public struct UpdateAliasInput: Swift.Sendable {
+    /// A description of the alias.
+    public var description: Swift.String?
+    /// The name or ARN of the Lambda function. Name formats
+    ///
+    /// * Function name - MyFunction.
+    ///
+    /// * Function ARN - arn:aws:lambda:us-west-2:123456789012:function:MyFunction.
+    ///
+    /// * Partial ARN - 123456789012:function:MyFunction.
+    ///
+    ///
+    /// The length constraint applies only to the full ARN. If you specify only the function name, it is limited to 64 characters in length.
+    /// This member is required.
+    public var functionName: Swift.String?
+    /// The function version that the alias invokes.
+    public var functionVersion: Swift.String?
+    /// The name of the alias.
+    /// This member is required.
+    public var name: Swift.String?
+    /// Only update the alias if the revision ID matches the ID that's specified. Use this option to avoid modifying an alias that has changed since you last read it.
+    public var revisionId: Swift.String?
+    /// The [routing configuration](https://docs.aws.amazon.com/lambda/latest/dg/configuration-aliases.html#configuring-alias-routing) of the alias.
+    public var routingConfig: LambdaClientTypes.AliasRoutingConfiguration?
+
+    public init(
+        description: Swift.String? = nil,
+        functionName: Swift.String? = nil,
+        functionVersion: Swift.String? = nil,
+        name: Swift.String? = nil,
+        revisionId: Swift.String? = nil,
+        routingConfig: LambdaClientTypes.AliasRoutingConfiguration? = nil
+    ) {
+        self.description = description
+        self.functionName = functionName
+        self.functionVersion = functionVersion
+        self.name = name
+        self.revisionId = revisionId
+        self.routingConfig = routingConfig
+    }
+}
+
+/// Provides configuration information about a Lambda function [alias](https://docs.aws.amazon.com/lambda/latest/dg/configuration-aliases.html).
+public struct UpdateAliasOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the alias.
+    public var aliasArn: Swift.String?
+    /// A description of the alias.
+    public var description: Swift.String?
+    /// The function version that the alias invokes.
+    public var functionVersion: Swift.String?
+    /// The name of the alias.
+    public var name: Swift.String?
+    /// A unique identifier that changes when you update the alias.
+    public var revisionId: Swift.String?
+    /// The [routing configuration](https://docs.aws.amazon.com/lambda/latest/dg/lambda-traffic-shifting-using-aliases.html) of the alias.
+    public var routingConfig: LambdaClientTypes.AliasRoutingConfiguration?
+
+    public init(
+        aliasArn: Swift.String? = nil,
+        description: Swift.String? = nil,
+        functionVersion: Swift.String? = nil,
+        name: Swift.String? = nil,
+        revisionId: Swift.String? = nil,
+        routingConfig: LambdaClientTypes.AliasRoutingConfiguration? = nil
+    ) {
+        self.aliasArn = aliasArn
+        self.description = description
+        self.functionVersion = functionVersion
+        self.name = name
+        self.revisionId = revisionId
+        self.routingConfig = routingConfig
+    }
+}
+
+public struct ListVersionsByFunctionInput: Swift.Sendable {
+    /// The name or ARN of the Lambda function. Name formats
+    ///
+    /// * Function name - MyFunction.
+    ///
+    /// * Function ARN - arn:aws:lambda:us-west-2:123456789012:function:MyFunction.
+    ///
+    /// * Partial ARN - 123456789012:function:MyFunction.
+    ///
+    ///
+    /// The length constraint applies only to the full ARN. If you specify only the function name, it is limited to 64 characters in length.
+    /// This member is required.
+    public var functionName: Swift.String?
+    /// Specify the pagination token that's returned by a previous request to retrieve the next page of results.
+    public var marker: Swift.String?
+    /// The maximum number of versions to return. Note that ListVersionsByFunction returns a maximum of 50 items in each response, even if you set the number higher.
+    public var maxItems: Swift.Int?
+
+    public init(
+        functionName: Swift.String? = nil,
+        marker: Swift.String? = nil,
+        maxItems: Swift.Int? = nil
+    ) {
+        self.functionName = functionName
+        self.marker = marker
+        self.maxItems = maxItems
+    }
+}
+
+public struct ListVersionsByFunctionOutput: Swift.Sendable {
+    /// The pagination token that's included if more results are available.
+    public var nextMarker: Swift.String?
+    /// A list of Lambda function versions.
+    public var versions: [LambdaClientTypes.FunctionConfiguration]?
+
+    public init(
+        nextMarker: Swift.String? = nil,
+        versions: [LambdaClientTypes.FunctionConfiguration]? = nil
+    ) {
+        self.nextMarker = nextMarker
+        self.versions = versions
+    }
+}
+
+public struct PublishVersionInput: Swift.Sendable {
+    /// Only publish a version if the hash value matches the value that's specified. Use this option to avoid publishing a version if the function code has changed since you last updated it. You can get the hash for the version that you uploaded from the output of [UpdateFunctionCode].
+    public var codeSha256: Swift.String?
+    /// A description for the version to override the description in the function configuration.
+    public var description: Swift.String?
+    /// The name or ARN of the Lambda function. Name formats
+    ///
+    /// * Function name - MyFunction.
+    ///
+    /// * Function ARN - arn:aws:lambda:us-west-2:123456789012:function:MyFunction.
+    ///
+    /// * Partial ARN - 123456789012:function:MyFunction.
+    ///
+    ///
+    /// The length constraint applies only to the full ARN. If you specify only the function name, it is limited to 64 characters in length.
+    /// This member is required.
+    public var functionName: Swift.String?
+    /// Specifies where to publish the function version or configuration.
+    public var publishTo: LambdaClientTypes.FunctionVersionLatestPublished?
+    /// Only update the function if the revision ID matches the ID that's specified. Use this option to avoid publishing a version if the function configuration has changed since you last updated it.
+    public var revisionId: Swift.String?
+
+    public init(
+        codeSha256: Swift.String? = nil,
+        description: Swift.String? = nil,
+        functionName: Swift.String? = nil,
+        publishTo: LambdaClientTypes.FunctionVersionLatestPublished? = nil,
+        revisionId: Swift.String? = nil
+    ) {
+        self.codeSha256 = codeSha256
+        self.description = description
+        self.functionName = functionName
+        self.publishTo = publishTo
+        self.revisionId = revisionId
+    }
+}
+
+/// Details about a function's configuration.
+public struct PublishVersionOutput: Swift.Sendable {
+    /// The instruction set architecture that the function supports. Architecture is a string array with one of the valid values. The default architecture value is x86_64.
+    public var architectures: [LambdaClientTypes.Architecture]?
+    /// Configuration for the capacity provider that manages compute resources for Lambda functions.
+    public var capacityProviderConfig: LambdaClientTypes.CapacityProviderConfig?
+    /// The SHA256 hash of the function's deployment package.
+    public var codeSha256: Swift.String?
+    /// The size of the function's deployment package, in bytes.
+    public var codeSize: Swift.Int
+    /// The SHA256 hash of the function configuration.
+    public var configSha256: Swift.String?
+    /// The function's dead letter queue.
+    public var deadLetterConfig: LambdaClientTypes.DeadLetterConfig?
+    /// The function's description.
+    public var description: Swift.String?
+    /// The function's durable execution configuration settings, if the function is configured for durability.
+    public var durableConfig: LambdaClientTypes.DurableConfig?
+    /// The function's [environment variables](https://docs.aws.amazon.com/lambda/latest/dg/configuration-envvars.html). Omitted from CloudTrail logs.
+    public var environment: LambdaClientTypes.EnvironmentResponse?
+    /// The size of the function's /tmp directory in MB. The default value is 512, but can be any whole number between 512 and 10,240 MB. For more information, see [Configuring ephemeral storage (console)](https://docs.aws.amazon.com/lambda/latest/dg/configuration-function-common.html#configuration-ephemeral-storage).
+    public var ephemeralStorage: LambdaClientTypes.EphemeralStorage?
+    /// Connection settings for an [Amazon EFS file system](https://docs.aws.amazon.com/lambda/latest/dg/configuration-filesystem.html) or an [Amazon S3 file system](https://docs.aws.amazon.com/lambda/latest/dg/configuration-filesystem.html).
+    public var fileSystemConfigs: [LambdaClientTypes.FileSystemConfig]?
+    /// The function's Amazon Resource Name (ARN).
+    public var functionArn: Swift.String?
+    /// The name of the function.
+    public var functionName: Swift.String?
+    /// The function that Lambda calls to begin running your function.
+    public var handler: Swift.String?
+    /// The function's image configuration values.
+    public var imageConfigResponse: LambdaClientTypes.ImageConfigResponse?
+    /// The ARN of the Key Management Service (KMS) customer managed key that's used to encrypt the following resources:
+    ///
+    /// * The function's [environment variables](https://docs.aws.amazon.com/lambda/latest/dg/configuration-envvars.html#configuration-envvars-encryption).
+    ///
+    /// * The function's [Lambda SnapStart](https://docs.aws.amazon.com/lambda/latest/dg/snapstart-security.html) snapshots.
+    ///
+    /// * When used with SourceKMSKeyArn, the unzipped version of the .zip deployment package that's used for function invocations. For more information, see [ Specifying a customer managed key for Lambda](https://docs.aws.amazon.com/lambda/latest/dg/encrypt-zip-package.html#enable-zip-custom-encryption).
+    ///
+    /// * The optimized version of the container image that's used for function invocations. Note that this is not the same key that's used to protect your container image in the Amazon Elastic Container Registry (Amazon ECR). For more information, see [Function lifecycle](https://docs.aws.amazon.com/lambda/latest/dg/images-create.html#images-lifecycle).
+    ///
+    ///
+    /// If you don't provide a customer managed key, Lambda uses an [Amazon Web Services owned key](https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html#aws-owned-cmk) or an [Amazon Web Services managed key](https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html#aws-managed-cmk).
+    public var kmsKeyArn: Swift.String?
+    /// The date and time that the function was last updated, in [ISO-8601 format](https://www.w3.org/TR/NOTE-datetime) (YYYY-MM-DDThh:mm:ss.sTZD).
+    public var lastModified: Swift.String?
+    /// The status of the last update that was performed on the function. This is first set to Successful after function creation completes.
+    public var lastUpdateStatus: LambdaClientTypes.LastUpdateStatus?
+    /// The reason for the last update that was performed on the function.
+    public var lastUpdateStatusReason: Swift.String?
+    /// The reason code for the last update that was performed on the function.
+    public var lastUpdateStatusReasonCode: LambdaClientTypes.LastUpdateStatusReasonCode?
+    /// The function's [layers](https://docs.aws.amazon.com/lambda/latest/dg/configuration-layers.html).
+    public var layers: [LambdaClientTypes.Layer]?
+    /// The function's Amazon CloudWatch Logs configuration settings.
+    public var loggingConfig: LambdaClientTypes.LoggingConfig?
+    /// For Lambda@Edge functions, the ARN of the main function.
+    public var masterArn: Swift.String?
+    /// The amount of memory available to the function at runtime.
+    public var memorySize: Swift.Int?
+    /// The type of deployment package. Set to Image for container image and set Zip for .zip file archive.
+    public var packageType: LambdaClientTypes.PackageType?
+    /// The latest updated revision of the function or alias.
+    public var revisionId: Swift.String?
+    /// The function's execution role.
+    public var role: Swift.String?
+    /// The identifier of the function's [ runtime](https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html). Runtime is required if the deployment package is a .zip file archive. Specifying a runtime results in an error if you're deploying a function using a container image. The following list includes deprecated runtimes. Lambda blocks creating new functions and updating existing functions shortly after each runtime is deprecated. For more information, see [Runtime use after deprecation](https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtime-deprecation-levels). For a list of all currently supported runtimes, see [Supported runtimes](https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtimes-supported).
+    public var runtime: LambdaClientTypes.Runtime?
+    /// The ARN of the runtime and any errors that occured.
+    public var runtimeVersionConfig: LambdaClientTypes.RuntimeVersionConfig?
+    /// The ARN of the signing job.
+    public var signingJobArn: Swift.String?
+    /// The ARN of the signing profile version.
+    public var signingProfileVersionArn: Swift.String?
+    /// Set ApplyOn to PublishedVersions to create a snapshot of the initialized execution environment when you publish a function version. For more information, see [Improving startup performance with Lambda SnapStart](https://docs.aws.amazon.com/lambda/latest/dg/snapstart.html).
+    public var snapStart: LambdaClientTypes.SnapStartResponse?
+    /// The current state of the function. When the state is Inactive, you can reactivate the function by invoking it.
+    public var state: LambdaClientTypes.State?
+    /// The reason for the function's current state.
+    public var stateReason: Swift.String?
+    /// The reason code for the function's current state. When the code is Creating, you can't invoke or modify the function.
+    public var stateReasonCode: LambdaClientTypes.StateReasonCode?
+    /// The function's tenant isolation configuration settings. Determines whether the Lambda function runs on a shared or dedicated infrastructure per unique tenant.
+    public var tenancyConfig: LambdaClientTypes.TenancyConfig?
+    /// The amount of time in seconds that Lambda allows a function to run before stopping it.
+    public var timeout: Swift.Int?
+    /// The function's X-Ray tracing configuration.
+    public var tracingConfig: LambdaClientTypes.TracingConfigResponse?
+    /// The version of the Lambda function.
+    public var version: Swift.String?
+    /// The function's networking configuration.
+    public var vpcConfig: LambdaClientTypes.VpcConfigResponse?
+
+    public init(
+        architectures: [LambdaClientTypes.Architecture]? = nil,
+        capacityProviderConfig: LambdaClientTypes.CapacityProviderConfig? = nil,
+        codeSha256: Swift.String? = nil,
+        codeSize: Swift.Int = 0,
+        configSha256: Swift.String? = nil,
+        deadLetterConfig: LambdaClientTypes.DeadLetterConfig? = nil,
+        description: Swift.String? = nil,
+        durableConfig: LambdaClientTypes.DurableConfig? = nil,
+        environment: LambdaClientTypes.EnvironmentResponse? = nil,
+        ephemeralStorage: LambdaClientTypes.EphemeralStorage? = nil,
+        fileSystemConfigs: [LambdaClientTypes.FileSystemConfig]? = nil,
+        functionArn: Swift.String? = nil,
+        functionName: Swift.String? = nil,
+        handler: Swift.String? = nil,
+        imageConfigResponse: LambdaClientTypes.ImageConfigResponse? = nil,
+        kmsKeyArn: Swift.String? = nil,
+        lastModified: Swift.String? = nil,
+        lastUpdateStatus: LambdaClientTypes.LastUpdateStatus? = nil,
+        lastUpdateStatusReason: Swift.String? = nil,
+        lastUpdateStatusReasonCode: LambdaClientTypes.LastUpdateStatusReasonCode? = nil,
+        layers: [LambdaClientTypes.Layer]? = nil,
+        loggingConfig: LambdaClientTypes.LoggingConfig? = nil,
+        masterArn: Swift.String? = nil,
+        memorySize: Swift.Int? = nil,
+        packageType: LambdaClientTypes.PackageType? = nil,
+        revisionId: Swift.String? = nil,
+        role: Swift.String? = nil,
+        runtime: LambdaClientTypes.Runtime? = nil,
+        runtimeVersionConfig: LambdaClientTypes.RuntimeVersionConfig? = nil,
+        signingJobArn: Swift.String? = nil,
+        signingProfileVersionArn: Swift.String? = nil,
+        snapStart: LambdaClientTypes.SnapStartResponse? = nil,
+        state: LambdaClientTypes.State? = nil,
+        stateReason: Swift.String? = nil,
+        stateReasonCode: LambdaClientTypes.StateReasonCode? = nil,
+        tenancyConfig: LambdaClientTypes.TenancyConfig? = nil,
+        timeout: Swift.Int? = nil,
+        tracingConfig: LambdaClientTypes.TracingConfigResponse? = nil,
+        version: Swift.String? = nil,
+        vpcConfig: LambdaClientTypes.VpcConfigResponse? = nil
+    ) {
+        self.architectures = architectures
+        self.capacityProviderConfig = capacityProviderConfig
+        self.codeSha256 = codeSha256
+        self.codeSize = codeSize
+        self.configSha256 = configSha256
+        self.deadLetterConfig = deadLetterConfig
+        self.description = description
+        self.durableConfig = durableConfig
+        self.environment = environment
+        self.ephemeralStorage = ephemeralStorage
+        self.fileSystemConfigs = fileSystemConfigs
+        self.functionArn = functionArn
+        self.functionName = functionName
+        self.handler = handler
+        self.imageConfigResponse = imageConfigResponse
+        self.kmsKeyArn = kmsKeyArn
+        self.lastModified = lastModified
+        self.lastUpdateStatus = lastUpdateStatus
+        self.lastUpdateStatusReason = lastUpdateStatusReason
+        self.lastUpdateStatusReasonCode = lastUpdateStatusReasonCode
+        self.layers = layers
+        self.loggingConfig = loggingConfig
+        self.masterArn = masterArn
+        self.memorySize = memorySize
+        self.packageType = packageType
+        self.revisionId = revisionId
+        self.role = role
+        self.runtime = runtime
+        self.runtimeVersionConfig = runtimeVersionConfig
+        self.signingJobArn = signingJobArn
+        self.signingProfileVersionArn = signingProfileVersionArn
+        self.snapStart = snapStart
+        self.state = state
+        self.stateReason = stateReason
+        self.stateReasonCode = stateReasonCode
+        self.tenancyConfig = tenancyConfig
+        self.timeout = timeout
+        self.tracingConfig = tracingConfig
+        self.version = version
+        self.vpcConfig = vpcConfig
+    }
+}
+
+public struct GetAccountSettingsInput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct GetAccountSettingsOutput: Swift.Sendable {
+    /// Limits that are related to concurrency and code storage.
+    public var accountLimit: LambdaClientTypes.AccountLimit?
+    /// The number of functions and amount of storage in use.
+    public var accountUsage: LambdaClientTypes.AccountUsage?
+
+    public init(
+        accountLimit: LambdaClientTypes.AccountLimit? = nil,
+        accountUsage: LambdaClientTypes.AccountUsage? = nil
+    ) {
+        self.accountLimit = accountLimit
+        self.accountUsage = accountUsage
+    }
+}
+
+public struct GetFunctionEventInvokeConfigInput: Swift.Sendable {
+    /// The name or ARN of the Lambda function, version, or alias. Name formats
+    ///
+    /// * Function name - my-function (name-only), my-function:v1 (with alias).
+    ///
+    /// * Function ARN - arn:aws:lambda:us-west-2:123456789012:function:my-function.
+    ///
+    /// * Partial ARN - 123456789012:function:my-function.
+    ///
+    ///
+    /// You can append a version number or alias to any of the formats. The length constraint applies only to the full ARN. If you specify only the function name, it is limited to 64 characters in length.
+    /// This member is required.
+    public var functionName: Swift.String?
+    /// A version number or alias name.
+    public var qualifier: Swift.String?
+
+    public init(
+        functionName: Swift.String? = nil,
+        qualifier: Swift.String? = nil
+    ) {
+        self.functionName = functionName
+        self.qualifier = qualifier
+    }
+}
+
+public struct GetFunctionEventInvokeConfigOutput: Swift.Sendable {
     /// A destination for events after they have been sent to a function for processing. Destinations
     ///
     /// * Function - The Amazon Resource Name (ARN) of a Lambda function.
     ///
     /// * Queue - The ARN of a standard SQS queue.
     ///
+    /// * Bucket - The ARN of an Amazon S3 bucket.
+    ///
     /// * Topic - The ARN of a standard SNS topic.
     ///
     /// * Event Bus - The ARN of an Amazon EventBridge event bus.
+    ///
+    ///
+    /// S3 buckets are supported only for on-failure destinations. To retain records of successful invocations, use another destination type.
+    public var destinationConfig: LambdaClientTypes.DestinationConfig?
+    /// The Amazon Resource Name (ARN) of the function.
+    public var functionArn: Swift.String?
+    /// The date and time that the configuration was last updated.
+    public var lastModified: Foundation.Date?
+    /// The maximum age of a request that Lambda sends to a function for processing.
+    public var maximumEventAgeInSeconds: Swift.Int?
+    /// The maximum number of times to retry when the function returns an error.
+    public var maximumRetryAttempts: Swift.Int?
+
+    public init(
+        destinationConfig: LambdaClientTypes.DestinationConfig? = nil,
+        functionArn: Swift.String? = nil,
+        lastModified: Foundation.Date? = nil,
+        maximumEventAgeInSeconds: Swift.Int? = nil,
+        maximumRetryAttempts: Swift.Int? = nil
+    ) {
+        self.destinationConfig = destinationConfig
+        self.functionArn = functionArn
+        self.lastModified = lastModified
+        self.maximumEventAgeInSeconds = maximumEventAgeInSeconds
+        self.maximumRetryAttempts = maximumRetryAttempts
+    }
+}
+
+public struct GetResourcePolicyInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the Lambda resource you want to retrieve the policy for. You can use a qualified or an unqualified ARN. The value must be a complete ARN, and the operation does not accept wildcard characters.
+    /// This member is required.
+    public var resourceArn: Swift.String?
+
+    public init(
+        resourceArn: Swift.String? = nil
+    ) {
+        self.resourceArn = resourceArn
+    }
+}
+
+public struct GetResourcePolicyOutput: Swift.Sendable {
+    /// The resource-based policy attached to the Lambda resource you specified.
+    public var policy: Swift.String?
+    /// The revision ID of the policy. Pass this value as the RevisionId in a [PutResourcePolicy] or [DeleteResourcePolicy] request. Doing so ensures the operation acts on the expected version of the policy.
+    public var revisionId: Swift.String?
+
+    public init(
+        policy: Swift.String? = nil,
+        revisionId: Swift.String? = nil
+    ) {
+        self.policy = policy
+        self.revisionId = revisionId
+    }
+}
+
+public struct ListLayersInput: Swift.Sendable {
+    /// The compatible [instruction set architecture](https://docs.aws.amazon.com/lambda/latest/dg/foundation-arch.html).
+    public var compatibleArchitecture: LambdaClientTypes.Architecture?
+    /// A runtime identifier. The following list includes deprecated runtimes. For more information, see [Runtime use after deprecation](https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtime-deprecation-levels). For a list of all currently supported runtimes, see [Supported runtimes](https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtimes-supported).
+    public var compatibleRuntime: LambdaClientTypes.Runtime?
+    /// A pagination token returned by a previous call.
+    public var marker: Swift.String?
+    /// The maximum number of layers to return.
+    public var maxItems: Swift.Int?
+
+    public init(
+        compatibleArchitecture: LambdaClientTypes.Architecture? = nil,
+        compatibleRuntime: LambdaClientTypes.Runtime? = nil,
+        marker: Swift.String? = nil,
+        maxItems: Swift.Int? = nil
+    ) {
+        self.compatibleArchitecture = compatibleArchitecture
+        self.compatibleRuntime = compatibleRuntime
+        self.marker = marker
+        self.maxItems = maxItems
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// Details about a version of an [Lambda layer](https://docs.aws.amazon.com/lambda/latest/dg/configuration-layers.html).
+    public struct LayerVersionsListItem: Swift.Sendable {
+        /// A list of compatible [instruction set architectures](https://docs.aws.amazon.com/lambda/latest/dg/foundation-arch.html).
+        public var compatibleArchitectures: [LambdaClientTypes.Architecture]?
+        /// The layer's compatible runtimes. The following list includes deprecated runtimes. For more information, see [Runtime use after deprecation](https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtime-deprecation-levels). For a list of all currently supported runtimes, see [Supported runtimes](https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtimes-supported).
+        public var compatibleRuntimes: [LambdaClientTypes.Runtime]?
+        /// The date that the version was created, in ISO 8601 format. For example, 2018-11-27T15:10:45.123+0000.
+        public var createdDate: Swift.String?
+        /// The description of the version.
+        public var description: Swift.String?
+        /// The ARN of the layer version.
+        public var layerVersionArn: Swift.String?
+        /// The layer's open-source license.
+        public var licenseInfo: Swift.String?
+        /// The version number.
+        public var version: Swift.Int
+
+        public init(
+            compatibleArchitectures: [LambdaClientTypes.Architecture]? = nil,
+            compatibleRuntimes: [LambdaClientTypes.Runtime]? = nil,
+            createdDate: Swift.String? = nil,
+            description: Swift.String? = nil,
+            layerVersionArn: Swift.String? = nil,
+            licenseInfo: Swift.String? = nil,
+            version: Swift.Int = 0
+        ) {
+            self.compatibleArchitectures = compatibleArchitectures
+            self.compatibleRuntimes = compatibleRuntimes
+            self.createdDate = createdDate
+            self.description = description
+            self.layerVersionArn = layerVersionArn
+            self.licenseInfo = licenseInfo
+            self.version = version
+        }
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// Details about an [Lambda layer](https://docs.aws.amazon.com/lambda/latest/dg/configuration-layers.html).
+    public struct LayersListItem: Swift.Sendable {
+        /// The newest version of the layer.
+        public var latestMatchingVersion: LambdaClientTypes.LayerVersionsListItem?
+        /// The Amazon Resource Name (ARN) of the function layer.
+        public var layerArn: Swift.String?
+        /// The name of the layer.
+        public var layerName: Swift.String?
+
+        public init(
+            latestMatchingVersion: LambdaClientTypes.LayerVersionsListItem? = nil,
+            layerArn: Swift.String? = nil,
+            layerName: Swift.String? = nil
+        ) {
+            self.latestMatchingVersion = latestMatchingVersion
+            self.layerArn = layerArn
+            self.layerName = layerName
+        }
+    }
+}
+
+public struct ListLayersOutput: Swift.Sendable {
+    /// A list of function layers.
+    public var layers: [LambdaClientTypes.LayersListItem]?
+    /// A pagination token returned when the response doesn't contain all layers.
+    public var nextMarker: Swift.String?
+
+    public init(
+        layers: [LambdaClientTypes.LayersListItem]? = nil,
+        nextMarker: Swift.String? = nil
+    ) {
+        self.layers = layers
+        self.nextMarker = nextMarker
+    }
+}
+
+public struct DeleteLayerVersionInput: Swift.Sendable {
+    /// The name or Amazon Resource Name (ARN) of the layer.
+    /// This member is required.
+    public var layerName: Swift.String?
+    /// The version number.
+    /// This member is required.
+    public var versionNumber: Swift.Int?
+
+    public init(
+        layerName: Swift.String? = nil,
+        versionNumber: Swift.Int? = nil
+    ) {
+        self.layerName = layerName
+        self.versionNumber = versionNumber
+    }
+}
+
+public struct GetLayerVersionInput: Swift.Sendable {
+    /// The name or Amazon Resource Name (ARN) of the layer.
+    /// This member is required.
+    public var layerName: Swift.String?
+    /// The version number.
+    /// This member is required.
+    public var versionNumber: Swift.Int?
+
+    public init(
+        layerName: Swift.String? = nil,
+        versionNumber: Swift.Int? = nil
+    ) {
+        self.layerName = layerName
+        self.versionNumber = versionNumber
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// Details about a version of an [Lambda layer](https://docs.aws.amazon.com/lambda/latest/dg/configuration-layers.html).
+    public struct LayerVersionContentOutput: Swift.Sendable {
+        /// The SHA-256 hash of the layer archive.
+        public var codeSha256: Swift.String?
+        /// The size of the layer archive in bytes.
+        public var codeSize: Swift.Int
+        /// A link to the layer archive in Amazon S3 that is valid for 10 minutes.
+        public var location: Swift.String?
+        /// The resolved Amazon S3 object that contains the layer archive.
+        public var resolvedS3Object: LambdaClientTypes.ResolvedS3Object?
+        /// The Amazon Resource Name (ARN) of a signing job.
+        public var signingJobArn: Swift.String?
+        /// The Amazon Resource Name (ARN) for a signing profile version.
+        public var signingProfileVersionArn: Swift.String?
+
+        public init(
+            codeSha256: Swift.String? = nil,
+            codeSize: Swift.Int = 0,
+            location: Swift.String? = nil,
+            resolvedS3Object: LambdaClientTypes.ResolvedS3Object? = nil,
+            signingJobArn: Swift.String? = nil,
+            signingProfileVersionArn: Swift.String? = nil
+        ) {
+            self.codeSha256 = codeSha256
+            self.codeSize = codeSize
+            self.location = location
+            self.resolvedS3Object = resolvedS3Object
+            self.signingJobArn = signingJobArn
+            self.signingProfileVersionArn = signingProfileVersionArn
+        }
+    }
+}
+
+public struct GetLayerVersionOutput: Swift.Sendable {
+    /// A list of compatible [instruction set architectures](https://docs.aws.amazon.com/lambda/latest/dg/foundation-arch.html).
+    public var compatibleArchitectures: [LambdaClientTypes.Architecture]?
+    /// The layer's compatible runtimes. The following list includes deprecated runtimes. For more information, see [Runtime use after deprecation](https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtime-deprecation-levels). For a list of all currently supported runtimes, see [Supported runtimes](https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtimes-supported).
+    public var compatibleRuntimes: [LambdaClientTypes.Runtime]?
+    /// Details about the layer version.
+    public var content: LambdaClientTypes.LayerVersionContentOutput?
+    /// The date that the layer version was created, in [ISO-8601 format](https://www.w3.org/TR/NOTE-datetime) (YYYY-MM-DDThh:mm:ss.sTZD).
+    public var createdDate: Swift.String?
+    /// The description of the version.
+    public var description: Swift.String?
+    /// The ARN of the layer.
+    public var layerArn: Swift.String?
+    /// The ARN of the layer version.
+    public var layerVersionArn: Swift.String?
+    /// The layer's software license.
+    public var licenseInfo: Swift.String?
+    /// The version number.
+    public var version: Swift.Int
+
+    public init(
+        compatibleArchitectures: [LambdaClientTypes.Architecture]? = nil,
+        compatibleRuntimes: [LambdaClientTypes.Runtime]? = nil,
+        content: LambdaClientTypes.LayerVersionContentOutput? = nil,
+        createdDate: Swift.String? = nil,
+        description: Swift.String? = nil,
+        layerArn: Swift.String? = nil,
+        layerVersionArn: Swift.String? = nil,
+        licenseInfo: Swift.String? = nil,
+        version: Swift.Int = 0
+    ) {
+        self.compatibleArchitectures = compatibleArchitectures
+        self.compatibleRuntimes = compatibleRuntimes
+        self.content = content
+        self.createdDate = createdDate
+        self.description = description
+        self.layerArn = layerArn
+        self.layerVersionArn = layerVersionArn
+        self.licenseInfo = licenseInfo
+        self.version = version
+    }
+}
+
+public struct GetLayerVersionByArnInput: Swift.Sendable {
+    /// The ARN of the layer version.
+    /// This member is required.
+    public var arn: Swift.String?
+
+    public init(
+        arn: Swift.String? = nil
+    ) {
+        self.arn = arn
+    }
+}
+
+public struct GetLayerVersionByArnOutput: Swift.Sendable {
+    /// A list of compatible [instruction set architectures](https://docs.aws.amazon.com/lambda/latest/dg/foundation-arch.html).
+    public var compatibleArchitectures: [LambdaClientTypes.Architecture]?
+    /// The layer's compatible runtimes. The following list includes deprecated runtimes. For more information, see [Runtime use after deprecation](https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtime-deprecation-levels). For a list of all currently supported runtimes, see [Supported runtimes](https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtimes-supported).
+    public var compatibleRuntimes: [LambdaClientTypes.Runtime]?
+    /// Details about the layer version.
+    public var content: LambdaClientTypes.LayerVersionContentOutput?
+    /// The date that the layer version was created, in [ISO-8601 format](https://www.w3.org/TR/NOTE-datetime) (YYYY-MM-DDThh:mm:ss.sTZD).
+    public var createdDate: Swift.String?
+    /// The description of the version.
+    public var description: Swift.String?
+    /// The ARN of the layer.
+    public var layerArn: Swift.String?
+    /// The ARN of the layer version.
+    public var layerVersionArn: Swift.String?
+    /// The layer's software license.
+    public var licenseInfo: Swift.String?
+    /// The version number.
+    public var version: Swift.Int
+
+    public init(
+        compatibleArchitectures: [LambdaClientTypes.Architecture]? = nil,
+        compatibleRuntimes: [LambdaClientTypes.Runtime]? = nil,
+        content: LambdaClientTypes.LayerVersionContentOutput? = nil,
+        createdDate: Swift.String? = nil,
+        description: Swift.String? = nil,
+        layerArn: Swift.String? = nil,
+        layerVersionArn: Swift.String? = nil,
+        licenseInfo: Swift.String? = nil,
+        version: Swift.Int = 0
+    ) {
+        self.compatibleArchitectures = compatibleArchitectures
+        self.compatibleRuntimes = compatibleRuntimes
+        self.content = content
+        self.createdDate = createdDate
+        self.description = description
+        self.layerArn = layerArn
+        self.layerVersionArn = layerVersionArn
+        self.licenseInfo = licenseInfo
+        self.version = version
+    }
+}
+
+public struct GetLayerVersionPolicyInput: Swift.Sendable {
+    /// The name or Amazon Resource Name (ARN) of the layer.
+    /// This member is required.
+    public var layerName: Swift.String?
+    /// The version number.
+    /// This member is required.
+    public var versionNumber: Swift.Int?
+
+    public init(
+        layerName: Swift.String? = nil,
+        versionNumber: Swift.Int? = nil
+    ) {
+        self.layerName = layerName
+        self.versionNumber = versionNumber
+    }
+}
+
+public struct GetLayerVersionPolicyOutput: Swift.Sendable {
+    /// The policy document.
+    public var policy: Swift.String?
+    /// A unique identifier for the current revision of the policy.
+    public var revisionId: Swift.String?
+
+    public init(
+        policy: Swift.String? = nil,
+        revisionId: Swift.String? = nil
+    ) {
+        self.policy = policy
+        self.revisionId = revisionId
+    }
+}
+
+public struct ListLayerVersionsInput: Swift.Sendable {
+    /// The compatible [instruction set architecture](https://docs.aws.amazon.com/lambda/latest/dg/foundation-arch.html).
+    public var compatibleArchitecture: LambdaClientTypes.Architecture?
+    /// A runtime identifier. The following list includes deprecated runtimes. For more information, see [Runtime use after deprecation](https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtime-deprecation-levels). For a list of all currently supported runtimes, see [Supported runtimes](https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtimes-supported).
+    public var compatibleRuntime: LambdaClientTypes.Runtime?
+    /// The name or Amazon Resource Name (ARN) of the layer.
+    /// This member is required.
+    public var layerName: Swift.String?
+    /// A pagination token returned by a previous call.
+    public var marker: Swift.String?
+    /// The maximum number of versions to return.
+    public var maxItems: Swift.Int?
+
+    public init(
+        compatibleArchitecture: LambdaClientTypes.Architecture? = nil,
+        compatibleRuntime: LambdaClientTypes.Runtime? = nil,
+        layerName: Swift.String? = nil,
+        marker: Swift.String? = nil,
+        maxItems: Swift.Int? = nil
+    ) {
+        self.compatibleArchitecture = compatibleArchitecture
+        self.compatibleRuntime = compatibleRuntime
+        self.layerName = layerName
+        self.marker = marker
+        self.maxItems = maxItems
+    }
+}
+
+public struct ListLayerVersionsOutput: Swift.Sendable {
+    /// A list of versions.
+    public var layerVersions: [LambdaClientTypes.LayerVersionsListItem]?
+    /// A pagination token returned when the response doesn't contain all versions.
+    public var nextMarker: Swift.String?
+
+    public init(
+        layerVersions: [LambdaClientTypes.LayerVersionsListItem]? = nil,
+        nextMarker: Swift.String? = nil
+    ) {
+        self.layerVersions = layerVersions
+        self.nextMarker = nextMarker
+    }
+}
+
+extension LambdaClientTypes {
+
+    /// A ZIP archive that contains the contents of an [Lambda layer](https://docs.aws.amazon.com/lambda/latest/dg/configuration-layers.html). You can specify either an Amazon S3 location, or upload a layer archive directly.
+    public struct LayerVersionContentInput: Swift.Sendable {
+        /// The Amazon S3 bucket of the layer archive.
+        public var s3Bucket: Swift.String?
+        /// The Amazon S3 key of the layer archive.
+        public var s3Key: Swift.String?
+        /// Specifies how the layer archive is stored. Valid values:
+        ///
+        /// * COPY (default) – Uploads a copy of your layer archive to Lambda.
+        ///
+        /// * REFERENCE – Lambda references the layer archive from the specified Amazon S3 bucket.
+        public var s3ObjectStorageMode: LambdaClientTypes.S3ObjectStorageMode?
+        /// For versioned objects, the version of the layer archive object to use.
+        public var s3ObjectVersion: Swift.String?
+        /// The base64-encoded contents of the layer archive. Amazon Web Services SDK and Amazon Web Services CLI clients handle the encoding for you.
+        public var zipFile: Foundation.Data?
+
+        public init(
+            s3Bucket: Swift.String? = nil,
+            s3Key: Swift.String? = nil,
+            s3ObjectStorageMode: LambdaClientTypes.S3ObjectStorageMode? = nil,
+            s3ObjectVersion: Swift.String? = nil,
+            zipFile: Foundation.Data? = nil
+        ) {
+            self.s3Bucket = s3Bucket
+            self.s3Key = s3Key
+            self.s3ObjectStorageMode = s3ObjectStorageMode
+            self.s3ObjectVersion = s3ObjectVersion
+            self.zipFile = zipFile
+        }
+    }
+}
+
+extension LambdaClientTypes.LayerVersionContentInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "LayerVersionContentInput(s3Bucket: \(Swift.String(describing: s3Bucket)), s3Key: \(Swift.String(describing: s3Key)), s3ObjectStorageMode: \(Swift.String(describing: s3ObjectStorageMode)), s3ObjectVersion: \(Swift.String(describing: s3ObjectVersion)), zipFile: \"CONTENT_REDACTED\")"}
+}
+
+public struct PublishLayerVersionInput: Swift.Sendable {
+    /// A list of compatible [instruction set architectures](https://docs.aws.amazon.com/lambda/latest/dg/foundation-arch.html).
+    public var compatibleArchitectures: [LambdaClientTypes.Architecture]?
+    /// A list of compatible [function runtimes](https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html). Used for filtering with [ListLayers] and [ListLayerVersions]. The following list includes deprecated runtimes. For more information, see [Runtime deprecation policy](https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtime-support-policy).
+    public var compatibleRuntimes: [LambdaClientTypes.Runtime]?
+    /// The function layer archive.
+    /// This member is required.
+    public var content: LambdaClientTypes.LayerVersionContentInput?
+    /// The description of the version.
+    public var description: Swift.String?
+    /// The name or Amazon Resource Name (ARN) of the layer.
+    /// This member is required.
+    public var layerName: Swift.String?
+    /// The layer's software license. It can be any of the following:
+    ///
+    /// * An [SPDX license identifier](https://spdx.org/licenses/). For example, MIT.
+    ///
+    /// * The URL of a license hosted on the internet. For example, https://opensource.org/licenses/MIT.
+    ///
+    /// * The full text of the license.
+    public var licenseInfo: Swift.String?
+
+    public init(
+        compatibleArchitectures: [LambdaClientTypes.Architecture]? = nil,
+        compatibleRuntimes: [LambdaClientTypes.Runtime]? = nil,
+        content: LambdaClientTypes.LayerVersionContentInput? = nil,
+        description: Swift.String? = nil,
+        layerName: Swift.String? = nil,
+        licenseInfo: Swift.String? = nil
+    ) {
+        self.compatibleArchitectures = compatibleArchitectures
+        self.compatibleRuntimes = compatibleRuntimes
+        self.content = content
+        self.description = description
+        self.layerName = layerName
+        self.licenseInfo = licenseInfo
+    }
+}
+
+public struct PublishLayerVersionOutput: Swift.Sendable {
+    /// A list of compatible [instruction set architectures](https://docs.aws.amazon.com/lambda/latest/dg/foundation-arch.html).
+    public var compatibleArchitectures: [LambdaClientTypes.Architecture]?
+    /// The layer's compatible runtimes. The following list includes deprecated runtimes. For more information, see [Runtime use after deprecation](https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtime-deprecation-levels). For a list of all currently supported runtimes, see [Supported runtimes](https://docs.aws.amazon.com/lambda/latest/dg/lambda-runtimes.html#runtimes-supported).
+    public var compatibleRuntimes: [LambdaClientTypes.Runtime]?
+    /// Details about the layer version.
+    public var content: LambdaClientTypes.LayerVersionContentOutput?
+    /// The date that the layer version was created, in [ISO-8601 format](https://www.w3.org/TR/NOTE-datetime) (YYYY-MM-DDThh:mm:ss.sTZD).
+    public var createdDate: Swift.String?
+    /// The description of the version.
+    public var description: Swift.String?
+    /// The ARN of the layer.
+    public var layerArn: Swift.String?
+    /// The ARN of the layer version.
+    public var layerVersionArn: Swift.String?
+    /// The layer's software license.
+    public var licenseInfo: Swift.String?
+    /// The version number.
+    public var version: Swift.Int
+
+    public init(
+        compatibleArchitectures: [LambdaClientTypes.Architecture]? = nil,
+        compatibleRuntimes: [LambdaClientTypes.Runtime]? = nil,
+        content: LambdaClientTypes.LayerVersionContentOutput? = nil,
+        createdDate: Swift.String? = nil,
+        description: Swift.String? = nil,
+        layerArn: Swift.String? = nil,
+        layerVersionArn: Swift.String? = nil,
+        licenseInfo: Swift.String? = nil,
+        version: Swift.Int = 0
+    ) {
+        self.compatibleArchitectures = compatibleArchitectures
+        self.compatibleRuntimes = compatibleRuntimes
+        self.content = content
+        self.createdDate = createdDate
+        self.description = description
+        self.layerArn = layerArn
+        self.layerVersionArn = layerVersionArn
+        self.licenseInfo = licenseInfo
+        self.version = version
+    }
+}
+
+public struct RemoveLayerVersionPermissionInput: Swift.Sendable {
+    /// The name or Amazon Resource Name (ARN) of the layer.
+    /// This member is required.
+    public var layerName: Swift.String?
+    /// Only update the policy if the revision ID matches the ID specified. Use this option to avoid modifying a policy that has changed since you last read it.
+    public var revisionId: Swift.String?
+    /// The identifier that was specified when the statement was added.
+    /// This member is required.
+    public var statementId: Swift.String?
+    /// The version number.
+    /// This member is required.
+    public var versionNumber: Swift.Int?
+
+    public init(
+        layerName: Swift.String? = nil,
+        revisionId: Swift.String? = nil,
+        statementId: Swift.String? = nil,
+        versionNumber: Swift.Int? = nil
+    ) {
+        self.layerName = layerName
+        self.revisionId = revisionId
+        self.statementId = statementId
+        self.versionNumber = versionNumber
+    }
+}
+
+public struct ListFunctionEventInvokeConfigsInput: Swift.Sendable {
+    /// The name or ARN of the Lambda function. Name formats
+    ///
+    /// * Function name - my-function.
+    ///
+    /// * Function ARN - arn:aws:lambda:us-west-2:123456789012:function:my-function.
+    ///
+    /// * Partial ARN - 123456789012:function:my-function.
+    ///
+    ///
+    /// The length constraint applies only to the full ARN. If you specify only the function name, it is limited to 64 characters in length.
+    /// This member is required.
+    public var functionName: Swift.String?
+    /// Specify the pagination token that's returned by a previous request to retrieve the next page of results.
+    public var marker: Swift.String?
+    /// The maximum number of configurations to return.
+    public var maxItems: Swift.Int?
+
+    public init(
+        functionName: Swift.String? = nil,
+        marker: Swift.String? = nil,
+        maxItems: Swift.Int? = nil
+    ) {
+        self.functionName = functionName
+        self.marker = marker
+        self.maxItems = maxItems
+    }
+}
+
+extension LambdaClientTypes {
+
+    public struct FunctionEventInvokeConfig: Swift.Sendable {
+        /// A destination for events after they have been sent to a function for processing. Destinations
+        ///
+        /// * Function - The Amazon Resource Name (ARN) of a Lambda function.
+        ///
+        /// * Queue - The ARN of a standard SQS queue.
+        ///
+        /// * Bucket - The ARN of an Amazon S3 bucket.
+        ///
+        /// * Topic - The ARN of a standard SNS topic.
+        ///
+        /// * Event Bus - The ARN of an Amazon EventBridge event bus.
+        ///
+        ///
+        /// S3 buckets are supported only for on-failure destinations. To retain records of successful invocations, use another destination type.
+        public var destinationConfig: LambdaClientTypes.DestinationConfig?
+        /// The Amazon Resource Name (ARN) of the function.
+        public var functionArn: Swift.String?
+        /// The date and time that the configuration was last updated.
+        public var lastModified: Foundation.Date?
+        /// The maximum age of a request that Lambda sends to a function for processing.
+        public var maximumEventAgeInSeconds: Swift.Int?
+        /// The maximum number of times to retry when the function returns an error.
+        public var maximumRetryAttempts: Swift.Int?
+
+        public init(
+            destinationConfig: LambdaClientTypes.DestinationConfig? = nil,
+            functionArn: Swift.String? = nil,
+            lastModified: Foundation.Date? = nil,
+            maximumEventAgeInSeconds: Swift.Int? = nil,
+            maximumRetryAttempts: Swift.Int? = nil
+        ) {
+            self.destinationConfig = destinationConfig
+            self.functionArn = functionArn
+            self.lastModified = lastModified
+            self.maximumEventAgeInSeconds = maximumEventAgeInSeconds
+            self.maximumRetryAttempts = maximumRetryAttempts
+        }
+    }
+}
+
+public struct ListFunctionEventInvokeConfigsOutput: Swift.Sendable {
+    /// A list of configurations.
+    public var functionEventInvokeConfigs: [LambdaClientTypes.FunctionEventInvokeConfig]?
+    /// The pagination token that's included if more results are available.
+    public var nextMarker: Swift.String?
+
+    public init(
+        functionEventInvokeConfigs: [LambdaClientTypes.FunctionEventInvokeConfig]? = nil,
+        nextMarker: Swift.String? = nil
+    ) {
+        self.functionEventInvokeConfigs = functionEventInvokeConfigs
+        self.nextMarker = nextMarker
+    }
+}
+
+public struct ListTagsInput: Swift.Sendable {
+    /// The resource's Amazon Resource Name (ARN). Note: Lambda does not support adding tags to function aliases or versions.
+    /// This member is required.
+    public var resource: Swift.String?
+
+    public init(
+        resource: Swift.String? = nil
+    ) {
+        self.resource = resource
+    }
+}
+
+public struct ListTagsOutput: Swift.Sendable {
+    /// The function's tags.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.tags = tags
+    }
+}
+
+public struct RemovePermissionInput: Swift.Sendable {
+    /// The name or ARN of the Lambda function, version, or alias. Name formats
+    ///
+    /// * Function name – my-function (name-only), my-function:v1 (with alias).
+    ///
+    /// * Function ARN – arn:aws:lambda:us-west-2:123456789012:function:my-function.
+    ///
+    /// * Partial ARN – 123456789012:function:my-function.
+    ///
+    ///
+    /// You can append a version number or alias to any of the formats. The length constraint applies only to the full ARN. If you specify only the function name, it is limited to 64 characters in length.
+    /// This member is required.
+    public var functionName: Swift.String?
+    /// Specify a version or alias to remove permissions from a published version of the function.
+    public var qualifier: Swift.String?
+    /// Update the policy only if the revision ID matches the ID that's specified. Use this option to avoid modifying a policy that has changed since you last read it.
+    public var revisionId: Swift.String?
+    /// Statement ID of the permission to remove.
+    /// This member is required.
+    public var statementId: Swift.String?
+
+    public init(
+        functionName: Swift.String? = nil,
+        qualifier: Swift.String? = nil,
+        revisionId: Swift.String? = nil,
+        statementId: Swift.String? = nil
+    ) {
+        self.functionName = functionName
+        self.qualifier = qualifier
+        self.revisionId = revisionId
+        self.statementId = statementId
+    }
+}
+
+public struct DeleteProvisionedConcurrencyConfigInput: Swift.Sendable {
+    /// The name or ARN of the Lambda function. Name formats
+    ///
+    /// * Function name – my-function.
+    ///
+    /// * Function ARN – arn:aws:lambda:us-west-2:123456789012:function:my-function.
+    ///
+    /// * Partial ARN – 123456789012:function:my-function.
+    ///
+    ///
+    /// The length constraint applies only to the full ARN. If you specify only the function name, it is limited to 64 characters in length.
+    /// This member is required.
+    public var functionName: Swift.String?
+    /// The version number or alias name.
+    /// This member is required.
+    public var qualifier: Swift.String?
+
+    public init(
+        functionName: Swift.String? = nil,
+        qualifier: Swift.String? = nil
+    ) {
+        self.functionName = functionName
+        self.qualifier = qualifier
+    }
+}
+
+/// The specified configuration does not exist.
+public struct ProvisionedConcurrencyConfigNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+        public internal(set) var type: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "ProvisionedConcurrencyConfigNotFoundException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil,
+        type: Swift.String? = nil
+    ) {
+        self.properties.message = message
+        self.properties.type = type
+    }
+}
+
+public struct GetProvisionedConcurrencyConfigInput: Swift.Sendable {
+    /// The name or ARN of the Lambda function. Name formats
+    ///
+    /// * Function name – my-function.
+    ///
+    /// * Function ARN – arn:aws:lambda:us-west-2:123456789012:function:my-function.
+    ///
+    /// * Partial ARN – 123456789012:function:my-function.
+    ///
+    ///
+    /// The length constraint applies only to the full ARN. If you specify only the function name, it is limited to 64 characters in length.
+    /// This member is required.
+    public var functionName: Swift.String?
+    /// The version number or alias name.
+    /// This member is required.
+    public var qualifier: Swift.String?
+
+    public init(
+        functionName: Swift.String? = nil,
+        qualifier: Swift.String? = nil
+    ) {
+        self.functionName = functionName
+        self.qualifier = qualifier
+    }
+}
+
+public struct GetProvisionedConcurrencyConfigOutput: Swift.Sendable {
+    /// The amount of provisioned concurrency allocated. When a weighted alias is used during linear and canary deployments, this value fluctuates depending on the amount of concurrency that is provisioned for the function versions.
+    public var allocatedProvisionedConcurrentExecutions: Swift.Int?
+    /// The amount of provisioned concurrency available.
+    public var availableProvisionedConcurrentExecutions: Swift.Int?
+    /// The date and time that a user last updated the configuration, in [ISO 8601 format](https://www.iso.org/iso-8601-date-and-time-format.html).
+    public var lastModified: Swift.String?
+    /// The amount of provisioned concurrency requested.
+    public var requestedProvisionedConcurrentExecutions: Swift.Int?
+    /// The status of the allocation process.
+    public var status: LambdaClientTypes.ProvisionedConcurrencyStatusEnum?
+    /// For failed allocations, the reason that provisioned concurrency could not be allocated.
+    public var statusReason: Swift.String?
+
+    public init(
+        allocatedProvisionedConcurrentExecutions: Swift.Int? = nil,
+        availableProvisionedConcurrentExecutions: Swift.Int? = nil,
+        lastModified: Swift.String? = nil,
+        requestedProvisionedConcurrentExecutions: Swift.Int? = nil,
+        status: LambdaClientTypes.ProvisionedConcurrencyStatusEnum? = nil,
+        statusReason: Swift.String? = nil
+    ) {
+        self.allocatedProvisionedConcurrentExecutions = allocatedProvisionedConcurrentExecutions
+        self.availableProvisionedConcurrentExecutions = availableProvisionedConcurrentExecutions
+        self.lastModified = lastModified
+        self.requestedProvisionedConcurrentExecutions = requestedProvisionedConcurrentExecutions
+        self.status = status
+        self.statusReason = statusReason
+    }
+}
+
+public struct PutProvisionedConcurrencyConfigInput: Swift.Sendable {
+    /// The name or ARN of the Lambda function. Name formats
+    ///
+    /// * Function name – my-function.
+    ///
+    /// * Function ARN – arn:aws:lambda:us-west-2:123456789012:function:my-function.
+    ///
+    /// * Partial ARN – 123456789012:function:my-function.
+    ///
+    ///
+    /// The length constraint applies only to the full ARN. If you specify only the function name, it is limited to 64 characters in length.
+    /// This member is required.
+    public var functionName: Swift.String?
+    /// The amount of provisioned concurrency to allocate for the version or alias.
+    /// This member is required.
+    public var provisionedConcurrentExecutions: Swift.Int?
+    /// The version number or alias name.
+    /// This member is required.
+    public var qualifier: Swift.String?
+
+    public init(
+        functionName: Swift.String? = nil,
+        provisionedConcurrentExecutions: Swift.Int? = nil,
+        qualifier: Swift.String? = nil
+    ) {
+        self.functionName = functionName
+        self.provisionedConcurrentExecutions = provisionedConcurrentExecutions
+        self.qualifier = qualifier
+    }
+}
+
+public struct PutProvisionedConcurrencyConfigOutput: Swift.Sendable {
+    /// The amount of provisioned concurrency allocated. When a weighted alias is used during linear and canary deployments, this value fluctuates depending on the amount of concurrency that is provisioned for the function versions.
+    public var allocatedProvisionedConcurrentExecutions: Swift.Int?
+    /// The amount of provisioned concurrency available.
+    public var availableProvisionedConcurrentExecutions: Swift.Int?
+    /// The date and time that a user last updated the configuration, in [ISO 8601 format](https://www.iso.org/iso-8601-date-and-time-format.html).
+    public var lastModified: Swift.String?
+    /// The amount of provisioned concurrency requested.
+    public var requestedProvisionedConcurrentExecutions: Swift.Int?
+    /// The status of the allocation process.
+    public var status: LambdaClientTypes.ProvisionedConcurrencyStatusEnum?
+    /// For failed allocations, the reason that provisioned concurrency could not be allocated.
+    public var statusReason: Swift.String?
+
+    public init(
+        allocatedProvisionedConcurrentExecutions: Swift.Int? = nil,
+        availableProvisionedConcurrentExecutions: Swift.Int? = nil,
+        lastModified: Swift.String? = nil,
+        requestedProvisionedConcurrentExecutions: Swift.Int? = nil,
+        status: LambdaClientTypes.ProvisionedConcurrencyStatusEnum? = nil,
+        statusReason: Swift.String? = nil
+    ) {
+        self.allocatedProvisionedConcurrentExecutions = allocatedProvisionedConcurrentExecutions
+        self.availableProvisionedConcurrentExecutions = availableProvisionedConcurrentExecutions
+        self.lastModified = lastModified
+        self.requestedProvisionedConcurrentExecutions = requestedProvisionedConcurrentExecutions
+        self.status = status
+        self.statusReason = statusReason
+    }
+}
+
+public struct PutFunctionEventInvokeConfigInput: Swift.Sendable {
+    /// A destination for events after they have been sent to a function for processing. Destinations
+    ///
+    /// * Function - The Amazon Resource Name (ARN) of a Lambda function.
+    ///
+    /// * Queue - The ARN of a standard SQS queue.
+    ///
+    /// * Bucket - The ARN of an Amazon S3 bucket.
+    ///
+    /// * Topic - The ARN of a standard SNS topic.
+    ///
+    /// * Event Bus - The ARN of an Amazon EventBridge event bus.
+    ///
+    ///
+    /// S3 buckets are supported only for on-failure destinations. To retain records of successful invocations, use another destination type.
     public var destinationConfig: LambdaClientTypes.DestinationConfig?
     /// The name or ARN of the Lambda function, version, or alias. Name formats
     ///
@@ -8470,8 +12155,7 @@ public struct UpdateFunctionEventInvokeConfigInput: Swift.Sendable {
         maximumEventAgeInSeconds: Swift.Int? = nil,
         maximumRetryAttempts: Swift.Int? = nil,
         qualifier: Swift.String? = nil
-    )
-    {
+    ) {
         self.destinationConfig = destinationConfig
         self.functionName = functionName
         self.maximumEventAgeInSeconds = maximumEventAgeInSeconds
@@ -8480,16 +12164,21 @@ public struct UpdateFunctionEventInvokeConfigInput: Swift.Sendable {
     }
 }
 
-public struct UpdateFunctionEventInvokeConfigOutput: Swift.Sendable {
+public struct PutFunctionEventInvokeConfigOutput: Swift.Sendable {
     /// A destination for events after they have been sent to a function for processing. Destinations
     ///
     /// * Function - The Amazon Resource Name (ARN) of a Lambda function.
     ///
     /// * Queue - The ARN of a standard SQS queue.
     ///
+    /// * Bucket - The ARN of an Amazon S3 bucket.
+    ///
     /// * Topic - The ARN of a standard SNS topic.
     ///
     /// * Event Bus - The ARN of an Amazon EventBridge event bus.
+    ///
+    ///
+    /// S3 buckets are supported only for on-failure destinations. To retain records of successful invocations, use another destination type.
     public var destinationConfig: LambdaClientTypes.DestinationConfig?
     /// The Amazon Resource Name (ARN) of the function.
     public var functionArn: Swift.String?
@@ -8506,8 +12195,7 @@ public struct UpdateFunctionEventInvokeConfigOutput: Swift.Sendable {
         lastModified: Foundation.Date? = nil,
         maximumEventAgeInSeconds: Swift.Int? = nil,
         maximumRetryAttempts: Swift.Int? = nil
-    )
-    {
+    ) {
         self.destinationConfig = destinationConfig
         self.functionArn = functionArn
         self.lastModified = lastModified
@@ -8516,90 +12204,254 @@ public struct UpdateFunctionEventInvokeConfigOutput: Swift.Sendable {
     }
 }
 
-public struct UpdateFunctionUrlConfigInput: Swift.Sendable {
-    /// The type of authentication that your function URL uses. Set to AWS_IAM if you want to restrict access to authenticated users only. Set to NONE if you want to bypass IAM authentication to create a public endpoint. For more information, see [Security and auth model for Lambda function URLs](https://docs.aws.amazon.com/lambda/latest/dg/urls-auth.html).
-    public var authType: LambdaClientTypes.FunctionUrlAuthType?
-    /// The [cross-origin resource sharing (CORS)](https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS) settings for your function URL.
-    public var cors: LambdaClientTypes.Cors?
-    /// The name or ARN of the Lambda function. Name formats
+public struct PutResourcePolicyInput: Swift.Sendable {
+    /// The policy document you want to add to your Lambda resource. This is formatted as a JSON string. For more information, see [Working with resource-based policies in Lambda](https://docs.aws.amazon.com/lambda/latest/dg/access-control-resource-based.html) in the Lambda Developer Guide.
+    /// This member is required.
+    public var policy: Swift.String?
+    /// The Amazon Resource Name (ARN) of the Lambda resource you want to add the policy to. You can use a qualified or an unqualified ARN. The value must be a complete ARN, and the operation does not accept wildcard characters.
+    /// This member is required.
+    public var resourceArn: Swift.String?
+    /// The revision ID that the existing policy must match for the replacement to proceed. If the revision ID doesn't match, the operation fails with a PreconditionFailedException error. To retrieve the current revision ID, use the [GetResourcePolicy] operation.
+    public var revisionId: Swift.String?
+
+    public init(
+        policy: Swift.String? = nil,
+        resourceArn: Swift.String? = nil,
+        revisionId: Swift.String? = nil
+    ) {
+        self.policy = policy
+        self.resourceArn = resourceArn
+        self.revisionId = revisionId
+    }
+}
+
+public struct PutResourcePolicyOutput: Swift.Sendable {
+    /// The resource-based policy that Lambda adds to the resource.
+    public var policy: Swift.String?
+    /// The revision ID of the policy that Lambda adds to your Lambda resource.
+    public var revisionId: Swift.String?
+
+    public init(
+        policy: Swift.String? = nil,
+        revisionId: Swift.String? = nil
+    ) {
+        self.policy = policy
+        self.revisionId = revisionId
+    }
+}
+
+/// The callback ID token has either expired or the callback associated with the token has already been closed.
+public struct CallbackTimeoutException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
+
+    public struct Properties: Swift.Sendable {
+        public internal(set) var message: Swift.String? = nil
+        /// The exception type.
+        public internal(set) var type: Swift.String? = nil
+    }
+
+    public internal(set) var properties = Properties()
+    public static var typeName: Swift.String { "CallbackTimeoutException" }
+    public static var fault: ClientRuntime.ErrorFault { .client }
+    public static var isRetryable: Swift.Bool { false }
+    public static var isThrottling: Swift.Bool { false }
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
+
+    public init(
+        message: Swift.String? = nil,
+        type: Swift.String? = nil
+    ) {
+        self.properties.message = message
+        self.properties.type = type
+    }
+}
+
+public struct SendDurableExecutionCallbackFailureInput: Swift.Sendable {
+    /// The unique identifier for the callback operation.
+    /// This member is required.
+    public var callbackId: Swift.String?
+    /// Error details describing why the callback operation failed.
+    public var error: LambdaClientTypes.ErrorObject?
+
+    public init(
+        callbackId: Swift.String? = nil,
+        error: LambdaClientTypes.ErrorObject? = nil
+    ) {
+        self.callbackId = callbackId
+        self.error = error
+    }
+}
+
+public struct SendDurableExecutionCallbackFailureOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct SendDurableExecutionCallbackHeartbeatInput: Swift.Sendable {
+    /// The unique identifier for the callback operation.
+    /// This member is required.
+    public var callbackId: Swift.String?
+
+    public init(
+        callbackId: Swift.String? = nil
+    ) {
+        self.callbackId = callbackId
+    }
+}
+
+public struct SendDurableExecutionCallbackHeartbeatOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct SendDurableExecutionCallbackSuccessInput: Swift.Sendable {
+    /// The unique identifier for the callback operation.
+    /// This member is required.
+    public var callbackId: Swift.String?
+    /// The result data from the successful callback operation. Maximum size is 256 KB.
+    public var result: Foundation.Data?
+
+    public init(
+        callbackId: Swift.String? = nil,
+        result: Foundation.Data? = nil
+    ) {
+        self.callbackId = callbackId
+        self.result = result
+    }
+}
+
+extension SendDurableExecutionCallbackSuccessInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "SendDurableExecutionCallbackSuccessInput(callbackId: \(Swift.String(describing: callbackId)), result: \"CONTENT_REDACTED\")"}
+}
+
+public struct SendDurableExecutionCallbackSuccessOutput: Swift.Sendable {
+
+    public init() { }
+}
+
+public struct TagResourceInput: Swift.Sendable {
+    /// The resource's Amazon Resource Name (ARN).
+    /// This member is required.
+    public var resource: Swift.String?
+    /// A list of tags to apply to the resource.
+    /// This member is required.
+    public var tags: [Swift.String: Swift.String]?
+
+    public init(
+        resource: Swift.String? = nil,
+        tags: [Swift.String: Swift.String]? = nil
+    ) {
+        self.resource = resource
+        self.tags = tags
+    }
+}
+
+public struct UntagResourceInput: Swift.Sendable {
+    /// The resource's Amazon Resource Name (ARN).
+    /// This member is required.
+    public var resource: Swift.String?
+    /// A list of tag keys to remove from the resource.
+    /// This member is required.
+    public var tagKeys: [Swift.String]?
+
+    public init(
+        resource: Swift.String? = nil,
+        tagKeys: [Swift.String]? = nil
+    ) {
+        self.resource = resource
+        self.tagKeys = tagKeys
+    }
+}
+
+public struct UpdateFunctionEventInvokeConfigInput: Swift.Sendable {
+    /// A destination for events after they have been sent to a function for processing. Destinations
     ///
-    /// * Function name – my-function.
+    /// * Function - The Amazon Resource Name (ARN) of a Lambda function.
     ///
-    /// * Function ARN – arn:aws:lambda:us-west-2:123456789012:function:my-function.
+    /// * Queue - The ARN of a standard SQS queue.
     ///
-    /// * Partial ARN – 123456789012:function:my-function.
+    /// * Bucket - The ARN of an Amazon S3 bucket.
+    ///
+    /// * Topic - The ARN of a standard SNS topic.
+    ///
+    /// * Event Bus - The ARN of an Amazon EventBridge event bus.
     ///
     ///
-    /// The length constraint applies only to the full ARN. If you specify only the function name, it is limited to 64 characters in length.
+    /// S3 buckets are supported only for on-failure destinations. To retain records of successful invocations, use another destination type.
+    public var destinationConfig: LambdaClientTypes.DestinationConfig?
+    /// The name or ARN of the Lambda function, version, or alias. Name formats
+    ///
+    /// * Function name - my-function (name-only), my-function:v1 (with alias).
+    ///
+    /// * Function ARN - arn:aws:lambda:us-west-2:123456789012:function:my-function.
+    ///
+    /// * Partial ARN - 123456789012:function:my-function.
+    ///
+    ///
+    /// You can append a version number or alias to any of the formats. The length constraint applies only to the full ARN. If you specify only the function name, it is limited to 64 characters in length.
     /// This member is required.
     public var functionName: Swift.String?
-    /// Use one of the following options:
-    ///
-    /// * BUFFERED – This is the default option. Lambda invokes your function using the Invoke API operation. Invocation results are available when the payload is complete. The maximum payload size is 6 MB.
-    ///
-    /// * RESPONSE_STREAM – Your function streams payload results as they become available. Lambda invokes your function using the InvokeWithResponseStream API operation. The maximum response payload size is 20 MB, however, you can [request a quota increase](https://docs.aws.amazon.com/servicequotas/latest/userguide/request-quota-increase.html).
-    public var invokeMode: LambdaClientTypes.InvokeMode?
-    /// The alias name.
+    /// The maximum age of a request that Lambda sends to a function for processing.
+    public var maximumEventAgeInSeconds: Swift.Int?
+    /// The maximum number of times to retry when the function returns an error.
+    public var maximumRetryAttempts: Swift.Int?
+    /// A version number or alias name.
     public var qualifier: Swift.String?
 
     public init(
-        authType: LambdaClientTypes.FunctionUrlAuthType? = nil,
-        cors: LambdaClientTypes.Cors? = nil,
+        destinationConfig: LambdaClientTypes.DestinationConfig? = nil,
         functionName: Swift.String? = nil,
-        invokeMode: LambdaClientTypes.InvokeMode? = nil,
+        maximumEventAgeInSeconds: Swift.Int? = nil,
+        maximumRetryAttempts: Swift.Int? = nil,
         qualifier: Swift.String? = nil
-    )
-    {
-        self.authType = authType
-        self.cors = cors
+    ) {
+        self.destinationConfig = destinationConfig
         self.functionName = functionName
-        self.invokeMode = invokeMode
+        self.maximumEventAgeInSeconds = maximumEventAgeInSeconds
+        self.maximumRetryAttempts = maximumRetryAttempts
         self.qualifier = qualifier
     }
 }
 
-public struct UpdateFunctionUrlConfigOutput: Swift.Sendable {
-    /// The type of authentication that your function URL uses. Set to AWS_IAM if you want to restrict access to authenticated users only. Set to NONE if you want to bypass IAM authentication to create a public endpoint. For more information, see [Security and auth model for Lambda function URLs](https://docs.aws.amazon.com/lambda/latest/dg/urls-auth.html).
-    /// This member is required.
-    public var authType: LambdaClientTypes.FunctionUrlAuthType?
-    /// The [cross-origin resource sharing (CORS)](https://developer.mozilla.org/en-US/docs/Web/HTTP/CORS) settings for your function URL.
-    public var cors: LambdaClientTypes.Cors?
-    /// When the function URL was created, in [ISO-8601 format](https://www.w3.org/TR/NOTE-datetime) (YYYY-MM-DDThh:mm:ss.sTZD).
-    /// This member is required.
-    public var creationTime: Swift.String?
-    /// The Amazon Resource Name (ARN) of your function.
-    /// This member is required.
+public struct UpdateFunctionEventInvokeConfigOutput: Swift.Sendable {
+    /// A destination for events after they have been sent to a function for processing. Destinations
+    ///
+    /// * Function - The Amazon Resource Name (ARN) of a Lambda function.
+    ///
+    /// * Queue - The ARN of a standard SQS queue.
+    ///
+    /// * Bucket - The ARN of an Amazon S3 bucket.
+    ///
+    /// * Topic - The ARN of a standard SNS topic.
+    ///
+    /// * Event Bus - The ARN of an Amazon EventBridge event bus.
+    ///
+    ///
+    /// S3 buckets are supported only for on-failure destinations. To retain records of successful invocations, use another destination type.
+    public var destinationConfig: LambdaClientTypes.DestinationConfig?
+    /// The Amazon Resource Name (ARN) of the function.
     public var functionArn: Swift.String?
-    /// The HTTP URL endpoint for your function.
-    /// This member is required.
-    public var functionUrl: Swift.String?
-    /// Use one of the following options:
-    ///
-    /// * BUFFERED – This is the default option. Lambda invokes your function using the Invoke API operation. Invocation results are available when the payload is complete. The maximum payload size is 6 MB.
-    ///
-    /// * RESPONSE_STREAM – Your function streams payload results as they become available. Lambda invokes your function using the InvokeWithResponseStream API operation. The maximum response payload size is 20 MB, however, you can [request a quota increase](https://docs.aws.amazon.com/servicequotas/latest/userguide/request-quota-increase.html).
-    public var invokeMode: LambdaClientTypes.InvokeMode?
-    /// When the function URL configuration was last updated, in [ISO-8601 format](https://www.w3.org/TR/NOTE-datetime) (YYYY-MM-DDThh:mm:ss.sTZD).
-    /// This member is required.
-    public var lastModifiedTime: Swift.String?
+    /// The date and time that the configuration was last updated.
+    public var lastModified: Foundation.Date?
+    /// The maximum age of a request that Lambda sends to a function for processing.
+    public var maximumEventAgeInSeconds: Swift.Int?
+    /// The maximum number of times to retry when the function returns an error.
+    public var maximumRetryAttempts: Swift.Int?
 
     public init(
-        authType: LambdaClientTypes.FunctionUrlAuthType? = nil,
-        cors: LambdaClientTypes.Cors? = nil,
-        creationTime: Swift.String? = nil,
+        destinationConfig: LambdaClientTypes.DestinationConfig? = nil,
         functionArn: Swift.String? = nil,
-        functionUrl: Swift.String? = nil,
-        invokeMode: LambdaClientTypes.InvokeMode? = nil,
-        lastModifiedTime: Swift.String? = nil
-    )
-    {
-        self.authType = authType
-        self.cors = cors
-        self.creationTime = creationTime
+        lastModified: Foundation.Date? = nil,
+        maximumEventAgeInSeconds: Swift.Int? = nil,
+        maximumRetryAttempts: Swift.Int? = nil
+    ) {
+        self.destinationConfig = destinationConfig
         self.functionArn = functionArn
-        self.functionUrl = functionUrl
-        self.invokeMode = invokeMode
-        self.lastModifiedTime = lastModifiedTime
+        self.lastModified = lastModified
+        self.maximumEventAgeInSeconds = maximumEventAgeInSeconds
+        self.maximumRetryAttempts = maximumRetryAttempts
     }
 }
 
@@ -8650,6 +12502,16 @@ extension AddPermissionInput {
     }
 }
 
+extension CheckpointDurableExecutionInput {
+
+    static func urlPathProvider(_ value: CheckpointDurableExecutionInput) -> Swift.String? {
+        guard let durableExecutionArn = value.durableExecutionArn else {
+            return nil
+        }
+        return "/2025-12-01/durable-executions/\(durableExecutionArn.urlPercentEncoding())/checkpoint"
+    }
+}
+
 extension CreateAliasInput {
 
     static func urlPathProvider(_ value: CreateAliasInput) -> Swift.String? {
@@ -8657,6 +12519,13 @@ extension CreateAliasInput {
             return nil
         }
         return "/2015-03-31/functions/\(functionName.urlPercentEncoding())/aliases"
+    }
+}
+
+extension CreateCapacityProviderInput {
+
+    static func urlPathProvider(_ value: CreateCapacityProviderInput) -> Swift.String? {
+        return "/2025-11-30/capacity-providers"
     }
 }
 
@@ -8713,6 +12582,16 @@ extension DeleteAliasInput {
             return nil
         }
         return "/2015-03-31/functions/\(functionName.urlPercentEncoding())/aliases/\(name.urlPercentEncoding())"
+    }
+}
+
+extension DeleteCapacityProviderInput {
+
+    static func urlPathProvider(_ value: DeleteCapacityProviderInput) -> Swift.String? {
+        guard let capacityProviderName = value.capacityProviderName else {
+            return nil
+        }
+        return "/2025-11-30/capacity-providers/\(capacityProviderName.urlPercentEncoding())"
     }
 }
 
@@ -8859,6 +12738,28 @@ extension DeleteProvisionedConcurrencyConfigInput {
     }
 }
 
+extension DeleteResourcePolicyInput {
+
+    static func urlPathProvider(_ value: DeleteResourcePolicyInput) -> Swift.String? {
+        guard let resourceArn = value.resourceArn else {
+            return nil
+        }
+        return "/2026-07-09/resource-policy/\(resourceArn.urlPercentEncoding())"
+    }
+}
+
+extension DeleteResourcePolicyInput {
+
+    static func queryItemProvider(_ value: DeleteResourcePolicyInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let revisionId = value.revisionId {
+            let revisionIdQueryItem = Smithy.URIQueryItem(name: "RevisionId".urlPercentEncoding(), value: Swift.String(revisionId).urlPercentEncoding())
+            items.append(revisionIdQueryItem)
+        }
+        return items
+    }
+}
+
 extension GetAccountSettingsInput {
 
     static func urlPathProvider(_ value: GetAccountSettingsInput) -> Swift.String? {
@@ -8879,6 +12780,16 @@ extension GetAliasInput {
     }
 }
 
+extension GetCapacityProviderInput {
+
+    static func urlPathProvider(_ value: GetCapacityProviderInput) -> Swift.String? {
+        guard let capacityProviderName = value.capacityProviderName else {
+            return nil
+        }
+        return "/2025-11-30/capacity-providers/\(capacityProviderName.urlPercentEncoding())"
+    }
+}
+
 extension GetCodeSigningConfigInput {
 
     static func urlPathProvider(_ value: GetCodeSigningConfigInput) -> Swift.String? {
@@ -8886,6 +12797,94 @@ extension GetCodeSigningConfigInput {
             return nil
         }
         return "/2020-04-22/code-signing-configs/\(codeSigningConfigArn.urlPercentEncoding())"
+    }
+}
+
+extension GetDurableExecutionInput {
+
+    static func urlPathProvider(_ value: GetDurableExecutionInput) -> Swift.String? {
+        guard let durableExecutionArn = value.durableExecutionArn else {
+            return nil
+        }
+        return "/2025-12-01/durable-executions/\(durableExecutionArn.urlPercentEncoding())"
+    }
+}
+
+extension GetDurableExecutionInput {
+
+    static func queryItemProvider(_ value: GetDurableExecutionInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let includeExecutionData = value.includeExecutionData {
+            let includeExecutionDataQueryItem = Smithy.URIQueryItem(name: "IncludeExecutionData".urlPercentEncoding(), value: Swift.String(includeExecutionData).urlPercentEncoding())
+            items.append(includeExecutionDataQueryItem)
+        }
+        return items
+    }
+}
+
+extension GetDurableExecutionHistoryInput {
+
+    static func urlPathProvider(_ value: GetDurableExecutionHistoryInput) -> Swift.String? {
+        guard let durableExecutionArn = value.durableExecutionArn else {
+            return nil
+        }
+        return "/2025-12-01/durable-executions/\(durableExecutionArn.urlPercentEncoding())/history"
+    }
+}
+
+extension GetDurableExecutionHistoryInput {
+
+    static func queryItemProvider(_ value: GetDurableExecutionHistoryInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let includeExecutionData = value.includeExecutionData {
+            let includeExecutionDataQueryItem = Smithy.URIQueryItem(name: "IncludeExecutionData".urlPercentEncoding(), value: Swift.String(includeExecutionData).urlPercentEncoding())
+            items.append(includeExecutionDataQueryItem)
+        }
+        if let reverseOrder = value.reverseOrder {
+            let reverseOrderQueryItem = Smithy.URIQueryItem(name: "ReverseOrder".urlPercentEncoding(), value: Swift.String(reverseOrder).urlPercentEncoding())
+            items.append(reverseOrderQueryItem)
+        }
+        if let maxItems = value.maxItems {
+            let maxItemsQueryItem = Smithy.URIQueryItem(name: "MaxItems".urlPercentEncoding(), value: Swift.String(maxItems).urlPercentEncoding())
+            items.append(maxItemsQueryItem)
+        }
+        if let marker = value.marker {
+            let markerQueryItem = Smithy.URIQueryItem(name: "Marker".urlPercentEncoding(), value: Swift.String(marker).urlPercentEncoding())
+            items.append(markerQueryItem)
+        }
+        return items
+    }
+}
+
+extension GetDurableExecutionStateInput {
+
+    static func urlPathProvider(_ value: GetDurableExecutionStateInput) -> Swift.String? {
+        guard let durableExecutionArn = value.durableExecutionArn else {
+            return nil
+        }
+        return "/2025-12-01/durable-executions/\(durableExecutionArn.urlPercentEncoding())/state"
+    }
+}
+
+extension GetDurableExecutionStateInput {
+
+    static func queryItemProvider(_ value: GetDurableExecutionStateInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let marker = value.marker {
+            let markerQueryItem = Smithy.URIQueryItem(name: "Marker".urlPercentEncoding(), value: Swift.String(marker).urlPercentEncoding())
+            items.append(markerQueryItem)
+        }
+        if let maxItems = value.maxItems {
+            let maxItemsQueryItem = Smithy.URIQueryItem(name: "MaxItems".urlPercentEncoding(), value: Swift.String(maxItems).urlPercentEncoding())
+            items.append(maxItemsQueryItem)
+        }
+        guard let checkpointToken = value.checkpointToken else {
+            let message = "Creating a URL Query Item failed. checkpointToken is required and must not be nil."
+            throw Smithy.ClientError.unknownError(message)
+        }
+        let checkpointTokenQueryItem = Smithy.URIQueryItem(name: "CheckpointToken".urlPercentEncoding(), value: Swift.String(checkpointToken).urlPercentEncoding())
+        items.append(checkpointTokenQueryItem)
+        return items
     }
 }
 
@@ -8992,6 +12991,30 @@ extension GetFunctionRecursionConfigInput {
             return nil
         }
         return "/2024-08-31/functions/\(functionName.urlPercentEncoding())/recursion-config"
+    }
+}
+
+extension GetFunctionScalingConfigInput {
+
+    static func urlPathProvider(_ value: GetFunctionScalingConfigInput) -> Swift.String? {
+        guard let functionName = value.functionName else {
+            return nil
+        }
+        return "/2025-11-30/functions/\(functionName.urlPercentEncoding())/function-scaling-config"
+    }
+}
+
+extension GetFunctionScalingConfigInput {
+
+    static func queryItemProvider(_ value: GetFunctionScalingConfigInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        guard let qualifier = value.qualifier else {
+            let message = "Creating a URL Query Item failed. qualifier is required and must not be nil."
+            throw Smithy.ClientError.unknownError(message)
+        }
+        let qualifierQueryItem = Smithy.URIQueryItem(name: "Qualifier".urlPercentEncoding(), value: Swift.String(qualifier).urlPercentEncoding())
+        items.append(qualifierQueryItem)
+        return items
     }
 }
 
@@ -9111,6 +13134,16 @@ extension GetProvisionedConcurrencyConfigInput {
     }
 }
 
+extension GetResourcePolicyInput {
+
+    static func urlPathProvider(_ value: GetResourcePolicyInput) -> Swift.String? {
+        guard let resourceArn = value.resourceArn else {
+            return nil
+        }
+        return "/2026-07-09/resource-policy/\(resourceArn.urlPercentEncoding())"
+    }
+}
+
 extension GetRuntimeManagementConfigInput {
 
     static func urlPathProvider(_ value: GetRuntimeManagementConfigInput) -> Swift.String? {
@@ -9150,11 +13183,17 @@ extension InvokeInput {
         if let clientContext = value.clientContext {
             items.add(SmithyHTTPAPI.Header(name: "X-Amz-Client-Context", value: Swift.String(clientContext)))
         }
+        if let durableExecutionName = value.durableExecutionName {
+            items.add(SmithyHTTPAPI.Header(name: "X-Amz-Durable-Execution-Name", value: Swift.String(durableExecutionName)))
+        }
         if let invocationType = value.invocationType {
             items.add(SmithyHTTPAPI.Header(name: "X-Amz-Invocation-Type", value: Swift.String(invocationType.rawValue)))
         }
         if let logType = value.logType {
             items.add(SmithyHTTPAPI.Header(name: "X-Amz-Log-Type", value: Swift.String(logType.rawValue)))
+        }
+        if let tenantId = value.tenantId {
+            items.add(SmithyHTTPAPI.Header(name: "X-Amz-Tenant-Id", value: Swift.String(tenantId)))
         }
         return items
     }
@@ -9205,6 +13244,9 @@ extension InvokeWithResponseStreamInput {
         if let logType = value.logType {
             items.add(SmithyHTTPAPI.Header(name: "X-Amz-Log-Type", value: Swift.String(logType.rawValue)))
         }
+        if let tenantId = value.tenantId {
+            items.add(SmithyHTTPAPI.Header(name: "X-Amz-Tenant-Id", value: Swift.String(tenantId)))
+        }
         return items
     }
 }
@@ -9251,6 +13293,33 @@ extension ListAliasesInput {
     }
 }
 
+extension ListCapacityProvidersInput {
+
+    static func urlPathProvider(_ value: ListCapacityProvidersInput) -> Swift.String? {
+        return "/2025-11-30/capacity-providers"
+    }
+}
+
+extension ListCapacityProvidersInput {
+
+    static func queryItemProvider(_ value: ListCapacityProvidersInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let state = value.state {
+            let stateQueryItem = Smithy.URIQueryItem(name: "State".urlPercentEncoding(), value: Swift.String(state.rawValue).urlPercentEncoding())
+            items.append(stateQueryItem)
+        }
+        if let marker = value.marker {
+            let markerQueryItem = Smithy.URIQueryItem(name: "Marker".urlPercentEncoding(), value: Swift.String(marker).urlPercentEncoding())
+            items.append(markerQueryItem)
+        }
+        if let maxItems = value.maxItems {
+            let maxItemsQueryItem = Smithy.URIQueryItem(name: "MaxItems".urlPercentEncoding(), value: Swift.String(maxItems).urlPercentEncoding())
+            items.append(maxItemsQueryItem)
+        }
+        return items
+    }
+}
+
 extension ListCodeSigningConfigsInput {
 
     static func urlPathProvider(_ value: ListCodeSigningConfigsInput) -> Swift.String? {
@@ -9269,6 +13338,58 @@ extension ListCodeSigningConfigsInput {
         if let maxItems = value.maxItems {
             let maxItemsQueryItem = Smithy.URIQueryItem(name: "MaxItems".urlPercentEncoding(), value: Swift.String(maxItems).urlPercentEncoding())
             items.append(maxItemsQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListDurableExecutionsByFunctionInput {
+
+    static func urlPathProvider(_ value: ListDurableExecutionsByFunctionInput) -> Swift.String? {
+        guard let functionName = value.functionName else {
+            return nil
+        }
+        return "/2025-12-01/functions/\(functionName.urlPercentEncoding())/durable-executions"
+    }
+}
+
+extension ListDurableExecutionsByFunctionInput {
+
+    static func queryItemProvider(_ value: ListDurableExecutionsByFunctionInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let durableExecutionName = value.durableExecutionName {
+            let durableExecutionNameQueryItem = Smithy.URIQueryItem(name: "DurableExecutionName".urlPercentEncoding(), value: Swift.String(durableExecutionName).urlPercentEncoding())
+            items.append(durableExecutionNameQueryItem)
+        }
+        if let statuses = value.statuses {
+            statuses.forEach { queryItemValue in
+                let queryItem = Smithy.URIQueryItem(name: "Statuses".urlPercentEncoding(), value: Swift.String(queryItemValue.rawValue).urlPercentEncoding())
+                items.append(queryItem)
+            }
+        }
+        if let startedAfter = value.startedAfter {
+            let startedAfterQueryItem = Smithy.URIQueryItem(name: "StartedAfter".urlPercentEncoding(), value: Swift.String(SmithyTimestamps.TimestampFormatter(format: .dateTime).string(from: startedAfter)).urlPercentEncoding())
+            items.append(startedAfterQueryItem)
+        }
+        if let qualifier = value.qualifier {
+            let qualifierQueryItem = Smithy.URIQueryItem(name: "Qualifier".urlPercentEncoding(), value: Swift.String(qualifier).urlPercentEncoding())
+            items.append(qualifierQueryItem)
+        }
+        if let reverseOrder = value.reverseOrder {
+            let reverseOrderQueryItem = Smithy.URIQueryItem(name: "ReverseOrder".urlPercentEncoding(), value: Swift.String(reverseOrder).urlPercentEncoding())
+            items.append(reverseOrderQueryItem)
+        }
+        if let marker = value.marker {
+            let markerQueryItem = Smithy.URIQueryItem(name: "Marker".urlPercentEncoding(), value: Swift.String(marker).urlPercentEncoding())
+            items.append(markerQueryItem)
+        }
+        if let maxItems = value.maxItems {
+            let maxItemsQueryItem = Smithy.URIQueryItem(name: "MaxItems".urlPercentEncoding(), value: Swift.String(maxItems).urlPercentEncoding())
+            items.append(maxItemsQueryItem)
+        }
+        if let startedBefore = value.startedBefore {
+            let startedBeforeQueryItem = Smithy.URIQueryItem(name: "StartedBefore".urlPercentEncoding(), value: Swift.String(SmithyTimestamps.TimestampFormatter(format: .dateTime).string(from: startedBefore)).urlPercentEncoding())
+            items.append(startedBeforeQueryItem)
         }
         return items
     }
@@ -9401,6 +13522,32 @@ extension ListFunctionUrlConfigsInput {
 extension ListFunctionUrlConfigsInput {
 
     static func queryItemProvider(_ value: ListFunctionUrlConfigsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let marker = value.marker {
+            let markerQueryItem = Smithy.URIQueryItem(name: "Marker".urlPercentEncoding(), value: Swift.String(marker).urlPercentEncoding())
+            items.append(markerQueryItem)
+        }
+        if let maxItems = value.maxItems {
+            let maxItemsQueryItem = Smithy.URIQueryItem(name: "MaxItems".urlPercentEncoding(), value: Swift.String(maxItems).urlPercentEncoding())
+            items.append(maxItemsQueryItem)
+        }
+        return items
+    }
+}
+
+extension ListFunctionVersionsByCapacityProviderInput {
+
+    static func urlPathProvider(_ value: ListFunctionVersionsByCapacityProviderInput) -> Swift.String? {
+        guard let capacityProviderName = value.capacityProviderName else {
+            return nil
+        }
+        return "/2025-11-30/capacity-providers/\(capacityProviderName.urlPercentEncoding())/function-versions"
+    }
+}
+
+extension ListFunctionVersionsByCapacityProviderInput {
+
+    static func queryItemProvider(_ value: ListFunctionVersionsByCapacityProviderInput) throws -> [Smithy.URIQueryItem] {
         var items = [Smithy.URIQueryItem]()
         if let marker = value.marker {
             let markerQueryItem = Smithy.URIQueryItem(name: "Marker".urlPercentEncoding(), value: Swift.String(marker).urlPercentEncoding())
@@ -9614,6 +13761,30 @@ extension PutFunctionRecursionConfigInput {
     }
 }
 
+extension PutFunctionScalingConfigInput {
+
+    static func urlPathProvider(_ value: PutFunctionScalingConfigInput) -> Swift.String? {
+        guard let functionName = value.functionName else {
+            return nil
+        }
+        return "/2025-11-30/functions/\(functionName.urlPercentEncoding())/function-scaling-config"
+    }
+}
+
+extension PutFunctionScalingConfigInput {
+
+    static func queryItemProvider(_ value: PutFunctionScalingConfigInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        guard let qualifier = value.qualifier else {
+            let message = "Creating a URL Query Item failed. qualifier is required and must not be nil."
+            throw Smithy.ClientError.unknownError(message)
+        }
+        let qualifierQueryItem = Smithy.URIQueryItem(name: "Qualifier".urlPercentEncoding(), value: Swift.String(qualifier).urlPercentEncoding())
+        items.append(qualifierQueryItem)
+        return items
+    }
+}
+
 extension PutProvisionedConcurrencyConfigInput {
 
     static func urlPathProvider(_ value: PutProvisionedConcurrencyConfigInput) -> Swift.String? {
@@ -9635,6 +13806,16 @@ extension PutProvisionedConcurrencyConfigInput {
         let qualifierQueryItem = Smithy.URIQueryItem(name: "Qualifier".urlPercentEncoding(), value: Swift.String(qualifier).urlPercentEncoding())
         items.append(qualifierQueryItem)
         return items
+    }
+}
+
+extension PutResourcePolicyInput {
+
+    static func urlPathProvider(_ value: PutResourcePolicyInput) -> Swift.String? {
+        guard let resourceArn = value.resourceArn else {
+            return nil
+        }
+        return "/2026-07-09/resource-policy/\(resourceArn.urlPercentEncoding())"
     }
 }
 
@@ -9717,6 +13898,46 @@ extension RemovePermissionInput {
     }
 }
 
+extension SendDurableExecutionCallbackFailureInput {
+
+    static func urlPathProvider(_ value: SendDurableExecutionCallbackFailureInput) -> Swift.String? {
+        guard let callbackId = value.callbackId else {
+            return nil
+        }
+        return "/2025-12-01/durable-execution-callbacks/\(callbackId.urlPercentEncoding())/fail"
+    }
+}
+
+extension SendDurableExecutionCallbackHeartbeatInput {
+
+    static func urlPathProvider(_ value: SendDurableExecutionCallbackHeartbeatInput) -> Swift.String? {
+        guard let callbackId = value.callbackId else {
+            return nil
+        }
+        return "/2025-12-01/durable-execution-callbacks/\(callbackId.urlPercentEncoding())/heartbeat"
+    }
+}
+
+extension SendDurableExecutionCallbackSuccessInput {
+
+    static func urlPathProvider(_ value: SendDurableExecutionCallbackSuccessInput) -> Swift.String? {
+        guard let callbackId = value.callbackId else {
+            return nil
+        }
+        return "/2025-12-01/durable-execution-callbacks/\(callbackId.urlPercentEncoding())/succeed"
+    }
+}
+
+extension StopDurableExecutionInput {
+
+    static func urlPathProvider(_ value: StopDurableExecutionInput) -> Swift.String? {
+        guard let durableExecutionArn = value.durableExecutionArn else {
+            return nil
+        }
+        return "/2025-12-01/durable-executions/\(durableExecutionArn.urlPercentEncoding())/stop"
+    }
+}
+
 extension TagResourceInput {
 
     static func urlPathProvider(_ value: TagResourceInput) -> Swift.String? {
@@ -9763,6 +13984,16 @@ extension UpdateAliasInput {
             return nil
         }
         return "/2015-03-31/functions/\(functionName.urlPercentEncoding())/aliases/\(name.urlPercentEncoding())"
+    }
+}
+
+extension UpdateCapacityProviderInput {
+
+    static func urlPathProvider(_ value: UpdateCapacityProviderInput) -> Swift.String? {
+        guard let capacityProviderName = value.capacityProviderName else {
+            return nil
+        }
+        return "/2025-11-30/capacity-providers/\(capacityProviderName.urlPercentEncoding())"
     }
 }
 
@@ -9868,12 +14099,23 @@ extension AddPermissionInput {
         try writer["Action"].write(value.action)
         try writer["EventSourceToken"].write(value.eventSourceToken)
         try writer["FunctionUrlAuthType"].write(value.functionUrlAuthType)
+        try writer["InvokedViaFunctionUrl"].write(value.invokedViaFunctionUrl)
         try writer["Principal"].write(value.principal)
         try writer["PrincipalOrgID"].write(value.principalOrgID)
         try writer["RevisionId"].write(value.revisionId)
         try writer["SourceAccount"].write(value.sourceAccount)
         try writer["SourceArn"].write(value.sourceArn)
         try writer["StatementId"].write(value.statementId)
+    }
+}
+
+extension CheckpointDurableExecutionInput {
+
+    static func write(value: CheckpointDurableExecutionInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CheckpointToken"].write(value.checkpointToken)
+        try writer["ClientToken"].write(value.clientToken)
+        try writer["Updates"].writeList(value.updates, memberWritingClosure: LambdaClientTypes.OperationUpdate.write(value:to:), memberNodeInfo: "member", isFlattened: false)
     }
 }
 
@@ -9885,6 +14127,22 @@ extension CreateAliasInput {
         try writer["FunctionVersion"].write(value.functionVersion)
         try writer["Name"].write(value.name)
         try writer["RoutingConfig"].write(value.routingConfig, with: LambdaClientTypes.AliasRoutingConfiguration.write(value:to:))
+    }
+}
+
+extension CreateCapacityProviderInput {
+
+    static func write(value: CreateCapacityProviderInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CapacityProviderName"].write(value.capacityProviderName)
+        try writer["CapacityProviderScalingConfig"].write(value.capacityProviderScalingConfig, with: LambdaClientTypes.CapacityProviderScalingConfig.write(value:to:))
+        try writer["InstanceRequirements"].write(value.instanceRequirements, with: LambdaClientTypes.InstanceRequirements.write(value:to:))
+        try writer["KmsKeyArn"].write(value.kmsKeyArn)
+        try writer["PermissionsConfig"].write(value.permissionsConfig, with: LambdaClientTypes.CapacityProviderPermissionsConfig.write(value:to:))
+        try writer["PropagateTags"].write(value.propagateTags, with: LambdaClientTypes.PropagateTags.write(value:to:))
+        try writer["Tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["TelemetryConfig"].write(value.telemetryConfig, with: LambdaClientTypes.CapacityProviderTelemetryConfig.write(value:to:))
+        try writer["VpcConfig"].write(value.vpcConfig, with: LambdaClientTypes.CapacityProviderVpcConfig.write(value:to:))
     }
 }
 
@@ -9914,10 +14172,13 @@ extension CreateEventSourceMappingInput {
         try writer["FunctionName"].write(value.functionName)
         try writer["FunctionResponseTypes"].writeList(value.functionResponseTypes, memberWritingClosure: SmithyReadWrite.WritingClosureBox<LambdaClientTypes.FunctionResponseType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["KMSKeyArn"].write(value.kmsKeyArn)
+        try writer["LoggingConfig"].write(value.loggingConfig, with: LambdaClientTypes.EventSourceMappingLoggingConfig.write(value:to:))
         try writer["MaximumBatchingWindowInSeconds"].write(value.maximumBatchingWindowInSeconds)
         try writer["MaximumRecordAgeInSeconds"].write(value.maximumRecordAgeInSeconds)
         try writer["MaximumRetryAttempts"].write(value.maximumRetryAttempts)
+        try writer["MetricsConfig"].write(value.metricsConfig, with: LambdaClientTypes.EventSourceMappingMetricsConfig.write(value:to:))
         try writer["ParallelizationFactor"].write(value.parallelizationFactor)
+        try writer["ProvisionedPollerConfig"].write(value.provisionedPollerConfig, with: LambdaClientTypes.ProvisionedPollerConfig.write(value:to:))
         try writer["Queues"].writeList(value.queues, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["ScalingConfig"].write(value.scalingConfig, with: LambdaClientTypes.ScalingConfig.write(value:to:))
         try writer["SelfManagedEventSource"].write(value.selfManagedEventSource, with: LambdaClientTypes.SelfManagedEventSource.write(value:to:))
@@ -9936,10 +14197,12 @@ extension CreateFunctionInput {
     static func write(value: CreateFunctionInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["Architectures"].writeList(value.architectures, memberWritingClosure: SmithyReadWrite.WritingClosureBox<LambdaClientTypes.Architecture>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["CapacityProviderConfig"].write(value.capacityProviderConfig, with: LambdaClientTypes.CapacityProviderConfig.write(value:to:))
         try writer["Code"].write(value.code, with: LambdaClientTypes.FunctionCode.write(value:to:))
         try writer["CodeSigningConfigArn"].write(value.codeSigningConfigArn)
         try writer["DeadLetterConfig"].write(value.deadLetterConfig, with: LambdaClientTypes.DeadLetterConfig.write(value:to:))
         try writer["Description"].write(value.description)
+        try writer["DurableConfig"].write(value.durableConfig, with: LambdaClientTypes.DurableConfig.write(value:to:))
         try writer["Environment"].write(value.environment, with: LambdaClientTypes.Environment.write(value:to:))
         try writer["EphemeralStorage"].write(value.ephemeralStorage, with: LambdaClientTypes.EphemeralStorage.write(value:to:))
         try writer["FileSystemConfigs"].writeList(value.fileSystemConfigs, memberWritingClosure: LambdaClientTypes.FileSystemConfig.write(value:to:), memberNodeInfo: "member", isFlattened: false)
@@ -9952,10 +14215,12 @@ extension CreateFunctionInput {
         try writer["MemorySize"].write(value.memorySize)
         try writer["PackageType"].write(value.packageType)
         try writer["Publish"].write(value.publish)
+        try writer["PublishTo"].write(value.publishTo)
         try writer["Role"].write(value.role)
         try writer["Runtime"].write(value.runtime)
         try writer["SnapStart"].write(value.snapStart, with: LambdaClientTypes.SnapStart.write(value:to:))
         try writer["Tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["TenancyConfig"].write(value.tenancyConfig, with: LambdaClientTypes.TenancyConfig.write(value:to:))
         try writer["Timeout"].write(value.timeout)
         try writer["TracingConfig"].write(value.tracingConfig, with: LambdaClientTypes.TracingConfig.write(value:to:))
         try writer["VpcConfig"].write(value.vpcConfig, with: LambdaClientTypes.VpcConfig.write(value:to:))
@@ -10014,6 +14279,7 @@ extension PublishVersionInput {
         guard let value else { return }
         try writer["CodeSha256"].write(value.codeSha256)
         try writer["Description"].write(value.description)
+        try writer["PublishTo"].write(value.publishTo)
         try writer["RevisionId"].write(value.revisionId)
     }
 }
@@ -10052,11 +14318,28 @@ extension PutFunctionRecursionConfigInput {
     }
 }
 
+extension PutFunctionScalingConfigInput {
+
+    static func write(value: PutFunctionScalingConfigInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["FunctionScalingConfig"].write(value.functionScalingConfig, with: LambdaClientTypes.FunctionScalingConfig.write(value:to:))
+    }
+}
+
 extension PutProvisionedConcurrencyConfigInput {
 
     static func write(value: PutProvisionedConcurrencyConfigInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["ProvisionedConcurrentExecutions"].write(value.provisionedConcurrentExecutions)
+    }
+}
+
+extension PutResourcePolicyInput {
+
+    static func write(value: PutResourcePolicyInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Policy"].write(value.policy)
+        try writer["RevisionId"].write(value.revisionId)
     }
 }
 
@@ -10066,6 +14349,30 @@ extension PutRuntimeManagementConfigInput {
         guard let value else { return }
         try writer["RuntimeVersionArn"].write(value.runtimeVersionArn)
         try writer["UpdateRuntimeOn"].write(value.updateRuntimeOn)
+    }
+}
+
+extension SendDurableExecutionCallbackFailureInput {
+
+    static func write(value: SendDurableExecutionCallbackFailureInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Error"].write(value.error, with: LambdaClientTypes.ErrorObject.write(value:to:))
+    }
+}
+
+extension SendDurableExecutionCallbackSuccessInput {
+
+    static func write(value: SendDurableExecutionCallbackSuccessInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Result"].write(value.result)
+    }
+}
+
+extension StopDurableExecutionInput {
+
+    static func write(value: StopDurableExecutionInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Error"].write(value.error, with: LambdaClientTypes.ErrorObject.write(value:to:))
     }
 }
 
@@ -10088,6 +14395,16 @@ extension UpdateAliasInput {
     }
 }
 
+extension UpdateCapacityProviderInput {
+
+    static func write(value: UpdateCapacityProviderInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CapacityProviderScalingConfig"].write(value.capacityProviderScalingConfig, with: LambdaClientTypes.CapacityProviderScalingConfig.write(value:to:))
+        try writer["PropagateTags"].write(value.propagateTags, with: LambdaClientTypes.PropagateTags.write(value:to:))
+        try writer["TelemetryConfig"].write(value.telemetryConfig, with: LambdaClientTypes.CapacityProviderTelemetryConfig.write(value:to:))
+    }
+}
+
 extension UpdateCodeSigningConfigInput {
 
     static func write(value: UpdateCodeSigningConfigInput?, to writer: SmithyJSON.Writer) throws {
@@ -10102,6 +14419,7 @@ extension UpdateEventSourceMappingInput {
 
     static func write(value: UpdateEventSourceMappingInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["AmazonManagedKafkaEventSourceConfig"].write(value.amazonManagedKafkaEventSourceConfig, with: LambdaClientTypes.AmazonManagedKafkaEventSourceConfig.write(value:to:))
         try writer["BatchSize"].write(value.batchSize)
         try writer["BisectBatchOnFunctionError"].write(value.bisectBatchOnFunctionError)
         try writer["DestinationConfig"].write(value.destinationConfig, with: LambdaClientTypes.DestinationConfig.write(value:to:))
@@ -10111,11 +14429,15 @@ extension UpdateEventSourceMappingInput {
         try writer["FunctionName"].write(value.functionName)
         try writer["FunctionResponseTypes"].writeList(value.functionResponseTypes, memberWritingClosure: SmithyReadWrite.WritingClosureBox<LambdaClientTypes.FunctionResponseType>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["KMSKeyArn"].write(value.kmsKeyArn)
+        try writer["LoggingConfig"].write(value.loggingConfig, with: LambdaClientTypes.EventSourceMappingLoggingConfig.write(value:to:))
         try writer["MaximumBatchingWindowInSeconds"].write(value.maximumBatchingWindowInSeconds)
         try writer["MaximumRecordAgeInSeconds"].write(value.maximumRecordAgeInSeconds)
         try writer["MaximumRetryAttempts"].write(value.maximumRetryAttempts)
+        try writer["MetricsConfig"].write(value.metricsConfig, with: LambdaClientTypes.EventSourceMappingMetricsConfig.write(value:to:))
         try writer["ParallelizationFactor"].write(value.parallelizationFactor)
+        try writer["ProvisionedPollerConfig"].write(value.provisionedPollerConfig, with: LambdaClientTypes.ProvisionedPollerConfig.write(value:to:))
         try writer["ScalingConfig"].write(value.scalingConfig, with: LambdaClientTypes.ScalingConfig.write(value:to:))
+        try writer["SelfManagedKafkaEventSourceConfig"].write(value.selfManagedKafkaEventSourceConfig, with: LambdaClientTypes.SelfManagedKafkaEventSourceConfig.write(value:to:))
         try writer["SourceAccessConfigurations"].writeList(value.sourceAccessConfigurations, memberWritingClosure: LambdaClientTypes.SourceAccessConfiguration.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["TumblingWindowInSeconds"].write(value.tumblingWindowInSeconds)
     }
@@ -10129,9 +14451,11 @@ extension UpdateFunctionCodeInput {
         try writer["DryRun"].write(value.dryRun)
         try writer["ImageUri"].write(value.imageUri)
         try writer["Publish"].write(value.publish)
+        try writer["PublishTo"].write(value.publishTo)
         try writer["RevisionId"].write(value.revisionId)
         try writer["S3Bucket"].write(value.s3Bucket)
         try writer["S3Key"].write(value.s3Key)
+        try writer["S3ObjectStorageMode"].write(value.s3ObjectStorageMode)
         try writer["S3ObjectVersion"].write(value.s3ObjectVersion)
         try writer["SourceKMSKeyArn"].write(value.sourceKMSKeyArn)
         try writer["ZipFile"].write(value.zipFile)
@@ -10142,8 +14466,10 @@ extension UpdateFunctionConfigurationInput {
 
     static func write(value: UpdateFunctionConfigurationInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
+        try writer["CapacityProviderConfig"].write(value.capacityProviderConfig, with: LambdaClientTypes.CapacityProviderConfig.write(value:to:))
         try writer["DeadLetterConfig"].write(value.deadLetterConfig, with: LambdaClientTypes.DeadLetterConfig.write(value:to:))
         try writer["Description"].write(value.description)
+        try writer["DurableConfig"].write(value.durableConfig, with: LambdaClientTypes.DurableConfig.write(value:to:))
         try writer["Environment"].write(value.environment, with: LambdaClientTypes.Environment.write(value:to:))
         try writer["EphemeralStorage"].write(value.ephemeralStorage, with: LambdaClientTypes.EphemeralStorage.write(value:to:))
         try writer["FileSystemConfigs"].writeList(value.fileSystemConfigs, memberWritingClosure: LambdaClientTypes.FileSystemConfig.write(value:to:), memberNodeInfo: "member", isFlattened: false)
@@ -10208,6 +14534,19 @@ extension AddPermissionOutput {
     }
 }
 
+extension CheckpointDurableExecutionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CheckpointDurableExecutionOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CheckpointDurableExecutionOutput()
+        value.checkpointToken = try reader["CheckpointToken"].readIfPresent()
+        value.newExecutionState = try reader["NewExecutionState"].readIfPresent(with: LambdaClientTypes.CheckpointUpdatedExecutionState.read(from:))
+        return value
+    }
+}
+
 extension CreateAliasOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateAliasOutput {
@@ -10221,6 +14560,18 @@ extension CreateAliasOutput {
         value.name = try reader["Name"].readIfPresent()
         value.revisionId = try reader["RevisionId"].readIfPresent()
         value.routingConfig = try reader["RoutingConfig"].readIfPresent(with: LambdaClientTypes.AliasRoutingConfiguration.read(from:))
+        return value
+    }
+}
+
+extension CreateCapacityProviderOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> CreateCapacityProviderOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = CreateCapacityProviderOutput()
+        value.capacityProvider = try reader["CapacityProvider"].readIfPresent(with: LambdaClientTypes.CapacityProvider.read(from:))
         return value
     }
 }
@@ -10258,10 +14609,13 @@ extension CreateEventSourceMappingOutput {
         value.kmsKeyArn = try reader["KMSKeyArn"].readIfPresent()
         value.lastModified = try reader["LastModified"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.lastProcessingResult = try reader["LastProcessingResult"].readIfPresent()
+        value.loggingConfig = try reader["LoggingConfig"].readIfPresent(with: LambdaClientTypes.EventSourceMappingLoggingConfig.read(from:))
         value.maximumBatchingWindowInSeconds = try reader["MaximumBatchingWindowInSeconds"].readIfPresent()
         value.maximumRecordAgeInSeconds = try reader["MaximumRecordAgeInSeconds"].readIfPresent()
         value.maximumRetryAttempts = try reader["MaximumRetryAttempts"].readIfPresent()
+        value.metricsConfig = try reader["MetricsConfig"].readIfPresent(with: LambdaClientTypes.EventSourceMappingMetricsConfig.read(from:))
         value.parallelizationFactor = try reader["ParallelizationFactor"].readIfPresent()
+        value.provisionedPollerConfig = try reader["ProvisionedPollerConfig"].readIfPresent(with: LambdaClientTypes.ProvisionedPollerConfig.read(from:))
         value.queues = try reader["Queues"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         value.scalingConfig = try reader["ScalingConfig"].readIfPresent(with: LambdaClientTypes.ScalingConfig.read(from:))
         value.selfManagedEventSource = try reader["SelfManagedEventSource"].readIfPresent(with: LambdaClientTypes.SelfManagedEventSource.read(from:))
@@ -10286,10 +14640,13 @@ extension CreateFunctionOutput {
         let reader = responseReader
         var value = CreateFunctionOutput()
         value.architectures = try reader["Architectures"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<LambdaClientTypes.Architecture>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.capacityProviderConfig = try reader["CapacityProviderConfig"].readIfPresent(with: LambdaClientTypes.CapacityProviderConfig.read(from:))
         value.codeSha256 = try reader["CodeSha256"].readIfPresent()
         value.codeSize = try reader["CodeSize"].readIfPresent() ?? 0
+        value.configSha256 = try reader["ConfigSha256"].readIfPresent()
         value.deadLetterConfig = try reader["DeadLetterConfig"].readIfPresent(with: LambdaClientTypes.DeadLetterConfig.read(from:))
         value.description = try reader["Description"].readIfPresent()
+        value.durableConfig = try reader["DurableConfig"].readIfPresent(with: LambdaClientTypes.DurableConfig.read(from:))
         value.environment = try reader["Environment"].readIfPresent(with: LambdaClientTypes.EnvironmentResponse.read(from:))
         value.ephemeralStorage = try reader["EphemeralStorage"].readIfPresent(with: LambdaClientTypes.EphemeralStorage.read(from:))
         value.fileSystemConfigs = try reader["FileSystemConfigs"].readListIfPresent(memberReadingClosure: LambdaClientTypes.FileSystemConfig.read(from:), memberNodeInfo: "member", isFlattened: false)
@@ -10317,6 +14674,7 @@ extension CreateFunctionOutput {
         value.state = try reader["State"].readIfPresent()
         value.stateReason = try reader["StateReason"].readIfPresent()
         value.stateReasonCode = try reader["StateReasonCode"].readIfPresent()
+        value.tenancyConfig = try reader["TenancyConfig"].readIfPresent(with: LambdaClientTypes.TenancyConfig.read(from:))
         value.timeout = try reader["Timeout"].readIfPresent()
         value.tracingConfig = try reader["TracingConfig"].readIfPresent(with: LambdaClientTypes.TracingConfigResponse.read(from:))
         value.version = try reader["Version"].readIfPresent()
@@ -10349,6 +14707,18 @@ extension DeleteAliasOutput {
     }
 }
 
+extension DeleteCapacityProviderOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteCapacityProviderOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = DeleteCapacityProviderOutput()
+        value.capacityProvider = try reader["CapacityProvider"].readIfPresent(with: LambdaClientTypes.CapacityProvider.read(from:))
+        return value
+    }
+}
+
 extension DeleteCodeSigningConfigOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteCodeSigningConfigOutput {
@@ -10377,10 +14747,13 @@ extension DeleteEventSourceMappingOutput {
         value.kmsKeyArn = try reader["KMSKeyArn"].readIfPresent()
         value.lastModified = try reader["LastModified"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.lastProcessingResult = try reader["LastProcessingResult"].readIfPresent()
+        value.loggingConfig = try reader["LoggingConfig"].readIfPresent(with: LambdaClientTypes.EventSourceMappingLoggingConfig.read(from:))
         value.maximumBatchingWindowInSeconds = try reader["MaximumBatchingWindowInSeconds"].readIfPresent()
         value.maximumRecordAgeInSeconds = try reader["MaximumRecordAgeInSeconds"].readIfPresent()
         value.maximumRetryAttempts = try reader["MaximumRetryAttempts"].readIfPresent()
+        value.metricsConfig = try reader["MetricsConfig"].readIfPresent(with: LambdaClientTypes.EventSourceMappingMetricsConfig.read(from:))
         value.parallelizationFactor = try reader["ParallelizationFactor"].readIfPresent()
+        value.provisionedPollerConfig = try reader["ProvisionedPollerConfig"].readIfPresent(with: LambdaClientTypes.ProvisionedPollerConfig.read(from:))
         value.queues = try reader["Queues"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         value.scalingConfig = try reader["ScalingConfig"].readIfPresent(with: LambdaClientTypes.ScalingConfig.read(from:))
         value.selfManagedEventSource = try reader["SelfManagedEventSource"].readIfPresent(with: LambdaClientTypes.SelfManagedEventSource.read(from:))
@@ -10400,7 +14773,9 @@ extension DeleteEventSourceMappingOutput {
 extension DeleteFunctionOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteFunctionOutput {
-        return DeleteFunctionOutput()
+        var value = DeleteFunctionOutput()
+        value.statusCode = httpResponse.statusCode.rawValue
+        return value
     }
 }
 
@@ -10446,6 +14821,13 @@ extension DeleteProvisionedConcurrencyConfigOutput {
     }
 }
 
+extension DeleteResourcePolicyOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DeleteResourcePolicyOutput {
+        return DeleteResourcePolicyOutput()
+    }
+}
+
 extension GetAccountSettingsOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetAccountSettingsOutput {
@@ -10476,6 +14858,18 @@ extension GetAliasOutput {
     }
 }
 
+extension GetCapacityProviderOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetCapacityProviderOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetCapacityProviderOutput()
+        value.capacityProvider = try reader["CapacityProvider"].readIfPresent(with: LambdaClientTypes.CapacityProvider.read(from:))
+        return value
+    }
+}
+
 extension GetCodeSigningConfigOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetCodeSigningConfigOutput {
@@ -10484,6 +14878,56 @@ extension GetCodeSigningConfigOutput {
         let reader = responseReader
         var value = GetCodeSigningConfigOutput()
         value.codeSigningConfig = try reader["CodeSigningConfig"].readIfPresent(with: LambdaClientTypes.CodeSigningConfig.read(from:))
+        return value
+    }
+}
+
+extension GetDurableExecutionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetDurableExecutionOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetDurableExecutionOutput()
+        value.durableConfig = try reader["DurableConfig"].readIfPresent(with: LambdaClientTypes.DurableConfig.read(from:))
+        value.durableExecutionArn = try reader["DurableExecutionArn"].readIfPresent() ?? ""
+        value.durableExecutionName = try reader["DurableExecutionName"].readIfPresent() ?? ""
+        value.endTimestamp = try reader["EndTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.error = try reader["Error"].readIfPresent(with: LambdaClientTypes.ErrorObject.read(from:))
+        value.executionDataIncluded = try reader["ExecutionDataIncluded"].readIfPresent()
+        value.functionArn = try reader["FunctionArn"].readIfPresent() ?? ""
+        value.inputPayload = try reader["InputPayload"].readIfPresent()
+        value.result = try reader["Result"].readIfPresent()
+        value.startTimestamp = try reader["StartTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
+        value.traceHeader = try reader["TraceHeader"].readIfPresent(with: LambdaClientTypes.TraceHeader.read(from:))
+        value.version = try reader["Version"].readIfPresent()
+        return value
+    }
+}
+
+extension GetDurableExecutionHistoryOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetDurableExecutionHistoryOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetDurableExecutionHistoryOutput()
+        value.events = try reader["Events"].readListIfPresent(memberReadingClosure: LambdaClientTypes.Event.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.nextMarker = try reader["NextMarker"].readIfPresent()
+        return value
+    }
+}
+
+extension GetDurableExecutionStateOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetDurableExecutionStateOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetDurableExecutionStateOutput()
+        value.nextMarker = try reader["NextMarker"].readIfPresent()
+        value.operations = try reader["Operations"].readListIfPresent(memberReadingClosure: LambdaClientTypes.Operation.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         return value
     }
 }
@@ -10509,10 +14953,13 @@ extension GetEventSourceMappingOutput {
         value.kmsKeyArn = try reader["KMSKeyArn"].readIfPresent()
         value.lastModified = try reader["LastModified"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.lastProcessingResult = try reader["LastProcessingResult"].readIfPresent()
+        value.loggingConfig = try reader["LoggingConfig"].readIfPresent(with: LambdaClientTypes.EventSourceMappingLoggingConfig.read(from:))
         value.maximumBatchingWindowInSeconds = try reader["MaximumBatchingWindowInSeconds"].readIfPresent()
         value.maximumRecordAgeInSeconds = try reader["MaximumRecordAgeInSeconds"].readIfPresent()
         value.maximumRetryAttempts = try reader["MaximumRetryAttempts"].readIfPresent()
+        value.metricsConfig = try reader["MetricsConfig"].readIfPresent(with: LambdaClientTypes.EventSourceMappingMetricsConfig.read(from:))
         value.parallelizationFactor = try reader["ParallelizationFactor"].readIfPresent()
+        value.provisionedPollerConfig = try reader["ProvisionedPollerConfig"].readIfPresent(with: LambdaClientTypes.ProvisionedPollerConfig.read(from:))
         value.queues = try reader["Queues"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         value.scalingConfig = try reader["ScalingConfig"].readIfPresent(with: LambdaClientTypes.ScalingConfig.read(from:))
         value.selfManagedEventSource = try reader["SelfManagedEventSource"].readIfPresent(with: LambdaClientTypes.SelfManagedEventSource.read(from:))
@@ -10578,10 +15025,13 @@ extension GetFunctionConfigurationOutput {
         let reader = responseReader
         var value = GetFunctionConfigurationOutput()
         value.architectures = try reader["Architectures"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<LambdaClientTypes.Architecture>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.capacityProviderConfig = try reader["CapacityProviderConfig"].readIfPresent(with: LambdaClientTypes.CapacityProviderConfig.read(from:))
         value.codeSha256 = try reader["CodeSha256"].readIfPresent()
         value.codeSize = try reader["CodeSize"].readIfPresent() ?? 0
+        value.configSha256 = try reader["ConfigSha256"].readIfPresent()
         value.deadLetterConfig = try reader["DeadLetterConfig"].readIfPresent(with: LambdaClientTypes.DeadLetterConfig.read(from:))
         value.description = try reader["Description"].readIfPresent()
+        value.durableConfig = try reader["DurableConfig"].readIfPresent(with: LambdaClientTypes.DurableConfig.read(from:))
         value.environment = try reader["Environment"].readIfPresent(with: LambdaClientTypes.EnvironmentResponse.read(from:))
         value.ephemeralStorage = try reader["EphemeralStorage"].readIfPresent(with: LambdaClientTypes.EphemeralStorage.read(from:))
         value.fileSystemConfigs = try reader["FileSystemConfigs"].readListIfPresent(memberReadingClosure: LambdaClientTypes.FileSystemConfig.read(from:), memberNodeInfo: "member", isFlattened: false)
@@ -10609,6 +15059,7 @@ extension GetFunctionConfigurationOutput {
         value.state = try reader["State"].readIfPresent()
         value.stateReason = try reader["StateReason"].readIfPresent()
         value.stateReasonCode = try reader["StateReasonCode"].readIfPresent()
+        value.tenancyConfig = try reader["TenancyConfig"].readIfPresent(with: LambdaClientTypes.TenancyConfig.read(from:))
         value.timeout = try reader["Timeout"].readIfPresent()
         value.tracingConfig = try reader["TracingConfig"].readIfPresent(with: LambdaClientTypes.TracingConfigResponse.read(from:))
         value.version = try reader["Version"].readIfPresent()
@@ -10641,6 +15092,20 @@ extension GetFunctionRecursionConfigOutput {
         let reader = responseReader
         var value = GetFunctionRecursionConfigOutput()
         value.recursiveLoop = try reader["RecursiveLoop"].readIfPresent()
+        return value
+    }
+}
+
+extension GetFunctionScalingConfigOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetFunctionScalingConfigOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetFunctionScalingConfigOutput()
+        value.appliedFunctionScalingConfig = try reader["AppliedFunctionScalingConfig"].readIfPresent(with: LambdaClientTypes.FunctionScalingConfig.read(from:))
+        value.functionArn = try reader["FunctionArn"].readIfPresent()
+        value.requestedFunctionScalingConfig = try reader["RequestedFunctionScalingConfig"].readIfPresent(with: LambdaClientTypes.FunctionScalingConfig.read(from:))
         return value
     }
 }
@@ -10746,6 +15211,19 @@ extension GetProvisionedConcurrencyConfigOutput {
     }
 }
 
+extension GetResourcePolicyOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetResourcePolicyOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = GetResourcePolicyOutput()
+        value.policy = try reader["Policy"].readIfPresent()
+        value.revisionId = try reader["RevisionId"].readIfPresent()
+        return value
+    }
+}
+
 extension GetRuntimeManagementConfigOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> GetRuntimeManagementConfigOutput {
@@ -10764,6 +15242,9 @@ extension InvokeOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> InvokeOutput {
         var value = InvokeOutput()
+        if let durableExecutionArnHeaderValue = httpResponse.headers.value(for: "X-Amz-Durable-Execution-Arn") {
+            value.durableExecutionArn = durableExecutionArnHeaderValue
+        }
         if let executedVersionHeaderValue = httpResponse.headers.value(for: "X-Amz-Executed-Version") {
             value.executedVersion = executedVersionHeaderValue
         }
@@ -10828,6 +15309,19 @@ extension ListAliasesOutput {
     }
 }
 
+extension ListCapacityProvidersOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListCapacityProvidersOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListCapacityProvidersOutput()
+        value.capacityProviders = try reader["CapacityProviders"].readListIfPresent(memberReadingClosure: LambdaClientTypes.CapacityProvider.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.nextMarker = try reader["NextMarker"].readIfPresent()
+        return value
+    }
+}
+
 extension ListCodeSigningConfigsOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListCodeSigningConfigsOutput {
@@ -10836,6 +15330,19 @@ extension ListCodeSigningConfigsOutput {
         let reader = responseReader
         var value = ListCodeSigningConfigsOutput()
         value.codeSigningConfigs = try reader["CodeSigningConfigs"].readListIfPresent(memberReadingClosure: LambdaClientTypes.CodeSigningConfig.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextMarker = try reader["NextMarker"].readIfPresent()
+        return value
+    }
+}
+
+extension ListDurableExecutionsByFunctionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListDurableExecutionsByFunctionOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListDurableExecutionsByFunctionOutput()
+        value.durableExecutions = try reader["DurableExecutions"].readListIfPresent(memberReadingClosure: LambdaClientTypes.Execution.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.nextMarker = try reader["NextMarker"].readIfPresent()
         return value
     }
@@ -10901,6 +15408,20 @@ extension ListFunctionUrlConfigsOutput {
         let reader = responseReader
         var value = ListFunctionUrlConfigsOutput()
         value.functionUrlConfigs = try reader["FunctionUrlConfigs"].readListIfPresent(memberReadingClosure: LambdaClientTypes.FunctionUrlConfig.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.nextMarker = try reader["NextMarker"].readIfPresent()
+        return value
+    }
+}
+
+extension ListFunctionVersionsByCapacityProviderOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListFunctionVersionsByCapacityProviderOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListFunctionVersionsByCapacityProviderOutput()
+        value.capacityProviderArn = try reader["CapacityProviderArn"].readIfPresent() ?? ""
+        value.functionVersions = try reader["FunctionVersions"].readListIfPresent(memberReadingClosure: LambdaClientTypes.FunctionVersionsByCapacityProviderListItem.read(from:), memberNodeInfo: "member", isFlattened: false) ?? []
         value.nextMarker = try reader["NextMarker"].readIfPresent()
         return value
     }
@@ -10998,10 +15519,13 @@ extension PublishVersionOutput {
         let reader = responseReader
         var value = PublishVersionOutput()
         value.architectures = try reader["Architectures"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<LambdaClientTypes.Architecture>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.capacityProviderConfig = try reader["CapacityProviderConfig"].readIfPresent(with: LambdaClientTypes.CapacityProviderConfig.read(from:))
         value.codeSha256 = try reader["CodeSha256"].readIfPresent()
         value.codeSize = try reader["CodeSize"].readIfPresent() ?? 0
+        value.configSha256 = try reader["ConfigSha256"].readIfPresent()
         value.deadLetterConfig = try reader["DeadLetterConfig"].readIfPresent(with: LambdaClientTypes.DeadLetterConfig.read(from:))
         value.description = try reader["Description"].readIfPresent()
+        value.durableConfig = try reader["DurableConfig"].readIfPresent(with: LambdaClientTypes.DurableConfig.read(from:))
         value.environment = try reader["Environment"].readIfPresent(with: LambdaClientTypes.EnvironmentResponse.read(from:))
         value.ephemeralStorage = try reader["EphemeralStorage"].readIfPresent(with: LambdaClientTypes.EphemeralStorage.read(from:))
         value.fileSystemConfigs = try reader["FileSystemConfigs"].readListIfPresent(memberReadingClosure: LambdaClientTypes.FileSystemConfig.read(from:), memberNodeInfo: "member", isFlattened: false)
@@ -11029,6 +15553,7 @@ extension PublishVersionOutput {
         value.state = try reader["State"].readIfPresent()
         value.stateReason = try reader["StateReason"].readIfPresent()
         value.stateReasonCode = try reader["StateReasonCode"].readIfPresent()
+        value.tenancyConfig = try reader["TenancyConfig"].readIfPresent(with: LambdaClientTypes.TenancyConfig.read(from:))
         value.timeout = try reader["Timeout"].readIfPresent()
         value.tracingConfig = try reader["TracingConfig"].readIfPresent(with: LambdaClientTypes.TracingConfigResponse.read(from:))
         value.version = try reader["Version"].readIfPresent()
@@ -11090,6 +15615,18 @@ extension PutFunctionRecursionConfigOutput {
     }
 }
 
+extension PutFunctionScalingConfigOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> PutFunctionScalingConfigOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = PutFunctionScalingConfigOutput()
+        value.functionState = try reader["FunctionState"].readIfPresent()
+        return value
+    }
+}
+
 extension PutProvisionedConcurrencyConfigOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> PutProvisionedConcurrencyConfigOutput {
@@ -11103,6 +15640,19 @@ extension PutProvisionedConcurrencyConfigOutput {
         value.requestedProvisionedConcurrentExecutions = try reader["RequestedProvisionedConcurrentExecutions"].readIfPresent()
         value.status = try reader["Status"].readIfPresent()
         value.statusReason = try reader["StatusReason"].readIfPresent()
+        return value
+    }
+}
+
+extension PutResourcePolicyOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> PutResourcePolicyOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = PutResourcePolicyOutput()
+        value.policy = try reader["Policy"].readIfPresent()
+        value.revisionId = try reader["RevisionId"].readIfPresent()
         return value
     }
 }
@@ -11135,6 +15685,39 @@ extension RemovePermissionOutput {
     }
 }
 
+extension SendDurableExecutionCallbackFailureOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> SendDurableExecutionCallbackFailureOutput {
+        return SendDurableExecutionCallbackFailureOutput()
+    }
+}
+
+extension SendDurableExecutionCallbackHeartbeatOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> SendDurableExecutionCallbackHeartbeatOutput {
+        return SendDurableExecutionCallbackHeartbeatOutput()
+    }
+}
+
+extension SendDurableExecutionCallbackSuccessOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> SendDurableExecutionCallbackSuccessOutput {
+        return SendDurableExecutionCallbackSuccessOutput()
+    }
+}
+
+extension StopDurableExecutionOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> StopDurableExecutionOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = StopDurableExecutionOutput()
+        value.stopTimestamp = try reader["StopTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        return value
+    }
+}
+
 extension TagResourceOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> TagResourceOutput {
@@ -11162,6 +15745,18 @@ extension UpdateAliasOutput {
         value.name = try reader["Name"].readIfPresent()
         value.revisionId = try reader["RevisionId"].readIfPresent()
         value.routingConfig = try reader["RoutingConfig"].readIfPresent(with: LambdaClientTypes.AliasRoutingConfiguration.read(from:))
+        return value
+    }
+}
+
+extension UpdateCapacityProviderOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> UpdateCapacityProviderOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = UpdateCapacityProviderOutput()
+        value.capacityProvider = try reader["CapacityProvider"].readIfPresent(with: LambdaClientTypes.CapacityProvider.read(from:))
         return value
     }
 }
@@ -11199,10 +15794,13 @@ extension UpdateEventSourceMappingOutput {
         value.kmsKeyArn = try reader["KMSKeyArn"].readIfPresent()
         value.lastModified = try reader["LastModified"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         value.lastProcessingResult = try reader["LastProcessingResult"].readIfPresent()
+        value.loggingConfig = try reader["LoggingConfig"].readIfPresent(with: LambdaClientTypes.EventSourceMappingLoggingConfig.read(from:))
         value.maximumBatchingWindowInSeconds = try reader["MaximumBatchingWindowInSeconds"].readIfPresent()
         value.maximumRecordAgeInSeconds = try reader["MaximumRecordAgeInSeconds"].readIfPresent()
         value.maximumRetryAttempts = try reader["MaximumRetryAttempts"].readIfPresent()
+        value.metricsConfig = try reader["MetricsConfig"].readIfPresent(with: LambdaClientTypes.EventSourceMappingMetricsConfig.read(from:))
         value.parallelizationFactor = try reader["ParallelizationFactor"].readIfPresent()
+        value.provisionedPollerConfig = try reader["ProvisionedPollerConfig"].readIfPresent(with: LambdaClientTypes.ProvisionedPollerConfig.read(from:))
         value.queues = try reader["Queues"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         value.scalingConfig = try reader["ScalingConfig"].readIfPresent(with: LambdaClientTypes.ScalingConfig.read(from:))
         value.selfManagedEventSource = try reader["SelfManagedEventSource"].readIfPresent(with: LambdaClientTypes.SelfManagedEventSource.read(from:))
@@ -11227,10 +15825,13 @@ extension UpdateFunctionCodeOutput {
         let reader = responseReader
         var value = UpdateFunctionCodeOutput()
         value.architectures = try reader["Architectures"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<LambdaClientTypes.Architecture>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.capacityProviderConfig = try reader["CapacityProviderConfig"].readIfPresent(with: LambdaClientTypes.CapacityProviderConfig.read(from:))
         value.codeSha256 = try reader["CodeSha256"].readIfPresent()
         value.codeSize = try reader["CodeSize"].readIfPresent() ?? 0
+        value.configSha256 = try reader["ConfigSha256"].readIfPresent()
         value.deadLetterConfig = try reader["DeadLetterConfig"].readIfPresent(with: LambdaClientTypes.DeadLetterConfig.read(from:))
         value.description = try reader["Description"].readIfPresent()
+        value.durableConfig = try reader["DurableConfig"].readIfPresent(with: LambdaClientTypes.DurableConfig.read(from:))
         value.environment = try reader["Environment"].readIfPresent(with: LambdaClientTypes.EnvironmentResponse.read(from:))
         value.ephemeralStorage = try reader["EphemeralStorage"].readIfPresent(with: LambdaClientTypes.EphemeralStorage.read(from:))
         value.fileSystemConfigs = try reader["FileSystemConfigs"].readListIfPresent(memberReadingClosure: LambdaClientTypes.FileSystemConfig.read(from:), memberNodeInfo: "member", isFlattened: false)
@@ -11258,6 +15859,7 @@ extension UpdateFunctionCodeOutput {
         value.state = try reader["State"].readIfPresent()
         value.stateReason = try reader["StateReason"].readIfPresent()
         value.stateReasonCode = try reader["StateReasonCode"].readIfPresent()
+        value.tenancyConfig = try reader["TenancyConfig"].readIfPresent(with: LambdaClientTypes.TenancyConfig.read(from:))
         value.timeout = try reader["Timeout"].readIfPresent()
         value.tracingConfig = try reader["TracingConfig"].readIfPresent(with: LambdaClientTypes.TracingConfigResponse.read(from:))
         value.version = try reader["Version"].readIfPresent()
@@ -11274,10 +15876,13 @@ extension UpdateFunctionConfigurationOutput {
         let reader = responseReader
         var value = UpdateFunctionConfigurationOutput()
         value.architectures = try reader["Architectures"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<LambdaClientTypes.Architecture>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.capacityProviderConfig = try reader["CapacityProviderConfig"].readIfPresent(with: LambdaClientTypes.CapacityProviderConfig.read(from:))
         value.codeSha256 = try reader["CodeSha256"].readIfPresent()
         value.codeSize = try reader["CodeSize"].readIfPresent() ?? 0
+        value.configSha256 = try reader["ConfigSha256"].readIfPresent()
         value.deadLetterConfig = try reader["DeadLetterConfig"].readIfPresent(with: LambdaClientTypes.DeadLetterConfig.read(from:))
         value.description = try reader["Description"].readIfPresent()
+        value.durableConfig = try reader["DurableConfig"].readIfPresent(with: LambdaClientTypes.DurableConfig.read(from:))
         value.environment = try reader["Environment"].readIfPresent(with: LambdaClientTypes.EnvironmentResponse.read(from:))
         value.ephemeralStorage = try reader["EphemeralStorage"].readIfPresent(with: LambdaClientTypes.EphemeralStorage.read(from:))
         value.fileSystemConfigs = try reader["FileSystemConfigs"].readListIfPresent(memberReadingClosure: LambdaClientTypes.FileSystemConfig.read(from:), memberNodeInfo: "member", isFlattened: false)
@@ -11305,6 +15910,7 @@ extension UpdateFunctionConfigurationOutput {
         value.state = try reader["State"].readIfPresent()
         value.stateReason = try reader["StateReason"].readIfPresent()
         value.stateReasonCode = try reader["StateReasonCode"].readIfPresent()
+        value.tenancyConfig = try reader["TenancyConfig"].readIfPresent(with: LambdaClientTypes.TenancyConfig.read(from:))
         value.timeout = try reader["Timeout"].readIfPresent()
         value.tracingConfig = try reader["TracingConfig"].readIfPresent(with: LambdaClientTypes.TracingConfigResponse.read(from:))
         value.version = try reader["Version"].readIfPresent()
@@ -11352,7 +15958,7 @@ enum AddLayerVersionPermissionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -11372,14 +15978,35 @@ enum AddPermissionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
             case "PolicyLengthExceededException": return try PolicyLengthExceededException.makeError(baseError: baseError)
             case "PreconditionFailedException": return try PreconditionFailedException.makeError(baseError: baseError)
+            case "PublicPolicyException": return try PublicPolicyException.makeError(baseError: baseError)
             case "ResourceConflictException": return try ResourceConflictException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceException": return try ServiceException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CheckpointDurableExecutionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
+            case "KMSAccessDeniedException": return try KMSAccessDeniedException.makeError(baseError: baseError)
+            case "KMSDisabledException": return try KMSDisabledException.makeError(baseError: baseError)
+            case "KMSInvalidStateException": return try KMSInvalidStateException.makeError(baseError: baseError)
+            case "KMSNotFoundException": return try KMSNotFoundException.makeError(baseError: baseError)
             case "ServiceException": return try ServiceException.makeError(baseError: baseError)
             case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -11392,12 +16019,31 @@ enum CreateAliasOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
+            case "AliasLimitExceededException": return try AliasLimitExceededException.makeError(baseError: baseError)
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
             case "ResourceConflictException": return try ResourceConflictException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceException": return try ServiceException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum CreateCapacityProviderOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "CapacityProviderLimitExceededException": return try CapacityProviderLimitExceededException.makeError(baseError: baseError)
+            case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
+            case "ResourceConflictException": return try ResourceConflictException.makeError(baseError: baseError)
             case "ServiceException": return try ServiceException.makeError(baseError: baseError)
             case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -11410,7 +16056,7 @@ enum CreateCodeSigningConfigOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -11425,7 +16071,7 @@ enum CreateEventSourceMappingOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -11443,12 +16089,13 @@ enum CreateFunctionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "CodeSigningConfigNotFoundException": return try CodeSigningConfigNotFoundException.makeError(baseError: baseError)
             case "CodeStorageExceededException": return try CodeStorageExceededException.makeError(baseError: baseError)
             case "CodeVerificationFailedException": return try CodeVerificationFailedException.makeError(baseError: baseError)
+            case "FunctionVersionsPerCapacityProviderLimitExceededException": return try FunctionVersionsPerCapacityProviderLimitExceededException.makeError(baseError: baseError)
             case "InvalidCodeSignatureException": return try InvalidCodeSignatureException.makeError(baseError: baseError)
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
             case "ResourceConflictException": return try ResourceConflictException.makeError(baseError: baseError)
@@ -11465,7 +16112,7 @@ enum CreateFunctionUrlConfigOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -11483,11 +16130,30 @@ enum DeleteAliasOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
             case "ResourceConflictException": return try ResourceConflictException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceException": return try ServiceException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteCapacityProviderOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
+            case "ResourceConflictException": return try ResourceConflictException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceException": return try ServiceException.makeError(baseError: baseError)
             case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -11500,7 +16166,7 @@ enum DeleteCodeSigningConfigOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -11517,7 +16183,7 @@ enum DeleteEventSourceMappingOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -11536,7 +16202,7 @@ enum DeleteFunctionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -11554,7 +16220,7 @@ enum DeleteFunctionCodeSigningConfigOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "CodeSigningConfigNotFoundException": return try CodeSigningConfigNotFoundException.makeError(baseError: baseError)
@@ -11573,7 +16239,7 @@ enum DeleteFunctionConcurrencyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -11591,7 +16257,7 @@ enum DeleteFunctionEventInvokeConfigOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -11609,9 +16275,10 @@ enum DeleteFunctionUrlConfigOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
+            case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
             case "ResourceConflictException": return try ResourceConflictException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceException": return try ServiceException.makeError(baseError: baseError)
@@ -11626,9 +16293,11 @@ enum DeleteLayerVersionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
+            case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceException": return try ServiceException.makeError(baseError: baseError)
             case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -11641,10 +16310,29 @@ enum DeleteProvisionedConcurrencyConfigOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
+            case "ResourceConflictException": return try ResourceConflictException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceException": return try ServiceException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DeleteResourcePolicyOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
+            case "PreconditionFailedException": return try PreconditionFailedException.makeError(baseError: baseError)
             case "ResourceConflictException": return try ResourceConflictException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceException": return try ServiceException.makeError(baseError: baseError)
@@ -11659,7 +16347,7 @@ enum GetAccountSettingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "ServiceException": return try ServiceException.makeError(baseError: baseError)
@@ -11674,7 +16362,24 @@ enum GetAliasOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceException": return try ServiceException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetCapacityProviderOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -11691,7 +16396,7 @@ enum GetCodeSigningConfigOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -11702,12 +16407,74 @@ enum GetCodeSigningConfigOutputError {
     }
 }
 
+enum GetDurableExecutionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
+            case "KMSAccessDeniedException": return try KMSAccessDeniedException.makeError(baseError: baseError)
+            case "KMSDisabledException": return try KMSDisabledException.makeError(baseError: baseError)
+            case "KMSInvalidStateException": return try KMSInvalidStateException.makeError(baseError: baseError)
+            case "KMSNotFoundException": return try KMSNotFoundException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceException": return try ServiceException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetDurableExecutionHistoryOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
+            case "KMSAccessDeniedException": return try KMSAccessDeniedException.makeError(baseError: baseError)
+            case "KMSDisabledException": return try KMSDisabledException.makeError(baseError: baseError)
+            case "KMSInvalidStateException": return try KMSInvalidStateException.makeError(baseError: baseError)
+            case "KMSNotFoundException": return try KMSNotFoundException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceException": return try ServiceException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetDurableExecutionStateOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
+            case "KMSAccessDeniedException": return try KMSAccessDeniedException.makeError(baseError: baseError)
+            case "KMSDisabledException": return try KMSDisabledException.makeError(baseError: baseError)
+            case "KMSInvalidStateException": return try KMSInvalidStateException.makeError(baseError: baseError)
+            case "KMSNotFoundException": return try KMSNotFoundException.makeError(baseError: baseError)
+            case "ServiceException": return try ServiceException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
 enum GetEventSourceMappingOutputError {
 
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -11724,7 +16491,7 @@ enum GetFunctionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -11741,9 +16508,10 @@ enum GetFunctionCodeSigningConfigOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
+            case "CodeSigningConfigNotFoundException": return try CodeSigningConfigNotFoundException.makeError(baseError: baseError)
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceException": return try ServiceException.makeError(baseError: baseError)
@@ -11758,7 +16526,7 @@ enum GetFunctionConcurrencyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -11775,7 +16543,7 @@ enum GetFunctionConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -11792,7 +16560,7 @@ enum GetFunctionEventInvokeConfigOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -11809,7 +16577,24 @@ enum GetFunctionRecursionConfigOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceException": return try ServiceException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetFunctionScalingConfigOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -11826,7 +16611,7 @@ enum GetFunctionUrlConfigOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -11843,7 +16628,7 @@ enum GetLayerVersionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -11860,7 +16645,7 @@ enum GetLayerVersionByArnOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -11877,7 +16662,7 @@ enum GetLayerVersionPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -11894,7 +16679,7 @@ enum GetPolicyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -11911,11 +16696,28 @@ enum GetProvisionedConcurrencyConfigOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
             case "ProvisionedConcurrencyConfigNotFoundException": return try ProvisionedConcurrencyConfigNotFoundException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceException": return try ServiceException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum GetResourcePolicyOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceException": return try ServiceException.makeError(baseError: baseError)
             case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
@@ -11929,7 +16731,7 @@ enum GetRuntimeManagementConfigOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -11946,9 +16748,13 @@ enum InvokeOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
+            case "CodeArtifactUserDeletedException": return try CodeArtifactUserDeletedException.makeError(baseError: baseError)
+            case "CodeArtifactUserFailedException": return try CodeArtifactUserFailedException.makeError(baseError: baseError)
+            case "CodeArtifactUserPendingException": return try CodeArtifactUserPendingException.makeError(baseError: baseError)
+            case "DurableExecutionAlreadyStartedException": return try DurableExecutionAlreadyStartedException.makeError(baseError: baseError)
             case "EC2AccessDeniedException": return try EC2AccessDeniedException.makeError(baseError: baseError)
             case "EC2ThrottledException": return try EC2ThrottledException.makeError(baseError: baseError)
             case "EC2UnexpectedException": return try EC2UnexpectedException.makeError(baseError: baseError)
@@ -11957,6 +16763,7 @@ enum InvokeOutputError {
             case "EFSMountFailureException": return try EFSMountFailureException.makeError(baseError: baseError)
             case "EFSMountTimeoutException": return try EFSMountTimeoutException.makeError(baseError: baseError)
             case "ENILimitReachedException": return try ENILimitReachedException.makeError(baseError: baseError)
+            case "ENINotReadyException": return try ENINotReadyException.makeError(baseError: baseError)
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
             case "InvalidRequestContentException": return try InvalidRequestContentException.makeError(baseError: baseError)
             case "InvalidRuntimeException": return try InvalidRuntimeException.makeError(baseError: baseError)
@@ -11967,14 +16774,22 @@ enum InvokeOutputError {
             case "KMSDisabledException": return try KMSDisabledException.makeError(baseError: baseError)
             case "KMSInvalidStateException": return try KMSInvalidStateException.makeError(baseError: baseError)
             case "KMSNotFoundException": return try KMSNotFoundException.makeError(baseError: baseError)
+            case "ModeNotSupportedException": return try ModeNotSupportedException.makeError(baseError: baseError)
+            case "NoPublishedVersionException": return try NoPublishedVersionException.makeError(baseError: baseError)
             case "RecursiveInvocationException": return try RecursiveInvocationException.makeError(baseError: baseError)
             case "RequestTooLargeException": return try RequestTooLargeException.makeError(baseError: baseError)
             case "ResourceConflictException": return try ResourceConflictException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ResourceNotReadyException": return try ResourceNotReadyException.makeError(baseError: baseError)
+            case "S3FilesMountConnectivityException": return try S3FilesMountConnectivityException.makeError(baseError: baseError)
+            case "S3FilesMountFailureException": return try S3FilesMountFailureException.makeError(baseError: baseError)
+            case "S3FilesMountTimeoutException": return try S3FilesMountTimeoutException.makeError(baseError: baseError)
+            case "SerializedRequestEntityTooLargeException": return try SerializedRequestEntityTooLargeException.makeError(baseError: baseError)
             case "ServiceException": return try ServiceException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
             case "SnapStartException": return try SnapStartException.makeError(baseError: baseError)
             case "SnapStartNotReadyException": return try SnapStartNotReadyException.makeError(baseError: baseError)
+            case "SnapStartRegenerationFailureException": return try SnapStartRegenerationFailureException.makeError(baseError: baseError)
             case "SnapStartTimeoutException": return try SnapStartTimeoutException.makeError(baseError: baseError)
             case "SubnetIPAddressLimitReachedException": return try SubnetIPAddressLimitReachedException.makeError(baseError: baseError)
             case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
@@ -11989,14 +16804,38 @@ enum InvokeAsyncOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
+            case "EC2AccessDeniedException": return try EC2AccessDeniedException.makeError(baseError: baseError)
+            case "EC2ThrottledException": return try EC2ThrottledException.makeError(baseError: baseError)
+            case "EC2UnexpectedException": return try EC2UnexpectedException.makeError(baseError: baseError)
+            case "EFSIOException": return try EFSIOException.makeError(baseError: baseError)
+            case "EFSMountConnectivityException": return try EFSMountConnectivityException.makeError(baseError: baseError)
+            case "EFSMountFailureException": return try EFSMountFailureException.makeError(baseError: baseError)
+            case "EFSMountTimeoutException": return try EFSMountTimeoutException.makeError(baseError: baseError)
+            case "ENILimitReachedException": return try ENILimitReachedException.makeError(baseError: baseError)
             case "InvalidRequestContentException": return try InvalidRequestContentException.makeError(baseError: baseError)
             case "InvalidRuntimeException": return try InvalidRuntimeException.makeError(baseError: baseError)
+            case "InvalidSecurityGroupIDException": return try InvalidSecurityGroupIDException.makeError(baseError: baseError)
+            case "InvalidSubnetIDException": return try InvalidSubnetIDException.makeError(baseError: baseError)
+            case "KMSAccessDeniedException": return try KMSAccessDeniedException.makeError(baseError: baseError)
+            case "KMSDisabledException": return try KMSDisabledException.makeError(baseError: baseError)
+            case "KMSInvalidStateException": return try KMSInvalidStateException.makeError(baseError: baseError)
+            case "KMSNotFoundException": return try KMSNotFoundException.makeError(baseError: baseError)
+            case "ModeNotSupportedException": return try ModeNotSupportedException.makeError(baseError: baseError)
             case "ResourceConflictException": return try ResourceConflictException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "S3FilesMountConnectivityException": return try S3FilesMountConnectivityException.makeError(baseError: baseError)
+            case "S3FilesMountFailureException": return try S3FilesMountFailureException.makeError(baseError: baseError)
+            case "S3FilesMountTimeoutException": return try S3FilesMountTimeoutException.makeError(baseError: baseError)
             case "ServiceException": return try ServiceException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
+            case "SnapStartException": return try SnapStartException.makeError(baseError: baseError)
+            case "SnapStartNotReadyException": return try SnapStartNotReadyException.makeError(baseError: baseError)
+            case "SnapStartRegenerationFailureException": return try SnapStartRegenerationFailureException.makeError(baseError: baseError)
+            case "SnapStartTimeoutException": return try SnapStartTimeoutException.makeError(baseError: baseError)
+            case "SubnetIPAddressLimitReachedException": return try SubnetIPAddressLimitReachedException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
     }
@@ -12007,9 +16846,12 @@ enum InvokeWithResponseStreamOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
+            case "CodeArtifactUserDeletedException": return try CodeArtifactUserDeletedException.makeError(baseError: baseError)
+            case "CodeArtifactUserFailedException": return try CodeArtifactUserFailedException.makeError(baseError: baseError)
+            case "CodeArtifactUserPendingException": return try CodeArtifactUserPendingException.makeError(baseError: baseError)
             case "EC2AccessDeniedException": return try EC2AccessDeniedException.makeError(baseError: baseError)
             case "EC2ThrottledException": return try EC2ThrottledException.makeError(baseError: baseError)
             case "EC2UnexpectedException": return try EC2UnexpectedException.makeError(baseError: baseError)
@@ -12028,14 +16870,21 @@ enum InvokeWithResponseStreamOutputError {
             case "KMSDisabledException": return try KMSDisabledException.makeError(baseError: baseError)
             case "KMSInvalidStateException": return try KMSInvalidStateException.makeError(baseError: baseError)
             case "KMSNotFoundException": return try KMSNotFoundException.makeError(baseError: baseError)
+            case "NoPublishedVersionException": return try NoPublishedVersionException.makeError(baseError: baseError)
             case "RecursiveInvocationException": return try RecursiveInvocationException.makeError(baseError: baseError)
             case "RequestTooLargeException": return try RequestTooLargeException.makeError(baseError: baseError)
             case "ResourceConflictException": return try ResourceConflictException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ResourceNotReadyException": return try ResourceNotReadyException.makeError(baseError: baseError)
+            case "S3FilesMountConnectivityException": return try S3FilesMountConnectivityException.makeError(baseError: baseError)
+            case "S3FilesMountFailureException": return try S3FilesMountFailureException.makeError(baseError: baseError)
+            case "S3FilesMountTimeoutException": return try S3FilesMountTimeoutException.makeError(baseError: baseError)
+            case "SerializedRequestEntityTooLargeException": return try SerializedRequestEntityTooLargeException.makeError(baseError: baseError)
             case "ServiceException": return try ServiceException.makeError(baseError: baseError)
+            case "ServiceQuotaExceededException": return try ServiceQuotaExceededException.makeError(baseError: baseError)
             case "SnapStartException": return try SnapStartException.makeError(baseError: baseError)
             case "SnapStartNotReadyException": return try SnapStartNotReadyException.makeError(baseError: baseError)
+            case "SnapStartRegenerationFailureException": return try SnapStartRegenerationFailureException.makeError(baseError: baseError)
             case "SnapStartTimeoutException": return try SnapStartTimeoutException.makeError(baseError: baseError)
             case "SubnetIPAddressLimitReachedException": return try SubnetIPAddressLimitReachedException.makeError(baseError: baseError)
             case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
@@ -12050,11 +16899,27 @@ enum ListAliasesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceException": return try ServiceException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListCapacityProvidersOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
             case "ServiceException": return try ServiceException.makeError(baseError: baseError)
             case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
@@ -12067,11 +16932,28 @@ enum ListCodeSigningConfigsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
             case "ServiceException": return try ServiceException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListDurableExecutionsByFunctionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceException": return try ServiceException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
             default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
         }
     }
@@ -12082,7 +16964,7 @@ enum ListEventSourceMappingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -12099,7 +16981,7 @@ enum ListFunctionEventInvokeConfigsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -12116,7 +16998,7 @@ enum ListFunctionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -12132,7 +17014,7 @@ enum ListFunctionsByCodeSigningConfigOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -12148,7 +17030,24 @@ enum ListFunctionUrlConfigsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceException": return try ServiceException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListFunctionVersionsByCapacityProviderOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -12165,7 +17064,7 @@ enum ListLayersOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -12181,7 +17080,7 @@ enum ListLayerVersionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -12198,7 +17097,7 @@ enum ListProvisionedConcurrencyConfigsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -12215,7 +17114,7 @@ enum ListTagsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -12232,7 +17131,7 @@ enum ListVersionsByFunctionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -12249,7 +17148,7 @@ enum PublishLayerVersionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "CodeStorageExceededException": return try CodeStorageExceededException.makeError(baseError: baseError)
@@ -12267,10 +17166,11 @@ enum PublishVersionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "CodeStorageExceededException": return try CodeStorageExceededException.makeError(baseError: baseError)
+            case "FunctionVersionsPerCapacityProviderLimitExceededException": return try FunctionVersionsPerCapacityProviderLimitExceededException.makeError(baseError: baseError)
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
             case "PreconditionFailedException": return try PreconditionFailedException.makeError(baseError: baseError)
             case "ResourceConflictException": return try ResourceConflictException.makeError(baseError: baseError)
@@ -12287,7 +17187,7 @@ enum PutFunctionCodeSigningConfigOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "CodeSigningConfigNotFoundException": return try CodeSigningConfigNotFoundException.makeError(baseError: baseError)
@@ -12306,7 +17206,7 @@ enum PutFunctionConcurrencyOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -12324,7 +17224,7 @@ enum PutFunctionEventInvokeConfigOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -12342,7 +17242,25 @@ enum PutFunctionRecursionConfigOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
+            case "ResourceConflictException": return try ResourceConflictException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceException": return try ServiceException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum PutFunctionScalingConfigOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -12360,10 +17278,31 @@ enum PutProvisionedConcurrencyConfigOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
+            case "ResourceConflictException": return try ResourceConflictException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceException": return try ServiceException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum PutResourcePolicyOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
+            case "PolicyLengthExceededException": return try PolicyLengthExceededException.makeError(baseError: baseError)
+            case "PreconditionFailedException": return try PreconditionFailedException.makeError(baseError: baseError)
+            case "PublicPolicyException": return try PublicPolicyException.makeError(baseError: baseError)
             case "ResourceConflictException": return try ResourceConflictException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceException": return try ServiceException.makeError(baseError: baseError)
@@ -12378,7 +17317,7 @@ enum PutRuntimeManagementConfigOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -12396,7 +17335,7 @@ enum RemoveLayerVersionPermissionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -12414,11 +17353,95 @@ enum RemovePermissionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
             case "PreconditionFailedException": return try PreconditionFailedException.makeError(baseError: baseError)
+            case "PublicPolicyException": return try PublicPolicyException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceException": return try ServiceException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum SendDurableExecutionCallbackFailureOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "CallbackTimeoutException": return try CallbackTimeoutException.makeError(baseError: baseError)
+            case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
+            case "KMSAccessDeniedException": return try KMSAccessDeniedException.makeError(baseError: baseError)
+            case "KMSDisabledException": return try KMSDisabledException.makeError(baseError: baseError)
+            case "KMSInvalidStateException": return try KMSInvalidStateException.makeError(baseError: baseError)
+            case "KMSNotFoundException": return try KMSNotFoundException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceException": return try ServiceException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum SendDurableExecutionCallbackHeartbeatOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "CallbackTimeoutException": return try CallbackTimeoutException.makeError(baseError: baseError)
+            case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceException": return try ServiceException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum SendDurableExecutionCallbackSuccessOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "CallbackTimeoutException": return try CallbackTimeoutException.makeError(baseError: baseError)
+            case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
+            case "KMSAccessDeniedException": return try KMSAccessDeniedException.makeError(baseError: baseError)
+            case "KMSDisabledException": return try KMSDisabledException.makeError(baseError: baseError)
+            case "KMSInvalidStateException": return try KMSInvalidStateException.makeError(baseError: baseError)
+            case "KMSNotFoundException": return try KMSNotFoundException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceException": return try ServiceException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum StopDurableExecutionOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
+            case "KMSAccessDeniedException": return try KMSAccessDeniedException.makeError(baseError: baseError)
+            case "KMSDisabledException": return try KMSDisabledException.makeError(baseError: baseError)
+            case "KMSInvalidStateException": return try KMSInvalidStateException.makeError(baseError: baseError)
+            case "KMSNotFoundException": return try KMSNotFoundException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceException": return try ServiceException.makeError(baseError: baseError)
             case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
@@ -12432,7 +17455,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -12450,7 +17473,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -12468,11 +17491,29 @@ enum UpdateAliasOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
             case "PreconditionFailedException": return try PreconditionFailedException.makeError(baseError: baseError)
+            case "ResourceConflictException": return try ResourceConflictException.makeError(baseError: baseError)
+            case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
+            case "ServiceException": return try ServiceException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum UpdateCapacityProviderOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
             case "ResourceConflictException": return try ResourceConflictException.makeError(baseError: baseError)
             case "ResourceNotFoundException": return try ResourceNotFoundException.makeError(baseError: baseError)
             case "ServiceException": return try ServiceException.makeError(baseError: baseError)
@@ -12487,7 +17528,7 @@ enum UpdateCodeSigningConfigOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -12503,7 +17544,7 @@ enum UpdateEventSourceMappingOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -12522,7 +17563,7 @@ enum UpdateFunctionCodeOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "CodeSigningConfigNotFoundException": return try CodeSigningConfigNotFoundException.makeError(baseError: baseError)
@@ -12545,7 +17586,7 @@ enum UpdateFunctionConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "CodeSigningConfigNotFoundException": return try CodeSigningConfigNotFoundException.makeError(baseError: baseError)
@@ -12567,7 +17608,7 @@ enum UpdateFunctionEventInvokeConfigOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -12585,7 +17626,7 @@ enum UpdateFunctionUrlConfigOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "InvalidParameterValueException": return try InvalidParameterValueException.makeError(baseError: baseError)
@@ -12598,13 +17639,27 @@ enum UpdateFunctionUrlConfigOutputError {
     }
 }
 
-extension ResourceNotFoundException {
+extension InvalidParameterValueException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidParameterValueException {
         let reader = baseError.errorBodyReader
-        var value = ResourceNotFoundException()
-        value.properties.message = try reader["Message"].readIfPresent()
+        var value = InvalidParameterValueException()
         value.properties.type = try reader["Type"].readIfPresent()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension PolicyLengthExceededException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> PolicyLengthExceededException {
+        let reader = baseError.errorBodyReader
+        var value = PolicyLengthExceededException()
+        value.properties.type = try reader["Type"].readIfPresent()
+        value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
@@ -12614,7 +17669,7 @@ extension ResourceNotFoundException {
 
 extension PreconditionFailedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> PreconditionFailedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> PreconditionFailedException {
         let reader = baseError.errorBodyReader
         var value = PreconditionFailedException()
         value.properties.type = try reader["Type"].readIfPresent()
@@ -12626,9 +17681,51 @@ extension PreconditionFailedException {
     }
 }
 
+extension ResourceConflictException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceConflictException {
+        let reader = baseError.errorBodyReader
+        var value = ResourceConflictException()
+        value.properties.type = try reader["Type"].readIfPresent()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ResourceNotFoundException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+        let reader = baseError.errorBodyReader
+        var value = ResourceNotFoundException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.properties.type = try reader["Type"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ServiceException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceException {
+        let reader = baseError.errorBodyReader
+        var value = ServiceException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.properties.type = try reader["Type"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension TooManyRequestsException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> TooManyRequestsException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> TooManyRequestsException {
         let reader = baseError.errorBodyReader
         let httpResponse = baseError.httpResponse
         var value = TooManyRequestsException()
@@ -12645,11 +17742,11 @@ extension TooManyRequestsException {
     }
 }
 
-extension ServiceException {
+extension PublicPolicyException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> PublicPolicyException {
         let reader = baseError.errorBodyReader
-        var value = ServiceException()
+        var value = PublicPolicyException()
         value.properties.message = try reader["Message"].readIfPresent()
         value.properties.type = try reader["Type"].readIfPresent()
         value.httpResponse = baseError.httpResponse
@@ -12659,53 +17756,11 @@ extension ServiceException {
     }
 }
 
-extension InvalidParameterValueException {
+extension KMSAccessDeniedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidParameterValueException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> KMSAccessDeniedException {
         let reader = baseError.errorBodyReader
-        var value = InvalidParameterValueException()
-        value.properties.type = try reader["Type"].readIfPresent()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension PolicyLengthExceededException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> PolicyLengthExceededException {
-        let reader = baseError.errorBodyReader
-        var value = PolicyLengthExceededException()
-        value.properties.type = try reader["Type"].readIfPresent()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension ResourceConflictException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceConflictException {
-        let reader = baseError.errorBodyReader
-        var value = ResourceConflictException()
-        value.properties.type = try reader["Type"].readIfPresent()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension CodeVerificationFailedException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> CodeVerificationFailedException {
-        let reader = baseError.errorBodyReader
-        var value = CodeVerificationFailedException()
+        var value = KMSAccessDeniedException()
         value.properties.message = try reader["Message"].readIfPresent()
         value.properties.type = try reader["Type"].readIfPresent()
         value.httpResponse = baseError.httpResponse
@@ -12715,13 +17770,69 @@ extension CodeVerificationFailedException {
     }
 }
 
-extension InvalidCodeSignatureException {
+extension KMSDisabledException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidCodeSignatureException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> KMSDisabledException {
         let reader = baseError.errorBodyReader
-        var value = InvalidCodeSignatureException()
+        var value = KMSDisabledException()
         value.properties.message = try reader["Message"].readIfPresent()
         value.properties.type = try reader["Type"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension KMSInvalidStateException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> KMSInvalidStateException {
+        let reader = baseError.errorBodyReader
+        var value = KMSInvalidStateException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.properties.type = try reader["Type"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension KMSNotFoundException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> KMSNotFoundException {
+        let reader = baseError.errorBodyReader
+        var value = KMSNotFoundException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.properties.type = try reader["Type"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension AliasLimitExceededException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AliasLimitExceededException {
+        let reader = baseError.errorBodyReader
+        var value = AliasLimitExceededException()
+        value.properties.type = try reader["Type"].readIfPresent()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension CapacityProviderLimitExceededException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> CapacityProviderLimitExceededException {
+        let reader = baseError.errorBodyReader
+        var value = CapacityProviderLimitExceededException()
+        value.properties.type = try reader["Type"].readIfPresent()
+        value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
@@ -12731,7 +17842,7 @@ extension InvalidCodeSignatureException {
 
 extension CodeSigningConfigNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> CodeSigningConfigNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> CodeSigningConfigNotFoundException {
         let reader = baseError.errorBodyReader
         var value = CodeSigningConfigNotFoundException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -12745,7 +17856,7 @@ extension CodeSigningConfigNotFoundException {
 
 extension CodeStorageExceededException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> CodeStorageExceededException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> CodeStorageExceededException {
         let reader = baseError.errorBodyReader
         var value = CodeStorageExceededException()
         value.properties.type = try reader["Type"].readIfPresent()
@@ -12757,9 +17868,51 @@ extension CodeStorageExceededException {
     }
 }
 
+extension CodeVerificationFailedException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> CodeVerificationFailedException {
+        let reader = baseError.errorBodyReader
+        var value = CodeVerificationFailedException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.properties.type = try reader["Type"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension FunctionVersionsPerCapacityProviderLimitExceededException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> FunctionVersionsPerCapacityProviderLimitExceededException {
+        let reader = baseError.errorBodyReader
+        var value = FunctionVersionsPerCapacityProviderLimitExceededException()
+        value.properties.type = try reader["Type"].readIfPresent()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension InvalidCodeSignatureException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidCodeSignatureException {
+        let reader = baseError.errorBodyReader
+        var value = InvalidCodeSignatureException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.properties.type = try reader["Type"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ResourceInUseException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceInUseException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceInUseException {
         let reader = baseError.errorBodyReader
         var value = ResourceInUseException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -12773,7 +17926,7 @@ extension ResourceInUseException {
 
 extension ProvisionedConcurrencyConfigNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ProvisionedConcurrencyConfigNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ProvisionedConcurrencyConfigNotFoundException {
         let reader = baseError.errorBodyReader
         var value = ProvisionedConcurrencyConfigNotFoundException()
         value.properties.type = try reader["Type"].readIfPresent()
@@ -12785,11 +17938,53 @@ extension ProvisionedConcurrencyConfigNotFoundException {
     }
 }
 
-extension KMSNotFoundException {
+extension CodeArtifactUserDeletedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> KMSNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> CodeArtifactUserDeletedException {
         let reader = baseError.errorBodyReader
-        var value = KMSNotFoundException()
+        var value = CodeArtifactUserDeletedException()
+        value.properties.type = try reader["Type"].readIfPresent()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension CodeArtifactUserFailedException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> CodeArtifactUserFailedException {
+        let reader = baseError.errorBodyReader
+        var value = CodeArtifactUserFailedException()
+        value.properties.type = try reader["Type"].readIfPresent()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension CodeArtifactUserPendingException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> CodeArtifactUserPendingException {
+        let reader = baseError.errorBodyReader
+        var value = CodeArtifactUserPendingException()
+        value.properties.type = try reader["Type"].readIfPresent()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension DurableExecutionAlreadyStartedException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> DurableExecutionAlreadyStartedException {
+        let reader = baseError.errorBodyReader
+        var value = DurableExecutionAlreadyStartedException()
         value.properties.message = try reader["Message"].readIfPresent()
         value.properties.type = try reader["Type"].readIfPresent()
         value.httpResponse = baseError.httpResponse
@@ -12799,11 +17994,11 @@ extension KMSNotFoundException {
     }
 }
 
-extension RecursiveInvocationException {
+extension EC2AccessDeniedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> RecursiveInvocationException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> EC2AccessDeniedException {
         let reader = baseError.errorBodyReader
-        var value = RecursiveInvocationException()
+        var value = EC2AccessDeniedException()
         value.properties.message = try reader["Message"].readIfPresent()
         value.properties.type = try reader["Type"].readIfPresent()
         value.httpResponse = baseError.httpResponse
@@ -12813,11 +18008,11 @@ extension RecursiveInvocationException {
     }
 }
 
-extension SnapStartException {
+extension EC2ThrottledException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> SnapStartException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> EC2ThrottledException {
         let reader = baseError.errorBodyReader
-        var value = SnapStartException()
+        var value = EC2ThrottledException()
         value.properties.message = try reader["Message"].readIfPresent()
         value.properties.type = try reader["Type"].readIfPresent()
         value.httpResponse = baseError.httpResponse
@@ -12827,25 +18022,12 @@ extension SnapStartException {
     }
 }
 
-extension InvalidSubnetIDException {
+extension EC2UnexpectedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidSubnetIDException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> EC2UnexpectedException {
         let reader = baseError.errorBodyReader
-        var value = InvalidSubnetIDException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.properties.type = try reader["Type"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension KMSDisabledException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> KMSDisabledException {
-        let reader = baseError.errorBodyReader
-        var value = KMSDisabledException()
+        var value = EC2UnexpectedException()
+        value.properties.ec2ErrorCode = try reader["EC2ErrorCode"].readIfPresent()
         value.properties.message = try reader["Message"].readIfPresent()
         value.properties.type = try reader["Type"].readIfPresent()
         value.httpResponse = baseError.httpResponse
@@ -12857,7 +18039,7 @@ extension KMSDisabledException {
 
 extension EFSIOException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> EFSIOException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> EFSIOException {
         let reader = baseError.errorBodyReader
         var value = EFSIOException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -12871,7 +18053,7 @@ extension EFSIOException {
 
 extension EFSMountConnectivityException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> EFSMountConnectivityException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> EFSMountConnectivityException {
         let reader = baseError.errorBodyReader
         var value = EFSMountConnectivityException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -12885,7 +18067,7 @@ extension EFSMountConnectivityException {
 
 extension EFSMountFailureException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> EFSMountFailureException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> EFSMountFailureException {
         let reader = baseError.errorBodyReader
         var value = EFSMountFailureException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -12897,135 +18079,9 @@ extension EFSMountFailureException {
     }
 }
 
-extension ResourceNotReadyException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotReadyException {
-        let reader = baseError.errorBodyReader
-        var value = ResourceNotReadyException()
-        value.properties.type = try reader["Type"].readIfPresent()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension InvalidZipFileException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidZipFileException {
-        let reader = baseError.errorBodyReader
-        var value = InvalidZipFileException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.properties.type = try reader["Type"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension InvalidRequestContentException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidRequestContentException {
-        let reader = baseError.errorBodyReader
-        var value = InvalidRequestContentException()
-        value.properties.type = try reader["Type"].readIfPresent()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension SnapStartTimeoutException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> SnapStartTimeoutException {
-        let reader = baseError.errorBodyReader
-        var value = SnapStartTimeoutException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.properties.type = try reader["Type"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension EC2ThrottledException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> EC2ThrottledException {
-        let reader = baseError.errorBodyReader
-        var value = EC2ThrottledException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.properties.type = try reader["Type"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension SubnetIPAddressLimitReachedException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> SubnetIPAddressLimitReachedException {
-        let reader = baseError.errorBodyReader
-        var value = SubnetIPAddressLimitReachedException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.properties.type = try reader["Type"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension InvalidSecurityGroupIDException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidSecurityGroupIDException {
-        let reader = baseError.errorBodyReader
-        var value = InvalidSecurityGroupIDException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.properties.type = try reader["Type"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension RequestTooLargeException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> RequestTooLargeException {
-        let reader = baseError.errorBodyReader
-        var value = RequestTooLargeException()
-        value.properties.type = try reader["Type"].readIfPresent()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension UnsupportedMediaTypeException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> UnsupportedMediaTypeException {
-        let reader = baseError.errorBodyReader
-        var value = UnsupportedMediaTypeException()
-        value.properties.type = try reader["Type"].readIfPresent()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension EFSMountTimeoutException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> EFSMountTimeoutException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> EFSMountTimeoutException {
         let reader = baseError.errorBodyReader
         var value = EFSMountTimeoutException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -13039,7 +18095,7 @@ extension EFSMountTimeoutException {
 
 extension ENILimitReachedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ENILimitReachedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ENILimitReachedException {
         let reader = baseError.errorBodyReader
         var value = ENILimitReachedException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -13051,11 +18107,11 @@ extension ENILimitReachedException {
     }
 }
 
-extension SnapStartNotReadyException {
+extension ENINotReadyException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> SnapStartNotReadyException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ENINotReadyException {
         let reader = baseError.errorBodyReader
-        var value = SnapStartNotReadyException()
+        var value = ENINotReadyException()
         value.properties.message = try reader["Message"].readIfPresent()
         value.properties.type = try reader["Type"].readIfPresent()
         value.httpResponse = baseError.httpResponse
@@ -13065,28 +18121,13 @@ extension SnapStartNotReadyException {
     }
 }
 
-extension EC2UnexpectedException {
+extension InvalidRequestContentException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> EC2UnexpectedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidRequestContentException {
         let reader = baseError.errorBodyReader
-        var value = EC2UnexpectedException()
-        value.properties.ec2ErrorCode = try reader["EC2ErrorCode"].readIfPresent()
-        value.properties.message = try reader["Message"].readIfPresent()
+        var value = InvalidRequestContentException()
         value.properties.type = try reader["Type"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension EC2AccessDeniedException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> EC2AccessDeniedException {
-        let reader = baseError.errorBodyReader
-        var value = EC2AccessDeniedException()
-        value.properties.message = try reader["Message"].readIfPresent()
-        value.properties.type = try reader["Type"].readIfPresent()
+        value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
         value.message = baseError.message
@@ -13096,7 +18137,7 @@ extension EC2AccessDeniedException {
 
 extension InvalidRuntimeException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidRuntimeException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidRuntimeException {
         let reader = baseError.errorBodyReader
         var value = InvalidRuntimeException()
         value.properties.message = try reader["Message"].readIfPresent()
@@ -13108,11 +18149,11 @@ extension InvalidRuntimeException {
     }
 }
 
-extension KMSAccessDeniedException {
+extension InvalidSecurityGroupIDException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> KMSAccessDeniedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidSecurityGroupIDException {
         let reader = baseError.errorBodyReader
-        var value = KMSAccessDeniedException()
+        var value = InvalidSecurityGroupIDException()
         value.properties.message = try reader["Message"].readIfPresent()
         value.properties.type = try reader["Type"].readIfPresent()
         value.httpResponse = baseError.httpResponse
@@ -13122,11 +18163,263 @@ extension KMSAccessDeniedException {
     }
 }
 
-extension KMSInvalidStateException {
+extension InvalidSubnetIDException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> KMSInvalidStateException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidSubnetIDException {
         let reader = baseError.errorBodyReader
-        var value = KMSInvalidStateException()
+        var value = InvalidSubnetIDException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.properties.type = try reader["Type"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension InvalidZipFileException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidZipFileException {
+        let reader = baseError.errorBodyReader
+        var value = InvalidZipFileException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.properties.type = try reader["Type"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ModeNotSupportedException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ModeNotSupportedException {
+        let reader = baseError.errorBodyReader
+        var value = ModeNotSupportedException()
+        value.properties.type = try reader["Type"].readIfPresent()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension NoPublishedVersionException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> NoPublishedVersionException {
+        let reader = baseError.errorBodyReader
+        var value = NoPublishedVersionException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.properties.type = try reader["Type"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension RecursiveInvocationException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> RecursiveInvocationException {
+        let reader = baseError.errorBodyReader
+        var value = RecursiveInvocationException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.properties.type = try reader["Type"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension RequestTooLargeException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> RequestTooLargeException {
+        let reader = baseError.errorBodyReader
+        var value = RequestTooLargeException()
+        value.properties.type = try reader["Type"].readIfPresent()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ResourceNotReadyException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotReadyException {
+        let reader = baseError.errorBodyReader
+        var value = ResourceNotReadyException()
+        value.properties.type = try reader["Type"].readIfPresent()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension S3FilesMountConnectivityException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> S3FilesMountConnectivityException {
+        let reader = baseError.errorBodyReader
+        var value = S3FilesMountConnectivityException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.properties.type = try reader["Type"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension S3FilesMountFailureException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> S3FilesMountFailureException {
+        let reader = baseError.errorBodyReader
+        var value = S3FilesMountFailureException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.properties.type = try reader["Type"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension S3FilesMountTimeoutException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> S3FilesMountTimeoutException {
+        let reader = baseError.errorBodyReader
+        var value = S3FilesMountTimeoutException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.properties.type = try reader["Type"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension SerializedRequestEntityTooLargeException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> SerializedRequestEntityTooLargeException {
+        let reader = baseError.errorBodyReader
+        var value = SerializedRequestEntityTooLargeException()
+        value.properties.type = try reader["Type"].readIfPresent()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ServiceQuotaExceededException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceQuotaExceededException {
+        let reader = baseError.errorBodyReader
+        var value = ServiceQuotaExceededException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.properties.type = try reader["Type"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension SnapStartException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> SnapStartException {
+        let reader = baseError.errorBodyReader
+        var value = SnapStartException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.properties.type = try reader["Type"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension SnapStartNotReadyException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> SnapStartNotReadyException {
+        let reader = baseError.errorBodyReader
+        var value = SnapStartNotReadyException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.properties.type = try reader["Type"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension SnapStartRegenerationFailureException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> SnapStartRegenerationFailureException {
+        let reader = baseError.errorBodyReader
+        var value = SnapStartRegenerationFailureException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.properties.type = try reader["Type"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension SnapStartTimeoutException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> SnapStartTimeoutException {
+        let reader = baseError.errorBodyReader
+        var value = SnapStartTimeoutException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.properties.type = try reader["Type"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension SubnetIPAddressLimitReachedException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> SubnetIPAddressLimitReachedException {
+        let reader = baseError.errorBodyReader
+        var value = SubnetIPAddressLimitReachedException()
+        value.properties.message = try reader["Message"].readIfPresent()
+        value.properties.type = try reader["Type"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension UnsupportedMediaTypeException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> UnsupportedMediaTypeException {
+        let reader = baseError.errorBodyReader
+        var value = UnsupportedMediaTypeException()
+        value.properties.type = try reader["Type"].readIfPresent()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension CallbackTimeoutException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> CallbackTimeoutException {
+        let reader = baseError.errorBodyReader
+        var value = CallbackTimeoutException()
         value.properties.message = try reader["Message"].readIfPresent()
         value.properties.type = try reader["Type"].readIfPresent()
         value.httpResponse = baseError.httpResponse
@@ -13172,6 +18465,46 @@ extension LambdaClientTypes.InvokeWithResponseStreamResponseEvent {
     }
 }
 
+extension LambdaClientTypes.AccountLimit {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.AccountLimit {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.AccountLimit()
+        value.totalCodeSize = try reader["TotalCodeSize"].readIfPresent() ?? 0
+        value.codeSizeUnzipped = try reader["CodeSizeUnzipped"].readIfPresent() ?? 0
+        value.codeSizeZipped = try reader["CodeSizeZipped"].readIfPresent() ?? 0
+        value.concurrentExecutions = try reader["ConcurrentExecutions"].readIfPresent() ?? 0
+        value.unreservedConcurrentExecutions = try reader["UnreservedConcurrentExecutions"].readIfPresent()
+        return value
+    }
+}
+
+extension LambdaClientTypes.AccountUsage {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.AccountUsage {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.AccountUsage()
+        value.totalCodeSize = try reader["TotalCodeSize"].readIfPresent() ?? 0
+        value.functionCount = try reader["FunctionCount"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension LambdaClientTypes.AliasConfiguration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.AliasConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.AliasConfiguration()
+        value.aliasArn = try reader["AliasArn"].readIfPresent()
+        value.name = try reader["Name"].readIfPresent()
+        value.functionVersion = try reader["FunctionVersion"].readIfPresent()
+        value.description = try reader["Description"].readIfPresent()
+        value.routingConfig = try reader["RoutingConfig"].readIfPresent(with: LambdaClientTypes.AliasRoutingConfiguration.read(from:))
+        value.revisionId = try reader["RevisionId"].readIfPresent()
+        return value
+    }
+}
+
 extension LambdaClientTypes.AliasRoutingConfiguration {
 
     static func write(value: LambdaClientTypes.AliasRoutingConfiguration?, to writer: SmithyJSON.Writer) throws {
@@ -13183,6 +18516,304 @@ extension LambdaClientTypes.AliasRoutingConfiguration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
         var value = LambdaClientTypes.AliasRoutingConfiguration()
         value.additionalVersionWeights = try reader["AdditionalVersionWeights"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readDouble(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension LambdaClientTypes.AllowedPublishers {
+
+    static func write(value: LambdaClientTypes.AllowedPublishers?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["SigningProfileVersionArns"].writeList(value.signingProfileVersionArns, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.AllowedPublishers {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.AllowedPublishers()
+        value.signingProfileVersionArns = try reader["SigningProfileVersionArns"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension LambdaClientTypes.AmazonManagedKafkaEventSourceConfig {
+
+    static func write(value: LambdaClientTypes.AmazonManagedKafkaEventSourceConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ConsumerGroupId"].write(value.consumerGroupId)
+        try writer["SchemaRegistryConfig"].write(value.schemaRegistryConfig, with: LambdaClientTypes.KafkaSchemaRegistryConfig.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.AmazonManagedKafkaEventSourceConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.AmazonManagedKafkaEventSourceConfig()
+        value.consumerGroupId = try reader["ConsumerGroupId"].readIfPresent()
+        value.schemaRegistryConfig = try reader["SchemaRegistryConfig"].readIfPresent(with: LambdaClientTypes.KafkaSchemaRegistryConfig.read(from:))
+        return value
+    }
+}
+
+extension LambdaClientTypes.CallbackDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.CallbackDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.CallbackDetails()
+        value.callbackId = try reader["CallbackId"].readIfPresent()
+        value.result = try reader["Result"].readIfPresent()
+        value.error = try reader["Error"].readIfPresent(with: LambdaClientTypes.ErrorObject.read(from:))
+        return value
+    }
+}
+
+extension LambdaClientTypes.CallbackFailedDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.CallbackFailedDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.CallbackFailedDetails()
+        value.error = try reader["Error"].readIfPresent(with: LambdaClientTypes.EventError.read(from:))
+        return value
+    }
+}
+
+extension LambdaClientTypes.CallbackOptions {
+
+    static func write(value: LambdaClientTypes.CallbackOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["HeartbeatTimeoutSeconds"].write(value.heartbeatTimeoutSeconds)
+        try writer["TimeoutSeconds"].write(value.timeoutSeconds)
+    }
+}
+
+extension LambdaClientTypes.CallbackStartedDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.CallbackStartedDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.CallbackStartedDetails()
+        value.callbackId = try reader["CallbackId"].readIfPresent() ?? ""
+        value.heartbeatTimeout = try reader["HeartbeatTimeout"].readIfPresent()
+        value.timeout = try reader["Timeout"].readIfPresent()
+        return value
+    }
+}
+
+extension LambdaClientTypes.CallbackSucceededDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.CallbackSucceededDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.CallbackSucceededDetails()
+        value.result = try reader["Result"].readIfPresent(with: LambdaClientTypes.EventResult.read(from:))
+        return value
+    }
+}
+
+extension LambdaClientTypes.CallbackTimedOutDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.CallbackTimedOutDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.CallbackTimedOutDetails()
+        value.error = try reader["Error"].readIfPresent(with: LambdaClientTypes.EventError.read(from:))
+        return value
+    }
+}
+
+extension LambdaClientTypes.CapacityProvider {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.CapacityProvider {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.CapacityProvider()
+        value.capacityProviderArn = try reader["CapacityProviderArn"].readIfPresent() ?? ""
+        value.state = try reader["State"].readIfPresent() ?? .sdkUnknown("")
+        value.vpcConfig = try reader["VpcConfig"].readIfPresent(with: LambdaClientTypes.CapacityProviderVpcConfig.read(from:))
+        value.permissionsConfig = try reader["PermissionsConfig"].readIfPresent(with: LambdaClientTypes.CapacityProviderPermissionsConfig.read(from:))
+        value.instanceRequirements = try reader["InstanceRequirements"].readIfPresent(with: LambdaClientTypes.InstanceRequirements.read(from:))
+        value.capacityProviderScalingConfig = try reader["CapacityProviderScalingConfig"].readIfPresent(with: LambdaClientTypes.CapacityProviderScalingConfig.read(from:))
+        value.kmsKeyArn = try reader["KmsKeyArn"].readIfPresent()
+        value.lastModified = try reader["LastModified"].readIfPresent()
+        value.propagateTags = try reader["PropagateTags"].readIfPresent(with: LambdaClientTypes.PropagateTags.read(from:))
+        value.telemetryConfig = try reader["TelemetryConfig"].readIfPresent(with: LambdaClientTypes.CapacityProviderTelemetryConfig.read(from:))
+        return value
+    }
+}
+
+extension LambdaClientTypes.CapacityProviderConfig {
+
+    static func write(value: LambdaClientTypes.CapacityProviderConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["LambdaManagedInstancesCapacityProviderConfig"].write(value.lambdaManagedInstancesCapacityProviderConfig, with: LambdaClientTypes.LambdaManagedInstancesCapacityProviderConfig.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.CapacityProviderConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.CapacityProviderConfig()
+        value.lambdaManagedInstancesCapacityProviderConfig = try reader["LambdaManagedInstancesCapacityProviderConfig"].readIfPresent(with: LambdaClientTypes.LambdaManagedInstancesCapacityProviderConfig.read(from:))
+        return value
+    }
+}
+
+extension LambdaClientTypes.CapacityProviderLoggingConfig {
+
+    static func write(value: LambdaClientTypes.CapacityProviderLoggingConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["LogGroup"].write(value.logGroup)
+        try writer["SystemLogLevel"].write(value.systemLogLevel)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.CapacityProviderLoggingConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.CapacityProviderLoggingConfig()
+        value.systemLogLevel = try reader["SystemLogLevel"].readIfPresent()
+        value.logGroup = try reader["LogGroup"].readIfPresent()
+        return value
+    }
+}
+
+extension LambdaClientTypes.CapacityProviderPermissionsConfig {
+
+    static func write(value: LambdaClientTypes.CapacityProviderPermissionsConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CapacityProviderOperatorRoleArn"].write(value.capacityProviderOperatorRoleArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.CapacityProviderPermissionsConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.CapacityProviderPermissionsConfig()
+        value.capacityProviderOperatorRoleArn = try reader["CapacityProviderOperatorRoleArn"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension LambdaClientTypes.CapacityProviderScalingConfig {
+
+    static func write(value: LambdaClientTypes.CapacityProviderScalingConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["MaxVCpuCount"].write(value.maxVCpuCount)
+        try writer["ScalingMode"].write(value.scalingMode)
+        try writer["ScalingPolicies"].writeList(value.scalingPolicies, memberWritingClosure: LambdaClientTypes.TargetTrackingScalingPolicy.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.CapacityProviderScalingConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.CapacityProviderScalingConfig()
+        value.maxVCpuCount = try reader["MaxVCpuCount"].readIfPresent()
+        value.scalingMode = try reader["ScalingMode"].readIfPresent()
+        value.scalingPolicies = try reader["ScalingPolicies"].readListIfPresent(memberReadingClosure: LambdaClientTypes.TargetTrackingScalingPolicy.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension LambdaClientTypes.CapacityProviderTelemetryConfig {
+
+    static func write(value: LambdaClientTypes.CapacityProviderTelemetryConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["LoggingConfig"].write(value.loggingConfig, with: LambdaClientTypes.CapacityProviderLoggingConfig.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.CapacityProviderTelemetryConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.CapacityProviderTelemetryConfig()
+        value.loggingConfig = try reader["LoggingConfig"].readIfPresent(with: LambdaClientTypes.CapacityProviderLoggingConfig.read(from:))
+        return value
+    }
+}
+
+extension LambdaClientTypes.CapacityProviderVpcConfig {
+
+    static func write(value: LambdaClientTypes.CapacityProviderVpcConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["SecurityGroupIds"].writeList(value.securityGroupIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["SubnetIds"].writeList(value.subnetIds, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.CapacityProviderVpcConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.CapacityProviderVpcConfig()
+        value.subnetIds = try reader["SubnetIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        value.securityGroupIds = try reader["SecurityGroupIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
+        return value
+    }
+}
+
+extension LambdaClientTypes.ChainedInvokeDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.ChainedInvokeDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.ChainedInvokeDetails()
+        value.result = try reader["Result"].readIfPresent()
+        value.error = try reader["Error"].readIfPresent(with: LambdaClientTypes.ErrorObject.read(from:))
+        return value
+    }
+}
+
+extension LambdaClientTypes.ChainedInvokeFailedDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.ChainedInvokeFailedDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.ChainedInvokeFailedDetails()
+        value.error = try reader["Error"].readIfPresent(with: LambdaClientTypes.EventError.read(from:))
+        return value
+    }
+}
+
+extension LambdaClientTypes.ChainedInvokeOptions {
+
+    static func write(value: LambdaClientTypes.ChainedInvokeOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["FunctionName"].write(value.functionName)
+        try writer["TenantId"].write(value.tenantId)
+        try writer["XAmznTraceId"].write(value.xAmznTraceId)
+    }
+}
+
+extension LambdaClientTypes.ChainedInvokeStartedDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.ChainedInvokeStartedDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.ChainedInvokeStartedDetails()
+        value.functionName = try reader["FunctionName"].readIfPresent() ?? ""
+        value.tenantId = try reader["TenantId"].readIfPresent()
+        value.input = try reader["Input"].readIfPresent(with: LambdaClientTypes.EventInput.read(from:))
+        value.executedVersion = try reader["ExecutedVersion"].readIfPresent()
+        value.durableExecutionArn = try reader["DurableExecutionArn"].readIfPresent()
+        return value
+    }
+}
+
+extension LambdaClientTypes.ChainedInvokeStoppedDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.ChainedInvokeStoppedDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.ChainedInvokeStoppedDetails()
+        value.error = try reader["Error"].readIfPresent(with: LambdaClientTypes.EventError.read(from:))
+        return value
+    }
+}
+
+extension LambdaClientTypes.ChainedInvokeSucceededDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.ChainedInvokeSucceededDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.ChainedInvokeSucceededDetails()
+        value.result = try reader["Result"].readIfPresent(with: LambdaClientTypes.EventResult.read(from:))
+        return value
+    }
+}
+
+extension LambdaClientTypes.ChainedInvokeTimedOutDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.ChainedInvokeTimedOutDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.ChainedInvokeTimedOutDetails()
+        value.error = try reader["Error"].readIfPresent(with: LambdaClientTypes.EventError.read(from:))
+        return value
+    }
+}
+
+extension LambdaClientTypes.CheckpointUpdatedExecutionState {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.CheckpointUpdatedExecutionState {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.CheckpointUpdatedExecutionState()
+        value.operations = try reader["Operations"].readListIfPresent(memberReadingClosure: LambdaClientTypes.Operation.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextMarker = try reader["NextMarker"].readIfPresent()
         return value
     }
 }
@@ -13217,401 +18848,60 @@ extension LambdaClientTypes.CodeSigningPolicies {
     }
 }
 
-extension LambdaClientTypes.AllowedPublishers {
+extension LambdaClientTypes.Concurrency {
 
-    static func write(value: LambdaClientTypes.AllowedPublishers?, to writer: SmithyJSON.Writer) throws {
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.Concurrency {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.Concurrency()
+        value.reservedConcurrentExecutions = try reader["ReservedConcurrentExecutions"].readIfPresent()
+        return value
+    }
+}
+
+extension LambdaClientTypes.ContextDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.ContextDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.ContextDetails()
+        value.replayChildren = try reader["ReplayChildren"].readIfPresent()
+        value.result = try reader["Result"].readIfPresent()
+        value.error = try reader["Error"].readIfPresent(with: LambdaClientTypes.ErrorObject.read(from:))
+        return value
+    }
+}
+
+extension LambdaClientTypes.ContextFailedDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.ContextFailedDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.ContextFailedDetails()
+        value.error = try reader["Error"].readIfPresent(with: LambdaClientTypes.EventError.read(from:))
+        return value
+    }
+}
+
+extension LambdaClientTypes.ContextOptions {
+
+    static func write(value: LambdaClientTypes.ContextOptions?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["SigningProfileVersionArns"].writeList(value.signingProfileVersionArns, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.AllowedPublishers {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LambdaClientTypes.AllowedPublishers()
-        value.signingProfileVersionArns = try reader["SigningProfileVersionArns"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false) ?? []
-        return value
+        try writer["ReplayChildren"].write(value.replayChildren)
     }
 }
 
-extension LambdaClientTypes.FilterCriteria {
+extension LambdaClientTypes.ContextStartedDetails {
 
-    static func write(value: LambdaClientTypes.FilterCriteria?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Filters"].writeList(value.filters, memberWritingClosure: LambdaClientTypes.Filter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.FilterCriteria {
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.ContextStartedDetails {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LambdaClientTypes.FilterCriteria()
-        value.filters = try reader["Filters"].readListIfPresent(memberReadingClosure: LambdaClientTypes.Filter.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
+        return LambdaClientTypes.ContextStartedDetails()
     }
 }
 
-extension LambdaClientTypes.Filter {
+extension LambdaClientTypes.ContextSucceededDetails {
 
-    static func write(value: LambdaClientTypes.Filter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Pattern"].write(value.pattern)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.Filter {
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.ContextSucceededDetails {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LambdaClientTypes.Filter()
-        value.pattern = try reader["Pattern"].readIfPresent()
-        return value
-    }
-}
-
-extension LambdaClientTypes.DestinationConfig {
-
-    static func write(value: LambdaClientTypes.DestinationConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["OnFailure"].write(value.onFailure, with: LambdaClientTypes.OnFailure.write(value:to:))
-        try writer["OnSuccess"].write(value.onSuccess, with: LambdaClientTypes.OnSuccess.write(value:to:))
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.DestinationConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LambdaClientTypes.DestinationConfig()
-        value.onSuccess = try reader["OnSuccess"].readIfPresent(with: LambdaClientTypes.OnSuccess.read(from:))
-        value.onFailure = try reader["OnFailure"].readIfPresent(with: LambdaClientTypes.OnFailure.read(from:))
-        return value
-    }
-}
-
-extension LambdaClientTypes.OnFailure {
-
-    static func write(value: LambdaClientTypes.OnFailure?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Destination"].write(value.destination)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.OnFailure {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LambdaClientTypes.OnFailure()
-        value.destination = try reader["Destination"].readIfPresent()
-        return value
-    }
-}
-
-extension LambdaClientTypes.OnSuccess {
-
-    static func write(value: LambdaClientTypes.OnSuccess?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Destination"].write(value.destination)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.OnSuccess {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LambdaClientTypes.OnSuccess()
-        value.destination = try reader["Destination"].readIfPresent()
-        return value
-    }
-}
-
-extension LambdaClientTypes.SourceAccessConfiguration {
-
-    static func write(value: LambdaClientTypes.SourceAccessConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Type"].write(value.type)
-        try writer["URI"].write(value.uri)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.SourceAccessConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LambdaClientTypes.SourceAccessConfiguration()
-        value.type = try reader["Type"].readIfPresent()
-        value.uri = try reader["URI"].readIfPresent()
-        return value
-    }
-}
-
-extension LambdaClientTypes.SelfManagedEventSource {
-
-    static func write(value: LambdaClientTypes.SelfManagedEventSource?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Endpoints"].writeMap(value.endpoints, valueWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.SelfManagedEventSource {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LambdaClientTypes.SelfManagedEventSource()
-        value.endpoints = try reader["Endpoints"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        return value
-    }
-}
-
-extension LambdaClientTypes.AmazonManagedKafkaEventSourceConfig {
-
-    static func write(value: LambdaClientTypes.AmazonManagedKafkaEventSourceConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ConsumerGroupId"].write(value.consumerGroupId)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.AmazonManagedKafkaEventSourceConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LambdaClientTypes.AmazonManagedKafkaEventSourceConfig()
-        value.consumerGroupId = try reader["ConsumerGroupId"].readIfPresent()
-        return value
-    }
-}
-
-extension LambdaClientTypes.SelfManagedKafkaEventSourceConfig {
-
-    static func write(value: LambdaClientTypes.SelfManagedKafkaEventSourceConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ConsumerGroupId"].write(value.consumerGroupId)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.SelfManagedKafkaEventSourceConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LambdaClientTypes.SelfManagedKafkaEventSourceConfig()
-        value.consumerGroupId = try reader["ConsumerGroupId"].readIfPresent()
-        return value
-    }
-}
-
-extension LambdaClientTypes.ScalingConfig {
-
-    static func write(value: LambdaClientTypes.ScalingConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["MaximumConcurrency"].write(value.maximumConcurrency)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.ScalingConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LambdaClientTypes.ScalingConfig()
-        value.maximumConcurrency = try reader["MaximumConcurrency"].readIfPresent()
-        return value
-    }
-}
-
-extension LambdaClientTypes.DocumentDBEventSourceConfig {
-
-    static func write(value: LambdaClientTypes.DocumentDBEventSourceConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["CollectionName"].write(value.collectionName)
-        try writer["DatabaseName"].write(value.databaseName)
-        try writer["FullDocument"].write(value.fullDocument)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.DocumentDBEventSourceConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LambdaClientTypes.DocumentDBEventSourceConfig()
-        value.databaseName = try reader["DatabaseName"].readIfPresent()
-        value.collectionName = try reader["CollectionName"].readIfPresent()
-        value.fullDocument = try reader["FullDocument"].readIfPresent()
-        return value
-    }
-}
-
-extension LambdaClientTypes.FilterCriteriaError {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.FilterCriteriaError {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LambdaClientTypes.FilterCriteriaError()
-        value.errorCode = try reader["ErrorCode"].readIfPresent()
-        value.message = try reader["Message"].readIfPresent()
-        return value
-    }
-}
-
-extension LambdaClientTypes.VpcConfigResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.VpcConfigResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LambdaClientTypes.VpcConfigResponse()
-        value.subnetIds = try reader["SubnetIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.securityGroupIds = try reader["SecurityGroupIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.vpcId = try reader["VpcId"].readIfPresent()
-        value.ipv6AllowedForDualStack = try reader["Ipv6AllowedForDualStack"].readIfPresent()
-        return value
-    }
-}
-
-extension LambdaClientTypes.DeadLetterConfig {
-
-    static func write(value: LambdaClientTypes.DeadLetterConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["TargetArn"].write(value.targetArn)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.DeadLetterConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LambdaClientTypes.DeadLetterConfig()
-        value.targetArn = try reader["TargetArn"].readIfPresent()
-        return value
-    }
-}
-
-extension LambdaClientTypes.EnvironmentResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.EnvironmentResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LambdaClientTypes.EnvironmentResponse()
-        value.variables = try reader["Variables"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.error = try reader["Error"].readIfPresent(with: LambdaClientTypes.EnvironmentError.read(from:))
-        return value
-    }
-}
-
-extension LambdaClientTypes.EnvironmentError {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.EnvironmentError {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LambdaClientTypes.EnvironmentError()
-        value.errorCode = try reader["ErrorCode"].readIfPresent()
-        value.message = try reader["Message"].readIfPresent()
-        return value
-    }
-}
-
-extension LambdaClientTypes.TracingConfigResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.TracingConfigResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LambdaClientTypes.TracingConfigResponse()
-        value.mode = try reader["Mode"].readIfPresent()
-        return value
-    }
-}
-
-extension LambdaClientTypes.Layer {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.Layer {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LambdaClientTypes.Layer()
-        value.arn = try reader["Arn"].readIfPresent()
-        value.codeSize = try reader["CodeSize"].readIfPresent() ?? 0
-        value.signingProfileVersionArn = try reader["SigningProfileVersionArn"].readIfPresent()
-        value.signingJobArn = try reader["SigningJobArn"].readIfPresent()
-        return value
-    }
-}
-
-extension LambdaClientTypes.FileSystemConfig {
-
-    static func write(value: LambdaClientTypes.FileSystemConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Arn"].write(value.arn)
-        try writer["LocalMountPath"].write(value.localMountPath)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.FileSystemConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LambdaClientTypes.FileSystemConfig()
-        value.arn = try reader["Arn"].readIfPresent() ?? ""
-        value.localMountPath = try reader["LocalMountPath"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension LambdaClientTypes.ImageConfigResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.ImageConfigResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LambdaClientTypes.ImageConfigResponse()
-        value.imageConfig = try reader["ImageConfig"].readIfPresent(with: LambdaClientTypes.ImageConfig.read(from:))
-        value.error = try reader["Error"].readIfPresent(with: LambdaClientTypes.ImageConfigError.read(from:))
-        return value
-    }
-}
-
-extension LambdaClientTypes.ImageConfigError {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.ImageConfigError {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LambdaClientTypes.ImageConfigError()
-        value.errorCode = try reader["ErrorCode"].readIfPresent()
-        value.message = try reader["Message"].readIfPresent()
-        return value
-    }
-}
-
-extension LambdaClientTypes.ImageConfig {
-
-    static func write(value: LambdaClientTypes.ImageConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Command"].writeList(value.command, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["EntryPoint"].writeList(value.entryPoint, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["WorkingDirectory"].write(value.workingDirectory)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.ImageConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LambdaClientTypes.ImageConfig()
-        value.entryPoint = try reader["EntryPoint"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.command = try reader["Command"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.workingDirectory = try reader["WorkingDirectory"].readIfPresent()
-        return value
-    }
-}
-
-extension LambdaClientTypes.EphemeralStorage {
-
-    static func write(value: LambdaClientTypes.EphemeralStorage?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Size"].write(value.size)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.EphemeralStorage {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LambdaClientTypes.EphemeralStorage()
-        value.size = try reader["Size"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension LambdaClientTypes.SnapStartResponse {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.SnapStartResponse {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LambdaClientTypes.SnapStartResponse()
-        value.applyOn = try reader["ApplyOn"].readIfPresent()
-        value.optimizationStatus = try reader["OptimizationStatus"].readIfPresent()
-        return value
-    }
-}
-
-extension LambdaClientTypes.RuntimeVersionConfig {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.RuntimeVersionConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LambdaClientTypes.RuntimeVersionConfig()
-        value.runtimeVersionArn = try reader["RuntimeVersionArn"].readIfPresent()
-        value.error = try reader["Error"].readIfPresent(with: LambdaClientTypes.RuntimeVersionError.read(from:))
-        return value
-    }
-}
-
-extension LambdaClientTypes.RuntimeVersionError {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.RuntimeVersionError {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LambdaClientTypes.RuntimeVersionError()
-        value.errorCode = try reader["ErrorCode"].readIfPresent()
-        value.message = try reader["Message"].readIfPresent()
-        return value
-    }
-}
-
-extension LambdaClientTypes.LoggingConfig {
-
-    static func write(value: LambdaClientTypes.LoggingConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ApplicationLogLevel"].write(value.applicationLogLevel)
-        try writer["LogFormat"].write(value.logFormat)
-        try writer["LogGroup"].write(value.logGroup)
-        try writer["SystemLogLevel"].write(value.systemLogLevel)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.LoggingConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LambdaClientTypes.LoggingConfig()
-        value.logFormat = try reader["LogFormat"].readIfPresent()
-        value.applicationLogLevel = try reader["ApplicationLogLevel"].readIfPresent()
-        value.systemLogLevel = try reader["SystemLogLevel"].readIfPresent()
-        value.logGroup = try reader["LogGroup"].readIfPresent()
+        var value = LambdaClientTypes.ContextSucceededDetails()
+        value.result = try reader["Result"].readIfPresent(with: LambdaClientTypes.EventResult.read(from:))
         return value
     }
 }
@@ -13641,27 +18931,461 @@ extension LambdaClientTypes.Cors {
     }
 }
 
-extension LambdaClientTypes.AccountLimit {
+extension LambdaClientTypes.DeadLetterConfig {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.AccountLimit {
+    static func write(value: LambdaClientTypes.DeadLetterConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["TargetArn"].write(value.targetArn)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.DeadLetterConfig {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LambdaClientTypes.AccountLimit()
-        value.totalCodeSize = try reader["TotalCodeSize"].readIfPresent() ?? 0
-        value.codeSizeUnzipped = try reader["CodeSizeUnzipped"].readIfPresent() ?? 0
-        value.codeSizeZipped = try reader["CodeSizeZipped"].readIfPresent() ?? 0
-        value.concurrentExecutions = try reader["ConcurrentExecutions"].readIfPresent() ?? 0
-        value.unreservedConcurrentExecutions = try reader["UnreservedConcurrentExecutions"].readIfPresent()
+        var value = LambdaClientTypes.DeadLetterConfig()
+        value.targetArn = try reader["TargetArn"].readIfPresent()
         return value
     }
 }
 
-extension LambdaClientTypes.AccountUsage {
+extension LambdaClientTypes.DestinationConfig {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.AccountUsage {
+    static func write(value: LambdaClientTypes.DestinationConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["OnFailure"].write(value.onFailure, with: LambdaClientTypes.OnFailure.write(value:to:))
+        try writer["OnSuccess"].write(value.onSuccess, with: LambdaClientTypes.OnSuccess.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.DestinationConfig {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LambdaClientTypes.AccountUsage()
-        value.totalCodeSize = try reader["TotalCodeSize"].readIfPresent() ?? 0
-        value.functionCount = try reader["FunctionCount"].readIfPresent() ?? 0
+        var value = LambdaClientTypes.DestinationConfig()
+        value.onSuccess = try reader["OnSuccess"].readIfPresent(with: LambdaClientTypes.OnSuccess.read(from:))
+        value.onFailure = try reader["OnFailure"].readIfPresent(with: LambdaClientTypes.OnFailure.read(from:))
+        return value
+    }
+}
+
+extension LambdaClientTypes.DocumentDBEventSourceConfig {
+
+    static func write(value: LambdaClientTypes.DocumentDBEventSourceConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CollectionName"].write(value.collectionName)
+        try writer["DatabaseName"].write(value.databaseName)
+        try writer["FullDocument"].write(value.fullDocument)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.DocumentDBEventSourceConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.DocumentDBEventSourceConfig()
+        value.databaseName = try reader["DatabaseName"].readIfPresent()
+        value.collectionName = try reader["CollectionName"].readIfPresent()
+        value.fullDocument = try reader["FullDocument"].readIfPresent()
+        return value
+    }
+}
+
+extension LambdaClientTypes.DurableConfig {
+
+    static func write(value: LambdaClientTypes.DurableConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ExecutionTimeout"].write(value.executionTimeout)
+        try writer["KMSKeyArn"].write(value.kmsKeyArn)
+        try writer["RetentionPeriodInDays"].write(value.retentionPeriodInDays)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.DurableConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.DurableConfig()
+        value.kmsKeyArn = try reader["KMSKeyArn"].readIfPresent()
+        value.retentionPeriodInDays = try reader["RetentionPeriodInDays"].readIfPresent()
+        value.executionTimeout = try reader["ExecutionTimeout"].readIfPresent()
+        return value
+    }
+}
+
+extension LambdaClientTypes.Environment {
+
+    static func write(value: LambdaClientTypes.Environment?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Variables"].writeMap(value.variables, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+}
+
+extension LambdaClientTypes.EnvironmentError {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.EnvironmentError {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.EnvironmentError()
+        value.errorCode = try reader["ErrorCode"].readIfPresent()
+        value.message = try reader["Message"].readIfPresent()
+        return value
+    }
+}
+
+extension LambdaClientTypes.EnvironmentResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.EnvironmentResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.EnvironmentResponse()
+        value.variables = try reader["Variables"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.error = try reader["Error"].readIfPresent(with: LambdaClientTypes.EnvironmentError.read(from:))
+        return value
+    }
+}
+
+extension LambdaClientTypes.EphemeralStorage {
+
+    static func write(value: LambdaClientTypes.EphemeralStorage?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Size"].write(value.size)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.EphemeralStorage {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.EphemeralStorage()
+        value.size = try reader["Size"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension LambdaClientTypes.ErrorObject {
+
+    static func write(value: LambdaClientTypes.ErrorObject?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ErrorData"].write(value.errorData)
+        try writer["ErrorMessage"].write(value.errorMessage)
+        try writer["ErrorType"].write(value.errorType)
+        try writer["StackTrace"].writeList(value.stackTrace, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.ErrorObject {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.ErrorObject()
+        value.errorMessage = try reader["ErrorMessage"].readIfPresent()
+        value.errorType = try reader["ErrorType"].readIfPresent()
+        value.errorData = try reader["ErrorData"].readIfPresent()
+        value.stackTrace = try reader["StackTrace"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension LambdaClientTypes.Event {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.Event {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.Event()
+        value.eventType = try reader["EventType"].readIfPresent()
+        value.subType = try reader["SubType"].readIfPresent()
+        value.eventId = try reader["EventId"].readIfPresent() ?? 1
+        value.id = try reader["Id"].readIfPresent()
+        value.name = try reader["Name"].readIfPresent()
+        value.eventTimestamp = try reader["EventTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.parentId = try reader["ParentId"].readIfPresent()
+        value.executionStartedDetails = try reader["ExecutionStartedDetails"].readIfPresent(with: LambdaClientTypes.ExecutionStartedDetails.read(from:))
+        value.executionSucceededDetails = try reader["ExecutionSucceededDetails"].readIfPresent(with: LambdaClientTypes.ExecutionSucceededDetails.read(from:))
+        value.executionFailedDetails = try reader["ExecutionFailedDetails"].readIfPresent(with: LambdaClientTypes.ExecutionFailedDetails.read(from:))
+        value.executionTimedOutDetails = try reader["ExecutionTimedOutDetails"].readIfPresent(with: LambdaClientTypes.ExecutionTimedOutDetails.read(from:))
+        value.executionStoppedDetails = try reader["ExecutionStoppedDetails"].readIfPresent(with: LambdaClientTypes.ExecutionStoppedDetails.read(from:))
+        value.contextStartedDetails = try reader["ContextStartedDetails"].readIfPresent(with: LambdaClientTypes.ContextStartedDetails.read(from:))
+        value.contextSucceededDetails = try reader["ContextSucceededDetails"].readIfPresent(with: LambdaClientTypes.ContextSucceededDetails.read(from:))
+        value.contextFailedDetails = try reader["ContextFailedDetails"].readIfPresent(with: LambdaClientTypes.ContextFailedDetails.read(from:))
+        value.waitStartedDetails = try reader["WaitStartedDetails"].readIfPresent(with: LambdaClientTypes.WaitStartedDetails.read(from:))
+        value.waitSucceededDetails = try reader["WaitSucceededDetails"].readIfPresent(with: LambdaClientTypes.WaitSucceededDetails.read(from:))
+        value.waitCancelledDetails = try reader["WaitCancelledDetails"].readIfPresent(with: LambdaClientTypes.WaitCancelledDetails.read(from:))
+        value.stepStartedDetails = try reader["StepStartedDetails"].readIfPresent(with: LambdaClientTypes.StepStartedDetails.read(from:))
+        value.stepSucceededDetails = try reader["StepSucceededDetails"].readIfPresent(with: LambdaClientTypes.StepSucceededDetails.read(from:))
+        value.stepFailedDetails = try reader["StepFailedDetails"].readIfPresent(with: LambdaClientTypes.StepFailedDetails.read(from:))
+        value.chainedInvokeStartedDetails = try reader["ChainedInvokeStartedDetails"].readIfPresent(with: LambdaClientTypes.ChainedInvokeStartedDetails.read(from:))
+        value.chainedInvokeSucceededDetails = try reader["ChainedInvokeSucceededDetails"].readIfPresent(with: LambdaClientTypes.ChainedInvokeSucceededDetails.read(from:))
+        value.chainedInvokeFailedDetails = try reader["ChainedInvokeFailedDetails"].readIfPresent(with: LambdaClientTypes.ChainedInvokeFailedDetails.read(from:))
+        value.chainedInvokeTimedOutDetails = try reader["ChainedInvokeTimedOutDetails"].readIfPresent(with: LambdaClientTypes.ChainedInvokeTimedOutDetails.read(from:))
+        value.chainedInvokeStoppedDetails = try reader["ChainedInvokeStoppedDetails"].readIfPresent(with: LambdaClientTypes.ChainedInvokeStoppedDetails.read(from:))
+        value.callbackStartedDetails = try reader["CallbackStartedDetails"].readIfPresent(with: LambdaClientTypes.CallbackStartedDetails.read(from:))
+        value.callbackSucceededDetails = try reader["CallbackSucceededDetails"].readIfPresent(with: LambdaClientTypes.CallbackSucceededDetails.read(from:))
+        value.callbackFailedDetails = try reader["CallbackFailedDetails"].readIfPresent(with: LambdaClientTypes.CallbackFailedDetails.read(from:))
+        value.callbackTimedOutDetails = try reader["CallbackTimedOutDetails"].readIfPresent(with: LambdaClientTypes.CallbackTimedOutDetails.read(from:))
+        value.invocationCompletedDetails = try reader["InvocationCompletedDetails"].readIfPresent(with: LambdaClientTypes.InvocationCompletedDetails.read(from:))
+        return value
+    }
+}
+
+extension LambdaClientTypes.EventError {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.EventError {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.EventError()
+        value.payload = try reader["Payload"].readIfPresent(with: LambdaClientTypes.ErrorObject.read(from:))
+        value.truncated = try reader["Truncated"].readIfPresent()
+        return value
+    }
+}
+
+extension LambdaClientTypes.EventInput {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.EventInput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.EventInput()
+        value.payload = try reader["Payload"].readIfPresent()
+        value.truncated = try reader["Truncated"].readIfPresent()
+        return value
+    }
+}
+
+extension LambdaClientTypes.EventResult {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.EventResult {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.EventResult()
+        value.payload = try reader["Payload"].readIfPresent()
+        value.truncated = try reader["Truncated"].readIfPresent()
+        return value
+    }
+}
+
+extension LambdaClientTypes.EventSourceMappingConfiguration {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.EventSourceMappingConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.EventSourceMappingConfiguration()
+        value.uuid = try reader["UUID"].readIfPresent()
+        value.startingPosition = try reader["StartingPosition"].readIfPresent()
+        value.startingPositionTimestamp = try reader["StartingPositionTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.batchSize = try reader["BatchSize"].readIfPresent()
+        value.maximumBatchingWindowInSeconds = try reader["MaximumBatchingWindowInSeconds"].readIfPresent()
+        value.parallelizationFactor = try reader["ParallelizationFactor"].readIfPresent()
+        value.eventSourceArn = try reader["EventSourceArn"].readIfPresent()
+        value.filterCriteria = try reader["FilterCriteria"].readIfPresent(with: LambdaClientTypes.FilterCriteria.read(from:))
+        value.filterCriteriaError = try reader["FilterCriteriaError"].readIfPresent(with: LambdaClientTypes.FilterCriteriaError.read(from:))
+        value.kmsKeyArn = try reader["KMSKeyArn"].readIfPresent()
+        value.metricsConfig = try reader["MetricsConfig"].readIfPresent(with: LambdaClientTypes.EventSourceMappingMetricsConfig.read(from:))
+        value.loggingConfig = try reader["LoggingConfig"].readIfPresent(with: LambdaClientTypes.EventSourceMappingLoggingConfig.read(from:))
+        value.scalingConfig = try reader["ScalingConfig"].readIfPresent(with: LambdaClientTypes.ScalingConfig.read(from:))
+        value.functionArn = try reader["FunctionArn"].readIfPresent()
+        value.lastModified = try reader["LastModified"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastProcessingResult = try reader["LastProcessingResult"].readIfPresent()
+        value.state = try reader["State"].readIfPresent()
+        value.stateTransitionReason = try reader["StateTransitionReason"].readIfPresent()
+        value.destinationConfig = try reader["DestinationConfig"].readIfPresent(with: LambdaClientTypes.DestinationConfig.read(from:))
+        value.topics = try reader["Topics"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.queues = try reader["Queues"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.sourceAccessConfigurations = try reader["SourceAccessConfigurations"].readListIfPresent(memberReadingClosure: LambdaClientTypes.SourceAccessConfiguration.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.selfManagedEventSource = try reader["SelfManagedEventSource"].readIfPresent(with: LambdaClientTypes.SelfManagedEventSource.read(from:))
+        value.maximumRecordAgeInSeconds = try reader["MaximumRecordAgeInSeconds"].readIfPresent()
+        value.bisectBatchOnFunctionError = try reader["BisectBatchOnFunctionError"].readIfPresent()
+        value.maximumRetryAttempts = try reader["MaximumRetryAttempts"].readIfPresent()
+        value.tumblingWindowInSeconds = try reader["TumblingWindowInSeconds"].readIfPresent()
+        value.functionResponseTypes = try reader["FunctionResponseTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<LambdaClientTypes.FunctionResponseType>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.amazonManagedKafkaEventSourceConfig = try reader["AmazonManagedKafkaEventSourceConfig"].readIfPresent(with: LambdaClientTypes.AmazonManagedKafkaEventSourceConfig.read(from:))
+        value.selfManagedKafkaEventSourceConfig = try reader["SelfManagedKafkaEventSourceConfig"].readIfPresent(with: LambdaClientTypes.SelfManagedKafkaEventSourceConfig.read(from:))
+        value.documentDBEventSourceConfig = try reader["DocumentDBEventSourceConfig"].readIfPresent(with: LambdaClientTypes.DocumentDBEventSourceConfig.read(from:))
+        value.eventSourceMappingArn = try reader["EventSourceMappingArn"].readIfPresent()
+        value.provisionedPollerConfig = try reader["ProvisionedPollerConfig"].readIfPresent(with: LambdaClientTypes.ProvisionedPollerConfig.read(from:))
+        return value
+    }
+}
+
+extension LambdaClientTypes.EventSourceMappingLoggingConfig {
+
+    static func write(value: LambdaClientTypes.EventSourceMappingLoggingConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["SystemLogLevel"].write(value.systemLogLevel)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.EventSourceMappingLoggingConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.EventSourceMappingLoggingConfig()
+        value.systemLogLevel = try reader["SystemLogLevel"].readIfPresent()
+        return value
+    }
+}
+
+extension LambdaClientTypes.EventSourceMappingMetricsConfig {
+
+    static func write(value: LambdaClientTypes.EventSourceMappingMetricsConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Metrics"].writeList(value.metrics, memberWritingClosure: SmithyReadWrite.WritingClosureBox<LambdaClientTypes.EventSourceMappingMetric>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.EventSourceMappingMetricsConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.EventSourceMappingMetricsConfig()
+        value.metrics = try reader["Metrics"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<LambdaClientTypes.EventSourceMappingMetric>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension LambdaClientTypes.Execution {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.Execution {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.Execution()
+        value.durableExecutionArn = try reader["DurableExecutionArn"].readIfPresent() ?? ""
+        value.durableExecutionName = try reader["DurableExecutionName"].readIfPresent() ?? ""
+        value.functionArn = try reader["FunctionArn"].readIfPresent() ?? ""
+        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
+        value.startTimestamp = try reader["StartTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.endTimestamp = try reader["EndTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.kmsKeyArn = try reader["KMSKeyArn"].readIfPresent()
+        return value
+    }
+}
+
+extension LambdaClientTypes.ExecutionDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.ExecutionDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.ExecutionDetails()
+        value.inputPayload = try reader["InputPayload"].readIfPresent()
+        return value
+    }
+}
+
+extension LambdaClientTypes.ExecutionFailedDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.ExecutionFailedDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.ExecutionFailedDetails()
+        value.error = try reader["Error"].readIfPresent(with: LambdaClientTypes.EventError.read(from:))
+        return value
+    }
+}
+
+extension LambdaClientTypes.ExecutionStartedDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.ExecutionStartedDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.ExecutionStartedDetails()
+        value.input = try reader["Input"].readIfPresent(with: LambdaClientTypes.EventInput.read(from:))
+        value.executionTimeout = try reader["ExecutionTimeout"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension LambdaClientTypes.ExecutionStoppedDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.ExecutionStoppedDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.ExecutionStoppedDetails()
+        value.error = try reader["Error"].readIfPresent(with: LambdaClientTypes.EventError.read(from:))
+        return value
+    }
+}
+
+extension LambdaClientTypes.ExecutionSucceededDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.ExecutionSucceededDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.ExecutionSucceededDetails()
+        value.result = try reader["Result"].readIfPresent(with: LambdaClientTypes.EventResult.read(from:))
+        return value
+    }
+}
+
+extension LambdaClientTypes.ExecutionTimedOutDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.ExecutionTimedOutDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.ExecutionTimedOutDetails()
+        value.error = try reader["Error"].readIfPresent(with: LambdaClientTypes.EventError.read(from:))
+        return value
+    }
+}
+
+extension LambdaClientTypes.FileSystemConfig {
+
+    static func write(value: LambdaClientTypes.FileSystemConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Arn"].write(value.arn)
+        try writer["LocalMountPath"].write(value.localMountPath)
+        try writer["S3FilesConfig"].write(value.s3FilesConfig, with: LambdaClientTypes.S3FilesConfig.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.FileSystemConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.FileSystemConfig()
+        value.arn = try reader["Arn"].readIfPresent() ?? ""
+        value.localMountPath = try reader["LocalMountPath"].readIfPresent() ?? ""
+        value.s3FilesConfig = try reader["S3FilesConfig"].readIfPresent(with: LambdaClientTypes.S3FilesConfig.read(from:))
+        return value
+    }
+}
+
+extension LambdaClientTypes.Filter {
+
+    static func write(value: LambdaClientTypes.Filter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Pattern"].write(value.pattern)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.Filter {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.Filter()
+        value.pattern = try reader["Pattern"].readIfPresent()
+        return value
+    }
+}
+
+extension LambdaClientTypes.FilterCriteria {
+
+    static func write(value: LambdaClientTypes.FilterCriteria?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Filters"].writeList(value.filters, memberWritingClosure: LambdaClientTypes.Filter.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.FilterCriteria {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.FilterCriteria()
+        value.filters = try reader["Filters"].readListIfPresent(memberReadingClosure: LambdaClientTypes.Filter.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension LambdaClientTypes.FilterCriteriaError {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.FilterCriteriaError {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.FilterCriteriaError()
+        value.errorCode = try reader["ErrorCode"].readIfPresent()
+        value.message = try reader["Message"].readIfPresent()
+        return value
+    }
+}
+
+extension LambdaClientTypes.FunctionCode {
+
+    static func write(value: LambdaClientTypes.FunctionCode?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ImageUri"].write(value.imageUri)
+        try writer["S3Bucket"].write(value.s3Bucket)
+        try writer["S3Key"].write(value.s3Key)
+        try writer["S3ObjectStorageMode"].write(value.s3ObjectStorageMode)
+        try writer["S3ObjectVersion"].write(value.s3ObjectVersion)
+        try writer["SourceKMSKeyArn"].write(value.sourceKMSKeyArn)
+        try writer["ZipFile"].write(value.zipFile)
+    }
+}
+
+extension LambdaClientTypes.FunctionCodeLocation {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.FunctionCodeLocation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.FunctionCodeLocation()
+        value.repositoryType = try reader["RepositoryType"].readIfPresent()
+        value.location = try reader["Location"].readIfPresent()
+        value.imageUri = try reader["ImageUri"].readIfPresent()
+        value.resolvedImageUri = try reader["ResolvedImageUri"].readIfPresent()
+        value.resolvedS3Object = try reader["ResolvedS3Object"].readIfPresent(with: LambdaClientTypes.ResolvedS3Object.read(from:))
+        value.sourceKMSKeyArn = try reader["SourceKMSKeyArn"].readIfPresent()
+        value.error = try reader["Error"].readIfPresent(with: LambdaClientTypes.FunctionCodeLocationError.read(from:))
+        return value
+    }
+}
+
+extension LambdaClientTypes.FunctionCodeLocationError {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.FunctionCodeLocationError {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.FunctionCodeLocationError()
+        value.errorCode = try reader["ErrorCode"].readIfPresent()
+        value.message = try reader["Message"].readIfPresent()
         return value
     }
 }
@@ -13698,140 +19422,19 @@ extension LambdaClientTypes.FunctionConfiguration {
         value.lastUpdateStatusReason = try reader["LastUpdateStatusReason"].readIfPresent()
         value.lastUpdateStatusReasonCode = try reader["LastUpdateStatusReasonCode"].readIfPresent()
         value.fileSystemConfigs = try reader["FileSystemConfigs"].readListIfPresent(memberReadingClosure: LambdaClientTypes.FileSystemConfig.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.packageType = try reader["PackageType"].readIfPresent()
-        value.imageConfigResponse = try reader["ImageConfigResponse"].readIfPresent(with: LambdaClientTypes.ImageConfigResponse.read(from:))
         value.signingProfileVersionArn = try reader["SigningProfileVersionArn"].readIfPresent()
         value.signingJobArn = try reader["SigningJobArn"].readIfPresent()
+        value.packageType = try reader["PackageType"].readIfPresent()
+        value.imageConfigResponse = try reader["ImageConfigResponse"].readIfPresent(with: LambdaClientTypes.ImageConfigResponse.read(from:))
         value.architectures = try reader["Architectures"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<LambdaClientTypes.Architecture>().read(from:), memberNodeInfo: "member", isFlattened: false)
         value.ephemeralStorage = try reader["EphemeralStorage"].readIfPresent(with: LambdaClientTypes.EphemeralStorage.read(from:))
         value.snapStart = try reader["SnapStart"].readIfPresent(with: LambdaClientTypes.SnapStartResponse.read(from:))
         value.runtimeVersionConfig = try reader["RuntimeVersionConfig"].readIfPresent(with: LambdaClientTypes.RuntimeVersionConfig.read(from:))
         value.loggingConfig = try reader["LoggingConfig"].readIfPresent(with: LambdaClientTypes.LoggingConfig.read(from:))
-        return value
-    }
-}
-
-extension LambdaClientTypes.FunctionCodeLocation {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.FunctionCodeLocation {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LambdaClientTypes.FunctionCodeLocation()
-        value.repositoryType = try reader["RepositoryType"].readIfPresent()
-        value.location = try reader["Location"].readIfPresent()
-        value.imageUri = try reader["ImageUri"].readIfPresent()
-        value.resolvedImageUri = try reader["ResolvedImageUri"].readIfPresent()
-        value.sourceKMSKeyArn = try reader["SourceKMSKeyArn"].readIfPresent()
-        return value
-    }
-}
-
-extension LambdaClientTypes.TagsError {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.TagsError {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LambdaClientTypes.TagsError()
-        value.errorCode = try reader["ErrorCode"].readIfPresent() ?? ""
-        value.message = try reader["Message"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension LambdaClientTypes.Concurrency {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.Concurrency {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LambdaClientTypes.Concurrency()
-        value.reservedConcurrentExecutions = try reader["ReservedConcurrentExecutions"].readIfPresent()
-        return value
-    }
-}
-
-extension LambdaClientTypes.LayerVersionContentOutput {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.LayerVersionContentOutput {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LambdaClientTypes.LayerVersionContentOutput()
-        value.location = try reader["Location"].readIfPresent()
-        value.codeSha256 = try reader["CodeSha256"].readIfPresent()
-        value.codeSize = try reader["CodeSize"].readIfPresent() ?? 0
-        value.signingProfileVersionArn = try reader["SigningProfileVersionArn"].readIfPresent()
-        value.signingJobArn = try reader["SigningJobArn"].readIfPresent()
-        return value
-    }
-}
-
-extension LambdaClientTypes.InvokeWithResponseStreamCompleteEvent {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.InvokeWithResponseStreamCompleteEvent {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LambdaClientTypes.InvokeWithResponseStreamCompleteEvent()
-        value.errorCode = try reader["ErrorCode"].readIfPresent()
-        value.errorDetails = try reader["ErrorDetails"].readIfPresent()
-        value.logResult = try reader["LogResult"].readIfPresent()
-        return value
-    }
-}
-
-extension LambdaClientTypes.InvokeResponseStreamUpdate {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.InvokeResponseStreamUpdate {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LambdaClientTypes.InvokeResponseStreamUpdate()
-        value.payload = try reader["Payload"].readIfPresent()
-        return value
-    }
-}
-
-extension LambdaClientTypes.AliasConfiguration {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.AliasConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LambdaClientTypes.AliasConfiguration()
-        value.aliasArn = try reader["AliasArn"].readIfPresent()
-        value.name = try reader["Name"].readIfPresent()
-        value.functionVersion = try reader["FunctionVersion"].readIfPresent()
-        value.description = try reader["Description"].readIfPresent()
-        value.routingConfig = try reader["RoutingConfig"].readIfPresent(with: LambdaClientTypes.AliasRoutingConfiguration.read(from:))
-        value.revisionId = try reader["RevisionId"].readIfPresent()
-        return value
-    }
-}
-
-extension LambdaClientTypes.EventSourceMappingConfiguration {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.EventSourceMappingConfiguration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = LambdaClientTypes.EventSourceMappingConfiguration()
-        value.uuid = try reader["UUID"].readIfPresent()
-        value.startingPosition = try reader["StartingPosition"].readIfPresent()
-        value.startingPositionTimestamp = try reader["StartingPositionTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.batchSize = try reader["BatchSize"].readIfPresent()
-        value.maximumBatchingWindowInSeconds = try reader["MaximumBatchingWindowInSeconds"].readIfPresent()
-        value.parallelizationFactor = try reader["ParallelizationFactor"].readIfPresent()
-        value.eventSourceArn = try reader["EventSourceArn"].readIfPresent()
-        value.filterCriteria = try reader["FilterCriteria"].readIfPresent(with: LambdaClientTypes.FilterCriteria.read(from:))
-        value.functionArn = try reader["FunctionArn"].readIfPresent()
-        value.lastModified = try reader["LastModified"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lastProcessingResult = try reader["LastProcessingResult"].readIfPresent()
-        value.state = try reader["State"].readIfPresent()
-        value.stateTransitionReason = try reader["StateTransitionReason"].readIfPresent()
-        value.destinationConfig = try reader["DestinationConfig"].readIfPresent(with: LambdaClientTypes.DestinationConfig.read(from:))
-        value.topics = try reader["Topics"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.queues = try reader["Queues"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.sourceAccessConfigurations = try reader["SourceAccessConfigurations"].readListIfPresent(memberReadingClosure: LambdaClientTypes.SourceAccessConfiguration.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.selfManagedEventSource = try reader["SelfManagedEventSource"].readIfPresent(with: LambdaClientTypes.SelfManagedEventSource.read(from:))
-        value.maximumRecordAgeInSeconds = try reader["MaximumRecordAgeInSeconds"].readIfPresent()
-        value.bisectBatchOnFunctionError = try reader["BisectBatchOnFunctionError"].readIfPresent()
-        value.maximumRetryAttempts = try reader["MaximumRetryAttempts"].readIfPresent()
-        value.tumblingWindowInSeconds = try reader["TumblingWindowInSeconds"].readIfPresent()
-        value.functionResponseTypes = try reader["FunctionResponseTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<LambdaClientTypes.FunctionResponseType>().read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.amazonManagedKafkaEventSourceConfig = try reader["AmazonManagedKafkaEventSourceConfig"].readIfPresent(with: LambdaClientTypes.AmazonManagedKafkaEventSourceConfig.read(from:))
-        value.selfManagedKafkaEventSourceConfig = try reader["SelfManagedKafkaEventSourceConfig"].readIfPresent(with: LambdaClientTypes.SelfManagedKafkaEventSourceConfig.read(from:))
-        value.scalingConfig = try reader["ScalingConfig"].readIfPresent(with: LambdaClientTypes.ScalingConfig.read(from:))
-        value.documentDBEventSourceConfig = try reader["DocumentDBEventSourceConfig"].readIfPresent(with: LambdaClientTypes.DocumentDBEventSourceConfig.read(from:))
-        value.kmsKeyArn = try reader["KMSKeyArn"].readIfPresent()
-        value.filterCriteriaError = try reader["FilterCriteriaError"].readIfPresent(with: LambdaClientTypes.FilterCriteriaError.read(from:))
-        value.eventSourceMappingArn = try reader["EventSourceMappingArn"].readIfPresent()
+        value.tenancyConfig = try reader["TenancyConfig"].readIfPresent(with: LambdaClientTypes.TenancyConfig.read(from:))
+        value.capacityProviderConfig = try reader["CapacityProviderConfig"].readIfPresent(with: LambdaClientTypes.CapacityProviderConfig.read(from:))
+        value.configSha256 = try reader["ConfigSha256"].readIfPresent()
+        value.durableConfig = try reader["DurableConfig"].readIfPresent(with: LambdaClientTypes.DurableConfig.read(from:))
         return value
     }
 }
@@ -13846,6 +19449,23 @@ extension LambdaClientTypes.FunctionEventInvokeConfig {
         value.maximumRetryAttempts = try reader["MaximumRetryAttempts"].readIfPresent()
         value.maximumEventAgeInSeconds = try reader["MaximumEventAgeInSeconds"].readIfPresent()
         value.destinationConfig = try reader["DestinationConfig"].readIfPresent(with: LambdaClientTypes.DestinationConfig.read(from:))
+        return value
+    }
+}
+
+extension LambdaClientTypes.FunctionScalingConfig {
+
+    static func write(value: LambdaClientTypes.FunctionScalingConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["MaxExecutionEnvironments"].write(value.maxExecutionEnvironments)
+        try writer["MinExecutionEnvironments"].write(value.minExecutionEnvironments)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.FunctionScalingConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.FunctionScalingConfig()
+        value.minExecutionEnvironments = try reader["MinExecutionEnvironments"].readIfPresent()
+        value.maxExecutionEnvironments = try reader["MaxExecutionEnvironments"].readIfPresent()
         return value
     }
 }
@@ -13866,6 +19486,197 @@ extension LambdaClientTypes.FunctionUrlConfig {
     }
 }
 
+extension LambdaClientTypes.FunctionVersionsByCapacityProviderListItem {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.FunctionVersionsByCapacityProviderListItem {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.FunctionVersionsByCapacityProviderListItem()
+        value.functionArn = try reader["FunctionArn"].readIfPresent() ?? ""
+        value.state = try reader["State"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension LambdaClientTypes.ImageConfig {
+
+    static func write(value: LambdaClientTypes.ImageConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Command"].writeList(value.command, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["EntryPoint"].writeList(value.entryPoint, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["WorkingDirectory"].write(value.workingDirectory)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.ImageConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.ImageConfig()
+        value.entryPoint = try reader["EntryPoint"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.command = try reader["Command"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.workingDirectory = try reader["WorkingDirectory"].readIfPresent()
+        return value
+    }
+}
+
+extension LambdaClientTypes.ImageConfigError {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.ImageConfigError {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.ImageConfigError()
+        value.errorCode = try reader["ErrorCode"].readIfPresent()
+        value.message = try reader["Message"].readIfPresent()
+        return value
+    }
+}
+
+extension LambdaClientTypes.ImageConfigResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.ImageConfigResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.ImageConfigResponse()
+        value.imageConfig = try reader["ImageConfig"].readIfPresent(with: LambdaClientTypes.ImageConfig.read(from:))
+        value.error = try reader["Error"].readIfPresent(with: LambdaClientTypes.ImageConfigError.read(from:))
+        return value
+    }
+}
+
+extension LambdaClientTypes.InstanceRequirements {
+
+    static func write(value: LambdaClientTypes.InstanceRequirements?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AllowedInstanceTypes"].writeList(value.allowedInstanceTypes, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["Architectures"].writeList(value.architectures, memberWritingClosure: SmithyReadWrite.WritingClosureBox<LambdaClientTypes.Architecture>().write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["ExcludedInstanceTypes"].writeList(value.excludedInstanceTypes, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.InstanceRequirements {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.InstanceRequirements()
+        value.architectures = try reader["Architectures"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<LambdaClientTypes.Architecture>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.allowedInstanceTypes = try reader["AllowedInstanceTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.excludedInstanceTypes = try reader["ExcludedInstanceTypes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension LambdaClientTypes.InvocationCompletedDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.InvocationCompletedDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.InvocationCompletedDetails()
+        value.startTimestamp = try reader["StartTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.endTimestamp = try reader["EndTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.requestId = try reader["RequestId"].readIfPresent() ?? ""
+        value.error = try reader["Error"].readIfPresent(with: LambdaClientTypes.EventError.read(from:))
+        return value
+    }
+}
+
+extension LambdaClientTypes.InvokeResponseStreamUpdate {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.InvokeResponseStreamUpdate {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.InvokeResponseStreamUpdate()
+        value.payload = try reader["Payload"].readIfPresent()
+        return value
+    }
+}
+
+extension LambdaClientTypes.InvokeWithResponseStreamCompleteEvent {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.InvokeWithResponseStreamCompleteEvent {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.InvokeWithResponseStreamCompleteEvent()
+        value.errorCode = try reader["ErrorCode"].readIfPresent()
+        value.errorDetails = try reader["ErrorDetails"].readIfPresent()
+        value.logResult = try reader["LogResult"].readIfPresent()
+        return value
+    }
+}
+
+extension LambdaClientTypes.KafkaSchemaRegistryAccessConfig {
+
+    static func write(value: LambdaClientTypes.KafkaSchemaRegistryAccessConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Type"].write(value.type)
+        try writer["URI"].write(value.uri)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.KafkaSchemaRegistryAccessConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.KafkaSchemaRegistryAccessConfig()
+        value.type = try reader["Type"].readIfPresent()
+        value.uri = try reader["URI"].readIfPresent()
+        return value
+    }
+}
+
+extension LambdaClientTypes.KafkaSchemaRegistryConfig {
+
+    static func write(value: LambdaClientTypes.KafkaSchemaRegistryConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AccessConfigs"].writeList(value.accessConfigs, memberWritingClosure: LambdaClientTypes.KafkaSchemaRegistryAccessConfig.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["EventRecordFormat"].write(value.eventRecordFormat)
+        try writer["SchemaRegistryURI"].write(value.schemaRegistryURI)
+        try writer["SchemaValidationConfigs"].writeList(value.schemaValidationConfigs, memberWritingClosure: LambdaClientTypes.KafkaSchemaValidationConfig.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.KafkaSchemaRegistryConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.KafkaSchemaRegistryConfig()
+        value.schemaRegistryURI = try reader["SchemaRegistryURI"].readIfPresent()
+        value.eventRecordFormat = try reader["EventRecordFormat"].readIfPresent()
+        value.accessConfigs = try reader["AccessConfigs"].readListIfPresent(memberReadingClosure: LambdaClientTypes.KafkaSchemaRegistryAccessConfig.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.schemaValidationConfigs = try reader["SchemaValidationConfigs"].readListIfPresent(memberReadingClosure: LambdaClientTypes.KafkaSchemaValidationConfig.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension LambdaClientTypes.KafkaSchemaValidationConfig {
+
+    static func write(value: LambdaClientTypes.KafkaSchemaValidationConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Attribute"].write(value.attribute)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.KafkaSchemaValidationConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.KafkaSchemaValidationConfig()
+        value.attribute = try reader["Attribute"].readIfPresent()
+        return value
+    }
+}
+
+extension LambdaClientTypes.LambdaManagedInstancesCapacityProviderConfig {
+
+    static func write(value: LambdaClientTypes.LambdaManagedInstancesCapacityProviderConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CapacityProviderArn"].write(value.capacityProviderArn)
+        try writer["ExecutionEnvironmentMemoryGiBPerVCpu"].write(value.executionEnvironmentMemoryGiBPerVCpu)
+        try writer["PerExecutionEnvironmentMaxConcurrency"].write(value.perExecutionEnvironmentMaxConcurrency)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.LambdaManagedInstancesCapacityProviderConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.LambdaManagedInstancesCapacityProviderConfig()
+        value.capacityProviderArn = try reader["CapacityProviderArn"].readIfPresent() ?? ""
+        value.perExecutionEnvironmentMaxConcurrency = try reader["PerExecutionEnvironmentMaxConcurrency"].readIfPresent()
+        value.executionEnvironmentMemoryGiBPerVCpu = try reader["ExecutionEnvironmentMemoryGiBPerVCpu"].readIfPresent()
+        return value
+    }
+}
+
+extension LambdaClientTypes.Layer {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.Layer {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.Layer()
+        value.arn = try reader["Arn"].readIfPresent()
+        value.codeSize = try reader["CodeSize"].readIfPresent() ?? 0
+        value.signingProfileVersionArn = try reader["SigningProfileVersionArn"].readIfPresent()
+        value.signingJobArn = try reader["SigningJobArn"].readIfPresent()
+        return value
+    }
+}
+
 extension LambdaClientTypes.LayersListItem {
 
     static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.LayersListItem {
@@ -13874,6 +19685,33 @@ extension LambdaClientTypes.LayersListItem {
         value.layerName = try reader["LayerName"].readIfPresent()
         value.layerArn = try reader["LayerArn"].readIfPresent()
         value.latestMatchingVersion = try reader["LatestMatchingVersion"].readIfPresent(with: LambdaClientTypes.LayerVersionsListItem.read(from:))
+        return value
+    }
+}
+
+extension LambdaClientTypes.LayerVersionContentInput {
+
+    static func write(value: LambdaClientTypes.LayerVersionContentInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["S3Bucket"].write(value.s3Bucket)
+        try writer["S3Key"].write(value.s3Key)
+        try writer["S3ObjectStorageMode"].write(value.s3ObjectStorageMode)
+        try writer["S3ObjectVersion"].write(value.s3ObjectVersion)
+        try writer["ZipFile"].write(value.zipFile)
+    }
+}
+
+extension LambdaClientTypes.LayerVersionContentOutput {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.LayerVersionContentOutput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.LayerVersionContentOutput()
+        value.location = try reader["Location"].readIfPresent()
+        value.codeSha256 = try reader["CodeSha256"].readIfPresent()
+        value.codeSize = try reader["CodeSize"].readIfPresent() ?? 0
+        value.signingProfileVersionArn = try reader["SigningProfileVersionArn"].readIfPresent()
+        value.signingJobArn = try reader["SigningJobArn"].readIfPresent()
+        value.resolvedS3Object = try reader["ResolvedS3Object"].readIfPresent(with: LambdaClientTypes.ResolvedS3Object.read(from:))
         return value
     }
 }
@@ -13887,9 +19725,120 @@ extension LambdaClientTypes.LayerVersionsListItem {
         value.version = try reader["Version"].readIfPresent() ?? 0
         value.description = try reader["Description"].readIfPresent()
         value.createdDate = try reader["CreatedDate"].readIfPresent()
+        value.compatibleArchitectures = try reader["CompatibleArchitectures"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<LambdaClientTypes.Architecture>().read(from:), memberNodeInfo: "member", isFlattened: false)
         value.compatibleRuntimes = try reader["CompatibleRuntimes"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<LambdaClientTypes.Runtime>().read(from:), memberNodeInfo: "member", isFlattened: false)
         value.licenseInfo = try reader["LicenseInfo"].readIfPresent()
-        value.compatibleArchitectures = try reader["CompatibleArchitectures"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosureBox<LambdaClientTypes.Architecture>().read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension LambdaClientTypes.LoggingConfig {
+
+    static func write(value: LambdaClientTypes.LoggingConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ApplicationLogLevel"].write(value.applicationLogLevel)
+        try writer["LogFormat"].write(value.logFormat)
+        try writer["LogGroup"].write(value.logGroup)
+        try writer["SystemLogLevel"].write(value.systemLogLevel)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.LoggingConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.LoggingConfig()
+        value.logFormat = try reader["LogFormat"].readIfPresent()
+        value.applicationLogLevel = try reader["ApplicationLogLevel"].readIfPresent()
+        value.systemLogLevel = try reader["SystemLogLevel"].readIfPresent()
+        value.logGroup = try reader["LogGroup"].readIfPresent()
+        return value
+    }
+}
+
+extension LambdaClientTypes.OnFailure {
+
+    static func write(value: LambdaClientTypes.OnFailure?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Destination"].write(value.destination)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.OnFailure {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.OnFailure()
+        value.destination = try reader["Destination"].readIfPresent()
+        return value
+    }
+}
+
+extension LambdaClientTypes.OnSuccess {
+
+    static func write(value: LambdaClientTypes.OnSuccess?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Destination"].write(value.destination)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.OnSuccess {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.OnSuccess()
+        value.destination = try reader["Destination"].readIfPresent()
+        return value
+    }
+}
+
+extension LambdaClientTypes.Operation {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.Operation {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.Operation()
+        value.id = try reader["Id"].readIfPresent() ?? ""
+        value.parentId = try reader["ParentId"].readIfPresent()
+        value.name = try reader["Name"].readIfPresent()
+        value.type = try reader["Type"].readIfPresent() ?? .sdkUnknown("")
+        value.subType = try reader["SubType"].readIfPresent()
+        value.startTimestamp = try reader["StartTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.endTimestamp = try reader["EndTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.status = try reader["Status"].readIfPresent() ?? .sdkUnknown("")
+        value.executionDetails = try reader["ExecutionDetails"].readIfPresent(with: LambdaClientTypes.ExecutionDetails.read(from:))
+        value.contextDetails = try reader["ContextDetails"].readIfPresent(with: LambdaClientTypes.ContextDetails.read(from:))
+        value.stepDetails = try reader["StepDetails"].readIfPresent(with: LambdaClientTypes.StepDetails.read(from:))
+        value.waitDetails = try reader["WaitDetails"].readIfPresent(with: LambdaClientTypes.WaitDetails.read(from:))
+        value.callbackDetails = try reader["CallbackDetails"].readIfPresent(with: LambdaClientTypes.CallbackDetails.read(from:))
+        value.chainedInvokeDetails = try reader["ChainedInvokeDetails"].readIfPresent(with: LambdaClientTypes.ChainedInvokeDetails.read(from:))
+        return value
+    }
+}
+
+extension LambdaClientTypes.OperationUpdate {
+
+    static func write(value: LambdaClientTypes.OperationUpdate?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Action"].write(value.action)
+        try writer["CallbackOptions"].write(value.callbackOptions, with: LambdaClientTypes.CallbackOptions.write(value:to:))
+        try writer["ChainedInvokeOptions"].write(value.chainedInvokeOptions, with: LambdaClientTypes.ChainedInvokeOptions.write(value:to:))
+        try writer["ContextOptions"].write(value.contextOptions, with: LambdaClientTypes.ContextOptions.write(value:to:))
+        try writer["Error"].write(value.error, with: LambdaClientTypes.ErrorObject.write(value:to:))
+        try writer["Id"].write(value.id)
+        try writer["Name"].write(value.name)
+        try writer["ParentId"].write(value.parentId)
+        try writer["Payload"].write(value.payload)
+        try writer["StepOptions"].write(value.stepOptions, with: LambdaClientTypes.StepOptions.write(value:to:))
+        try writer["SubType"].write(value.subType)
+        try writer["Type"].write(value.type)
+        try writer["WaitOptions"].write(value.waitOptions, with: LambdaClientTypes.WaitOptions.write(value:to:))
+    }
+}
+
+extension LambdaClientTypes.PropagateTags {
+
+    static func write(value: LambdaClientTypes.PropagateTags?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ExplicitTags"].writeMap(value.explicitTags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        try writer["Mode"].write(value.mode)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.PropagateTags {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.PropagateTags()
+        value.mode = try reader["Mode"].readIfPresent()
+        value.explicitTags = try reader["ExplicitTags"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         return value
     }
 }
@@ -13910,16 +19859,287 @@ extension LambdaClientTypes.ProvisionedConcurrencyConfigListItem {
     }
 }
 
-extension LambdaClientTypes.FunctionCode {
+extension LambdaClientTypes.ProvisionedPollerConfig {
 
-    static func write(value: LambdaClientTypes.FunctionCode?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: LambdaClientTypes.ProvisionedPollerConfig?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["ImageUri"].write(value.imageUri)
-        try writer["S3Bucket"].write(value.s3Bucket)
-        try writer["S3Key"].write(value.s3Key)
-        try writer["S3ObjectVersion"].write(value.s3ObjectVersion)
-        try writer["SourceKMSKeyArn"].write(value.sourceKMSKeyArn)
-        try writer["ZipFile"].write(value.zipFile)
+        try writer["MaximumPollers"].write(value.maximumPollers)
+        try writer["MinimumPollers"].write(value.minimumPollers)
+        try writer["PollerGroupName"].write(value.pollerGroupName)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.ProvisionedPollerConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.ProvisionedPollerConfig()
+        value.minimumPollers = try reader["MinimumPollers"].readIfPresent()
+        value.maximumPollers = try reader["MaximumPollers"].readIfPresent()
+        value.pollerGroupName = try reader["PollerGroupName"].readIfPresent()
+        return value
+    }
+}
+
+extension LambdaClientTypes.ResolvedS3Object {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.ResolvedS3Object {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.ResolvedS3Object()
+        value.s3Bucket = try reader["S3Bucket"].readIfPresent()
+        value.s3Key = try reader["S3Key"].readIfPresent()
+        value.s3ObjectVersion = try reader["S3ObjectVersion"].readIfPresent()
+        return value
+    }
+}
+
+extension LambdaClientTypes.RetryDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.RetryDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.RetryDetails()
+        value.currentAttempt = try reader["CurrentAttempt"].readIfPresent() ?? 0
+        value.nextAttemptDelaySeconds = try reader["NextAttemptDelaySeconds"].readIfPresent()
+        return value
+    }
+}
+
+extension LambdaClientTypes.RuntimeVersionConfig {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.RuntimeVersionConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.RuntimeVersionConfig()
+        value.runtimeVersionArn = try reader["RuntimeVersionArn"].readIfPresent()
+        value.error = try reader["Error"].readIfPresent(with: LambdaClientTypes.RuntimeVersionError.read(from:))
+        return value
+    }
+}
+
+extension LambdaClientTypes.RuntimeVersionError {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.RuntimeVersionError {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.RuntimeVersionError()
+        value.errorCode = try reader["ErrorCode"].readIfPresent()
+        value.message = try reader["Message"].readIfPresent()
+        return value
+    }
+}
+
+extension LambdaClientTypes.S3FilesConfig {
+
+    static func write(value: LambdaClientTypes.S3FilesConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DirectS3Read"].write(value.directS3Read)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.S3FilesConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.S3FilesConfig()
+        value.directS3Read = try reader["DirectS3Read"].readIfPresent()
+        return value
+    }
+}
+
+extension LambdaClientTypes.ScalingConfig {
+
+    static func write(value: LambdaClientTypes.ScalingConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["MaximumConcurrency"].write(value.maximumConcurrency)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.ScalingConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.ScalingConfig()
+        value.maximumConcurrency = try reader["MaximumConcurrency"].readIfPresent()
+        return value
+    }
+}
+
+extension LambdaClientTypes.SelfManagedEventSource {
+
+    static func write(value: LambdaClientTypes.SelfManagedEventSource?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Endpoints"].writeMap(value.endpoints, valueWritingClosure: SmithyReadWrite.listWritingClosure(memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.SelfManagedEventSource {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.SelfManagedEventSource()
+        value.endpoints = try reader["Endpoints"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.listReadingClosure(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        return value
+    }
+}
+
+extension LambdaClientTypes.SelfManagedKafkaEventSourceConfig {
+
+    static func write(value: LambdaClientTypes.SelfManagedKafkaEventSourceConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ConsumerGroupId"].write(value.consumerGroupId)
+        try writer["SchemaRegistryConfig"].write(value.schemaRegistryConfig, with: LambdaClientTypes.KafkaSchemaRegistryConfig.write(value:to:))
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.SelfManagedKafkaEventSourceConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.SelfManagedKafkaEventSourceConfig()
+        value.consumerGroupId = try reader["ConsumerGroupId"].readIfPresent()
+        value.schemaRegistryConfig = try reader["SchemaRegistryConfig"].readIfPresent(with: LambdaClientTypes.KafkaSchemaRegistryConfig.read(from:))
+        return value
+    }
+}
+
+extension LambdaClientTypes.SnapStart {
+
+    static func write(value: LambdaClientTypes.SnapStart?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["ApplyOn"].write(value.applyOn)
+    }
+}
+
+extension LambdaClientTypes.SnapStartResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.SnapStartResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.SnapStartResponse()
+        value.applyOn = try reader["ApplyOn"].readIfPresent()
+        value.optimizationStatus = try reader["OptimizationStatus"].readIfPresent()
+        return value
+    }
+}
+
+extension LambdaClientTypes.SourceAccessConfiguration {
+
+    static func write(value: LambdaClientTypes.SourceAccessConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Type"].write(value.type)
+        try writer["URI"].write(value.uri)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.SourceAccessConfiguration {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.SourceAccessConfiguration()
+        value.type = try reader["Type"].readIfPresent()
+        value.uri = try reader["URI"].readIfPresent()
+        return value
+    }
+}
+
+extension LambdaClientTypes.StepDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.StepDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.StepDetails()
+        value.attempt = try reader["Attempt"].readIfPresent() ?? 0
+        value.nextAttemptTimestamp = try reader["NextAttemptTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.result = try reader["Result"].readIfPresent()
+        value.error = try reader["Error"].readIfPresent(with: LambdaClientTypes.ErrorObject.read(from:))
+        return value
+    }
+}
+
+extension LambdaClientTypes.StepFailedDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.StepFailedDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.StepFailedDetails()
+        value.error = try reader["Error"].readIfPresent(with: LambdaClientTypes.EventError.read(from:))
+        value.retryDetails = try reader["RetryDetails"].readIfPresent(with: LambdaClientTypes.RetryDetails.read(from:))
+        return value
+    }
+}
+
+extension LambdaClientTypes.StepOptions {
+
+    static func write(value: LambdaClientTypes.StepOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["NextAttemptDelaySeconds"].write(value.nextAttemptDelaySeconds)
+    }
+}
+
+extension LambdaClientTypes.StepStartedDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.StepStartedDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        return LambdaClientTypes.StepStartedDetails()
+    }
+}
+
+extension LambdaClientTypes.StepSucceededDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.StepSucceededDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.StepSucceededDetails()
+        value.result = try reader["Result"].readIfPresent(with: LambdaClientTypes.EventResult.read(from:))
+        value.retryDetails = try reader["RetryDetails"].readIfPresent(with: LambdaClientTypes.RetryDetails.read(from:))
+        return value
+    }
+}
+
+extension LambdaClientTypes.TagsError {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.TagsError {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.TagsError()
+        value.errorCode = try reader["ErrorCode"].readIfPresent() ?? ""
+        value.message = try reader["Message"].readIfPresent() ?? ""
+        return value
+    }
+}
+
+extension LambdaClientTypes.TargetTrackingScalingPolicy {
+
+    static func write(value: LambdaClientTypes.TargetTrackingScalingPolicy?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["PredefinedMetricType"].write(value.predefinedMetricType)
+        try writer["TargetValue"].write(value.targetValue)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.TargetTrackingScalingPolicy {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.TargetTrackingScalingPolicy()
+        value.predefinedMetricType = try reader["PredefinedMetricType"].readIfPresent() ?? .sdkUnknown("")
+        value.targetValue = try reader["TargetValue"].readIfPresent() ?? 0.0
+        return value
+    }
+}
+
+extension LambdaClientTypes.TenancyConfig {
+
+    static func write(value: LambdaClientTypes.TenancyConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["TenantIsolationMode"].write(value.tenantIsolationMode)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.TenancyConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.TenancyConfig()
+        value.tenantIsolationMode = try reader["TenantIsolationMode"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension LambdaClientTypes.TraceHeader {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.TraceHeader {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.TraceHeader()
+        value.xAmznTraceId = try reader["XAmznTraceId"].readIfPresent()
+        return value
+    }
+}
+
+extension LambdaClientTypes.TracingConfig {
+
+    static func write(value: LambdaClientTypes.TracingConfig?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Mode"].write(value.mode)
+    }
+}
+
+extension LambdaClientTypes.TracingConfigResponse {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.TracingConfigResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.TracingConfigResponse()
+        value.mode = try reader["Mode"].readIfPresent()
+        return value
     }
 }
 
@@ -13933,38 +20153,65 @@ extension LambdaClientTypes.VpcConfig {
     }
 }
 
-extension LambdaClientTypes.Environment {
+extension LambdaClientTypes.VpcConfigResponse {
 
-    static func write(value: LambdaClientTypes.Environment?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Variables"].writeMap(value.variables, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.VpcConfigResponse {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.VpcConfigResponse()
+        value.subnetIds = try reader["SubnetIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.securityGroupIds = try reader["SecurityGroupIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.vpcId = try reader["VpcId"].readIfPresent()
+        value.ipv6AllowedForDualStack = try reader["Ipv6AllowedForDualStack"].readIfPresent()
+        return value
     }
 }
 
-extension LambdaClientTypes.TracingConfig {
+extension LambdaClientTypes.WaitCancelledDetails {
 
-    static func write(value: LambdaClientTypes.TracingConfig?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Mode"].write(value.mode)
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.WaitCancelledDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.WaitCancelledDetails()
+        value.error = try reader["Error"].readIfPresent(with: LambdaClientTypes.EventError.read(from:))
+        return value
     }
 }
 
-extension LambdaClientTypes.SnapStart {
+extension LambdaClientTypes.WaitDetails {
 
-    static func write(value: LambdaClientTypes.SnapStart?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["ApplyOn"].write(value.applyOn)
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.WaitDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.WaitDetails()
+        value.scheduledEndTimestamp = try reader["ScheduledEndTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
     }
 }
 
-extension LambdaClientTypes.LayerVersionContentInput {
+extension LambdaClientTypes.WaitOptions {
 
-    static func write(value: LambdaClientTypes.LayerVersionContentInput?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: LambdaClientTypes.WaitOptions?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["S3Bucket"].write(value.s3Bucket)
-        try writer["S3Key"].write(value.s3Key)
-        try writer["S3ObjectVersion"].write(value.s3ObjectVersion)
-        try writer["ZipFile"].write(value.zipFile)
+        try writer["WaitSeconds"].write(value.waitSeconds)
+    }
+}
+
+extension LambdaClientTypes.WaitStartedDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.WaitStartedDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.WaitStartedDetails()
+        value.duration = try reader["Duration"].readIfPresent() ?? 0
+        value.scheduledEndTimestamp = try reader["ScheduledEndTimestamp"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        return value
+    }
+}
+
+extension LambdaClientTypes.WaitSucceededDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> LambdaClientTypes.WaitSucceededDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = LambdaClientTypes.WaitSucceededDetails()
+        value.duration = try reader["Duration"].readIfPresent()
+        return value
     }
 }
 

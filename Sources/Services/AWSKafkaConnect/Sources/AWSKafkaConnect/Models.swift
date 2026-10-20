@@ -23,9 +23,226 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
+
+extension KafkaConnectClientTypes {
+
+    public enum ConnectorOperationStepState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case cancelled
+        case completed
+        case failed
+        case inProgress
+        case pending
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ConnectorOperationStepState] {
+            return [
+                .cancelled,
+                .completed,
+                .failed,
+                .inProgress,
+                .pending
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .cancelled: return "CANCELLED"
+            case .completed: return "COMPLETED"
+            case .failed: return "FAILED"
+            case .inProgress: return "IN_PROGRESS"
+            case .pending: return "PENDING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension KafkaConnectClientTypes {
+
+    public enum ConnectorOperationStepType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case finalizeUpdate
+        case initializeUpdate
+        case updateConnectorConfiguration
+        case updateWorkerSetting
+        case validateUpdate
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ConnectorOperationStepType] {
+            return [
+                .finalizeUpdate,
+                .initializeUpdate,
+                .updateConnectorConfiguration,
+                .updateWorkerSetting,
+                .validateUpdate
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .finalizeUpdate: return "FINALIZE_UPDATE"
+            case .initializeUpdate: return "INITIALIZE_UPDATE"
+            case .updateConnectorConfiguration: return "UPDATE_CONNECTOR_CONFIGURATION"
+            case .updateWorkerSetting: return "UPDATE_WORKER_SETTING"
+            case .validateUpdate: return "VALIDATE_UPDATE"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension KafkaConnectClientTypes {
+
+    /// Details of a step that is involved in a connector's operation.
+    public struct ConnectorOperationStep: Swift.Sendable {
+        /// The step state of the operation.
+        public var stepState: KafkaConnectClientTypes.ConnectorOperationStepState?
+        /// The step type of the operation.
+        public var stepType: KafkaConnectClientTypes.ConnectorOperationStepType?
+
+        public init(
+            stepState: KafkaConnectClientTypes.ConnectorOperationStepState? = nil,
+            stepType: KafkaConnectClientTypes.ConnectorOperationStepType? = nil
+        ) {
+            self.stepState = stepState
+            self.stepType = stepType
+        }
+    }
+}
+
+extension KafkaConnectClientTypes {
+
+    public enum ConnectorOperationState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case pending
+        case restartComplete
+        case restartFailed
+        case restartInProgress
+        case rollbackComplete
+        case rollbackFailed
+        case rollbackInProgress
+        case updateComplete
+        case updateFailed
+        case updateInProgress
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ConnectorOperationState] {
+            return [
+                .pending,
+                .restartComplete,
+                .restartFailed,
+                .restartInProgress,
+                .rollbackComplete,
+                .rollbackFailed,
+                .rollbackInProgress,
+                .updateComplete,
+                .updateFailed,
+                .updateInProgress
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .pending: return "PENDING"
+            case .restartComplete: return "RESTART_COMPLETE"
+            case .restartFailed: return "RESTART_FAILED"
+            case .restartInProgress: return "RESTART_IN_PROGRESS"
+            case .rollbackComplete: return "ROLLBACK_COMPLETE"
+            case .rollbackFailed: return "ROLLBACK_FAILED"
+            case .rollbackInProgress: return "ROLLBACK_IN_PROGRESS"
+            case .updateComplete: return "UPDATE_COMPLETE"
+            case .updateFailed: return "UPDATE_FAILED"
+            case .updateInProgress: return "UPDATE_IN_PROGRESS"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension KafkaConnectClientTypes {
+
+    public enum ConnectorOperationType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case isolateConnector
+        case restartConnector
+        case restoreConnector
+        case updateConnectorConfiguration
+        case updateWorkerSetting
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [ConnectorOperationType] {
+            return [
+                .isolateConnector,
+                .restartConnector,
+                .restoreConnector,
+                .updateConnectorConfiguration,
+                .updateWorkerSetting
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .isolateConnector: return "ISOLATE_CONNECTOR"
+            case .restartConnector: return "RESTART_CONNECTOR"
+            case .restoreConnector: return "RESTORE_CONNECTOR"
+            case .updateConnectorConfiguration: return "UPDATE_CONNECTOR_CONFIGURATION"
+            case .updateWorkerSetting: return "UPDATE_WORKER_SETTING"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension KafkaConnectClientTypes {
+
+    /// Summary of a connector operation.
+    public struct ConnectorOperationSummary: Swift.Sendable {
+        /// The Amazon Resource Name (ARN) of the connector operation.
+        public var connectorOperationArn: Swift.String?
+        /// The state of the connector operation.
+        public var connectorOperationState: KafkaConnectClientTypes.ConnectorOperationState?
+        /// The type of connector operation performed.
+        public var connectorOperationType: KafkaConnectClientTypes.ConnectorOperationType?
+        /// The time when operation was created.
+        public var creationTime: Foundation.Date?
+        /// The time when operation ended.
+        public var endTime: Foundation.Date?
+
+        public init(
+            connectorOperationArn: Swift.String? = nil,
+            connectorOperationState: KafkaConnectClientTypes.ConnectorOperationState? = nil,
+            connectorOperationType: KafkaConnectClientTypes.ConnectorOperationType? = nil,
+            creationTime: Foundation.Date? = nil,
+            endTime: Foundation.Date? = nil
+        ) {
+            self.connectorOperationArn = connectorOperationArn
+            self.connectorOperationState = connectorOperationState
+            self.connectorOperationType = connectorOperationType
+            self.creationTime = creationTime
+            self.endTime = endTime
+        }
+    }
+}
 
 extension KafkaConnectClientTypes {
 
@@ -36,8 +253,7 @@ extension KafkaConnectClientTypes {
 
         public init(
             cpuUtilizationPercentage: Swift.Int = 0
-        )
-        {
+        ) {
             self.cpuUtilizationPercentage = cpuUtilizationPercentage
         }
     }
@@ -52,8 +268,7 @@ extension KafkaConnectClientTypes {
 
         public init(
             cpuUtilizationPercentage: Swift.Int = 0
-        )
-        {
+        ) {
             self.cpuUtilizationPercentage = cpuUtilizationPercentage
         }
     }
@@ -63,25 +278,28 @@ extension KafkaConnectClientTypes {
 
     /// Information about the auto scaling parameters for the connector.
     public struct AutoScalingDescription: Swift.Sendable {
+        /// The maximum number of tasks allocated to the connector during autoscaling operations. Must be at least equal to maxWorkerCount.
+        public var maxAutoscalingTaskCount: Swift.Int
         /// The maximum number of workers allocated to the connector.
         public var maxWorkerCount: Swift.Int
         /// The number of microcontroller units (MCUs) allocated to each connector worker. The valid values are 1,2,4,8.
         public var mcuCount: Swift.Int
         /// The minimum number of workers allocated to the connector.
         public var minWorkerCount: Swift.Int
-        /// The sacle-in policy for the connector.
+        /// The scale-in policy for the connector.
         public var scaleInPolicy: KafkaConnectClientTypes.ScaleInPolicyDescription?
-        /// The sacle-out policy for the connector.>
+        /// The scale-out policy for the connector.
         public var scaleOutPolicy: KafkaConnectClientTypes.ScaleOutPolicyDescription?
 
         public init(
+            maxAutoscalingTaskCount: Swift.Int = 0,
             maxWorkerCount: Swift.Int = 0,
             mcuCount: Swift.Int = 0,
             minWorkerCount: Swift.Int = 0,
             scaleInPolicy: KafkaConnectClientTypes.ScaleInPolicyDescription? = nil,
             scaleOutPolicy: KafkaConnectClientTypes.ScaleOutPolicyDescription? = nil
-        )
-        {
+        ) {
+            self.maxAutoscalingTaskCount = maxAutoscalingTaskCount
             self.maxWorkerCount = maxWorkerCount
             self.mcuCount = mcuCount
             self.minWorkerCount = minWorkerCount
@@ -103,8 +321,7 @@ extension KafkaConnectClientTypes {
         public init(
             mcuCount: Swift.Int = 0,
             workerCount: Swift.Int = 0
-        )
-        {
+        ) {
             self.mcuCount = mcuCount
             self.workerCount = workerCount
         }
@@ -123,8 +340,7 @@ extension KafkaConnectClientTypes {
         public init(
             autoScaling: KafkaConnectClientTypes.AutoScalingDescription? = nil,
             provisionedCapacity: KafkaConnectClientTypes.ProvisionedCapacityDescription? = nil
-        )
-        {
+        ) {
             self.autoScaling = autoScaling
             self.provisionedCapacity = provisionedCapacity
         }
@@ -137,6 +353,7 @@ extension KafkaConnectClientTypes {
         case creating
         case deleting
         case failed
+        case restarting
         case running
         case updating
         case sdkUnknown(Swift.String)
@@ -146,6 +363,7 @@ extension KafkaConnectClientTypes {
                 .creating,
                 .deleting,
                 .failed,
+                .restarting,
                 .running,
                 .updating
             ]
@@ -161,6 +379,7 @@ extension KafkaConnectClientTypes {
             case .creating: return "CREATING"
             case .deleting: return "DELETING"
             case .failed: return "FAILED"
+            case .restarting: return "RESTARTING"
             case .running: return "RUNNING"
             case .updating: return "UPDATING"
             case let .sdkUnknown(s): return s
@@ -181,8 +400,7 @@ extension KafkaConnectClientTypes {
         public init(
             securityGroups: [Swift.String]? = nil,
             subnets: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.securityGroups = securityGroups
             self.subnets = subnets
         }
@@ -201,8 +419,7 @@ extension KafkaConnectClientTypes {
         public init(
             bootstrapServers: Swift.String? = nil,
             vpc: KafkaConnectClientTypes.VpcDescription? = nil
-        )
-        {
+        ) {
             self.bootstrapServers = bootstrapServers
             self.vpc = vpc
         }
@@ -218,8 +435,7 @@ extension KafkaConnectClientTypes {
 
         public init(
             apacheKafkaCluster: KafkaConnectClientTypes.ApacheKafkaClusterDescription? = nil
-        )
-        {
+        ) {
             self.apacheKafkaCluster = apacheKafkaCluster
         }
     }
@@ -263,8 +479,7 @@ extension KafkaConnectClientTypes {
 
         public init(
             authenticationType: KafkaConnectClientTypes.KafkaClusterClientAuthenticationType? = nil
-        )
-        {
+        ) {
             self.authenticationType = authenticationType
         }
     }
@@ -308,8 +523,7 @@ extension KafkaConnectClientTypes {
 
         public init(
             encryptionType: KafkaConnectClientTypes.KafkaClusterEncryptionInTransitType? = nil
-        )
-        {
+        ) {
             self.encryptionType = encryptionType
         }
     }
@@ -327,8 +541,7 @@ extension KafkaConnectClientTypes {
         public init(
             enabled: Swift.Bool = false,
             logGroup: Swift.String? = nil
-        )
-        {
+        ) {
             self.enabled = enabled
             self.logGroup = logGroup
         }
@@ -347,8 +560,7 @@ extension KafkaConnectClientTypes {
         public init(
             deliveryStream: Swift.String? = nil,
             enabled: Swift.Bool = false
-        )
-        {
+        ) {
             self.deliveryStream = deliveryStream
             self.enabled = enabled
         }
@@ -370,8 +582,7 @@ extension KafkaConnectClientTypes {
             bucket: Swift.String? = nil,
             enabled: Swift.Bool = false,
             `prefix`: Swift.String? = nil
-        )
-        {
+        ) {
             self.bucket = bucket
             self.enabled = enabled
             self.`prefix` = `prefix`
@@ -394,8 +605,7 @@ extension KafkaConnectClientTypes {
             cloudWatchLogs: KafkaConnectClientTypes.CloudWatchLogsLogDeliveryDescription? = nil,
             firehose: KafkaConnectClientTypes.FirehoseLogDeliveryDescription? = nil,
             s3: KafkaConnectClientTypes.S3LogDeliveryDescription? = nil
-        )
-        {
+        ) {
             self.cloudWatchLogs = cloudWatchLogs
             self.firehose = firehose
             self.s3 = s3
@@ -412,9 +622,38 @@ extension KafkaConnectClientTypes {
 
         public init(
             workerLogDelivery: KafkaConnectClientTypes.WorkerLogDeliveryDescription? = nil
-        )
-        {
+        ) {
             self.workerLogDelivery = workerLogDelivery
+        }
+    }
+}
+
+extension KafkaConnectClientTypes {
+
+    /// The network type of a connector.
+    public enum NetworkType: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case dual
+        case ipv4
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [NetworkType] {
+            return [
+                .dual,
+                .ipv4
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .dual: return "DUAL"
+            case .ipv4: return "IPV4"
+            case let .sdkUnknown(s): return s
+            }
         }
     }
 }
@@ -431,8 +670,7 @@ extension KafkaConnectClientTypes {
         public init(
             customPluginArn: Swift.String? = nil,
             revision: Swift.Int = 0
-        )
-        {
+        ) {
             self.customPluginArn = customPluginArn
             self.revision = revision
         }
@@ -448,8 +686,7 @@ extension KafkaConnectClientTypes {
 
         public init(
             customPlugin: KafkaConnectClientTypes.CustomPluginDescription? = nil
-        )
-        {
+        ) {
             self.customPlugin = customPlugin
         }
     }
@@ -467,8 +704,7 @@ extension KafkaConnectClientTypes {
         public init(
             revision: Swift.Int = 0,
             workerConfigurationArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.revision = revision
             self.workerConfigurationArn = workerConfigurationArn
         }
@@ -503,6 +739,8 @@ extension KafkaConnectClientTypes {
         public var kafkaConnectVersion: Swift.String?
         /// The settings for delivering connector logs to Amazon CloudWatch Logs.
         public var logDelivery: KafkaConnectClientTypes.LogDeliveryDescription?
+        /// The network type of the connector. It gives connectors connectivity to either IPv4 (IPV4) or IPv4 and IPv6 (DUAL) destinations. Defaults to IPV4.
+        public var networkType: KafkaConnectClientTypes.NetworkType?
         /// Specifies which plugins were used for this connector.
         public var plugins: [KafkaConnectClientTypes.PluginDescription]?
         /// The Amazon Resource Name (ARN) of the IAM role used by the connector to access Amazon Web Services resources.
@@ -523,11 +761,11 @@ extension KafkaConnectClientTypes {
             kafkaClusterEncryptionInTransit: KafkaConnectClientTypes.KafkaClusterEncryptionInTransitDescription? = nil,
             kafkaConnectVersion: Swift.String? = nil,
             logDelivery: KafkaConnectClientTypes.LogDeliveryDescription? = nil,
+            networkType: KafkaConnectClientTypes.NetworkType? = nil,
             plugins: [KafkaConnectClientTypes.PluginDescription]? = nil,
             serviceExecutionRoleArn: Swift.String? = nil,
             workerConfiguration: KafkaConnectClientTypes.WorkerConfigurationDescription? = nil
-        )
-        {
+        ) {
             self.capacity = capacity
             self.connectorArn = connectorArn
             self.connectorDescription = connectorDescription
@@ -540,6 +778,7 @@ extension KafkaConnectClientTypes {
             self.kafkaClusterEncryptionInTransit = kafkaClusterEncryptionInTransit
             self.kafkaConnectVersion = kafkaConnectVersion
             self.logDelivery = logDelivery
+            self.networkType = networkType
             self.plugins = plugins
             self.serviceExecutionRoleArn = serviceExecutionRoleArn
             self.workerConfiguration = workerConfiguration
@@ -629,8 +868,7 @@ extension KafkaConnectClientTypes {
         public init(
             fileMd5: Swift.String? = nil,
             fileSize: Swift.Int = 0
-        )
-        {
+        ) {
             self.fileMd5 = fileMd5
             self.fileSize = fileSize
         }
@@ -652,8 +890,7 @@ extension KafkaConnectClientTypes {
             bucketArn: Swift.String? = nil,
             fileKey: Swift.String? = nil,
             objectVersion: Swift.String? = nil
-        )
-        {
+        ) {
             self.bucketArn = bucketArn
             self.fileKey = fileKey
             self.objectVersion = objectVersion
@@ -670,8 +907,7 @@ extension KafkaConnectClientTypes {
 
         public init(
             s3Location: KafkaConnectClientTypes.S3LocationDescription? = nil
-        )
-        {
+        ) {
             self.s3Location = s3Location
         }
     }
@@ -701,8 +937,7 @@ extension KafkaConnectClientTypes {
             fileDescription: KafkaConnectClientTypes.CustomPluginFileDescription? = nil,
             location: KafkaConnectClientTypes.CustomPluginLocationDescription? = nil,
             revision: Swift.Int = 0
-        )
-        {
+        ) {
             self.contentType = contentType
             self.creationTime = creationTime
             self.description = description
@@ -737,8 +972,7 @@ extension KafkaConnectClientTypes {
             description: Swift.String? = nil,
             latestRevision: KafkaConnectClientTypes.CustomPluginRevisionSummary? = nil,
             name: Swift.String? = nil
-        )
-        {
+        ) {
             self.creationTime = creationTime
             self.customPluginArn = customPluginArn
             self.customPluginState = customPluginState
@@ -763,8 +997,7 @@ extension KafkaConnectClientTypes {
         public init(
             customPluginArn: Swift.String? = nil,
             revision: Swift.Int = 0
-        )
-        {
+        ) {
             self.customPluginArn = customPluginArn
             self.revision = revision
         }
@@ -781,8 +1014,7 @@ extension KafkaConnectClientTypes {
 
         public init(
             customPlugin: KafkaConnectClientTypes.CustomPlugin? = nil
-        )
-        {
+        ) {
             self.customPlugin = customPlugin
         }
     }
@@ -803,8 +1035,7 @@ extension KafkaConnectClientTypes {
             creationTime: Foundation.Date? = nil,
             description: Swift.String? = nil,
             revision: Swift.Int = 0
-        )
-        {
+        ) {
             self.creationTime = creationTime
             self.description = description
             self.revision = revision
@@ -865,8 +1096,7 @@ extension KafkaConnectClientTypes {
             name: Swift.String? = nil,
             workerConfigurationArn: Swift.String? = nil,
             workerConfigurationState: KafkaConnectClientTypes.WorkerConfigurationState? = nil
-        )
-        {
+        ) {
             self.creationTime = creationTime
             self.description = description
             self.latestRevision = latestRevision
@@ -890,8 +1120,7 @@ extension KafkaConnectClientTypes {
         public init(
             securityGroups: [Swift.String]? = nil,
             subnets: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.securityGroups = securityGroups
             self.subnets = subnets
         }
@@ -912,8 +1141,7 @@ extension KafkaConnectClientTypes {
         public init(
             bootstrapServers: Swift.String? = nil,
             vpc: KafkaConnectClientTypes.Vpc? = nil
-        )
-        {
+        ) {
             self.bootstrapServers = bootstrapServers
             self.vpc = vpc
         }
@@ -930,8 +1158,7 @@ extension KafkaConnectClientTypes {
 
         public init(
             cpuUtilizationPercentage: Swift.Int = 0
-        )
-        {
+        ) {
             self.cpuUtilizationPercentage = cpuUtilizationPercentage
         }
     }
@@ -947,8 +1174,7 @@ extension KafkaConnectClientTypes {
 
         public init(
             cpuUtilizationPercentage: Swift.Int = 0
-        )
-        {
+        ) {
             self.cpuUtilizationPercentage = cpuUtilizationPercentage
         }
     }
@@ -958,6 +1184,8 @@ extension KafkaConnectClientTypes {
 
     /// Specifies how the connector scales.
     public struct AutoScaling: Swift.Sendable {
+        /// The maximum number of tasks allocated to the connector during autoscaling operations. Must be at least equal to maxWorkerCount.
+        public var maxAutoscalingTaskCount: Swift.Int
         /// The maximum number of workers allocated to the connector.
         /// This member is required.
         public var maxWorkerCount: Swift.Int
@@ -967,19 +1195,20 @@ extension KafkaConnectClientTypes {
         /// The minimum number of workers allocated to the connector.
         /// This member is required.
         public var minWorkerCount: Swift.Int
-        /// The sacle-in policy for the connector.
+        /// The scale-in policy for the connector.
         public var scaleInPolicy: KafkaConnectClientTypes.ScaleInPolicy?
-        /// The sacle-out policy for the connector.
+        /// The scale-out policy for the connector.
         public var scaleOutPolicy: KafkaConnectClientTypes.ScaleOutPolicy?
 
         public init(
+            maxAutoscalingTaskCount: Swift.Int = 0,
             maxWorkerCount: Swift.Int = 0,
             mcuCount: Swift.Int = 0,
             minWorkerCount: Swift.Int = 0,
             scaleInPolicy: KafkaConnectClientTypes.ScaleInPolicy? = nil,
             scaleOutPolicy: KafkaConnectClientTypes.ScaleOutPolicy? = nil
-        )
-        {
+        ) {
+            self.maxAutoscalingTaskCount = maxAutoscalingTaskCount
             self.maxWorkerCount = maxWorkerCount
             self.mcuCount = mcuCount
             self.minWorkerCount = minWorkerCount
@@ -999,8 +1228,7 @@ extension KafkaConnectClientTypes {
 
         public init(
             cpuUtilizationPercentage: Swift.Int = 0
-        )
-        {
+        ) {
             self.cpuUtilizationPercentage = cpuUtilizationPercentage
         }
     }
@@ -1016,8 +1244,7 @@ extension KafkaConnectClientTypes {
 
         public init(
             cpuUtilizationPercentage: Swift.Int = 0
-        )
-        {
+        ) {
             self.cpuUtilizationPercentage = cpuUtilizationPercentage
         }
     }
@@ -1027,6 +1254,8 @@ extension KafkaConnectClientTypes {
 
     /// The updates to the auto scaling parameters for the connector.
     public struct AutoScalingUpdate: Swift.Sendable {
+        /// The maximum number of tasks allocated to the connector during autoscaling operations. Must be at least equal to maxWorkerCount.
+        public var maxAutoscalingTaskCount: Swift.Int
         /// The target maximum number of workers allocated to the connector.
         /// This member is required.
         public var maxWorkerCount: Swift.Int
@@ -1036,21 +1265,22 @@ extension KafkaConnectClientTypes {
         /// The target minimum number of workers allocated to the connector.
         /// This member is required.
         public var minWorkerCount: Swift.Int
-        /// The target sacle-in policy for the connector.
+        /// The target scale-in policy for the connector.
         /// This member is required.
         public var scaleInPolicy: KafkaConnectClientTypes.ScaleInPolicyUpdate?
-        /// The target sacle-out policy for the connector.
+        /// The target scale-out policy for the connector.
         /// This member is required.
         public var scaleOutPolicy: KafkaConnectClientTypes.ScaleOutPolicyUpdate?
 
         public init(
+            maxAutoscalingTaskCount: Swift.Int = 0,
             maxWorkerCount: Swift.Int = 0,
             mcuCount: Swift.Int = 0,
             minWorkerCount: Swift.Int = 0,
             scaleInPolicy: KafkaConnectClientTypes.ScaleInPolicyUpdate? = nil,
             scaleOutPolicy: KafkaConnectClientTypes.ScaleOutPolicyUpdate? = nil
-        )
-        {
+        ) {
+            self.maxAutoscalingTaskCount = maxAutoscalingTaskCount
             self.maxWorkerCount = maxWorkerCount
             self.mcuCount = mcuCount
             self.minWorkerCount = minWorkerCount
@@ -1061,9 +1291,9 @@ extension KafkaConnectClientTypes {
 }
 
 /// HTTP Status Code 400: Bad request due to incorrect input. Correct your request and then retry it.
-public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1072,14 +1302,13 @@ public struct BadRequestException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -1098,8 +1327,7 @@ extension KafkaConnectClientTypes {
         public init(
             mcuCount: Swift.Int = 0,
             workerCount: Swift.Int = 0
-        )
-        {
+        ) {
             self.mcuCount = mcuCount
             self.workerCount = workerCount
         }
@@ -1118,8 +1346,7 @@ extension KafkaConnectClientTypes {
         public init(
             autoScaling: KafkaConnectClientTypes.AutoScaling? = nil,
             provisionedCapacity: KafkaConnectClientTypes.ProvisionedCapacity? = nil
-        )
-        {
+        ) {
             self.autoScaling = autoScaling
             self.provisionedCapacity = provisionedCapacity
         }
@@ -1140,8 +1367,7 @@ extension KafkaConnectClientTypes {
         public init(
             mcuCount: Swift.Int = 0,
             workerCount: Swift.Int = 0
-        )
-        {
+        ) {
             self.mcuCount = mcuCount
             self.workerCount = workerCount
         }
@@ -1160,8 +1386,7 @@ extension KafkaConnectClientTypes {
         public init(
             autoScaling: KafkaConnectClientTypes.AutoScalingUpdate? = nil,
             provisionedCapacity: KafkaConnectClientTypes.ProvisionedCapacityUpdate? = nil
-        )
-        {
+        ) {
             self.autoScaling = autoScaling
             self.provisionedCapacity = provisionedCapacity
         }
@@ -1181,8 +1406,7 @@ extension KafkaConnectClientTypes {
         public init(
             enabled: Swift.Bool = false,
             logGroup: Swift.String? = nil
-        )
-        {
+        ) {
             self.enabled = enabled
             self.logGroup = logGroup
         }
@@ -1190,9 +1414,9 @@ extension KafkaConnectClientTypes {
 }
 
 /// HTTP Status Code 409: Conflict. A resource with this name already exists. Retry your request with another name.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1201,22 +1425,21 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// HTTP Status Code 403: Access forbidden. Correct your credentials and then retry your request.
-public struct ForbiddenException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ForbiddenException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1225,22 +1448,21 @@ public struct ForbiddenException: ClientRuntime.ModeledError, AWSClientRuntime.A
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// HTTP Status Code 500: Unexpected internal server error. Retrying your request might resolve the issue.
-public struct InternalServerErrorException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalServerErrorException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1249,22 +1471,21 @@ public struct InternalServerErrorException: ClientRuntime.ModeledError, AWSClien
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// HTTP Status Code 404: Resource not found due to incorrect input. Correct your request and then retry it.
-public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1273,22 +1494,21 @@ public struct NotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// HTTP Status Code 503: Service Unavailable. Retrying your request in some time might resolve the issue.
-public struct ServiceUnavailableException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ServiceUnavailableException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1297,22 +1517,21 @@ public struct ServiceUnavailableException: ClientRuntime.ModeledError, AWSClient
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// HTTP Status Code 429: Limit exceeded. Resource limit reached.
-public struct TooManyRequestsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct TooManyRequestsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1321,22 +1540,21 @@ public struct TooManyRequestsException: ClientRuntime.ModeledError, AWSClientRun
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// HTTP Status Code 401: Unauthorized request. The provided credentials couldn't be validated.
-public struct UnauthorizedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct UnauthorizedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         public internal(set) var message: Swift.String? = nil
     }
 
@@ -1345,14 +1563,13 @@ public struct UnauthorizedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -1367,8 +1584,7 @@ extension KafkaConnectClientTypes {
 
         public init(
             apacheKafkaCluster: KafkaConnectClientTypes.ApacheKafkaCluster? = nil
-        )
-        {
+        ) {
             self.apacheKafkaCluster = apacheKafkaCluster
         }
     }
@@ -1384,8 +1600,7 @@ extension KafkaConnectClientTypes {
 
         public init(
             authenticationType: KafkaConnectClientTypes.KafkaClusterClientAuthenticationType? = nil
-        )
-        {
+        ) {
             self.authenticationType = authenticationType
         }
     }
@@ -1401,8 +1616,7 @@ extension KafkaConnectClientTypes {
 
         public init(
             encryptionType: KafkaConnectClientTypes.KafkaClusterEncryptionInTransitType? = nil
-        )
-        {
+        ) {
             self.encryptionType = encryptionType
         }
     }
@@ -1421,8 +1635,7 @@ extension KafkaConnectClientTypes {
         public init(
             deliveryStream: Swift.String? = nil,
             enabled: Swift.Bool = false
-        )
-        {
+        ) {
             self.deliveryStream = deliveryStream
             self.enabled = enabled
         }
@@ -1445,8 +1658,7 @@ extension KafkaConnectClientTypes {
             bucket: Swift.String? = nil,
             enabled: Swift.Bool = false,
             `prefix`: Swift.String? = nil
-        )
-        {
+        ) {
             self.bucket = bucket
             self.enabled = enabled
             self.`prefix` = `prefix`
@@ -1469,8 +1681,7 @@ extension KafkaConnectClientTypes {
             cloudWatchLogs: KafkaConnectClientTypes.CloudWatchLogsLogDelivery? = nil,
             firehose: KafkaConnectClientTypes.FirehoseLogDelivery? = nil,
             s3: KafkaConnectClientTypes.S3LogDelivery? = nil
-        )
-        {
+        ) {
             self.cloudWatchLogs = cloudWatchLogs
             self.firehose = firehose
             self.s3 = s3
@@ -1488,8 +1699,7 @@ extension KafkaConnectClientTypes {
 
         public init(
             workerLogDelivery: KafkaConnectClientTypes.WorkerLogDelivery? = nil
-        )
-        {
+        ) {
             self.workerLogDelivery = workerLogDelivery
         }
     }
@@ -1509,8 +1719,7 @@ extension KafkaConnectClientTypes {
         public init(
             revision: Swift.Int = 0,
             workerConfigurationArn: Swift.String? = nil
-        )
-        {
+        ) {
             self.revision = revision
             self.workerConfigurationArn = workerConfigurationArn
         }
@@ -1543,6 +1752,8 @@ public struct CreateConnectorInput: Swift.Sendable {
     public var kafkaConnectVersion: Swift.String?
     /// Details about log delivery.
     public var logDelivery: KafkaConnectClientTypes.LogDelivery?
+    /// The network type of the connector. It gives connectors connectivity to either IPv4 (IPV4) or IPv4 and IPv6 (DUAL) destinations. Defaults to IPV4.
+    public var networkType: KafkaConnectClientTypes.NetworkType?
     /// Amazon MSK Connect does not currently support specifying multiple plugins as a list. To use more than one plugin for your connector, you can create a single custom plugin using a ZIP file that bundles multiple plugins together. Specifies which plugin to use for the connector. You must specify a single-element list containing one customPlugin object.
     /// This member is required.
     public var plugins: [KafkaConnectClientTypes.Plugin]?
@@ -1564,12 +1775,12 @@ public struct CreateConnectorInput: Swift.Sendable {
         kafkaClusterEncryptionInTransit: KafkaConnectClientTypes.KafkaClusterEncryptionInTransit? = nil,
         kafkaConnectVersion: Swift.String? = nil,
         logDelivery: KafkaConnectClientTypes.LogDelivery? = nil,
+        networkType: KafkaConnectClientTypes.NetworkType? = nil,
         plugins: [KafkaConnectClientTypes.Plugin]? = nil,
         serviceExecutionRoleArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil,
         workerConfiguration: KafkaConnectClientTypes.WorkerConfiguration? = nil
-    )
-    {
+    ) {
         self.capacity = capacity
         self.connectorConfiguration = connectorConfiguration
         self.connectorDescription = connectorDescription
@@ -1579,6 +1790,7 @@ public struct CreateConnectorInput: Swift.Sendable {
         self.kafkaClusterEncryptionInTransit = kafkaClusterEncryptionInTransit
         self.kafkaConnectVersion = kafkaConnectVersion
         self.logDelivery = logDelivery
+        self.networkType = networkType
         self.plugins = plugins
         self.serviceExecutionRoleArn = serviceExecutionRoleArn
         self.tags = tags
@@ -1588,7 +1800,7 @@ public struct CreateConnectorInput: Swift.Sendable {
 
 extension CreateConnectorInput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "CreateConnectorInput(capacity: \(Swift.String(describing: capacity)), connectorDescription: \(Swift.String(describing: connectorDescription)), connectorName: \(Swift.String(describing: connectorName)), kafkaCluster: \(Swift.String(describing: kafkaCluster)), kafkaClusterClientAuthentication: \(Swift.String(describing: kafkaClusterClientAuthentication)), kafkaClusterEncryptionInTransit: \(Swift.String(describing: kafkaClusterEncryptionInTransit)), kafkaConnectVersion: \(Swift.String(describing: kafkaConnectVersion)), logDelivery: \(Swift.String(describing: logDelivery)), plugins: \(Swift.String(describing: plugins)), serviceExecutionRoleArn: \(Swift.String(describing: serviceExecutionRoleArn)), tags: \(Swift.String(describing: tags)), workerConfiguration: \(Swift.String(describing: workerConfiguration)), connectorConfiguration: \"CONTENT_REDACTED\")"}
+        "CreateConnectorInput(capacity: \(Swift.String(describing: capacity)), connectorDescription: \(Swift.String(describing: connectorDescription)), connectorName: \(Swift.String(describing: connectorName)), kafkaCluster: \(Swift.String(describing: kafkaCluster)), kafkaClusterClientAuthentication: \(Swift.String(describing: kafkaClusterClientAuthentication)), kafkaClusterEncryptionInTransit: \(Swift.String(describing: kafkaClusterEncryptionInTransit)), kafkaConnectVersion: \(Swift.String(describing: kafkaConnectVersion)), logDelivery: \(Swift.String(describing: logDelivery)), networkType: \(Swift.String(describing: networkType)), plugins: \(Swift.String(describing: plugins)), serviceExecutionRoleArn: \(Swift.String(describing: serviceExecutionRoleArn)), tags: \(Swift.String(describing: tags)), workerConfiguration: \(Swift.String(describing: workerConfiguration)), connectorConfiguration: \"CONTENT_REDACTED\")"}
 }
 
 public struct CreateConnectorOutput: Swift.Sendable {
@@ -1603,8 +1815,7 @@ public struct CreateConnectorOutput: Swift.Sendable {
         connectorArn: Swift.String? = nil,
         connectorName: Swift.String? = nil,
         connectorState: KafkaConnectClientTypes.ConnectorState? = nil
-    )
-    {
+    ) {
         self.connectorArn = connectorArn
         self.connectorName = connectorName
         self.connectorState = connectorState
@@ -1628,8 +1839,7 @@ extension KafkaConnectClientTypes {
             bucketArn: Swift.String? = nil,
             fileKey: Swift.String? = nil,
             objectVersion: Swift.String? = nil
-        )
-        {
+        ) {
             self.bucketArn = bucketArn
             self.fileKey = fileKey
             self.objectVersion = objectVersion
@@ -1647,8 +1857,7 @@ extension KafkaConnectClientTypes {
 
         public init(
             s3Location: KafkaConnectClientTypes.S3Location? = nil
-        )
-        {
+        ) {
             self.s3Location = s3Location
         }
     }
@@ -1675,8 +1884,7 @@ public struct CreateCustomPluginInput: Swift.Sendable {
         location: KafkaConnectClientTypes.CustomPluginLocation? = nil,
         name: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.contentType = contentType
         self.description = description
         self.location = location
@@ -1700,8 +1908,7 @@ public struct CreateCustomPluginOutput: Swift.Sendable {
         customPluginState: KafkaConnectClientTypes.CustomPluginState? = nil,
         name: Swift.String? = nil,
         revision: Swift.Int = 0
-    )
-    {
+    ) {
         self.customPluginArn = customPluginArn
         self.customPluginState = customPluginState
         self.name = name
@@ -1726,8 +1933,7 @@ public struct CreateWorkerConfigurationInput: Swift.Sendable {
         name: Swift.String? = nil,
         propertiesFileContent: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.description = description
         self.name = name
         self.propertiesFileContent = propertiesFileContent
@@ -1758,8 +1964,7 @@ public struct CreateWorkerConfigurationOutput: Swift.Sendable {
         name: Swift.String? = nil,
         workerConfigurationArn: Swift.String? = nil,
         workerConfigurationState: KafkaConnectClientTypes.WorkerConfigurationState? = nil
-    )
-    {
+    ) {
         self.creationTime = creationTime
         self.latestRevision = latestRevision
         self.name = name
@@ -1778,8 +1983,7 @@ public struct DeleteConnectorInput: Swift.Sendable {
     public init(
         connectorArn: Swift.String? = nil,
         currentVersion: Swift.String? = nil
-    )
-    {
+    ) {
         self.connectorArn = connectorArn
         self.currentVersion = currentVersion
     }
@@ -1794,8 +1998,7 @@ public struct DeleteConnectorOutput: Swift.Sendable {
     public init(
         connectorArn: Swift.String? = nil,
         connectorState: KafkaConnectClientTypes.ConnectorState? = nil
-    )
-    {
+    ) {
         self.connectorArn = connectorArn
         self.connectorState = connectorState
     }
@@ -1808,8 +2011,7 @@ public struct DeleteCustomPluginInput: Swift.Sendable {
 
     public init(
         customPluginArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.customPluginArn = customPluginArn
     }
 }
@@ -1823,8 +2025,7 @@ public struct DeleteCustomPluginOutput: Swift.Sendable {
     public init(
         customPluginArn: Swift.String? = nil,
         customPluginState: KafkaConnectClientTypes.CustomPluginState? = nil
-    )
-    {
+    ) {
         self.customPluginArn = customPluginArn
         self.customPluginState = customPluginState
     }
@@ -1837,8 +2038,7 @@ public struct DeleteWorkerConfigurationInput: Swift.Sendable {
 
     public init(
         workerConfigurationArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.workerConfigurationArn = workerConfigurationArn
     }
 }
@@ -1852,8 +2052,7 @@ public struct DeleteWorkerConfigurationOutput: Swift.Sendable {
     public init(
         workerConfigurationArn: Swift.String? = nil,
         workerConfigurationState: KafkaConnectClientTypes.WorkerConfigurationState? = nil
-    )
-    {
+    ) {
         self.workerConfigurationArn = workerConfigurationArn
         self.workerConfigurationState = workerConfigurationState
     }
@@ -1866,8 +2065,7 @@ public struct DescribeConnectorInput: Swift.Sendable {
 
     public init(
         connectorArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.connectorArn = connectorArn
     }
 }
@@ -1884,8 +2082,7 @@ extension KafkaConnectClientTypes {
         public init(
             code: Swift.String? = nil,
             message: Swift.String? = nil
-        )
-        {
+        ) {
             self.code = code
             self.message = message
         }
@@ -1919,6 +2116,8 @@ public struct DescribeConnectorOutput: Swift.Sendable {
     public var kafkaConnectVersion: Swift.String?
     /// Details about delivering logs to Amazon CloudWatch Logs.
     public var logDelivery: KafkaConnectClientTypes.LogDeliveryDescription?
+    /// The network type of the connector. It gives connectors connectivity to either IPv4 (IPV4) or IPv4 and IPv6 (DUAL) destinations. Defaults to IPV4.
+    public var networkType: KafkaConnectClientTypes.NetworkType?
     /// Specifies which plugins were used for this connector.
     public var plugins: [KafkaConnectClientTypes.PluginDescription]?
     /// The Amazon Resource Name (ARN) of the IAM role used by the connector to access Amazon Web Services resources.
@@ -1942,12 +2141,12 @@ public struct DescribeConnectorOutput: Swift.Sendable {
         kafkaClusterEncryptionInTransit: KafkaConnectClientTypes.KafkaClusterEncryptionInTransitDescription? = nil,
         kafkaConnectVersion: Swift.String? = nil,
         logDelivery: KafkaConnectClientTypes.LogDeliveryDescription? = nil,
+        networkType: KafkaConnectClientTypes.NetworkType? = nil,
         plugins: [KafkaConnectClientTypes.PluginDescription]? = nil,
         serviceExecutionRoleArn: Swift.String? = nil,
         stateDescription: KafkaConnectClientTypes.StateDescription? = nil,
         workerConfiguration: KafkaConnectClientTypes.WorkerConfigurationDescription? = nil
-    )
-    {
+    ) {
         self.capacity = capacity
         self.connectorArn = connectorArn
         self.connectorConfiguration = connectorConfiguration
@@ -1961,6 +2160,7 @@ public struct DescribeConnectorOutput: Swift.Sendable {
         self.kafkaClusterEncryptionInTransit = kafkaClusterEncryptionInTransit
         self.kafkaConnectVersion = kafkaConnectVersion
         self.logDelivery = logDelivery
+        self.networkType = networkType
         self.plugins = plugins
         self.serviceExecutionRoleArn = serviceExecutionRoleArn
         self.stateDescription = stateDescription
@@ -1970,7 +2170,94 @@ public struct DescribeConnectorOutput: Swift.Sendable {
 
 extension DescribeConnectorOutput: Swift.CustomDebugStringConvertible {
     public var debugDescription: Swift.String {
-        "DescribeConnectorOutput(capacity: \(Swift.String(describing: capacity)), connectorArn: \(Swift.String(describing: connectorArn)), connectorDescription: \(Swift.String(describing: connectorDescription)), connectorName: \(Swift.String(describing: connectorName)), connectorState: \(Swift.String(describing: connectorState)), creationTime: \(Swift.String(describing: creationTime)), currentVersion: \(Swift.String(describing: currentVersion)), kafkaCluster: \(Swift.String(describing: kafkaCluster)), kafkaClusterClientAuthentication: \(Swift.String(describing: kafkaClusterClientAuthentication)), kafkaClusterEncryptionInTransit: \(Swift.String(describing: kafkaClusterEncryptionInTransit)), kafkaConnectVersion: \(Swift.String(describing: kafkaConnectVersion)), logDelivery: \(Swift.String(describing: logDelivery)), plugins: \(Swift.String(describing: plugins)), serviceExecutionRoleArn: \(Swift.String(describing: serviceExecutionRoleArn)), stateDescription: \(Swift.String(describing: stateDescription)), workerConfiguration: \(Swift.String(describing: workerConfiguration)), connectorConfiguration: \"CONTENT_REDACTED\")"}
+        "DescribeConnectorOutput(capacity: \(Swift.String(describing: capacity)), connectorArn: \(Swift.String(describing: connectorArn)), connectorDescription: \(Swift.String(describing: connectorDescription)), connectorName: \(Swift.String(describing: connectorName)), connectorState: \(Swift.String(describing: connectorState)), creationTime: \(Swift.String(describing: creationTime)), currentVersion: \(Swift.String(describing: currentVersion)), kafkaCluster: \(Swift.String(describing: kafkaCluster)), kafkaClusterClientAuthentication: \(Swift.String(describing: kafkaClusterClientAuthentication)), kafkaClusterEncryptionInTransit: \(Swift.String(describing: kafkaClusterEncryptionInTransit)), kafkaConnectVersion: \(Swift.String(describing: kafkaConnectVersion)), logDelivery: \(Swift.String(describing: logDelivery)), networkType: \(Swift.String(describing: networkType)), plugins: \(Swift.String(describing: plugins)), serviceExecutionRoleArn: \(Swift.String(describing: serviceExecutionRoleArn)), stateDescription: \(Swift.String(describing: stateDescription)), workerConfiguration: \(Swift.String(describing: workerConfiguration)), connectorConfiguration: \"CONTENT_REDACTED\")"}
+}
+
+public struct DescribeConnectorOperationInput: Swift.Sendable {
+    /// ARN of the connector operation to be described.
+    /// This member is required.
+    public var connectorOperationArn: Swift.String?
+
+    public init(
+        connectorOperationArn: Swift.String? = nil
+    ) {
+        self.connectorOperationArn = connectorOperationArn
+    }
+}
+
+extension KafkaConnectClientTypes {
+
+    /// Details about worker setting of a connector
+    public struct WorkerSetting: Swift.Sendable {
+        /// A description of the connector's capacity.
+        public var capacity: KafkaConnectClientTypes.CapacityDescription?
+
+        public init(
+            capacity: KafkaConnectClientTypes.CapacityDescription? = nil
+        ) {
+            self.capacity = capacity
+        }
+    }
+}
+
+public struct DescribeConnectorOperationOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the connector.
+    public var connectorArn: Swift.String?
+    /// The Amazon Resource Name (ARN) of the connector operation.
+    public var connectorOperationArn: Swift.String?
+    /// The state of the connector operation.
+    public var connectorOperationState: KafkaConnectClientTypes.ConnectorOperationState?
+    /// The type of connector operation performed.
+    public var connectorOperationType: KafkaConnectClientTypes.ConnectorOperationType?
+    /// The time when the operation was created.
+    public var creationTime: Foundation.Date?
+    /// The time when the operation ended.
+    public var endTime: Foundation.Date?
+    /// Details about the state of a resource.
+    public var errorInfo: KafkaConnectClientTypes.StateDescription?
+    /// The array of operation steps taken.
+    public var operationSteps: [KafkaConnectClientTypes.ConnectorOperationStep]?
+    /// The origin connector configuration.
+    public var originConnectorConfiguration: [Swift.String: Swift.String]?
+    /// The origin worker setting.
+    public var originWorkerSetting: KafkaConnectClientTypes.WorkerSetting?
+    /// The target connector configuration.
+    public var targetConnectorConfiguration: [Swift.String: Swift.String]?
+    /// The target worker setting.
+    public var targetWorkerSetting: KafkaConnectClientTypes.WorkerSetting?
+
+    public init(
+        connectorArn: Swift.String? = nil,
+        connectorOperationArn: Swift.String? = nil,
+        connectorOperationState: KafkaConnectClientTypes.ConnectorOperationState? = nil,
+        connectorOperationType: KafkaConnectClientTypes.ConnectorOperationType? = nil,
+        creationTime: Foundation.Date? = nil,
+        endTime: Foundation.Date? = nil,
+        errorInfo: KafkaConnectClientTypes.StateDescription? = nil,
+        operationSteps: [KafkaConnectClientTypes.ConnectorOperationStep]? = nil,
+        originConnectorConfiguration: [Swift.String: Swift.String]? = nil,
+        originWorkerSetting: KafkaConnectClientTypes.WorkerSetting? = nil,
+        targetConnectorConfiguration: [Swift.String: Swift.String]? = nil,
+        targetWorkerSetting: KafkaConnectClientTypes.WorkerSetting? = nil
+    ) {
+        self.connectorArn = connectorArn
+        self.connectorOperationArn = connectorOperationArn
+        self.connectorOperationState = connectorOperationState
+        self.connectorOperationType = connectorOperationType
+        self.creationTime = creationTime
+        self.endTime = endTime
+        self.errorInfo = errorInfo
+        self.operationSteps = operationSteps
+        self.originConnectorConfiguration = originConnectorConfiguration
+        self.originWorkerSetting = originWorkerSetting
+        self.targetConnectorConfiguration = targetConnectorConfiguration
+        self.targetWorkerSetting = targetWorkerSetting
+    }
+}
+
+extension DescribeConnectorOperationOutput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "DescribeConnectorOperationOutput(connectorArn: \(Swift.String(describing: connectorArn)), connectorOperationArn: \(Swift.String(describing: connectorOperationArn)), connectorOperationState: \(Swift.String(describing: connectorOperationState)), connectorOperationType: \(Swift.String(describing: connectorOperationType)), creationTime: \(Swift.String(describing: creationTime)), endTime: \(Swift.String(describing: endTime)), errorInfo: \(Swift.String(describing: errorInfo)), operationSteps: \(Swift.String(describing: operationSteps)), originWorkerSetting: \(Swift.String(describing: originWorkerSetting)), targetWorkerSetting: \(Swift.String(describing: targetWorkerSetting)), originConnectorConfiguration: \"CONTENT_REDACTED\", targetConnectorConfiguration: \"CONTENT_REDACTED\")"}
 }
 
 public struct DescribeCustomPluginInput: Swift.Sendable {
@@ -1980,8 +2267,7 @@ public struct DescribeCustomPluginInput: Swift.Sendable {
 
     public init(
         customPluginArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.customPluginArn = customPluginArn
     }
 }
@@ -2010,8 +2296,7 @@ public struct DescribeCustomPluginOutput: Swift.Sendable {
         latestRevision: KafkaConnectClientTypes.CustomPluginRevisionSummary? = nil,
         name: Swift.String? = nil,
         stateDescription: KafkaConnectClientTypes.StateDescription? = nil
-    )
-    {
+    ) {
         self.creationTime = creationTime
         self.customPluginArn = customPluginArn
         self.customPluginState = customPluginState
@@ -2029,8 +2314,7 @@ public struct DescribeWorkerConfigurationInput: Swift.Sendable {
 
     public init(
         workerConfigurationArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.workerConfigurationArn = workerConfigurationArn
     }
 }
@@ -2053,8 +2337,7 @@ extension KafkaConnectClientTypes {
             description: Swift.String? = nil,
             propertiesFileContent: Swift.String? = nil,
             revision: Swift.Int = 0
-        )
-        {
+        ) {
             self.creationTime = creationTime
             self.description = description
             self.propertiesFileContent = propertiesFileContent
@@ -2089,8 +2372,7 @@ public struct DescribeWorkerConfigurationOutput: Swift.Sendable {
         name: Swift.String? = nil,
         workerConfigurationArn: Swift.String? = nil,
         workerConfigurationState: KafkaConnectClientTypes.WorkerConfigurationState? = nil
-    )
-    {
+    ) {
         self.creationTime = creationTime
         self.description = description
         self.latestRevision = latestRevision
@@ -2100,20 +2382,54 @@ public struct DescribeWorkerConfigurationOutput: Swift.Sendable {
     }
 }
 
+public struct ListConnectorOperationsInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the connector for which to list operations.
+    /// This member is required.
+    public var connectorArn: Swift.String?
+    /// Maximum number of connector operations to fetch in one get request.
+    public var maxResults: Swift.Int?
+    /// If the response is truncated, it includes a NextToken. Send this NextToken in a subsequent request to continue listing from where it left off.
+    public var nextToken: Swift.String?
+
+    public init(
+        connectorArn: Swift.String? = nil,
+        maxResults: Swift.Int? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.connectorArn = connectorArn
+        self.maxResults = maxResults
+        self.nextToken = nextToken
+    }
+}
+
+public struct ListConnectorOperationsOutput: Swift.Sendable {
+    /// An array of connector operation descriptions.
+    public var connectorOperations: [KafkaConnectClientTypes.ConnectorOperationSummary]?
+    /// If the response is truncated, it includes a NextToken. Send this NextToken in a subsequent request to continue listing from where it left off.
+    public var nextToken: Swift.String?
+
+    public init(
+        connectorOperations: [KafkaConnectClientTypes.ConnectorOperationSummary]? = nil,
+        nextToken: Swift.String? = nil
+    ) {
+        self.connectorOperations = connectorOperations
+        self.nextToken = nextToken
+    }
+}
+
 public struct ListConnectorsInput: Swift.Sendable {
     /// The name prefix that you want to use to search for and list connectors.
     public var connectorNamePrefix: Swift.String?
     /// The maximum number of connectors to list in one response.
-    public var maxResults: Swift.Int
+    public var maxResults: Swift.Int?
     /// If the response of a ListConnectors operation is truncated, it will include a NextToken. Send this NextToken in a subsequent request to continue listing from where the previous operation left off.
     public var nextToken: Swift.String?
 
     public init(
         connectorNamePrefix: Swift.String? = nil,
-        maxResults: Swift.Int = 0,
+        maxResults: Swift.Int? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.connectorNamePrefix = connectorNamePrefix
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -2129,8 +2445,7 @@ public struct ListConnectorsOutput: Swift.Sendable {
     public init(
         connectors: [KafkaConnectClientTypes.ConnectorSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.connectors = connectors
         self.nextToken = nextToken
     }
@@ -2138,18 +2453,17 @@ public struct ListConnectorsOutput: Swift.Sendable {
 
 public struct ListCustomPluginsInput: Swift.Sendable {
     /// The maximum number of custom plugins to list in one response.
-    public var maxResults: Swift.Int
+    public var maxResults: Swift.Int?
     /// Lists custom plugin names that start with the specified text string.
     public var namePrefix: Swift.String?
     /// If the response of a ListCustomPlugins operation is truncated, it will include a NextToken. Send this NextToken in a subsequent request to continue listing from where the previous operation left off.
     public var nextToken: Swift.String?
 
     public init(
-        maxResults: Swift.Int = 0,
+        maxResults: Swift.Int? = nil,
         namePrefix: Swift.String? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.namePrefix = namePrefix
         self.nextToken = nextToken
@@ -2165,8 +2479,7 @@ public struct ListCustomPluginsOutput: Swift.Sendable {
     public init(
         customPlugins: [KafkaConnectClientTypes.CustomPluginSummary]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.customPlugins = customPlugins
         self.nextToken = nextToken
     }
@@ -2179,8 +2492,7 @@ public struct ListTagsForResourceInput: Swift.Sendable {
 
     public init(
         resourceArn: Swift.String? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
     }
 }
@@ -2191,26 +2503,24 @@ public struct ListTagsForResourceOutput: Swift.Sendable {
 
     public init(
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.tags = tags
     }
 }
 
 public struct ListWorkerConfigurationsInput: Swift.Sendable {
     /// The maximum number of worker configurations to list in one response.
-    public var maxResults: Swift.Int
+    public var maxResults: Swift.Int?
     /// Lists worker configuration names that start with the specified text string.
     public var namePrefix: Swift.String?
     /// If the response of a ListWorkerConfigurations operation is truncated, it will include a NextToken. Send this NextToken in a subsequent request to continue listing from where the previous operation left off.
     public var nextToken: Swift.String?
 
     public init(
-        maxResults: Swift.Int = 0,
+        maxResults: Swift.Int? = nil,
         namePrefix: Swift.String? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.namePrefix = namePrefix
         self.nextToken = nextToken
@@ -2226,10 +2536,40 @@ public struct ListWorkerConfigurationsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         workerConfigurations: [KafkaConnectClientTypes.WorkerConfigurationSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.workerConfigurations = workerConfigurations
+    }
+}
+
+public struct RestartConnectorInput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the connector that you want to restart.
+    /// This member is required.
+    public var connectorArn: Swift.String?
+    /// Specifies whether to restart only the connector's failed tasks. If true, the operation restarts only the tasks that are currently in a failed state, and healthy tasks continue running. If false or not specified, the operation restarts the connector and all of its tasks.
+    public var onlyFailedTasks: Swift.Bool?
+
+    public init(
+        connectorArn: Swift.String? = nil,
+        onlyFailedTasks: Swift.Bool? = false
+    ) {
+        self.connectorArn = connectorArn
+        self.onlyFailedTasks = onlyFailedTasks
+    }
+}
+
+public struct RestartConnectorOutput: Swift.Sendable {
+    /// The Amazon Resource Name (ARN) of the connector.
+    public var connectorArn: Swift.String?
+    /// The Amazon Resource Name (ARN) of the connector operation created to perform the restart.
+    public var connectorOperationArn: Swift.String?
+
+    public init(
+        connectorArn: Swift.String? = nil,
+        connectorOperationArn: Swift.String? = nil
+    ) {
+        self.connectorArn = connectorArn
+        self.connectorOperationArn = connectorOperationArn
     }
 }
 
@@ -2244,8 +2584,7 @@ public struct TagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tags: [Swift.String: Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tags = tags
     }
@@ -2267,8 +2606,7 @@ public struct UntagResourceInput: Swift.Sendable {
     public init(
         resourceArn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.resourceArn = resourceArn
         self.tagKeys = tagKeys
     }
@@ -2281,11 +2619,12 @@ public struct UntagResourceOutput: Swift.Sendable {
 
 public struct UpdateConnectorInput: Swift.Sendable {
     /// The target capacity.
-    /// This member is required.
     public var capacity: KafkaConnectClientTypes.CapacityUpdate?
     /// The Amazon Resource Name (ARN) of the connector that you want to update.
     /// This member is required.
     public var connectorArn: Swift.String?
+    /// A map of keys to values that represent the configuration for the connector.
+    public var connectorConfiguration: [Swift.String: Swift.String]?
     /// The current version of the connector that you want to update.
     /// This member is required.
     public var currentVersion: Swift.String?
@@ -2293,27 +2632,36 @@ public struct UpdateConnectorInput: Swift.Sendable {
     public init(
         capacity: KafkaConnectClientTypes.CapacityUpdate? = nil,
         connectorArn: Swift.String? = nil,
+        connectorConfiguration: [Swift.String: Swift.String]? = nil,
         currentVersion: Swift.String? = nil
-    )
-    {
+    ) {
         self.capacity = capacity
         self.connectorArn = connectorArn
+        self.connectorConfiguration = connectorConfiguration
         self.currentVersion = currentVersion
     }
+}
+
+extension UpdateConnectorInput: Swift.CustomDebugStringConvertible {
+    public var debugDescription: Swift.String {
+        "UpdateConnectorInput(capacity: \(Swift.String(describing: capacity)), connectorArn: \(Swift.String(describing: connectorArn)), currentVersion: \(Swift.String(describing: currentVersion)), connectorConfiguration: \"CONTENT_REDACTED\")"}
 }
 
 public struct UpdateConnectorOutput: Swift.Sendable {
     /// The Amazon Resource Name (ARN) of the connector.
     public var connectorArn: Swift.String?
+    /// The Amazon Resource Name (ARN) of the connector operation.
+    public var connectorOperationArn: Swift.String?
     /// The state of the connector.
     public var connectorState: KafkaConnectClientTypes.ConnectorState?
 
     public init(
         connectorArn: Swift.String? = nil,
+        connectorOperationArn: Swift.String? = nil,
         connectorState: KafkaConnectClientTypes.ConnectorState? = nil
-    )
-    {
+    ) {
         self.connectorArn = connectorArn
+        self.connectorOperationArn = connectorOperationArn
         self.connectorState = connectorState
     }
 }
@@ -2391,6 +2739,16 @@ extension DescribeConnectorInput {
     }
 }
 
+extension DescribeConnectorOperationInput {
+
+    static func urlPathProvider(_ value: DescribeConnectorOperationInput) -> Swift.String? {
+        guard let connectorOperationArn = value.connectorOperationArn else {
+            return nil
+        }
+        return "/v1/connectorOperations/\(connectorOperationArn.urlPercentEncoding())"
+    }
+}
+
 extension DescribeCustomPluginInput {
 
     static func urlPathProvider(_ value: DescribeCustomPluginInput) -> Swift.String? {
@@ -2411,6 +2769,32 @@ extension DescribeWorkerConfigurationInput {
     }
 }
 
+extension ListConnectorOperationsInput {
+
+    static func urlPathProvider(_ value: ListConnectorOperationsInput) -> Swift.String? {
+        guard let connectorArn = value.connectorArn else {
+            return nil
+        }
+        return "/v1/connectors/\(connectorArn.urlPercentEncoding())/operations"
+    }
+}
+
+extension ListConnectorOperationsInput {
+
+    static func queryItemProvider(_ value: ListConnectorOperationsInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        return items
+    }
+}
+
 extension ListConnectorsInput {
 
     static func urlPathProvider(_ value: ListConnectorsInput) -> Swift.String? {
@@ -2422,8 +2806,8 @@ extension ListConnectorsInput {
 
     static func queryItemProvider(_ value: ListConnectorsInput) throws -> [Smithy.URIQueryItem] {
         var items = [Smithy.URIQueryItem]()
-        if value.maxResults != 0 {
-            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(value.maxResults).urlPercentEncoding())
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
             items.append(maxResultsQueryItem)
         }
         if let nextToken = value.nextToken {
@@ -2449,8 +2833,8 @@ extension ListCustomPluginsInput {
 
     static func queryItemProvider(_ value: ListCustomPluginsInput) throws -> [Smithy.URIQueryItem] {
         var items = [Smithy.URIQueryItem]()
-        if value.maxResults != 0 {
-            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(value.maxResults).urlPercentEncoding())
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
             items.append(maxResultsQueryItem)
         }
         if let nextToken = value.nextToken {
@@ -2486,8 +2870,8 @@ extension ListWorkerConfigurationsInput {
 
     static func queryItemProvider(_ value: ListWorkerConfigurationsInput) throws -> [Smithy.URIQueryItem] {
         var items = [Smithy.URIQueryItem]()
-        if value.maxResults != 0 {
-            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(value.maxResults).urlPercentEncoding())
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
             items.append(maxResultsQueryItem)
         }
         if let nextToken = value.nextToken {
@@ -2497,6 +2881,28 @@ extension ListWorkerConfigurationsInput {
         if let namePrefix = value.namePrefix {
             let namePrefixQueryItem = Smithy.URIQueryItem(name: "namePrefix".urlPercentEncoding(), value: Swift.String(namePrefix).urlPercentEncoding())
             items.append(namePrefixQueryItem)
+        }
+        return items
+    }
+}
+
+extension RestartConnectorInput {
+
+    static func urlPathProvider(_ value: RestartConnectorInput) -> Swift.String? {
+        guard let connectorArn = value.connectorArn else {
+            return nil
+        }
+        return "/v1/connectors/\(connectorArn.urlPercentEncoding())/restart"
+    }
+}
+
+extension RestartConnectorInput {
+
+    static func queryItemProvider(_ value: RestartConnectorInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let onlyFailedTasks = value.onlyFailedTasks {
+            let onlyFailedTasksQueryItem = Smithy.URIQueryItem(name: "onlyFailedTasks".urlPercentEncoding(), value: Swift.String(onlyFailedTasks).urlPercentEncoding())
+            items.append(onlyFailedTasksQueryItem)
         }
         return items
     }
@@ -2575,6 +2981,7 @@ extension CreateConnectorInput {
         try writer["kafkaClusterEncryptionInTransit"].write(value.kafkaClusterEncryptionInTransit, with: KafkaConnectClientTypes.KafkaClusterEncryptionInTransit.write(value:to:))
         try writer["kafkaConnectVersion"].write(value.kafkaConnectVersion)
         try writer["logDelivery"].write(value.logDelivery, with: KafkaConnectClientTypes.LogDelivery.write(value:to:))
+        try writer["networkType"].write(value.networkType)
         try writer["plugins"].writeList(value.plugins, memberWritingClosure: KafkaConnectClientTypes.Plugin.write(value:to:), memberNodeInfo: "member", isFlattened: false)
         try writer["serviceExecutionRoleArn"].write(value.serviceExecutionRoleArn)
         try writer["tags"].writeMap(value.tags, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
@@ -2618,6 +3025,7 @@ extension UpdateConnectorInput {
     static func write(value: UpdateConnectorInput?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
         try writer["capacity"].write(value.capacity, with: KafkaConnectClientTypes.CapacityUpdate.write(value:to:))
+        try writer["connectorConfiguration"].writeMap(value.connectorConfiguration, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
     }
 }
 
@@ -2725,10 +3133,34 @@ extension DescribeConnectorOutput {
         value.kafkaClusterEncryptionInTransit = try reader["kafkaClusterEncryptionInTransit"].readIfPresent(with: KafkaConnectClientTypes.KafkaClusterEncryptionInTransitDescription.read(from:))
         value.kafkaConnectVersion = try reader["kafkaConnectVersion"].readIfPresent()
         value.logDelivery = try reader["logDelivery"].readIfPresent(with: KafkaConnectClientTypes.LogDeliveryDescription.read(from:))
+        value.networkType = try reader["networkType"].readIfPresent()
         value.plugins = try reader["plugins"].readListIfPresent(memberReadingClosure: KafkaConnectClientTypes.PluginDescription.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.serviceExecutionRoleArn = try reader["serviceExecutionRoleArn"].readIfPresent()
         value.stateDescription = try reader["stateDescription"].readIfPresent(with: KafkaConnectClientTypes.StateDescription.read(from:))
         value.workerConfiguration = try reader["workerConfiguration"].readIfPresent(with: KafkaConnectClientTypes.WorkerConfigurationDescription.read(from:))
+        return value
+    }
+}
+
+extension DescribeConnectorOperationOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> DescribeConnectorOperationOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = DescribeConnectorOperationOutput()
+        value.connectorArn = try reader["connectorArn"].readIfPresent()
+        value.connectorOperationArn = try reader["connectorOperationArn"].readIfPresent()
+        value.connectorOperationState = try reader["connectorOperationState"].readIfPresent()
+        value.connectorOperationType = try reader["connectorOperationType"].readIfPresent()
+        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.endTime = try reader["endTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.errorInfo = try reader["errorInfo"].readIfPresent(with: KafkaConnectClientTypes.StateDescription.read(from:))
+        value.operationSteps = try reader["operationSteps"].readListIfPresent(memberReadingClosure: KafkaConnectClientTypes.ConnectorOperationStep.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.originConnectorConfiguration = try reader["originConnectorConfiguration"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.originWorkerSetting = try reader["originWorkerSetting"].readIfPresent(with: KafkaConnectClientTypes.WorkerSetting.read(from:))
+        value.targetConnectorConfiguration = try reader["targetConnectorConfiguration"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.targetWorkerSetting = try reader["targetWorkerSetting"].readIfPresent(with: KafkaConnectClientTypes.WorkerSetting.read(from:))
         return value
     }
 }
@@ -2764,6 +3196,19 @@ extension DescribeWorkerConfigurationOutput {
         value.name = try reader["name"].readIfPresent()
         value.workerConfigurationArn = try reader["workerConfigurationArn"].readIfPresent()
         value.workerConfigurationState = try reader["workerConfigurationState"].readIfPresent()
+        return value
+    }
+}
+
+extension ListConnectorOperationsOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> ListConnectorOperationsOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = ListConnectorOperationsOutput()
+        value.connectorOperations = try reader["connectorOperations"].readListIfPresent(memberReadingClosure: KafkaConnectClientTypes.ConnectorOperationSummary.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.nextToken = try reader["nextToken"].readIfPresent()
         return value
     }
 }
@@ -2819,6 +3264,19 @@ extension ListWorkerConfigurationsOutput {
     }
 }
 
+extension RestartConnectorOutput {
+
+    static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> RestartConnectorOutput {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let reader = responseReader
+        var value = RestartConnectorOutput()
+        value.connectorArn = try reader["connectorArn"].readIfPresent()
+        value.connectorOperationArn = try reader["connectorOperationArn"].readIfPresent()
+        return value
+    }
+}
+
 extension TagResourceOutput {
 
     static func httpOutput(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> TagResourceOutput {
@@ -2841,6 +3299,7 @@ extension UpdateConnectorOutput {
         let reader = responseReader
         var value = UpdateConnectorOutput()
         value.connectorArn = try reader["connectorArn"].readIfPresent()
+        value.connectorOperationArn = try reader["connectorOperationArn"].readIfPresent()
         value.connectorState = try reader["connectorState"].readIfPresent()
         return value
     }
@@ -2851,7 +3310,7 @@ enum CreateConnectorOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -2872,7 +3331,7 @@ enum CreateCustomPluginOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -2893,7 +3352,7 @@ enum CreateWorkerConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -2914,7 +3373,7 @@ enum DeleteConnectorOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -2934,7 +3393,7 @@ enum DeleteCustomPluginOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -2954,7 +3413,7 @@ enum DeleteWorkerConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -2974,7 +3433,27 @@ enum DescribeConnectorOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "ForbiddenException": return try ForbiddenException.makeError(baseError: baseError)
+            case "InternalServerErrorException": return try InternalServerErrorException.makeError(baseError: baseError)
+            case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
+            case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            case "UnauthorizedException": return try UnauthorizedException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum DescribeConnectorOperationOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -2994,7 +3473,7 @@ enum DescribeCustomPluginOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3014,7 +3493,27 @@ enum DescribeWorkerConfigurationOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "ForbiddenException": return try ForbiddenException.makeError(baseError: baseError)
+            case "InternalServerErrorException": return try InternalServerErrorException.makeError(baseError: baseError)
+            case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
+            case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            case "UnauthorizedException": return try UnauthorizedException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum ListConnectorOperationsOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3034,7 +3533,7 @@ enum ListConnectorsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3054,7 +3553,7 @@ enum ListCustomPluginsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3074,7 +3573,7 @@ enum ListTagsForResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3094,7 +3593,27 @@ enum ListWorkerConfigurationsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        if let error = baseError.customError() { return error }
+        switch baseError.code {
+            case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
+            case "ForbiddenException": return try ForbiddenException.makeError(baseError: baseError)
+            case "InternalServerErrorException": return try InternalServerErrorException.makeError(baseError: baseError)
+            case "NotFoundException": return try NotFoundException.makeError(baseError: baseError)
+            case "ServiceUnavailableException": return try ServiceUnavailableException.makeError(baseError: baseError)
+            case "TooManyRequestsException": return try TooManyRequestsException.makeError(baseError: baseError)
+            case "UnauthorizedException": return try UnauthorizedException.makeError(baseError: baseError)
+            default: return try AWSClientRuntime.UnknownAWSHTTPServiceError.makeError(baseError: baseError)
+        }
+    }
+}
+
+enum RestartConnectorOutputError {
+
+    static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
+        let data = try await httpResponse.data()
+        let responseReader = try SmithyJSON.Reader.from(data: data)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3114,7 +3633,7 @@ enum TagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3135,7 +3654,7 @@ enum UntagResourceOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3155,7 +3674,7 @@ enum UpdateConnectorOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BadRequestException": return try BadRequestException.makeError(baseError: baseError)
@@ -3170,9 +3689,35 @@ enum UpdateConnectorOutputError {
     }
 }
 
+extension BadRequestException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> BadRequestException {
+        let reader = baseError.errorBodyReader
+        var value = BadRequestException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
+extension ConflictException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
+        let reader = baseError.errorBodyReader
+        var value = ConflictException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension ForbiddenException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ForbiddenException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ForbiddenException {
         let reader = baseError.errorBodyReader
         var value = ForbiddenException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -3185,7 +3730,7 @@ extension ForbiddenException {
 
 extension InternalServerErrorException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalServerErrorException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalServerErrorException {
         let reader = baseError.errorBodyReader
         var value = InternalServerErrorException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -3196,22 +3741,9 @@ extension InternalServerErrorException {
     }
 }
 
-extension ServiceUnavailableException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ServiceUnavailableException {
-        let reader = baseError.errorBodyReader
-        var value = ServiceUnavailableException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension NotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> NotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> NotFoundException {
         let reader = baseError.errorBodyReader
         var value = NotFoundException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -3222,11 +3754,11 @@ extension NotFoundException {
     }
 }
 
-extension BadRequestException {
+extension ServiceUnavailableException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> BadRequestException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ServiceUnavailableException {
         let reader = baseError.errorBodyReader
-        var value = BadRequestException()
+        var value = ServiceUnavailableException()
         value.properties.message = try reader["message"].readIfPresent()
         value.httpResponse = baseError.httpResponse
         value.requestID = baseError.requestID
@@ -3237,7 +3769,7 @@ extension BadRequestException {
 
 extension TooManyRequestsException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> TooManyRequestsException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> TooManyRequestsException {
         let reader = baseError.errorBodyReader
         var value = TooManyRequestsException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -3250,7 +3782,7 @@ extension TooManyRequestsException {
 
 extension UnauthorizedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> UnauthorizedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> UnauthorizedException {
         let reader = baseError.errorBodyReader
         var value = UnauthorizedException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -3261,94 +3793,12 @@ extension UnauthorizedException {
     }
 }
 
-extension ConflictException {
+extension KafkaConnectClientTypes.ApacheKafkaCluster {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
-        let reader = baseError.errorBodyReader
-        var value = ConflictException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
-extension KafkaConnectClientTypes.WorkerConfigurationRevisionSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> KafkaConnectClientTypes.WorkerConfigurationRevisionSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = KafkaConnectClientTypes.WorkerConfigurationRevisionSummary()
-        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.description = try reader["description"].readIfPresent()
-        value.revision = try reader["revision"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension KafkaConnectClientTypes.CapacityDescription {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> KafkaConnectClientTypes.CapacityDescription {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = KafkaConnectClientTypes.CapacityDescription()
-        value.autoScaling = try reader["autoScaling"].readIfPresent(with: KafkaConnectClientTypes.AutoScalingDescription.read(from:))
-        value.provisionedCapacity = try reader["provisionedCapacity"].readIfPresent(with: KafkaConnectClientTypes.ProvisionedCapacityDescription.read(from:))
-        return value
-    }
-}
-
-extension KafkaConnectClientTypes.ProvisionedCapacityDescription {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> KafkaConnectClientTypes.ProvisionedCapacityDescription {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = KafkaConnectClientTypes.ProvisionedCapacityDescription()
-        value.mcuCount = try reader["mcuCount"].readIfPresent() ?? 0
-        value.workerCount = try reader["workerCount"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension KafkaConnectClientTypes.AutoScalingDescription {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> KafkaConnectClientTypes.AutoScalingDescription {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = KafkaConnectClientTypes.AutoScalingDescription()
-        value.maxWorkerCount = try reader["maxWorkerCount"].readIfPresent() ?? 0
-        value.mcuCount = try reader["mcuCount"].readIfPresent() ?? 0
-        value.minWorkerCount = try reader["minWorkerCount"].readIfPresent() ?? 0
-        value.scaleInPolicy = try reader["scaleInPolicy"].readIfPresent(with: KafkaConnectClientTypes.ScaleInPolicyDescription.read(from:))
-        value.scaleOutPolicy = try reader["scaleOutPolicy"].readIfPresent(with: KafkaConnectClientTypes.ScaleOutPolicyDescription.read(from:))
-        return value
-    }
-}
-
-extension KafkaConnectClientTypes.ScaleOutPolicyDescription {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> KafkaConnectClientTypes.ScaleOutPolicyDescription {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = KafkaConnectClientTypes.ScaleOutPolicyDescription()
-        value.cpuUtilizationPercentage = try reader["cpuUtilizationPercentage"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension KafkaConnectClientTypes.ScaleInPolicyDescription {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> KafkaConnectClientTypes.ScaleInPolicyDescription {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = KafkaConnectClientTypes.ScaleInPolicyDescription()
-        value.cpuUtilizationPercentage = try reader["cpuUtilizationPercentage"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension KafkaConnectClientTypes.KafkaClusterDescription {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> KafkaConnectClientTypes.KafkaClusterDescription {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = KafkaConnectClientTypes.KafkaClusterDescription()
-        value.apacheKafkaCluster = try reader["apacheKafkaCluster"].readIfPresent(with: KafkaConnectClientTypes.ApacheKafkaClusterDescription.read(from:))
-        return value
+    static func write(value: KafkaConnectClientTypes.ApacheKafkaCluster?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["bootstrapServers"].write(value.bootstrapServers)
+        try writer["vpc"].write(value.vpc, with: KafkaConnectClientTypes.Vpc.write(value:to:))
     }
 }
 
@@ -3363,79 +3813,82 @@ extension KafkaConnectClientTypes.ApacheKafkaClusterDescription {
     }
 }
 
-extension KafkaConnectClientTypes.VpcDescription {
+extension KafkaConnectClientTypes.AutoScaling {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> KafkaConnectClientTypes.VpcDescription {
+    static func write(value: KafkaConnectClientTypes.AutoScaling?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["maxAutoscalingTaskCount"].write(value.maxAutoscalingTaskCount)
+        try writer["maxWorkerCount"].write(value.maxWorkerCount)
+        try writer["mcuCount"].write(value.mcuCount)
+        try writer["minWorkerCount"].write(value.minWorkerCount)
+        try writer["scaleInPolicy"].write(value.scaleInPolicy, with: KafkaConnectClientTypes.ScaleInPolicy.write(value:to:))
+        try writer["scaleOutPolicy"].write(value.scaleOutPolicy, with: KafkaConnectClientTypes.ScaleOutPolicy.write(value:to:))
+    }
+}
+
+extension KafkaConnectClientTypes.AutoScalingDescription {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> KafkaConnectClientTypes.AutoScalingDescription {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = KafkaConnectClientTypes.VpcDescription()
-        value.securityGroups = try reader["securityGroups"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.subnets = try reader["subnets"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = KafkaConnectClientTypes.AutoScalingDescription()
+        value.maxWorkerCount = try reader["maxWorkerCount"].readIfPresent() ?? 0
+        value.mcuCount = try reader["mcuCount"].readIfPresent() ?? 0
+        value.minWorkerCount = try reader["minWorkerCount"].readIfPresent() ?? 0
+        value.scaleInPolicy = try reader["scaleInPolicy"].readIfPresent(with: KafkaConnectClientTypes.ScaleInPolicyDescription.read(from:))
+        value.scaleOutPolicy = try reader["scaleOutPolicy"].readIfPresent(with: KafkaConnectClientTypes.ScaleOutPolicyDescription.read(from:))
+        value.maxAutoscalingTaskCount = try reader["maxAutoscalingTaskCount"].readIfPresent() ?? 0
         return value
     }
 }
 
-extension KafkaConnectClientTypes.KafkaClusterClientAuthenticationDescription {
+extension KafkaConnectClientTypes.AutoScalingUpdate {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> KafkaConnectClientTypes.KafkaClusterClientAuthenticationDescription {
+    static func write(value: KafkaConnectClientTypes.AutoScalingUpdate?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["maxAutoscalingTaskCount"].write(value.maxAutoscalingTaskCount)
+        try writer["maxWorkerCount"].write(value.maxWorkerCount)
+        try writer["mcuCount"].write(value.mcuCount)
+        try writer["minWorkerCount"].write(value.minWorkerCount)
+        try writer["scaleInPolicy"].write(value.scaleInPolicy, with: KafkaConnectClientTypes.ScaleInPolicyUpdate.write(value:to:))
+        try writer["scaleOutPolicy"].write(value.scaleOutPolicy, with: KafkaConnectClientTypes.ScaleOutPolicyUpdate.write(value:to:))
+    }
+}
+
+extension KafkaConnectClientTypes.Capacity {
+
+    static func write(value: KafkaConnectClientTypes.Capacity?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["autoScaling"].write(value.autoScaling, with: KafkaConnectClientTypes.AutoScaling.write(value:to:))
+        try writer["provisionedCapacity"].write(value.provisionedCapacity, with: KafkaConnectClientTypes.ProvisionedCapacity.write(value:to:))
+    }
+}
+
+extension KafkaConnectClientTypes.CapacityDescription {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> KafkaConnectClientTypes.CapacityDescription {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = KafkaConnectClientTypes.KafkaClusterClientAuthenticationDescription()
-        value.authenticationType = try reader["authenticationType"].readIfPresent()
+        var value = KafkaConnectClientTypes.CapacityDescription()
+        value.autoScaling = try reader["autoScaling"].readIfPresent(with: KafkaConnectClientTypes.AutoScalingDescription.read(from:))
+        value.provisionedCapacity = try reader["provisionedCapacity"].readIfPresent(with: KafkaConnectClientTypes.ProvisionedCapacityDescription.read(from:))
         return value
     }
 }
 
-extension KafkaConnectClientTypes.KafkaClusterEncryptionInTransitDescription {
+extension KafkaConnectClientTypes.CapacityUpdate {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> KafkaConnectClientTypes.KafkaClusterEncryptionInTransitDescription {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = KafkaConnectClientTypes.KafkaClusterEncryptionInTransitDescription()
-        value.encryptionType = try reader["encryptionType"].readIfPresent()
-        return value
+    static func write(value: KafkaConnectClientTypes.CapacityUpdate?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["autoScaling"].write(value.autoScaling, with: KafkaConnectClientTypes.AutoScalingUpdate.write(value:to:))
+        try writer["provisionedCapacity"].write(value.provisionedCapacity, with: KafkaConnectClientTypes.ProvisionedCapacityUpdate.write(value:to:))
     }
 }
 
-extension KafkaConnectClientTypes.LogDeliveryDescription {
+extension KafkaConnectClientTypes.CloudWatchLogsLogDelivery {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> KafkaConnectClientTypes.LogDeliveryDescription {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = KafkaConnectClientTypes.LogDeliveryDescription()
-        value.workerLogDelivery = try reader["workerLogDelivery"].readIfPresent(with: KafkaConnectClientTypes.WorkerLogDeliveryDescription.read(from:))
-        return value
-    }
-}
-
-extension KafkaConnectClientTypes.WorkerLogDeliveryDescription {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> KafkaConnectClientTypes.WorkerLogDeliveryDescription {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = KafkaConnectClientTypes.WorkerLogDeliveryDescription()
-        value.cloudWatchLogs = try reader["cloudWatchLogs"].readIfPresent(with: KafkaConnectClientTypes.CloudWatchLogsLogDeliveryDescription.read(from:))
-        value.firehose = try reader["firehose"].readIfPresent(with: KafkaConnectClientTypes.FirehoseLogDeliveryDescription.read(from:))
-        value.s3 = try reader["s3"].readIfPresent(with: KafkaConnectClientTypes.S3LogDeliveryDescription.read(from:))
-        return value
-    }
-}
-
-extension KafkaConnectClientTypes.S3LogDeliveryDescription {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> KafkaConnectClientTypes.S3LogDeliveryDescription {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = KafkaConnectClientTypes.S3LogDeliveryDescription()
-        value.bucket = try reader["bucket"].readIfPresent()
-        value.enabled = try reader["enabled"].readIfPresent() ?? false
-        value.`prefix` = try reader["prefix"].readIfPresent()
-        return value
-    }
-}
-
-extension KafkaConnectClientTypes.FirehoseLogDeliveryDescription {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> KafkaConnectClientTypes.FirehoseLogDeliveryDescription {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = KafkaConnectClientTypes.FirehoseLogDeliveryDescription()
-        value.deliveryStream = try reader["deliveryStream"].readIfPresent()
-        value.enabled = try reader["enabled"].readIfPresent() ?? false
-        return value
+    static func write(value: KafkaConnectClientTypes.CloudWatchLogsLogDelivery?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["enabled"].write(value.enabled)
+        try writer["logGroup"].write(value.logGroup)
     }
 }
 
@@ -3450,106 +3903,27 @@ extension KafkaConnectClientTypes.CloudWatchLogsLogDeliveryDescription {
     }
 }
 
-extension KafkaConnectClientTypes.PluginDescription {
+extension KafkaConnectClientTypes.ConnectorOperationStep {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> KafkaConnectClientTypes.PluginDescription {
+    static func read(from reader: SmithyJSON.Reader) throws -> KafkaConnectClientTypes.ConnectorOperationStep {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = KafkaConnectClientTypes.PluginDescription()
-        value.customPlugin = try reader["customPlugin"].readIfPresent(with: KafkaConnectClientTypes.CustomPluginDescription.read(from:))
+        var value = KafkaConnectClientTypes.ConnectorOperationStep()
+        value.stepType = try reader["stepType"].readIfPresent()
+        value.stepState = try reader["stepState"].readIfPresent()
         return value
     }
 }
 
-extension KafkaConnectClientTypes.CustomPluginDescription {
+extension KafkaConnectClientTypes.ConnectorOperationSummary {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> KafkaConnectClientTypes.CustomPluginDescription {
+    static func read(from reader: SmithyJSON.Reader) throws -> KafkaConnectClientTypes.ConnectorOperationSummary {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = KafkaConnectClientTypes.CustomPluginDescription()
-        value.customPluginArn = try reader["customPluginArn"].readIfPresent()
-        value.revision = try reader["revision"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension KafkaConnectClientTypes.WorkerConfigurationDescription {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> KafkaConnectClientTypes.WorkerConfigurationDescription {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = KafkaConnectClientTypes.WorkerConfigurationDescription()
-        value.revision = try reader["revision"].readIfPresent() ?? 0
-        value.workerConfigurationArn = try reader["workerConfigurationArn"].readIfPresent()
-        return value
-    }
-}
-
-extension KafkaConnectClientTypes.StateDescription {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> KafkaConnectClientTypes.StateDescription {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = KafkaConnectClientTypes.StateDescription()
-        value.code = try reader["code"].readIfPresent()
-        value.message = try reader["message"].readIfPresent()
-        return value
-    }
-}
-
-extension KafkaConnectClientTypes.CustomPluginRevisionSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> KafkaConnectClientTypes.CustomPluginRevisionSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = KafkaConnectClientTypes.CustomPluginRevisionSummary()
-        value.contentType = try reader["contentType"].readIfPresent()
+        var value = KafkaConnectClientTypes.ConnectorOperationSummary()
+        value.connectorOperationArn = try reader["connectorOperationArn"].readIfPresent()
+        value.connectorOperationType = try reader["connectorOperationType"].readIfPresent()
+        value.connectorOperationState = try reader["connectorOperationState"].readIfPresent()
         value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.description = try reader["description"].readIfPresent()
-        value.fileDescription = try reader["fileDescription"].readIfPresent(with: KafkaConnectClientTypes.CustomPluginFileDescription.read(from:))
-        value.location = try reader["location"].readIfPresent(with: KafkaConnectClientTypes.CustomPluginLocationDescription.read(from:))
-        value.revision = try reader["revision"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension KafkaConnectClientTypes.CustomPluginLocationDescription {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> KafkaConnectClientTypes.CustomPluginLocationDescription {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = KafkaConnectClientTypes.CustomPluginLocationDescription()
-        value.s3Location = try reader["s3Location"].readIfPresent(with: KafkaConnectClientTypes.S3LocationDescription.read(from:))
-        return value
-    }
-}
-
-extension KafkaConnectClientTypes.S3LocationDescription {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> KafkaConnectClientTypes.S3LocationDescription {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = KafkaConnectClientTypes.S3LocationDescription()
-        value.bucketArn = try reader["bucketArn"].readIfPresent()
-        value.fileKey = try reader["fileKey"].readIfPresent()
-        value.objectVersion = try reader["objectVersion"].readIfPresent()
-        return value
-    }
-}
-
-extension KafkaConnectClientTypes.CustomPluginFileDescription {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> KafkaConnectClientTypes.CustomPluginFileDescription {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = KafkaConnectClientTypes.CustomPluginFileDescription()
-        value.fileMd5 = try reader["fileMd5"].readIfPresent()
-        value.fileSize = try reader["fileSize"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension KafkaConnectClientTypes.WorkerConfigurationRevisionDescription {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> KafkaConnectClientTypes.WorkerConfigurationRevisionDescription {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = KafkaConnectClientTypes.WorkerConfigurationRevisionDescription()
-        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
-        value.description = try reader["description"].readIfPresent()
-        value.propertiesFileContent = try reader["propertiesFileContent"].readIfPresent()
-        value.revision = try reader["revision"].readIfPresent() ?? 0
+        value.endTime = try reader["endTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
         return value
     }
 }
@@ -3571,9 +3945,74 @@ extension KafkaConnectClientTypes.ConnectorSummary {
         value.kafkaClusterEncryptionInTransit = try reader["kafkaClusterEncryptionInTransit"].readIfPresent(with: KafkaConnectClientTypes.KafkaClusterEncryptionInTransitDescription.read(from:))
         value.kafkaConnectVersion = try reader["kafkaConnectVersion"].readIfPresent()
         value.logDelivery = try reader["logDelivery"].readIfPresent(with: KafkaConnectClientTypes.LogDeliveryDescription.read(from:))
+        value.networkType = try reader["networkType"].readIfPresent()
         value.plugins = try reader["plugins"].readListIfPresent(memberReadingClosure: KafkaConnectClientTypes.PluginDescription.read(from:), memberNodeInfo: "member", isFlattened: false)
         value.serviceExecutionRoleArn = try reader["serviceExecutionRoleArn"].readIfPresent()
         value.workerConfiguration = try reader["workerConfiguration"].readIfPresent(with: KafkaConnectClientTypes.WorkerConfigurationDescription.read(from:))
+        return value
+    }
+}
+
+extension KafkaConnectClientTypes.CustomPlugin {
+
+    static func write(value: KafkaConnectClientTypes.CustomPlugin?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["customPluginArn"].write(value.customPluginArn)
+        try writer["revision"].write(value.revision)
+    }
+}
+
+extension KafkaConnectClientTypes.CustomPluginDescription {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> KafkaConnectClientTypes.CustomPluginDescription {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = KafkaConnectClientTypes.CustomPluginDescription()
+        value.customPluginArn = try reader["customPluginArn"].readIfPresent()
+        value.revision = try reader["revision"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension KafkaConnectClientTypes.CustomPluginFileDescription {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> KafkaConnectClientTypes.CustomPluginFileDescription {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = KafkaConnectClientTypes.CustomPluginFileDescription()
+        value.fileMd5 = try reader["fileMd5"].readIfPresent()
+        value.fileSize = try reader["fileSize"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension KafkaConnectClientTypes.CustomPluginLocation {
+
+    static func write(value: KafkaConnectClientTypes.CustomPluginLocation?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["s3Location"].write(value.s3Location, with: KafkaConnectClientTypes.S3Location.write(value:to:))
+    }
+}
+
+extension KafkaConnectClientTypes.CustomPluginLocationDescription {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> KafkaConnectClientTypes.CustomPluginLocationDescription {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = KafkaConnectClientTypes.CustomPluginLocationDescription()
+        value.s3Location = try reader["s3Location"].readIfPresent(with: KafkaConnectClientTypes.S3LocationDescription.read(from:))
+        return value
+    }
+}
+
+extension KafkaConnectClientTypes.CustomPluginRevisionSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> KafkaConnectClientTypes.CustomPluginRevisionSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = KafkaConnectClientTypes.CustomPluginRevisionSummary()
+        value.contentType = try reader["contentType"].readIfPresent()
+        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.description = try reader["description"].readIfPresent()
+        value.fileDescription = try reader["fileDescription"].readIfPresent(with: KafkaConnectClientTypes.CustomPluginFileDescription.read(from:))
+        value.location = try reader["location"].readIfPresent(with: KafkaConnectClientTypes.CustomPluginLocationDescription.read(from:))
+        value.revision = try reader["revision"].readIfPresent() ?? 0
         return value
     }
 }
@@ -3593,6 +4032,317 @@ extension KafkaConnectClientTypes.CustomPluginSummary {
     }
 }
 
+extension KafkaConnectClientTypes.FirehoseLogDelivery {
+
+    static func write(value: KafkaConnectClientTypes.FirehoseLogDelivery?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["deliveryStream"].write(value.deliveryStream)
+        try writer["enabled"].write(value.enabled)
+    }
+}
+
+extension KafkaConnectClientTypes.FirehoseLogDeliveryDescription {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> KafkaConnectClientTypes.FirehoseLogDeliveryDescription {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = KafkaConnectClientTypes.FirehoseLogDeliveryDescription()
+        value.deliveryStream = try reader["deliveryStream"].readIfPresent()
+        value.enabled = try reader["enabled"].readIfPresent() ?? false
+        return value
+    }
+}
+
+extension KafkaConnectClientTypes.KafkaCluster {
+
+    static func write(value: KafkaConnectClientTypes.KafkaCluster?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["apacheKafkaCluster"].write(value.apacheKafkaCluster, with: KafkaConnectClientTypes.ApacheKafkaCluster.write(value:to:))
+    }
+}
+
+extension KafkaConnectClientTypes.KafkaClusterClientAuthentication {
+
+    static func write(value: KafkaConnectClientTypes.KafkaClusterClientAuthentication?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["authenticationType"].write(value.authenticationType)
+    }
+}
+
+extension KafkaConnectClientTypes.KafkaClusterClientAuthenticationDescription {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> KafkaConnectClientTypes.KafkaClusterClientAuthenticationDescription {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = KafkaConnectClientTypes.KafkaClusterClientAuthenticationDescription()
+        value.authenticationType = try reader["authenticationType"].readIfPresent()
+        return value
+    }
+}
+
+extension KafkaConnectClientTypes.KafkaClusterDescription {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> KafkaConnectClientTypes.KafkaClusterDescription {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = KafkaConnectClientTypes.KafkaClusterDescription()
+        value.apacheKafkaCluster = try reader["apacheKafkaCluster"].readIfPresent(with: KafkaConnectClientTypes.ApacheKafkaClusterDescription.read(from:))
+        return value
+    }
+}
+
+extension KafkaConnectClientTypes.KafkaClusterEncryptionInTransit {
+
+    static func write(value: KafkaConnectClientTypes.KafkaClusterEncryptionInTransit?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["encryptionType"].write(value.encryptionType)
+    }
+}
+
+extension KafkaConnectClientTypes.KafkaClusterEncryptionInTransitDescription {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> KafkaConnectClientTypes.KafkaClusterEncryptionInTransitDescription {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = KafkaConnectClientTypes.KafkaClusterEncryptionInTransitDescription()
+        value.encryptionType = try reader["encryptionType"].readIfPresent()
+        return value
+    }
+}
+
+extension KafkaConnectClientTypes.LogDelivery {
+
+    static func write(value: KafkaConnectClientTypes.LogDelivery?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["workerLogDelivery"].write(value.workerLogDelivery, with: KafkaConnectClientTypes.WorkerLogDelivery.write(value:to:))
+    }
+}
+
+extension KafkaConnectClientTypes.LogDeliveryDescription {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> KafkaConnectClientTypes.LogDeliveryDescription {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = KafkaConnectClientTypes.LogDeliveryDescription()
+        value.workerLogDelivery = try reader["workerLogDelivery"].readIfPresent(with: KafkaConnectClientTypes.WorkerLogDeliveryDescription.read(from:))
+        return value
+    }
+}
+
+extension KafkaConnectClientTypes.Plugin {
+
+    static func write(value: KafkaConnectClientTypes.Plugin?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["customPlugin"].write(value.customPlugin, with: KafkaConnectClientTypes.CustomPlugin.write(value:to:))
+    }
+}
+
+extension KafkaConnectClientTypes.PluginDescription {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> KafkaConnectClientTypes.PluginDescription {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = KafkaConnectClientTypes.PluginDescription()
+        value.customPlugin = try reader["customPlugin"].readIfPresent(with: KafkaConnectClientTypes.CustomPluginDescription.read(from:))
+        return value
+    }
+}
+
+extension KafkaConnectClientTypes.ProvisionedCapacity {
+
+    static func write(value: KafkaConnectClientTypes.ProvisionedCapacity?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["mcuCount"].write(value.mcuCount)
+        try writer["workerCount"].write(value.workerCount)
+    }
+}
+
+extension KafkaConnectClientTypes.ProvisionedCapacityDescription {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> KafkaConnectClientTypes.ProvisionedCapacityDescription {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = KafkaConnectClientTypes.ProvisionedCapacityDescription()
+        value.mcuCount = try reader["mcuCount"].readIfPresent() ?? 0
+        value.workerCount = try reader["workerCount"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension KafkaConnectClientTypes.ProvisionedCapacityUpdate {
+
+    static func write(value: KafkaConnectClientTypes.ProvisionedCapacityUpdate?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["mcuCount"].write(value.mcuCount)
+        try writer["workerCount"].write(value.workerCount)
+    }
+}
+
+extension KafkaConnectClientTypes.S3Location {
+
+    static func write(value: KafkaConnectClientTypes.S3Location?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["bucketArn"].write(value.bucketArn)
+        try writer["fileKey"].write(value.fileKey)
+        try writer["objectVersion"].write(value.objectVersion)
+    }
+}
+
+extension KafkaConnectClientTypes.S3LocationDescription {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> KafkaConnectClientTypes.S3LocationDescription {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = KafkaConnectClientTypes.S3LocationDescription()
+        value.bucketArn = try reader["bucketArn"].readIfPresent()
+        value.fileKey = try reader["fileKey"].readIfPresent()
+        value.objectVersion = try reader["objectVersion"].readIfPresent()
+        return value
+    }
+}
+
+extension KafkaConnectClientTypes.S3LogDelivery {
+
+    static func write(value: KafkaConnectClientTypes.S3LogDelivery?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["bucket"].write(value.bucket)
+        try writer["enabled"].write(value.enabled)
+        try writer["prefix"].write(value.`prefix`)
+    }
+}
+
+extension KafkaConnectClientTypes.S3LogDeliveryDescription {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> KafkaConnectClientTypes.S3LogDeliveryDescription {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = KafkaConnectClientTypes.S3LogDeliveryDescription()
+        value.bucket = try reader["bucket"].readIfPresent()
+        value.enabled = try reader["enabled"].readIfPresent() ?? false
+        value.`prefix` = try reader["prefix"].readIfPresent()
+        return value
+    }
+}
+
+extension KafkaConnectClientTypes.ScaleInPolicy {
+
+    static func write(value: KafkaConnectClientTypes.ScaleInPolicy?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["cpuUtilizationPercentage"].write(value.cpuUtilizationPercentage)
+    }
+}
+
+extension KafkaConnectClientTypes.ScaleInPolicyDescription {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> KafkaConnectClientTypes.ScaleInPolicyDescription {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = KafkaConnectClientTypes.ScaleInPolicyDescription()
+        value.cpuUtilizationPercentage = try reader["cpuUtilizationPercentage"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension KafkaConnectClientTypes.ScaleInPolicyUpdate {
+
+    static func write(value: KafkaConnectClientTypes.ScaleInPolicyUpdate?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["cpuUtilizationPercentage"].write(value.cpuUtilizationPercentage)
+    }
+}
+
+extension KafkaConnectClientTypes.ScaleOutPolicy {
+
+    static func write(value: KafkaConnectClientTypes.ScaleOutPolicy?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["cpuUtilizationPercentage"].write(value.cpuUtilizationPercentage)
+    }
+}
+
+extension KafkaConnectClientTypes.ScaleOutPolicyDescription {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> KafkaConnectClientTypes.ScaleOutPolicyDescription {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = KafkaConnectClientTypes.ScaleOutPolicyDescription()
+        value.cpuUtilizationPercentage = try reader["cpuUtilizationPercentage"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension KafkaConnectClientTypes.ScaleOutPolicyUpdate {
+
+    static func write(value: KafkaConnectClientTypes.ScaleOutPolicyUpdate?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["cpuUtilizationPercentage"].write(value.cpuUtilizationPercentage)
+    }
+}
+
+extension KafkaConnectClientTypes.StateDescription {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> KafkaConnectClientTypes.StateDescription {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = KafkaConnectClientTypes.StateDescription()
+        value.code = try reader["code"].readIfPresent()
+        value.message = try reader["message"].readIfPresent()
+        return value
+    }
+}
+
+extension KafkaConnectClientTypes.Vpc {
+
+    static func write(value: KafkaConnectClientTypes.Vpc?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["securityGroups"].writeList(value.securityGroups, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["subnets"].writeList(value.subnets, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension KafkaConnectClientTypes.VpcDescription {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> KafkaConnectClientTypes.VpcDescription {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = KafkaConnectClientTypes.VpcDescription()
+        value.securityGroups = try reader["securityGroups"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.subnets = try reader["subnets"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension KafkaConnectClientTypes.WorkerConfiguration {
+
+    static func write(value: KafkaConnectClientTypes.WorkerConfiguration?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["revision"].write(value.revision)
+        try writer["workerConfigurationArn"].write(value.workerConfigurationArn)
+    }
+}
+
+extension KafkaConnectClientTypes.WorkerConfigurationDescription {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> KafkaConnectClientTypes.WorkerConfigurationDescription {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = KafkaConnectClientTypes.WorkerConfigurationDescription()
+        value.revision = try reader["revision"].readIfPresent() ?? 0
+        value.workerConfigurationArn = try reader["workerConfigurationArn"].readIfPresent()
+        return value
+    }
+}
+
+extension KafkaConnectClientTypes.WorkerConfigurationRevisionDescription {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> KafkaConnectClientTypes.WorkerConfigurationRevisionDescription {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = KafkaConnectClientTypes.WorkerConfigurationRevisionDescription()
+        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.description = try reader["description"].readIfPresent()
+        value.propertiesFileContent = try reader["propertiesFileContent"].readIfPresent()
+        value.revision = try reader["revision"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension KafkaConnectClientTypes.WorkerConfigurationRevisionSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> KafkaConnectClientTypes.WorkerConfigurationRevisionSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = KafkaConnectClientTypes.WorkerConfigurationRevisionSummary()
+        value.creationTime = try reader["creationTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.dateTime)
+        value.description = try reader["description"].readIfPresent()
+        value.revision = try reader["revision"].readIfPresent() ?? 0
+        return value
+    }
+}
+
 extension KafkaConnectClientTypes.WorkerConfigurationSummary {
 
     static func read(from reader: SmithyJSON.Reader) throws -> KafkaConnectClientTypes.WorkerConfigurationSummary {
@@ -3608,102 +4358,6 @@ extension KafkaConnectClientTypes.WorkerConfigurationSummary {
     }
 }
 
-extension KafkaConnectClientTypes.Capacity {
-
-    static func write(value: KafkaConnectClientTypes.Capacity?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["autoScaling"].write(value.autoScaling, with: KafkaConnectClientTypes.AutoScaling.write(value:to:))
-        try writer["provisionedCapacity"].write(value.provisionedCapacity, with: KafkaConnectClientTypes.ProvisionedCapacity.write(value:to:))
-    }
-}
-
-extension KafkaConnectClientTypes.ProvisionedCapacity {
-
-    static func write(value: KafkaConnectClientTypes.ProvisionedCapacity?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["mcuCount"].write(value.mcuCount)
-        try writer["workerCount"].write(value.workerCount)
-    }
-}
-
-extension KafkaConnectClientTypes.AutoScaling {
-
-    static func write(value: KafkaConnectClientTypes.AutoScaling?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["maxWorkerCount"].write(value.maxWorkerCount)
-        try writer["mcuCount"].write(value.mcuCount)
-        try writer["minWorkerCount"].write(value.minWorkerCount)
-        try writer["scaleInPolicy"].write(value.scaleInPolicy, with: KafkaConnectClientTypes.ScaleInPolicy.write(value:to:))
-        try writer["scaleOutPolicy"].write(value.scaleOutPolicy, with: KafkaConnectClientTypes.ScaleOutPolicy.write(value:to:))
-    }
-}
-
-extension KafkaConnectClientTypes.ScaleOutPolicy {
-
-    static func write(value: KafkaConnectClientTypes.ScaleOutPolicy?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["cpuUtilizationPercentage"].write(value.cpuUtilizationPercentage)
-    }
-}
-
-extension KafkaConnectClientTypes.ScaleInPolicy {
-
-    static func write(value: KafkaConnectClientTypes.ScaleInPolicy?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["cpuUtilizationPercentage"].write(value.cpuUtilizationPercentage)
-    }
-}
-
-extension KafkaConnectClientTypes.KafkaCluster {
-
-    static func write(value: KafkaConnectClientTypes.KafkaCluster?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["apacheKafkaCluster"].write(value.apacheKafkaCluster, with: KafkaConnectClientTypes.ApacheKafkaCluster.write(value:to:))
-    }
-}
-
-extension KafkaConnectClientTypes.ApacheKafkaCluster {
-
-    static func write(value: KafkaConnectClientTypes.ApacheKafkaCluster?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["bootstrapServers"].write(value.bootstrapServers)
-        try writer["vpc"].write(value.vpc, with: KafkaConnectClientTypes.Vpc.write(value:to:))
-    }
-}
-
-extension KafkaConnectClientTypes.Vpc {
-
-    static func write(value: KafkaConnectClientTypes.Vpc?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["securityGroups"].writeList(value.securityGroups, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["subnets"].writeList(value.subnets, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension KafkaConnectClientTypes.KafkaClusterClientAuthentication {
-
-    static func write(value: KafkaConnectClientTypes.KafkaClusterClientAuthentication?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["authenticationType"].write(value.authenticationType)
-    }
-}
-
-extension KafkaConnectClientTypes.KafkaClusterEncryptionInTransit {
-
-    static func write(value: KafkaConnectClientTypes.KafkaClusterEncryptionInTransit?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["encryptionType"].write(value.encryptionType)
-    }
-}
-
-extension KafkaConnectClientTypes.LogDelivery {
-
-    static func write(value: KafkaConnectClientTypes.LogDelivery?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["workerLogDelivery"].write(value.workerLogDelivery, with: KafkaConnectClientTypes.WorkerLogDelivery.write(value:to:))
-    }
-}
-
 extension KafkaConnectClientTypes.WorkerLogDelivery {
 
     static func write(value: KafkaConnectClientTypes.WorkerLogDelivery?, to writer: SmithyJSON.Writer) throws {
@@ -3714,121 +4368,25 @@ extension KafkaConnectClientTypes.WorkerLogDelivery {
     }
 }
 
-extension KafkaConnectClientTypes.S3LogDelivery {
+extension KafkaConnectClientTypes.WorkerLogDeliveryDescription {
 
-    static func write(value: KafkaConnectClientTypes.S3LogDelivery?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["bucket"].write(value.bucket)
-        try writer["enabled"].write(value.enabled)
-        try writer["prefix"].write(value.`prefix`)
+    static func read(from reader: SmithyJSON.Reader) throws -> KafkaConnectClientTypes.WorkerLogDeliveryDescription {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = KafkaConnectClientTypes.WorkerLogDeliveryDescription()
+        value.cloudWatchLogs = try reader["cloudWatchLogs"].readIfPresent(with: KafkaConnectClientTypes.CloudWatchLogsLogDeliveryDescription.read(from:))
+        value.firehose = try reader["firehose"].readIfPresent(with: KafkaConnectClientTypes.FirehoseLogDeliveryDescription.read(from:))
+        value.s3 = try reader["s3"].readIfPresent(with: KafkaConnectClientTypes.S3LogDeliveryDescription.read(from:))
+        return value
     }
 }
 
-extension KafkaConnectClientTypes.FirehoseLogDelivery {
+extension KafkaConnectClientTypes.WorkerSetting {
 
-    static func write(value: KafkaConnectClientTypes.FirehoseLogDelivery?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["deliveryStream"].write(value.deliveryStream)
-        try writer["enabled"].write(value.enabled)
-    }
-}
-
-extension KafkaConnectClientTypes.CloudWatchLogsLogDelivery {
-
-    static func write(value: KafkaConnectClientTypes.CloudWatchLogsLogDelivery?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["enabled"].write(value.enabled)
-        try writer["logGroup"].write(value.logGroup)
-    }
-}
-
-extension KafkaConnectClientTypes.Plugin {
-
-    static func write(value: KafkaConnectClientTypes.Plugin?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["customPlugin"].write(value.customPlugin, with: KafkaConnectClientTypes.CustomPlugin.write(value:to:))
-    }
-}
-
-extension KafkaConnectClientTypes.CustomPlugin {
-
-    static func write(value: KafkaConnectClientTypes.CustomPlugin?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["customPluginArn"].write(value.customPluginArn)
-        try writer["revision"].write(value.revision)
-    }
-}
-
-extension KafkaConnectClientTypes.WorkerConfiguration {
-
-    static func write(value: KafkaConnectClientTypes.WorkerConfiguration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["revision"].write(value.revision)
-        try writer["workerConfigurationArn"].write(value.workerConfigurationArn)
-    }
-}
-
-extension KafkaConnectClientTypes.CustomPluginLocation {
-
-    static func write(value: KafkaConnectClientTypes.CustomPluginLocation?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["s3Location"].write(value.s3Location, with: KafkaConnectClientTypes.S3Location.write(value:to:))
-    }
-}
-
-extension KafkaConnectClientTypes.S3Location {
-
-    static func write(value: KafkaConnectClientTypes.S3Location?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["bucketArn"].write(value.bucketArn)
-        try writer["fileKey"].write(value.fileKey)
-        try writer["objectVersion"].write(value.objectVersion)
-    }
-}
-
-extension KafkaConnectClientTypes.CapacityUpdate {
-
-    static func write(value: KafkaConnectClientTypes.CapacityUpdate?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["autoScaling"].write(value.autoScaling, with: KafkaConnectClientTypes.AutoScalingUpdate.write(value:to:))
-        try writer["provisionedCapacity"].write(value.provisionedCapacity, with: KafkaConnectClientTypes.ProvisionedCapacityUpdate.write(value:to:))
-    }
-}
-
-extension KafkaConnectClientTypes.ProvisionedCapacityUpdate {
-
-    static func write(value: KafkaConnectClientTypes.ProvisionedCapacityUpdate?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["mcuCount"].write(value.mcuCount)
-        try writer["workerCount"].write(value.workerCount)
-    }
-}
-
-extension KafkaConnectClientTypes.AutoScalingUpdate {
-
-    static func write(value: KafkaConnectClientTypes.AutoScalingUpdate?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["maxWorkerCount"].write(value.maxWorkerCount)
-        try writer["mcuCount"].write(value.mcuCount)
-        try writer["minWorkerCount"].write(value.minWorkerCount)
-        try writer["scaleInPolicy"].write(value.scaleInPolicy, with: KafkaConnectClientTypes.ScaleInPolicyUpdate.write(value:to:))
-        try writer["scaleOutPolicy"].write(value.scaleOutPolicy, with: KafkaConnectClientTypes.ScaleOutPolicyUpdate.write(value:to:))
-    }
-}
-
-extension KafkaConnectClientTypes.ScaleOutPolicyUpdate {
-
-    static func write(value: KafkaConnectClientTypes.ScaleOutPolicyUpdate?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["cpuUtilizationPercentage"].write(value.cpuUtilizationPercentage)
-    }
-}
-
-extension KafkaConnectClientTypes.ScaleInPolicyUpdate {
-
-    static func write(value: KafkaConnectClientTypes.ScaleInPolicyUpdate?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["cpuUtilizationPercentage"].write(value.cpuUtilizationPercentage)
+    static func read(from reader: SmithyJSON.Reader) throws -> KafkaConnectClientTypes.WorkerSetting {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = KafkaConnectClientTypes.WorkerSetting()
+        value.capacity = try reader["capacity"].readIfPresent(with: KafkaConnectClientTypes.CapacityDescription.read(from:))
+        return value
     }
 }
 

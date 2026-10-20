@@ -23,8 +23,8 @@ import protocol ClientRuntime.HTTPError
 import protocol ClientRuntime.ModeledError
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyReader
 @_spi(SmithyReadWrite) import protocol SmithyReadWrite.SmithyWriter
-@_spi(SmithyReadWrite) import struct AWSClientRuntime.RestJSONError
 @_spi(UnknownAWSHTTPServiceError) import struct AWSClientRuntime.UnknownAWSHTTPServiceError
+@_spi(SmithyReadWrite) import struct ClientRuntime.RestJSONError
 import struct Smithy.URIQueryItem
 @_spi(SmithyReadWrite) import struct SmithyReadWrite.ReadingClosureBox
 @_spi(SmithyTimestamps) import struct SmithyTimestamps.TimestampFormatter
@@ -51,9 +51,9 @@ public struct RemoveTagsOutput: Swift.Sendable {
 }
 
 /// An error occured because the client wanted to access a not supported operation. Gives http status code of 409.
-public struct DisabledOperationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct DisabledOperationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A description of the error.
         public internal(set) var message: Swift.String? = nil
     }
@@ -63,22 +63,21 @@ public struct DisabledOperationException: ClientRuntime.ModeledError, AWSClientR
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// An exception for trying to create more than allowed resources or sub-resources. Gives http status code of 409.
-public struct LimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct LimitExceededException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A description of the error.
         public internal(set) var message: Swift.String? = nil
     }
@@ -88,22 +87,21 @@ public struct LimitExceededException: ClientRuntime.ModeledError, AWSClientRunti
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// An exception for accessing or deleting a resource that does not exist. Gives http status code of 400.
-public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A description of the error.
         public internal(set) var message: Swift.String? = nil
     }
@@ -113,14 +111,13 @@ public struct ResourceNotFoundException: ClientRuntime.ModeledError, AWSClientRu
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -133,8 +130,7 @@ public struct AcceptInboundCrossClusterSearchConnectionInput: Swift.Sendable {
 
     public init(
         crossClusterSearchConnectionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.crossClusterSearchConnectionId = crossClusterSearchConnectionId
     }
 }
@@ -204,8 +200,7 @@ extension ElasticsearchClientTypes {
         public init(
             message: Swift.String? = nil,
             statusCode: ElasticsearchClientTypes.InboundCrossClusterSearchConnectionStatusCode? = nil
-        )
-        {
+        ) {
             self.message = message
             self.statusCode = statusCode
         }
@@ -225,8 +220,7 @@ extension ElasticsearchClientTypes {
             domainName: Swift.String? = nil,
             ownerId: Swift.String? = nil,
             region: Swift.String? = nil
-        )
-        {
+        ) {
             self.domainName = domainName
             self.ownerId = ownerId
             self.region = region
@@ -252,8 +246,7 @@ extension ElasticsearchClientTypes {
             crossClusterSearchConnectionId: Swift.String? = nil,
             destinationDomainInfo: ElasticsearchClientTypes.DomainInformation? = nil,
             sourceDomainInfo: ElasticsearchClientTypes.DomainInformation? = nil
-        )
-        {
+        ) {
             self.connectionStatus = connectionStatus
             self.crossClusterSearchConnectionId = crossClusterSearchConnectionId
             self.destinationDomainInfo = destinationDomainInfo
@@ -269,16 +262,15 @@ public struct AcceptInboundCrossClusterSearchConnectionOutput: Swift.Sendable {
 
     public init(
         crossClusterSearchConnection: ElasticsearchClientTypes.InboundCrossClusterSearchConnection? = nil
-    )
-    {
+    ) {
         self.crossClusterSearchConnection = crossClusterSearchConnection
     }
 }
 
 /// An error occurred because user does not have permissions to access the resource. Returns HTTP status code 403.
-public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A description of the error.
         public internal(set) var message: Swift.String? = nil
     }
@@ -288,14 +280,13 @@ public struct AccessDeniedException: ClientRuntime.ModeledError, AWSClientRuntim
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -361,8 +352,7 @@ extension ElasticsearchClientTypes {
             state: ElasticsearchClientTypes.OptionState? = nil,
             updateDate: Foundation.Date? = nil,
             updateVersion: Swift.Int = 0
-        )
-        {
+        ) {
             self.creationDate = creationDate
             self.pendingDeletion = pendingDeletion
             self.state = state
@@ -386,8 +376,7 @@ extension ElasticsearchClientTypes {
         public init(
             options: Swift.String? = nil,
             status: ElasticsearchClientTypes.OptionStatus? = nil
-        )
-        {
+        ) {
             self.options = options
             self.status = status
         }
@@ -423,8 +412,7 @@ extension ElasticsearchClientTypes {
         public init(
             limitName: Swift.String? = nil,
             limitValues: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.limitName = limitName
             self.limitValues = limitValues
         }
@@ -432,9 +420,9 @@ extension ElasticsearchClientTypes {
 }
 
 /// An error occurred while processing the request.
-public struct BaseException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct BaseException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A description of the error.
         public internal(set) var message: Swift.String? = nil
     }
@@ -444,22 +432,21 @@ public struct BaseException: ClientRuntime.ModeledError, AWSClientRuntime.AWSSer
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// The request processing has failed because of an unknown error, exception or failure (the failure is internal to the service) . Gives http status code of 500.
-public struct InternalException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InternalException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A description of the error.
         public internal(set) var message: Swift.String? = nil
     }
@@ -469,22 +456,21 @@ public struct InternalException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .server }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// An exception for missing / invalid input fields. Gives http status code of 400.
-public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A description of the error.
         public internal(set) var message: Swift.String? = nil
     }
@@ -494,14 +480,13 @@ public struct ValidationException: ClientRuntime.ModeledError, AWSClientRuntime.
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -520,8 +505,7 @@ extension ElasticsearchClientTypes {
         public init(
             key: Swift.String? = nil,
             value: Swift.String? = nil
-        )
-        {
+        ) {
             self.key = key
             self.value = value
         }
@@ -540,8 +524,7 @@ public struct AddTagsInput: Swift.Sendable {
     public init(
         arn: Swift.String? = nil,
         tagList: [ElasticsearchClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.tagList = tagList
     }
@@ -568,8 +551,7 @@ extension ElasticsearchClientTypes {
         public init(
             options: [Swift.String: Swift.String]? = nil,
             status: ElasticsearchClientTypes.OptionStatus? = nil
-        )
-        {
+        ) {
             self.options = options
             self.status = status
         }
@@ -590,8 +572,7 @@ extension ElasticsearchClientTypes {
         public init(
             entityId: Swift.String? = nil,
             metadataContent: Swift.String? = nil
-        )
-        {
+        ) {
             self.entityId = entityId
             self.metadataContent = metadataContent
         }
@@ -619,8 +600,7 @@ extension ElasticsearchClientTypes {
             rolesKey: Swift.String? = nil,
             sessionTimeoutMinutes: Swift.Int? = nil,
             subjectKey: Swift.String? = nil
-        )
-        {
+        ) {
             self.enabled = enabled
             self.idp = idp
             self.rolesKey = rolesKey
@@ -651,8 +631,7 @@ extension ElasticsearchClientTypes {
             enabled: Swift.Bool? = nil,
             internalUserDatabaseEnabled: Swift.Bool? = nil,
             samlOptions: ElasticsearchClientTypes.SAMLOptionsOutput? = nil
-        )
-        {
+        ) {
             self.anonymousAuthDisableDate = anonymousAuthDisableDate
             self.anonymousAuthEnabled = anonymousAuthEnabled
             self.enabled = enabled
@@ -677,8 +656,7 @@ extension ElasticsearchClientTypes {
             masterUserARN: Swift.String? = nil,
             masterUserName: Swift.String? = nil,
             masterUserPassword: Swift.String? = nil
-        )
-        {
+        ) {
             self.masterUserARN = masterUserARN
             self.masterUserName = masterUserName
             self.masterUserPassword = masterUserPassword
@@ -718,8 +696,7 @@ extension ElasticsearchClientTypes {
             rolesKey: Swift.String? = nil,
             sessionTimeoutMinutes: Swift.Int? = nil,
             subjectKey: Swift.String? = nil
-        )
-        {
+        ) {
             self.enabled = enabled
             self.idp = idp
             self.masterBackendRole = masterBackendRole
@@ -757,8 +734,7 @@ extension ElasticsearchClientTypes {
             internalUserDatabaseEnabled: Swift.Bool? = nil,
             masterUserOptions: ElasticsearchClientTypes.MasterUserOptions? = nil,
             samlOptions: ElasticsearchClientTypes.SAMLOptionsInput? = nil
-        )
-        {
+        ) {
             self.anonymousAuthEnabled = anonymousAuthEnabled
             self.enabled = enabled
             self.internalUserDatabaseEnabled = internalUserDatabaseEnabled
@@ -782,8 +758,7 @@ extension ElasticsearchClientTypes {
         public init(
             options: ElasticsearchClientTypes.AdvancedSecurityOptions? = nil,
             status: ElasticsearchClientTypes.OptionStatus? = nil
-        )
-        {
+        ) {
             self.options = options
             self.status = status
         }
@@ -791,9 +766,9 @@ extension ElasticsearchClientTypes {
 }
 
 /// An error occurred because the client attempts to remove a resource that is currently in use. Returns HTTP status code 409.
-public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A description of the error.
         public internal(set) var message: Swift.String? = nil
     }
@@ -803,14 +778,13 @@ public struct ConflictException: ClientRuntime.ModeledError, AWSClientRuntime.AW
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -827,8 +801,7 @@ public struct AssociatePackageInput: Swift.Sendable {
     public init(
         domainName: Swift.String? = nil,
         packageID: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
         self.packageID = packageID
     }
@@ -881,8 +854,7 @@ extension ElasticsearchClientTypes {
         public init(
             errorMessage: Swift.String? = nil,
             errorType: Swift.String? = nil
-        )
-        {
+        ) {
             self.errorMessage = errorMessage
             self.errorType = errorType
         }
@@ -947,8 +919,7 @@ extension ElasticsearchClientTypes {
             packageType: ElasticsearchClientTypes.PackageType? = nil,
             packageVersion: Swift.String? = nil,
             referencePath: Swift.String? = nil
-        )
-        {
+        ) {
             self.domainName = domainName
             self.domainPackageStatus = domainPackageStatus
             self.errorDetails = errorDetails
@@ -969,8 +940,7 @@ public struct AssociatePackageOutput: Swift.Sendable {
 
     public init(
         domainPackageDetails: ElasticsearchClientTypes.DomainPackageDetails? = nil
-    )
-    {
+    ) {
         self.domainPackageDetails = domainPackageDetails
     }
 }
@@ -987,8 +957,7 @@ public struct AuthorizeVpcEndpointAccessInput: Swift.Sendable {
     public init(
         account: Swift.String? = nil,
         domainName: Swift.String? = nil
-    )
-    {
+    ) {
         self.account = account
         self.domainName = domainName
     }
@@ -1040,8 +1009,7 @@ extension ElasticsearchClientTypes {
         public init(
             principal: Swift.String? = nil,
             principalType: ElasticsearchClientTypes.PrincipalType? = nil
-        )
-        {
+        ) {
             self.principal = principal
             self.principalType = principalType
         }
@@ -1056,8 +1024,7 @@ public struct AuthorizeVpcEndpointAccessOutput: Swift.Sendable {
 
     public init(
         authorizedPrincipal: ElasticsearchClientTypes.AuthorizedPrincipal? = nil
-    )
-    {
+    ) {
         self.authorizedPrincipal = authorizedPrincipal
     }
 }
@@ -1073,8 +1040,7 @@ public struct CancelDomainConfigChangeInput: Swift.Sendable {
     public init(
         domainName: Swift.String? = nil,
         dryRun: Swift.Bool? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
         self.dryRun = dryRun
     }
@@ -1095,8 +1061,7 @@ extension ElasticsearchClientTypes {
             activeValue: Swift.String? = nil,
             cancelledValue: Swift.String? = nil,
             propertyName: Swift.String? = nil
-        )
-        {
+        ) {
             self.activeValue = activeValue
             self.cancelledValue = cancelledValue
             self.propertyName = propertyName
@@ -1117,8 +1082,7 @@ public struct CancelDomainConfigChangeOutput: Swift.Sendable {
         cancelledChangeIds: [Swift.String]? = nil,
         cancelledChangeProperties: [ElasticsearchClientTypes.CancelledChangeProperty]? = nil,
         dryRun: Swift.Bool? = nil
-    )
-    {
+    ) {
         self.cancelledChangeIds = cancelledChangeIds
         self.cancelledChangeProperties = cancelledChangeProperties
         self.dryRun = dryRun
@@ -1133,8 +1097,7 @@ public struct CancelElasticsearchServiceSoftwareUpdateInput: Swift.Sendable {
 
     public init(
         domainName: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
     }
 }
@@ -1207,8 +1170,7 @@ extension ElasticsearchClientTypes {
             optionalDeployment: Swift.Bool? = nil,
             updateAvailable: Swift.Bool? = nil,
             updateStatus: ElasticsearchClientTypes.DeploymentStatus? = nil
-        )
-        {
+        ) {
             self.automatedUpdateDate = automatedUpdateDate
             self.cancellable = cancellable
             self.currentVersion = currentVersion
@@ -1228,16 +1190,15 @@ public struct CancelElasticsearchServiceSoftwareUpdateOutput: Swift.Sendable {
 
     public init(
         serviceSoftwareOptions: ElasticsearchClientTypes.ServiceSoftwareOptions? = nil
-    )
-    {
+    ) {
         self.serviceSoftwareOptions = serviceSoftwareOptions
     }
 }
 
 /// An exception for trying to create or access sub-resource that is either invalid or not supported. Gives http status code of 409.
-public struct InvalidTypeException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidTypeException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A description of the error.
         public internal(set) var message: Swift.String? = nil
     }
@@ -1247,22 +1208,21 @@ public struct InvalidTypeException: ClientRuntime.ModeledError, AWSClientRuntime
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
 
 /// An exception for creating a resource that already exists. Gives http status code of 400.
-public struct ResourceAlreadyExistsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct ResourceAlreadyExistsException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A description of the error.
         public internal(set) var message: Swift.String? = nil
     }
@@ -1272,15 +1232,38 @@ public struct ResourceAlreadyExistsException: ClientRuntime.ModeledError, AWSCli
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
+    }
+}
+
+extension ElasticsearchClientTypes {
+
+    /// Specifies the automated snapshot pause request options for the domain. Suspending snapshots reduces data protection. You cannot restore your domain to points in time when snapshots are suspended. Use this feature only for short-term operational needs such as migrations or maintenance windows. Maximum suspension duration: 3 days.
+    public struct AutomatedSnapshotPauseRequestOptions: Swift.Sendable {
+        /// Whether to enable or disable automated snapshot pause for the domain.
+        /// This member is required.
+        public var enabled: Swift.Bool?
+        /// The timestamp at which the automated snapshot pause should end. The maximum allowed duration between StartTime and EndTime is 3 days.
+        public var endTime: Foundation.Date?
+        /// The timestamp at which the automated snapshot pause should begin.
+        public var startTime: Foundation.Date?
+
+        public init(
+            enabled: Swift.Bool? = nil,
+            endTime: Foundation.Date? = nil,
+            startTime: Foundation.Date? = nil
+        ) {
+            self.enabled = enabled
+            self.endTime = endTime
+            self.startTime = startTime
+        }
     }
 }
 
@@ -1353,8 +1336,7 @@ extension ElasticsearchClientTypes {
         public init(
             unit: ElasticsearchClientTypes.TimeUnit? = nil,
             value: Swift.Int? = nil
-        )
-        {
+        ) {
             self.unit = unit
             self.value = value
         }
@@ -1376,8 +1358,7 @@ extension ElasticsearchClientTypes {
             cronExpressionForRecurrence: Swift.String? = nil,
             duration: ElasticsearchClientTypes.Duration? = nil,
             startAt: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.cronExpressionForRecurrence = cronExpressionForRecurrence
             self.duration = duration
             self.startAt = startAt
@@ -1397,8 +1378,7 @@ extension ElasticsearchClientTypes {
         public init(
             desiredState: ElasticsearchClientTypes.AutoTuneDesiredState? = nil,
             maintenanceSchedules: [ElasticsearchClientTypes.AutoTuneMaintenanceSchedule]? = nil
-        )
-        {
+        ) {
             self.desiredState = desiredState
             self.maintenanceSchedules = maintenanceSchedules
         }
@@ -1423,8 +1403,7 @@ extension ElasticsearchClientTypes {
             identityPoolId: Swift.String? = nil,
             roleArn: Swift.String? = nil,
             userPoolId: Swift.String? = nil
-        )
-        {
+        ) {
             self.enabled = enabled
             self.identityPoolId = identityPoolId
             self.roleArn = roleArn
@@ -1435,17 +1414,65 @@ extension ElasticsearchClientTypes {
 
 extension ElasticsearchClientTypes {
 
+    /// Specifies the deployment strategy for the domain. Valid values are Default and CapacityOptimized.
+    public enum DeploymentStrategy: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case capacityOptimized
+        case `default`
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DeploymentStrategy] {
+            return [
+                .capacityOptimized,
+                .default
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .capacityOptimized: return "CapacityOptimized"
+            case .default: return "Default"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ElasticsearchClientTypes {
+
+    /// Specifies the deployment strategy options for the domain.
+    public struct DeploymentStrategyOptions: Swift.Sendable {
+        /// Specifies the deployment strategy for the domain. Valid values are Default and CapacityOptimized.
+        /// This member is required.
+        public var deploymentStrategy: ElasticsearchClientTypes.DeploymentStrategy?
+
+        public init(
+            deploymentStrategy: ElasticsearchClientTypes.DeploymentStrategy? = nil
+        ) {
+            self.deploymentStrategy = deploymentStrategy
+        }
+    }
+}
+
+extension ElasticsearchClientTypes {
+
     public enum TLSSecurityPolicy: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
         case policyMinTls10201907
         case policyMinTls12201907
         case policyMinTls12Pfs202310
+        case policyMinTls12Rfc9151Fips202408
         case sdkUnknown(Swift.String)
 
         public static var allCases: [TLSSecurityPolicy] {
             return [
                 .policyMinTls10201907,
                 .policyMinTls12201907,
-                .policyMinTls12Pfs202310
+                .policyMinTls12Pfs202310,
+                .policyMinTls12Rfc9151Fips202408
             ]
         }
 
@@ -1459,6 +1486,7 @@ extension ElasticsearchClientTypes {
             case .policyMinTls10201907: return "Policy-Min-TLS-1-0-2019-07"
             case .policyMinTls12201907: return "Policy-Min-TLS-1-2-2019-07"
             case .policyMinTls12Pfs202310: return "Policy-Min-TLS-1-2-PFS-2023-10"
+            case .policyMinTls12Rfc9151Fips202408: return "Policy-Min-TLS-1-2-RFC9151-FIPS-2024-08"
             case let .sdkUnknown(s): return s
             }
         }
@@ -1490,6 +1518,8 @@ extension ElasticsearchClientTypes {
         /// * Policy-Min-TLS-1-2-2019-07: TLS security policy that supports only TLS version 1.2
         ///
         /// * Policy-Min-TLS-1-2-PFS-2023-10: TLS security policy that supports TLS version 1.2 to TLS version 1.3 with perfect forward secrecy cipher suites
+        ///
+        /// * Policy-Min-TLS-1-2-RFC9151-FIPS-2024-08: TLS security policy that supports TLS version 1.3 with FIPS
         public var tlsSecurityPolicy: ElasticsearchClientTypes.TLSSecurityPolicy?
 
         public init(
@@ -1498,8 +1528,7 @@ extension ElasticsearchClientTypes {
             customEndpointEnabled: Swift.Bool? = nil,
             enforceHTTPS: Swift.Bool? = nil,
             tlsSecurityPolicy: ElasticsearchClientTypes.TLSSecurityPolicy? = nil
-        )
-        {
+        ) {
             self.customEndpoint = customEndpoint
             self.customEndpointCertificateArn = customEndpointCertificateArn
             self.customEndpointEnabled = customEndpointEnabled
@@ -1566,8 +1595,7 @@ extension ElasticsearchClientTypes {
             throughput: Swift.Int? = nil,
             volumeSize: Swift.Int? = nil,
             volumeType: ElasticsearchClientTypes.VolumeType? = nil
-        )
-        {
+        ) {
             self.ebsEnabled = ebsEnabled
             self.iops = iops
             self.throughput = throughput
@@ -1587,8 +1615,7 @@ extension ElasticsearchClientTypes {
 
         public init(
             enabled: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.enabled = enabled
         }
     }
@@ -1829,8 +1856,7 @@ extension ElasticsearchClientTypes {
 
         public init(
             availabilityZoneCount: Swift.Int? = nil
-        )
-        {
+        ) {
             self.availabilityZoneCount = availabilityZoneCount
         }
     }
@@ -1875,8 +1901,7 @@ extension ElasticsearchClientTypes {
             warmType: ElasticsearchClientTypes.ESWarmPartitionInstanceType? = nil,
             zoneAwarenessConfig: ElasticsearchClientTypes.ZoneAwarenessConfig? = nil,
             zoneAwarenessEnabled: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.coldStorageOptions = coldStorageOptions
             self.dedicatedMasterCount = dedicatedMasterCount
             self.dedicatedMasterEnabled = dedicatedMasterEnabled
@@ -1904,10 +1929,39 @@ extension ElasticsearchClientTypes {
         public init(
             enabled: Swift.Bool? = nil,
             kmsKeyId: Swift.String? = nil
-        )
-        {
+        ) {
             self.enabled = enabled
             self.kmsKeyId = kmsKeyId
+        }
+    }
+}
+
+extension ElasticsearchClientTypes {
+
+    /// The engine mode for the domain. Valid values are GENERAL (the standard Elasticsearch/OpenSearch engine) and OPTIMIZED (the cost- and performance-optimized engine for observability and log-analytics workloads). If you don't specify an engine mode, GENERAL is used. OPTIMIZED requires OpenSearch 3.5 or later, OpenSearch Optimized instance types (OR1, OR2, OM2, or OI2) for the data tier, and encryption at rest, and is available only for the OBSERVABILITY and MIXED use cases. The engine mode can't be changed after the domain is created.
+    public enum DomainEngineMode: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case general
+        case optimized
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DomainEngineMode] {
+            return [
+                .general,
+                .optimized
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .general: return "GENERAL"
+            case .optimized: return "OPTIMIZED"
+            case let .sdkUnknown(s): return s
+            }
         }
     }
 }
@@ -1978,8 +2032,7 @@ extension ElasticsearchClientTypes {
         public init(
             cloudWatchLogsLogGroupArn: Swift.String? = nil,
             enabled: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.cloudWatchLogsLogGroupArn = cloudWatchLogsLogGroupArn
             self.enabled = enabled
         }
@@ -1995,8 +2048,7 @@ extension ElasticsearchClientTypes {
 
         public init(
             enabled: Swift.Bool? = nil
-        )
-        {
+        ) {
             self.enabled = enabled
         }
     }
@@ -2011,9 +2063,44 @@ extension ElasticsearchClientTypes {
 
         public init(
             automatedSnapshotStartHour: Swift.Int? = nil
-        )
-        {
+        ) {
             self.automatedSnapshotStartHour = automatedSnapshotStartHour
+        }
+    }
+}
+
+extension ElasticsearchClientTypes {
+
+    /// The primary use case for the domain, which determines the default configuration and the engine modes that are available. Valid values are SEARCH (full-text search, e-commerce, content discovery, and hybrid and semantic search), VECTOR (k-NN and semantic search, and retrieval-augmented generation), OBSERVABILITY (logs, metrics, traces, and dashboards), and MIXED (a combination of search and analytics). If you don't specify a use case, MIXED is used.
+    public enum DomainUseCase: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case mixed
+        case observability
+        case search
+        case vector
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [DomainUseCase] {
+            return [
+                .mixed,
+                .observability,
+                .search,
+                .vector
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .mixed: return "MIXED"
+            case .observability: return "OBSERVABILITY"
+            case .search: return "SEARCH"
+            case .vector: return "VECTOR"
+            case let .sdkUnknown(s): return s
+            }
         }
     }
 }
@@ -2030,8 +2117,7 @@ extension ElasticsearchClientTypes {
         public init(
             securityGroupIds: [Swift.String]? = nil,
             subnetIds: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.securityGroupIds = securityGroupIds
             self.subnetIds = subnetIds
         }
@@ -2047,8 +2133,12 @@ public struct CreateElasticsearchDomainInput: Swift.Sendable {
     public var advancedSecurityOptions: ElasticsearchClientTypes.AdvancedSecurityOptionsInput?
     /// Specifies Auto-Tune options.
     public var autoTuneOptions: ElasticsearchClientTypes.AutoTuneOptionsInput?
+    /// Specifies the automated snapshot pause options for the domain. Suspending snapshots reduces data protection. You cannot restore your domain to points in time when snapshots are suspended. Use this feature only for short-term operational needs such as migrations or maintenance windows. Maximum suspension duration: 3 days.
+    public var automatedSnapshotPauseOptions: ElasticsearchClientTypes.AutomatedSnapshotPauseRequestOptions?
     /// Options to specify the Cognito user and identity pools for Kibana authentication. For more information, see [Amazon Cognito Authentication for Kibana](http://docs.aws.amazon.com/elasticsearch-service/latest/developerguide/es-cognito-auth.html).
     public var cognitoOptions: ElasticsearchClientTypes.CognitoOptions?
+    /// Specifies the deployment strategy options.
+    public var deploymentStrategyOptions: ElasticsearchClientTypes.DeploymentStrategyOptions?
     /// Options to specify configuration that will be applied to the domain endpoint.
     public var domainEndpointOptions: ElasticsearchClientTypes.DomainEndpointOptions?
     /// The name of the Elasticsearch domain that you are creating. Domain names are unique across the domains owned by an account within an AWS region. Domain names must start with a lowercase letter and can contain the following characters: a-z (lowercase), 0-9, and - (hyphen).
@@ -2062,6 +2152,8 @@ public struct CreateElasticsearchDomainInput: Swift.Sendable {
     public var elasticsearchVersion: Swift.String?
     /// Specifies the Encryption At Rest Options.
     public var encryptionAtRestOptions: ElasticsearchClientTypes.EncryptionAtRestOptions?
+    /// The engine mode for the domain. For valid values and requirements, see DomainEngineMode.
+    public var engineMode: ElasticsearchClientTypes.DomainEngineMode?
     /// Map of LogType and LogPublishingOption, each containing options to publish a given type of Elasticsearch log.
     public var logPublishingOptions: [Swift.String: ElasticsearchClientTypes.LogPublishingOption]?
     /// Specifies the NodeToNodeEncryptionOptions.
@@ -2070,6 +2162,8 @@ public struct CreateElasticsearchDomainInput: Swift.Sendable {
     public var snapshotOptions: ElasticsearchClientTypes.SnapshotOptions?
     /// A list of Tag added during domain creation.
     public var tagList: [ElasticsearchClientTypes.Tag]?
+    /// The primary use case for the domain. For valid values, see DomainUseCase.
+    public var useCase: ElasticsearchClientTypes.DomainUseCase?
     /// Options to specify the subnets and security groups for VPC endpoint. For more information, see [Creating a VPC](http://docs.aws.amazon.com/elasticsearch-service/latest/developerguide/es-vpc.html#es-creating-vpc) in VPC Endpoints for Amazon Elasticsearch Service Domains
     public var vpcOptions: ElasticsearchClientTypes.VPCOptions?
 
@@ -2078,36 +2172,106 @@ public struct CreateElasticsearchDomainInput: Swift.Sendable {
         advancedOptions: [Swift.String: Swift.String]? = nil,
         advancedSecurityOptions: ElasticsearchClientTypes.AdvancedSecurityOptionsInput? = nil,
         autoTuneOptions: ElasticsearchClientTypes.AutoTuneOptionsInput? = nil,
+        automatedSnapshotPauseOptions: ElasticsearchClientTypes.AutomatedSnapshotPauseRequestOptions? = nil,
         cognitoOptions: ElasticsearchClientTypes.CognitoOptions? = nil,
+        deploymentStrategyOptions: ElasticsearchClientTypes.DeploymentStrategyOptions? = nil,
         domainEndpointOptions: ElasticsearchClientTypes.DomainEndpointOptions? = nil,
         domainName: Swift.String? = nil,
         ebsOptions: ElasticsearchClientTypes.EBSOptions? = nil,
         elasticsearchClusterConfig: ElasticsearchClientTypes.ElasticsearchClusterConfig? = nil,
         elasticsearchVersion: Swift.String? = nil,
         encryptionAtRestOptions: ElasticsearchClientTypes.EncryptionAtRestOptions? = nil,
+        engineMode: ElasticsearchClientTypes.DomainEngineMode? = nil,
         logPublishingOptions: [Swift.String: ElasticsearchClientTypes.LogPublishingOption]? = nil,
         nodeToNodeEncryptionOptions: ElasticsearchClientTypes.NodeToNodeEncryptionOptions? = nil,
         snapshotOptions: ElasticsearchClientTypes.SnapshotOptions? = nil,
         tagList: [ElasticsearchClientTypes.Tag]? = nil,
+        useCase: ElasticsearchClientTypes.DomainUseCase? = nil,
         vpcOptions: ElasticsearchClientTypes.VPCOptions? = nil
-    )
-    {
+    ) {
         self.accessPolicies = accessPolicies
         self.advancedOptions = advancedOptions
         self.advancedSecurityOptions = advancedSecurityOptions
         self.autoTuneOptions = autoTuneOptions
+        self.automatedSnapshotPauseOptions = automatedSnapshotPauseOptions
         self.cognitoOptions = cognitoOptions
+        self.deploymentStrategyOptions = deploymentStrategyOptions
         self.domainEndpointOptions = domainEndpointOptions
         self.domainName = domainName
         self.ebsOptions = ebsOptions
         self.elasticsearchClusterConfig = elasticsearchClusterConfig
         self.elasticsearchVersion = elasticsearchVersion
         self.encryptionAtRestOptions = encryptionAtRestOptions
+        self.engineMode = engineMode
         self.logPublishingOptions = logPublishingOptions
         self.nodeToNodeEncryptionOptions = nodeToNodeEncryptionOptions
         self.snapshotOptions = snapshotOptions
         self.tagList = tagList
+        self.useCase = useCase
         self.vpcOptions = vpcOptions
+    }
+}
+
+extension ElasticsearchClientTypes {
+
+    public enum PauseState: Swift.Sendable, Swift.Equatable, Swift.RawRepresentable, Swift.CaseIterable, Swift.Hashable {
+        case active
+        case completed
+        case disabled
+        case scheduled
+        case sdkUnknown(Swift.String)
+
+        public static var allCases: [PauseState] {
+            return [
+                .active,
+                .completed,
+                .disabled,
+                .scheduled
+            ]
+        }
+
+        public init?(rawValue: Swift.String) {
+            let value = Self.allCases.first(where: { $0.rawValue == rawValue })
+            self = value ?? Self.sdkUnknown(rawValue)
+        }
+
+        public var rawValue: Swift.String {
+            switch self {
+            case .active: return "Active"
+            case .completed: return "Completed"
+            case .disabled: return "Disabled"
+            case .scheduled: return "Scheduled"
+            case let .sdkUnknown(s): return s
+            }
+        }
+    }
+}
+
+extension ElasticsearchClientTypes {
+
+    /// Specifies the automated snapshot pause options for the domain. These options allow you to temporarily pause automated snapshots for a specified time period.
+    public struct AutomatedSnapshotPauseOptions: Swift.Sendable {
+        /// Whether automated snapshot pause is enabled for the domain.
+        /// This member is required.
+        public var enabled: Swift.Bool?
+        /// The timestamp at which the automated snapshot pause ends.
+        public var endTime: Foundation.Date?
+        /// The timestamp at which the automated snapshot pause begins.
+        public var startTime: Foundation.Date?
+        /// The current state of the automated snapshot pause. Valid values are Active, Completed, Scheduled, and Disabled.
+        public var state: ElasticsearchClientTypes.PauseState?
+
+        public init(
+            enabled: Swift.Bool? = nil,
+            endTime: Foundation.Date? = nil,
+            startTime: Foundation.Date? = nil,
+            state: ElasticsearchClientTypes.PauseState? = nil
+        ) {
+            self.enabled = enabled
+            self.endTime = endTime
+            self.startTime = startTime
+            self.state = state
+        }
     }
 }
 
@@ -2174,8 +2338,7 @@ extension ElasticsearchClientTypes {
         public init(
             errorMessage: Swift.String? = nil,
             state: ElasticsearchClientTypes.AutoTuneState? = nil
-        )
-        {
+        ) {
             self.errorMessage = errorMessage
             self.state = state
         }
@@ -2282,8 +2445,7 @@ extension ElasticsearchClientTypes {
             lastUpdatedTime: Foundation.Date? = nil,
             message: Swift.String? = nil,
             startTime: Foundation.Date? = nil
-        )
-        {
+        ) {
             self.changeId = changeId
             self.configChangeStatus = configChangeStatus
             self.initiatedBy = initiatedBy
@@ -2389,8 +2551,7 @@ extension ElasticsearchClientTypes {
             name: Swift.String? = nil,
             pendingValue: Swift.String? = nil,
             valueType: ElasticsearchClientTypes.PropertyValueType? = nil
-        )
-        {
+        ) {
             self.activeValue = activeValue
             self.name = name
             self.pendingValue = pendingValue
@@ -2417,8 +2578,7 @@ extension ElasticsearchClientTypes {
             securityGroupIds: [Swift.String]? = nil,
             subnetIds: [Swift.String]? = nil,
             vpcId: Swift.String? = nil
-        )
-        {
+        ) {
             self.availabilityZones = availabilityZones
             self.securityGroupIds = securityGroupIds
             self.subnetIds = subnetIds
@@ -2442,6 +2602,8 @@ extension ElasticsearchClientTypes {
         public var arn: Swift.String?
         /// The current status of the Elasticsearch domain's Auto-Tune options.
         public var autoTuneOptions: ElasticsearchClientTypes.AutoTuneOptionsOutput?
+        /// The current status of the Elasticsearch domain's automated snapshot pause options.
+        public var automatedSnapshotPauseOptions: ElasticsearchClientTypes.AutomatedSnapshotPauseOptions?
         /// Specifies change details of the domain configuration change.
         public var changeProgressDetails: ElasticsearchClientTypes.ChangeProgressDetails?
         /// The CognitoOptions for the specified domain. For more information, see [Amazon Cognito Authentication for Kibana](http://docs.aws.amazon.com/elasticsearch-service/latest/developerguide/es-cognito-auth.html).
@@ -2450,6 +2612,8 @@ extension ElasticsearchClientTypes {
         public var created: Swift.Bool?
         /// The domain deletion status. True if a delete request has been received for the domain but resource cleanup is still in progress. False if the domain has not been deleted. Once domain deletion is complete, the status of the domain is no longer returned.
         public var deleted: Swift.Bool?
+        /// The current status of the Elasticsearch domain's deployment strategy options.
+        public var deploymentStrategyOptions: ElasticsearchClientTypes.DeploymentStrategyOptions?
         /// The current status of the Elasticsearch domain's endpoint options.
         public var domainEndpointOptions: ElasticsearchClientTypes.DomainEndpointOptions?
         /// The unique identifier for the specified Elasticsearch domain.
@@ -2472,6 +2636,8 @@ extension ElasticsearchClientTypes {
         public var endpoint: Swift.String?
         /// Map containing the Elasticsearch domain endpoints used to submit index and search requests. Example key, value: 'vpc','vpc-endpoint-h2dsd34efgyghrtguk5gt6j2foh4.us-east-1.es.amazonaws.com'.
         public var endpoints: [Swift.String: Swift.String]?
+        /// The engine mode for the domain.
+        public var engineMode: ElasticsearchClientTypes.DomainEngineMode?
         /// Log publishing options for the given domain.
         public var logPublishingOptions: [Swift.String: ElasticsearchClientTypes.LogPublishingOption]?
         /// Information about the domain properties that are currently being modified.
@@ -2486,6 +2652,8 @@ extension ElasticsearchClientTypes {
         public var snapshotOptions: ElasticsearchClientTypes.SnapshotOptions?
         /// The status of an Elasticsearch domain version upgrade. True if Amazon Elasticsearch Service is undergoing a version upgrade. False if the configuration is active.
         public var upgradeProcessing: Swift.Bool?
+        /// The primary use case for the domain.
+        public var useCase: ElasticsearchClientTypes.DomainUseCase?
         /// The VPCOptions for the specified domain. For more information, see [VPC Endpoints for Amazon Elasticsearch Service Domains](http://docs.aws.amazon.com/elasticsearch-service/latest/developerguide/es-vpc.html).
         public var vpcOptions: ElasticsearchClientTypes.VPCDerivedInfo?
 
@@ -2495,10 +2663,12 @@ extension ElasticsearchClientTypes {
             advancedSecurityOptions: ElasticsearchClientTypes.AdvancedSecurityOptions? = nil,
             arn: Swift.String? = nil,
             autoTuneOptions: ElasticsearchClientTypes.AutoTuneOptionsOutput? = nil,
+            automatedSnapshotPauseOptions: ElasticsearchClientTypes.AutomatedSnapshotPauseOptions? = nil,
             changeProgressDetails: ElasticsearchClientTypes.ChangeProgressDetails? = nil,
             cognitoOptions: ElasticsearchClientTypes.CognitoOptions? = nil,
             created: Swift.Bool? = nil,
             deleted: Swift.Bool? = nil,
+            deploymentStrategyOptions: ElasticsearchClientTypes.DeploymentStrategyOptions? = nil,
             domainEndpointOptions: ElasticsearchClientTypes.DomainEndpointOptions? = nil,
             domainId: Swift.String? = nil,
             domainName: Swift.String? = nil,
@@ -2509,6 +2679,7 @@ extension ElasticsearchClientTypes {
             encryptionAtRestOptions: ElasticsearchClientTypes.EncryptionAtRestOptions? = nil,
             endpoint: Swift.String? = nil,
             endpoints: [Swift.String: Swift.String]? = nil,
+            engineMode: ElasticsearchClientTypes.DomainEngineMode? = nil,
             logPublishingOptions: [Swift.String: ElasticsearchClientTypes.LogPublishingOption]? = nil,
             modifyingProperties: [ElasticsearchClientTypes.ModifyingProperties]? = nil,
             nodeToNodeEncryptionOptions: ElasticsearchClientTypes.NodeToNodeEncryptionOptions? = nil,
@@ -2516,18 +2687,20 @@ extension ElasticsearchClientTypes {
             serviceSoftwareOptions: ElasticsearchClientTypes.ServiceSoftwareOptions? = nil,
             snapshotOptions: ElasticsearchClientTypes.SnapshotOptions? = nil,
             upgradeProcessing: Swift.Bool? = nil,
+            useCase: ElasticsearchClientTypes.DomainUseCase? = nil,
             vpcOptions: ElasticsearchClientTypes.VPCDerivedInfo? = nil
-        )
-        {
+        ) {
             self.accessPolicies = accessPolicies
             self.advancedOptions = advancedOptions
             self.advancedSecurityOptions = advancedSecurityOptions
             self.arn = arn
             self.autoTuneOptions = autoTuneOptions
+            self.automatedSnapshotPauseOptions = automatedSnapshotPauseOptions
             self.changeProgressDetails = changeProgressDetails
             self.cognitoOptions = cognitoOptions
             self.created = created
             self.deleted = deleted
+            self.deploymentStrategyOptions = deploymentStrategyOptions
             self.domainEndpointOptions = domainEndpointOptions
             self.domainId = domainId
             self.domainName = domainName
@@ -2538,6 +2711,7 @@ extension ElasticsearchClientTypes {
             self.encryptionAtRestOptions = encryptionAtRestOptions
             self.endpoint = endpoint
             self.endpoints = endpoints
+            self.engineMode = engineMode
             self.logPublishingOptions = logPublishingOptions
             self.modifyingProperties = modifyingProperties
             self.nodeToNodeEncryptionOptions = nodeToNodeEncryptionOptions
@@ -2545,6 +2719,7 @@ extension ElasticsearchClientTypes {
             self.serviceSoftwareOptions = serviceSoftwareOptions
             self.snapshotOptions = snapshotOptions
             self.upgradeProcessing = upgradeProcessing
+            self.useCase = useCase
             self.vpcOptions = vpcOptions
         }
     }
@@ -2557,8 +2732,7 @@ public struct CreateElasticsearchDomainOutput: Swift.Sendable {
 
     public init(
         domainStatus: ElasticsearchClientTypes.ElasticsearchDomainStatus? = nil
-    )
-    {
+    ) {
         self.domainStatus = domainStatus
     }
 }
@@ -2579,8 +2753,7 @@ public struct CreateOutboundCrossClusterSearchConnectionInput: Swift.Sendable {
         connectionAlias: Swift.String? = nil,
         destinationDomainInfo: ElasticsearchClientTypes.DomainInformation? = nil,
         sourceDomainInfo: ElasticsearchClientTypes.DomainInformation? = nil
-    )
-    {
+    ) {
         self.connectionAlias = connectionAlias
         self.destinationDomainInfo = destinationDomainInfo
         self.sourceDomainInfo = sourceDomainInfo
@@ -2662,8 +2835,7 @@ extension ElasticsearchClientTypes {
         public init(
             message: Swift.String? = nil,
             statusCode: ElasticsearchClientTypes.OutboundCrossClusterSearchConnectionStatusCode? = nil
-        )
-        {
+        ) {
             self.message = message
             self.statusCode = statusCode
         }
@@ -2689,8 +2861,7 @@ public struct CreateOutboundCrossClusterSearchConnectionOutput: Swift.Sendable {
         crossClusterSearchConnectionId: Swift.String? = nil,
         destinationDomainInfo: ElasticsearchClientTypes.DomainInformation? = nil,
         sourceDomainInfo: ElasticsearchClientTypes.DomainInformation? = nil
-    )
-    {
+    ) {
         self.connectionAlias = connectionAlias
         self.connectionStatus = connectionStatus
         self.crossClusterSearchConnectionId = crossClusterSearchConnectionId
@@ -2711,8 +2882,7 @@ extension ElasticsearchClientTypes {
         public init(
             s3BucketName: Swift.String? = nil,
             s3Key: Swift.String? = nil
-        )
-        {
+        ) {
             self.s3BucketName = s3BucketName
             self.s3Key = s3Key
         }
@@ -2738,8 +2908,7 @@ public struct CreatePackageInput: Swift.Sendable {
         packageName: Swift.String? = nil,
         packageSource: ElasticsearchClientTypes.PackageSource? = nil,
         packageType: ElasticsearchClientTypes.PackageType? = nil
-    )
-    {
+    ) {
         self.packageDescription = packageDescription
         self.packageName = packageName
         self.packageSource = packageSource
@@ -2825,8 +2994,7 @@ extension ElasticsearchClientTypes {
             packageName: Swift.String? = nil,
             packageStatus: ElasticsearchClientTypes.PackageStatus? = nil,
             packageType: ElasticsearchClientTypes.PackageType? = nil
-        )
-        {
+        ) {
             self.availablePackageVersion = availablePackageVersion
             self.createdAt = createdAt
             self.errorDetails = errorDetails
@@ -2847,8 +3015,7 @@ public struct CreatePackageOutput: Swift.Sendable {
 
     public init(
         packageDetails: ElasticsearchClientTypes.PackageDetails? = nil
-    )
-    {
+    ) {
         self.packageDetails = packageDetails
     }
 }
@@ -2868,8 +3035,7 @@ public struct CreateVpcEndpointInput: Swift.Sendable {
         clientToken: Swift.String? = nil,
         domainArn: Swift.String? = nil,
         vpcOptions: ElasticsearchClientTypes.VPCOptions? = nil
-    )
-    {
+    ) {
         self.clientToken = clientToken
         self.domainArn = domainArn
         self.vpcOptions = vpcOptions
@@ -2959,8 +3125,7 @@ extension ElasticsearchClientTypes {
             vpcEndpointId: Swift.String? = nil,
             vpcEndpointOwner: Swift.String? = nil,
             vpcOptions: ElasticsearchClientTypes.VPCDerivedInfo? = nil
-        )
-        {
+        ) {
             self.domainArn = domainArn
             self.endpoint = endpoint
             self.status = status
@@ -2979,8 +3144,7 @@ public struct CreateVpcEndpointOutput: Swift.Sendable {
 
     public init(
         vpcEndpoint: ElasticsearchClientTypes.VpcEndpoint? = nil
-    )
-    {
+    ) {
         self.vpcEndpoint = vpcEndpoint
     }
 }
@@ -2993,8 +3157,7 @@ public struct DeleteElasticsearchDomainInput: Swift.Sendable {
 
     public init(
         domainName: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
     }
 }
@@ -3006,8 +3169,7 @@ public struct DeleteElasticsearchDomainOutput: Swift.Sendable {
 
     public init(
         domainStatus: ElasticsearchClientTypes.ElasticsearchDomainStatus? = nil
-    )
-    {
+    ) {
         self.domainStatus = domainStatus
     }
 }
@@ -3020,8 +3182,7 @@ public struct DeleteInboundCrossClusterSearchConnectionInput: Swift.Sendable {
 
     public init(
         crossClusterSearchConnectionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.crossClusterSearchConnectionId = crossClusterSearchConnectionId
     }
 }
@@ -3033,8 +3194,7 @@ public struct DeleteInboundCrossClusterSearchConnectionOutput: Swift.Sendable {
 
     public init(
         crossClusterSearchConnection: ElasticsearchClientTypes.InboundCrossClusterSearchConnection? = nil
-    )
-    {
+    ) {
         self.crossClusterSearchConnection = crossClusterSearchConnection
     }
 }
@@ -3047,8 +3207,7 @@ public struct DeleteOutboundCrossClusterSearchConnectionInput: Swift.Sendable {
 
     public init(
         crossClusterSearchConnectionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.crossClusterSearchConnectionId = crossClusterSearchConnectionId
     }
 }
@@ -3074,8 +3233,7 @@ extension ElasticsearchClientTypes {
             crossClusterSearchConnectionId: Swift.String? = nil,
             destinationDomainInfo: ElasticsearchClientTypes.DomainInformation? = nil,
             sourceDomainInfo: ElasticsearchClientTypes.DomainInformation? = nil
-        )
-        {
+        ) {
             self.connectionAlias = connectionAlias
             self.connectionStatus = connectionStatus
             self.crossClusterSearchConnectionId = crossClusterSearchConnectionId
@@ -3092,8 +3250,7 @@ public struct DeleteOutboundCrossClusterSearchConnectionOutput: Swift.Sendable {
 
     public init(
         crossClusterSearchConnection: ElasticsearchClientTypes.OutboundCrossClusterSearchConnection? = nil
-    )
-    {
+    ) {
         self.crossClusterSearchConnection = crossClusterSearchConnection
     }
 }
@@ -3106,8 +3263,7 @@ public struct DeletePackageInput: Swift.Sendable {
 
     public init(
         packageID: Swift.String? = nil
-    )
-    {
+    ) {
         self.packageID = packageID
     }
 }
@@ -3119,8 +3275,7 @@ public struct DeletePackageOutput: Swift.Sendable {
 
     public init(
         packageDetails: ElasticsearchClientTypes.PackageDetails? = nil
-    )
-    {
+    ) {
         self.packageDetails = packageDetails
     }
 }
@@ -3133,8 +3288,7 @@ public struct DeleteVpcEndpointInput: Swift.Sendable {
 
     public init(
         vpcEndpointId: Swift.String? = nil
-    )
-    {
+    ) {
         self.vpcEndpointId = vpcEndpointId
     }
 }
@@ -3157,8 +3311,7 @@ extension ElasticsearchClientTypes {
             status: ElasticsearchClientTypes.VpcEndpointStatus? = nil,
             vpcEndpointId: Swift.String? = nil,
             vpcEndpointOwner: Swift.String? = nil
-        )
-        {
+        ) {
             self.domainArn = domainArn
             self.status = status
             self.vpcEndpointId = vpcEndpointId
@@ -3175,8 +3328,7 @@ public struct DeleteVpcEndpointOutput: Swift.Sendable {
 
     public init(
         vpcEndpointSummary: ElasticsearchClientTypes.VpcEndpointSummary? = nil
-    )
-    {
+    ) {
         self.vpcEndpointSummary = vpcEndpointSummary
     }
 }
@@ -3195,8 +3347,7 @@ public struct DescribeDomainAutoTunesInput: Swift.Sendable {
         domainName: Swift.String? = nil,
         maxResults: Swift.Int? = 0,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -3284,8 +3435,7 @@ extension ElasticsearchClientTypes {
             actionType: ElasticsearchClientTypes.ScheduledAutoTuneActionType? = nil,
             date: Foundation.Date? = nil,
             severity: ElasticsearchClientTypes.ScheduledAutoTuneSeverityType? = nil
-        )
-        {
+        ) {
             self.action = action
             self.actionType = actionType
             self.date = date
@@ -3303,8 +3453,7 @@ extension ElasticsearchClientTypes {
 
         public init(
             scheduledAutoTuneDetails: ElasticsearchClientTypes.ScheduledAutoTuneDetails? = nil
-        )
-        {
+        ) {
             self.scheduledAutoTuneDetails = scheduledAutoTuneDetails
         }
     }
@@ -3349,8 +3498,7 @@ extension ElasticsearchClientTypes {
         public init(
             autoTuneDetails: ElasticsearchClientTypes.AutoTuneDetails? = nil,
             autoTuneType: ElasticsearchClientTypes.AutoTuneType? = nil
-        )
-        {
+        ) {
             self.autoTuneDetails = autoTuneDetails
             self.autoTuneType = autoTuneType
         }
@@ -3367,8 +3515,7 @@ public struct DescribeDomainAutoTunesOutput: Swift.Sendable {
     public init(
         autoTunes: [ElasticsearchClientTypes.AutoTune]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.autoTunes = autoTunes
         self.nextToken = nextToken
     }
@@ -3385,8 +3532,7 @@ public struct DescribeDomainChangeProgressInput: Swift.Sendable {
     public init(
         changeId: Swift.String? = nil,
         domainName: Swift.String? = nil
-    )
-    {
+    ) {
         self.changeId = changeId
         self.domainName = domainName
     }
@@ -3410,8 +3556,7 @@ extension ElasticsearchClientTypes {
             lastUpdated: Foundation.Date? = nil,
             name: Swift.String? = nil,
             status: Swift.String? = nil
-        )
-        {
+        ) {
             self.description = description
             self.lastUpdated = lastUpdated
             self.name = name
@@ -3492,8 +3637,7 @@ extension ElasticsearchClientTypes {
             startTime: Foundation.Date? = nil,
             status: ElasticsearchClientTypes.OverallChangeStatus? = nil,
             totalNumberOfStages: Swift.Int = 0
-        )
-        {
+        ) {
             self.changeId = changeId
             self.changeProgressStages = changeProgressStages
             self.completedProperties = completedProperties
@@ -3515,8 +3659,7 @@ public struct DescribeDomainChangeProgressOutput: Swift.Sendable {
 
     public init(
         changeProgressStatus: ElasticsearchClientTypes.ChangeProgressStatusDetails? = nil
-    )
-    {
+    ) {
         self.changeProgressStatus = changeProgressStatus
     }
 }
@@ -3529,8 +3672,7 @@ public struct DescribeElasticsearchDomainInput: Swift.Sendable {
 
     public init(
         domainName: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
     }
 }
@@ -3543,8 +3685,7 @@ public struct DescribeElasticsearchDomainOutput: Swift.Sendable {
 
     public init(
         domainStatus: ElasticsearchClientTypes.ElasticsearchDomainStatus? = nil
-    )
-    {
+    ) {
         self.domainStatus = domainStatus
     }
 }
@@ -3557,9 +3698,29 @@ public struct DescribeElasticsearchDomainConfigInput: Swift.Sendable {
 
     public init(
         domainName: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
+    }
+}
+
+extension ElasticsearchClientTypes {
+
+    /// The status of automated snapshot pause options for the specified Elasticsearch domain.
+    public struct AutomatedSnapshotPauseOptionsStatus: Swift.Sendable {
+        /// Automated snapshot pause options for the specified Elasticsearch domain.
+        /// This member is required.
+        public var options: ElasticsearchClientTypes.AutomatedSnapshotPauseOptions?
+        /// The current status of the automated snapshot pause options for the specified Elasticsearch domain.
+        /// This member is required.
+        public var status: ElasticsearchClientTypes.OptionStatus?
+
+        public init(
+            options: ElasticsearchClientTypes.AutomatedSnapshotPauseOptions? = nil,
+            status: ElasticsearchClientTypes.OptionStatus? = nil
+        ) {
+            self.options = options
+            self.status = status
+        }
     }
 }
 
@@ -3608,8 +3769,7 @@ extension ElasticsearchClientTypes {
             desiredState: ElasticsearchClientTypes.AutoTuneDesiredState? = nil,
             maintenanceSchedules: [ElasticsearchClientTypes.AutoTuneMaintenanceSchedule]? = nil,
             rollbackOnDisable: ElasticsearchClientTypes.RollbackOnDisable? = nil
-        )
-        {
+        ) {
             self.desiredState = desiredState
             self.maintenanceSchedules = maintenanceSchedules
             self.rollbackOnDisable = rollbackOnDisable
@@ -3644,8 +3804,7 @@ extension ElasticsearchClientTypes {
             state: ElasticsearchClientTypes.AutoTuneState? = nil,
             updateDate: Foundation.Date? = nil,
             updateVersion: Swift.Int = 0
-        )
-        {
+        ) {
             self.creationDate = creationDate
             self.errorMessage = errorMessage
             self.pendingDeletion = pendingDeletion
@@ -3668,8 +3827,7 @@ extension ElasticsearchClientTypes {
         public init(
             options: ElasticsearchClientTypes.AutoTuneOptions? = nil,
             status: ElasticsearchClientTypes.AutoTuneStatus? = nil
-        )
-        {
+        ) {
             self.options = options
             self.status = status
         }
@@ -3690,8 +3848,28 @@ extension ElasticsearchClientTypes {
         public init(
             options: ElasticsearchClientTypes.CognitoOptions? = nil,
             status: ElasticsearchClientTypes.OptionStatus? = nil
-        )
-        {
+        ) {
+            self.options = options
+            self.status = status
+        }
+    }
+}
+
+extension ElasticsearchClientTypes {
+
+    /// Specifies the status of deployment strategy options for the specified Elasticsearch domain.
+    public struct DeploymentStrategyOptionsStatus: Swift.Sendable {
+        /// Specifies deployment strategy options for the specified Elasticsearch domain.
+        /// This member is required.
+        public var options: ElasticsearchClientTypes.DeploymentStrategyOptions?
+        /// Specifies the status of the deployment strategy options for the specified Elasticsearch domain.
+        /// This member is required.
+        public var status: ElasticsearchClientTypes.OptionStatus?
+
+        public init(
+            options: ElasticsearchClientTypes.DeploymentStrategyOptions? = nil,
+            status: ElasticsearchClientTypes.OptionStatus? = nil
+        ) {
             self.options = options
             self.status = status
         }
@@ -3712,8 +3890,7 @@ extension ElasticsearchClientTypes {
         public init(
             options: ElasticsearchClientTypes.DomainEndpointOptions? = nil,
             status: ElasticsearchClientTypes.OptionStatus? = nil
-        )
-        {
+        ) {
             self.options = options
             self.status = status
         }
@@ -3734,8 +3911,7 @@ extension ElasticsearchClientTypes {
         public init(
             options: ElasticsearchClientTypes.EBSOptions? = nil,
             status: ElasticsearchClientTypes.OptionStatus? = nil
-        )
-        {
+        ) {
             self.options = options
             self.status = status
         }
@@ -3756,8 +3932,7 @@ extension ElasticsearchClientTypes {
         public init(
             options: ElasticsearchClientTypes.ElasticsearchClusterConfig? = nil,
             status: ElasticsearchClientTypes.OptionStatus? = nil
-        )
-        {
+        ) {
             self.options = options
             self.status = status
         }
@@ -3778,8 +3953,7 @@ extension ElasticsearchClientTypes {
         public init(
             options: Swift.String? = nil,
             status: ElasticsearchClientTypes.OptionStatus? = nil
-        )
-        {
+        ) {
             self.options = options
             self.status = status
         }
@@ -3800,8 +3974,28 @@ extension ElasticsearchClientTypes {
         public init(
             options: ElasticsearchClientTypes.EncryptionAtRestOptions? = nil,
             status: ElasticsearchClientTypes.OptionStatus? = nil
-        )
-        {
+        ) {
+            self.options = options
+            self.status = status
+        }
+    }
+}
+
+extension ElasticsearchClientTypes {
+
+    /// The status of the engine mode for the domain.
+    public struct EngineModeStatus: Swift.Sendable {
+        /// The engine mode configured for the domain.
+        /// This member is required.
+        public var options: ElasticsearchClientTypes.DomainEngineMode?
+        /// The current status of the engine mode for the domain.
+        /// This member is required.
+        public var status: ElasticsearchClientTypes.OptionStatus?
+
+        public init(
+            options: ElasticsearchClientTypes.DomainEngineMode? = nil,
+            status: ElasticsearchClientTypes.OptionStatus? = nil
+        ) {
             self.options = options
             self.status = status
         }
@@ -3820,8 +4014,7 @@ extension ElasticsearchClientTypes {
         public init(
             options: [Swift.String: ElasticsearchClientTypes.LogPublishingOption]? = nil,
             status: ElasticsearchClientTypes.OptionStatus? = nil
-        )
-        {
+        ) {
             self.options = options
             self.status = status
         }
@@ -3842,8 +4035,7 @@ extension ElasticsearchClientTypes {
         public init(
             options: ElasticsearchClientTypes.NodeToNodeEncryptionOptions? = nil,
             status: ElasticsearchClientTypes.OptionStatus? = nil
-        )
-        {
+        ) {
             self.options = options
             self.status = status
         }
@@ -3864,8 +4056,28 @@ extension ElasticsearchClientTypes {
         public init(
             options: ElasticsearchClientTypes.SnapshotOptions? = nil,
             status: ElasticsearchClientTypes.OptionStatus? = nil
-        )
-        {
+        ) {
+            self.options = options
+            self.status = status
+        }
+    }
+}
+
+extension ElasticsearchClientTypes {
+
+    /// The status of the use case for the domain.
+    public struct UseCaseStatus: Swift.Sendable {
+        /// The use case configured for the domain.
+        /// This member is required.
+        public var options: ElasticsearchClientTypes.DomainUseCase?
+        /// The current status of the use case for the domain.
+        /// This member is required.
+        public var status: ElasticsearchClientTypes.OptionStatus?
+
+        public init(
+            options: ElasticsearchClientTypes.DomainUseCase? = nil,
+            status: ElasticsearchClientTypes.OptionStatus? = nil
+        ) {
             self.options = options
             self.status = status
         }
@@ -3886,8 +4098,7 @@ extension ElasticsearchClientTypes {
         public init(
             options: ElasticsearchClientTypes.VPCDerivedInfo? = nil,
             status: ElasticsearchClientTypes.OptionStatus? = nil
-        )
-        {
+        ) {
             self.options = options
             self.status = status
         }
@@ -3906,10 +4117,14 @@ extension ElasticsearchClientTypes {
         public var advancedSecurityOptions: ElasticsearchClientTypes.AdvancedSecurityOptionsStatus?
         /// Specifies AutoTuneOptions for the domain.
         public var autoTuneOptions: ElasticsearchClientTypes.AutoTuneOptionsStatus?
+        /// Specifies AutomatedSnapshotPauseOptions for the domain.
+        public var automatedSnapshotPauseOptions: ElasticsearchClientTypes.AutomatedSnapshotPauseOptionsStatus?
         /// Specifies change details of the domain configuration change.
         public var changeProgressDetails: ElasticsearchClientTypes.ChangeProgressDetails?
         /// The CognitoOptions for the specified domain. For more information, see [Amazon Cognito Authentication for Kibana](http://docs.aws.amazon.com/elasticsearch-service/latest/developerguide/es-cognito-auth.html).
         public var cognitoOptions: ElasticsearchClientTypes.CognitoOptionsStatus?
+        /// Specifies DeploymentStrategyOptions for the domain.
+        public var deploymentStrategyOptions: ElasticsearchClientTypes.DeploymentStrategyOptionsStatus?
         /// Specifies the DomainEndpointOptions for the Elasticsearch domain.
         public var domainEndpointOptions: ElasticsearchClientTypes.DomainEndpointOptionsStatus?
         /// Specifies the EBSOptions for the Elasticsearch domain.
@@ -3920,6 +4135,8 @@ extension ElasticsearchClientTypes {
         public var elasticsearchVersion: ElasticsearchClientTypes.ElasticsearchVersionStatus?
         /// Specifies the EncryptionAtRestOptions for the Elasticsearch domain.
         public var encryptionAtRestOptions: ElasticsearchClientTypes.EncryptionAtRestOptionsStatus?
+        /// The engine mode configured for the domain.
+        public var engineMode: ElasticsearchClientTypes.EngineModeStatus?
         /// Log publishing options for the given domain.
         public var logPublishingOptions: ElasticsearchClientTypes.LogPublishingOptionsStatus?
         /// Information about the domain properties that are currently being modified.
@@ -3928,6 +4145,8 @@ extension ElasticsearchClientTypes {
         public var nodeToNodeEncryptionOptions: ElasticsearchClientTypes.NodeToNodeEncryptionOptionsStatus?
         /// Specifies the SnapshotOptions for the Elasticsearch domain.
         public var snapshotOptions: ElasticsearchClientTypes.SnapshotOptionsStatus?
+        /// The use case configured for the domain.
+        public var useCase: ElasticsearchClientTypes.UseCaseStatus?
         /// The VPCOptions for the specified domain. For more information, see [VPC Endpoints for Amazon Elasticsearch Service Domains](http://docs.aws.amazon.com/elasticsearch-service/latest/developerguide/es-vpc.html).
         public var vpcOptions: ElasticsearchClientTypes.VPCDerivedInfoStatus?
 
@@ -3936,35 +4155,42 @@ extension ElasticsearchClientTypes {
             advancedOptions: ElasticsearchClientTypes.AdvancedOptionsStatus? = nil,
             advancedSecurityOptions: ElasticsearchClientTypes.AdvancedSecurityOptionsStatus? = nil,
             autoTuneOptions: ElasticsearchClientTypes.AutoTuneOptionsStatus? = nil,
+            automatedSnapshotPauseOptions: ElasticsearchClientTypes.AutomatedSnapshotPauseOptionsStatus? = nil,
             changeProgressDetails: ElasticsearchClientTypes.ChangeProgressDetails? = nil,
             cognitoOptions: ElasticsearchClientTypes.CognitoOptionsStatus? = nil,
+            deploymentStrategyOptions: ElasticsearchClientTypes.DeploymentStrategyOptionsStatus? = nil,
             domainEndpointOptions: ElasticsearchClientTypes.DomainEndpointOptionsStatus? = nil,
             ebsOptions: ElasticsearchClientTypes.EBSOptionsStatus? = nil,
             elasticsearchClusterConfig: ElasticsearchClientTypes.ElasticsearchClusterConfigStatus? = nil,
             elasticsearchVersion: ElasticsearchClientTypes.ElasticsearchVersionStatus? = nil,
             encryptionAtRestOptions: ElasticsearchClientTypes.EncryptionAtRestOptionsStatus? = nil,
+            engineMode: ElasticsearchClientTypes.EngineModeStatus? = nil,
             logPublishingOptions: ElasticsearchClientTypes.LogPublishingOptionsStatus? = nil,
             modifyingProperties: [ElasticsearchClientTypes.ModifyingProperties]? = nil,
             nodeToNodeEncryptionOptions: ElasticsearchClientTypes.NodeToNodeEncryptionOptionsStatus? = nil,
             snapshotOptions: ElasticsearchClientTypes.SnapshotOptionsStatus? = nil,
+            useCase: ElasticsearchClientTypes.UseCaseStatus? = nil,
             vpcOptions: ElasticsearchClientTypes.VPCDerivedInfoStatus? = nil
-        )
-        {
+        ) {
             self.accessPolicies = accessPolicies
             self.advancedOptions = advancedOptions
             self.advancedSecurityOptions = advancedSecurityOptions
             self.autoTuneOptions = autoTuneOptions
+            self.automatedSnapshotPauseOptions = automatedSnapshotPauseOptions
             self.changeProgressDetails = changeProgressDetails
             self.cognitoOptions = cognitoOptions
+            self.deploymentStrategyOptions = deploymentStrategyOptions
             self.domainEndpointOptions = domainEndpointOptions
             self.ebsOptions = ebsOptions
             self.elasticsearchClusterConfig = elasticsearchClusterConfig
             self.elasticsearchVersion = elasticsearchVersion
             self.encryptionAtRestOptions = encryptionAtRestOptions
+            self.engineMode = engineMode
             self.logPublishingOptions = logPublishingOptions
             self.modifyingProperties = modifyingProperties
             self.nodeToNodeEncryptionOptions = nodeToNodeEncryptionOptions
             self.snapshotOptions = snapshotOptions
+            self.useCase = useCase
             self.vpcOptions = vpcOptions
         }
     }
@@ -3978,8 +4204,7 @@ public struct DescribeElasticsearchDomainConfigOutput: Swift.Sendable {
 
     public init(
         domainConfig: ElasticsearchClientTypes.ElasticsearchDomainConfig? = nil
-    )
-    {
+    ) {
         self.domainConfig = domainConfig
     }
 }
@@ -3992,8 +4217,7 @@ public struct DescribeElasticsearchDomainsInput: Swift.Sendable {
 
     public init(
         domainNames: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.domainNames = domainNames
     }
 }
@@ -4006,8 +4230,7 @@ public struct DescribeElasticsearchDomainsOutput: Swift.Sendable {
 
     public init(
         domainStatusList: [ElasticsearchClientTypes.ElasticsearchDomainStatus]? = nil
-    )
-    {
+    ) {
         self.domainStatusList = domainStatusList
     }
 }
@@ -4027,8 +4250,7 @@ public struct DescribeElasticsearchInstanceTypeLimitsInput: Swift.Sendable {
         domainName: Swift.String? = nil,
         elasticsearchVersion: Swift.String? = nil,
         instanceType: ElasticsearchClientTypes.ESPartitionInstanceType? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
         self.elasticsearchVersion = elasticsearchVersion
         self.instanceType = instanceType
@@ -4047,8 +4269,7 @@ extension ElasticsearchClientTypes {
         public init(
             maximumInstanceCount: Swift.Int = 0,
             minimumInstanceCount: Swift.Int = 0
-        )
-        {
+        ) {
             self.maximumInstanceCount = maximumInstanceCount
             self.minimumInstanceCount = minimumInstanceCount
         }
@@ -4064,8 +4285,7 @@ extension ElasticsearchClientTypes {
 
         public init(
             instanceCountLimits: ElasticsearchClientTypes.InstanceCountLimits? = nil
-        )
-        {
+        ) {
             self.instanceCountLimits = instanceCountLimits
         }
     }
@@ -4096,8 +4316,7 @@ extension ElasticsearchClientTypes {
         public init(
             limitName: Swift.String? = nil,
             limitValues: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.limitName = limitName
             self.limitValues = limitValues
         }
@@ -4135,8 +4354,7 @@ extension ElasticsearchClientTypes {
             storageSubTypeName: Swift.String? = nil,
             storageTypeLimits: [ElasticsearchClientTypes.StorageTypeLimit]? = nil,
             storageTypeName: Swift.String? = nil
-        )
-        {
+        ) {
             self.storageSubTypeName = storageSubTypeName
             self.storageTypeLimits = storageTypeLimits
             self.storageTypeName = storageTypeName
@@ -4165,8 +4383,7 @@ extension ElasticsearchClientTypes {
             additionalLimits: [ElasticsearchClientTypes.AdditionalLimit]? = nil,
             instanceLimits: ElasticsearchClientTypes.InstanceLimits? = nil,
             storageTypes: [ElasticsearchClientTypes.StorageType]? = nil
-        )
-        {
+        ) {
             self.additionalLimits = additionalLimits
             self.instanceLimits = instanceLimits
             self.storageTypes = storageTypes
@@ -4187,16 +4404,15 @@ public struct DescribeElasticsearchInstanceTypeLimitsOutput: Swift.Sendable {
 
     public init(
         limitsByRole: [Swift.String: ElasticsearchClientTypes.Limits]? = nil
-    )
-    {
+    ) {
         self.limitsByRole = limitsByRole
     }
 }
 
 /// The request processing has failed because of invalid pagination token provided by customer. Returns an HTTP status code of 400.
-public struct InvalidPaginationTokenException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error {
+public struct InvalidPaginationTokenException: ClientRuntime.ModeledError, AWSClientRuntime.AWSServiceError, ClientRuntime.HTTPError, Swift.Error, Swift.Sendable {
 
-    public struct Properties {
+    public struct Properties: Swift.Sendable {
         /// A description of the error.
         public internal(set) var message: Swift.String? = nil
     }
@@ -4206,14 +4422,13 @@ public struct InvalidPaginationTokenException: ClientRuntime.ModeledError, AWSCl
     public static var fault: ClientRuntime.ErrorFault { .client }
     public static var isRetryable: Swift.Bool { false }
     public static var isThrottling: Swift.Bool { false }
-    public internal(set) var httpResponse = SmithyHTTPAPI.HTTPResponse()
-    public internal(set) var message: Swift.String?
-    public internal(set) var requestID: Swift.String?
+    public var httpResponse = SmithyHTTPAPI.HTTPResponse()
+    public var message: Swift.String?
+    public var requestID: Swift.String?
 
     public init(
         message: Swift.String? = nil
-    )
-    {
+    ) {
         self.properties.message = message
     }
 }
@@ -4230,8 +4445,7 @@ extension ElasticsearchClientTypes {
         public init(
             name: Swift.String? = nil,
             values: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.name = name
             self.values = values
         }
@@ -4261,8 +4475,7 @@ public struct DescribeInboundCrossClusterSearchConnectionsInput: Swift.Sendable 
         filters: [ElasticsearchClientTypes.Filter]? = nil,
         maxResults: Swift.Int? = 0,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.filters = filters
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -4279,8 +4492,7 @@ public struct DescribeInboundCrossClusterSearchConnectionsOutput: Swift.Sendable
     public init(
         crossClusterSearchConnections: [ElasticsearchClientTypes.InboundCrossClusterSearchConnection]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.crossClusterSearchConnections = crossClusterSearchConnections
         self.nextToken = nextToken
     }
@@ -4309,8 +4521,7 @@ public struct DescribeOutboundCrossClusterSearchConnectionsInput: Swift.Sendable
         filters: [ElasticsearchClientTypes.Filter]? = nil,
         maxResults: Swift.Int? = 0,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.filters = filters
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -4327,8 +4538,7 @@ public struct DescribeOutboundCrossClusterSearchConnectionsOutput: Swift.Sendabl
     public init(
         crossClusterSearchConnections: [ElasticsearchClientTypes.OutboundCrossClusterSearchConnection]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.crossClusterSearchConnections = crossClusterSearchConnections
         self.nextToken = nextToken
     }
@@ -4378,8 +4588,7 @@ extension ElasticsearchClientTypes {
         public init(
             name: ElasticsearchClientTypes.DescribePackagesFilterName? = nil,
             value: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.name = name
             self.value = value
         }
@@ -4399,8 +4608,7 @@ public struct DescribePackagesInput: Swift.Sendable {
         filters: [ElasticsearchClientTypes.DescribePackagesFilter]? = nil,
         maxResults: Swift.Int? = 0,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.filters = filters
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -4416,8 +4624,7 @@ public struct DescribePackagesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         packageDetailsList: [ElasticsearchClientTypes.PackageDetails]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.packageDetailsList = packageDetailsList
     }
@@ -4436,8 +4643,7 @@ public struct DescribeReservedElasticsearchInstanceOfferingsInput: Swift.Sendabl
         maxResults: Swift.Int? = 0,
         nextToken: Swift.String? = nil,
         reservedElasticsearchInstanceOfferingId: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.reservedElasticsearchInstanceOfferingId = reservedElasticsearchInstanceOfferingId
@@ -4488,8 +4694,7 @@ extension ElasticsearchClientTypes {
         public init(
             recurringChargeAmount: Swift.Double? = nil,
             recurringChargeFrequency: Swift.String? = nil
-        )
-        {
+        ) {
             self.recurringChargeAmount = recurringChargeAmount
             self.recurringChargeFrequency = recurringChargeFrequency
         }
@@ -4526,8 +4731,7 @@ extension ElasticsearchClientTypes {
             recurringCharges: [ElasticsearchClientTypes.RecurringCharge]? = nil,
             reservedElasticsearchInstanceOfferingId: Swift.String? = nil,
             usagePrice: Swift.Double? = nil
-        )
-        {
+        ) {
             self.currencyCode = currencyCode
             self.duration = duration
             self.elasticsearchInstanceType = elasticsearchInstanceType
@@ -4550,8 +4754,7 @@ public struct DescribeReservedElasticsearchInstanceOfferingsOutput: Swift.Sendab
     public init(
         nextToken: Swift.String? = nil,
         reservedElasticsearchInstanceOfferings: [ElasticsearchClientTypes.ReservedElasticsearchInstanceOffering]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.reservedElasticsearchInstanceOfferings = reservedElasticsearchInstanceOfferings
     }
@@ -4570,8 +4773,7 @@ public struct DescribeReservedElasticsearchInstancesInput: Swift.Sendable {
         maxResults: Swift.Int? = 0,
         nextToken: Swift.String? = nil,
         reservedElasticsearchInstanceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.reservedElasticsearchInstanceId = reservedElasticsearchInstanceId
@@ -4623,8 +4825,7 @@ extension ElasticsearchClientTypes {
             startTime: Foundation.Date? = nil,
             state: Swift.String? = nil,
             usagePrice: Swift.Double? = nil
-        )
-        {
+        ) {
             self.currencyCode = currencyCode
             self.duration = duration
             self.elasticsearchInstanceCount = elasticsearchInstanceCount
@@ -4652,8 +4853,7 @@ public struct DescribeReservedElasticsearchInstancesOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         reservedElasticsearchInstances: [ElasticsearchClientTypes.ReservedElasticsearchInstance]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.reservedElasticsearchInstances = reservedElasticsearchInstances
     }
@@ -4667,8 +4867,7 @@ public struct DescribeVpcEndpointsInput: Swift.Sendable {
 
     public init(
         vpcEndpointIds: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.vpcEndpointIds = vpcEndpointIds
     }
 }
@@ -4722,8 +4921,7 @@ extension ElasticsearchClientTypes {
             errorCode: ElasticsearchClientTypes.VpcEndpointErrorCode? = nil,
             errorMessage: Swift.String? = nil,
             vpcEndpointId: Swift.String? = nil
-        )
-        {
+        ) {
             self.errorCode = errorCode
             self.errorMessage = errorMessage
             self.vpcEndpointId = vpcEndpointId
@@ -4743,8 +4941,7 @@ public struct DescribeVpcEndpointsOutput: Swift.Sendable {
     public init(
         vpcEndpointErrors: [ElasticsearchClientTypes.VpcEndpointError]? = nil,
         vpcEndpoints: [ElasticsearchClientTypes.VpcEndpoint]? = nil
-    )
-    {
+    ) {
         self.vpcEndpointErrors = vpcEndpointErrors
         self.vpcEndpoints = vpcEndpoints
     }
@@ -4762,8 +4959,7 @@ public struct DissociatePackageInput: Swift.Sendable {
     public init(
         domainName: Swift.String? = nil,
         packageID: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
         self.packageID = packageID
     }
@@ -4776,8 +4972,7 @@ public struct DissociatePackageOutput: Swift.Sendable {
 
     public init(
         domainPackageDetails: ElasticsearchClientTypes.DomainPackageDetails? = nil
-    )
-    {
+    ) {
         self.domainPackageDetails = domainPackageDetails
     }
 }
@@ -4789,8 +4984,7 @@ public struct GetCompatibleElasticsearchVersionsInput: Swift.Sendable {
 
     public init(
         domainName: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
     }
 }
@@ -4807,8 +5001,7 @@ extension ElasticsearchClientTypes {
         public init(
             sourceVersion: Swift.String? = nil,
             targetVersions: [Swift.String]? = nil
-        )
-        {
+        ) {
             self.sourceVersion = sourceVersion
             self.targetVersions = targetVersions
         }
@@ -4822,8 +5015,7 @@ public struct GetCompatibleElasticsearchVersionsOutput: Swift.Sendable {
 
     public init(
         compatibleElasticsearchVersions: [ElasticsearchClientTypes.CompatibleVersionsMap]? = nil
-    )
-    {
+    ) {
         self.compatibleElasticsearchVersions = compatibleElasticsearchVersions
     }
 }
@@ -4842,8 +5034,7 @@ public struct GetPackageVersionHistoryInput: Swift.Sendable {
         maxResults: Swift.Int? = 0,
         nextToken: Swift.String? = nil,
         packageID: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.packageID = packageID
@@ -4865,8 +5056,7 @@ extension ElasticsearchClientTypes {
             commitMessage: Swift.String? = nil,
             createdAt: Foundation.Date? = nil,
             packageVersion: Swift.String? = nil
-        )
-        {
+        ) {
             self.commitMessage = commitMessage
             self.createdAt = createdAt
             self.packageVersion = packageVersion
@@ -4885,8 +5075,7 @@ public struct GetPackageVersionHistoryOutput: Swift.Sendable {
         nextToken: Swift.String? = nil,
         packageID: Swift.String? = nil,
         packageVersionHistoryList: [ElasticsearchClientTypes.PackageVersionHistory]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.packageID = packageID
         self.packageVersionHistoryList = packageVersionHistoryList
@@ -4907,8 +5096,7 @@ public struct GetUpgradeHistoryInput: Swift.Sendable {
         domainName: Swift.String? = nil,
         maxResults: Swift.Int? = 0,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -5014,8 +5202,7 @@ extension ElasticsearchClientTypes {
             progressPercent: Swift.Double? = nil,
             upgradeStep: ElasticsearchClientTypes.UpgradeStep? = nil,
             upgradeStepStatus: ElasticsearchClientTypes.UpgradeStatus? = nil
-        )
-        {
+        ) {
             self.issues = issues
             self.progressPercent = progressPercent
             self.upgradeStep = upgradeStep
@@ -5050,8 +5237,7 @@ extension ElasticsearchClientTypes {
             stepsList: [ElasticsearchClientTypes.UpgradeStepItem]? = nil,
             upgradeName: Swift.String? = nil,
             upgradeStatus: ElasticsearchClientTypes.UpgradeStatus? = nil
-        )
-        {
+        ) {
             self.startTimestamp = startTimestamp
             self.stepsList = stepsList
             self.upgradeName = upgradeName
@@ -5070,8 +5256,7 @@ public struct GetUpgradeHistoryOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         upgradeHistories: [ElasticsearchClientTypes.UpgradeHistory]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.upgradeHistories = upgradeHistories
     }
@@ -5085,8 +5270,7 @@ public struct GetUpgradeStatusInput: Swift.Sendable {
 
     public init(
         domainName: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
     }
 }
@@ -5118,8 +5302,7 @@ public struct GetUpgradeStatusOutput: Swift.Sendable {
         stepStatus: ElasticsearchClientTypes.UpgradeStatus? = nil,
         upgradeName: Swift.String? = nil,
         upgradeStep: ElasticsearchClientTypes.UpgradeStep? = nil
-    )
-    {
+    ) {
         self.stepStatus = stepStatus
         self.upgradeName = upgradeName
         self.upgradeStep = upgradeStep
@@ -5162,8 +5345,7 @@ public struct ListDomainNamesInput: Swift.Sendable {
 
     public init(
         engineType: ElasticsearchClientTypes.EngineType? = nil
-    )
-    {
+    ) {
         self.engineType = engineType
     }
 }
@@ -5179,8 +5361,7 @@ extension ElasticsearchClientTypes {
         public init(
             domainName: Swift.String? = nil,
             engineType: ElasticsearchClientTypes.EngineType? = nil
-        )
-        {
+        ) {
             self.domainName = domainName
             self.engineType = engineType
         }
@@ -5194,8 +5375,7 @@ public struct ListDomainNamesOutput: Swift.Sendable {
 
     public init(
         domainNames: [ElasticsearchClientTypes.DomainInfo]? = nil
-    )
-    {
+    ) {
         self.domainNames = domainNames
     }
 }
@@ -5214,8 +5394,7 @@ public struct ListDomainsForPackageInput: Swift.Sendable {
         maxResults: Swift.Int? = 0,
         nextToken: Swift.String? = nil,
         packageID: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
         self.packageID = packageID
@@ -5231,8 +5410,7 @@ public struct ListDomainsForPackageOutput: Swift.Sendable {
     public init(
         domainPackageDetailsList: [ElasticsearchClientTypes.DomainPackageDetails]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainPackageDetailsList = domainPackageDetailsList
         self.nextToken = nextToken
     }
@@ -5255,8 +5433,7 @@ public struct ListElasticsearchInstanceTypesInput: Swift.Sendable {
         elasticsearchVersion: Swift.String? = nil,
         maxResults: Swift.Int? = 0,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
         self.elasticsearchVersion = elasticsearchVersion
         self.maxResults = maxResults
@@ -5274,8 +5451,7 @@ public struct ListElasticsearchInstanceTypesOutput: Swift.Sendable {
     public init(
         elasticsearchInstanceTypes: [ElasticsearchClientTypes.ESPartitionInstanceType]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.elasticsearchInstanceTypes = elasticsearchInstanceTypes
         self.nextToken = nextToken
     }
@@ -5291,8 +5467,7 @@ public struct ListElasticsearchVersionsInput: Swift.Sendable {
     public init(
         maxResults: Swift.Int? = 0,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.maxResults = maxResults
         self.nextToken = nextToken
     }
@@ -5308,8 +5483,7 @@ public struct ListElasticsearchVersionsOutput: Swift.Sendable {
     public init(
         elasticsearchVersions: [Swift.String]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.elasticsearchVersions = elasticsearchVersions
         self.nextToken = nextToken
     }
@@ -5329,8 +5503,7 @@ public struct ListPackagesForDomainInput: Swift.Sendable {
         domainName: Swift.String? = nil,
         maxResults: Swift.Int? = 0,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
         self.maxResults = maxResults
         self.nextToken = nextToken
@@ -5347,8 +5520,7 @@ public struct ListPackagesForDomainOutput: Swift.Sendable {
     public init(
         domainPackageDetailsList: [ElasticsearchClientTypes.DomainPackageDetails]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainPackageDetailsList = domainPackageDetailsList
         self.nextToken = nextToken
     }
@@ -5362,8 +5534,7 @@ public struct ListTagsInput: Swift.Sendable {
 
     public init(
         arn: Swift.String? = nil
-    )
-    {
+    ) {
         self.arn = arn
     }
 }
@@ -5375,8 +5546,7 @@ public struct ListTagsOutput: Swift.Sendable {
 
     public init(
         tagList: [ElasticsearchClientTypes.Tag]? = nil
-    )
-    {
+    ) {
         self.tagList = tagList
     }
 }
@@ -5392,8 +5562,7 @@ public struct ListVpcEndpointAccessInput: Swift.Sendable {
     public init(
         domainName: Swift.String? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
         self.nextToken = nextToken
     }
@@ -5411,8 +5580,7 @@ public struct ListVpcEndpointAccessOutput: Swift.Sendable {
     public init(
         authorizedPrincipalList: [ElasticsearchClientTypes.AuthorizedPrincipal]? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.authorizedPrincipalList = authorizedPrincipalList
         self.nextToken = nextToken
     }
@@ -5425,8 +5593,7 @@ public struct ListVpcEndpointsInput: Swift.Sendable {
 
     public init(
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
     }
 }
@@ -5443,8 +5610,7 @@ public struct ListVpcEndpointsOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         vpcEndpointSummaryList: [ElasticsearchClientTypes.VpcEndpointSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.vpcEndpointSummaryList = vpcEndpointSummaryList
     }
@@ -5461,8 +5627,7 @@ public struct ListVpcEndpointsForDomainInput: Swift.Sendable {
     public init(
         domainName: Swift.String? = nil,
         nextToken: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
         self.nextToken = nextToken
     }
@@ -5480,8 +5645,7 @@ public struct ListVpcEndpointsForDomainOutput: Swift.Sendable {
     public init(
         nextToken: Swift.String? = nil,
         vpcEndpointSummaryList: [ElasticsearchClientTypes.VpcEndpointSummary]? = nil
-    )
-    {
+    ) {
         self.nextToken = nextToken
         self.vpcEndpointSummaryList = vpcEndpointSummaryList
     }
@@ -5502,8 +5666,7 @@ public struct PurchaseReservedElasticsearchInstanceOfferingInput: Swift.Sendable
         instanceCount: Swift.Int? = nil,
         reservationName: Swift.String? = nil,
         reservedElasticsearchInstanceOfferingId: Swift.String? = nil
-    )
-    {
+    ) {
         self.instanceCount = instanceCount
         self.reservationName = reservationName
         self.reservedElasticsearchInstanceOfferingId = reservedElasticsearchInstanceOfferingId
@@ -5520,8 +5683,7 @@ public struct PurchaseReservedElasticsearchInstanceOfferingOutput: Swift.Sendabl
     public init(
         reservationName: Swift.String? = nil,
         reservedElasticsearchInstanceId: Swift.String? = nil
-    )
-    {
+    ) {
         self.reservationName = reservationName
         self.reservedElasticsearchInstanceId = reservedElasticsearchInstanceId
     }
@@ -5535,8 +5697,7 @@ public struct RejectInboundCrossClusterSearchConnectionInput: Swift.Sendable {
 
     public init(
         crossClusterSearchConnectionId: Swift.String? = nil
-    )
-    {
+    ) {
         self.crossClusterSearchConnectionId = crossClusterSearchConnectionId
     }
 }
@@ -5548,8 +5709,7 @@ public struct RejectInboundCrossClusterSearchConnectionOutput: Swift.Sendable {
 
     public init(
         crossClusterSearchConnection: ElasticsearchClientTypes.InboundCrossClusterSearchConnection? = nil
-    )
-    {
+    ) {
         self.crossClusterSearchConnection = crossClusterSearchConnection
     }
 }
@@ -5566,8 +5726,7 @@ public struct RemoveTagsInput: Swift.Sendable {
     public init(
         arn: Swift.String? = nil,
         tagKeys: [Swift.String]? = nil
-    )
-    {
+    ) {
         self.arn = arn
         self.tagKeys = tagKeys
     }
@@ -5585,8 +5744,7 @@ public struct RevokeVpcEndpointAccessInput: Swift.Sendable {
     public init(
         account: Swift.String? = nil,
         domainName: Swift.String? = nil
-    )
-    {
+    ) {
         self.account = account
         self.domainName = domainName
     }
@@ -5606,8 +5764,7 @@ public struct StartElasticsearchServiceSoftwareUpdateInput: Swift.Sendable {
 
     public init(
         domainName: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
     }
 }
@@ -5619,8 +5776,7 @@ public struct StartElasticsearchServiceSoftwareUpdateOutput: Swift.Sendable {
 
     public init(
         serviceSoftwareOptions: ElasticsearchClientTypes.ServiceSoftwareOptions? = nil
-    )
-    {
+    ) {
         self.serviceSoftwareOptions = serviceSoftwareOptions
     }
 }
@@ -5635,8 +5791,12 @@ public struct UpdateElasticsearchDomainConfigInput: Swift.Sendable {
     public var advancedSecurityOptions: ElasticsearchClientTypes.AdvancedSecurityOptionsInput?
     /// Specifies Auto-Tune options.
     public var autoTuneOptions: ElasticsearchClientTypes.AutoTuneOptions?
+    /// Specifies the automated snapshot pause options for the domain. Suspending snapshots reduces data protection. You cannot restore your domain to points in time when snapshots are suspended. Use this feature only for short-term operational needs such as migrations or maintenance windows. Maximum suspension duration: 3 days.
+    public var automatedSnapshotPauseOptions: ElasticsearchClientTypes.AutomatedSnapshotPauseRequestOptions?
     /// Options to specify the Cognito user and identity pools for Kibana authentication. For more information, see [Amazon Cognito Authentication for Kibana](http://docs.aws.amazon.com/elasticsearch-service/latest/developerguide/es-cognito-auth.html).
     public var cognitoOptions: ElasticsearchClientTypes.CognitoOptions?
+    /// Specifies the deployment strategy options.
+    public var deploymentStrategyOptions: ElasticsearchClientTypes.DeploymentStrategyOptions?
     /// Options to specify configuration that will be applied to the domain endpoint.
     public var domainEndpointOptions: ElasticsearchClientTypes.DomainEndpointOptions?
     /// The name of the Elasticsearch domain that you are updating.
@@ -5650,12 +5810,16 @@ public struct UpdateElasticsearchDomainConfigInput: Swift.Sendable {
     public var elasticsearchClusterConfig: ElasticsearchClientTypes.ElasticsearchClusterConfig?
     /// Specifies the Encryption At Rest Options.
     public var encryptionAtRestOptions: ElasticsearchClientTypes.EncryptionAtRestOptions?
+    /// The engine mode for the domain. For valid values and requirements, see DomainEngineMode.
+    public var engineMode: ElasticsearchClientTypes.DomainEngineMode?
     /// Map of LogType and LogPublishingOption, each containing options to publish a given type of Elasticsearch log.
     public var logPublishingOptions: [Swift.String: ElasticsearchClientTypes.LogPublishingOption]?
     /// Specifies the NodeToNodeEncryptionOptions.
     public var nodeToNodeEncryptionOptions: ElasticsearchClientTypes.NodeToNodeEncryptionOptions?
     /// Option to set the time, in UTC format, for the daily automated snapshot. Default value is 0 hours.
     public var snapshotOptions: ElasticsearchClientTypes.SnapshotOptions?
+    /// The primary use case for the domain. For valid values, see DomainUseCase.
+    public var useCase: ElasticsearchClientTypes.DomainUseCase?
     /// Options to specify the subnets and security groups for VPC endpoint. For more information, see [Creating a VPC](http://docs.aws.amazon.com/elasticsearch-service/latest/developerguide/es-vpc.html#es-creating-vpc) in VPC Endpoints for Amazon Elasticsearch Service Domains
     public var vpcOptions: ElasticsearchClientTypes.VPCOptions?
 
@@ -5664,33 +5828,40 @@ public struct UpdateElasticsearchDomainConfigInput: Swift.Sendable {
         advancedOptions: [Swift.String: Swift.String]? = nil,
         advancedSecurityOptions: ElasticsearchClientTypes.AdvancedSecurityOptionsInput? = nil,
         autoTuneOptions: ElasticsearchClientTypes.AutoTuneOptions? = nil,
+        automatedSnapshotPauseOptions: ElasticsearchClientTypes.AutomatedSnapshotPauseRequestOptions? = nil,
         cognitoOptions: ElasticsearchClientTypes.CognitoOptions? = nil,
+        deploymentStrategyOptions: ElasticsearchClientTypes.DeploymentStrategyOptions? = nil,
         domainEndpointOptions: ElasticsearchClientTypes.DomainEndpointOptions? = nil,
         domainName: Swift.String? = nil,
         dryRun: Swift.Bool? = nil,
         ebsOptions: ElasticsearchClientTypes.EBSOptions? = nil,
         elasticsearchClusterConfig: ElasticsearchClientTypes.ElasticsearchClusterConfig? = nil,
         encryptionAtRestOptions: ElasticsearchClientTypes.EncryptionAtRestOptions? = nil,
+        engineMode: ElasticsearchClientTypes.DomainEngineMode? = nil,
         logPublishingOptions: [Swift.String: ElasticsearchClientTypes.LogPublishingOption]? = nil,
         nodeToNodeEncryptionOptions: ElasticsearchClientTypes.NodeToNodeEncryptionOptions? = nil,
         snapshotOptions: ElasticsearchClientTypes.SnapshotOptions? = nil,
+        useCase: ElasticsearchClientTypes.DomainUseCase? = nil,
         vpcOptions: ElasticsearchClientTypes.VPCOptions? = nil
-    )
-    {
+    ) {
         self.accessPolicies = accessPolicies
         self.advancedOptions = advancedOptions
         self.advancedSecurityOptions = advancedSecurityOptions
         self.autoTuneOptions = autoTuneOptions
+        self.automatedSnapshotPauseOptions = automatedSnapshotPauseOptions
         self.cognitoOptions = cognitoOptions
+        self.deploymentStrategyOptions = deploymentStrategyOptions
         self.domainEndpointOptions = domainEndpointOptions
         self.domainName = domainName
         self.dryRun = dryRun
         self.ebsOptions = ebsOptions
         self.elasticsearchClusterConfig = elasticsearchClusterConfig
         self.encryptionAtRestOptions = encryptionAtRestOptions
+        self.engineMode = engineMode
         self.logPublishingOptions = logPublishingOptions
         self.nodeToNodeEncryptionOptions = nodeToNodeEncryptionOptions
         self.snapshotOptions = snapshotOptions
+        self.useCase = useCase
         self.vpcOptions = vpcOptions
     }
 }
@@ -5706,8 +5877,7 @@ extension ElasticsearchClientTypes {
         public init(
             deploymentType: Swift.String? = nil,
             message: Swift.String? = nil
-        )
-        {
+        ) {
             self.deploymentType = deploymentType
             self.message = message
         }
@@ -5725,8 +5895,7 @@ public struct UpdateElasticsearchDomainConfigOutput: Swift.Sendable {
     public init(
         domainConfig: ElasticsearchClientTypes.ElasticsearchDomainConfig? = nil,
         dryRunResults: ElasticsearchClientTypes.DryRunResults? = nil
-    )
-    {
+    ) {
         self.domainConfig = domainConfig
         self.dryRunResults = dryRunResults
     }
@@ -5750,8 +5919,7 @@ public struct UpdatePackageInput: Swift.Sendable {
         packageDescription: Swift.String? = nil,
         packageID: Swift.String? = nil,
         packageSource: ElasticsearchClientTypes.PackageSource? = nil
-    )
-    {
+    ) {
         self.commitMessage = commitMessage
         self.packageDescription = packageDescription
         self.packageID = packageID
@@ -5766,8 +5934,7 @@ public struct UpdatePackageOutput: Swift.Sendable {
 
     public init(
         packageDetails: ElasticsearchClientTypes.PackageDetails? = nil
-    )
-    {
+    ) {
         self.packageDetails = packageDetails
     }
 }
@@ -5784,8 +5951,7 @@ public struct UpdateVpcEndpointInput: Swift.Sendable {
     public init(
         vpcEndpointId: Swift.String? = nil,
         vpcOptions: ElasticsearchClientTypes.VPCOptions? = nil
-    )
-    {
+    ) {
         self.vpcEndpointId = vpcEndpointId
         self.vpcOptions = vpcOptions
     }
@@ -5799,8 +5965,7 @@ public struct UpdateVpcEndpointOutput: Swift.Sendable {
 
     public init(
         vpcEndpoint: ElasticsearchClientTypes.VpcEndpoint? = nil
-    )
-    {
+    ) {
         self.vpcEndpoint = vpcEndpoint
     }
 }
@@ -5820,8 +5985,7 @@ public struct UpgradeElasticsearchDomainInput: Swift.Sendable {
         domainName: Swift.String? = nil,
         performCheckOnly: Swift.Bool? = nil,
         targetVersion: Swift.String? = nil
-    )
-    {
+    ) {
         self.domainName = domainName
         self.performCheckOnly = performCheckOnly
         self.targetVersion = targetVersion
@@ -5844,8 +6008,7 @@ public struct UpgradeElasticsearchDomainOutput: Swift.Sendable {
         domainName: Swift.String? = nil,
         performCheckOnly: Swift.Bool? = nil,
         targetVersion: Swift.String? = nil
-    )
-    {
+    ) {
         self.changeProgressDetails = changeProgressDetails
         self.domainName = domainName
         self.performCheckOnly = performCheckOnly
@@ -6002,6 +6165,22 @@ extension DescribeDomainAutoTunesInput {
             return nil
         }
         return "/2015-01-01/es/domain/\(domainName.urlPercentEncoding())/autoTunes"
+    }
+}
+
+extension DescribeDomainAutoTunesInput {
+
+    static func queryItemProvider(_ value: DescribeDomainAutoTunesInput) throws -> [Smithy.URIQueryItem] {
+        var items = [Smithy.URIQueryItem]()
+        if let nextToken = value.nextToken {
+            let nextTokenQueryItem = Smithy.URIQueryItem(name: "nextToken".urlPercentEncoding(), value: Swift.String(nextToken).urlPercentEncoding())
+            items.append(nextTokenQueryItem)
+        }
+        if let maxResults = value.maxResults {
+            let maxResultsQueryItem = Smithy.URIQueryItem(name: "maxResults".urlPercentEncoding(), value: Swift.String(maxResults).urlPercentEncoding())
+            items.append(maxResultsQueryItem)
+        }
+        return items
     }
 }
 
@@ -6576,17 +6755,21 @@ extension CreateElasticsearchDomainInput {
         try writer["AdvancedOptions"].writeMap(value.advancedOptions, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["AdvancedSecurityOptions"].write(value.advancedSecurityOptions, with: ElasticsearchClientTypes.AdvancedSecurityOptionsInput.write(value:to:))
         try writer["AutoTuneOptions"].write(value.autoTuneOptions, with: ElasticsearchClientTypes.AutoTuneOptionsInput.write(value:to:))
+        try writer["AutomatedSnapshotPauseOptions"].write(value.automatedSnapshotPauseOptions, with: ElasticsearchClientTypes.AutomatedSnapshotPauseRequestOptions.write(value:to:))
         try writer["CognitoOptions"].write(value.cognitoOptions, with: ElasticsearchClientTypes.CognitoOptions.write(value:to:))
+        try writer["DeploymentStrategyOptions"].write(value.deploymentStrategyOptions, with: ElasticsearchClientTypes.DeploymentStrategyOptions.write(value:to:))
         try writer["DomainEndpointOptions"].write(value.domainEndpointOptions, with: ElasticsearchClientTypes.DomainEndpointOptions.write(value:to:))
         try writer["DomainName"].write(value.domainName)
         try writer["EBSOptions"].write(value.ebsOptions, with: ElasticsearchClientTypes.EBSOptions.write(value:to:))
         try writer["ElasticsearchClusterConfig"].write(value.elasticsearchClusterConfig, with: ElasticsearchClientTypes.ElasticsearchClusterConfig.write(value:to:))
         try writer["ElasticsearchVersion"].write(value.elasticsearchVersion)
         try writer["EncryptionAtRestOptions"].write(value.encryptionAtRestOptions, with: ElasticsearchClientTypes.EncryptionAtRestOptions.write(value:to:))
+        try writer["EngineMode"].write(value.engineMode)
         try writer["LogPublishingOptions"].writeMap(value.logPublishingOptions, valueWritingClosure: ElasticsearchClientTypes.LogPublishingOption.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["NodeToNodeEncryptionOptions"].write(value.nodeToNodeEncryptionOptions, with: ElasticsearchClientTypes.NodeToNodeEncryptionOptions.write(value:to:))
         try writer["SnapshotOptions"].write(value.snapshotOptions, with: ElasticsearchClientTypes.SnapshotOptions.write(value:to:))
         try writer["TagList"].writeList(value.tagList, memberWritingClosure: ElasticsearchClientTypes.Tag.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["UseCase"].write(value.useCase)
         try writer["VPCOptions"].write(value.vpcOptions, with: ElasticsearchClientTypes.VPCOptions.write(value:to:))
     }
 }
@@ -6619,15 +6802,6 @@ extension CreateVpcEndpointInput {
         try writer["ClientToken"].write(value.clientToken)
         try writer["DomainArn"].write(value.domainArn)
         try writer["VpcOptions"].write(value.vpcOptions, with: ElasticsearchClientTypes.VPCOptions.write(value:to:))
-    }
-}
-
-extension DescribeDomainAutoTunesInput {
-
-    static func write(value: DescribeDomainAutoTunesInput?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["MaxResults"].write(value.maxResults)
-        try writer["NextToken"].write(value.nextToken)
     }
 }
 
@@ -6720,15 +6894,19 @@ extension UpdateElasticsearchDomainConfigInput {
         try writer["AdvancedOptions"].writeMap(value.advancedOptions, valueWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["AdvancedSecurityOptions"].write(value.advancedSecurityOptions, with: ElasticsearchClientTypes.AdvancedSecurityOptionsInput.write(value:to:))
         try writer["AutoTuneOptions"].write(value.autoTuneOptions, with: ElasticsearchClientTypes.AutoTuneOptions.write(value:to:))
+        try writer["AutomatedSnapshotPauseOptions"].write(value.automatedSnapshotPauseOptions, with: ElasticsearchClientTypes.AutomatedSnapshotPauseRequestOptions.write(value:to:))
         try writer["CognitoOptions"].write(value.cognitoOptions, with: ElasticsearchClientTypes.CognitoOptions.write(value:to:))
+        try writer["DeploymentStrategyOptions"].write(value.deploymentStrategyOptions, with: ElasticsearchClientTypes.DeploymentStrategyOptions.write(value:to:))
         try writer["DomainEndpointOptions"].write(value.domainEndpointOptions, with: ElasticsearchClientTypes.DomainEndpointOptions.write(value:to:))
         try writer["DryRun"].write(value.dryRun)
         try writer["EBSOptions"].write(value.ebsOptions, with: ElasticsearchClientTypes.EBSOptions.write(value:to:))
         try writer["ElasticsearchClusterConfig"].write(value.elasticsearchClusterConfig, with: ElasticsearchClientTypes.ElasticsearchClusterConfig.write(value:to:))
         try writer["EncryptionAtRestOptions"].write(value.encryptionAtRestOptions, with: ElasticsearchClientTypes.EncryptionAtRestOptions.write(value:to:))
+        try writer["EngineMode"].write(value.engineMode)
         try writer["LogPublishingOptions"].writeMap(value.logPublishingOptions, valueWritingClosure: ElasticsearchClientTypes.LogPublishingOption.write(value:to:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
         try writer["NodeToNodeEncryptionOptions"].write(value.nodeToNodeEncryptionOptions, with: ElasticsearchClientTypes.NodeToNodeEncryptionOptions.write(value:to:))
         try writer["SnapshotOptions"].write(value.snapshotOptions, with: ElasticsearchClientTypes.SnapshotOptions.write(value:to:))
+        try writer["UseCase"].write(value.useCase)
         try writer["VPCOptions"].write(value.vpcOptions, with: ElasticsearchClientTypes.VPCOptions.write(value:to:))
     }
 }
@@ -7390,7 +7568,7 @@ enum AcceptInboundCrossClusterSearchConnectionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
@@ -7406,7 +7584,7 @@ enum AddTagsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -7423,7 +7601,7 @@ enum AssociatePackageOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7442,7 +7620,7 @@ enum AuthorizeVpcEndpointAccessOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -7461,7 +7639,7 @@ enum CancelDomainConfigChangeOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -7479,7 +7657,7 @@ enum CancelElasticsearchServiceSoftwareUpdateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -7496,7 +7674,7 @@ enum CreateElasticsearchDomainOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -7516,7 +7694,7 @@ enum CreateOutboundCrossClusterSearchConnectionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
@@ -7533,7 +7711,7 @@ enum CreatePackageOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7553,7 +7731,7 @@ enum CreateVpcEndpointOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -7572,7 +7750,7 @@ enum DeleteElasticsearchDomainOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -7589,7 +7767,7 @@ enum DeleteElasticsearchServiceRoleOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -7605,7 +7783,7 @@ enum DeleteInboundCrossClusterSearchConnectionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
@@ -7620,7 +7798,7 @@ enum DeleteOutboundCrossClusterSearchConnectionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
@@ -7635,7 +7813,7 @@ enum DeletePackageOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7654,7 +7832,7 @@ enum DeleteVpcEndpointOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -7671,7 +7849,7 @@ enum DescribeDomainAutoTunesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -7688,7 +7866,7 @@ enum DescribeDomainChangeProgressOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -7705,7 +7883,7 @@ enum DescribeElasticsearchDomainOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -7722,7 +7900,7 @@ enum DescribeElasticsearchDomainConfigOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -7739,7 +7917,7 @@ enum DescribeElasticsearchDomainsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -7755,7 +7933,7 @@ enum DescribeElasticsearchInstanceTypeLimitsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -7774,7 +7952,7 @@ enum DescribeInboundCrossClusterSearchConnectionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
@@ -7789,7 +7967,7 @@ enum DescribeOutboundCrossClusterSearchConnectionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
@@ -7804,7 +7982,7 @@ enum DescribePackagesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7822,7 +8000,7 @@ enum DescribeReservedElasticsearchInstanceOfferingsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
@@ -7839,7 +8017,7 @@ enum DescribeReservedElasticsearchInstancesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
@@ -7856,7 +8034,7 @@ enum DescribeVpcEndpointsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -7873,7 +8051,7 @@ enum DissociatePackageOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7892,7 +8070,7 @@ enum GetCompatibleElasticsearchVersionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -7910,7 +8088,7 @@ enum GetPackageVersionHistoryOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7928,7 +8106,7 @@ enum GetUpgradeHistoryOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -7946,7 +8124,7 @@ enum GetUpgradeStatusOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -7964,7 +8142,7 @@ enum ListDomainNamesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -7979,7 +8157,7 @@ enum ListDomainsForPackageOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -7997,7 +8175,7 @@ enum ListElasticsearchInstanceTypesOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -8014,7 +8192,7 @@ enum ListElasticsearchVersionsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -8031,7 +8209,7 @@ enum ListPackagesForDomainOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8049,7 +8227,7 @@ enum ListTagsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -8066,7 +8244,7 @@ enum ListVpcEndpointAccessOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -8083,7 +8261,7 @@ enum ListVpcEndpointsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -8099,7 +8277,7 @@ enum ListVpcEndpointsForDomainOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -8116,7 +8294,7 @@ enum PurchaseReservedElasticsearchInstanceOfferingOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
@@ -8135,7 +8313,7 @@ enum RejectInboundCrossClusterSearchConnectionOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "DisabledOperationException": return try DisabledOperationException.makeError(baseError: baseError)
@@ -8150,7 +8328,7 @@ enum RemoveTagsOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -8166,7 +8344,7 @@ enum RevokeVpcEndpointAccessOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -8184,7 +8362,7 @@ enum StartElasticsearchServiceSoftwareUpdateOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -8201,7 +8379,7 @@ enum UpdateElasticsearchDomainConfigOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -8220,7 +8398,7 @@ enum UpdatePackageOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "AccessDeniedException": return try AccessDeniedException.makeError(baseError: baseError)
@@ -8239,7 +8417,7 @@ enum UpdateVpcEndpointOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -8258,7 +8436,7 @@ enum UpgradeElasticsearchDomainOutputError {
     static func httpError(from httpResponse: SmithyHTTPAPI.HTTPResponse) async throws -> Swift.Error {
         let data = try await httpResponse.data()
         let responseReader = try SmithyJSON.Reader.from(data: data)
-        let baseError = try AWSClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
+        let baseError = try ClientRuntime.RestJSONError(httpResponse: httpResponse, responseReader: responseReader, noErrorWrapping: false)
         if let error = baseError.customError() { return error }
         switch baseError.code {
             case "BaseException": return try BaseException.makeError(baseError: baseError)
@@ -8272,9 +8450,22 @@ enum UpgradeElasticsearchDomainOutputError {
     }
 }
 
+extension DisabledOperationException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> DisabledOperationException {
+        let reader = baseError.errorBodyReader
+        var value = DisabledOperationException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension LimitExceededException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> LimitExceededException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> LimitExceededException {
         let reader = baseError.errorBodyReader
         var value = LimitExceededException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -8287,7 +8478,7 @@ extension LimitExceededException {
 
 extension ResourceNotFoundException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceNotFoundException {
         let reader = baseError.errorBodyReader
         var value = ResourceNotFoundException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -8298,22 +8489,9 @@ extension ResourceNotFoundException {
     }
 }
 
-extension DisabledOperationException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> DisabledOperationException {
-        let reader = baseError.errorBodyReader
-        var value = DisabledOperationException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension BaseException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> BaseException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> BaseException {
         let reader = baseError.errorBodyReader
         var value = BaseException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -8326,7 +8504,7 @@ extension BaseException {
 
 extension InternalException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InternalException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InternalException {
         let reader = baseError.errorBodyReader
         var value = InternalException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -8339,7 +8517,7 @@ extension InternalException {
 
 extension ValidationException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ValidationException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ValidationException {
         let reader = baseError.errorBodyReader
         var value = ValidationException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -8352,7 +8530,7 @@ extension ValidationException {
 
 extension AccessDeniedException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> AccessDeniedException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> AccessDeniedException {
         let reader = baseError.errorBodyReader
         var value = AccessDeniedException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -8365,7 +8543,7 @@ extension AccessDeniedException {
 
 extension ConflictException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ConflictException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ConflictException {
         let reader = baseError.errorBodyReader
         var value = ConflictException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -8376,22 +8554,9 @@ extension ConflictException {
     }
 }
 
-extension ResourceAlreadyExistsException {
-
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> ResourceAlreadyExistsException {
-        let reader = baseError.errorBodyReader
-        var value = ResourceAlreadyExistsException()
-        value.properties.message = try reader["message"].readIfPresent()
-        value.httpResponse = baseError.httpResponse
-        value.requestID = baseError.requestID
-        value.message = baseError.message
-        return value
-    }
-}
-
 extension InvalidTypeException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidTypeException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidTypeException {
         let reader = baseError.errorBodyReader
         var value = InvalidTypeException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -8402,9 +8567,22 @@ extension InvalidTypeException {
     }
 }
 
+extension ResourceAlreadyExistsException {
+
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> ResourceAlreadyExistsException {
+        let reader = baseError.errorBodyReader
+        var value = ResourceAlreadyExistsException()
+        value.properties.message = try reader["message"].readIfPresent()
+        value.httpResponse = baseError.httpResponse
+        value.requestID = baseError.requestID
+        value.message = baseError.message
+        return value
+    }
+}
+
 extension InvalidPaginationTokenException {
 
-    static func makeError(baseError: AWSClientRuntime.RestJSONError) throws -> InvalidPaginationTokenException {
+    static func makeError(baseError: ClientRuntime.RestJSONError) throws -> InvalidPaginationTokenException {
         let reader = baseError.errorBodyReader
         var value = InvalidPaginationTokenException()
         value.properties.message = try reader["message"].readIfPresent()
@@ -8415,26 +8593,419 @@ extension InvalidPaginationTokenException {
     }
 }
 
-extension ElasticsearchClientTypes.InboundCrossClusterSearchConnection {
+extension ElasticsearchClientTypes.AccessPoliciesStatus {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.InboundCrossClusterSearchConnection {
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.AccessPoliciesStatus {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.InboundCrossClusterSearchConnection()
-        value.sourceDomainInfo = try reader["SourceDomainInfo"].readIfPresent(with: ElasticsearchClientTypes.DomainInformation.read(from:))
-        value.destinationDomainInfo = try reader["DestinationDomainInfo"].readIfPresent(with: ElasticsearchClientTypes.DomainInformation.read(from:))
-        value.crossClusterSearchConnectionId = try reader["CrossClusterSearchConnectionId"].readIfPresent()
-        value.connectionStatus = try reader["ConnectionStatus"].readIfPresent(with: ElasticsearchClientTypes.InboundCrossClusterSearchConnectionStatus.read(from:))
+        var value = ElasticsearchClientTypes.AccessPoliciesStatus()
+        value.options = try reader["Options"].readIfPresent() ?? ""
+        value.status = try reader["Status"].readIfPresent(with: ElasticsearchClientTypes.OptionStatus.read(from:))
         return value
     }
 }
 
-extension ElasticsearchClientTypes.InboundCrossClusterSearchConnectionStatus {
+extension ElasticsearchClientTypes.AdditionalLimit {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.InboundCrossClusterSearchConnectionStatus {
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.AdditionalLimit {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.InboundCrossClusterSearchConnectionStatus()
-        value.statusCode = try reader["StatusCode"].readIfPresent()
+        var value = ElasticsearchClientTypes.AdditionalLimit()
+        value.limitName = try reader["LimitName"].readIfPresent()
+        value.limitValues = try reader["LimitValues"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension ElasticsearchClientTypes.AdvancedOptionsStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.AdvancedOptionsStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticsearchClientTypes.AdvancedOptionsStatus()
+        value.options = try reader["Options"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
+        value.status = try reader["Status"].readIfPresent(with: ElasticsearchClientTypes.OptionStatus.read(from:))
+        return value
+    }
+}
+
+extension ElasticsearchClientTypes.AdvancedSecurityOptions {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.AdvancedSecurityOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticsearchClientTypes.AdvancedSecurityOptions()
+        value.enabled = try reader["Enabled"].readIfPresent()
+        value.internalUserDatabaseEnabled = try reader["InternalUserDatabaseEnabled"].readIfPresent()
+        value.samlOptions = try reader["SAMLOptions"].readIfPresent(with: ElasticsearchClientTypes.SAMLOptionsOutput.read(from:))
+        value.anonymousAuthDisableDate = try reader["AnonymousAuthDisableDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.anonymousAuthEnabled = try reader["AnonymousAuthEnabled"].readIfPresent()
+        return value
+    }
+}
+
+extension ElasticsearchClientTypes.AdvancedSecurityOptionsInput {
+
+    static func write(value: ElasticsearchClientTypes.AdvancedSecurityOptionsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AnonymousAuthEnabled"].write(value.anonymousAuthEnabled)
+        try writer["Enabled"].write(value.enabled)
+        try writer["InternalUserDatabaseEnabled"].write(value.internalUserDatabaseEnabled)
+        try writer["MasterUserOptions"].write(value.masterUserOptions, with: ElasticsearchClientTypes.MasterUserOptions.write(value:to:))
+        try writer["SAMLOptions"].write(value.samlOptions, with: ElasticsearchClientTypes.SAMLOptionsInput.write(value:to:))
+    }
+}
+
+extension ElasticsearchClientTypes.AdvancedSecurityOptionsStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.AdvancedSecurityOptionsStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticsearchClientTypes.AdvancedSecurityOptionsStatus()
+        value.options = try reader["Options"].readIfPresent(with: ElasticsearchClientTypes.AdvancedSecurityOptions.read(from:))
+        value.status = try reader["Status"].readIfPresent(with: ElasticsearchClientTypes.OptionStatus.read(from:))
+        return value
+    }
+}
+
+extension ElasticsearchClientTypes.AuthorizedPrincipal {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.AuthorizedPrincipal {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticsearchClientTypes.AuthorizedPrincipal()
+        value.principalType = try reader["PrincipalType"].readIfPresent()
+        value.principal = try reader["Principal"].readIfPresent()
+        return value
+    }
+}
+
+extension ElasticsearchClientTypes.AutomatedSnapshotPauseOptions {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.AutomatedSnapshotPauseOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticsearchClientTypes.AutomatedSnapshotPauseOptions()
+        value.enabled = try reader["Enabled"].readIfPresent() ?? false
+        value.startTime = try reader["StartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.endTime = try reader["EndTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.state = try reader["State"].readIfPresent()
+        return value
+    }
+}
+
+extension ElasticsearchClientTypes.AutomatedSnapshotPauseOptionsStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.AutomatedSnapshotPauseOptionsStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticsearchClientTypes.AutomatedSnapshotPauseOptionsStatus()
+        value.options = try reader["Options"].readIfPresent(with: ElasticsearchClientTypes.AutomatedSnapshotPauseOptions.read(from:))
+        value.status = try reader["Status"].readIfPresent(with: ElasticsearchClientTypes.OptionStatus.read(from:))
+        return value
+    }
+}
+
+extension ElasticsearchClientTypes.AutomatedSnapshotPauseRequestOptions {
+
+    static func write(value: ElasticsearchClientTypes.AutomatedSnapshotPauseRequestOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Enabled"].write(value.enabled)
+        try writer["EndTime"].writeTimestamp(value.endTime, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        try writer["StartTime"].writeTimestamp(value.startTime, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+    }
+}
+
+extension ElasticsearchClientTypes.AutoTune {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.AutoTune {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticsearchClientTypes.AutoTune()
+        value.autoTuneType = try reader["AutoTuneType"].readIfPresent()
+        value.autoTuneDetails = try reader["AutoTuneDetails"].readIfPresent(with: ElasticsearchClientTypes.AutoTuneDetails.read(from:))
+        return value
+    }
+}
+
+extension ElasticsearchClientTypes.AutoTuneDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.AutoTuneDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticsearchClientTypes.AutoTuneDetails()
+        value.scheduledAutoTuneDetails = try reader["ScheduledAutoTuneDetails"].readIfPresent(with: ElasticsearchClientTypes.ScheduledAutoTuneDetails.read(from:))
+        return value
+    }
+}
+
+extension ElasticsearchClientTypes.AutoTuneMaintenanceSchedule {
+
+    static func write(value: ElasticsearchClientTypes.AutoTuneMaintenanceSchedule?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CronExpressionForRecurrence"].write(value.cronExpressionForRecurrence)
+        try writer["Duration"].write(value.duration, with: ElasticsearchClientTypes.Duration.write(value:to:))
+        try writer["StartAt"].writeTimestamp(value.startAt, format: SmithyTimestamps.TimestampFormat.epochSeconds)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.AutoTuneMaintenanceSchedule {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticsearchClientTypes.AutoTuneMaintenanceSchedule()
+        value.startAt = try reader["StartAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.duration = try reader["Duration"].readIfPresent(with: ElasticsearchClientTypes.Duration.read(from:))
+        value.cronExpressionForRecurrence = try reader["CronExpressionForRecurrence"].readIfPresent()
+        return value
+    }
+}
+
+extension ElasticsearchClientTypes.AutoTuneOptions {
+
+    static func write(value: ElasticsearchClientTypes.AutoTuneOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DesiredState"].write(value.desiredState)
+        try writer["MaintenanceSchedules"].writeList(value.maintenanceSchedules, memberWritingClosure: ElasticsearchClientTypes.AutoTuneMaintenanceSchedule.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+        try writer["RollbackOnDisable"].write(value.rollbackOnDisable)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.AutoTuneOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticsearchClientTypes.AutoTuneOptions()
+        value.desiredState = try reader["DesiredState"].readIfPresent()
+        value.rollbackOnDisable = try reader["RollbackOnDisable"].readIfPresent()
+        value.maintenanceSchedules = try reader["MaintenanceSchedules"].readListIfPresent(memberReadingClosure: ElasticsearchClientTypes.AutoTuneMaintenanceSchedule.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension ElasticsearchClientTypes.AutoTuneOptionsInput {
+
+    static func write(value: ElasticsearchClientTypes.AutoTuneOptionsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DesiredState"].write(value.desiredState)
+        try writer["MaintenanceSchedules"].writeList(value.maintenanceSchedules, memberWritingClosure: ElasticsearchClientTypes.AutoTuneMaintenanceSchedule.write(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension ElasticsearchClientTypes.AutoTuneOptionsOutput {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.AutoTuneOptionsOutput {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticsearchClientTypes.AutoTuneOptionsOutput()
+        value.state = try reader["State"].readIfPresent()
+        value.errorMessage = try reader["ErrorMessage"].readIfPresent()
+        return value
+    }
+}
+
+extension ElasticsearchClientTypes.AutoTuneOptionsStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.AutoTuneOptionsStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticsearchClientTypes.AutoTuneOptionsStatus()
+        value.options = try reader["Options"].readIfPresent(with: ElasticsearchClientTypes.AutoTuneOptions.read(from:))
+        value.status = try reader["Status"].readIfPresent(with: ElasticsearchClientTypes.AutoTuneStatus.read(from:))
+        return value
+    }
+}
+
+extension ElasticsearchClientTypes.AutoTuneStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.AutoTuneStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticsearchClientTypes.AutoTuneStatus()
+        value.creationDate = try reader["CreationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.updateDate = try reader["UpdateDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.updateVersion = try reader["UpdateVersion"].readIfPresent() ?? 0
+        value.state = try reader["State"].readIfPresent() ?? .sdkUnknown("")
+        value.errorMessage = try reader["ErrorMessage"].readIfPresent()
+        value.pendingDeletion = try reader["PendingDeletion"].readIfPresent()
+        return value
+    }
+}
+
+extension ElasticsearchClientTypes.CancelledChangeProperty {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.CancelledChangeProperty {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticsearchClientTypes.CancelledChangeProperty()
+        value.propertyName = try reader["PropertyName"].readIfPresent()
+        value.cancelledValue = try reader["CancelledValue"].readIfPresent()
+        value.activeValue = try reader["ActiveValue"].readIfPresent()
+        return value
+    }
+}
+
+extension ElasticsearchClientTypes.ChangeProgressDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.ChangeProgressDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticsearchClientTypes.ChangeProgressDetails()
+        value.changeId = try reader["ChangeId"].readIfPresent()
         value.message = try reader["Message"].readIfPresent()
+        value.configChangeStatus = try reader["ConfigChangeStatus"].readIfPresent()
+        value.startTime = try reader["StartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.lastUpdatedTime = try reader["LastUpdatedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.initiatedBy = try reader["InitiatedBy"].readIfPresent()
+        return value
+    }
+}
+
+extension ElasticsearchClientTypes.ChangeProgressStage {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.ChangeProgressStage {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticsearchClientTypes.ChangeProgressStage()
+        value.name = try reader["Name"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
+        value.description = try reader["Description"].readIfPresent()
+        value.lastUpdated = try reader["LastUpdated"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        return value
+    }
+}
+
+extension ElasticsearchClientTypes.ChangeProgressStatusDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.ChangeProgressStatusDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticsearchClientTypes.ChangeProgressStatusDetails()
+        value.changeId = try reader["ChangeId"].readIfPresent()
+        value.startTime = try reader["StartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.status = try reader["Status"].readIfPresent()
+        value.pendingProperties = try reader["PendingProperties"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.completedProperties = try reader["CompletedProperties"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.totalNumberOfStages = try reader["TotalNumberOfStages"].readIfPresent() ?? 0
+        value.changeProgressStages = try reader["ChangeProgressStages"].readListIfPresent(memberReadingClosure: ElasticsearchClientTypes.ChangeProgressStage.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.configChangeStatus = try reader["ConfigChangeStatus"].readIfPresent()
+        value.lastUpdatedTime = try reader["LastUpdatedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.initiatedBy = try reader["InitiatedBy"].readIfPresent()
+        return value
+    }
+}
+
+extension ElasticsearchClientTypes.CognitoOptions {
+
+    static func write(value: ElasticsearchClientTypes.CognitoOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Enabled"].write(value.enabled)
+        try writer["IdentityPoolId"].write(value.identityPoolId)
+        try writer["RoleArn"].write(value.roleArn)
+        try writer["UserPoolId"].write(value.userPoolId)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.CognitoOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticsearchClientTypes.CognitoOptions()
+        value.enabled = try reader["Enabled"].readIfPresent()
+        value.userPoolId = try reader["UserPoolId"].readIfPresent()
+        value.identityPoolId = try reader["IdentityPoolId"].readIfPresent()
+        value.roleArn = try reader["RoleArn"].readIfPresent()
+        return value
+    }
+}
+
+extension ElasticsearchClientTypes.CognitoOptionsStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.CognitoOptionsStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticsearchClientTypes.CognitoOptionsStatus()
+        value.options = try reader["Options"].readIfPresent(with: ElasticsearchClientTypes.CognitoOptions.read(from:))
+        value.status = try reader["Status"].readIfPresent(with: ElasticsearchClientTypes.OptionStatus.read(from:))
+        return value
+    }
+}
+
+extension ElasticsearchClientTypes.ColdStorageOptions {
+
+    static func write(value: ElasticsearchClientTypes.ColdStorageOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Enabled"].write(value.enabled)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.ColdStorageOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticsearchClientTypes.ColdStorageOptions()
+        value.enabled = try reader["Enabled"].readIfPresent() ?? false
+        return value
+    }
+}
+
+extension ElasticsearchClientTypes.CompatibleVersionsMap {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.CompatibleVersionsMap {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticsearchClientTypes.CompatibleVersionsMap()
+        value.sourceVersion = try reader["SourceVersion"].readIfPresent()
+        value.targetVersions = try reader["TargetVersions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension ElasticsearchClientTypes.DeploymentStrategyOptions {
+
+    static func write(value: ElasticsearchClientTypes.DeploymentStrategyOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["DeploymentStrategy"].write(value.deploymentStrategy)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.DeploymentStrategyOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticsearchClientTypes.DeploymentStrategyOptions()
+        value.deploymentStrategy = try reader["DeploymentStrategy"].readIfPresent() ?? .sdkUnknown("")
+        return value
+    }
+}
+
+extension ElasticsearchClientTypes.DeploymentStrategyOptionsStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.DeploymentStrategyOptionsStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticsearchClientTypes.DeploymentStrategyOptionsStatus()
+        value.options = try reader["Options"].readIfPresent(with: ElasticsearchClientTypes.DeploymentStrategyOptions.read(from:))
+        value.status = try reader["Status"].readIfPresent(with: ElasticsearchClientTypes.OptionStatus.read(from:))
+        return value
+    }
+}
+
+extension ElasticsearchClientTypes.DescribePackagesFilter {
+
+    static func write(value: ElasticsearchClientTypes.DescribePackagesFilter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Name"].write(value.name)
+        try writer["Value"].writeList(value.value, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension ElasticsearchClientTypes.DomainEndpointOptions {
+
+    static func write(value: ElasticsearchClientTypes.DomainEndpointOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CustomEndpoint"].write(value.customEndpoint)
+        try writer["CustomEndpointCertificateArn"].write(value.customEndpointCertificateArn)
+        try writer["CustomEndpointEnabled"].write(value.customEndpointEnabled)
+        try writer["EnforceHTTPS"].write(value.enforceHTTPS)
+        try writer["TLSSecurityPolicy"].write(value.tlsSecurityPolicy)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.DomainEndpointOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticsearchClientTypes.DomainEndpointOptions()
+        value.enforceHTTPS = try reader["EnforceHTTPS"].readIfPresent()
+        value.tlsSecurityPolicy = try reader["TLSSecurityPolicy"].readIfPresent()
+        value.customEndpointEnabled = try reader["CustomEndpointEnabled"].readIfPresent()
+        value.customEndpoint = try reader["CustomEndpoint"].readIfPresent()
+        value.customEndpointCertificateArn = try reader["CustomEndpointCertificateArn"].readIfPresent()
+        return value
+    }
+}
+
+extension ElasticsearchClientTypes.DomainEndpointOptionsStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.DomainEndpointOptionsStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticsearchClientTypes.DomainEndpointOptionsStatus()
+        value.options = try reader["Options"].readIfPresent(with: ElasticsearchClientTypes.DomainEndpointOptions.read(from:))
+        value.status = try reader["Status"].readIfPresent(with: ElasticsearchClientTypes.OptionStatus.read(from:))
+        return value
+    }
+}
+
+extension ElasticsearchClientTypes.DomainInfo {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.DomainInfo {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticsearchClientTypes.DomainInfo()
+        value.domainName = try reader["DomainName"].readIfPresent()
+        value.engineType = try reader["EngineType"].readIfPresent()
         return value
     }
 }
@@ -8476,294 +9047,30 @@ extension ElasticsearchClientTypes.DomainPackageDetails {
     }
 }
 
-extension ElasticsearchClientTypes.ErrorDetails {
+extension ElasticsearchClientTypes.DryRunResults {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.ErrorDetails {
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.DryRunResults {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.ErrorDetails()
-        value.errorType = try reader["ErrorType"].readIfPresent()
-        value.errorMessage = try reader["ErrorMessage"].readIfPresent()
-        return value
-    }
-}
-
-extension ElasticsearchClientTypes.AuthorizedPrincipal {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.AuthorizedPrincipal {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.AuthorizedPrincipal()
-        value.principalType = try reader["PrincipalType"].readIfPresent()
-        value.principal = try reader["Principal"].readIfPresent()
-        return value
-    }
-}
-
-extension ElasticsearchClientTypes.CancelledChangeProperty {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.CancelledChangeProperty {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.CancelledChangeProperty()
-        value.propertyName = try reader["PropertyName"].readIfPresent()
-        value.cancelledValue = try reader["CancelledValue"].readIfPresent()
-        value.activeValue = try reader["ActiveValue"].readIfPresent()
-        return value
-    }
-}
-
-extension ElasticsearchClientTypes.ServiceSoftwareOptions {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.ServiceSoftwareOptions {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.ServiceSoftwareOptions()
-        value.currentVersion = try reader["CurrentVersion"].readIfPresent()
-        value.newVersion = try reader["NewVersion"].readIfPresent()
-        value.updateAvailable = try reader["UpdateAvailable"].readIfPresent()
-        value.cancellable = try reader["Cancellable"].readIfPresent()
-        value.updateStatus = try reader["UpdateStatus"].readIfPresent()
-        value.description = try reader["Description"].readIfPresent()
-        value.automatedUpdateDate = try reader["AutomatedUpdateDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.optionalDeployment = try reader["OptionalDeployment"].readIfPresent()
-        return value
-    }
-}
-
-extension ElasticsearchClientTypes.ElasticsearchDomainStatus {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.ElasticsearchDomainStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.ElasticsearchDomainStatus()
-        value.domainId = try reader["DomainId"].readIfPresent() ?? ""
-        value.domainName = try reader["DomainName"].readIfPresent() ?? ""
-        value.arn = try reader["ARN"].readIfPresent() ?? ""
-        value.created = try reader["Created"].readIfPresent()
-        value.deleted = try reader["Deleted"].readIfPresent()
-        value.endpoint = try reader["Endpoint"].readIfPresent()
-        value.endpoints = try reader["Endpoints"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.processing = try reader["Processing"].readIfPresent()
-        value.upgradeProcessing = try reader["UpgradeProcessing"].readIfPresent()
-        value.elasticsearchVersion = try reader["ElasticsearchVersion"].readIfPresent()
-        value.elasticsearchClusterConfig = try reader["ElasticsearchClusterConfig"].readIfPresent(with: ElasticsearchClientTypes.ElasticsearchClusterConfig.read(from:))
-        value.ebsOptions = try reader["EBSOptions"].readIfPresent(with: ElasticsearchClientTypes.EBSOptions.read(from:))
-        value.accessPolicies = try reader["AccessPolicies"].readIfPresent()
-        value.snapshotOptions = try reader["SnapshotOptions"].readIfPresent(with: ElasticsearchClientTypes.SnapshotOptions.read(from:))
-        value.vpcOptions = try reader["VPCOptions"].readIfPresent(with: ElasticsearchClientTypes.VPCDerivedInfo.read(from:))
-        value.cognitoOptions = try reader["CognitoOptions"].readIfPresent(with: ElasticsearchClientTypes.CognitoOptions.read(from:))
-        value.encryptionAtRestOptions = try reader["EncryptionAtRestOptions"].readIfPresent(with: ElasticsearchClientTypes.EncryptionAtRestOptions.read(from:))
-        value.nodeToNodeEncryptionOptions = try reader["NodeToNodeEncryptionOptions"].readIfPresent(with: ElasticsearchClientTypes.NodeToNodeEncryptionOptions.read(from:))
-        value.advancedOptions = try reader["AdvancedOptions"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.logPublishingOptions = try reader["LogPublishingOptions"].readMapIfPresent(valueReadingClosure: ElasticsearchClientTypes.LogPublishingOption.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.serviceSoftwareOptions = try reader["ServiceSoftwareOptions"].readIfPresent(with: ElasticsearchClientTypes.ServiceSoftwareOptions.read(from:))
-        value.domainEndpointOptions = try reader["DomainEndpointOptions"].readIfPresent(with: ElasticsearchClientTypes.DomainEndpointOptions.read(from:))
-        value.advancedSecurityOptions = try reader["AdvancedSecurityOptions"].readIfPresent(with: ElasticsearchClientTypes.AdvancedSecurityOptions.read(from:))
-        value.autoTuneOptions = try reader["AutoTuneOptions"].readIfPresent(with: ElasticsearchClientTypes.AutoTuneOptionsOutput.read(from:))
-        value.changeProgressDetails = try reader["ChangeProgressDetails"].readIfPresent(with: ElasticsearchClientTypes.ChangeProgressDetails.read(from:))
-        value.domainProcessingStatus = try reader["DomainProcessingStatus"].readIfPresent()
-        value.modifyingProperties = try reader["ModifyingProperties"].readListIfPresent(memberReadingClosure: ElasticsearchClientTypes.ModifyingProperties.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension ElasticsearchClientTypes.ModifyingProperties {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.ModifyingProperties {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.ModifyingProperties()
-        value.name = try reader["Name"].readIfPresent()
-        value.activeValue = try reader["ActiveValue"].readIfPresent()
-        value.pendingValue = try reader["PendingValue"].readIfPresent()
-        value.valueType = try reader["ValueType"].readIfPresent()
-        return value
-    }
-}
-
-extension ElasticsearchClientTypes.ChangeProgressDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.ChangeProgressDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.ChangeProgressDetails()
-        value.changeId = try reader["ChangeId"].readIfPresent()
+        var value = ElasticsearchClientTypes.DryRunResults()
+        value.deploymentType = try reader["DeploymentType"].readIfPresent()
         value.message = try reader["Message"].readIfPresent()
-        value.configChangeStatus = try reader["ConfigChangeStatus"].readIfPresent()
-        value.startTime = try reader["StartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.lastUpdatedTime = try reader["LastUpdatedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.initiatedBy = try reader["InitiatedBy"].readIfPresent()
         return value
     }
 }
 
-extension ElasticsearchClientTypes.AutoTuneOptionsOutput {
+extension ElasticsearchClientTypes.Duration {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.AutoTuneOptionsOutput {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.AutoTuneOptionsOutput()
-        value.state = try reader["State"].readIfPresent()
-        value.errorMessage = try reader["ErrorMessage"].readIfPresent()
-        return value
-    }
-}
-
-extension ElasticsearchClientTypes.AdvancedSecurityOptions {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.AdvancedSecurityOptions {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.AdvancedSecurityOptions()
-        value.enabled = try reader["Enabled"].readIfPresent()
-        value.internalUserDatabaseEnabled = try reader["InternalUserDatabaseEnabled"].readIfPresent()
-        value.samlOptions = try reader["SAMLOptions"].readIfPresent(with: ElasticsearchClientTypes.SAMLOptionsOutput.read(from:))
-        value.anonymousAuthDisableDate = try reader["AnonymousAuthDisableDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.anonymousAuthEnabled = try reader["AnonymousAuthEnabled"].readIfPresent()
-        return value
-    }
-}
-
-extension ElasticsearchClientTypes.SAMLOptionsOutput {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.SAMLOptionsOutput {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.SAMLOptionsOutput()
-        value.enabled = try reader["Enabled"].readIfPresent()
-        value.idp = try reader["Idp"].readIfPresent(with: ElasticsearchClientTypes.SAMLIdp.read(from:))
-        value.subjectKey = try reader["SubjectKey"].readIfPresent()
-        value.rolesKey = try reader["RolesKey"].readIfPresent()
-        value.sessionTimeoutMinutes = try reader["SessionTimeoutMinutes"].readIfPresent()
-        return value
-    }
-}
-
-extension ElasticsearchClientTypes.SAMLIdp {
-
-    static func write(value: ElasticsearchClientTypes.SAMLIdp?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: ElasticsearchClientTypes.Duration?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["EntityId"].write(value.entityId)
-        try writer["MetadataContent"].write(value.metadataContent)
+        try writer["Unit"].write(value.unit)
+        try writer["Value"].write(value.value)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.SAMLIdp {
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.Duration {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.SAMLIdp()
-        value.metadataContent = try reader["MetadataContent"].readIfPresent() ?? ""
-        value.entityId = try reader["EntityId"].readIfPresent() ?? ""
-        return value
-    }
-}
-
-extension ElasticsearchClientTypes.DomainEndpointOptions {
-
-    static func write(value: ElasticsearchClientTypes.DomainEndpointOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["CustomEndpoint"].write(value.customEndpoint)
-        try writer["CustomEndpointCertificateArn"].write(value.customEndpointCertificateArn)
-        try writer["CustomEndpointEnabled"].write(value.customEndpointEnabled)
-        try writer["EnforceHTTPS"].write(value.enforceHTTPS)
-        try writer["TLSSecurityPolicy"].write(value.tlsSecurityPolicy)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.DomainEndpointOptions {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.DomainEndpointOptions()
-        value.enforceHTTPS = try reader["EnforceHTTPS"].readIfPresent()
-        value.tlsSecurityPolicy = try reader["TLSSecurityPolicy"].readIfPresent()
-        value.customEndpointEnabled = try reader["CustomEndpointEnabled"].readIfPresent()
-        value.customEndpoint = try reader["CustomEndpoint"].readIfPresent()
-        value.customEndpointCertificateArn = try reader["CustomEndpointCertificateArn"].readIfPresent()
-        return value
-    }
-}
-
-extension ElasticsearchClientTypes.LogPublishingOption {
-
-    static func write(value: ElasticsearchClientTypes.LogPublishingOption?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["CloudWatchLogsLogGroupArn"].write(value.cloudWatchLogsLogGroupArn)
-        try writer["Enabled"].write(value.enabled)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.LogPublishingOption {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.LogPublishingOption()
-        value.cloudWatchLogsLogGroupArn = try reader["CloudWatchLogsLogGroupArn"].readIfPresent()
-        value.enabled = try reader["Enabled"].readIfPresent()
-        return value
-    }
-}
-
-extension ElasticsearchClientTypes.NodeToNodeEncryptionOptions {
-
-    static func write(value: ElasticsearchClientTypes.NodeToNodeEncryptionOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Enabled"].write(value.enabled)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.NodeToNodeEncryptionOptions {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.NodeToNodeEncryptionOptions()
-        value.enabled = try reader["Enabled"].readIfPresent()
-        return value
-    }
-}
-
-extension ElasticsearchClientTypes.EncryptionAtRestOptions {
-
-    static func write(value: ElasticsearchClientTypes.EncryptionAtRestOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Enabled"].write(value.enabled)
-        try writer["KmsKeyId"].write(value.kmsKeyId)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.EncryptionAtRestOptions {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.EncryptionAtRestOptions()
-        value.enabled = try reader["Enabled"].readIfPresent()
-        value.kmsKeyId = try reader["KmsKeyId"].readIfPresent()
-        return value
-    }
-}
-
-extension ElasticsearchClientTypes.CognitoOptions {
-
-    static func write(value: ElasticsearchClientTypes.CognitoOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Enabled"].write(value.enabled)
-        try writer["IdentityPoolId"].write(value.identityPoolId)
-        try writer["RoleArn"].write(value.roleArn)
-        try writer["UserPoolId"].write(value.userPoolId)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.CognitoOptions {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.CognitoOptions()
-        value.enabled = try reader["Enabled"].readIfPresent()
-        value.userPoolId = try reader["UserPoolId"].readIfPresent()
-        value.identityPoolId = try reader["IdentityPoolId"].readIfPresent()
-        value.roleArn = try reader["RoleArn"].readIfPresent()
-        return value
-    }
-}
-
-extension ElasticsearchClientTypes.VPCDerivedInfo {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.VPCDerivedInfo {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.VPCDerivedInfo()
-        value.vpcId = try reader["VPCId"].readIfPresent()
-        value.subnetIds = try reader["SubnetIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.availabilityZones = try reader["AvailabilityZones"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.securityGroupIds = try reader["SecurityGroupIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension ElasticsearchClientTypes.SnapshotOptions {
-
-    static func write(value: ElasticsearchClientTypes.SnapshotOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["AutomatedSnapshotStartHour"].write(value.automatedSnapshotStartHour)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.SnapshotOptions {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.SnapshotOptions()
-        value.automatedSnapshotStartHour = try reader["AutomatedSnapshotStartHour"].readIfPresent()
+        var value = ElasticsearchClientTypes.Duration()
+        value.value = try reader["Value"].readIfPresent()
+        value.unit = try reader["Unit"].readIfPresent()
         return value
     }
 }
@@ -8787,6 +9094,17 @@ extension ElasticsearchClientTypes.EBSOptions {
         value.volumeSize = try reader["VolumeSize"].readIfPresent()
         value.iops = try reader["Iops"].readIfPresent()
         value.throughput = try reader["Throughput"].readIfPresent()
+        return value
+    }
+}
+
+extension ElasticsearchClientTypes.EBSOptionsStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.EBSOptionsStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticsearchClientTypes.EBSOptionsStatus()
+        value.options = try reader["Options"].readIfPresent(with: ElasticsearchClientTypes.EBSOptions.read(from:))
+        value.status = try reader["Status"].readIfPresent(with: ElasticsearchClientTypes.OptionStatus.read(from:))
         return value
     }
 }
@@ -8826,32 +9144,314 @@ extension ElasticsearchClientTypes.ElasticsearchClusterConfig {
     }
 }
 
-extension ElasticsearchClientTypes.ColdStorageOptions {
+extension ElasticsearchClientTypes.ElasticsearchClusterConfigStatus {
 
-    static func write(value: ElasticsearchClientTypes.ColdStorageOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Enabled"].write(value.enabled)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.ColdStorageOptions {
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.ElasticsearchClusterConfigStatus {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.ColdStorageOptions()
-        value.enabled = try reader["Enabled"].readIfPresent() ?? false
+        var value = ElasticsearchClientTypes.ElasticsearchClusterConfigStatus()
+        value.options = try reader["Options"].readIfPresent(with: ElasticsearchClientTypes.ElasticsearchClusterConfig.read(from:))
+        value.status = try reader["Status"].readIfPresent(with: ElasticsearchClientTypes.OptionStatus.read(from:))
         return value
     }
 }
 
-extension ElasticsearchClientTypes.ZoneAwarenessConfig {
+extension ElasticsearchClientTypes.ElasticsearchDomainConfig {
 
-    static func write(value: ElasticsearchClientTypes.ZoneAwarenessConfig?, to writer: SmithyJSON.Writer) throws {
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.ElasticsearchDomainConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticsearchClientTypes.ElasticsearchDomainConfig()
+        value.elasticsearchVersion = try reader["ElasticsearchVersion"].readIfPresent(with: ElasticsearchClientTypes.ElasticsearchVersionStatus.read(from:))
+        value.elasticsearchClusterConfig = try reader["ElasticsearchClusterConfig"].readIfPresent(with: ElasticsearchClientTypes.ElasticsearchClusterConfigStatus.read(from:))
+        value.ebsOptions = try reader["EBSOptions"].readIfPresent(with: ElasticsearchClientTypes.EBSOptionsStatus.read(from:))
+        value.accessPolicies = try reader["AccessPolicies"].readIfPresent(with: ElasticsearchClientTypes.AccessPoliciesStatus.read(from:))
+        value.snapshotOptions = try reader["SnapshotOptions"].readIfPresent(with: ElasticsearchClientTypes.SnapshotOptionsStatus.read(from:))
+        value.vpcOptions = try reader["VPCOptions"].readIfPresent(with: ElasticsearchClientTypes.VPCDerivedInfoStatus.read(from:))
+        value.cognitoOptions = try reader["CognitoOptions"].readIfPresent(with: ElasticsearchClientTypes.CognitoOptionsStatus.read(from:))
+        value.encryptionAtRestOptions = try reader["EncryptionAtRestOptions"].readIfPresent(with: ElasticsearchClientTypes.EncryptionAtRestOptionsStatus.read(from:))
+        value.nodeToNodeEncryptionOptions = try reader["NodeToNodeEncryptionOptions"].readIfPresent(with: ElasticsearchClientTypes.NodeToNodeEncryptionOptionsStatus.read(from:))
+        value.advancedOptions = try reader["AdvancedOptions"].readIfPresent(with: ElasticsearchClientTypes.AdvancedOptionsStatus.read(from:))
+        value.logPublishingOptions = try reader["LogPublishingOptions"].readIfPresent(with: ElasticsearchClientTypes.LogPublishingOptionsStatus.read(from:))
+        value.domainEndpointOptions = try reader["DomainEndpointOptions"].readIfPresent(with: ElasticsearchClientTypes.DomainEndpointOptionsStatus.read(from:))
+        value.advancedSecurityOptions = try reader["AdvancedSecurityOptions"].readIfPresent(with: ElasticsearchClientTypes.AdvancedSecurityOptionsStatus.read(from:))
+        value.autoTuneOptions = try reader["AutoTuneOptions"].readIfPresent(with: ElasticsearchClientTypes.AutoTuneOptionsStatus.read(from:))
+        value.changeProgressDetails = try reader["ChangeProgressDetails"].readIfPresent(with: ElasticsearchClientTypes.ChangeProgressDetails.read(from:))
+        value.modifyingProperties = try reader["ModifyingProperties"].readListIfPresent(memberReadingClosure: ElasticsearchClientTypes.ModifyingProperties.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.deploymentStrategyOptions = try reader["DeploymentStrategyOptions"].readIfPresent(with: ElasticsearchClientTypes.DeploymentStrategyOptionsStatus.read(from:))
+        value.automatedSnapshotPauseOptions = try reader["AutomatedSnapshotPauseOptions"].readIfPresent(with: ElasticsearchClientTypes.AutomatedSnapshotPauseOptionsStatus.read(from:))
+        value.useCase = try reader["UseCase"].readIfPresent(with: ElasticsearchClientTypes.UseCaseStatus.read(from:))
+        value.engineMode = try reader["EngineMode"].readIfPresent(with: ElasticsearchClientTypes.EngineModeStatus.read(from:))
+        return value
+    }
+}
+
+extension ElasticsearchClientTypes.ElasticsearchDomainStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.ElasticsearchDomainStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticsearchClientTypes.ElasticsearchDomainStatus()
+        value.domainId = try reader["DomainId"].readIfPresent() ?? ""
+        value.domainName = try reader["DomainName"].readIfPresent() ?? ""
+        value.arn = try reader["ARN"].readIfPresent() ?? ""
+        value.created = try reader["Created"].readIfPresent()
+        value.deleted = try reader["Deleted"].readIfPresent()
+        value.endpoint = try reader["Endpoint"].readIfPresent()
+        value.endpoints = try reader["Endpoints"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.processing = try reader["Processing"].readIfPresent()
+        value.upgradeProcessing = try reader["UpgradeProcessing"].readIfPresent()
+        value.elasticsearchVersion = try reader["ElasticsearchVersion"].readIfPresent()
+        value.elasticsearchClusterConfig = try reader["ElasticsearchClusterConfig"].readIfPresent(with: ElasticsearchClientTypes.ElasticsearchClusterConfig.read(from:))
+        value.ebsOptions = try reader["EBSOptions"].readIfPresent(with: ElasticsearchClientTypes.EBSOptions.read(from:))
+        value.accessPolicies = try reader["AccessPolicies"].readIfPresent()
+        value.snapshotOptions = try reader["SnapshotOptions"].readIfPresent(with: ElasticsearchClientTypes.SnapshotOptions.read(from:))
+        value.vpcOptions = try reader["VPCOptions"].readIfPresent(with: ElasticsearchClientTypes.VPCDerivedInfo.read(from:))
+        value.cognitoOptions = try reader["CognitoOptions"].readIfPresent(with: ElasticsearchClientTypes.CognitoOptions.read(from:))
+        value.encryptionAtRestOptions = try reader["EncryptionAtRestOptions"].readIfPresent(with: ElasticsearchClientTypes.EncryptionAtRestOptions.read(from:))
+        value.nodeToNodeEncryptionOptions = try reader["NodeToNodeEncryptionOptions"].readIfPresent(with: ElasticsearchClientTypes.NodeToNodeEncryptionOptions.read(from:))
+        value.advancedOptions = try reader["AdvancedOptions"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.logPublishingOptions = try reader["LogPublishingOptions"].readMapIfPresent(valueReadingClosure: ElasticsearchClientTypes.LogPublishingOption.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.serviceSoftwareOptions = try reader["ServiceSoftwareOptions"].readIfPresent(with: ElasticsearchClientTypes.ServiceSoftwareOptions.read(from:))
+        value.domainEndpointOptions = try reader["DomainEndpointOptions"].readIfPresent(with: ElasticsearchClientTypes.DomainEndpointOptions.read(from:))
+        value.advancedSecurityOptions = try reader["AdvancedSecurityOptions"].readIfPresent(with: ElasticsearchClientTypes.AdvancedSecurityOptions.read(from:))
+        value.autoTuneOptions = try reader["AutoTuneOptions"].readIfPresent(with: ElasticsearchClientTypes.AutoTuneOptionsOutput.read(from:))
+        value.changeProgressDetails = try reader["ChangeProgressDetails"].readIfPresent(with: ElasticsearchClientTypes.ChangeProgressDetails.read(from:))
+        value.domainProcessingStatus = try reader["DomainProcessingStatus"].readIfPresent()
+        value.modifyingProperties = try reader["ModifyingProperties"].readListIfPresent(memberReadingClosure: ElasticsearchClientTypes.ModifyingProperties.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.deploymentStrategyOptions = try reader["DeploymentStrategyOptions"].readIfPresent(with: ElasticsearchClientTypes.DeploymentStrategyOptions.read(from:))
+        value.automatedSnapshotPauseOptions = try reader["AutomatedSnapshotPauseOptions"].readIfPresent(with: ElasticsearchClientTypes.AutomatedSnapshotPauseOptions.read(from:))
+        value.useCase = try reader["UseCase"].readIfPresent()
+        value.engineMode = try reader["EngineMode"].readIfPresent()
+        return value
+    }
+}
+
+extension ElasticsearchClientTypes.ElasticsearchVersionStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.ElasticsearchVersionStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticsearchClientTypes.ElasticsearchVersionStatus()
+        value.options = try reader["Options"].readIfPresent() ?? ""
+        value.status = try reader["Status"].readIfPresent(with: ElasticsearchClientTypes.OptionStatus.read(from:))
+        return value
+    }
+}
+
+extension ElasticsearchClientTypes.EncryptionAtRestOptions {
+
+    static func write(value: ElasticsearchClientTypes.EncryptionAtRestOptions?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["AvailabilityZoneCount"].write(value.availabilityZoneCount)
+        try writer["Enabled"].write(value.enabled)
+        try writer["KmsKeyId"].write(value.kmsKeyId)
     }
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.ZoneAwarenessConfig {
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.EncryptionAtRestOptions {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.ZoneAwarenessConfig()
-        value.availabilityZoneCount = try reader["AvailabilityZoneCount"].readIfPresent()
+        var value = ElasticsearchClientTypes.EncryptionAtRestOptions()
+        value.enabled = try reader["Enabled"].readIfPresent()
+        value.kmsKeyId = try reader["KmsKeyId"].readIfPresent()
+        return value
+    }
+}
+
+extension ElasticsearchClientTypes.EncryptionAtRestOptionsStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.EncryptionAtRestOptionsStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticsearchClientTypes.EncryptionAtRestOptionsStatus()
+        value.options = try reader["Options"].readIfPresent(with: ElasticsearchClientTypes.EncryptionAtRestOptions.read(from:))
+        value.status = try reader["Status"].readIfPresent(with: ElasticsearchClientTypes.OptionStatus.read(from:))
+        return value
+    }
+}
+
+extension ElasticsearchClientTypes.EngineModeStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.EngineModeStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticsearchClientTypes.EngineModeStatus()
+        value.options = try reader["Options"].readIfPresent() ?? .sdkUnknown("")
+        value.status = try reader["Status"].readIfPresent(with: ElasticsearchClientTypes.OptionStatus.read(from:))
+        return value
+    }
+}
+
+extension ElasticsearchClientTypes.ErrorDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.ErrorDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticsearchClientTypes.ErrorDetails()
+        value.errorType = try reader["ErrorType"].readIfPresent()
+        value.errorMessage = try reader["ErrorMessage"].readIfPresent()
+        return value
+    }
+}
+
+extension ElasticsearchClientTypes.Filter {
+
+    static func write(value: ElasticsearchClientTypes.Filter?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Name"].write(value.name)
+        try writer["Values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    }
+}
+
+extension ElasticsearchClientTypes.InboundCrossClusterSearchConnection {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.InboundCrossClusterSearchConnection {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticsearchClientTypes.InboundCrossClusterSearchConnection()
+        value.sourceDomainInfo = try reader["SourceDomainInfo"].readIfPresent(with: ElasticsearchClientTypes.DomainInformation.read(from:))
+        value.destinationDomainInfo = try reader["DestinationDomainInfo"].readIfPresent(with: ElasticsearchClientTypes.DomainInformation.read(from:))
+        value.crossClusterSearchConnectionId = try reader["CrossClusterSearchConnectionId"].readIfPresent()
+        value.connectionStatus = try reader["ConnectionStatus"].readIfPresent(with: ElasticsearchClientTypes.InboundCrossClusterSearchConnectionStatus.read(from:))
+        return value
+    }
+}
+
+extension ElasticsearchClientTypes.InboundCrossClusterSearchConnectionStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.InboundCrossClusterSearchConnectionStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticsearchClientTypes.InboundCrossClusterSearchConnectionStatus()
+        value.statusCode = try reader["StatusCode"].readIfPresent()
+        value.message = try reader["Message"].readIfPresent()
+        return value
+    }
+}
+
+extension ElasticsearchClientTypes.InstanceCountLimits {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.InstanceCountLimits {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticsearchClientTypes.InstanceCountLimits()
+        value.minimumInstanceCount = try reader["MinimumInstanceCount"].readIfPresent() ?? 0
+        value.maximumInstanceCount = try reader["MaximumInstanceCount"].readIfPresent() ?? 0
+        return value
+    }
+}
+
+extension ElasticsearchClientTypes.InstanceLimits {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.InstanceLimits {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticsearchClientTypes.InstanceLimits()
+        value.instanceCountLimits = try reader["InstanceCountLimits"].readIfPresent(with: ElasticsearchClientTypes.InstanceCountLimits.read(from:))
+        return value
+    }
+}
+
+extension ElasticsearchClientTypes.Limits {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.Limits {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticsearchClientTypes.Limits()
+        value.storageTypes = try reader["StorageTypes"].readListIfPresent(memberReadingClosure: ElasticsearchClientTypes.StorageType.read(from:), memberNodeInfo: "member", isFlattened: false)
+        value.instanceLimits = try reader["InstanceLimits"].readIfPresent(with: ElasticsearchClientTypes.InstanceLimits.read(from:))
+        value.additionalLimits = try reader["AdditionalLimits"].readListIfPresent(memberReadingClosure: ElasticsearchClientTypes.AdditionalLimit.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension ElasticsearchClientTypes.LogPublishingOption {
+
+    static func write(value: ElasticsearchClientTypes.LogPublishingOption?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["CloudWatchLogsLogGroupArn"].write(value.cloudWatchLogsLogGroupArn)
+        try writer["Enabled"].write(value.enabled)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.LogPublishingOption {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticsearchClientTypes.LogPublishingOption()
+        value.cloudWatchLogsLogGroupArn = try reader["CloudWatchLogsLogGroupArn"].readIfPresent()
+        value.enabled = try reader["Enabled"].readIfPresent()
+        return value
+    }
+}
+
+extension ElasticsearchClientTypes.LogPublishingOptionsStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.LogPublishingOptionsStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticsearchClientTypes.LogPublishingOptionsStatus()
+        value.options = try reader["Options"].readMapIfPresent(valueReadingClosure: ElasticsearchClientTypes.LogPublishingOption.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
+        value.status = try reader["Status"].readIfPresent(with: ElasticsearchClientTypes.OptionStatus.read(from:))
+        return value
+    }
+}
+
+extension ElasticsearchClientTypes.MasterUserOptions {
+
+    static func write(value: ElasticsearchClientTypes.MasterUserOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["MasterUserARN"].write(value.masterUserARN)
+        try writer["MasterUserName"].write(value.masterUserName)
+        try writer["MasterUserPassword"].write(value.masterUserPassword)
+    }
+}
+
+extension ElasticsearchClientTypes.ModifyingProperties {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.ModifyingProperties {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticsearchClientTypes.ModifyingProperties()
+        value.name = try reader["Name"].readIfPresent()
+        value.activeValue = try reader["ActiveValue"].readIfPresent()
+        value.pendingValue = try reader["PendingValue"].readIfPresent()
+        value.valueType = try reader["ValueType"].readIfPresent()
+        return value
+    }
+}
+
+extension ElasticsearchClientTypes.NodeToNodeEncryptionOptions {
+
+    static func write(value: ElasticsearchClientTypes.NodeToNodeEncryptionOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Enabled"].write(value.enabled)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.NodeToNodeEncryptionOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticsearchClientTypes.NodeToNodeEncryptionOptions()
+        value.enabled = try reader["Enabled"].readIfPresent()
+        return value
+    }
+}
+
+extension ElasticsearchClientTypes.NodeToNodeEncryptionOptionsStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.NodeToNodeEncryptionOptionsStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticsearchClientTypes.NodeToNodeEncryptionOptionsStatus()
+        value.options = try reader["Options"].readIfPresent(with: ElasticsearchClientTypes.NodeToNodeEncryptionOptions.read(from:))
+        value.status = try reader["Status"].readIfPresent(with: ElasticsearchClientTypes.OptionStatus.read(from:))
+        return value
+    }
+}
+
+extension ElasticsearchClientTypes.OptionStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.OptionStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticsearchClientTypes.OptionStatus()
+        value.creationDate = try reader["CreationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.updateDate = try reader["UpdateDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
+        value.updateVersion = try reader["UpdateVersion"].readIfPresent() ?? 0
+        value.state = try reader["State"].readIfPresent() ?? .sdkUnknown("")
+        value.pendingDeletion = try reader["PendingDeletion"].readIfPresent()
+        return value
+    }
+}
+
+extension ElasticsearchClientTypes.OutboundCrossClusterSearchConnection {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.OutboundCrossClusterSearchConnection {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticsearchClientTypes.OutboundCrossClusterSearchConnection()
+        value.sourceDomainInfo = try reader["SourceDomainInfo"].readIfPresent(with: ElasticsearchClientTypes.DomainInformation.read(from:))
+        value.destinationDomainInfo = try reader["DestinationDomainInfo"].readIfPresent(with: ElasticsearchClientTypes.DomainInformation.read(from:))
+        value.crossClusterSearchConnectionId = try reader["CrossClusterSearchConnectionId"].readIfPresent()
+        value.connectionAlias = try reader["ConnectionAlias"].readIfPresent()
+        value.connectionStatus = try reader["ConnectionStatus"].readIfPresent(with: ElasticsearchClientTypes.OutboundCrossClusterSearchConnectionStatus.read(from:))
         return value
     }
 }
@@ -8885,457 +9485,23 @@ extension ElasticsearchClientTypes.PackageDetails {
     }
 }
 
-extension ElasticsearchClientTypes.VpcEndpoint {
+extension ElasticsearchClientTypes.PackageSource {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.VpcEndpoint {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.VpcEndpoint()
-        value.vpcEndpointId = try reader["VpcEndpointId"].readIfPresent()
-        value.vpcEndpointOwner = try reader["VpcEndpointOwner"].readIfPresent()
-        value.domainArn = try reader["DomainArn"].readIfPresent()
-        value.vpcOptions = try reader["VpcOptions"].readIfPresent(with: ElasticsearchClientTypes.VPCDerivedInfo.read(from:))
-        value.status = try reader["Status"].readIfPresent()
-        value.endpoint = try reader["Endpoint"].readIfPresent()
-        return value
-    }
-}
-
-extension ElasticsearchClientTypes.OutboundCrossClusterSearchConnection {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.OutboundCrossClusterSearchConnection {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.OutboundCrossClusterSearchConnection()
-        value.sourceDomainInfo = try reader["SourceDomainInfo"].readIfPresent(with: ElasticsearchClientTypes.DomainInformation.read(from:))
-        value.destinationDomainInfo = try reader["DestinationDomainInfo"].readIfPresent(with: ElasticsearchClientTypes.DomainInformation.read(from:))
-        value.crossClusterSearchConnectionId = try reader["CrossClusterSearchConnectionId"].readIfPresent()
-        value.connectionAlias = try reader["ConnectionAlias"].readIfPresent()
-        value.connectionStatus = try reader["ConnectionStatus"].readIfPresent(with: ElasticsearchClientTypes.OutboundCrossClusterSearchConnectionStatus.read(from:))
-        return value
-    }
-}
-
-extension ElasticsearchClientTypes.VpcEndpointSummary {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.VpcEndpointSummary {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.VpcEndpointSummary()
-        value.vpcEndpointId = try reader["VpcEndpointId"].readIfPresent()
-        value.vpcEndpointOwner = try reader["VpcEndpointOwner"].readIfPresent()
-        value.domainArn = try reader["DomainArn"].readIfPresent()
-        value.status = try reader["Status"].readIfPresent()
-        return value
-    }
-}
-
-extension ElasticsearchClientTypes.AutoTune {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.AutoTune {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.AutoTune()
-        value.autoTuneType = try reader["AutoTuneType"].readIfPresent()
-        value.autoTuneDetails = try reader["AutoTuneDetails"].readIfPresent(with: ElasticsearchClientTypes.AutoTuneDetails.read(from:))
-        return value
-    }
-}
-
-extension ElasticsearchClientTypes.AutoTuneDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.AutoTuneDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.AutoTuneDetails()
-        value.scheduledAutoTuneDetails = try reader["ScheduledAutoTuneDetails"].readIfPresent(with: ElasticsearchClientTypes.ScheduledAutoTuneDetails.read(from:))
-        return value
-    }
-}
-
-extension ElasticsearchClientTypes.ScheduledAutoTuneDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.ScheduledAutoTuneDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.ScheduledAutoTuneDetails()
-        value.date = try reader["Date"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.actionType = try reader["ActionType"].readIfPresent()
-        value.action = try reader["Action"].readIfPresent()
-        value.severity = try reader["Severity"].readIfPresent()
-        return value
-    }
-}
-
-extension ElasticsearchClientTypes.ChangeProgressStatusDetails {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.ChangeProgressStatusDetails {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.ChangeProgressStatusDetails()
-        value.changeId = try reader["ChangeId"].readIfPresent()
-        value.startTime = try reader["StartTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.status = try reader["Status"].readIfPresent()
-        value.pendingProperties = try reader["PendingProperties"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.completedProperties = try reader["CompletedProperties"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        value.totalNumberOfStages = try reader["TotalNumberOfStages"].readIfPresent() ?? 0
-        value.changeProgressStages = try reader["ChangeProgressStages"].readListIfPresent(memberReadingClosure: ElasticsearchClientTypes.ChangeProgressStage.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.configChangeStatus = try reader["ConfigChangeStatus"].readIfPresent()
-        value.lastUpdatedTime = try reader["LastUpdatedTime"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.initiatedBy = try reader["InitiatedBy"].readIfPresent()
-        return value
-    }
-}
-
-extension ElasticsearchClientTypes.ChangeProgressStage {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.ChangeProgressStage {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.ChangeProgressStage()
-        value.name = try reader["Name"].readIfPresent()
-        value.status = try reader["Status"].readIfPresent()
-        value.description = try reader["Description"].readIfPresent()
-        value.lastUpdated = try reader["LastUpdated"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        return value
-    }
-}
-
-extension ElasticsearchClientTypes.ElasticsearchDomainConfig {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.ElasticsearchDomainConfig {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.ElasticsearchDomainConfig()
-        value.elasticsearchVersion = try reader["ElasticsearchVersion"].readIfPresent(with: ElasticsearchClientTypes.ElasticsearchVersionStatus.read(from:))
-        value.elasticsearchClusterConfig = try reader["ElasticsearchClusterConfig"].readIfPresent(with: ElasticsearchClientTypes.ElasticsearchClusterConfigStatus.read(from:))
-        value.ebsOptions = try reader["EBSOptions"].readIfPresent(with: ElasticsearchClientTypes.EBSOptionsStatus.read(from:))
-        value.accessPolicies = try reader["AccessPolicies"].readIfPresent(with: ElasticsearchClientTypes.AccessPoliciesStatus.read(from:))
-        value.snapshotOptions = try reader["SnapshotOptions"].readIfPresent(with: ElasticsearchClientTypes.SnapshotOptionsStatus.read(from:))
-        value.vpcOptions = try reader["VPCOptions"].readIfPresent(with: ElasticsearchClientTypes.VPCDerivedInfoStatus.read(from:))
-        value.cognitoOptions = try reader["CognitoOptions"].readIfPresent(with: ElasticsearchClientTypes.CognitoOptionsStatus.read(from:))
-        value.encryptionAtRestOptions = try reader["EncryptionAtRestOptions"].readIfPresent(with: ElasticsearchClientTypes.EncryptionAtRestOptionsStatus.read(from:))
-        value.nodeToNodeEncryptionOptions = try reader["NodeToNodeEncryptionOptions"].readIfPresent(with: ElasticsearchClientTypes.NodeToNodeEncryptionOptionsStatus.read(from:))
-        value.advancedOptions = try reader["AdvancedOptions"].readIfPresent(with: ElasticsearchClientTypes.AdvancedOptionsStatus.read(from:))
-        value.logPublishingOptions = try reader["LogPublishingOptions"].readIfPresent(with: ElasticsearchClientTypes.LogPublishingOptionsStatus.read(from:))
-        value.domainEndpointOptions = try reader["DomainEndpointOptions"].readIfPresent(with: ElasticsearchClientTypes.DomainEndpointOptionsStatus.read(from:))
-        value.advancedSecurityOptions = try reader["AdvancedSecurityOptions"].readIfPresent(with: ElasticsearchClientTypes.AdvancedSecurityOptionsStatus.read(from:))
-        value.autoTuneOptions = try reader["AutoTuneOptions"].readIfPresent(with: ElasticsearchClientTypes.AutoTuneOptionsStatus.read(from:))
-        value.changeProgressDetails = try reader["ChangeProgressDetails"].readIfPresent(with: ElasticsearchClientTypes.ChangeProgressDetails.read(from:))
-        value.modifyingProperties = try reader["ModifyingProperties"].readListIfPresent(memberReadingClosure: ElasticsearchClientTypes.ModifyingProperties.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension ElasticsearchClientTypes.AutoTuneOptionsStatus {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.AutoTuneOptionsStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.AutoTuneOptionsStatus()
-        value.options = try reader["Options"].readIfPresent(with: ElasticsearchClientTypes.AutoTuneOptions.read(from:))
-        value.status = try reader["Status"].readIfPresent(with: ElasticsearchClientTypes.AutoTuneStatus.read(from:))
-        return value
-    }
-}
-
-extension ElasticsearchClientTypes.AutoTuneStatus {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.AutoTuneStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.AutoTuneStatus()
-        value.creationDate = try reader["CreationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.updateDate = try reader["UpdateDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.updateVersion = try reader["UpdateVersion"].readIfPresent() ?? 0
-        value.state = try reader["State"].readIfPresent() ?? .sdkUnknown("")
-        value.errorMessage = try reader["ErrorMessage"].readIfPresent()
-        value.pendingDeletion = try reader["PendingDeletion"].readIfPresent()
-        return value
-    }
-}
-
-extension ElasticsearchClientTypes.AutoTuneOptions {
-
-    static func write(value: ElasticsearchClientTypes.AutoTuneOptions?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: ElasticsearchClientTypes.PackageSource?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["DesiredState"].write(value.desiredState)
-        try writer["MaintenanceSchedules"].writeList(value.maintenanceSchedules, memberWritingClosure: ElasticsearchClientTypes.AutoTuneMaintenanceSchedule.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-        try writer["RollbackOnDisable"].write(value.rollbackOnDisable)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.AutoTuneOptions {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.AutoTuneOptions()
-        value.desiredState = try reader["DesiredState"].readIfPresent()
-        value.rollbackOnDisable = try reader["RollbackOnDisable"].readIfPresent()
-        value.maintenanceSchedules = try reader["MaintenanceSchedules"].readListIfPresent(memberReadingClosure: ElasticsearchClientTypes.AutoTuneMaintenanceSchedule.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
+        try writer["S3BucketName"].write(value.s3BucketName)
+        try writer["S3Key"].write(value.s3Key)
     }
 }
 
-extension ElasticsearchClientTypes.AutoTuneMaintenanceSchedule {
+extension ElasticsearchClientTypes.PackageVersionHistory {
 
-    static func write(value: ElasticsearchClientTypes.AutoTuneMaintenanceSchedule?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["CronExpressionForRecurrence"].write(value.cronExpressionForRecurrence)
-        try writer["Duration"].write(value.duration, with: ElasticsearchClientTypes.Duration.write(value:to:))
-        try writer["StartAt"].writeTimestamp(value.startAt, format: SmithyTimestamps.TimestampFormat.epochSeconds)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.AutoTuneMaintenanceSchedule {
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.PackageVersionHistory {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.AutoTuneMaintenanceSchedule()
-        value.startAt = try reader["StartAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
-        value.duration = try reader["Duration"].readIfPresent(with: ElasticsearchClientTypes.Duration.read(from:))
-        value.cronExpressionForRecurrence = try reader["CronExpressionForRecurrence"].readIfPresent()
-        return value
-    }
-}
-
-extension ElasticsearchClientTypes.Duration {
-
-    static func write(value: ElasticsearchClientTypes.Duration?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Unit"].write(value.unit)
-        try writer["Value"].write(value.value)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.Duration {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.Duration()
-        value.value = try reader["Value"].readIfPresent()
-        value.unit = try reader["Unit"].readIfPresent()
-        return value
-    }
-}
-
-extension ElasticsearchClientTypes.AdvancedSecurityOptionsStatus {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.AdvancedSecurityOptionsStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.AdvancedSecurityOptionsStatus()
-        value.options = try reader["Options"].readIfPresent(with: ElasticsearchClientTypes.AdvancedSecurityOptions.read(from:))
-        value.status = try reader["Status"].readIfPresent(with: ElasticsearchClientTypes.OptionStatus.read(from:))
-        return value
-    }
-}
-
-extension ElasticsearchClientTypes.OptionStatus {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.OptionStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.OptionStatus()
-        value.creationDate = try reader["CreationDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.updateDate = try reader["UpdateDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds) ?? SmithyTimestamps.TimestampFormatter(format: .dateTime).date(from: "1970-01-01T00:00:00Z")
-        value.updateVersion = try reader["UpdateVersion"].readIfPresent() ?? 0
-        value.state = try reader["State"].readIfPresent() ?? .sdkUnknown("")
-        value.pendingDeletion = try reader["PendingDeletion"].readIfPresent()
-        return value
-    }
-}
-
-extension ElasticsearchClientTypes.DomainEndpointOptionsStatus {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.DomainEndpointOptionsStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.DomainEndpointOptionsStatus()
-        value.options = try reader["Options"].readIfPresent(with: ElasticsearchClientTypes.DomainEndpointOptions.read(from:))
-        value.status = try reader["Status"].readIfPresent(with: ElasticsearchClientTypes.OptionStatus.read(from:))
-        return value
-    }
-}
-
-extension ElasticsearchClientTypes.LogPublishingOptionsStatus {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.LogPublishingOptionsStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.LogPublishingOptionsStatus()
-        value.options = try reader["Options"].readMapIfPresent(valueReadingClosure: ElasticsearchClientTypes.LogPublishingOption.read(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false)
-        value.status = try reader["Status"].readIfPresent(with: ElasticsearchClientTypes.OptionStatus.read(from:))
-        return value
-    }
-}
-
-extension ElasticsearchClientTypes.AdvancedOptionsStatus {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.AdvancedOptionsStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.AdvancedOptionsStatus()
-        value.options = try reader["Options"].readMapIfPresent(valueReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), keyNodeInfo: "key", valueNodeInfo: "value", isFlattened: false) ?? [:]
-        value.status = try reader["Status"].readIfPresent(with: ElasticsearchClientTypes.OptionStatus.read(from:))
-        return value
-    }
-}
-
-extension ElasticsearchClientTypes.NodeToNodeEncryptionOptionsStatus {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.NodeToNodeEncryptionOptionsStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.NodeToNodeEncryptionOptionsStatus()
-        value.options = try reader["Options"].readIfPresent(with: ElasticsearchClientTypes.NodeToNodeEncryptionOptions.read(from:))
-        value.status = try reader["Status"].readIfPresent(with: ElasticsearchClientTypes.OptionStatus.read(from:))
-        return value
-    }
-}
-
-extension ElasticsearchClientTypes.EncryptionAtRestOptionsStatus {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.EncryptionAtRestOptionsStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.EncryptionAtRestOptionsStatus()
-        value.options = try reader["Options"].readIfPresent(with: ElasticsearchClientTypes.EncryptionAtRestOptions.read(from:))
-        value.status = try reader["Status"].readIfPresent(with: ElasticsearchClientTypes.OptionStatus.read(from:))
-        return value
-    }
-}
-
-extension ElasticsearchClientTypes.CognitoOptionsStatus {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.CognitoOptionsStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.CognitoOptionsStatus()
-        value.options = try reader["Options"].readIfPresent(with: ElasticsearchClientTypes.CognitoOptions.read(from:))
-        value.status = try reader["Status"].readIfPresent(with: ElasticsearchClientTypes.OptionStatus.read(from:))
-        return value
-    }
-}
-
-extension ElasticsearchClientTypes.VPCDerivedInfoStatus {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.VPCDerivedInfoStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.VPCDerivedInfoStatus()
-        value.options = try reader["Options"].readIfPresent(with: ElasticsearchClientTypes.VPCDerivedInfo.read(from:))
-        value.status = try reader["Status"].readIfPresent(with: ElasticsearchClientTypes.OptionStatus.read(from:))
-        return value
-    }
-}
-
-extension ElasticsearchClientTypes.SnapshotOptionsStatus {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.SnapshotOptionsStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.SnapshotOptionsStatus()
-        value.options = try reader["Options"].readIfPresent(with: ElasticsearchClientTypes.SnapshotOptions.read(from:))
-        value.status = try reader["Status"].readIfPresent(with: ElasticsearchClientTypes.OptionStatus.read(from:))
-        return value
-    }
-}
-
-extension ElasticsearchClientTypes.AccessPoliciesStatus {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.AccessPoliciesStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.AccessPoliciesStatus()
-        value.options = try reader["Options"].readIfPresent() ?? ""
-        value.status = try reader["Status"].readIfPresent(with: ElasticsearchClientTypes.OptionStatus.read(from:))
-        return value
-    }
-}
-
-extension ElasticsearchClientTypes.EBSOptionsStatus {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.EBSOptionsStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.EBSOptionsStatus()
-        value.options = try reader["Options"].readIfPresent(with: ElasticsearchClientTypes.EBSOptions.read(from:))
-        value.status = try reader["Status"].readIfPresent(with: ElasticsearchClientTypes.OptionStatus.read(from:))
-        return value
-    }
-}
-
-extension ElasticsearchClientTypes.ElasticsearchClusterConfigStatus {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.ElasticsearchClusterConfigStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.ElasticsearchClusterConfigStatus()
-        value.options = try reader["Options"].readIfPresent(with: ElasticsearchClientTypes.ElasticsearchClusterConfig.read(from:))
-        value.status = try reader["Status"].readIfPresent(with: ElasticsearchClientTypes.OptionStatus.read(from:))
-        return value
-    }
-}
-
-extension ElasticsearchClientTypes.ElasticsearchVersionStatus {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.ElasticsearchVersionStatus {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.ElasticsearchVersionStatus()
-        value.options = try reader["Options"].readIfPresent() ?? ""
-        value.status = try reader["Status"].readIfPresent(with: ElasticsearchClientTypes.OptionStatus.read(from:))
-        return value
-    }
-}
-
-extension ElasticsearchClientTypes.Limits {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.Limits {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.Limits()
-        value.storageTypes = try reader["StorageTypes"].readListIfPresent(memberReadingClosure: ElasticsearchClientTypes.StorageType.read(from:), memberNodeInfo: "member", isFlattened: false)
-        value.instanceLimits = try reader["InstanceLimits"].readIfPresent(with: ElasticsearchClientTypes.InstanceLimits.read(from:))
-        value.additionalLimits = try reader["AdditionalLimits"].readListIfPresent(memberReadingClosure: ElasticsearchClientTypes.AdditionalLimit.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension ElasticsearchClientTypes.AdditionalLimit {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.AdditionalLimit {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.AdditionalLimit()
-        value.limitName = try reader["LimitName"].readIfPresent()
-        value.limitValues = try reader["LimitValues"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension ElasticsearchClientTypes.InstanceLimits {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.InstanceLimits {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.InstanceLimits()
-        value.instanceCountLimits = try reader["InstanceCountLimits"].readIfPresent(with: ElasticsearchClientTypes.InstanceCountLimits.read(from:))
-        return value
-    }
-}
-
-extension ElasticsearchClientTypes.InstanceCountLimits {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.InstanceCountLimits {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.InstanceCountLimits()
-        value.minimumInstanceCount = try reader["MinimumInstanceCount"].readIfPresent() ?? 0
-        value.maximumInstanceCount = try reader["MaximumInstanceCount"].readIfPresent() ?? 0
-        return value
-    }
-}
-
-extension ElasticsearchClientTypes.StorageType {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.StorageType {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.StorageType()
-        value.storageTypeName = try reader["StorageTypeName"].readIfPresent()
-        value.storageSubTypeName = try reader["StorageSubTypeName"].readIfPresent()
-        value.storageTypeLimits = try reader["StorageTypeLimits"].readListIfPresent(memberReadingClosure: ElasticsearchClientTypes.StorageTypeLimit.read(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension ElasticsearchClientTypes.StorageTypeLimit {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.StorageTypeLimit {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.StorageTypeLimit()
-        value.limitName = try reader["LimitName"].readIfPresent()
-        value.limitValues = try reader["LimitValues"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
-        return value
-    }
-}
-
-extension ElasticsearchClientTypes.ReservedElasticsearchInstanceOffering {
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.ReservedElasticsearchInstanceOffering {
-        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.ReservedElasticsearchInstanceOffering()
-        value.reservedElasticsearchInstanceOfferingId = try reader["ReservedElasticsearchInstanceOfferingId"].readIfPresent()
-        value.elasticsearchInstanceType = try reader["ElasticsearchInstanceType"].readIfPresent()
-        value.duration = try reader["Duration"].readIfPresent() ?? 0
-        value.fixedPrice = try reader["FixedPrice"].readIfPresent()
-        value.usagePrice = try reader["UsagePrice"].readIfPresent()
-        value.currencyCode = try reader["CurrencyCode"].readIfPresent()
-        value.paymentOption = try reader["PaymentOption"].readIfPresent()
-        value.recurringCharges = try reader["RecurringCharges"].readListIfPresent(memberReadingClosure: ElasticsearchClientTypes.RecurringCharge.read(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = ElasticsearchClientTypes.PackageVersionHistory()
+        value.packageVersion = try reader["PackageVersion"].readIfPresent()
+        value.commitMessage = try reader["CommitMessage"].readIfPresent()
+        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
         return value
     }
 }
@@ -9373,37 +9539,160 @@ extension ElasticsearchClientTypes.ReservedElasticsearchInstance {
     }
 }
 
-extension ElasticsearchClientTypes.VpcEndpointError {
+extension ElasticsearchClientTypes.ReservedElasticsearchInstanceOffering {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.VpcEndpointError {
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.ReservedElasticsearchInstanceOffering {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.VpcEndpointError()
-        value.vpcEndpointId = try reader["VpcEndpointId"].readIfPresent()
-        value.errorCode = try reader["ErrorCode"].readIfPresent()
-        value.errorMessage = try reader["ErrorMessage"].readIfPresent()
+        var value = ElasticsearchClientTypes.ReservedElasticsearchInstanceOffering()
+        value.reservedElasticsearchInstanceOfferingId = try reader["ReservedElasticsearchInstanceOfferingId"].readIfPresent()
+        value.elasticsearchInstanceType = try reader["ElasticsearchInstanceType"].readIfPresent()
+        value.duration = try reader["Duration"].readIfPresent() ?? 0
+        value.fixedPrice = try reader["FixedPrice"].readIfPresent()
+        value.usagePrice = try reader["UsagePrice"].readIfPresent()
+        value.currencyCode = try reader["CurrencyCode"].readIfPresent()
+        value.paymentOption = try reader["PaymentOption"].readIfPresent()
+        value.recurringCharges = try reader["RecurringCharges"].readListIfPresent(memberReadingClosure: ElasticsearchClientTypes.RecurringCharge.read(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
 
-extension ElasticsearchClientTypes.CompatibleVersionsMap {
+extension ElasticsearchClientTypes.SAMLIdp {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.CompatibleVersionsMap {
+    static func write(value: ElasticsearchClientTypes.SAMLIdp?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["EntityId"].write(value.entityId)
+        try writer["MetadataContent"].write(value.metadataContent)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.SAMLIdp {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.CompatibleVersionsMap()
-        value.sourceVersion = try reader["SourceVersion"].readIfPresent()
-        value.targetVersions = try reader["TargetVersions"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        var value = ElasticsearchClientTypes.SAMLIdp()
+        value.metadataContent = try reader["MetadataContent"].readIfPresent() ?? ""
+        value.entityId = try reader["EntityId"].readIfPresent() ?? ""
         return value
     }
 }
 
-extension ElasticsearchClientTypes.PackageVersionHistory {
+extension ElasticsearchClientTypes.SAMLOptionsInput {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.PackageVersionHistory {
+    static func write(value: ElasticsearchClientTypes.SAMLOptionsInput?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Enabled"].write(value.enabled)
+        try writer["Idp"].write(value.idp, with: ElasticsearchClientTypes.SAMLIdp.write(value:to:))
+        try writer["MasterBackendRole"].write(value.masterBackendRole)
+        try writer["MasterUserName"].write(value.masterUserName)
+        try writer["RolesKey"].write(value.rolesKey)
+        try writer["SessionTimeoutMinutes"].write(value.sessionTimeoutMinutes)
+        try writer["SubjectKey"].write(value.subjectKey)
+    }
+}
+
+extension ElasticsearchClientTypes.SAMLOptionsOutput {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.SAMLOptionsOutput {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.PackageVersionHistory()
-        value.packageVersion = try reader["PackageVersion"].readIfPresent()
-        value.commitMessage = try reader["CommitMessage"].readIfPresent()
-        value.createdAt = try reader["CreatedAt"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        var value = ElasticsearchClientTypes.SAMLOptionsOutput()
+        value.enabled = try reader["Enabled"].readIfPresent()
+        value.idp = try reader["Idp"].readIfPresent(with: ElasticsearchClientTypes.SAMLIdp.read(from:))
+        value.subjectKey = try reader["SubjectKey"].readIfPresent()
+        value.rolesKey = try reader["RolesKey"].readIfPresent()
+        value.sessionTimeoutMinutes = try reader["SessionTimeoutMinutes"].readIfPresent()
+        return value
+    }
+}
+
+extension ElasticsearchClientTypes.ScheduledAutoTuneDetails {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.ScheduledAutoTuneDetails {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticsearchClientTypes.ScheduledAutoTuneDetails()
+        value.date = try reader["Date"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.actionType = try reader["ActionType"].readIfPresent()
+        value.action = try reader["Action"].readIfPresent()
+        value.severity = try reader["Severity"].readIfPresent()
+        return value
+    }
+}
+
+extension ElasticsearchClientTypes.ServiceSoftwareOptions {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.ServiceSoftwareOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticsearchClientTypes.ServiceSoftwareOptions()
+        value.currentVersion = try reader["CurrentVersion"].readIfPresent()
+        value.newVersion = try reader["NewVersion"].readIfPresent()
+        value.updateAvailable = try reader["UpdateAvailable"].readIfPresent()
+        value.cancellable = try reader["Cancellable"].readIfPresent()
+        value.updateStatus = try reader["UpdateStatus"].readIfPresent()
+        value.description = try reader["Description"].readIfPresent()
+        value.automatedUpdateDate = try reader["AutomatedUpdateDate"].readTimestampIfPresent(format: SmithyTimestamps.TimestampFormat.epochSeconds)
+        value.optionalDeployment = try reader["OptionalDeployment"].readIfPresent()
+        return value
+    }
+}
+
+extension ElasticsearchClientTypes.SnapshotOptions {
+
+    static func write(value: ElasticsearchClientTypes.SnapshotOptions?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["AutomatedSnapshotStartHour"].write(value.automatedSnapshotStartHour)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.SnapshotOptions {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticsearchClientTypes.SnapshotOptions()
+        value.automatedSnapshotStartHour = try reader["AutomatedSnapshotStartHour"].readIfPresent()
+        return value
+    }
+}
+
+extension ElasticsearchClientTypes.SnapshotOptionsStatus {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.SnapshotOptionsStatus {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticsearchClientTypes.SnapshotOptionsStatus()
+        value.options = try reader["Options"].readIfPresent(with: ElasticsearchClientTypes.SnapshotOptions.read(from:))
+        value.status = try reader["Status"].readIfPresent(with: ElasticsearchClientTypes.OptionStatus.read(from:))
+        return value
+    }
+}
+
+extension ElasticsearchClientTypes.StorageType {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.StorageType {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticsearchClientTypes.StorageType()
+        value.storageTypeName = try reader["StorageTypeName"].readIfPresent()
+        value.storageSubTypeName = try reader["StorageSubTypeName"].readIfPresent()
+        value.storageTypeLimits = try reader["StorageTypeLimits"].readListIfPresent(memberReadingClosure: ElasticsearchClientTypes.StorageTypeLimit.read(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension ElasticsearchClientTypes.StorageTypeLimit {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.StorageTypeLimit {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticsearchClientTypes.StorageTypeLimit()
+        value.limitName = try reader["LimitName"].readIfPresent()
+        value.limitValues = try reader["LimitValues"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        return value
+    }
+}
+
+extension ElasticsearchClientTypes.Tag {
+
+    static func write(value: ElasticsearchClientTypes.Tag?, to writer: SmithyJSON.Writer) throws {
+        guard let value else { return }
+        try writer["Key"].write(value.key)
+        try writer["Value"].write(value.value)
+    }
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.Tag {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticsearchClientTypes.Tag()
+        value.key = try reader["Key"].readIfPresent() ?? ""
+        value.value = try reader["Value"].readIfPresent() ?? ""
         return value
     }
 }
@@ -9434,41 +9723,77 @@ extension ElasticsearchClientTypes.UpgradeStepItem {
     }
 }
 
-extension ElasticsearchClientTypes.DomainInfo {
+extension ElasticsearchClientTypes.UseCaseStatus {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.DomainInfo {
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.UseCaseStatus {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.DomainInfo()
-        value.domainName = try reader["DomainName"].readIfPresent()
-        value.engineType = try reader["EngineType"].readIfPresent()
+        var value = ElasticsearchClientTypes.UseCaseStatus()
+        value.options = try reader["Options"].readIfPresent() ?? .sdkUnknown("")
+        value.status = try reader["Status"].readIfPresent(with: ElasticsearchClientTypes.OptionStatus.read(from:))
         return value
     }
 }
 
-extension ElasticsearchClientTypes.Tag {
+extension ElasticsearchClientTypes.VPCDerivedInfo {
 
-    static func write(value: ElasticsearchClientTypes.Tag?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Key"].write(value.key)
-        try writer["Value"].write(value.value)
-    }
-
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.Tag {
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.VPCDerivedInfo {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.Tag()
-        value.key = try reader["Key"].readIfPresent() ?? ""
-        value.value = try reader["Value"].readIfPresent() ?? ""
+        var value = ElasticsearchClientTypes.VPCDerivedInfo()
+        value.vpcId = try reader["VPCId"].readIfPresent()
+        value.subnetIds = try reader["SubnetIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.availabilityZones = try reader["AvailabilityZones"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
+        value.securityGroupIds = try reader["SecurityGroupIds"].readListIfPresent(memberReadingClosure: SmithyReadWrite.ReadingClosures.readString(from:), memberNodeInfo: "member", isFlattened: false)
         return value
     }
 }
 
-extension ElasticsearchClientTypes.DryRunResults {
+extension ElasticsearchClientTypes.VPCDerivedInfoStatus {
 
-    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.DryRunResults {
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.VPCDerivedInfoStatus {
         guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
-        var value = ElasticsearchClientTypes.DryRunResults()
-        value.deploymentType = try reader["DeploymentType"].readIfPresent()
-        value.message = try reader["Message"].readIfPresent()
+        var value = ElasticsearchClientTypes.VPCDerivedInfoStatus()
+        value.options = try reader["Options"].readIfPresent(with: ElasticsearchClientTypes.VPCDerivedInfo.read(from:))
+        value.status = try reader["Status"].readIfPresent(with: ElasticsearchClientTypes.OptionStatus.read(from:))
+        return value
+    }
+}
+
+extension ElasticsearchClientTypes.VpcEndpoint {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.VpcEndpoint {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticsearchClientTypes.VpcEndpoint()
+        value.vpcEndpointId = try reader["VpcEndpointId"].readIfPresent()
+        value.vpcEndpointOwner = try reader["VpcEndpointOwner"].readIfPresent()
+        value.domainArn = try reader["DomainArn"].readIfPresent()
+        value.vpcOptions = try reader["VpcOptions"].readIfPresent(with: ElasticsearchClientTypes.VPCDerivedInfo.read(from:))
+        value.status = try reader["Status"].readIfPresent()
+        value.endpoint = try reader["Endpoint"].readIfPresent()
+        return value
+    }
+}
+
+extension ElasticsearchClientTypes.VpcEndpointError {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.VpcEndpointError {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticsearchClientTypes.VpcEndpointError()
+        value.vpcEndpointId = try reader["VpcEndpointId"].readIfPresent()
+        value.errorCode = try reader["ErrorCode"].readIfPresent()
+        value.errorMessage = try reader["ErrorMessage"].readIfPresent()
+        return value
+    }
+}
+
+extension ElasticsearchClientTypes.VpcEndpointSummary {
+
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.VpcEndpointSummary {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticsearchClientTypes.VpcEndpointSummary()
+        value.vpcEndpointId = try reader["VpcEndpointId"].readIfPresent()
+        value.vpcEndpointOwner = try reader["VpcEndpointOwner"].readIfPresent()
+        value.domainArn = try reader["DomainArn"].readIfPresent()
+        value.status = try reader["Status"].readIfPresent()
         return value
     }
 }
@@ -9482,75 +9807,18 @@ extension ElasticsearchClientTypes.VPCOptions {
     }
 }
 
-extension ElasticsearchClientTypes.AdvancedSecurityOptionsInput {
+extension ElasticsearchClientTypes.ZoneAwarenessConfig {
 
-    static func write(value: ElasticsearchClientTypes.AdvancedSecurityOptionsInput?, to writer: SmithyJSON.Writer) throws {
+    static func write(value: ElasticsearchClientTypes.ZoneAwarenessConfig?, to writer: SmithyJSON.Writer) throws {
         guard let value else { return }
-        try writer["AnonymousAuthEnabled"].write(value.anonymousAuthEnabled)
-        try writer["Enabled"].write(value.enabled)
-        try writer["InternalUserDatabaseEnabled"].write(value.internalUserDatabaseEnabled)
-        try writer["MasterUserOptions"].write(value.masterUserOptions, with: ElasticsearchClientTypes.MasterUserOptions.write(value:to:))
-        try writer["SAMLOptions"].write(value.samlOptions, with: ElasticsearchClientTypes.SAMLOptionsInput.write(value:to:))
+        try writer["AvailabilityZoneCount"].write(value.availabilityZoneCount)
     }
-}
 
-extension ElasticsearchClientTypes.SAMLOptionsInput {
-
-    static func write(value: ElasticsearchClientTypes.SAMLOptionsInput?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Enabled"].write(value.enabled)
-        try writer["Idp"].write(value.idp, with: ElasticsearchClientTypes.SAMLIdp.write(value:to:))
-        try writer["MasterBackendRole"].write(value.masterBackendRole)
-        try writer["MasterUserName"].write(value.masterUserName)
-        try writer["RolesKey"].write(value.rolesKey)
-        try writer["SessionTimeoutMinutes"].write(value.sessionTimeoutMinutes)
-        try writer["SubjectKey"].write(value.subjectKey)
-    }
-}
-
-extension ElasticsearchClientTypes.MasterUserOptions {
-
-    static func write(value: ElasticsearchClientTypes.MasterUserOptions?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["MasterUserARN"].write(value.masterUserARN)
-        try writer["MasterUserName"].write(value.masterUserName)
-        try writer["MasterUserPassword"].write(value.masterUserPassword)
-    }
-}
-
-extension ElasticsearchClientTypes.AutoTuneOptionsInput {
-
-    static func write(value: ElasticsearchClientTypes.AutoTuneOptionsInput?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["DesiredState"].write(value.desiredState)
-        try writer["MaintenanceSchedules"].writeList(value.maintenanceSchedules, memberWritingClosure: ElasticsearchClientTypes.AutoTuneMaintenanceSchedule.write(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension ElasticsearchClientTypes.PackageSource {
-
-    static func write(value: ElasticsearchClientTypes.PackageSource?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["S3BucketName"].write(value.s3BucketName)
-        try writer["S3Key"].write(value.s3Key)
-    }
-}
-
-extension ElasticsearchClientTypes.Filter {
-
-    static func write(value: ElasticsearchClientTypes.Filter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Name"].write(value.name)
-        try writer["Values"].writeList(value.values, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
-    }
-}
-
-extension ElasticsearchClientTypes.DescribePackagesFilter {
-
-    static func write(value: ElasticsearchClientTypes.DescribePackagesFilter?, to writer: SmithyJSON.Writer) throws {
-        guard let value else { return }
-        try writer["Name"].write(value.name)
-        try writer["Value"].writeList(value.value, memberWritingClosure: SmithyReadWrite.WritingClosures.writeString(value:to:), memberNodeInfo: "member", isFlattened: false)
+    static func read(from reader: SmithyJSON.Reader) throws -> ElasticsearchClientTypes.ZoneAwarenessConfig {
+        guard reader.hasContent else { throw SmithyReadWrite.ReaderError.requiredValueNotPresent }
+        var value = ElasticsearchClientTypes.ZoneAwarenessConfig()
+        value.availabilityZoneCount = try reader["AvailabilityZoneCount"].readIfPresent()
+        return value
     }
 }
 
